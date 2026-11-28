@@ -411,3 +411,12 @@ def test_expected_signals_are_routing_signals_and_set_the_end_state():
         assert all(SIGNALS[s].routes for s in entry["expected_signals"])
         expected = "needs_review" if entry["expected_signals"] else "checks_passed"
         assert entry["expected_end_state"] == expected
+
+
+def test_each_document_names_its_eval_tiers():
+    tiers = {d: e["tiers"] for d, e in DOCS.items()}
+    assert all("milestone" in t for t in tiers.values())
+    assert sorted(d for d, t in tiers.items() if "quick" in t) == ["d02", "d09"]
+    assert [d for d, t in tiers.items() if "heavy" in t] == ["d25"]
+    # Each document is in exactly one of regression and heavy.
+    assert all(("regression" in t) != ("heavy" in t) for t in tiers.values())

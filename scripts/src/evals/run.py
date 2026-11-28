@@ -5,6 +5,14 @@ scored against its answer key, for each model as the primary.
     python -m evals.run --live   [--stage S] [--model M ...] [--docs d01,d02]
                                  [--split dev]
     python -m evals.run --replay [same options]
+    python -m evals.run --live --tier quick|regression|heavy|milestone
+
+--tier sets the defaults for --docs, --model and --stage from the dataset
+manifest's tiers (docs/adr/0009-measured-evals.md); a flag given still wins.
+Every tier runs qwen3.5:4b as the primary, end to end. quick runs the dev
+documents plus any named with --docs, and its report goes to results/ only,
+as with --no-history; regression runs every document but the heavy tier
+(d25); heavy runs d25; milestone runs every document.
 
 --stage picks what is measured (docs/adr/0009-measured-evals.md):
 
@@ -71,7 +79,7 @@ import llm
 import model_health
 import reset_db
 import settings
-from dataset.build import DATASET_DIR
+from dataset.build import DATASET_DIR, TIERS
 from evals import history, progress, stale
 from evals.cassettes import (
     Cassette,
@@ -396,6 +404,33 @@ def add_eval_user(url: str) -> str:
 # -------------------------------------------------------------------
 # Command line
 # -------------------------------------------------------------------
+def tier_documents(tier: str, dataset_dir: Path = DATASET_DIR) -> list[str]:
+    """The documents the manifest puts in a tier, in manifest order."""
+    entries = documents(dataset_dir)
+    return [d for d, e in entries.items() if tier in e.get("tiers", ())]
+
+
+def apply_tier(args: argparse.Namespace) -> None:
+    """
+    Fill in what --tier sets and no flag gave: the documents, the models
+    (the primary alone) and the stage (e2e). The quick tier adds the
+    documents named with --docs to its own, and is never kept in the
+    committed history. See docs/adr/0009-measured-evals.md.
+    """
+    if args.tier is None:
+        args.stage = args.stage or "e2e"
+        return
+    own = tier_documents(args.tier)
+    if args.tier == "quick":
+        named = [d.strip() for d in (args.docs or "").split(",") if d.strip()]
+        args.docs = ",".join(own + [d for d in named if d not in own])
+        args.no_history = True
+    elif not args.docs:
+        args.docs = ",".join(own)
+    args.models = args.models or [llm.PRIMARY_MODEL]
+    args.stage = args.stage or "e2e"
+
+
 def select(docs: str | None, split: str | None, dataset_dir: Path = DATASET_DIR):
     entries = documents(dataset_dir)
     ids = list(entries) if not docs else [d.strip() for d in docs.split(",")]
@@ -490,7 +525,9 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true", help="call Ollama, record")
     mode.add_argument("--replay", action="store_true", help="answer from cassettes")
-    parser.add_argument("--stage", choices=STAGES, default="e2e")
+    parser.add_argument("--stage", choices=STAGES, help="default: e2e")
+    parser.add_argument("--tier", choices=TIERS,
+                        help="defaults for --docs, --model and --stage")  # fmt: skip
     parser.add_argument("--model", action="append", dest="models")
     parser.add_argument("--docs", help="comma-separated ids, e.g. d02,d09")
     parser.add_argument("--split", choices=["dev", "test", "held_out"])
@@ -501,6 +538,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--known-stale", action="store_true",
                         help="a replay leaves out the listed stale recordings")  # fmt: skip
     args = parser.parse_args(argv)
+    apply_tier(args)
     stage = args.stage
     if args.known_stale and (args.live or stage != "e2e"):
         parser.error("--known-stale is for an end-to-end --replay")
@@ -511,6 +549,8 @@ def main(argv: list[str] | None = None) -> int:
     default = f"{time.strftime('%Y-%m-%d')}-{mode}"
     if stage != "e2e":
         default += f"-{stage}"
+    if args.tier:
+        default += f"-{args.tier}"
     label = args.resume or args.label or default
     live_client = llm._client
     installed = live_digests(live_client, models, args.live)
@@ -528,6 +568,7 @@ def main(argv: list[str] | None = None) -> int:
         dataset=progress.json_hash(manifest()),
         digests=installed,
         selection={"mode": mode, "split": args.split, "stage": stage,
+                   "tier": args.tier,
                    "cassettes": str(args.cassettes.resolve())},
     )  # fmt: skip
     if run_progress is None:
@@ -621,6 +662,7 @@ def main(argv: list[str] | None = None) -> int:
     report = build_report(
         label, runs, manifest(), outcomes=_as_dicts(outcomes), stage=stage
     )
+    report["tier"] = args.tier
     if any(skipped.values()):
         report["not_measured"] = skipped
         print(stale.notice("e2e", skipped))

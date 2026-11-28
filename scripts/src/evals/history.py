@@ -10,6 +10,8 @@ scripts/evals/reports/<name>/ under the same name.
     python -m evals.history     # the scoreboard of every entry, as Markdown
     python -m evals.history --latest STAGE   # the path of the stage's latest
                                              # live entry; nothing if none
+    python -m evals.history --latest e2e --tiers regression,milestone,untiered
+                                             # of those tiers only
 """
 
 import argparse
@@ -165,6 +167,9 @@ def entry(
         "generated_at": report["generated_at"],
         "mode": mode,
         "stage": stage_of(report),
+        # The run's tier (docs/adr/0009-measured-evals.md); None for a run
+        # that named its own documents, and for every run before the tiers.
+        "tier": report.get("tier"),
         "dataset": report["dataset"],
         "code": _code(),
         "prompts": prompt_hashes(),
@@ -204,13 +209,22 @@ def load(directory: Path = HISTORY_DIR) -> list[dict]:
     return sorted(entries, key=lambda e: e["generated_at"])
 
 
-def latest(stage: str, directory: Path = HISTORY_DIR) -> Path | None:
-    """The latest live entry of a stage, by when it was generated."""
+def tier_of(entry: dict) -> str:
+    """An entry's tier; "untiered" for a run without one."""
+    return entry.get("tier") or "untiered"
+
+
+def latest(
+    stage: str, directory: Path = HISTORY_DIR, tiers: list[str] | None = None
+) -> Path | None:
+    """The latest live entry of a stage, by when it was generated; of one of
+    `tiers` only, when given ("untiered" for an entry without a tier)."""
     entries = [
         (e["generated_at"], path)
         for path in directory.glob("*.json")
         if (e := json.loads(path.read_text(encoding="utf-8"))).get("mode") == "live"
         and stage_of(e) == stage
+        and (tiers is None or tier_of(e) in tiers)
     ]
     return max(entries)[1] if entries else None
 
@@ -250,10 +264,10 @@ def _of(c: dict | None) -> str:
 
 def scoreboard(entries: list[dict]) -> str:
     """Every entry's numbers per model, newest first, as a Markdown table."""
-    header = ("| Date | Run | Stage | Commit | Model | Field F1 | Unsafe "
+    header = ("| Date | Run | Stage | Tier | Commit | Model | Field F1 | Unsafe "
               "| Value recall | End state right | Passed every check | Unsafe in those "
               "| Report |")  # fmt: skip
-    lines = [header, "| " + " | ".join("---" for _ in range(12)) + " |"]
+    lines = [header, "| " + " | ".join("---" for _ in range(13)) + " |"]
     for e in reversed(entries):
         commit = (e.get("code") or {}).get("commit", "")[:7] or "-"
         report = e.get("report") or "-"
@@ -262,7 +276,7 @@ def scoreboard(entries: list[dict]) -> str:
             unsafe = f"{m['unsafe']}/{m['clinical_items']}"
             lines.append(
                 f"| {e['generated_at'][:10]} | {e['label']} | {stage_of(e)} | "
-                f"{commit} | `{name}` | "
+                f"{e.get('tier') or '-'} | {commit} | `{name}` | "
                 f"{_pct(m['field_f1'])} | {unsafe} | {_pct(m['value_recall'])} | "
                 f"{_of(r.get('end_state_right'))} | {_of(r.get('auto_verified'))} | "
                 f"{_of(r.get('unsafe_in_verified'))} | {report} |"
@@ -273,9 +287,11 @@ def scoreboard(entries: list[dict]) -> str:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="The history of eval results.")
     parser.add_argument("--latest", metavar="STAGE")
+    parser.add_argument("--tiers", help="with --latest: comma-separated tiers")
     args = parser.parse_args(argv)
     if args.latest:
-        path = latest(args.latest)
+        tiers = args.tiers.split(",") if args.tiers else None
+        path = latest(args.latest, tiers=tiers)
         if path is not None:
             print(path.as_posix())
         return

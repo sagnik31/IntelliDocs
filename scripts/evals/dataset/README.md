@@ -17,7 +17,10 @@ mismatch, an unsupported type), and `expected_end_state` is `needs_review` when
 there are any, else `checks_passed`. `split` is `dev` for the documents used while
 writing and checking the prompts (d02, d09), `held_out` for d18-d24, printed in
 layouts the others don't use and never to be used when changing a prompt or a
-check, and `test` for the rest; eval reports keep them apart.
+check, and `test` for the rest; eval reports keep them apart. `tiers` names
+the eval tiers a document runs in (`python -m evals.run --tier`): `quick` for
+the dev documents, `heavy` for d25 (parsed in parts, its last page read again in
+halves), `regression` for every other document, and `milestone` for all.
 
 ## Patients
 

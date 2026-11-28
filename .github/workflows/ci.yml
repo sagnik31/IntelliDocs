@@ -193,10 +193,12 @@ jobs:
       - name: Compare with the latest committed live run
         if: steps.cassettes.outputs.found == 'true'
         # Fails when unsafe errors rise or the routing or recall measures
-        # fall beyond the tolerances in evals/compare.py.
+        # fall beyond the tolerances in evals/compare.py. The baseline is the
+        # latest regression or milestone run (not a heavy one, which measured
+        # d25 alone), over its own models and documents (--subset).
         run: |
-          latest="$(python -m evals.history --latest e2e)"
+          latest="$(python -m evals.history --latest e2e --tiers regression,milestone,untiered)"
           if [ -z "$latest" ]; then
             echo "No committed end-to-end live run to compare with."; exit 0
           fi
-          python -m evals.compare "$latest" "$RUNNER_TEMP/replay/report.json" --known-stale
+          python -m evals.compare "$latest" "$RUNNER_TEMP/replay/report.json" --known-stale --subset

@@ -15,6 +15,7 @@ from pathlib import Path
 from dataset.content import (
     DEV_DOCUMENTS,
     DOCUMENTS,
+    HEAVY_DOCUMENTS,
     HELD_OUT_DOCUMENTS,
     PATIENTS,
     UPLOAD_ORDER,
@@ -64,6 +65,7 @@ def _entry(doc: Doc, key) -> dict:
         "cases": doc.cases,
         "notes": doc.notes,
         "split": _split(doc.id),
+        "tiers": tiers(doc.id),
         "expected_end_state": "needs_review"
         if doc.expected_signals
         else "checks_passed",
@@ -75,6 +77,19 @@ def _split(doc_id: str) -> str:
     if doc_id in DEV_DOCUMENTS:
         return "dev"
     return "held_out" if doc_id in HELD_OUT_DOCUMENTS else "test"
+
+
+# The eval tiers (docs/adr/0009-measured-evals.md), widest last: every
+# document is in the milestone tier, the dev ones in the quick tier too, and
+# each one in either the regression or the heavy tier.
+TIERS = ("quick", "regression", "heavy", "milestone")
+
+
+def tiers(doc_id: str) -> list[str]:
+    """The eval tiers a document runs in."""
+    found = ["quick"] if doc_id in DEV_DOCUMENTS else []
+    found.append("heavy" if doc_id in HEAVY_DOCUMENTS else "regression")
+    return found + ["milestone"]
 
 
 def _iso(value):
@@ -160,7 +175,10 @@ mismatch, an unsupported type), and `expected_end_state` is `needs_review` when
 there are any, else `checks_passed`. `split` is `dev` for the documents used while
 writing and checking the prompts (d02, d09), `held_out` for d18-d24, printed in
 layouts the others don't use and never to be used when changing a prompt or a
-check, and `test` for the rest; eval reports keep them apart.
+check, and `test` for the rest; eval reports keep them apart. `tiers` names
+the eval tiers a document runs in (`python -m evals.run --tier`): `quick` for
+the dev documents, `heavy` for d25 (parsed in parts, its last page read again in
+halves), `regression` for every other document, and `milestone` for all.
 
 ## Patients
 

@@ -236,3 +236,69 @@ def test_the_latest_entry_of_a_stage_is_not_another_stage_s_of_the_same_day(
 def test_the_committed_baseline_is_an_end_to_end_run():
     path = history.latest("e2e")
     assert path is not None and history.stage_of(history.read(path)) == "e2e"
+
+
+# -------------------------------------------------------------------
+# Tiers (docs/adr/0009-measured-evals.md)
+# -------------------------------------------------------------------
+def test_an_entry_names_its_tier(report):
+    assert history.entry(report, mode="live")["tier"] is None
+    tiered = history.entry({**report, "tier": "regression"}, mode="live")
+    assert tiered["tier"] == "regression"
+
+
+def test_the_latest_entry_can_be_of_some_tiers_only(tmp_path, entry):
+    for name, at, tier in (
+        ("old-full", "2026-11-22T10:00:00+00:00", None),
+        ("regression", "2026-11-30T10:00:00+00:00", "regression"),
+        ("heavy", "2026-12-01T10:00:00+00:00", "heavy"),
+    ):
+        data = {**entry, "generated_at": at, "tier": tier}
+        (tmp_path / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+    assert history.latest("e2e", tmp_path).stem == "heavy"
+    wide = ["regression", "milestone", "untiered"]
+    assert history.latest("e2e", tmp_path, tiers=wide).stem == "regression"
+    assert history.latest("e2e", tmp_path, tiers=["untiered"]).stem == "old-full"
+    assert history.latest("e2e", tmp_path, tiers=["milestone"]) is None
+
+
+def test_the_scoreboard_shows_the_tier(entry):
+    board = history.scoreboard([{**entry, "tier": "heavy"}])
+    assert "| Tier |" in board and "| heavy |" in board
+
+
+@pytest.fixture
+def narrower(report, tmp_path):
+    """A run of the report's first document only, and the report itself."""
+    entry_docs = history.entry(report, mode="live")
+    first = {**entry_docs}
+    ids = entry_docs["documents"][selfcheck.LABEL][:1]
+    first["documents"] = {selfcheck.LABEL: ids}
+    first["models"] = {
+        selfcheck.LABEL: history.restricted(report["models"][selfcheck.LABEL], ids)
+    }
+    a = history.write_entry(first, tmp_path / "a")
+    b_dir = tmp_path / "b"
+    write_report(report, b_dir)
+    return a, b_dir / "report.json"
+
+
+def test_with_subset_a_wider_run_is_compared_over_the_narrower_s_documents(
+    narrower, capsys
+):
+    a, b = narrower
+    assert compare.main([str(a), str(b)]) == 2
+    assert compare.main([str(a), str(b), "--subset"]) == 0
+    assert "PASS" in capsys.readouterr().out
+
+
+def test_with_subset_a_document_the_wider_run_missed_is_still_refused(
+    narrower, report, tmp_path, capsys
+):
+    a, _ = narrower
+    model = copy.deepcopy(report["models"][selfcheck.LABEL])
+    model["documents"] = model["documents"][1:]
+    missing = {**report, "models": {selfcheck.LABEL: model}}
+    write_report(missing, tmp_path / "c")
+    assert compare.main([str(a), str(tmp_path / "c" / "report.json"), "--subset"]) == 2
+    assert "only in A" in capsys.readouterr().err

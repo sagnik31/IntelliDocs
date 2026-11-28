@@ -516,3 +516,72 @@ def test_after_both_stages_an_e2e_run_calls_the_model_only_where_it_differs(
     e2e = json.loads((tmp_path / "e" / "report.json").read_text(encoding="utf-8"))
     (doc,) = e2e["models"][MODEL]["documents"]
     assert doc["record"]["all_fields"]["f1"] == 1.0
+
+
+# -------------------------------------------------------------------
+# Tiers (docs/adr/0009-measured-evals.md)
+# -------------------------------------------------------------------
+def tier_args(argv):
+    """The arguments main() would run with, after --tier's defaults."""
+    import argparse
+
+    args = argparse.Namespace(tier=None, docs=None, models=None, stage=None,
+                              no_history=False)  # fmt: skip
+    for flag, value in argv.items():
+        setattr(args, flag, value)
+    runner.apply_tier(args)
+    return args
+
+
+def test_the_tiers_come_from_the_manifest():
+    every = list(runner.documents())
+    assert runner.tier_documents("quick") == ["d02", "d09"]
+    assert runner.tier_documents("heavy") == ["d25"]
+    assert runner.tier_documents("regression") == [d for d in every if d != "d25"]
+    assert runner.tier_documents("milestone") == every
+
+
+def test_a_tier_runs_the_primary_end_to_end_on_its_documents():
+    args = tier_args({"tier": "regression"})
+    assert args.models == [llm.PRIMARY_MODEL] and args.stage == "e2e"
+    assert "d25" not in args.docs.split(",") and len(args.docs.split(",")) == 24
+    assert not args.no_history
+
+
+def test_flags_given_win_over_the_tier():
+    args = tier_args({"tier": "heavy", "docs": "d01", "models": ["m"],
+                      "stage": "vision"})  # fmt: skip
+    assert (args.docs, args.models, args.stage) == ("d01", ["m"], "vision")
+
+
+def test_the_quick_tier_adds_the_named_documents_and_keeps_no_history():
+    args = tier_args({"tier": "quick", "docs": "d05,d09"})
+    assert args.docs == "d02,d09,d05"
+    assert args.no_history
+
+
+def test_without_a_tier_nothing_changes_but_the_default_stage():
+    args = tier_args({"docs": "d05"})
+    assert (args.docs, args.models, args.stage) == ("d05", None, "e2e")
+
+
+def test_a_quick_live_run_writes_to_the_ignored_results_only(no_model_run):
+    assert runner.main(["--live", "--tier", "quick", "--label", "q"]) == 0
+    report = json.loads(
+        (no_model_run / "results" / "q" / "report.json").read_text(encoding="utf-8")
+    )
+    assert report["tier"] == "quick"
+    assert sorted(report["models"]) == [MODEL]
+    assert [d["document_id"] for d in report["models"][MODEL]["documents"]] == [
+        "d02", "d09"
+    ]  # fmt: skip
+    assert not (no_model_run / "history").exists()
+
+
+def test_a_regression_run_names_its_tier_in_its_history_entry(no_model_run):
+    assert runner.main(["--live", "--tier", "regression"]) == 0
+    (entry_path,) = (no_model_run / "history").glob("*.json")
+    assert entry_path.stem.endswith("-live-regression")
+    entry = json.loads(entry_path.read_text(encoding="utf-8"))
+    assert entry["tier"] == "regression"
+    assert "d25" not in entry["documents"][MODEL]

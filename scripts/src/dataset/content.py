@@ -1834,3 +1834,8 @@ DEV_DOCUMENTS = ("d02", "d09")
 # Documents in layouts the others don't use, for measuring only: never look
 # at them while changing a prompt or a check.
 HELD_OUT_DOCUMENTS = ("d18", "d19", "d20", "d21", "d22", "d23", "d24")
+# Documents too costly for every regression run: d25 is parsed in parts and its
+# last page read again in halves, and alone took a fifth or more of a live run.
+# They run when that code or a token cap changes, and at milestones. See
+# docs/adr/0009-measured-evals.md.
+HEAVY_DOCUMENTS = ("d25",)

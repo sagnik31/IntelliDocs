@@ -1,7 +1,7 @@
 """
 Compare two eval runs and gate the second on the first.
 
-    python -m evals.compare A B [--known-stale]
+    python -m evals.compare A B [--known-stale] [--subset]
 
 A and B are history entries (scripts/evals/history/*.json) or report.json
 files. For each model in A, B must have it too, and each metric may move
@@ -15,7 +15,11 @@ says what differs and exits 2 without a table, since a change in the
 documents moves every number for a reason that is not the change tested.
 With --known-stale the documents on the list of stale recordings
 (evals/stale.py) are taken out of A first, its numbers worked out again from
-its full report; B must then have run exactly the rest.
+its full report; B must then have run exactly the rest. With --subset, B
+(a report.json) may have run more models and documents than A, and only A's
+are compared, B's numbers worked out again over them: CI replays every
+recorded document but gates on the latest regression or milestone run, which
+may have measured fewer (docs/adr/0009-measured-evals.md).
 
 Tolerances are defaults, chosen for a small dataset where one item
 moves field F1 by about half a point; tighten them as the dataset grows.
@@ -100,6 +104,21 @@ def unlike(a: dict, b: dict) -> list[str]:
     return why
 
 
+def within(a: dict, b: dict, report: dict) -> dict:
+    """B narrowed to A's models and documents, its numbers worked out again
+    from its full report. What A ran and B didn't is still missing, so
+    `unlike` still refuses it."""
+    if "models" not in report or "report_version" not in report:
+        raise SystemExit("--subset needs B to be a report.json")
+    models, docs = {}, {}
+    for model, ids in a["documents"].items():
+        if model not in report["models"]:
+            continue
+        docs[model] = sorted(set(b["documents"].get(model) or ()) & set(ids))
+        models[model] = restricted(report["models"][model], docs[model])
+    return {**b, "models": models, "documents": docs}
+
+
 def compare(a: dict, b: dict) -> list[Check]:
     checks = []
     for model, before_m in a["models"].items():
@@ -146,10 +165,13 @@ def render(a: dict, b: dict, checks: list[Check]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    known_stale = "--known-stale" in argv
-    argv = [a for a in argv if a != "--known-stale"]
+    known_stale, subset = "--known-stale" in argv, "--subset" in argv
+    argv = [a for a in argv if a not in ("--known-stale", "--subset")]
     if len(argv) != 2:
-        print("usage: python -m evals.compare A B [--known-stale]", file=sys.stderr)
+        print(
+            "usage: python -m evals.compare A B [--known-stale] [--subset]",
+            file=sys.stderr,
+        )
         return 2
     a, b = read(Path(argv[0])), read(Path(argv[1]))
     if known_stale:
@@ -163,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
             m: restricted(report["models"][m], a["documents"][m]) for m in a["models"]
         }
         print(stale.notice("e2e", listed))
+    if subset:
+        b = within(a, b, json.loads(Path(argv[1]).read_text(encoding="utf-8")))
     why = unlike(a, b)
     if why:
         print("not comparable: " + "; ".join(why), file=sys.stderr)
