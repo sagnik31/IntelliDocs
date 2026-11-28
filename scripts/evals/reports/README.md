@@ -19,4 +19,4 @@ A prompt-injection run (`python -m evals.injection --live`) has a folder of its 
 
 [`SUITE-PROGRESS.md`](SUITE-PROGRESS.md) holds the first suite's progress notes: the order of the runs, their timings and what was seen along the way.
 
-These runs, and the replies behind them, came before [ADR 0013](../../../docs/adr/0013-model-choice-after-the-first-live-evals.md)'s changes, and some of the replies no longer match their requests: see [Limitations](../../../docs/limitations.md).
+The 2026-11-22 runs came before [ADR 0013](../../../docs/adr/0013-model-choice-after-the-first-live-evals.md)'s changes. The end-to-end and injection recordings those changes made stale were recorded again on 2026-11-27 without a report of their own; what a replay of them gives is on [Live eval results](../../../docs/eval-results.md#under-the-current-code), and which recordings still miss is on [Limitations](../../../docs/limitations.md).

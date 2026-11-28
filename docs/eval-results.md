@@ -86,10 +86,10 @@ Findings 1 and 2 have the 2026-11-22 numbers and the current ones; the rest are 
 
 ## Report oddities
 
-These were seen during the suite and left as reported, since no code changed during it:
+These were seen during the suite and left as reported, since no code changed during it. The first three were fixed on 2026-11-28; the committed reports and history entries keep what they were generated with.
 
-- The vision report shows 0 in every document-count column, although all 25 documents were scored.
-- The reasoning and end-to-end reports count unsafe errors over 204 clinical items in the model choice, and over 236 or 245 items in the overview table.
-- History entries say `dirty: true`, while the resume fingerprint saw no change outside the eval outputs.
-- The end-to-end stage called the models on most documents, even ones the vision run read exactly.
+- The vision report shows 0 in every document-count column, although all 25 documents were scored. Fixed: a vision report counts the documents it read.
+- The reasoning and end-to-end reports count unsafe errors over 204 clinical items in the model choice, and over 236 or 245 items in the overview table. Both counts are intended: the gate counts unsafe errors per clinical item of the keys, and the table's interval counts items with an unsafe error of every item checked, invented ones and dates included. A report now shows the gate's own row and says how the two differ.
+- History entries say `dirty: true`, while the resume fingerprint saw no change outside the eval outputs. Fixed: an entry is dirty only for changes outside the eval outputs.
+- The end-to-end stage called the models on most documents, even ones the vision run read exactly. Not explained yet; it needs a live run to check.
 - The repair and injection evals write no history entry, and the tool probe writes only to the gitignored `results/`. Its output was copied into the reports folder.

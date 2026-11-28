@@ -60,7 +60,7 @@ Measured on a committed synthetic dataset of 25 documents for 6 fictional patien
 | The checks alone, without a model (`python -m evals.faultcheck`) | Result |
 |---|---|
 | Injected faults caught | 1397/1429 (97.8%, 95% CI 96.9%-98.4%) |
-| Faults in a value, unit, strength, frequency or date caught | all |
+| Faults in a value, unit, strength, frequency or date caught | all, but for 6 of 154 units left out (results printed as lines, with no unit column) |
 | Dropped lab results caught | 161/167 |
 | Value misreads in the transcription caught | 110/130 (all 20 missed were on pages without a text layer) |
 
@@ -127,7 +127,7 @@ Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, s
 
 ## Roadmap
 
-- A second live eval run, to measure ADR 0013's new checks and re-record the replies they changed; then, if the checks aren't enough, a larger local model for parsing
+- A full live eval run under the current checks (so far measured by a replay, with the 13 changed recordings re-recorded), the reasoning stage and the overview included; then, if the checks still aren't enough, a larger local model for parsing
 - The MCP client eval
 - A recorded walk-through of the app
 - A clinical pilot on a hospital's own documents, after the deployment work it needs (encryption at rest, TLS, single sign-on, integration with hospital systems)
