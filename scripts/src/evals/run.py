@@ -12,7 +12,17 @@ manifest's tiers (docs/adr/0009-measured-evals.md); a flag given still wins.
 Every tier runs qwen3.5:4b as the primary, end to end. quick runs the dev
 documents plus any named with --docs, and its report goes to results/ only,
 as with --no-history; regression runs every document but the heavy tier
-(d25); heavy runs d25; milestone runs every document.
+(d25); heavy runs d25; milestone runs every document, cold (--fresh).
+
+A live run is incremental: it answers every request whose key is unchanged
+from its own previous recording (the same model, document and stage), and an
+e2e run from the vision and reasoning recordings too, and calls Ollama only
+on a miss. A recorded reply is reused only when its model digest is the
+installed one. Every reply, reused or not, goes into the new cassette, so the
+run replays on its own; the report counts live against reused calls, and the
+reused replies' recorded model time is added to each document's time.
+--fresh reuses nothing: a cold pass, which a milestone runs to confirm the
+recorded replies still match. See docs/adr/0009-measured-evals.md.
 
 --stage picks what is measured (docs/adr/0009-measured-evals.md):
 
@@ -194,16 +204,29 @@ def run_one(
     )
 
 
-def earlier_cassette(model: str, doc_id: str, root: Path) -> Cassette | None:
+def earlier_cassette(
+    model: str, doc_id: str, root: Path, stage: str = "e2e"
+) -> Cassette | None:
     """
-    What the vision and reasoning runs recorded for this model and
-    document, as one cassette; None when neither did. A live e2e run
-    answers from it every request it holds: each page's reading, and, when
-    the model read the pages exactly as the expected transcription, the
-    classify and parse requests too, which are then the reasoning run's.
+    What earlier live runs recorded for this model and document, as one
+    cassette; None when nothing was. A live run answers from it every
+    request it holds. First the stage's own previous recording, then, for
+    e2e, what the vision and reasoning runs recorded: each page's reading,
+    and, when the model read the pages exactly as the expected
+    transcription, the classify and parse requests too, which are then the
+    reasoning run's. A request the own recording holds is answered from it
+    alone, so a request made twice isn't answered twice over.
     """
-    paths = [cassette_path(model, doc_id, root, s) for s in ("vision", "reasoning")]
-    entries = [e for p in paths if p.exists() for e in Cassette.load(p).entries]
+    stages = [stage] + (["vision", "reasoning"] if stage == "e2e" else [])
+    entries, own = [], set()
+    for i, s in enumerate(stages):
+        path = cassette_path(model, doc_id, root, s)
+        if not path.exists():
+            continue
+        found = Cassette.load(path).entries
+        entries += [e for e in found if e.request not in own]
+        if i == 0:
+            own = {e.request for e in found}
     return Cassette(entries) if entries else None
 
 
@@ -261,9 +284,8 @@ def result_of(
     else:
         pages = None
     rec, trans = scores_of(doc_id, record, pages, stage, dataset_dir)
-    return DocumentResult(doc_id, rec, trans, data["seconds"]), Outcome(
-        **data["outcome"]
-    )
+    result = DocumentResult(doc_id, rec, trans, data["seconds"], data.get("calls"))
+    return result, Outcome(**data["outcome"])
 
 
 def run_model(
@@ -413,7 +435,8 @@ def tier_documents(tier: str, dataset_dir: Path = DATASET_DIR) -> list[str]:
 def apply_tier(args: argparse.Namespace) -> None:
     """
     Fill in what --tier sets and no flag gave: the documents, the models
-    (the primary alone) and the stage (e2e). The quick tier adds the
+    (the primary alone) and the stage (e2e); a live milestone run is cold
+    (--fresh). The quick tier adds the
     documents named with --docs to its own, and is never kept in the
     committed history. See docs/adr/0009-measured-evals.md.
     """
@@ -427,6 +450,8 @@ def apply_tier(args: argparse.Namespace) -> None:
         args.no_history = True
     elif not args.docs:
         args.docs = ",".join(own)
+    if args.tier == "milestone" and getattr(args, "live", False):
+        args.fresh = True  # a milestone is a cold pass
     args.models = args.models or [llm.PRIMARY_MODEL]
     args.stage = args.stage or "e2e"
 
@@ -535,6 +560,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
     parser.add_argument("--no-history", action="store_true")
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     parser.add_argument("--known-stale", action="store_true",
                         help="a replay leaves out the listed stale recordings")  # fmt: skip
     args = parser.parse_args(argv)
@@ -542,6 +569,8 @@ def main(argv: list[str] | None = None) -> int:
     stage = args.stage
     if args.known_stale and (args.live or stage != "e2e"):
         parser.error("--known-stale is for an end-to-end --replay")
+    if args.fresh and not args.live:
+        parser.error("--fresh is for a --live run")
 
     models = args.models or [llm.PRIMARY_MODEL, llm.FALLBACK_MODEL]
     doc_ids = select(args.docs, args.split)
@@ -568,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
         dataset=progress.json_hash(manifest()),
         digests=installed,
         selection={"mode": mode, "split": args.split, "stage": stage,
-                   "tier": args.tier,
+                   "tier": args.tier, "fresh": args.fresh,
                    "cassettes": str(args.cassettes.resolve())},
     )  # fmt: skip
     if run_progress is None:
@@ -585,8 +614,10 @@ def main(argv: list[str] | None = None) -> int:
                 if args.live:
                     cassettes[doc_id] = Cassette()
                     recording = RecordingClient(live_client, cassettes[doc_id])
-                    earlier = earlier_cassette(model, doc_id, args.cassettes)
-                    if stage != "e2e" or earlier is None:
+                    earlier = None
+                    if not args.fresh:
+                        earlier = earlier_cassette(model, doc_id, args.cassettes, stage)
+                    if earlier is None:
                         return recording
                     reused[doc_id] = ReusingClient(
                         earlier, recording, expect_digests=installed
@@ -610,9 +641,11 @@ def main(argv: list[str] | None = None) -> int:
             ):  # fmt: skip
                 digests = cassettes[doc_id].digests() if doc_id in cassettes else {}
                 n = reused[doc_id].reused if doc_id in reused else 0
+                made = len(cassettes[doc_id].entries) if doc_id in cassettes else 0
+                calls = {"live": made - n, "reused": n} if args.live else None
                 run_progress.save(
                     progress.unit_id(model, doc_id),
-                    unit_data(final, outcome, seconds, digests=digests, reused=n),
+                    unit_data(final, outcome, seconds, digests=digests, calls=calls),
                     seconds=seconds,
                     end=outcome.end_state,
                 )
@@ -663,6 +696,7 @@ def main(argv: list[str] | None = None) -> int:
         label, runs, manifest(), outcomes=_as_dicts(outcomes), stage=stage
     )
     report["tier"] = args.tier
+    report["fresh"] = bool(args.live and args.fresh)
     if any(skipped.values()):
         report["not_measured"] = skipped
         print(stale.notice("e2e", skipped))

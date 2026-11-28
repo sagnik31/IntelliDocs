@@ -170,6 +170,10 @@ def entry(
         # The run's tier (docs/adr/0009-measured-evals.md); None for a run
         # that named its own documents, and for every run before the tiers.
         "tier": report.get("tier"),
+        # A cold pass reused no recorded reply; an incremental run did, and
+        # `calls` says how many of each model's calls (docs/adr/0009).
+        "fresh": bool(report.get("fresh")),
+        "calls": {n: m.get("calls") for n, m in report["models"].items()},
         "dataset": report["dataset"],
         "code": _code(),
         "prompts": prompt_hashes(),

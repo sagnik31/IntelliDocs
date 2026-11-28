@@ -46,6 +46,9 @@ class DocumentResult:
     record: DocumentScore | None  # None in a vision run, which makes no record
     transcription: TranscriptionScore | None = None
     seconds: float | None = None  # wall time for the document's run
+    # A live run's model calls: {"live": made, "reused": answered from an
+    # earlier recording}; None for a replay.
+    calls: dict | None = None
 
 
 @dataclass
@@ -93,6 +96,7 @@ def build_report(
             # of scored records, so it is 0 in a vision run, which has none.
             "document_count": len(run.documents),
             "seconds_per_document": run.seconds_per_document,
+            "calls": _calls(run.documents),
             "summary": total.as_dict(),
             "transcription": trans.as_dict() if trans else None,
             "cases": {case: _case_row(run, ids) for case, ids in sorted(cases.items())},
@@ -106,6 +110,7 @@ def build_report(
                         d.transcription.as_dict() if d.transcription else None
                     ),
                     "seconds": d.seconds,
+                    "calls": d.calls,
                     "outcome": outcomes.get(run.model, {}).get(d.document_id),
                 }
                 for d in sorted(run.documents, key=lambda d: d.document_id)
@@ -231,6 +236,41 @@ def _case_row(run: ModelRun, ids: set[str]) -> dict:
 # -------------------------------------------------------------------
 # Markdown
 # -------------------------------------------------------------------
+def _calls(docs: list[DocumentResult]) -> dict | None:
+    """A run's model calls, live and reused, over its documents; None when no
+    document counted them (a replay)."""
+    counted = [d.calls for d in docs if d.calls is not None]
+    if not counted:
+        return None
+    return {k: sum(c.get(k, 0) for c in counted) for k in ("live", "reused")}
+
+
+def _run_lines(report: dict) -> list[str]:
+    """The run's tier, whether it was a cold pass, and its model calls."""
+    lines = []
+    if report.get("tier") or report.get("fresh"):
+        what = f"Tier {report['tier']}" if report.get("tier") else "No tier"
+        cold = (
+            "a cold pass (nothing reused)"
+            if report.get("fresh")
+            else "reusing unchanged requests"
+        )
+        lines.append(f"{what}; {cold}.")
+    calls = [
+        f"`{name}` {c['live']} live, {c['reused']} reused"
+        for name, m in report["models"].items()
+        if (c := m.get("calls"))
+    ]
+    if calls:
+        lines.append(
+            "Model calls (reused: answered from an earlier recording of the same "
+            "request; their recorded time counts in the document's time): "
+            + "; ".join(calls)
+            + "."
+        )
+    return ["", *lines] if lines else []
+
+
 def render_markdown(report: dict) -> str:
     models = report["models"]
     names = list(models)
@@ -241,6 +281,7 @@ def render_markdown(report: dict) -> str:
         f"{report['dataset'] or 'unnamed'}; stage {stage} ({STAGE_TEXT[stage]}); "
         "models: " + (", ".join(f"`{m}`" for m in names) or "none") + "."
     )
+    out += _run_lines(report)
     for model, left_out in report.get("not_measured", {}).items():
         if left_out:
             out += ["", f"**Not measured** (stale recordings), `{model}`: "

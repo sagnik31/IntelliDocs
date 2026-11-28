@@ -288,9 +288,10 @@ def test_a_killed_run_resumes_to_the_report_of_an_uninterrupted_one(
     assert not (progress.RESULTS_DIR / "whole").exists()  # removed once reported
 
     # Killed during the second document: the first is kept, the second not.
+    # A cold pass (--fresh), so it calls the model as the first run did.
     model_client.replies[MODEL] = replies_for("d09", "lab_report") + [Killed()]
     with pytest.raises(Killed):
-        runner.main(live_args(tmp_path, "cut", "--label", "cut"))
+        runner.main(live_args(tmp_path, "cut", "--label", "cut", "--fresh"))
     units = progress.RESULTS_DIR / "cut" / "progress" / "units"
     (kept,) = units.iterdir()
     assert kept.name.startswith(f"{MODEL.replace(':', '_')}_d09-")
@@ -299,13 +300,27 @@ def test_a_killed_run_resumes_to_the_report_of_an_uninterrupted_one(
 
     # A new start under the same name is refused; --resume carries on.
     model_client.replies[MODEL] = replies_for("d02", "prescription")
-    assert runner.main(live_args(tmp_path, "cut", "--label", "cut")) == 2
+    assert runner.main(live_args(tmp_path, "cut", "--label", "cut", "--fresh")) == 2
     assert "already has progress" in capsys.readouterr().err
     calls = len(model_client.calls)
-    assert runner.main(live_args(tmp_path, "cut", "--resume", "cut")) == 0
+    assert runner.main(live_args(tmp_path, "cut", "--resume", "cut", "--fresh")) == 0
     assert len(model_client.calls) - calls == len(replies_for("d02", "prescription"))
     assert "resuming cut: 1 of 2 units done" in capsys.readouterr().out
-    assert comparable(tmp_path / "cut") == whole
+    cut = comparable(tmp_path / "cut")
+    assert cut.pop("fresh") and not whole.pop("fresh")
+    assert cut == whole
+
+
+@pytest.mark.db
+def test_a_resume_is_refused_when_it_would_change_cold_to_incremental(
+    eval_db, model_client, tmp_path, capsys
+):
+    model_client.digests.update({MODEL: "sha256:abc", llm.FALLBACK_MODEL: "sha256:d"})
+    model_client.replies[MODEL] = replies_for("d09", "lab_report") + [Killed()]
+    with pytest.raises(Killed):
+        runner.main(live_args(tmp_path, "k", "--label", "k", "--fresh"))
+    assert runner.main(live_args(tmp_path, "k", "--resume", "k")) == 2
+    assert "can't be resumed" in capsys.readouterr().err
 
 
 @pytest.mark.db
@@ -585,3 +600,159 @@ def test_a_regression_run_names_its_tier_in_its_history_entry(no_model_run):
     entry = json.loads(entry_path.read_text(encoding="utf-8"))
     assert entry["tier"] == "regression"
     assert "d25" not in entry["documents"][MODEL]
+
+
+# -------------------------------------------------------------------
+# Incremental live runs (docs/adr/0009-measured-evals.md)
+# -------------------------------------------------------------------
+def report_of(tmp_path, label) -> dict:
+    return json.loads((tmp_path / label / "report.json").read_text(encoding="utf-8"))
+
+
+def calls_of(report) -> dict:
+    return report["models"][MODEL]["calls"]
+
+
+@pytest.fixture
+def digests(model_client):
+    model_client.digests[MODEL] = "sha256:abc"
+    model_client.digests[llm.FALLBACK_MODEL] = "sha256:def"
+    return model_client
+
+
+@pytest.mark.db
+def test_a_second_live_run_answers_every_unchanged_request_from_the_first(
+    eval_db, digests, tmp_path, history_dir
+):
+    model_client = digests
+    model_client.replies[MODEL] = replies_for("d09", "lab_report")
+    assert runner.main(stage_args(tmp_path, "e2e", "one")) == 0
+    first = report_of(tmp_path, "one")
+    assert calls_of(first) == {"live": 3, "reused": 0}
+    path = runner.cassette_path(MODEL, "d09", tmp_path / "c")
+    recorded = path.read_bytes()
+
+    calls = len(model_client.calls)
+    assert runner.main(stage_args(tmp_path, "e2e", "two")) == 0
+    assert len(model_client.calls) == calls  # nothing changed: no model call
+    second = report_of(tmp_path, "two")
+    assert calls_of(second) == {"live": 0, "reused": 3}
+    assert second["models"][MODEL]["documents"][0]["calls"] == calls_of(second)
+    assert second["models"][MODEL]["summary"] == first["models"][MODEL]["summary"]
+    assert path.read_bytes() == recorded  # the new cassette holds every reply
+    assert "0 live, 3 reused" in (tmp_path / "two" / "report.md").read_text("utf-8")
+
+
+@pytest.mark.db
+def test_after_a_prompt_change_only_the_changed_requests_reach_the_model(
+    eval_db, digests, tmp_path, history_dir, monkeypatch
+):
+    model_client = digests
+    model_client.replies[MODEL] = replies_for("d09", "lab_report")
+    assert runner.main(stage_args(tmp_path, "e2e", "one")) == 0
+
+    real = nodes.prompt
+    monkeypatch.setattr(
+        nodes, "prompt", lambda name: real(name) + ("\nNew rule." if name == "parse_lab_report" else "")
+    )  # fmt: skip
+    model_client.replies[MODEL] = replies_for("d09", "lab_report")[-1:]
+    calls = len(model_client.calls)
+    assert runner.main(stage_args(tmp_path, "e2e", "two")) == 0
+    assert len(model_client.calls) - calls == 1  # the parse alone
+    assert calls_of(report_of(tmp_path, "two")) == {"live": 1, "reused": 2}
+
+    # The new cassette replays on its own, under the changed prompt.
+    calls = len(model_client.calls)
+    assert runner.main(stage_args(tmp_path, "e2e", "r", "--replay")) == 0
+    assert len(model_client.calls) == calls
+
+
+@pytest.mark.db
+def test_a_fresh_run_reuses_nothing(eval_db, digests, tmp_path, history_dir):
+    model_client = digests
+    model_client.replies[MODEL] = replies_for("d09", "lab_report")
+    assert runner.main(stage_args(tmp_path, "e2e", "one")) == 0
+    model_client.replies[MODEL] = replies_for("d09", "lab_report")
+    calls = len(model_client.calls)
+    assert runner.main([*stage_args(tmp_path, "e2e", "cold"), "--fresh"]) == 0
+    assert len(model_client.calls) - calls == 3
+    cold = report_of(tmp_path, "cold")
+    assert calls_of(cold) == {"live": 3, "reused": 0}
+    assert cold["fresh"] is True
+    assert "a cold pass" in (tmp_path / "cold" / "report.md").read_text("utf-8")
+
+
+@pytest.mark.db
+def test_a_reply_recorded_with_another_model_build_is_not_reused(
+    eval_db, digests, tmp_path, history_dir
+):
+    model_client = digests
+    model_client.replies[MODEL] = replies_for("d09", "lab_report")
+    assert runner.main(stage_args(tmp_path, "e2e", "one")) == 0
+    model_client.digests[MODEL] = "sha256:newer"
+    model_client.replies[MODEL] = replies_for("d09", "lab_report")
+    calls = len(model_client.calls)
+    assert runner.main(stage_args(tmp_path, "e2e", "two")) == 0
+    assert len(model_client.calls) - calls == 3
+    assert calls_of(report_of(tmp_path, "two")) == {"live": 3, "reused": 0}
+
+
+@pytest.mark.db
+def test_a_stage_run_reuses_its_own_previous_recording(
+    eval_db, digests, tmp_path, history_dir
+):
+    model_client = digests
+    model_client.replies[MODEL] = page_replies("d09")
+    assert runner.main(stage_args(tmp_path, "vision", "one")) == 0
+    calls = len(model_client.calls)
+    assert runner.main(stage_args(tmp_path, "vision", "two")) == 0
+    assert len(model_client.calls) == calls
+    assert calls_of(report_of(tmp_path, "two")) == {"live": 0, "reused": 1}
+
+
+def entry_for(request: str, reply: str):
+    from evals.cassettes import Entry
+
+    return Entry(model=MODEL, digest="sha256:abc", request=request, prompt="p",
+                 input="i", options="o", reply=reply, done_reason="stop")  # fmt: skip
+
+
+def test_the_own_recording_answers_before_the_stages_and_only_once(tmp_path):
+    root = tmp_path / "c"
+    Cassette([entry_for("page", "own page"), entry_for("parse", "own parse")]).save(
+        runner.cassette_path(MODEL, "d09", root)
+    )
+    Cassette([entry_for("page", "vision page"), entry_for("other", "v")]).save(
+        runner.cassette_path(MODEL, "d09", root, "vision")
+    )
+    merged = runner.earlier_cassette(MODEL, "d09", root)
+    assert [(e.request, e.reply) for e in merged.entries] == [
+        ("page", "own page"), ("parse", "own parse"), ("other", "v")
+    ]  # fmt: skip
+    # A stage other than e2e reuses its own recording alone.
+    vision = runner.earlier_cassette(MODEL, "d09", root, "vision")
+    assert [e.reply for e in vision.entries] == ["vision page", "v"]
+    assert runner.earlier_cassette(MODEL, "d09", root, "reasoning") is None
+
+
+def test_a_live_milestone_run_is_cold_and_a_replay_of_it_is_not_refused():
+    live = tier_args({"tier": "milestone", "live": True, "fresh": False})
+    assert live.fresh and live.docs.split(",") == list(runner.documents())
+    replay = tier_args({"tier": "milestone", "live": False, "fresh": False})
+    assert not replay.fresh
+
+
+def test_fresh_is_only_for_a_live_run(capsys):
+    with pytest.raises(SystemExit):
+        runner.main(["--replay", "--fresh"])
+    assert "--fresh is for a --live run" in capsys.readouterr().err
+
+
+def test_a_history_entry_says_whether_it_was_cold_and_counts_the_calls(
+    no_model_run,
+):
+    assert runner.main(["--live", "--tier", "milestone", "--label", "m"]) == 0
+    (entry_path,) = (no_model_run / "history").glob("*.json")
+    entry = json.loads(entry_path.read_text(encoding="utf-8"))
+    assert entry["fresh"] is True and entry["tier"] == "milestone"
+    assert set(entry["calls"]) == {MODEL}
