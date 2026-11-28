@@ -15,9 +15,10 @@ each returning the next node's name.
 retry: a repair while the model in use has attempts left (MAX_PARSE_ATTEMPTS:
 the first parse and two repairs); then the fallback model, once,
 with the same budget, less the attempts it already answered in the primary's
-place; then give up. Giving up keeps the last record that was
-validated; if there is none, validate builds a record of the pages alone,
-and the document goes to review (signal LC-08).
+place; then give up. Giving up keeps the best record validated (the
+fewest error findings, the later on a tie: render puts it back when a
+later repair made it worse); if there is none, validate builds a record
+of the pages alone, and the document goes to review (signal LC-08).
 
 Only error findings (validators 1, 5 and 6) send a parse back: a flag is
 about the document itself, which a re-parse can't change, so it goes to a

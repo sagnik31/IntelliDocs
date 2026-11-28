@@ -60,6 +60,25 @@ def merge_pages(
     return [by_page[n] for n in sorted(by_page)]
 
 
+class KeptParse(Strict):
+    """
+    The validated parse with the fewest error findings so far, with what
+    validate built from it and what produced it. The run ends with it
+    when a later parse has more errors (best_parse in pipeline/nodes.py).
+    """
+
+    errors: int = Field(ge=0)
+    record: DocumentRecord
+    findings: list[Finding]
+    parse: LabReportParse | PrescriptionParse
+    part_results: list[PartResult]
+    parse_provenance: Provenance | None = None
+    part_provenance: list[Provenance | None] = []
+    parse_model_role: ModelRole | None = None
+    parse_truncated: bool = False
+    parse_conflicts: list[dict] = []
+
+
 class GraphState(TypedDict):
     # Given when the run starts -------------------------------------------
     document_id: str
@@ -130,12 +149,15 @@ class GraphState(TypedDict):
     repair_log: NotRequired[list[RepairRecord]]
 
     # validate ------------------------------------------------------------
-    # The last record validated. A later parse that fails leaves it, so a
-    # run that gives up keeps the best record it had.
+    # The last record validated. A later parse that fails leaves it.
     record: NotRequired[DocumentRecord | None]
     findings: NotRequired[list[Finding]]
     # Whether `record` was built from a parse (False: its pages alone).
     record_parsed: NotRequired[bool]
+    # The validated parse with the fewest error findings, the later one on
+    # a tie: render puts it back when the last one has more errors, so a
+    # run that gives up keeps the best record it had.
+    kept: NotRequired[KeptParse | None]
 
     # finish --------------------------------------------------------------
     signals: NotRequired[list[SignalHit]]
@@ -143,6 +165,8 @@ class GraphState(TypedDict):
     # render --------------------------------------------------------------
     # The document page, built by code from the record.
     insight_html: NotRequired[str | None]
+    # The run ends with an earlier parse's record than the last validated.
+    kept_earlier: NotRequired[bool]
 
     # end -----------------------------------------------------------------
     end_state: NotRequired[EndState | None]

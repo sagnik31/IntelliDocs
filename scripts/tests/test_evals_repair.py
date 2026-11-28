@@ -228,6 +228,31 @@ def test_a_fault_the_model_keeps_uses_the_attempts_and_is_not_repaired(
     assert case["errors_after"] == case["errors_before"] > 0
 
 
+def worse_reply() -> str:
+    """The case's fault and a second one: a dose not on its line."""
+    reply = json.loads(wrong_reply())
+    reply["medicines"][0]["dose"] = "7 tab"
+    return json.dumps(reply)
+
+
+@pytest.mark.db
+def test_a_repair_that_adds_errors_leaves_the_case_as_it_was(
+    test_database, model_client, tmp_path
+):
+    model_client.digests[PRIMARY] = "sha256:abc"
+    model_client.replies[PRIMARY] = [worse_reply(), worse_reply()]
+    out = tmp_path / "r"
+    assert repair.main([
+        "--live", "--model", PRIMARY, "--cases", CASE, "--variant", "fixed",
+        "--cassettes", str(tmp_path / "c"), "--out", str(out), "--no-history",
+    ]) == 0  # fmt: skip
+    (case,) = json.loads((out / "report.json").read_text(encoding="utf-8"))["results"]
+    assert case["repaired"] is False and case["repairs"] == 2
+    # The document keeps its first parse, not the worse repair.
+    assert case["errors_after"] == case["errors_before"] > 0
+    assert case["unsafe_after"] == case["unsafe_before"]
+
+
 class Killed(BaseException):
     """Stands in for the process being killed mid-case."""
 

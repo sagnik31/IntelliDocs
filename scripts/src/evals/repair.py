@@ -159,6 +159,9 @@ def repair_case(rc, case, document_id: str, model: str, variant: str) -> CaseRes
             progress.stop_if_infrastructure(e)
             result.error = type(e).__name__
         result.stopped_at = step
+        # The record the document would end with: an earlier parse's when a
+        # repair made it worse (render does the same in the graph).
+        state.update(nodes.best_parse(state))
         result.repairs = state.get("repairs", 0)
         result.errors_after = _errors(state)
         result.repaired = result.error is None and result.errors_after == 0

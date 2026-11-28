@@ -483,6 +483,60 @@ def test_a_later_failed_reply_keeps_the_last_record_validated(
     assert record.observations[0].provenance.node == "parse"
 
 
+def worse_values(doc_id: str) -> str:
+    """A parse whose first two results' values are not on their lines."""
+    reply = json.loads(good_parse(doc_id))
+    reply["results"][0]["value_text"] = "99.9"
+    reply["results"][1]["value_text"] = "88.8"
+    return json.dumps(reply)
+
+
+def test_a_repair_that_adds_errors_leaves_the_run_its_better_record(
+    db, document, model_client
+):
+    state = document("d09")
+    model_client.replies[PRIMARY] = [
+        *pages_of("d09"), classified("d09"), wrong_value("d09"),
+        *[worse_values("d09")] * (MAX_PARSE_ATTEMPTS - 1),
+    ]  # fmt: skip
+    model_client.replies[FALLBACK] = [worse_values("d09")] * MAX_PARSE_ATTEMPTS
+
+    final = run(state)
+
+    assert final["end_state"] == "needs_review"
+    record = saved(db, state["document_id"])
+    assert record.observations[0].printed.value_text == "99.9"
+    assert record.observations[1].printed.value_text != "88.8"
+    # The record and its provenance are the first parse's, by the primary.
+    assert record.observations[0].provenance.node == "parse"
+    assert record.observations[0].provenance.model == PRIMARY
+    assert final["parse_model_role"] == "primary" and final["kept_earlier"]
+    assert sum(f.severity.value == "error" for f in final["findings"]) == 1
+    # Repairs carry on from the last reply, so their requests are unchanged.
+    repairs = [c for c in model_client.calls if len(c["messages"]) > 2]
+    assert [c["messages"][-2]["content"] for c in repairs] == [
+        wrong_value("d09"), worse_values("d09"),
+        worse_values("d09"), worse_values("d09"),
+    ]  # fmt: skip
+
+
+def test_a_repair_that_ties_the_errors_replaces_the_record(db, document, model_client):
+    state = document("d09")
+    model_client.replies[PRIMARY] = [
+        *pages_of("d09"), classified("d09"), wrong_value("d09"),
+        *[dropped_row("d09")] * (MAX_PARSE_ATTEMPTS - 1),
+    ]  # fmt: skip
+    model_client.replies[FALLBACK] = [dropped_row("d09")] * MAX_PARSE_ATTEMPTS
+
+    final = run(state)
+
+    # One error each: the last parse's record, the fallback's, is kept.
+    assert final["end_state"] == "needs_review" and not final.get("kept_earlier")
+    record = saved(db, state["document_id"])
+    assert len(record.observations) == len(key("d09").observations) - 1
+    assert record.document.provenance.model == FALLBACK
+
+
 def test_a_document_of_type_other_goes_to_review_unparsed(db, document, model_client):
     state = document("d17")
     model_client.replies[PRIMARY] = [

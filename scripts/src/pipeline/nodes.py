@@ -60,7 +60,7 @@ from pipeline.prompts import (
     transcription_messages,
 )
 from pipeline.parts import ParsePart, PartResult
-from pipeline.state import GraphState
+from pipeline.state import GraphState, KeptParse
 from record.document import PageTranscription
 from record.printed import PARSE_MODELS, ClassifierOutput, DocumentType
 from record.schemas import classifier_schema, parse_output_schema
@@ -900,16 +900,63 @@ def validate(state: GraphState) -> dict:
         else []
     )
     _step().add_findings(findings)
-    if any(f.severity is Severity.ERROR for f in findings):
+    errors = sum(1 for f in findings if f.severity is Severity.ERROR)
+    if errors:
         made_by = state.get("parse_provenance")
         model_health.quality_failure(
             made_by.model if made_by else None, state.get("parse_model_role"),
             "validation",
         )  # fmt: skip
-    return {
+    out = {
         "record": record,
         "findings": findings,
         "record_parsed": parse_result is not None,
+    }
+    kept = state.get("kept")
+    if parse_result is not None and (kept is None or errors <= kept.errors):
+        out["kept"] = KeptParse(
+            errors=errors,
+            record=record,
+            findings=findings,
+            parse=parse_result,
+            part_results=state.get("part_results", []),
+            parse_provenance=state.get("parse_provenance"),
+            part_provenance=state.get("part_provenance") or [],
+            parse_model_role=state.get("parse_model_role"),
+            parse_truncated=state.get("parse_truncated", False),
+            parse_conflicts=state.get("parse_conflicts", []),
+        )
+    return out
+
+
+def best_parse(state: GraphState) -> dict:
+    """
+    The state's changes that put back the parse kept as the best (fewest
+    error findings, the later on a tie) when the last one validated had
+    more errors, else nothing. A repair that makes the record worse would
+    otherwise end the run with the worse record. The record, its findings
+    and what produced it come back together, so the record and its
+    provenance stay one parse's. Repairs carry on from the last reply as
+    before; only the record the run ends with changes. See
+    docs/adr/0004-deterministic-checks-decide-routing.md.
+    """
+    kept = state.get("kept")
+    if kept is None or not state.get("record_parsed"):
+        return {}
+    errors = sum(1 for f in state.get("findings", []) if f.severity is Severity.ERROR)
+    if errors <= kept.errors:
+        return {}
+    return {
+        "record": kept.record,
+        "findings": kept.findings,
+        "parse": kept.parse,
+        "part_results": kept.part_results,
+        "parse_provenance": kept.parse_provenance,
+        "part_provenance": kept.part_provenance,
+        "parse_model_role": kept.parse_model_role,
+        "parse_truncated": kept.parse_truncated,
+        "parse_conflicts": kept.parse_conflicts,
+        "kept_earlier": True,
     }
 
 
@@ -1006,7 +1053,12 @@ def _render_input(state: GraphState) -> dict:
 
 def _render_output(result: dict) -> dict:
     # The page itself is stored in insights.
-    return {"insight_html": content_ref(result["insight_html"])}
+    return {
+        "insight_html": content_ref(result["insight_html"]),
+        # The last parse validated had more errors than an earlier one,
+        # whose record the run ends with.
+        "kept_earlier": result.get("kept_earlier", False),
+    }
 
 
 @traced("render", input_of=_render_input, output_of=_render_output)
@@ -1015,8 +1067,11 @@ def render(state: GraphState) -> dict:
     The document view, built by code from the record (views/document.py),
     with the same review marks the finish node gives it. No model call.
     """
-    record, _, parsed = marked_record(state, lambda: _step().provenance())
-    return {"insight_html": document_html(record, parsed=parsed)}
+    restored = best_parse(state)
+    record, _, parsed = marked_record(
+        {**state, **restored}, lambda: _step().provenance()
+    )
+    return {**restored, "insight_html": document_html(record, parsed=parsed)}
 
 
 # -------------------------------------------------------------------
