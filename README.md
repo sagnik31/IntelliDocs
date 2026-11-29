@@ -109,6 +109,10 @@ ollama pull qwen3.5:4b && ollama pull gemma4:e2b
 
 Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, start the three services and create the development accounts, as [Setup](docs/setup.md) describes. To run the models elsewhere, on a GPU machine or a free hosted tier, see [Model providers](docs/setup.md#model-providers). To see the pipeline without Ollama, `python -m demo` from `scripts/src` (with PostgreSQL running and `MEDSUM_ENV=dev`) runs two dataset documents through the real graph from the recorded model replies of the first live eval run.
 
+## Windows desktop app
+
+For one person on one Windows computer there is an installer (on the [releases page](https://github.com/sagnik31/med-sum/releases)) that runs the whole app locally, with its own database, on the Ollama you already have. There is nothing to configure and no password, and it downloads the two models only when you click Download. It is the same research demo, not a medical device. See [Windows desktop app](docs/desktop.md) for the requirements, the SmartScreen warning (the installer isn't code-signed), where the data goes, upgrades and backups, and how the installer is built.
+
 ## Documentation
 
 | Page | What's in it |
@@ -117,6 +121,7 @@ Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, s
 | [Design decisions](docs/adr/README.md) | Architecture decision records: what was decided, the alternatives rejected, the trade-offs |
 | [Where patient data goes](docs/data-and-threats.md) | Data flow, what is protected, the threat model |
 | [Setup and configuration](docs/setup.md) | Installation, every setting, the least-privilege database roles |
+| [Windows desktop app](docs/desktop.md) | The installer: requirements, install, data folder, upgrades and backups, uninstall, building it |
 | [API and MCP server](docs/api.md) | REST routes, internal routes, the MCP server's tools and how to connect a client |
 | [Development](docs/development.md) | Repository layout, checks and tests, the synthetic dataset, the evals |
 | [Live eval results](docs/eval-results.md) | Every live eval on both models, side by side, and what they show |

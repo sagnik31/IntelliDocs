@@ -26,6 +26,10 @@ These details were chosen while building the decision above. They are not the ow
 - **The browser is opened at `http://127.0.0.1:<port>/`**, not `localhost`. `localhost` may resolve to `::1` first, where another program could listen on the same port; the loopback address has one meaning. Both Chromium and Firefox treat `127.0.0.1` as a secure context, so the session cookie stays `Secure`.
 - **The launch token is minted by the API itself**, on an internal route that exists only in desktop mode and takes the internal token, and kept in the API's memory as a hash. It is not stored in the database, so it needs no table and dies with the API.
 - **Ports.** Preferred fixed ports outside the usual development ones (Postgres `54329`, AI service `59000`, API `58080`); when one is taken the launcher picks a free one and keeps the choice in the data folder.
+- **The fix pages and model downloads are the launcher's own status page**, on a loopback port of its own, so they show even when the API never started. Only the browser the launcher opens holds its cookie (a random key per run, `SameSite=Strict`), its buttons also need the CSRF header, it checks `Host`, and it runs only its own script.
+- **Folders.** The program installs per user to `%LOCALAPPDATA%\Programs\Med-Sum` and the data lives in `%LOCALAPPDATA%\Med-Sum`. The installer never writes the data folder, and the uninstaller deletes it only when asked (a silent uninstall needs `/DELETEDATA=1`). The launcher holds a mutex the installer waits on, so the program is never replaced while it runs.
+- **The bundled PostgreSQL** is one pinned 18.x from EnterpriseDB's binaries, checked against a committed SHA-256, keeping only `bin`, `lib` and `share`. The cluster uses the built-in `C.UTF-8` locale, so it sorts the same on every Windows language.
+- **The installer ships the synthetic dataset's documents** as samples to try, reachable from the tray.
 
 ## Alternatives rejected
 

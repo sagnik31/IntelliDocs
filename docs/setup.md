@@ -2,6 +2,8 @@
 
 How to run Med-Sum on your own machine, what each setting does, and the database roles to use outside development.
 
+This page is for running Med-Sum from a checkout. To use it on one Windows computer without setting anything up, install the [Windows desktop app](desktop.md) instead; its launcher sets every setting below itself.
+
 ## Getting started
 
 ### Prerequisites

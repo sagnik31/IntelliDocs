@@ -1,0 +1,102 @@
+# Windows desktop app
+
+Med-Sum for one person on one Windows computer: an installer that sets up its own database and runs the whole app locally, on the Ollama you already have. Nothing to configure and no password to choose: the launcher signs you in. The decision and its trade-offs are in [ADR 0014](adr/0014-desktop-release.md).
+
+It is the same research demo as the server build, **not a medical device**: every document still needs a person to check it and sign it off. A release is a build of the code. It is not the exact setup the evals measured, and the About page says which models differ from the evaluated ones.
+
+## Requirements
+
+| | |
+|---|---|
+| Windows | 10 or 11, 64-bit. No administrator rights needed |
+| Memory | 16 GB recommended; the models run on the CPU unless Ollama finds a GPU |
+| Disk | about 1 GB for the program, 2 GB free for the data at first run, and about 8 GB for the two models (in Ollama's own folder) |
+| [Ollama](https://ollama.com/download) | 0.30.9+, installed for your Windows account. Med-Sum uses `qwen3.5:4b` and `gemma4:e2b` through it |
+
+Ollama is not bundled: it is your own install, with your own settings and model folder. Med-Sum starts it if it is installed but not running, and uses `OLLAMA_HOST` when you have set it, but only when it names this computer. An Ollama elsewhere is refused, so a document never leaves the machine ([ADR 0005](adr/0005-local-models-with-fallback.md)). The launcher never reads Med-Sum's other settings from the environment: whatever `MEDSUM_*` variables are set, the desktop app always runs both models on local Ollama.
+
+## Install
+
+1. Download `Med-Sum-Setup-<version>.exe` and `SHA256SUMS` from the [releases page](https://github.com/sagnik31/med-sum/releases).
+2. Check the download against `SHA256SUMS`:
+
+   ```powershell
+   Get-FileHash .\Med-Sum-Setup-1.0.0.exe -Algorithm SHA256
+   ```
+
+   The hash must be the one in `SHA256SUMS`.
+3. Run the installer. **SmartScreen** shows "Windows protected your PC" because the installer isn't code-signed: choose **More info**, check that the file name is right, then **Run anyway**. Checking the hash above is what stands in for the signature.
+4. Setup installs to `%LOCALAPPDATA%\Programs\Med-Sum` and adds a Start menu entry, plus a desktop shortcut and start-at-sign-in if you tick them.
+
+A silent install is `Med-Sum-Setup-<version>.exe /VERYSILENT /CURRENTUSER`.
+
+## First run
+
+Start **Med-Sum** from the Start menu. The first start takes a minute or two: it creates the database, sets it up, and makes your account. Then it checks Ollama:
+
+- **Both models there:** the app opens in your browser, signed in.
+- **A model missing:** the status page opens with a **Download** button for each. Med-Sum downloads a model only when you click it, through your Ollama, and shows the progress.
+- **Ollama not installed, or not answering:** the status page says so and what to do; **Check again** retries.
+
+A tray icon stays while Med-Sum runs: **Open Med-Sum**, **Status and setup**, **Open data folder**, **Open sample documents** (synthetic documents to try), and **Quit Med-Sum**, which stops the app and its database. Starting Med-Sum again while it runs opens the app, signed in.
+
+The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, and an About page with the version, the data folder and the models' digests. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
+
+When something fails (a port taken, a damaged data folder, an upgrade that can't run), the status page names it, says what to do, and points to the log.
+
+## Your data
+
+Everything is in `%LOCALAPPDATA%\Med-Sum`, and nothing in it is sent anywhere:
+
+| | |
+|---|---|
+| `pgdata\` | the database (a PostgreSQL 18 cluster that only listens on 127.0.0.1, on its own port) |
+| `uploads\` | the documents you uploaded |
+| `backups\` | database backups taken before each upgrade |
+| `logs\` | the launcher's, the database's and each service's logs. They hold ids, counts and field names, never a document's values or a patient's name ([ADR 0008](adr/0008-patient-data-protection.md)) |
+| `secrets.json` | the generated database passwords and the token between the services. Like the rest of your profile, only your Windows account (and an administrator) can read it. Keep it with `pgdata\` |
+| `state.json` | the ports and the last version that ran |
+
+Nothing is encrypted at rest beyond what Windows does for your profile; use BitLocker for that. To move Med-Sum to another computer, quit it and copy the whole folder.
+
+## Upgrades and backups
+
+Install a newer release over the old one; the data folder isn't touched by the installer. Quit Med-Sum first; setup asks you to if it's running. On its next start Med-Sum compares the database with the release:
+
+- **Nothing to change:** it starts.
+- **An upgrade to make:** it first backs up the database to `backups\<date>-v<old version>.dump` (keeping the last three), then applies the release's migrations, each in its own transaction. A migration that fails changes nothing, and the status page says so.
+- **A database from a newer release, or one changed by hand:** it refuses to start rather than guess. Install the newer release again.
+
+To restore a backup, quit Med-Sum, then from `%LOCALAPPDATA%\Programs\Med-Sum\pgsql\bin`, with the cluster started by `pg_ctl` and `superuser_password` from `secrets.json` as `PGPASSWORD`, run `pg_restore -h 127.0.0.1 -p <the postgres port in state.json> -U postgres -d med_sum --clean --if-exists <the .dump>`. Then stop the cluster and start Med-Sum.
+
+## Uninstall
+
+Uninstall from **Settings › Apps** (or the Start menu). The uninstaller removes the program and asks whether to delete the data folder too, with **No** as the default. A silent uninstall (`unins000.exe /VERYSILENT`) keeps the data unless `/DELETEDATA=1` is given. Reinstalling picks up a kept data folder where it left off.
+
+## Limitations
+
+The desktop app has every [limitation](limitations.md) of Med-Sum, and these of its own:
+
+- **Not code-signed.** SmartScreen warns on the installer, and the SHA-256 is the check.
+- **Windows only, x64 only.** No macOS or Linux build.
+- **One person.** One account per Windows user; there is no sharing between accounts, and no staff management.
+- **No automatic updates.** A new release is downloaded and installed by hand.
+- **Signing out of Windows ends Med-Sum abruptly.** The database recovers on the next start (PostgreSQL's own crash recovery), and a document being read is read again, but quitting from the tray first is cleaner.
+- **The models are yours, so they may differ from the evaluated ones.** Ollama can update a model under the same name. The About page compares each model's digest with the one the evals measured, and says which differ.
+- **Slow on a CPU.** A document takes minutes without a GPU.
+
+## Building the installer
+
+The installer is built on Windows by [`packaging/windows/build.ps1`](../packaging/windows/build.ps1) from a checkout. It needs Go, Node.js, Python 3.10 and Inno Setup 6, and downloads the PostgreSQL binaries itself:
+
+```powershell
+.\packaging\windows\build.ps1 -Version 1.0.0 -Python <path to python 3.10> -SelfTest
+```
+
+It builds the React app; the API (`medsum-api.exe`), `medsumctl.exe` and the launcher (`medsum.exe`); and the AI service, frozen with PyInstaller ([`medsum-ai.spec`](../packaging/windows/medsum-ai.spec)) from the pinned `scripts/requirements.txt` and [`build-requirements.txt`](../packaging/windows/build-requirements.txt). It adds the PostgreSQL 18 binaries ([`fetch-postgres.ps1`](../packaging/windows/fetch-postgres.ps1): one pinned release from EnterpriseDB, checked against a committed SHA-256), the migrations and role scripts, the synthetic sample documents, and `evaluated-models.json` (the digests the latest end-to-end eval ran on). It runs the frozen service's import check and, with `-SelfTest`, `medsum.exe --selftest`. Then it compiles [`medsum.iss`](../packaging/windows/medsum.iss) into `dist\windows\Med-Sum-Setup-<version>.exe` and writes `SHA256SUMS`.
+
+`medsum.exe --selftest` starts the database, the AI service (without its document worker) and the API in a temporary data folder, checks that the API answers and mints a launch token, stops everything, and deletes the folder. It calls no model and doesn't touch Ollama.
+
+The [Release workflow](../.github/workflows/release.yml) runs the build on a pushed `v*` tag, or by hand with a version. It also installs the result silently, runs the installed self-test, and uninstalls it, then uploads the installer and `SHA256SUMS` to a **draft** release. A person publishes it.
+
+The launcher has flags for testing an install. They are never read from the environment: `--data-dir <folder>` and `--app-dir <folder>` move the data and program folders, `--no-browser` writes the addresses to `logs\launcher.log` instead of opening them, and `--ollama-exe <path|none>` says which Ollama to start (`none`: none).

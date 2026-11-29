@@ -7,7 +7,9 @@ The layout of the repository, the checks and tests, the synthetic dataset and th
 ```
 backend/
   cmd/server/            entry point: configuration, HTTP server
-  cmd/medsumctl/         command line: organisations, accounts, setup and reset links, dev accounts
+  cmd/medsumctl/         command line: organisations, accounts, setup and reset links, dev accounts, migrate
+  cmd/desktop/           the Windows desktop launcher (medsum.exe): tray, status page, self-test
+  internal/desktop/      what the launcher does: the bundled PostgreSQL, migrations and backups, children, Ollama
   internal/auth/         password hashing and rules, random tokens
   internal/authz/        roles and the permissions they grant
   internal/httpapi/      handlers, sessions, CORS and CSRF checks, forwarding to the AI service
@@ -18,6 +20,7 @@ db/migrations/           numbered, forward-only migrations that upgrade an insta
 db/ai_service_role.sql   the AI service's least-privilege role (see Database roles)
 db/api_role.sql          the Go API's least-privilege role
 docs/adr/                architecture decision records: why the system is built this way
+packaging/windows/       the desktop installer: build script, PyInstaller spec, PostgreSQL fetch, Inno Setup script
 frontend/
   src/api/               API client, and the request code it uses (with tests)
   src/components/        shared components (sandboxed HTML viewer, record view and source page, processing and trace panels, sessions list, idle warning)
