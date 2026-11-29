@@ -385,6 +385,12 @@ func TestEveryFixHasAPage(t *testing.T) {
 		}
 		seen[f.Title] = true
 	}
+	if d := detailOf(Failuref(FixOllamaMissing, "no Ollama program found")); d != "no Ollama program found" {
+		t.Errorf("details repeat the kind: %q", d)
+	}
+	if d := detailOf(Failure(FixDatabase, errors.New("refused"))); d != "refused" {
+		t.Errorf("details %q", d)
+	}
 	if FixFor(errors.New("plain"), L).Kind != FixService {
 		t.Error("an unclassified error has no page")
 	}

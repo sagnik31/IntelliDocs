@@ -217,6 +217,8 @@ document.getElementById("check").addEventListener("click", () => { msg("Checking
 const quit = document.getElementById("quit");
 if (quit) quit.addEventListener("click", () => post("/quit").then(() => { document.body.textContent = "Med-Sum is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
 document.getElementById("open").addEventListener("click", () => post("/open").then((j) => { location.href = j.url; }).catch((e) => msg(e.message)));
+// Reload once when a download finishes, not on every poll after.
+let finished = null;
 setInterval(() => fetch("/status.json").then((r) => r.json()).then((s) => {
   for (const p of s.pulls || []) {
     const bar = document.querySelector('[data-progress="' + p.model + '"]'), st = document.querySelector('[data-state="' + p.model + '"]');
@@ -224,6 +226,8 @@ setInterval(() => fetch("/status.json").then((r) => r.json()).then((s) => {
     bar.hidden = false; bar.max = p.total || 1; bar.value = p.completed || 0;
     st.textContent = p.error ? "Failed: " + p.error : p.done ? "Done" : (p.status || "") + (p.total ? " " + Math.round(100 * p.completed / p.total) + "%" : "");
   }
-  if ((s.pulls || []).some((p) => p.done) && !(s.missing_models || []).length) location.reload();
+  const done = (s.pulls || []).filter((p) => p.done).length;
+  if (finished === null) finished = done;
+  else if (done > finished) location.reload();
 }).catch(() => {}), 1500);
 `

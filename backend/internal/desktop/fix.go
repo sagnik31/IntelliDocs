@@ -148,5 +148,16 @@ func detailOf(err error) string {
 	if err == nil {
 		return ""
 	}
+	// The page already names the kind in its title: the details line is
+	// what went wrong, without the kind again.
+	var fe *FixError
+	if errors.As(err, &fe) {
+		if fe.Detail != "" {
+			return strings.TrimSpace(fe.Detail)
+		}
+		if fe.Err != nil {
+			return strings.TrimSpace(fe.Err.Error())
+		}
+	}
 	return strings.TrimSpace(err.Error())
 }
