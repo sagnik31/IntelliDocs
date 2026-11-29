@@ -16,7 +16,7 @@ Where to look in `scripts/src/`:
 | Area | Path |
 |---|---|
 | Graph, nodes, routing, low-confidence signals, replay | `pipeline/` |
-| Every model call: fallback, circuit breaker, token caps | `llm.py`, `model_health.py` |
+| Every model call: fallback, circuit breaker, token caps, providers | `llm.py`, `model_health.py`, `providers.py` |
 | Record schema: model output vs stored record | `record/` (`printed.py`, `document.py`) |
 | Values code computes (numbers, ranges, flags, units, dates) | `derive/` |
 | Deterministic checks, returning findings | `validators/` |
@@ -52,7 +52,7 @@ Don't break these without a new or amended ADR.
 - **Models transcribe and parse; code decides.** Derived values, flags, dates, routing to review and every page are code, never model output ([0001](docs/adr/0001-extract-and-display.md), [0003](docs/adr/0003-printed-and-derived-values.md), [0004](docs/adr/0004-deterministic-checks-decide-routing.md), [0007](docs/adr/0007-pages-built-by-code.md)).
 - **Never relax a check to make a document pass.** If a validator or signal looks wrong, report it with the evidence. Its catch rate is gated by `evals.faultcheck` and `scripts/evals/faultcheck_baseline.json`.
 - **Every value cites its page and lines.** Nothing reaches a page or a tool answer without its citation ([0012](docs/adr/0012-shared-tool-layer.md)).
-- **All model calls go through `llm.py`.** Only the two local models are used, and a cloud model only ever sees synthetic text ([0005](docs/adr/0005-local-models-with-fallback.md)).
+- **All model calls go through `llm.py`.** Only the two configured models are used, each on its provider (Ollama on this machine by default; `providers.py`), and a cloud model only ever sees synthetic documents ([0005](docs/adr/0005-local-models-with-fallback.md)).
 - **Patient data stays out of logs, findings and audit details.** These hold ids, counts and field names, never values or names. Organisation scope is enforced in the SQL of every query, not in handlers, and every read of patient data writes an audit row ([0008](docs/adr/0008-patient-data-protection.md), [0010](docs/adr/0010-staff-access-and-security.md)).
 - **Runs are durable and traceable.** Every step, prompt hash, model and reply is stored, and every write checks that the worker still holds its job's lease ([0006](docs/adr/0006-durable-traceable-runs.md)).
 - **The three services stay consistent in every commit.** A status, field or route added in one lands with its counterpart in the others.

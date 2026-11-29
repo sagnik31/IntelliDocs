@@ -143,10 +143,16 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 | `MEDSUM_APP_URL` | Backend, `medsumctl` | `http://localhost:5173`; where setup and reset links point |
 | `MEDSUM_ENV`, `MEDSUM_DEV_PASSWORD` | `medsumctl seed-dev`, `dataset.load`, AI service | none; `seed-dev` runs only with `MEDSUM_ENV=dev`, and only then may the AI service and the eval runner fall back to the local database |
 | `MEDSUM_EVAL_ADMIN_URL` | `evals.run` (required unless `MEDSUM_ENV=dev`) | none; a connection to the server where the eval runner creates and drops its throwaway database. With `MEDSUM_ENV=dev`, the local server as `postgres` |
-| `OLLAMA_HOST` | AI service, evals | `127.0.0.1:11434`; Ollama's own setting. It must be this machine (localhost, a loopback address or `0.0.0.0`): the AI service refuses to start otherwise, and every model is treated as a cloud model (ADR 0005) |
+| `OLLAMA_HOST` | AI service, evals | `127.0.0.1:11434`; Ollama's own setting. Unless the deployment is declared synthetic, it must be this machine (localhost, a loopback address or `0.0.0.0`): the AI service refuses to start otherwise, and every model is treated as a cloud model (ADR 0005) |
 | `MEDSUM_PRIMARY_MODEL` | AI service | `qwen3.5:4b` |
 | `MEDSUM_CLOUD_MODELS` | AI service | none; comma-separated model names to treat as cloud models (case ignored). Only the two configured models are ever local |
 | `MEDSUM_FALLBACK_MODEL` | AI service | `gemma4:e2b` |
+| `MEDSUM_PRIMARY_PROVIDER`, `MEDSUM_FALLBACK_PROVIDER` | AI service, evals | `ollama`; where the role's model runs: `ollama`, `openai` (any OpenAI-compatible server; needs the base URL), or a hosted free tier: `nvidia`, `mistral`, `gemini`. See [Model providers](#model-providers) |
+| `MEDSUM_PRIMARY_BASE_URL`, `MEDSUM_FALLBACK_BASE_URL` | AI service, evals | the provider's own (`OLLAMA_HOST` for `ollama`); the server the role's model is called at, such as `http://127.0.0.1:8000/v1` |
+| `MEDSUM_PRIMARY_RPM`, `MEDSUM_FALLBACK_RPM` | AI service, evals | the provider's (`nvidia` 40, `mistral` 60, `gemini` 15, others none); the requests per minute calls are spaced to, `0` for none |
+| `MEDSUM_PRIMARY_EXTRA_BODY`, `MEDSUM_FALLBACK_EXTRA_BODY` | AI service, evals | none; a JSON object added to every OpenAI-compatible request for the role, for a model's own settings |
+| `NVIDIA_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY`, `MEDSUM_OPENAI_API_KEY` | AI service, evals | none; the key of each provider in use (optional for `openai`). Keep keys in your shell or an untracked env file, never in the repository |
+| `MEDSUM_SYNTHETIC_DEPLOYMENT` | AI service | unset; `1`, with `MEDSUM_ENV=dev`, declares every document the deployment holds synthetic, so the running service may use cloud models and a remote `OLLAMA_HOST`. Evals don't need it: they mark their own documents |
 | `MEDSUM_NUM_CTX` | AI service | `16384` (context window for each model call) |
 | `MEDSUM_WORKER` | AI service | `1`; `0` starts the service without its document worker (nothing queued is processed) |
 | `MEDSUM_REPAIR`, `MEDSUM_REPAIR_TOOL_TURNS` | AI service | `fixed`, `3`; `tools` lets a repair read the document with read-only tools first, within that many model turns per repair (the fix's included) |
@@ -158,6 +164,18 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 | `MEDSUM_API_TARGET` | Frontend (Vite proxy) | `http://localhost:8080` |
 
 The AI service reads its database settings and its token in one place, `scripts/src/settings.py`, and checks them when it starts: outside `MEDSUM_ENV=dev`, a missing `DATABASE_URL` stops it at start-up instead of connecting somewhere by default, and a missing or short `INTERNAL_API_TOKEN` stops it everywhere. The Go server checks its own in `cmd/server/config.go`.
+
+## Model providers
+
+Each model runs on its role's provider ([ADR 0005](adr/0005-local-models-with-fallback.md)). Ollama on this machine is the default, so nothing below is needed for the usual setup. The same settings work for the AI service and the evals.
+
+- **A local OpenAI-compatible server** (llama.cpp, vLLM, LM Studio): `MEDSUM_PRIMARY_PROVIDER=openai` and `MEDSUM_PRIMARY_BASE_URL=http://127.0.0.1:8000/v1`. On this machine it counts as local.
+- **Ollama on another machine**, such as a GPU notebook: `MEDSUM_PRIMARY_BASE_URL=http://<host>:11434` with the default `ollama` provider. It counts as cloud.
+- **A hosted free tier**: `MEDSUM_PRIMARY_PROVIDER=nvidia` (or `mistral`, `gemini`) and its key (`NVIDIA_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY`). Use accounts that hold no card, so a used-up quota is refused (HTTP 429) instead of billed.
+
+`MEDSUM_PRIMARY_MODEL` and `MEDSUM_FALLBACK_MODEL` then name the model as that provider does. The fallback's settings are the same with `FALLBACK` in place of `PRIMARY`.
+
+A cloud model gets only documents known to be synthetic. The evals mark their own. The running service sends its documents to one only with `MEDSUM_SYNTHETIC_DEPLOYMENT=1` and `MEDSUM_ENV=dev`; without both, it refuses to start with a cloud model configured. Requests are spaced to the provider's rate, and a 429 is retried after its `Retry-After`. One that lasts counts as an outage, so an eval run stops and can be continued with `--resume`. A hosted model has no weight digest, so cassettes recorded from one can't detect that the provider changed the model behind its name.
 
 ## Database roles
 

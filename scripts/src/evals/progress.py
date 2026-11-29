@@ -47,6 +47,7 @@ from pathlib import Path
 import psycopg
 
 import llm
+import providers
 from dataset.build import DATASET_DIR
 
 RESULTS_DIR = DATASET_DIR.parent / "results"
@@ -174,6 +175,7 @@ def fingerprint(
         "prompts": prompt_hashes(),
         "digests": dict(sorted(digests.items())),
         "generation_options": dict(llm.GENERATION_OPTIONS),
+        "providers": providers.describe(llm._CONFIGURED),
         "dataset": dataset,
         "models": list(models),
         "selection": selection or {},

@@ -4,7 +4,7 @@
 
 Patients arrive with a folder of reports from different laboratories, in different layouts, often photographed on a phone. Before a consultation a doctor has minutes to find the latest haemoglobin, what was prescribed last time and what changed. Med-Sum reads those documents for them. A local vision-language model transcribes every page and fills in a schema for the document's type. Deterministic code then derives numbers, ranges, flags and dates, checks every value against the page it came from, and sends anything it can't confirm to a clinician's review queue. Each document's page and the patient's cumulative summary are built by code from those records, so every value shown is printed on a document and cites the page and lines where.
 
-All model inference runs on the hospital's own machine through [Ollama](https://ollama.com), so documents never leave it.
+By default, all model inference runs on the hospital's own machine through [Ollama](https://ollama.com), so documents never leave it. For synthetic documents only, such as the eval dataset, a model can also run on an OpenAI-compatible server or a free hosted tier (NVIDIA NIM, Mistral, Gemini), for testing on hardware too slow to run the evals; a real document is never sent to a cloud model.
 
 > **Status:** a personal project, not a medical device. It has not been validated with clinicians or on real documents, and the models can misread a page, so a value can be wrong; nothing here is medical advice. The repository holds synthetic data only; do not use it with real patient data. See [Limitations](docs/limitations.md).
 
@@ -25,7 +25,7 @@ All model inference runs on the hospital's own machine through [Ollama](https://
 
 - **Extract and display, never infer.** The models read and transcribe; code derives and checks ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0003](docs/adr/0003-printed-and-derived-values.md)).
 - **Two model steps per document**: transcribe each page into numbered lines, then parse the lines into a typed schema in parts small enough for a 4B model ([ADR 0002](docs/adr/0002-two-model-steps.md)).
-- **Local models with a fallback** and a circuit breaker ([ADR 0005](docs/adr/0005-local-models-with-fallback.md)).
+- **Local models with a fallback** and a circuit breaker, each model on a configurable provider, and cloud models only for synthetic documents ([ADR 0005](docs/adr/0005-local-models-with-fallback.md)).
 - **Durable, traceable runs**: every step, prompt, model and reply stored, resumable after a crash, replayable step by step ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
 - **Pages built by code**, so no model can add a diagnosis or an injected link ([ADR 0007](docs/adr/0007-pages-built-by-code.md)).
 - **One read-only tool layer**, used by the repair step and served to MCP clients through the API, with a citation on every answer ([ADR 0012](docs/adr/0012-shared-tool-layer.md)).
@@ -82,7 +82,7 @@ The first live eval suite ran on both local models on 2026-11-21 and 2026-11-22.
 
 ## Design trade-offs
 
-- **Small local models over a large cloud one.** Documents stay on the hospital's machine, at the price of minutes per page on a CPU. Whether a 4B model is good enough is what the evals measure.
+- **Small local models over a large cloud one.** Documents stay on the hospital's machine, at the price of minutes per page on a CPU. Whether a 4B model is good enough is what the evals measure. Larger models can be measured on the synthetic dataset at a free hosted tier, which tells whether a size of model a hospital could run locally would be good enough.
 - **Strict checks over a smooth experience.** A document whose values can't all be traced goes to review, even when every value is right.
 - **Synthetic data in the repository.** Everything can be shared and re-run; nothing has been shown on real documents yet.
 
@@ -92,9 +92,9 @@ The first live eval suite ran on both local models on 2026-11-21 and 2026-11-22.
 |---|---|
 | Frontend | React 18, React Router, Vite, Tailwind CSS |
 | Backend | Go (`net/http`), pgx, argon2id passwords, server-side sessions |
-| AI service | Python, FastAPI, PyMuPDF, psycopg 3, Ollama Python client |
+| AI service | Python, FastAPI, PyMuPDF, psycopg 3, Ollama Python client, an OpenAI-compatible adapter (httpx) |
 | Pipeline | LangGraph, with Postgres checkpoints; Pydantic record schemas |
-| Models | `qwen3.5:4b` (primary), `gemma4:e2b` (fallback), both local |
+| Models | `qwen3.5:4b` (primary), `gemma4:e2b` (fallback), both local by default; any model on Ollama, an OpenAI-compatible server or a free hosted tier for synthetic documents |
 | Database | PostgreSQL |
 
 ## Quick start
@@ -107,7 +107,7 @@ createdb -U postgres med_sum && psql -U postgres -d med_sum -f db/schema.sql
 ollama pull qwen3.5:4b && ollama pull gemma4:e2b
 ```
 
-Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, start the three services and create the development accounts, as [Setup](docs/setup.md) describes. To see the pipeline without Ollama, `python -m demo` from `scripts/src` (with PostgreSQL running and `MEDSUM_ENV=dev`) runs two dataset documents through the real graph from the recorded model replies of the first live eval run.
+Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, start the three services and create the development accounts, as [Setup](docs/setup.md) describes. To run the models elsewhere, on a GPU machine or a free hosted tier, see [Model providers](docs/setup.md#model-providers). To see the pipeline without Ollama, `python -m demo` from `scripts/src` (with PostgreSQL running and `MEDSUM_ENV=dev`) runs two dataset documents through the real graph from the recorded model replies of the first live eval run.
 
 ## Documentation
 
@@ -127,7 +127,7 @@ Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, s
 
 ## Roadmap
 
-- A full live eval run under the current checks (so far measured by a replay, with the 13 changed recordings re-recorded), the reasoning stage and the overview included; then, if the checks still aren't enough, a larger local model for parsing
+- A full live eval run under the current checks (so far measured by a replay, with the 13 changed recordings re-recorded), the reasoning stage and the overview included; then, if the checks still aren't enough, a larger model for parsing, of a size a hospital could run locally, measured first at a free hosted tier
 - The MCP client eval
 - A recorded walk-through of the app
 - A clinical pilot on a hospital's own documents, after the deployment work it needs (encryption at rest, TLS, single sign-on, integration with hospital systems)

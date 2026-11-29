@@ -299,17 +299,22 @@ def test_only_server_trouble_is_an_outage(error, outage):
 # -------------------------------------------------------------------
 def test_the_client_uses_no_proxy_and_follows_no_redirect(monkeypatch):
     # A proxy or a redirect would send a page image off this machine though
-    # OLLAMA_HOST is local.
+    # OLLAMA_HOST is local; the same goes for every provider's client.
     monkeypatch.setenv("HTTP_PROXY", "http://proxy.invalid:8080")
     monkeypatch.setenv("ALL_PROXY", "http://proxy.invalid:8080")
     spec = importlib.util.spec_from_file_location("llm_fresh", llm.__file__)
     fresh = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, "llm_fresh", fresh)
+    monkeypatch.setenv("MEDSUM_PRIMARY_PROVIDER", "nvidia")
     spec.loader.exec_module(fresh)
-    http = fresh._client._client
-    assert http.follow_redirects is False
-    assert not http.trust_env
-    assert not any(http._mounts.values())
+    router = fresh._client
+    clients = [router.default, *router.routes.values()]
+    assert any(isinstance(c, fresh.providers.OpenAICompatClient) for c in clients)
+    for client in clients:
+        http = getattr(client, "_http", None) or client._client
+        assert http.follow_redirects is False
+        assert not http.trust_env
+        assert not any(http._mounts.values())
 
 
 def _over_http(monkeypatch, bodies):

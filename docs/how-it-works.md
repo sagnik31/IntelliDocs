@@ -10,14 +10,14 @@ flowchart LR
     API -->|"internal token"| AI["Python AI service<br/>(FastAPI, :9000)"]
     API --> DB[("PostgreSQL")]
     AI --> DB
-    AI --> OL["Ollama<br/>qwen3.5:4b (primary)<br/>gemma4:e2b (fallback)"]
+    AI --> OL["Ollama, by default<br/>qwen3.5:4b (primary)<br/>gemma4:e2b (fallback)"]
 ```
 
 The system has three services that share one PostgreSQL database:
 
 - **Frontend (React).** Login and password setup, staff management, patients, document upload and listing with each document's status, and viewers for the document pages and the patient summary. Every value on a document's page shows the page and lines it was read from; choosing it highlights those lines in the page's transcription beside it. Values computed by code (numbers, flags from ranges, unit conversions, dose schedules, the document date) are labelled *derived*, and a flagged value shows why. Each source reference in the patient summary (`D2 p1:6`) opens its document at those lines. A review queue lists the documents awaiting a clinician, and the review screen shows the original upload beside the values to confirm or correct, and brings each value's lines and its page of the original into view before it can be confirmed; a document whose values all passed their checks, or whose flagged values have all been reviewed, says it is not verified until a clinician signs it off, and offers the sign-off on its page; each document's "Processing details" show how its run went, step by step.
 - **Backend (Go).** The public API. It handles accounts, login sessions and uploads, checks that a document belongs to the caller, serves each document's record with its citations, and forwards processing requests to the AI service.
-- **AI service (Python).** Runs the document pipeline and the patient summary against local Ollama models, and builds both pages in code.
+- **AI service (Python).** Runs the document pipeline and the patient summary against the two configured models, local Ollama models by default, and builds both pages in code. A model can instead run on an OpenAI-compatible server or a free hosted tier, which is sent only synthetic documents ([Model providers](setup.md#model-providers)).
 
 ## The document pipeline
 

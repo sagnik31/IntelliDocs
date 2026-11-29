@@ -5,7 +5,7 @@ This page maps every place a document's content enters, is stored and is deleted
 ## Where content enters
 
 1. **Upload** (Go backend, `POST /patients/{id}/documents`). The file is written under `UPLOADS_DIR` with a random name, and a `documents` row records its path, its original name and its SHA-256. The path and the hash are never sent to clients.
-2. **Processing** (AI service, a document job). Pages are rendered in memory and sent to the local Ollama models with the prompts. Nothing leaves the machine: inference is local only (see [0005](adr/0005-local-models-with-fallback.md)).
+2. **Processing** (AI service, a document job). Pages are rendered in memory and sent to the configured models with the prompts: local Ollama models by default, when nothing leaves the machine. A model configured off this machine is sent a document only when it is known to be synthetic, and the service won't start with one outside a declared synthetic development deployment (see [0005](adr/0005-local-models-with-fallback.md)).
 
 ## Where content is stored
 
@@ -28,7 +28,7 @@ This page maps every place a document's content enters, is stored and is deleted
 - **`audit_events`.** Who did what to which record, by id; never a name, a value or a file name. A search is recorded as whether there was one and how many patients matched, since the search text may be a name.
 - **`prompts`.** The pipeline's own instructions, never document content. A step's document text goes in a separate message, so prompt rows can outlive the documents that used them ([0006](adr/0006-durable-traceable-runs.md)).
 - **The browser, except through the API.** The browser never calls the AI service ([0010](adr/0010-staff-access-and-security.md)).
-- **A cloud model.** None is configured, and `llm.chat` refuses one unless the documents are marked synthetic. It never sends one a page image ([0005](adr/0005-local-models-with-fallback.md)).
+- **A cloud model.** None is configured by default. `llm.chat` refuses one unless the documents are known to be synthetic: marked so for the call (the evals) or declared so for a development deployment (`MEDSUM_SYNTHETIC_DEPLOYMENT=1` with `MEDSUM_ENV=dev`). Then it may send text and page images. A real document's never go, and the AI service won't start with a cloud model configured outside such a deployment ([0005](adr/0005-local-models-with-fallback.md)).
 
 `python -m pipeline.replay` prints a stored step's content to the terminal. It is a developer's tool run against a local database, not a service endpoint.
 

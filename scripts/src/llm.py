@@ -1,5 +1,9 @@
 """
-Model calls with a primary and a fallback model (both local, via Ollama).
+Model calls with a primary and a fallback model.
+
+Each model runs on its provider (providers.py): Ollama by default, or an
+OpenAI-compatible server, on this machine or a hosted free tier. Whatever
+serves it, a model is called through one client with Ollama's interface.
 
 The same request goes to the fallback when the primary raises an error or
 stops because it hit the token cap. Output that hit the cap is never returned:
@@ -49,6 +53,7 @@ import ollama
 from pydantic import ValidationError
 
 import model_health
+import providers
 from config import FALLBACK_MODEL, NUM_CTX, PRIMARY_MODEL
 from observability import model_calls
 from observability.context import (
@@ -64,12 +69,12 @@ logger = logging.getLogger("llm")
 # streamed reply). Generous because on a CPU a page image can take minutes
 # before the first token; it stops a stalled server from hanging a job.
 MODEL_TIMEOUT_SECONDS = 600
+_CONFIGURED = {"primary": PRIMARY_MODEL, "fallback": FALLBACK_MODEL}
 # The host check (require_local_host) covers only where a request is addressed,
-# so nothing may send it elsewhere: no proxy from the environment, and no
-# redirect followed. See docs/adr/0005-local-models-with-fallback.md.
-_client = ollama.Client(
-    timeout=MODEL_TIMEOUT_SECONDS, trust_env=False, follow_redirects=False
-)
+# so nothing may send it elsewhere: every provider's client ignores proxy
+# settings and follows no redirect. See
+# docs/adr/0005-local-models-with-fallback.md.
+_client = providers.build_client(_CONFIGURED, timeout=MODEL_TIMEOUT_SECONDS)
 
 # Deterministic output: these calls copy and condense clinical text, so there
 # is nothing to gain from sampling. presence_penalty is reset because Qwen's
@@ -80,7 +85,14 @@ _client = ollama.Client(
 # docs/adr/0005-local-models-with-fallback.md.
 GENERATION_OPTIONS = {"temperature": 0, "presence_penalty": 0, "seed": 0}
 
-PROVIDER = "ollama"
+
+def provider_name(model: str) -> str:
+    """The provider a model's calls are recorded under (model_calls.provider)."""
+    try:
+        return providers.provider_for(model, _CONFIGURED).name
+    except providers.ProviderConfigError:
+        return "unknown"
+
 
 # Errors that send the request on to the fallback. Anything else is a bug
 # in the request (or elsewhere) and is raised at once, after being recorded.
@@ -103,10 +115,13 @@ def is_outage(error: BaseException) -> bool:
     the circuit breaker. A 4xx answer (a bad request, an unknown model) is
     the request's fault: it still falls back, but never switches a model
     off. Ollama gives -1 for an error with no HTTP status, such as one sent
-    mid-stream, which counts.
+    mid-stream, which counts. So does 429: a provider's rate limit or used-up
+    quota says it can't serve now, not that the request is wrong, and an
+    eval run stops on it (ModelsDownError) to be resumed later.
     """
     if isinstance(error, ollama.ResponseError):
-        return not 400 <= error.status_code < 500
+        status = error.status_code
+        return status == 429 or not 400 <= status < 500
     return isinstance(error, MODEL_ERRORS)
 
 
@@ -114,17 +129,18 @@ ModelRole = Literal["primary", "fallback"]
 _MODELS = {"primary": PRIMARY_MODEL, "fallback": FALLBACK_MODEL}
 
 # "Cloud" is decided by where a model runs, not by its name: a model is
-# local only when Ollama is on this machine (OLLAMA_HOST resolves to a
-# loopback address) and the model is one of the two configured ones. Any
-# other is treated as cloud, and so are names a cloud provider uses,
-# Ollama's cloud-hosted tags and any listed in MEDSUM_CLOUD_MODELS, even
-# when configured. See docs/adr/0005-local-models-with-fallback.md.
+# local only when its provider is on this machine (Ollama's host, or an
+# OpenAI-compatible server's base URL, resolves to a loopback address), the
+# provider is not a hosted one, and the model is one of the two configured
+# ones. Any other is treated as cloud, and so are names a cloud provider
+# uses, Ollama's cloud-hosted tags and any listed in MEDSUM_CLOUD_MODELS,
+# even when configured. See docs/adr/0005-local-models-with-fallback.md.
 CLOUD_MODEL_PREFIXES = ("gemini", "gpt-", "claude", "o1", "o3", "o4")
 CLOUD_TAG_SUFFIXES = ("-cloud", ":cloud")
 
 
 class ModelHostError(RuntimeError):
-    """OLLAMA_HOST names a server off this machine."""
+    """A configured model runs off this machine, which the service refuses."""
 
 
 def ollama_host(environ=os.environ) -> str:
@@ -151,13 +167,28 @@ def is_local_host(host: str) -> bool:
 
 
 def require_local_host(environ=os.environ) -> None:
-    """Raise ModelHostError unless OLLAMA_HOST is this machine (checked at start)."""
-    host = ollama_host(environ)
-    if not is_local_host(host):
+    """
+    Raise ModelHostError unless OLLAMA_HOST and both configured models are
+    on this machine (checked at the service's start), or the deployment is
+    declared synthetic (MEDSUM_SYNTHETIC_DEPLOYMENT=1), when cloud models may
+    serve it. A provider setting that can't be read is refused too.
+    """
+    if providers.synthetic_deployment(environ):
+        providers.configured(_CONFIGURED, environ)  # settings must still read
+        return
+    if not is_local_host(ollama_host(environ)):
         raise ModelHostError(
             "OLLAMA_HOST must be this machine (localhost or a loopback address): "
             "documents are never sent to a model server elsewhere"
         )
+    providers.configured(_CONFIGURED, environ)
+    for role, model in _CONFIGURED.items():
+        if is_cloud(model, environ):
+            raise ModelHostError(
+                f"the {role} model runs off this machine; set "
+                f"{providers.SYNTHETIC_DEPLOYMENT_ENV}=1 only when every "
+                "document the service holds is synthetic"
+            )
 
 
 def is_cloud(model: str, environ=os.environ) -> bool:
@@ -167,8 +198,14 @@ def is_cloud(model: str, environ=os.environ) -> bool:
     }
     name = model.strip().lower()
     local = {PRIMARY_MODEL.lower(), FALLBACK_MODEL.lower()}
+    try:
+        provider = providers.provider_for(model, _CONFIGURED, environ)
+    except providers.ProviderConfigError:
+        return True  # nowhere known: never local
     return (
-        not is_local_host(ollama_host(environ))
+        provider.preset.cloud
+        or not is_local_host(provider.host)
+        or not is_local_host(ollama_host(environ))
         or name not in local
         or name in listed
         or name.startswith(CLOUD_MODEL_PREFIXES)
@@ -179,12 +216,12 @@ def is_cloud(model: str, environ=os.environ) -> bool:
 def cloud_refusal(messages: list[dict]) -> str | None:
     """
     Why these messages may not go to a cloud model, or None when they may:
-    page images never go (they show the patient's name and can't be
-    masked), and text goes only for documents marked synthetic.
+    text and page images go only for documents known to be synthetic, either
+    marked so for the call (an eval's documents) or because the deployment
+    declares every document synthetic (MEDSUM_SYNTHETIC_DEPLOYMENT=1). A
+    real document's text or page never goes.
     """
-    if any(m.get("images") for m in messages):
-        return "page images are never sent to a cloud model"
-    if not synthetic_only.get():
+    if not (synthetic_only.get() or providers.synthetic_deployment()):
         return "the document is not marked synthetic"
     return None
 
@@ -568,7 +605,7 @@ def _report(attempt, model, role, request, sizes, stop_marker=None, error=None):
         completion_tokens=_count(done, "eval_count"),
         complete=complete,
         status=status,
-        provider=PROVIDER,
+        provider=provider_name(model),
         model_digest=model_digest(model),
         request=request,
         done_reason=done_reason,

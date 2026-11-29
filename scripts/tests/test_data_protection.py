@@ -12,6 +12,7 @@ import re
 import pytest
 
 import llm
+import providers
 from dataset.build import DATASET_DIR
 from dataset.content import DOCUMENTS, PATIENTS
 from dataset_records import DOCS, expected_patient, key, part_replies
@@ -166,12 +167,14 @@ def test_a_model_is_local_only_on_an_ollama_on_this_machine(host, local):
         assert host not in str(err.value)
 
 
-def test_a_remote_ollama_host_is_never_sent_a_page_image(model_client, monkeypatch):
+def test_a_remote_ollama_host_is_sent_only_synthetic_pages(model_client, monkeypatch):
     monkeypatch.setenv("OLLAMA_HOST", "http://192.168.1.20:11434")
-    with context.synthetic_documents():
-        with pytest.raises(llm.ModelUnavailableError, match="page images"):
-            llm.chat(IMAGE, max_tokens=10)
+    with pytest.raises(llm.ModelUnavailableError, match="not marked synthetic"):
+        llm.chat(IMAGE, max_tokens=10)
     assert model_client.calls == []
+    model_client.replies[llm.PRIMARY_MODEL] = ["read remotely"]
+    with context.synthetic_documents():
+        assert llm.chat(IMAGE, max_tokens=10) == "read remotely"
 
 
 @pytest.fixture
@@ -187,12 +190,75 @@ def test_a_cloud_model_is_not_sent_a_document_not_marked_synthetic(cloud_primary
     assert [c["model"] for c in cloud_primary.calls] == [FALLBACK]
 
 
-def test_a_cloud_model_is_never_sent_a_page_image(cloud_primary, monkeypatch):
+def test_a_cloud_model_is_never_sent_a_real_page(cloud_primary, monkeypatch):
     monkeypatch.setitem(llm._MODELS, "fallback", "gemini-test")
-    with context.synthetic_documents():
-        with pytest.raises(llm.ModelUnavailableError, match="page images"):
-            llm.chat(IMAGE, max_tokens=10)
+    with pytest.raises(llm.ModelUnavailableError, match="not marked synthetic"):
+        llm.chat(IMAGE, max_tokens=10)
     assert cloud_primary.calls == []
+
+
+def test_a_synthetic_page_image_may_go_to_a_cloud_model(cloud_primary):
+    with context.synthetic_documents():
+        assert llm.chat(IMAGE, max_tokens=10) == "from the cloud"
+    assert cloud_primary.calls[0]["messages"][0]["images"] == [b"png"]
+
+
+def test_a_synthetic_dev_deployment_sends_any_document(cloud_primary, monkeypatch):
+    monkeypatch.setenv("MEDSUM_SYNTHETIC_DEPLOYMENT", "1")
+    monkeypatch.setenv("MEDSUM_ENV", "dev")
+    assert llm.chat(IMAGE, max_tokens=10) == "from the cloud"
+    monkeypatch.setenv("MEDSUM_SYNTHETIC_DEPLOYMENT", "true")  # only "1" counts
+    cloud_primary.replies[FALLBACK] = ["local"]
+    assert llm.chat(TEXT, max_tokens=10) == "local"
+
+
+@pytest.mark.parametrize(
+    "environ, refused",
+    [({"MEDSUM_PRIMARY_PROVIDER": "nvidia"}, True),
+     ({"MEDSUM_FALLBACK_PROVIDER": "mistral"}, True),
+     ({"MEDSUM_PRIMARY_PROVIDER": "openai",
+       "MEDSUM_PRIMARY_BASE_URL": "http://127.0.0.1:8000/v1"}, False),
+     ({"MEDSUM_PRIMARY_PROVIDER": "openai",
+       "MEDSUM_PRIMARY_BASE_URL": "https://llm.example.com/v1"}, True),
+     ({"MEDSUM_FALLBACK_BASE_URL": "http://10.0.0.5:11434"}, True),
+     ({"OLLAMA_HOST": "10.0.0.5", "MEDSUM_SYNTHETIC_DEPLOYMENT": "1",
+       "MEDSUM_PRIMARY_PROVIDER": "nvidia"}, True),
+     ({"OLLAMA_HOST": "10.0.0.5", "MEDSUM_SYNTHETIC_DEPLOYMENT": "1",
+       "MEDSUM_ENV": "dev", "MEDSUM_PRIMARY_PROVIDER": "nvidia"}, False)],
+)  # fmt: skip
+def test_the_service_starts_only_with_local_models_unless_synthetic(environ, refused):
+    if refused:
+        with pytest.raises(llm.ModelHostError) as err:
+            llm.require_local_host(environ)
+        assert "example.com" not in str(err.value)
+        assert "10.0.0.5" not in str(err.value)
+    else:
+        llm.require_local_host(environ)
+
+
+def test_a_provider_setting_that_cannot_be_read_stops_the_service():
+    with pytest.raises(providers.ProviderConfigError, match="unknown provider"):
+        llm.require_local_host({"MEDSUM_PRIMARY_PROVIDER": "somewhere"})
+    with pytest.raises(providers.ProviderConfigError):
+        llm.require_local_host(
+            {
+                "MEDSUM_SYNTHETIC_DEPLOYMENT": "1",
+                "MEDSUM_ENV": "dev",
+                "MEDSUM_PRIMARY_PROVIDER": "x",
+            }
+        )
+    assert llm.is_cloud("qwen3.5:4b", environ={"MEDSUM_PRIMARY_PROVIDER": "x"})
+
+
+@pytest.mark.parametrize(
+    "environ",
+    [{"MEDSUM_PRIMARY_PROVIDER": "nvidia"}, {"MEDSUM_PRIMARY_PROVIDER": "gemini"},
+     {"MEDSUM_PRIMARY_PROVIDER": "nvidia",
+      "MEDSUM_PRIMARY_BASE_URL": "http://localhost:9999/v1"}],
+)  # fmt: skip
+def test_a_hosted_provider_is_cloud_even_on_a_local_address(environ):
+    assert llm.is_cloud("qwen3.5:4b", environ=environ)
+    assert not llm.is_cloud("gemma4:e2b", environ=environ)
 
 
 def test_synthetic_text_may_go_to_a_cloud_model(cloud_primary):
