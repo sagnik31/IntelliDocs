@@ -5,6 +5,8 @@ The Go API's routes, the AI service's internal routes, and the local MCP server 
 ## REST API
 
 
+The routes below are at the API's root. When the API also serves the built app (`STATIC_DIR`, as the desktop build does), they are under `/api/` instead (`/api/healthz`, `/api/auth/me`) and every other path is the app: a file of the build, or `index.html` for the app's own routes. When `ALLOWED_HOSTS` is set, a request with any other `Host` gets 421.
+
 All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/setup*` need a session: the `medsum_session` cookie that `/auth/login` sets. Every request other than `GET` must also carry `X-Requested-With: med-sum`, and a browser request must come from an origin in `ALLOWED_ORIGINS` (CSRF protection).
 
 | Method | Route | Description |

@@ -111,6 +111,13 @@ type Config struct {
 	// X-Forwarded-For; any other request's own address is used, whatever
 	// it sends. See clientIP.
 	TrustedProxies []netip.Addr
+	// The built frontend (STATIC_DIR). When set, the server serves it at /
+	// and the API under /api/ (static.go); when empty, only the API, at /.
+	StaticDir string
+	// The Host values a request may carry (ALLOWED_HOSTS, host:port, any
+	// case). Empty allows any; the desktop build names its own loopback
+	// address and port.
+	AllowedHosts []string
 }
 
 // DefaultReviewApplyTimeout is the review-apply call's timeout unless
@@ -212,7 +219,15 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodGet: {authz.ReviewWrite, s.handleReviewQueue},
 	})))
 
-	s.handler = s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.mux)))
+	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.mux)))
+	if cfg.StaticDir != "" {
+		api = withApp(cfg.StaticDir, api)
+	}
+	hosts := map[string]bool{}
+	for _, h := range cfg.AllowedHosts {
+		hosts[strings.ToLower(h)] = true
+	}
+	s.handler = withHosts(hosts, api)
 	return s
 }
 

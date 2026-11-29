@@ -3,7 +3,9 @@ package main
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -29,6 +31,8 @@ type config struct {
 	reviewApplyTimeout time.Duration
 	environment        string // MEDSUM_ENV
 	trustedProxies     []netip.Addr
+	staticDir          string   // STATIC_DIR: the built frontend, served at / with the API under /api
+	allowedHosts       []string // ALLOWED_HOSTS: the Host values accepted (host:port); empty accepts any
 }
 
 // loadConfig reads the configuration and fails when a secret is missing
@@ -89,6 +93,26 @@ func loadConfig(getenv func(string) string) (config, error) {
 			continue
 		}
 		c.trustedProxies = append(c.trustedProxies, a)
+	}
+	if v := get("STATIC_DIR", ""); v != "" {
+		dir, err := filepath.Abs(v)
+		if err == nil {
+			_, err = os.Stat(filepath.Join(dir, "index.html"))
+		}
+		if err != nil {
+			errs = append(errs, errors.New("STATIC_DIR must be the built frontend, a folder holding index.html"))
+		}
+		c.staticDir = dir
+	}
+	for _, h := range strings.Split(get("ALLOWED_HOSTS", ""), ",") {
+		if h = strings.TrimSpace(h); h == "" {
+			continue
+		}
+		if _, port, err := net.SplitHostPort(h); err != nil || port == "" {
+			errs = append(errs, fmt.Errorf("ALLOWED_HOSTS must list host:port values: %q is not one", h))
+			continue
+		}
+		c.allowedHosts = append(c.allowedHosts, h)
 	}
 	c.reviewApplyTimeout = httpapi.DefaultReviewApplyTimeout
 	if v := get("REVIEW_APPLY_TIMEOUT", ""); v != "" {

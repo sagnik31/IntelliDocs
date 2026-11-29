@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -89,6 +90,32 @@ func TestTheTrustedProxies(t *testing.T) {
 		env["TRUSTED_PROXIES"] = bad
 		if _, err := loadConfig(envOf(env)); err == nil {
 			t.Errorf("%q accepted", bad)
+		}
+	}
+}
+
+func TestTheStaticDirAndAllowedHosts(t *testing.T) {
+	env := map[string]string{"DATABASE_URL": "postgres://x", "INTERNAL_API_TOKEN": goodToken}
+	if c, err := loadConfig(envOf(env)); err != nil || c.staticDir != "" || len(c.allowedHosts) != 0 {
+		t.Errorf("defaults = %q %v, %v", c.staticDir, c.allowedHosts, err)
+	}
+	dist := t.TempDir()
+	env["STATIC_DIR"] = dist
+	if _, err := loadConfig(envOf(env)); err == nil || !strings.Contains(err.Error(), "STATIC_DIR") {
+		t.Errorf("a folder without index.html: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dist, "index.html"), []byte("<!doctype html>"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	env["ALLOWED_HOSTS"] = "127.0.0.1:58080, localhost:58080"
+	c, err := loadConfig(envOf(env))
+	if err != nil || c.staticDir != dist || len(c.allowedHosts) != 2 || c.allowedHosts[1] != "localhost:58080" {
+		t.Errorf("set = %q %v, %v", c.staticDir, c.allowedHosts, err)
+	}
+	for _, bad := range []string{"localhost", "127.0.0.1:"} {
+		env["ALLOWED_HOSTS"] = bad
+		if _, err := loadConfig(envOf(env)); err == nil {
+			t.Errorf("ALLOWED_HOSTS %q accepted", bad)
 		}
 	}
 }

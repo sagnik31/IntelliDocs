@@ -1117,12 +1117,18 @@ func (e *testEnv) uploadPath() string {
 
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
+	return newTestEnvWith(t, nil)
+}
+
+// newTestEnvWith is newTestEnv with changes to the server's Config.
+func newTestEnvWith(t *testing.T, change func(*Config)) *testEnv {
+	t.Helper()
 	store := newFakeStore()
 	ai := newFakeAI(t)
 	uploads := t.TempDir()
 	e := &testEnv{t: t, store: store, ai: ai, uploads: uploads,
 		clock: time.Date(2026, 11, 8, 9, 0, 0, 0, time.UTC)}
-	e.server = NewServer(store, Config{
+	cfg := Config{
 		UploadsDir:     uploads,
 		InsightsURL:    ai.srv.URL + "/",
 		InternalToken:  testInternalToken,
@@ -1131,7 +1137,11 @@ func newTestEnv(t *testing.T) *testEnv {
 		AppURL:         testAppURL + "/",
 		Hasher:         testHasher,
 		Now:            e.now,
-	})
+	}
+	if change != nil {
+		change(&cfg)
+	}
+	e.server = NewServer(store, cfg)
 	return e
 }
 
