@@ -3,7 +3,7 @@
 # synthetic sample documents, staged as installed, then compiled with Inno
 # Setup into Med-Sum-Setup-<version>.exe beside a SHA256SUMS file.
 #
-#   .\packaging\windows\build.ps1 -Version 1.0.0 -Python <python 3.10> [-PostgresZip <zip>] [-Iscc <ISCC.exe>] [-SelfTest]
+#   .\packaging\windows\build.ps1 -Version 2026.11.29 -Python <python 3.10> [-PostgresZip <zip>] [-Iscc <ISCC.exe>] [-SelfTest]
 #
 # -PostgresDir <folder> takes bin, lib and share from a PostgreSQL 18 already
 # on the machine instead of the pinned download: for a local test build only

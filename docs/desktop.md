@@ -21,7 +21,7 @@ Ollama is not bundled: it is your own install, with your own settings and model 
 2. Check the download against `SHA256SUMS`:
 
    ```powershell
-   Get-FileHash .\Med-Sum-Setup-1.0.0.exe -Algorithm SHA256
+   Get-FileHash .\Med-Sum-Setup-2026.11.29.exe -Algorithm SHA256
    ```
 
    The hash must be the one in `SHA256SUMS`.
@@ -90,13 +90,13 @@ The desktop app has every [limitation](limitations.md) of Med-Sum, and these of 
 The installer is built on Windows by [`packaging/windows/build.ps1`](../packaging/windows/build.ps1) from a checkout. It needs Go, Node.js, Python 3.10 and Inno Setup 6, and downloads the PostgreSQL binaries itself:
 
 ```powershell
-.\packaging\windows\build.ps1 -Version 1.0.0 -Python <path to python 3.10> -SelfTest
+.\packaging\windows\build.ps1 -Version 2026.11.29 -Python <path to python 3.10> -SelfTest
 ```
 
 It builds the React app; the API (`medsum-api.exe`), `medsumctl.exe` and the launcher (`medsum.exe`); and the AI service, frozen with PyInstaller ([`medsum-ai.spec`](../packaging/windows/medsum-ai.spec)) from the pinned `scripts/requirements.txt` and [`build-requirements.txt`](../packaging/windows/build-requirements.txt). It adds the PostgreSQL 18 binaries ([`fetch-postgres.ps1`](../packaging/windows/fetch-postgres.ps1): one pinned release from EnterpriseDB, checked against a committed SHA-256), the migrations and role scripts, the synthetic sample documents, and `evaluated-models.json` (the digests the latest end-to-end eval ran on). It runs the frozen service's import check and, with `-SelfTest`, `medsum.exe --selftest`. Then it compiles [`medsum.iss`](../packaging/windows/medsum.iss) into `dist\windows\Med-Sum-Setup-<version>.exe` and writes `SHA256SUMS`.
 
 `medsum.exe --selftest` starts the database, the AI service (without its document worker) and the API in a temporary data folder, checks that the API answers and mints a launch token, stops everything, and deletes the folder. It calls no model and doesn't touch Ollama.
 
-The [Release workflow](../.github/workflows/release.yml) runs the build on a pushed `v*` tag, or by hand with a version. It also installs the result silently, runs the installed self-test, and uninstalls it, then uploads the installer and `SHA256SUMS` to a **draft** release. A person publishes it.
+The [Release workflow](../.github/workflows/release.yml) runs the build every Monday at 02:30 UTC, by hand (**Actions › Release › Run workflow**), or on a pushed `v*` tag. A release is named for its UTC date, `v<year>.<month>.<day>` (`v2026.11.29`, `v2026.12.7`), with `.2`, `.3` and so on when that day already has a published release; a manual run can name another version, and a tag names its own. The weekly run builds `main`'s latest commit and skips when that commit already has a release (draft or published) or a `v*` tag, so a quiet week makes no new draft. A draft of the same name is updated rather than duplicated. GitHub turns scheduled runs off after 60 days without activity in the repository; **Actions › Release** turns them back on. The workflow also installs the result silently, runs the installed self-test, and uninstalls it, then uploads the installer and `SHA256SUMS` to a **draft** release. A person publishes it.
 
 The launcher has flags for testing an install. They are never read from the environment: `--data-dir <folder>` and `--app-dir <folder>` move the data and program folders, `--no-browser` writes the addresses to `logs\launcher.log` instead of opening them, and `--ollama-exe <path|none>` says which Ollama to start (`none`: none).

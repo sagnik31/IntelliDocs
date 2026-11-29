@@ -6,19 +6,28 @@
 # step. No job calls a model: the self-test starts the stack without the
 # document worker or Ollama.
 #
-# Triggers: a pushed v* tag (the release is that tag), or a manual run with
-# a version (the draft release is v<version> on the commit run).
+# Versions are dates by default: v<year>.<month>.<day> in UTC (v2026.11.29,
+# v2026.12.7), with .2, .3... when that day already has a published release.
+#
+# Triggers:
+#   - every Monday at 02:30 UTC: a draft for main's latest commit, skipped
+#     when that commit already has a release (draft or published) or a tag;
+#   - a manual run (Actions > Release > Run workflow), with an optional
+#     version (default: today's date);
+#   - a pushed v* tag: the release is that tag.
 
 name: Release
 
 on:
+  schedule:
+    - cron: "30 2 * * 1"
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
-        description: "Version, e.g. 1.0.0 (the draft release is v<version>)"
-        required: true
+        description: "Version (default: today's date, e.g. 2026.11.29); the draft release is v<version>"
+        required: false
 
 permissions:
   contents: write
@@ -35,7 +44,57 @@ env:
   INNO_SHA256: a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
 
 jobs:
+  # Decides the version, and whether a scheduled run has anything new.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      skip: ${{ steps.plan.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-tags: true
+          fetch-depth: 0
+      - name: Version and skip
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          published() {  # a published release or a tag already has this name
+            git rev-parse -q --verify "refs/tags/v$1" >/dev/null && return 0
+            [ "$(gh release view "v$1" --json isDraft --jq .isDraft 2>/dev/null || true)" = "false" ]
+          }
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            v="${GITHUB_REF_NAME#v}"
+          elif [ -n "${INPUT_VERSION:-}" ]; then
+            v="${INPUT_VERSION#v}"
+          else
+            day="$(date -u +%Y.%-m.%-d)"
+            v="$day"; n=1
+            while published "$v"; do n=$((n + 1)); v="$day.$n"; done
+          fi
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "not a version: $v"; exit 1
+          fi
+          skip=false
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            built="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+              --jq ".[] | select(.target_commitish == \"$GITHUB_SHA\") | .tag_name")"
+            tagged="$(git tag --points-at "$GITHUB_SHA" 'v*')"
+            if [ -n "$built$tagged" ]; then
+              echo "$GITHUB_SHA already has a release or tag (${built}${tagged}); nothing new to build"
+              skip=true
+            fi
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "version $v, skip $skip"
+
   windows:
+    needs: plan
+    if: needs.plan.outputs.skip != 'true'
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:
@@ -43,15 +102,6 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
-
-      - name: Version
-        id: version
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          if ($env:GITHUB_REF_TYPE -eq "tag") { $v = $env:GITHUB_REF_NAME.TrimStart("v") } else { $v = $env:INPUT_VERSION.TrimStart("v") }
-          if ($v -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') { throw "not a version: $v" }
-          "version=$v" >> $env:GITHUB_OUTPUT
 
       - uses: actions/setup-go@v5
         with:
@@ -107,12 +157,12 @@ jobs:
         env:
           ZIP: ${{ steps.pgzip.outputs.path }}
         run: >
-          ./packaging/windows/build.ps1 -Version "${{ steps.version.outputs.version }}"
+          ./packaging/windows/build.ps1 -Version "${{ needs.plan.outputs.version }}"
           -Python "${{ steps.python.outputs.python-path }}" -PostgresZip $env:ZIP -Iscc $env:ISCC -SelfTest
 
       - name: Install silently, self-test the install, uninstall
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           $setup = "dist\windows\Med-Sum-Setup-$env:VERSION.exe"
           $dir = Join-Path $env:RUNNER_TEMP "medsum-install"
@@ -126,7 +176,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: med-sum-windows-${{ steps.version.outputs.version }}
+          name: med-sum-windows-${{ needs.plan.outputs.version }}
           path: |
             dist/windows/Med-Sum-Setup-*.exe
             dist/windows/SHA256SUMS
@@ -135,7 +185,7 @@ jobs:
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
           $files = "dist/windows/Med-Sum-Setup-$env:VERSION.exe", "dist/windows/SHA256SUMS"
