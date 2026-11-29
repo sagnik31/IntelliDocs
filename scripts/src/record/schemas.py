@@ -13,11 +13,12 @@ import copy
 import json
 from pathlib import Path
 
+import config
 from record.common import SCHEMA_VERSION
 from record.document import DocumentRecord
 from record.printed import PARSE_MODELS, ClassifierOutput, DocumentType
 
-SCHEMA_DIR = Path(__file__).resolve().parents[2] / "schemas"
+SCHEMA_DIR = Path(config.RESOURCE_DIR) / "schemas"
 
 
 def inline_refs(schema: dict) -> dict:

@@ -10,7 +10,7 @@ from pathlib import Path
 import config
 from record.printed import DocumentType
 
-PROMPT_DIR = Path(config.SCRIPTS_DIR) / "prompt"
+PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt"
 
 FILES = {
     "extract_page": Path(config.EXTRACTION_PROMPT_FILE),

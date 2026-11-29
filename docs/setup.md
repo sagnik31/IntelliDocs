@@ -160,6 +160,8 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 | `MEDSUM_AUDIT_SAMPLE_RATE` | AI service | `0.10`; the share of `checks_passed` documents sent to a clinician as an audit, every value checked before the sign-off (0 to 1) |
 | `MEDSUM_JOB_LEASE`, `MEDSUM_JOB_HEARTBEAT_S`, `MEDSUM_JOB_MAX_ATTEMPTS` | AI service | `5 minutes`, `60`, `3`; how long a claim lasts, how often it is renewed, and how many claims a job gets before it is set aside |
 | `MEDSUM_LOG_FILE` | AI service logs (`observability`) | `scripts/logs/medsum.jsonl`; JSON log lines (ids, events, timings) without patient content, also on stderr. Set up when the service starts |
+| `MEDSUM_RESOURCE_DIR` | AI service | `scripts/` of the checkout, or the frozen build's own folder; where `prompt/` and `schemas/` are. A value that isn't a folder holding `prompt/` stops the service at start-up. The desktop launcher sets it |
+| `MEDSUM_CODE_VERSION` | AI service | the git commit of the checkout; the version recorded on each run where there is no git (the desktop build sets its release tag) |
 | `VITE_API_BASE_URL` | Frontend | `/api`, set in the committed `frontend/.env` (it holds no secret; a `frontend/.env.local` overrides it and stays untracked); the Vite dev server proxies it to the backend |
 | `MEDSUM_API_TARGET` | Frontend (Vite proxy) | `http://localhost:8080` |
 

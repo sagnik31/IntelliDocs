@@ -16,7 +16,7 @@ from summary.overview import Overview, write_overview
 from views.summary import summary_html
 
 OVERVIEW_PROMPT_FILE = (
-    Path(config.SCRIPTS_DIR) / "prompt" / "txt" / "summary_overview.txt"
+    Path(config.RESOURCE_DIR) / "prompt" / "txt" / "summary_overview.txt"
 )
 
 # The holders of a record whose value a clinician corrected (lax mode reads

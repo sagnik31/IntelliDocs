@@ -1,12 +1,40 @@
 import os
+import sys
 
 # Resolve paths relative to this config file
 # config.py is in <project>/scripts/src/config.py
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))  # .../scripts/src
 SCRIPTS_DIR = os.path.dirname(SRC_DIR)  # .../scripts
 
+RESOURCE_DIR_ENV = "MEDSUM_RESOURCE_DIR"
+
+
+def resource_dir(environ=os.environ, frozen=None, executable=None) -> str:
+    """
+    The folder holding prompt/ and schemas/: MEDSUM_RESOURCE_DIR when set,
+    else the folder of a frozen build's executable (PyInstaller moves
+    __file__ into its own archive), else scripts/ of the checkout. A set
+    value that isn't a folder with prompt/ in it stops the service at
+    start-up, rather than at the first document. See
+    docs/adr/0014-desktop-release.md.
+    """
+    value = environ.get(RESOURCE_DIR_ENV, "").strip()
+    if value:
+        path = os.path.abspath(value)
+        if not os.path.isdir(os.path.join(path, "prompt")):
+            raise RuntimeError(
+                f"{RESOURCE_DIR_ENV} must name a folder that holds prompt/; it doesn't"
+            )
+        return path
+    if getattr(sys, "frozen", False) if frozen is None else frozen:
+        return os.path.dirname(os.path.abspath(executable or sys.executable))
+    return SCRIPTS_DIR
+
+
+RESOURCE_DIR = resource_dir()
+
 # Page transcription prompt, for lab reports and prescriptions
-EXTRACTION_PROMPT_FILE = os.path.join(SCRIPTS_DIR, "prompt", "img", "extract_page.txt")
+EXTRACTION_PROMPT_FILE = os.path.join(RESOURCE_DIR, "prompt", "img", "extract_page.txt")
 
 # Local models served by Ollama. Both read images and text. The primary does
 # all the work; the fallback gets the same request when the primary errors or
