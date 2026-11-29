@@ -24,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"fyne.io/systray"
@@ -207,15 +208,19 @@ func run(layout desktop.Layout, f flags) {
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
+	var quitOnce sync.Once
 	quit := func() {
-		cancel()
-		systray.SetTooltip("Med-Sum: stopping")
-		stopCtx, done := context.WithTimeout(context.Background(), 90*time.Second)
-		defer done()
-		l.Stop(stopCtx)
-		page.Close()
-		systray.Quit()
+		quitOnce.Do(func() {
+			cancel()
+			systray.SetTooltip("Med-Sum: stopping")
+			stopCtx, done := context.WithTimeout(context.Background(), 90*time.Second)
+			defer done()
+			l.Stop(stopCtx)
+			page.Close()
+			systray.Quit()
+		})
 	}
+	page.OnQuit = quit
 
 	systray.Run(func() {
 		systray.SetIcon(icon)

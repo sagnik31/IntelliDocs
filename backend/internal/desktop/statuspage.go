@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"html/template"
 	"net"
 	"net/http"
@@ -22,6 +23,8 @@ type StatusServer struct {
 	Key  string // the cookie's value, set by /start/<key>
 	addr string
 	srv  *http.Server
+	// OnQuit stops Med-Sum, as the tray's Quit does; nil hides the button.
+	OnQuit func()
 }
 
 const statusCookie = "medsum_launcher"
@@ -86,7 +89,7 @@ func (s *StatusServer) Handler() http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = pageTemplate.Execute(w, s.L.Status())
+		_ = pageTemplate.Execute(w, page{Status: s.L.Status(), CanQuit: s.OnQuit != nil})
 	})
 	mux.HandleFunc("/app.js", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -137,6 +140,13 @@ func (s *StatusServer) Handler() http.Handler {
 		missing, err := s.L.CheckOllama(r.Context(), 30*time.Second)
 		return map[string]any{"missing_models": missing}, err
 	})
+	action("/quit", func(r *http.Request) (any, error) {
+		if s.OnQuit == nil {
+			return nil, errors.New("quit from the tray icon")
+		}
+		go s.OnQuit() // after the answer: quitting closes this server
+		return map[string]bool{"quitting": true}, nil
+	})
 	action("/open", func(r *http.Request) (any, error) {
 		url, err := s.L.LaunchURL(r.Context())
 		if err != nil {
@@ -165,6 +175,12 @@ func withPageHeaders(s *StatusServer, next http.Handler) http.Handler {
 	})
 }
 
+// page is what the template shows: the status, and whether it has Quit.
+type page struct {
+	Status
+	CanQuit bool
+}
+
 var pageTemplate = template.Must(template.New("page").Parse(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Med-Sum</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -184,7 +200,7 @@ progress{width:14rem}
 {{if .Missing}}<h2>Models</h2><table>{{range .Missing}}<tr><td class="mono">{{.}}</td>
 <td><button data-pull="{{.}}">Download</button></td><td><progress data-progress="{{.}}" max="1" value="0" hidden></progress> <span data-state="{{.}}"></span></td></tr>{{end}}</table>{{end}}
 <h2>Parts</h2><table>{{range $k, $v := .Parts}}<tr><td>{{$k}}</td><td>{{$v}}</td></tr>{{end}}</table>
-<p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open Med-Sum</button> <button id="check">Check again</button></p>
+<p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open Med-Sum</button> <button id="check">Check again</button>{{if .CanQuit}} <button id="quit">Quit Med-Sum</button>{{end}}</p>
 <p>Data folder: <span class="mono">{{.DataDir}}</span><br>Logs: <span class="mono">{{.LogsDir}}</span></p>
 <p style="font-size:.85rem;color:#475569">Med-Sum is a research demo, not a medical device. Every document needs a person to check and sign it off.</p>
 <p id="msg" role="status"></p>
@@ -198,6 +214,8 @@ document.querySelectorAll("[data-pull]").forEach((b) => b.addEventListener("clic
   b.disabled = true; post("/pull", {model: b.dataset.pull}).then(() => msg("Downloading " + b.dataset.pull + "...")).catch((e) => { b.disabled = false; msg(e.message); });
 }));
 document.getElementById("check").addEventListener("click", () => { msg("Checking..."); post("/check").then(() => location.reload()).catch((e) => { msg(e.message); setTimeout(() => location.reload(), 1500); }); });
+const quit = document.getElementById("quit");
+if (quit) quit.addEventListener("click", () => post("/quit").then(() => { document.body.textContent = "Med-Sum is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
 document.getElementById("open").addEventListener("click", () => post("/open").then((j) => { location.href = j.url; }).catch((e) => msg(e.message)));
 setInterval(() => fetch("/status.json").then((r) => r.json()).then((s) => {
   for (const p of s.pulls || []) {

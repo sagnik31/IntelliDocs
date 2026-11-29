@@ -6,6 +6,7 @@ import (
 	"net/http/cookiejar"
 	"strings"
 	"testing"
+	"time"
 )
 
 func statusPage(t *testing.T) (*StatusServer, string) {
@@ -75,6 +76,44 @@ func TestStatusPageNeedsItsCookie(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusMethodNotAllowed {
 		t.Errorf("GET of an action: %d", resp.StatusCode)
+	}
+}
+
+func TestStatusPageQuit(t *testing.T) {
+	s, base := statusPage(t)
+	quit := make(chan struct{}, 1)
+	jar, _ := cookiejar.New(nil)
+	c := &http.Client{Jar: jar}
+	resp, err := c.Get(s.URL())
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if strings.Contains(string(body), `id="quit"`) {
+		t.Error("a Quit button without a way to quit")
+	}
+	post := func() int {
+		req, _ := http.NewRequest(http.MethodPost, base+"/quit", nil)
+		req.Header.Set("X-Requested-With", "med-sum")
+		resp, err := c.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	if code := post(); code != http.StatusConflict {
+		t.Errorf("quit without OnQuit: %d", code)
+	}
+	s.OnQuit = func() { quit <- struct{}{} }
+	if code := post(); code != http.StatusOK {
+		t.Fatalf("quit: %d", code)
+	}
+	select {
+	case <-quit:
+	case <-time.After(2 * time.Second):
+		t.Fatal("OnQuit wasn't called")
 	}
 }
 

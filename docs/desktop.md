@@ -38,7 +38,7 @@ Start **Med-Sum** from the Start menu. The first start takes a minute or two: it
 - **A model missing:** the status page opens with a **Download** button for each. Med-Sum downloads a model only when you click it, through your Ollama, and shows the progress.
 - **Ollama not installed, or not answering:** the status page says so and what to do; **Check again** retries.
 
-A tray icon stays while Med-Sum runs: **Open Med-Sum**, **Status and setup**, **Open data folder**, **Open sample documents** (synthetic documents to try), and **Quit Med-Sum**, which stops the app and its database. Starting Med-Sum again while it runs opens the app, signed in.
+A tray icon stays while Med-Sum runs: **Open Med-Sum**, **Status and setup**, **Open data folder**, **Open sample documents** (synthetic documents to try), and **Quit Med-Sum**, which stops the app and its database (the status page has a Quit button too). Starting Med-Sum again while it runs opens the app, signed in.
 
 The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, and an About page with the version, the data folder and the models' digests. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
 
