@@ -7,6 +7,8 @@ import { Link, useLocation } from "react-router";
 import { fetchSetupInfo, setPasswordWithLink } from "../api/client.js";
 import { tokenFromHash } from "../auth/links.js";
 import { inputClass } from "./LoginPage.jsx";
+import { useAuth } from "../auth/context.js";
+import ReopenNotice from "../components/ReopenNotice.jsx";
 
 const MIN_LENGTH = 12;
 
@@ -14,7 +16,10 @@ const MIN_LENGTH = 12;
 // again, and nothing of the first account's stays.
 function SetPasswordPage() {
   const { hash } = useLocation();
+  const { desktop } = useAuth();
   const token = tokenFromHash(hash);
+  // No setup or reset links in the desktop app.
+  if (desktop) return <ReopenNotice title="No passwords here" />;
   return <SetPasswordForm key={token} token={token} />;
 }
 

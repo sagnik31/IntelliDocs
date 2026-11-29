@@ -14,10 +14,12 @@ import AuditPage from "./pages/AuditPage.jsx";
 import RunsPage from "./pages/RunsPage.jsx";
 import RunPage from "./pages/RunPage.jsx";
 import ReviewQueuePage from "./pages/ReviewQueuePage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
+import DesktopNotice from "./components/DesktopNotice.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
 import IdleWarning from "./components/IdleWarning.jsx";
 import { useAuth } from "./auth/context.js";
-import { PERM, can, homePath } from "./auth/permissions.js";
+import { PERM, can, homePath, staffPageShown } from "./auth/permissions.js";
 
 // "/" goes to the start page for the user's roles.
 function Home() {
@@ -26,7 +28,7 @@ function Home() {
 }
 
 function Nav() {
-  const { status, user, logout } = useAuth();
+  const { status, user, logout, desktop } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -50,7 +52,7 @@ function Nav() {
               Review
             </Link>
           )}
-          {can(user, PERM.staffManage) && (
+          {staffPageShown(user, desktop) && (
             <Link to="/admin/staff" className="hover:underline">
               Staff
             </Link>
@@ -65,6 +67,11 @@ function Nav() {
               Pipeline runs
             </Link>
           )}
+          {desktop && (
+            <Link to="/about" className="hover:underline">
+              About
+            </Link>
+          )}
           <Link to="/account" className="hover:underline" title={user.email}>
             {user.full_name}
           </Link>
@@ -72,7 +79,7 @@ function Nav() {
             Log out
           </button>
         </div>
-      ) : status === "out" ? (
+      ) : status === "out" && !desktop ? (
         <div className="flex gap-4 text-sm">
           <Link to="/login" className="hover:underline">
             Log in
@@ -84,6 +91,7 @@ function Nav() {
 }
 
 function AppRoutes() {
+  const { desktop } = useAuth();
   return (
     <Routes>
       <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
@@ -95,7 +103,10 @@ function AppRoutes() {
       <Route path="/patients/:id/summary" element={<RequireAuth perm={PERM.summaryRead}><PatientSummaryPage /></RequireAuth>} />
       <Route path="/insights/:id" element={<RequireAuth perm={PERM.documentRead}><InsightPage /></RequireAuth>} />
       <Route path="/review" element={<RequireAuth perm={PERM.reviewWrite}><ReviewQueuePage /></RequireAuth>} />
-      <Route path="/admin/staff" element={<RequireAuth perm={PERM.staffManage}><StaffPage /></RequireAuth>} />
+      {!desktop && (
+        <Route path="/admin/staff" element={<RequireAuth perm={PERM.staffManage}><StaffPage /></RequireAuth>} />
+      )}
+      <Route path="/about" element={<RequireAuth><AboutPage /></RequireAuth>} />
       <Route path="/admin/audit" element={<RequireAuth perm={PERM.auditRead}><AuditPage /></RequireAuth>} />
       <Route path="/admin/runs" element={<RequireAuth perm={PERM.runsRead}><RunsPage /></RequireAuth>} />
       <Route path="/admin/runs/:id" element={<RequireAuth perm={PERM.runsRead}><RunPage /></RequireAuth>} />
@@ -124,7 +135,7 @@ function Leaving() {
 }
 
 function App() {
-  const { status } = useAuth();
+  const { status, desktop } = useAuth();
   const leaving = status === "leaving" || status === "leave_failed";
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -132,6 +143,7 @@ function App() {
         <Nav />
       </header>
       <IdleWarning />
+      {desktop && status === "in" && <DesktopNotice />}
 
       <main className="max-w-4xl mx-auto px-4 py-6">
         {leaving ? <Leaving /> : <AppRoutes />}

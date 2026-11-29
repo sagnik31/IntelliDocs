@@ -33,6 +33,7 @@ Insights Generation Service (FastAPI)
 """
 
 import hmac
+import json
 import threading
 import logging
 from contextlib import asynccontextmanager
@@ -94,6 +95,10 @@ async def lifespan(app: FastAPI):
     # machine, unless MEDSUM_SYNTHETIC_DEPLOYMENT=1 declares every document
     # synthetic (docs/adr/0005-local-models-with-fallback.md).
     llm.require_local_host()
+    # In desktop mode, only the two evaluated models on local Ollama, even
+    # if the environment names another provider
+    # (docs/adr/0014-desktop-release.md).
+    llm.require_desktop_local()
     configure_logging(log_file=config.LOG_FILE)
     logger.info("service started", extra=_obs("service_started"))
     worker = None
@@ -271,6 +276,54 @@ async def health():
     probed). A model appears once it has been called.
     """
     return {"status": "ok", "model_health": model_health.snapshot()}
+
+
+EVALUATED_MODELS_FILE = "evaluated-models.json"
+
+
+def evaluated_digests() -> dict[str, str]:
+    """
+    The digests the evals measured each model at, from the release's
+    evaluated-models.json beside the prompts ({"models": {name: digest}}),
+    or none when the file is missing (a checkout) or unreadable.
+    """
+    path = os.path.join(config.RESOURCE_DIR, EVALUATED_MODELS_FILE)
+    try:
+        with open(path, encoding="utf-8") as f:
+            found = json.load(f).get("models", {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+    if not isinstance(found, dict):
+        return {}
+    return {str(k).lower(): str(v) for k, v in found.items() if isinstance(v, str)}
+
+
+@app.get("/internal/models", dependencies=[Depends(require_internal_token)])
+def models_endpoint():
+    """
+    The two configured models: whether Ollama has each, the digest it has
+    and the digest the evals measured. A differing digest is shown as "not
+    the evaluated build", never blocked (docs/adr/0014-desktop-release.md).
+    """
+    installed = llm.installed_models()
+    evaluated = evaluated_digests()
+    models = []
+    for role, name in (("primary", config.PRIMARY_MODEL),
+                       ("fallback", config.FALLBACK_MODEL)):  # fmt: skip
+        digest = None
+        if installed is not None:
+            digest = installed.get(name) or installed.get(f"{name}:latest")
+        expected = evaluated.get(name.lower())
+        models.append({
+            "role": role,
+            "name": name,
+            "installed": bool(digest),
+            "digest": digest or None,
+            "evaluated_digest": expected,
+            "evaluated_build": None if not (digest and expected)
+            else digest == expected,
+        })  # fmt: skip
+    return {"ollama_reachable": installed is not None, "models": models}
 
 
 @app.post("/internal/generate-insights", dependencies=[Depends(require_internal_token)])

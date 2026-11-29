@@ -6,7 +6,7 @@ import { inputClass } from "./LoginPage.jsx";
 import SessionsSection from "../components/SessionsSection.jsx";
 
 function AccountPage() {
-  const { user } = useAuth();
+  const { user, desktop } = useAuth();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -54,6 +54,15 @@ function AccountPage() {
         </dl>
       </section>
 
+      {desktop ? (
+        <section>
+          <h2 className="text-lg font-semibold mb-2">Signing in</h2>
+          <p className="text-sm text-slate-700">
+            This account has no password you need: Med-Sum signs you in when you open it from its tray icon or the
+            Start menu, and signs you out after 30 minutes without use.
+          </p>
+        </section>
+      ) : (
       <section>
         <h2 className="text-lg font-semibold mb-2">Change password</h2>
         {error && (
@@ -116,6 +125,7 @@ function AccountPage() {
           </button>
         </form>
       </section>
+      )}
 
       <SessionsSection key={sessionsKey} />
     </div>

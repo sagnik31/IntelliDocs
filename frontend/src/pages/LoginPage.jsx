@@ -3,12 +3,13 @@ import React, { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/context.js";
 import { safeNext } from "../auth/links.js";
+import ReopenNotice from "../components/ReopenNotice.jsx";
 
 export const inputClass =
   "w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300";
 
 function LoginPage() {
-  const { status, login } = useAuth();
+  const { status, login, desktop, launchError } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -21,6 +22,10 @@ function LoginPage() {
 
   if (status === "in") {
     return <Navigate to={from} replace />;
+  }
+  // The desktop app has no password: it signs its owner in when opened.
+  if (desktop) {
+    return <ReopenNotice title={status === "loading" ? "Signing in..." : "You are signed out"} error={launchError} />;
   }
 
   async function handleLogin(e) {

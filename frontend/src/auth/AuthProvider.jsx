@@ -1,6 +1,14 @@
 // src/auth/AuthProvider.jsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchMe, login as apiLogin, logout as apiLogout, onUnauthorized } from "../api/client.js";
+import {
+  desktopLaunch,
+  fetchMe,
+  fetchMode,
+  login as apiLogin,
+  logout as apiLogout,
+  onUnauthorized,
+} from "../api/client.js";
+import { hashWithoutLaunch, launchTokenFromHash } from "../desktop.js";
 import { AuthContext } from "./context.js";
 
 const SIGNED_OUT = { status: "out", user: null };
@@ -15,10 +23,32 @@ function signedIn(prev, user) {
   return { status: "in", user };
 }
 
+// The desktop launcher opens /#launch=<token>. The token is taken out of
+// the address at once, so a reload or the history can't send it again, and
+// sent once per page load (React's development mode runs effects twice).
+let launchSent = null;
+
+function sendLaunchToken() {
+  if (launchSent) return launchSent;
+  const token = launchTokenFromHash(window.location.hash);
+  if (!token) return (launchSent = Promise.resolve(null));
+  const { pathname, search } = window.location;
+  window.history.replaceState(window.history.state, "", pathname + search + hashWithoutLaunch(window.location.hash));
+  launchSent = desktopLaunch(token).then(
+    () => null,
+    (err) => err.message || "Signing in failed."
+  );
+  return launchSent;
+}
+
 // Holds the logged-in account. The session itself is an HttpOnly cookie,
 // so the only way to know whether one exists is to ask the API.
 function AuthProvider({ children }) {
   const [state, setState] = useState({ status: "loading", user: null });
+  // "desktop" or "standard" (GET /auth/mode); null until known.
+  const [mode, setMode] = useState(null);
+  // Why the launcher's sign-in failed, for the login page.
+  const [launchError, setLaunchError] = useState("");
   // Counts logins and logouts: a check sent before one says nothing after it.
   const changes = useRef(0);
   const channel = useRef(null);
@@ -46,7 +76,22 @@ function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    refresh();
+    let live = true;
+    (async () => {
+      const found = await fetchMode().catch(() => "standard");
+      if (!live) return;
+      setMode(found);
+      if (found === "desktop") {
+        const failed = await sendLaunchToken();
+        if (!live) return;
+        if (failed) setLaunchError(failed);
+        changes.current += 1;
+      }
+      refresh();
+    })();
+    return () => {
+      live = false;
+    };
   }, [refresh]);
 
   const signOutHere = useCallback(() => {
@@ -110,9 +155,10 @@ function AuthProvider({ children }) {
     return true;
   }, [signOutHere]);
 
+  const desktop = mode === "desktop";
   const value = useMemo(
-    () => ({ ...state, login, logout, refresh }),
-    [state, login, logout, refresh]
+    () => ({ ...state, login, logout, refresh, desktop, launchError }),
+    [state, login, logout, refresh, desktop, launchError]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

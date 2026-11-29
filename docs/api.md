@@ -5,6 +5,8 @@ The Go API's routes, the AI service's internal routes, and the local MCP server 
 ## REST API
 
 
+In desktop mode (`MEDSUM_MODE=desktop`, [ADR 0014](adr/0014-desktop-release.md)) there is no password: `POST /auth/login`, `/auth/setup`, `/auth/setup/info`, `/auth/password`, `POST /admin/users` and `POST /admin/users/{id}/reset-link` answer 404, and the launcher signs the owner in with a launch token instead.
+
 The routes below are at the API's root. When the API also serves the built app (`STATIC_DIR`, as the desktop build does), they are under `/api/` instead (`/api/healthz`, `/api/auth/me`) and every other path is the app: a file of the build, or `index.html` for the app's own routes. When `ALLOWED_HOSTS` is set, a request with any other `Host` gets 421.
 
 All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/setup*` need a session: the `medsum_session` cookie that `/auth/login` sets. Every request other than `GET` must also carry `X-Requested-With: med-sum`, and a browser request must come from an origin in `ALLOWED_ORIGINS` (CSRF protection).
@@ -15,7 +17,11 @@ All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/s
 | `POST` | `/auth/login` | Log in with `{email, password}`; sets the session cookie and returns the account |
 | `POST` | `/auth/logout` | End the session |
 | `GET` | `/auth/me` | The logged-in account: id, email, name, roles, permissions, organisation |
-| `GET` | `/environment` | `{environment}`: the API's `MEDSUM_ENV` (`dev`, or `unset`), to a logged-in caller. The MCP server serves only when it is `dev` |
+| `GET` | `/auth/mode` | `{mode}`: `desktop` in the desktop build, else `standard`. Needs no session: the login page asks it to know whether to ask for a password |
+| `POST` | `/auth/desktop-launch` | Desktop mode only (404 otherwise): `{token}`, a launch token from the launcher, swapped for a session of the owner account; returns the account. A token works once, within 60 s; 401 otherwise. Audited as a login with `method: desktop` |
+| `POST` | `/internal/desktop/launch-token` | Desktop mode only (404 otherwise), for the launcher: needs `X-Internal-Token` (and the CSRF header); returns `{token, expires_in}` |
+| `GET` | `/environment` | `{environment, desktop}`: the API's `MEDSUM_ENV` (`dev`, or `unset`) and whether it is the desktop build, to a logged-in caller; in desktop mode also `version` and `data_folder`. The MCP server serves only when `environment` is `dev` |
+| `GET` | `/models` | The two configured models from the AI service: `{ollama_reachable, models: [{role, name, installed, digest, evaluated_digest, evaluated_build}]}`; `evaluated_build` is null when either digest is unknown. Any logged-in caller (no patient data) |
 | `POST` | `/auth/password` | Change the password with `{current_password, new_password}`; ends the account's other sessions. 409 when the password was changed meanwhile |
 | `POST` | `/auth/setup/info` | `{token}` from a setup or reset link: whose account it is for |
 | `POST` | `/auth/setup` | Set a password with `{token, password}` from a setup or reset link |
@@ -53,7 +59,7 @@ All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/s
 
 Patient, document and summary routes need the clinician role and `/admin/*` the admin role; without it the answer is 403. Patients, documents and accounts in another organisation are answered with 404.
 
-The AI service exposes `GET /health` (with each model's circuit-breaker state) and five internal routes: `POST /internal/generate-insights` and `POST /internal/reprocess-document` queue a document, `POST /internal/generate-patient-summary` starts a patient's summary, and `POST /internal/review-apply` applies a clinician's review to a record the API sends it (it reads and writes nothing; the API stores the result with its audit row), and `POST /internal/reviewed-view` returns a record the API sends it with its corrections applied (also a pure function). All five require an `X-Internal-Token` header.
+The AI service exposes `GET /health` (with each model's circuit-breaker state) and five internal routes: `POST /internal/generate-insights` and `POST /internal/reprocess-document` queue a document, `POST /internal/generate-patient-summary` starts a patient's summary, and `POST /internal/review-apply` applies a clinician's review to a record the API sends it (it reads and writes nothing; the API stores the result with its audit row), and `POST /internal/reviewed-view` returns a record the API sends it with its corrections applied (also a pure function). `GET /internal/models` lists the two configured models with the digest Ollama has for each and the one the evals measured (from `evaluated-models.json` beside the prompts, which the desktop build ships). All six require an `X-Internal-Token` header.
 
 A Postman collection is in [`postman/collections/`](../postman/collections/med-sum.postman_collection.json). It uses the variables `backend_url`, `ai_service_url`, `email`, `password` and `internal_api_token` (your `.env.local` value; the collection holds none). Log in first: Postman keeps the `medsum_session` cookie from that response and sends it with every later request, and each request that changes something carries `X-Requested-With: med-sum`.
 

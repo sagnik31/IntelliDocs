@@ -59,6 +59,10 @@ func main() {
 		TrustedProxies:     cfg.trustedProxies,
 		StaticDir:          cfg.staticDir,
 		AllowedHosts:       cfg.allowedHosts,
+		Mode:               cfg.mode,
+		DesktopOwner:       cfg.desktopOwner,
+		DataDir:            cfg.dataDir,
+		Version:            cfg.version,
 	})
 
 	api.PurgeExpiredSessions(ctx)

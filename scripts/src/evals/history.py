@@ -233,6 +233,21 @@ def latest(
     return max(entries)[1] if entries else None
 
 
+def evaluated_models(directory: Path = HISTORY_DIR) -> dict:
+    """
+    The digests the evals measured each model at: those of the latest
+    end-to-end live run of the regression or milestone tier (or untiered),
+    which the desktop build ships so its About page can say when the local
+    build differs. See docs/adr/0014-desktop-release.md.
+    """
+    path = latest("e2e", directory, tiers=["regression", "milestone", "untiered"])
+    if path is None:
+        return {"run": None, "models": {}}
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    digests = {k: v for k, v in (entry.get("digests") or {}).items() if v}
+    return {"run": entry.get("label"), "models": dict(sorted(digests.items()))}
+
+
 def read(path: Path) -> dict:
     """A history entry, or the entry of a report.json."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -292,7 +307,16 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="The history of eval results.")
     parser.add_argument("--latest", metavar="STAGE")
     parser.add_argument("--tiers", help="with --latest: comma-separated tiers")
+    parser.add_argument(
+        "--evaluated-models",
+        action="store_true",
+        help="print the model digests of the latest end-to-end live run (not a"
+        " heavy one) as evaluated-models.json, which the desktop build ships",
+    )
     args = parser.parse_args(argv)
+    if args.evaluated_models:
+        print(json.dumps(evaluated_models(), indent=2))
+        return
     if args.latest:
         tiers = args.tiers.split(",") if args.tiers else None
         path = latest(args.latest, tiers=tiers)

@@ -53,10 +53,11 @@ const (
 
 // limitedAuthPaths are the routes that check a secret.
 var limitedAuthPaths = map[string]bool{
-	"/auth/login":      true,
-	"/auth/password":   true,
-	"/auth/setup":      true,
-	"/auth/setup/info": true,
+	"/auth/login":          true,
+	"/auth/password":       true,
+	"/auth/setup":          true,
+	"/auth/setup/info":     true,
+	"/auth/desktop-launch": true,
 }
 
 type rateLimiter struct {

@@ -732,7 +732,7 @@ func TestTheEnvironmentIsReportedToASessionOnly(t *testing.T) {
 		}
 		_, session := e.login("asha@hospital.test")
 		rec := e.do(http.MethodGet, "/environment", session, nil, "")
-		if got := decodeJSON[map[string]string](t, rec)["environment"]; rec.Code != http.StatusOK || got != c.want {
+		if got := decodeJSON[map[string]any](t, rec)["environment"]; rec.Code != http.StatusOK || got != c.want {
 			t.Errorf("MEDSUM_ENV=%q: %d %q, want %q", c.set, rec.Code, got, c.want)
 		}
 	}

@@ -1,0 +1,72 @@
+// src/desktop.js
+//
+// The desktop app's variant of the frontend, as plain functions so Node's
+// test runner covers them (desktop.test.js). In the desktop build
+// (GET /auth/mode says "desktop") there is one owner account, signed in by
+// the launcher instead of a password, so the password pages and the Staff
+// page don't apply. See docs/adr/0014-desktop-release.md.
+
+// What every page that would ask for a password says instead.
+export const REOPEN =
+  "Med-Sum signs you in when you open it. Open it again from its tray icon (Open Med-Sum) or from the Start menu.";
+
+// The launch token the launcher put in the URL's fragment
+// (/#launch=<token>), which browsers never send to a server; "" when there
+// is none.
+export function launchTokenFromHash(hash) {
+  const params = new URLSearchParams((hash || "").replace(/^#/, ""));
+  return params.get("launch") || "";
+}
+
+// The fragment without the launch token, so it can't be bookmarked, shared
+// or reused from the history: "" when nothing else was in it.
+export function hashWithoutLaunch(hash) {
+  const params = new URLSearchParams((hash || "").replace(/^#/, ""));
+  params.delete("launch");
+  const rest = params.toString();
+  return rest ? `#${rest}` : "";
+}
+
+// The first-run notice is shown until it is acknowledged once, per browser.
+// Its key carries a version, so a changed notice is shown again.
+export const NOTICE_KEY = "medsum.desktop.notice.v1";
+
+export function noticeSeen(storage) {
+  try {
+    return storage?.getItem(NOTICE_KEY) === "seen";
+  } catch {
+    return false; // storage blocked: show it, every time
+  }
+}
+
+export function markNoticeSeen(storage) {
+  try {
+    storage?.setItem(NOTICE_KEY, "seen");
+  } catch {
+    // nothing to keep it in; it shows again next time
+  }
+}
+
+// What the About page says of one model from GET /models: whether Ollama
+// has it, and whether its build is the one the evals measured. A different
+// build is shown, never blocked.
+export function buildStatus(model) {
+  if (!model?.installed) return { label: "Not installed", tone: "bad" };
+  if (model.evaluated_build === true) return { label: "The evaluated build", tone: "good" };
+  if (model.evaluated_build === false) {
+    return { label: "Not the evaluated build", tone: "warn" };
+  }
+  return { label: "Evaluated build not known", tone: "warn" };
+}
+
+// Whether any installed model is a build the evals didn't measure: the
+// notice and the About page say so.
+export function anyUnevaluated(models) {
+  return (models || []).some((m) => m?.installed && m.evaluated_build === false);
+}
+
+// A digest as people compare them: its first 12 characters.
+export function shortDigest(digest) {
+  if (!digest) return "";
+  return digest.replace(/^sha256:/, "").slice(0, 12);
+}

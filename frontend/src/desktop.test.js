@@ -1,0 +1,75 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  NOTICE_KEY,
+  anyUnevaluated,
+  buildStatus,
+  hashWithoutLaunch,
+  launchTokenFromHash,
+  markNoticeSeen,
+  noticeSeen,
+  shortDigest,
+} from "./desktop.js";
+
+test("the launch token comes from the fragment only", () => {
+  assert.equal(launchTokenFromHash("#launch=abc123"), "abc123");
+  assert.equal(launchTokenFromHash("launch=abc123"), "abc123");
+  assert.equal(launchTokenFromHash("#token=setup&launch=x_y-z"), "x_y-z");
+  assert.equal(launchTokenFromHash(""), "");
+  assert.equal(launchTokenFromHash(undefined), "");
+  assert.equal(launchTokenFromHash("#token=setup"), "");
+});
+
+test("the token is taken out of the address after use", () => {
+  assert.equal(hashWithoutLaunch("#launch=abc"), "");
+  assert.equal(hashWithoutLaunch("#launch=abc&page=2"), "#page=2");
+  assert.equal(hashWithoutLaunch(""), "");
+});
+
+function memoryStorage() {
+  const data = new Map();
+  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), data };
+}
+
+test("the first-run notice is shown until acknowledged", () => {
+  const storage = memoryStorage();
+  assert.equal(noticeSeen(storage), false);
+  markNoticeSeen(storage);
+  assert.equal(noticeSeen(storage), true);
+  assert.equal(storage.data.get(NOTICE_KEY), "seen");
+});
+
+test("blocked storage shows the notice and never throws", () => {
+  const blocked = {
+    getItem() {
+      throw new Error("SecurityError");
+    },
+    setItem() {
+      throw new Error("SecurityError");
+    },
+  };
+  assert.equal(noticeSeen(blocked), false);
+  markNoticeSeen(blocked);
+  assert.equal(noticeSeen(null), false);
+});
+
+test("each model's build is described, never hidden", () => {
+  assert.equal(buildStatus({ installed: false }).label, "Not installed");
+  assert.equal(buildStatus({ installed: true, evaluated_build: true }).label, "The evaluated build");
+  assert.equal(buildStatus({ installed: true, evaluated_build: false }).label, "Not the evaluated build");
+  assert.equal(buildStatus({ installed: true, evaluated_build: null }).label, "Evaluated build not known");
+  assert.equal(buildStatus(undefined).label, "Not installed");
+});
+
+test("a build the evals didn't measure is noticed", () => {
+  assert.equal(anyUnevaluated([{ installed: true, evaluated_build: true }]), false);
+  assert.equal(anyUnevaluated([{ installed: false, evaluated_build: false }]), false);
+  assert.equal(anyUnevaluated([{ installed: true, evaluated_build: true }, { installed: true, evaluated_build: false }]), true);
+  assert.equal(anyUnevaluated(undefined), false);
+});
+
+test("digests are shortened for reading", () => {
+  assert.equal(shortDigest("sha256:d8b0f5e9760cd1682034"), "d8b0f5e9760c");
+  assert.equal(shortDigest("d8b0f5e9760cd1682034"), "d8b0f5e9760c");
+  assert.equal(shortDigest(null), "");
+});

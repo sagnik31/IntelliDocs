@@ -118,6 +118,14 @@ type Config struct {
 	// case). Empty allows any; the desktop build names its own loopback
 	// address and port.
 	AllowedHosts []string
+	// MEDSUM_MODE: "desktop" for the Windows build (desktop.go), else "".
+	Mode string
+	// In desktop mode: the owner account's email, which a launch token
+	// signs in as (MEDSUM_DESKTOP_OWNER); the data folder and the release
+	// version, which /environment reports for the About page.
+	DesktopOwner string
+	DataDir      string
+	Version      string
 }
 
 // DefaultReviewApplyTimeout is the review-apply call's timeout unless
@@ -141,6 +149,11 @@ type Server struct {
 	mux            *http.ServeMux
 	handler        http.Handler
 	authLimiter    *rateLimiter
+	mode           string
+	desktopOwner   string
+	dataDir        string
+	version        string
+	launch         *launchTokens
 }
 
 func NewServer(store Store, cfg Config) *Server {
@@ -160,6 +173,11 @@ func NewServer(store Store, cfg Config) *Server {
 		trustedProxies: map[netip.Addr]bool{},
 		mux:            http.NewServeMux(),
 		authLimiter:    newRateLimiter(authAttemptsPerWindow, authWindow),
+		mode:           cfg.Mode,
+		desktopOwner:   cfg.DesktopOwner,
+		dataDir:        cfg.DataDir,
+		version:        cfg.Version,
+		launch:         newLaunchTokens(),
 	}
 	if s.now == nil {
 		s.now = time.Now
@@ -180,10 +198,15 @@ func NewServer(store Store, cfg Config) *Server {
 	s.mux.HandleFunc("/auth/logout", s.handleLogout)
 	s.mux.HandleFunc("/auth/setup/info", s.handleSetupInfo)
 	s.mux.HandleFunc("/auth/setup", s.handleSetup)
+	// The desktop build's sign-in (desktop.go); 404 in any other mode.
+	s.mux.HandleFunc("/auth/mode", s.handleMode)
+	s.mux.HandleFunc("/auth/desktop-launch", s.handleDesktopLaunch)
+	s.mux.HandleFunc("/internal/desktop/launch-token", s.handleLaunchToken)
 
 	// Logged in
 	s.mux.HandleFunc("/auth/me", s.withSession(s.handleMe))
 	s.mux.HandleFunc("/environment", s.withSession(s.handleEnvironment))
+	s.mux.HandleFunc("/models", s.withSession(s.handleModels))
 	s.mux.HandleFunc("/auth/password", s.withSession(s.handleChangePassword))
 	// /auth/sessions (GET = list mine, DELETE = end all but this one) and
 	// /auth/sessions/{id} (DELETE = end one of mine)
@@ -219,7 +242,7 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodGet: {authz.ReviewWrite, s.handleReviewQueue},
 	})))
 
-	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.mux)))
+	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.withDesktopRoutes(s.mux))))
 	if cfg.StaticDir != "" {
 		api = withApp(cfg.StaticDir, api)
 	}
@@ -271,7 +294,13 @@ func (s *Server) handleEnvironment(w http.ResponseWriter, r *http.Request) {
 	if env == "" {
 		env = "unset"
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"environment": env})
+	out := map[string]any{"environment": env, "desktop": s.desktop()}
+	if s.desktop() {
+		// For the About page: which release, and where its data is.
+		out["version"] = s.version
+		out["data_folder"] = s.dataDir
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // ----- Upload: POST /patients/{id}/documents -----

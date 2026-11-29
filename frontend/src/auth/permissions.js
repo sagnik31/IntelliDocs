@@ -22,6 +22,12 @@ export function can(user, perm) {
   return Boolean(user?.permissions?.includes(perm));
 }
 
+// The Staff page invites people with setup links, which the desktop app,
+// with its one owner, doesn't have.
+export function staffPageShown(user, desktop) {
+  return !desktop && can(user, PERM.staffManage);
+}
+
 // Where a logged-in user starts: clinicians at the patient list, admins at
 // the staff page.
 export function homePath(user) {

@@ -1,0 +1,24 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { PERM, can, homePath, staffPageShown } from "./permissions.js";
+
+const owner = { permissions: [PERM.patientRead, PERM.staffManage, PERM.auditRead] };
+const clinician = { permissions: [PERM.patientRead] };
+
+test("permissions show pages; the API enforces them", () => {
+  assert.equal(can(owner, PERM.staffManage), true);
+  assert.equal(can(clinician, PERM.staffManage), false);
+  assert.equal(can(null, PERM.patientRead), false);
+});
+
+test("the desktop app has no Staff page, even for its admin", () => {
+  assert.equal(staffPageShown(owner, false), true);
+  assert.equal(staffPageShown(owner, true), false);
+  assert.equal(staffPageShown(clinician, false), false);
+});
+
+test("a user who can read patients starts at the patient list", () => {
+  assert.equal(homePath(owner), "/patients");
+  assert.equal(homePath({ permissions: [PERM.staffManage] }), "/admin/staff");
+  assert.equal(homePath({ permissions: [] }), "/account");
+});

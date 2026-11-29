@@ -33,6 +33,10 @@ type config struct {
 	trustedProxies     []netip.Addr
 	staticDir          string   // STATIC_DIR: the built frontend, served at / with the API under /api
 	allowedHosts       []string // ALLOWED_HOSTS: the Host values accepted (host:port); empty accepts any
+	mode               string   // MEDSUM_MODE: "desktop" or ""
+	desktopOwner       string   // MEDSUM_DESKTOP_OWNER: the owner's email (desktop mode)
+	dataDir            string   // MEDSUM_DATA_DIR: the data folder (desktop mode, for /environment)
+	version            string   // MEDSUM_CODE_VERSION: the release (desktop mode, for /environment)
 }
 
 // loadConfig reads the configuration and fails when a secret is missing
@@ -113,6 +117,24 @@ func loadConfig(getenv func(string) string) (config, error) {
 			continue
 		}
 		c.allowedHosts = append(c.allowedHosts, h)
+	}
+	// Desktop mode signs in its one owner by launch token, so it must know
+	// the owner and answer its own loopback Host only. See
+	// docs/adr/0014-desktop-release.md.
+	switch c.mode = strings.ToLower(get("MEDSUM_MODE", "")); c.mode {
+	case "":
+	case httpapi.ModeDesktop:
+		c.desktopOwner = strings.ToLower(get("MEDSUM_DESKTOP_OWNER", ""))
+		c.dataDir = get("MEDSUM_DATA_DIR", "")
+		c.version = get("MEDSUM_CODE_VERSION", "unknown")
+		if c.desktopOwner == "" {
+			errs = append(errs, errors.New("MEDSUM_DESKTOP_OWNER is required in desktop mode"))
+		}
+		if len(c.allowedHosts) == 0 {
+			errs = append(errs, errors.New("ALLOWED_HOSTS is required in desktop mode"))
+		}
+	default:
+		errs = append(errs, fmt.Errorf("MEDSUM_MODE must be desktop or unset, not %q", c.mode))
 	}
 	c.reviewApplyTimeout = httpapi.DefaultReviewApplyTimeout
 	if v := get("REVIEW_APPLY_TIMEOUT", ""); v != "" {

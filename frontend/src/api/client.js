@@ -50,6 +50,39 @@ export async function login(email, password) {
   }
 }
 
+// "desktop" in the desktop build, which signs its one owner in with a
+// launch token instead of a password; "standard" otherwise. Asked before
+// anyone is signed in.
+export async function fetchMode() {
+  const out = await apiRequest("/auth/mode", { signalUnauthorized: false });
+  return out?.mode === "desktop" ? "desktop" : "standard";
+}
+
+// Swaps the launcher's single-use token for a session.
+export async function desktopLaunch(token) {
+  try {
+    return await apiRequest("/auth/desktop-launch", {
+      method: "POST",
+      json: { token },
+      signalUnauthorized: false,
+    });
+  } catch (err) {
+    if (err.status === 401) throw new ApiError(401, err.message.replace(/^Unauthorized: /, ""));
+    throw err;
+  }
+}
+
+// { environment, desktop, version?, data_folder? }
+export function fetchEnvironment() {
+  return apiRequest("/environment");
+}
+
+// { ollama_reachable, models: [{ role, name, installed, digest,
+// evaluated_digest, evaluated_build }] }
+export function fetchModels() {
+  return apiRequest("/models");
+}
+
 export function logout() {
   return apiRequest("/auth/logout", { method: "POST", signalUnauthorized: false });
 }

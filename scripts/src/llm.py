@@ -191,6 +191,52 @@ def require_local_host(environ=os.environ) -> None:
             )
 
 
+MODE_ENV = "MEDSUM_MODE"
+DESKTOP = "desktop"
+# The desktop build runs exactly the two evaluated models, on the user's
+# own Ollama. See docs/adr/0014-desktop-release.md.
+DESKTOP_MODELS = {"primary": "qwen3.5:4b", "fallback": "gemma4:e2b"}
+
+
+def desktop_mode(environ=os.environ) -> bool:
+    return environ.get(MODE_ENV, "").strip().lower() == DESKTOP
+
+
+def require_desktop_local(environ=os.environ, models=None) -> None:
+    """
+    In desktop mode (MEDSUM_MODE=desktop), raise ModelHostError unless both
+    roles run their evaluated model on Ollama on this machine, whatever else
+    the environment says: no other provider or base URL, no synthetic
+    declaration (a desktop install holds the user's own documents), and
+    OLLAMA_HOST a loopback address. The launcher sets these itself, so
+    anything else means the environment was changed under it. Outside
+    desktop mode it does nothing. See docs/adr/0014-desktop-release.md.
+    """
+    if not desktop_mode(environ):
+        return
+    models = _CONFIGURED if models is None else models
+    problems = []
+    if environ.get(providers.SYNTHETIC_DEPLOYMENT_ENV, "").strip():
+        problems.append(f"{providers.SYNTHETIC_DEPLOYMENT_ENV} is set")
+    for role in providers.ROLES:
+        prefix = f"MEDSUM_{role.upper()}_"
+        if environ.get(prefix + "PROVIDER", "ollama").strip().lower() not in (
+            "", "ollama",
+        ):  # fmt: skip
+            problems.append(f"{prefix}PROVIDER is not ollama")
+        if environ.get(prefix + "BASE_URL", "").strip():
+            problems.append(f"{prefix}BASE_URL is set")
+        if models.get(role, "").strip().lower() != DESKTOP_MODELS[role]:
+            problems.append(f"the {role} model is not {DESKTOP_MODELS[role]}")
+    if not is_local_host(ollama_host(environ)):
+        problems.append("OLLAMA_HOST is not this machine")
+    if problems:
+        raise ModelHostError(
+            "desktop mode runs only qwen3.5:4b and gemma4:e2b on Ollama on this"
+            " machine: " + "; ".join(problems)
+        )
+
+
 def is_cloud(model: str, environ=os.environ) -> bool:
     """Whether a model may run off this machine (anything but the local two)."""
     listed = {
@@ -648,6 +694,23 @@ def prompt_truncated(
     if input_tokens is None:
         return None
     return input_tokens >= num_ctx - num_predict
+
+
+def installed_models() -> dict[str, str] | None:
+    """
+    Every model Ollama has, name to digest, or None when Ollama can't be
+    reached. For the desktop's About page; model calls use model_digest.
+    """
+    try:
+        return {(m.model or ""): (m.digest or "") for m in _client.list().models}
+    except Exception as e:
+        logger.warning(
+            "could not list the installed models: %s",
+            type(e).__name__,
+            extra={"obs": {"event": "model_list_failed",
+                           "error_type": type(e).__name__}},
+        )  # fmt: skip
+        return None
 
 
 def model_digest(model: str) -> str | None:
