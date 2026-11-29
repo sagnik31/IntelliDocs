@@ -13,4 +13,6 @@ psycopg[binary]
 pydantic
 # 2.x adds layout analysis with onnxruntime and numpy; we only render pages to images
 pymupdf<2
+# NotRequired and TypedDict on Python 3.10 (pipeline/state.py)
+typing-extensions
 uvicorn

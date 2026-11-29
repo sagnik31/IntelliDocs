@@ -20,9 +20,14 @@ keep in step.
 import dataclasses
 import enum
 import typing
-from typing import Annotated, Literal, NotRequired, TypedDict
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
+
+# From typing_extensions for Python 3.10, which the desktop build runs:
+# typing.NotRequired is 3.11+, and the TypedDict that honours it must come
+# from the same module.
+from typing_extensions import NotRequired, TypedDict
 
 from pipeline.parts import PartResult
 from pipeline.signals import SignalHit

@@ -203,6 +203,7 @@ truststore==0.10.5 ; sys_platform != 'emscripten'
     #   httpx2
 typing-extensions==4.16.0
     # via
+    #   -r requirements.in
     #   anyio
     #   cryptography
     #   exceptiongroup
