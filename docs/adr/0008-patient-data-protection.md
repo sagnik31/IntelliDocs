@@ -1,6 +1,6 @@
 # 0008. Patient data: protected where it must live, masked where it leaves, deleted with its document
 
-- **Status:** Accepted, 2026-11-07 to 2026-11-13. Built; the Go backend's own database role (`medsum_api`) followed on 2026-11-14. Where each kind of data lives is mapped on the [data-flow page](../data-and-threats.md).
+- **Status:** Accepted, 2026-11-07 to 2026-11-13. Built; the Go backend's own database role (`medsum_api`) followed on 2026-11-14. Amended 2026-11-29 by [0014](0014-desktop-release.md): the schema now changes through numbered migrations in `db/migrations/`, since a desktop install keeps its data across releases. Where each kind of data lives is mapped on the [data-flow page](../data-and-threats.md).
 
 ## Context
 
@@ -8,7 +8,7 @@ The product exists to show a clinician the patient's name, values and medicines,
 
 ## Decision
 
-- **Synthetic data only.** The repository's dataset is fictional and real patient data must not be loaded. That is also why the schema is one hand-written file (`db/schema.sql`) with no migrations: a change edits the file and the development database is reset (`reset_db`, local databases only, listing what it would delete unless given `--yes`).
+- **Synthetic data only.** The repository's dataset is fictional and real patient data must not be loaded. The schema is one hand-written file (`db/schema.sql`), and a development database is reset after a change (`reset_db`, local databases only, listing what it would delete unless given `--yes`). Until 2026-11-29 there were no migrations; since [0014](0014-desktop-release.md) each change also ships as a migration file, so an installed database is upgraded in place.
 - **Every column and log field has a data class:** clinical, personal, secret, telemetry or safe (`observability/data_classes.py`). A test fails when one has none, and log fields may only be telemetry or safe.
 - **Clinical stores are protected, not masked:** access control ([0010](0010-staff-access-and-security.md)), deletion with the document, least-privilege roles.
 - **Telemetry is masked where it is written** (`observability/redact.py`): first the identifiers the run has seen (the expected patient, the printed name, ID and date of birth, and each part of a name), then patterns with a fixed shape (e-mail, Indian mobile, ABHA, Aadhaar, PAN, hospital and lab IDs). A name the model or a client made up (a tool, an argument or a key off the schema) is stored as `unknown`, since it can hold anything; the repair prompt still names the key. Applied to step findings and errors, run, job and summary errors, and by pattern to every log message.
@@ -25,13 +25,13 @@ The product exists to show a clinician the patient's name, values and medicines,
 - **Periodic checkpoint clean-up.** Content would outlive its document for the interval; a trigger deletes it in the same transaction.
 - **Refusing duplicate uploads.** A second copy can be deliberate; a flag leaves the choice with the user.
 - **Defaults with documentation, or one shared application role.** The first fails open; the second gives the AI service what it never needs.
-- **A migration tool.** A migration per change for data nobody needs to keep.
+- **A migration tool.** A migration per change for data nobody needs to keep (rejected until the desktop release, whose data must be kept; [0014](0014-desktop-release.md) uses plain SQL files and a small runner instead of a tool).
 
 ## Consequences
 
 - A leak test runs every dataset document and a wrong-patient upload through the graph and finds no dataset name, ID or date of birth in any log line or telemetry column; a test deletes a document and finds no row naming it in any schema, checkpoint blobs included.
 - A name the run never saw, written in free text, isn't masked. Telemetry rows can be shown or shared without exposing a patient.
-- Every schema change resets the development database. Before any real deployment, migrations must come in, with the schema file as their baseline.
+- Every schema change resets the development database, and adds a migration that upgrades an installed one ([0014](0014-desktop-release.md)).
 - A new column means choosing its class; a new query by the AI service means a grant.
 
 ## What would change it
