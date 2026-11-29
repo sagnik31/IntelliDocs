@@ -10,7 +10,9 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -57,6 +59,9 @@ type Status struct {
 	DataDir string            `json:"data_folder"`
 	LogsDir string            `json:"logs_folder"`
 	AppURL  string            `json:"app_url,omitempty"` // without a token
+	// Sig is what the status page shows, in one string: the page reloads
+	// when it changes.
+	Sig string `json:"sig"`
 }
 
 // Launcher runs the desktop stack.
@@ -124,6 +129,16 @@ func (l *Launcher) Status() Status {
 	if l.ollama != nil {
 		s.Pulls = l.ollama.Pulls()
 	}
+	s.Sig = s.Phase + "|" + strings.Join(s.Missing, ",")
+	if s.Fix != nil {
+		s.Sig += "|" + string(s.Fix.Kind)
+	}
+	parts := make([]string, 0, len(s.Parts))
+	for k, v := range s.Parts {
+		parts = append(parts, k+"="+v)
+	}
+	sort.Strings(parts)
+	s.Sig += "|" + strings.Join(parts, ",")
 	return s
 }
 

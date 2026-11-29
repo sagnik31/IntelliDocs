@@ -53,6 +53,9 @@ func TestStatusPageNeedsItsCookie(t *testing.T) {
 	if !strings.Contains(csp, "script-src 'self'") || !strings.Contains(csp, "frame-ancestors 'none'") {
 		t.Errorf("CSP %q", csp)
 	}
+	if !strings.Contains(string(body), `data-sig="starting|`) {
+		t.Error("the page carries no signature to reload on")
+	}
 	if strings.Contains(string(body), "<script>") {
 		t.Error("inline script on the page")
 	}

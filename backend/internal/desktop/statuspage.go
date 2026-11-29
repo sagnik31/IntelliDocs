@@ -192,7 +192,7 @@ h1{font-size:1.4rem;margin:0 0 .5rem} h2{font-size:1.1rem;margin:1.2rem 0 .4rem}
 .ok{color:#047857}.bad{color:#b91c1c} button{padding:.45rem .9rem;border-radius:.4rem;border:0;background:#0f172a;color:#fff;cursor:pointer}
 button[disabled]{opacity:.5} code,.mono{font-family:ui-monospace,monospace;font-size:.85rem} td{padding:.2rem .6rem .2rem 0}
 progress{width:14rem}
-</style></head><body><main>
+</style></head><body data-sig="{{.Sig}}"><main>
 <h1>Med-Sum {{.Version}}</h1>
 {{if .Fix}}<div class="fix" role="alert"><h2 style="margin-top:0">{{.Fix.Title}}</h2><p>{{.Fix.What}}</p>
 <ol>{{range .Fix.Steps}}<li>{{.}}</li>{{end}}</ol>{{if .Detail}}<p class="mono">Details: {{.Detail}}</p>{{end}}</div>
@@ -215,19 +215,18 @@ document.querySelectorAll("[data-pull]").forEach((b) => b.addEventListener("clic
 }));
 document.getElementById("check").addEventListener("click", () => { msg("Checking..."); post("/check").then(() => location.reload()).catch((e) => { msg(e.message); setTimeout(() => location.reload(), 1500); }); });
 const quit = document.getElementById("quit");
-if (quit) quit.addEventListener("click", () => post("/quit").then(() => { document.body.textContent = "Med-Sum is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
+let quitting = false;
+if (quit) quit.addEventListener("click", () => post("/quit").then(() => { quitting = true; document.body.textContent = "Med-Sum is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
 document.getElementById("open").addEventListener("click", () => post("/open").then((j) => { location.href = j.url; }).catch((e) => msg(e.message)));
-// Reload once when a download finishes, not on every poll after.
-let finished = null;
-setInterval(() => fetch("/status.json").then((r) => r.json()).then((s) => {
+// Reload when what the page shows (phase, missing models, fix, parts) has
+// changed since it was rendered; the progress bars update in place.
+setInterval(() => quitting || fetch("/status.json").then((r) => r.json()).then((s) => {
   for (const p of s.pulls || []) {
     const bar = document.querySelector('[data-progress="' + p.model + '"]'), st = document.querySelector('[data-state="' + p.model + '"]');
     if (!bar) continue;
     bar.hidden = false; bar.max = p.total || 1; bar.value = p.completed || 0;
     st.textContent = p.error ? "Failed: " + p.error : p.done ? "Done" : (p.status || "") + (p.total ? " " + Math.round(100 * p.completed / p.total) + "%" : "");
   }
-  const done = (s.pulls || []).filter((p) => p.done).length;
-  if (finished === null) finished = done;
-  else if (done > finished) location.reload();
+  if (s.sig !== document.body.dataset.sig) location.reload();
 }).catch(() => {}), 1500);
 `
