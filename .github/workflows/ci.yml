@@ -50,8 +50,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
@@ -91,8 +91,8 @@ jobs:
     steps:
       # The default checkout keeps .git, which the plan-reference test needs
       # for `git ls-files`.
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -117,8 +117,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -158,7 +158,7 @@ jobs:
       run:
         working-directory: scripts/src
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Look for cassettes
         id: cassettes
         working-directory: .
@@ -169,7 +169,7 @@ jobs:
             echo "No cassettes yet: the first live eval run records them. Nothing to replay."
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.cassettes.outputs.found == 'true'
         with:
           python-version: "3.13"
