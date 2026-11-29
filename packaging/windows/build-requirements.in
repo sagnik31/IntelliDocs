@@ -1,0 +1,6 @@
+# The tools that freeze the AI service for the Windows desktop build, on top
+# of scripts/requirements.txt. build-requirements.txt pins every package;
+# regenerate it after editing this file (from packaging/windows):
+#   uv pip compile build-requirements.in -c ../../scripts/requirements.txt --python-version 3.10 --python-platform windows -o build-requirements.txt
+# (the constraint keeps a package both need at the service's pin)
+pyinstaller

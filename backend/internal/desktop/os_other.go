@@ -44,3 +44,6 @@ func SingleInstance(name string) (func(), bool, error) {
 
 // Alert writes the message to stderr.
 func Alert(title, text string) { fmt.Fprintln(os.Stderr, title+": "+text) }
+
+// HoldMutex does nothing off Windows.
+func HoldMutex(string) func() { return func() {} }

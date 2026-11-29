@@ -79,8 +79,9 @@ func layoutFor(f flags) (desktop.Layout, error) {
 
 func main() {
 	f, err := parseFlags(os.Args[1:])
+	attached := false
 	if f.selftest || f.ver || err != nil {
-		desktop.AttachParentConsole()
+		attached = desktop.AttachParentConsole()
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "medsum:", err)
@@ -96,6 +97,11 @@ func main() {
 		os.Exit(1)
 	}
 	if f.selftest {
+		if !attached {
+			// Started without a console (a CI runner): the children still
+			// need one to share, for Ctrl+Break.
+			desktop.AttachHiddenConsole()
+		}
 		os.Exit(selftest(layout, f))
 	}
 	run(layout, f)
@@ -184,6 +190,9 @@ func run(layout desktop.Layout, f flags) {
 	if release != nil {
 		defer release()
 	}
+	// The installer and uninstaller wait for this to be released (AppMutex
+	// in packaging/windows/medsum.iss).
+	defer desktop.HoldMutex("MedSumLauncher")()
 
 	l := desktop.New(desktop.Options{Layout: layout, Version: version, OllamaExe: f.ollamaExe,
 		Log: log.New(log.Writer(), "", log.LstdFlags)})

@@ -1,0 +1,17 @@
+Med-Sum's Windows build bundles other projects' software, each under its own
+licence:
+
+  * PostgreSQL 18 (the binaries EnterpriseDB publishes), under the
+    PostgreSQL Licence: https://www.postgresql.org/about/licence/
+    Its own licence files are in pgsql\.
+  * Python 3.10 and the Python packages in ai-service\, frozen with
+    PyInstaller; each package's licence is in its *.dist-info folder there.
+    The packages and their versions are pinned in scripts/requirements.txt
+    in Med-Sum's source.
+  * fyne.io/systray (BSD-3-Clause), golang.org/x/sys and golang.org/x/crypto
+    (BSD-3-Clause), and jackc/pgx (MIT), compiled into the Go programs.
+  * The React app's packages, built into web\; listed in
+    frontend/package-lock.json in Med-Sum's source.
+  * The installer is made with Inno Setup (https://jrsoftware.org).
+
+Ollama and the models are not bundled: they are the user's own install.

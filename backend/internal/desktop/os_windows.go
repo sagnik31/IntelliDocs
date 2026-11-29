@@ -102,11 +102,30 @@ func AttachParentConsole() bool {
 	if r, _, _ := procAttachConsole.Call(attachParent); r == 0 {
 		return false
 	}
+	// Output redirected to a file or a pipe stays there; only a missing
+	// handle (a GUI program's, unredirected) goes to the console.
 	if f, err := os.OpenFile("CONOUT$", os.O_WRONLY, 0); err == nil {
-		os.Stdout, os.Stderr = f, f
+		if !validHandle(os.Stdout) {
+			os.Stdout = f
+		}
+		if !validHandle(os.Stderr) {
+			os.Stderr = f
+		}
 	}
 	procSetCtrl.Call(0, 1)
 	return true
+}
+
+func validHandle(f *os.File) bool {
+	if f == nil {
+		return false
+	}
+	h := windows.Handle(f.Fd())
+	if h == 0 || h == windows.InvalidHandle {
+		return false
+	}
+	_, err := windows.GetFileType(h)
+	return err == nil
 }
 
 // Alert shows a message box: for the failures that happen before there is
@@ -138,6 +157,20 @@ func Open(target string) error {
 		return err
 	}
 	return windows.ShellExecute(0, verb, t, nil, nil, windows.SW_SHOWNORMAL)
+}
+
+// HoldMutex creates (or opens) a named mutex for this session and keeps
+// it until release: the installer's sign that Med-Sum is running.
+func HoldMutex(name string) (release func()) {
+	n, err := windows.UTF16PtrFromString(`Local\` + name)
+	if err != nil {
+		return func() {}
+	}
+	h, _ := windows.CreateMutex(nil, false, n)
+	if h == 0 {
+		return func() {}
+	}
+	return func() { _ = windows.CloseHandle(h) }
 }
 
 // SingleInstance holds a named mutex for this Windows user's session; ok
