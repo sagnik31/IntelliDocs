@@ -1,0 +1,38 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestParseFlags(t *testing.T) {
+	f, err := parseFlags([]string{"--data-dir", `C:\d`, "--no-browser", "--ollama-exe=none", "--selftest"})
+	if err != nil || f.dataDir != `C:\d` || !f.noBrowser || f.ollamaExe != "none" || !f.selftest {
+		t.Fatalf("%+v %v", f, err)
+	}
+	if _, err := parseFlags([]string{"--bogus"}); err == nil {
+		t.Fatal("an unknown flag was accepted")
+	}
+	if _, err := parseFlags([]string{"extra"}); err == nil {
+		t.Fatal("a stray argument was accepted")
+	}
+	if f, _ := parseFlags(nil); f.dataDir != "" || f.noBrowser || f.selftest {
+		t.Fatalf("defaults %+v", f)
+	}
+}
+
+func TestInstanceNameIsPerDataFolder(t *testing.T) {
+	a, b := instanceName(`C:\Users\x\AppData\Local\Med-Sum`), instanceName(`c:\users\X\appdata\local\med-sum`)
+	if a != b {
+		t.Fatalf("case changed the name: %q %q", a, b)
+	}
+	if a == instanceName(`D:\tmp\medsum-data`) || strings.ContainsAny(a, `\:`) {
+		t.Fatalf("name %q", a)
+	}
+}
+
+func TestIconIsAnICO(t *testing.T) {
+	if len(icon) < 22 || icon[0] != 0 || icon[1] != 0 || icon[2] != 1 || icon[3] != 0 {
+		t.Fatal("icon.ico is not an icon file")
+	}
+}

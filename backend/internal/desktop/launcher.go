@@ -1,0 +1,476 @@
+package desktop
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"strconv"
+	"sync"
+	"time"
+)
+
+// minFreeBytes is the free space a first run needs: the database, a few
+// documents and room for backups.
+const minFreeBytes = 2 << 30
+
+// Options configure a Launcher. Zero values are the installed defaults.
+type Options struct {
+	Layout  Layout
+	Version string
+	// OllamaExe overrides where Ollama is looked for ("none": nowhere). A
+	// test flag only; never read from the environment.
+	OllamaExe string
+	Runner    Runner
+	// Environ is the launcher's own environment, which only Ollama sees
+	// unchanged; Getenv reads it.
+	Environ []string
+	Getenv  func(string) string
+	Now     func() time.Time
+	Log     *log.Logger
+	// Worker false starts the AI service without its document worker (the
+	// self-test).
+	NoWorker bool
+	// SkipOllama leaves Ollama out of start-up (the self-test).
+	SkipOllama bool
+	// FreeBytes reports free disk space (tests fake it).
+	FreeBytes     func(string) (uint64, error)
+	PortFree      func(int) bool
+	HealthTimeout time.Duration
+	StopGrace     time.Duration
+}
+
+// Status is what the tray and the status page show.
+type Status struct {
+	Phase   string            `json:"phase"` // starting, running, needs_attention, stopping, stopped
+	Fix     *Fix              `json:"fix,omitempty"`
+	Detail  string            `json:"detail,omitempty"`
+	Parts   map[string]string `json:"parts"` // postgres, ai, api -> starting, running, stopped, failed
+	Missing []string          `json:"missing_models,omitempty"`
+	Pulls   []PullState       `json:"pulls,omitempty"`
+	Version string            `json:"version"`
+	DataDir string            `json:"data_folder"`
+	LogsDir string            `json:"logs_folder"`
+	AppURL  string            `json:"app_url,omitempty"` // without a token
+}
+
+// Launcher runs the desktop stack.
+type Launcher struct {
+	o       Options
+	state   State
+	secrets Secrets
+	pg      *Postgres
+	ollama  *Ollama
+	http    *http.Client
+
+	mu     sync.Mutex
+	status Status
+	ai     Process
+	api    Process
+	// watchers are the goroutines that wait on each child; Stop waits for
+	// them, so every log file is closed when it returns.
+	watchers sync.WaitGroup
+}
+
+func New(o Options) *Launcher {
+	if o.Runner == nil {
+		o.Runner = NewOSRunner()
+	}
+	if o.Environ == nil {
+		o.Environ = os.Environ()
+	}
+	if o.Getenv == nil {
+		o.Getenv = os.Getenv
+	}
+	if o.Now == nil {
+		o.Now = time.Now
+	}
+	if o.Log == nil {
+		o.Log = log.New(io.Discard, "", 0)
+	}
+	if o.FreeBytes == nil {
+		o.FreeBytes = FreeBytes
+	}
+	if o.HealthTimeout == 0 {
+		o.HealthTimeout = 3 * time.Minute // a frozen Python service is slow to import on a cold disk
+	}
+	if o.StopGrace == 0 {
+		o.StopGrace = 20 * time.Second
+	}
+	if o.Version == "" {
+		o.Version = "dev"
+	}
+	return &Launcher{o: o, http: &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: nil}},
+		status: Status{Phase: "starting", Parts: map[string]string{}, Version: o.Version,
+			DataDir: o.Layout.DataDir, LogsDir: o.Layout.Logs()}}
+}
+
+func (l *Launcher) logf(format string, args ...any) { l.o.Log.Printf(format, args...) }
+
+// Status is a copy of the current status.
+func (l *Launcher) Status() Status {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	s := l.status
+	s.Parts = map[string]string{}
+	for k, v := range l.status.Parts {
+		s.Parts[k] = v
+	}
+	if l.ollama != nil {
+		s.Pulls = l.ollama.Pulls()
+	}
+	return s
+}
+
+func (l *Launcher) setPart(part, state string) {
+	l.mu.Lock()
+	l.status.Parts[part] = state
+	l.mu.Unlock()
+}
+
+func (l *Launcher) fail(err error) error {
+	fix := FixFor(err, l.o.Layout)
+	l.mu.Lock()
+	l.status.Phase = "needs_attention"
+	l.status.Fix = &fix
+	l.status.Detail = detailOf(err)
+	l.mu.Unlock()
+	l.logf("needs attention: %s: %v", fix.Kind, err)
+	return err
+}
+
+// Ports is this run's ports, after Start has chosen them.
+func (l *Launcher) Ports() map[string]int { return l.state.Ports }
+
+// Secrets is the data folder's secrets, after Start has read them.
+func (l *Launcher) Secrets() Secrets { return l.secrets }
+
+// AppURL is the app's address (no token).
+func (l *Launcher) AppURL() string {
+	return fmt.Sprintf("http://127.0.0.1:%d/", l.state.Ports["api"])
+}
+
+// Start brings up the database, the AI service and the API, in that order,
+// each only once the one before answers. On a failure the status names its
+// fix and Start returns the error; what started stays up for Stop.
+func (l *Launcher) Start(ctx context.Context) error {
+	L := l.o.Layout
+	if missing := L.Missing(); len(missing) > 0 {
+		return l.fail(Failuref(FixBrokenInstall, "missing: %v", missing))
+	}
+	if err := L.PrepareDataDir(); err != nil {
+		return l.fail(err)
+	}
+	var err error
+	var fresh bool
+	if l.secrets, fresh, err = LoadOrCreateSecrets(L.SecretsFile(), l.o.Now()); err != nil {
+		return l.fail(err)
+	}
+	l.state = LoadState(L.StateFile())
+	if err := ChoosePorts(&l.state, l.o.PortFree); err != nil {
+		return l.fail(err)
+	}
+	env := ChildEnv(l.o.Environ, []string{L.PGBin()}, nil)
+	l.pg = &Postgres{L: L, Port: l.state.Ports["postgres"], Password: l.secrets.SuperuserPassword, Run: l.o.Runner, Env: env}
+
+	if !l.pg.Initialized() {
+		if free, err := l.o.FreeBytes(L.DataDir); err == nil && free < minFreeBytes {
+			return l.fail(Failuref(FixLowDisk, "%d MB free", free>>20))
+		}
+		if !fresh {
+			l.logf("secrets exist but the database doesn't: setting up the database again")
+		}
+		l.logf("first run: creating the database cluster")
+		l.setPart("postgres", "initialising")
+		if err := l.pg.Init(ctx); err != nil {
+			l.setPart("postgres", "failed")
+			return l.fail(err)
+		}
+	}
+	l.setPart("postgres", "starting")
+	if err := l.pg.Start(ctx); err != nil {
+		l.setPart("postgres", "failed")
+		return l.fail(err)
+	}
+	l.setPart("postgres", "running")
+
+	created, err := l.pg.EnsureDatabase(ctx)
+	if err != nil {
+		return l.fail(err)
+	}
+	res, err := Migrate(ctx, l.pg, l.secrets, created, l.state.Version, l.o.Now())
+	if err != nil {
+		return l.fail(err)
+	}
+	if res.Backup != "" {
+		l.logf("backed up the database to %s before upgrading", res.Backup)
+	}
+	for _, f := range res.Applied {
+		l.logf("applied migration %04d_%s", f.Version, f.Name)
+	}
+	if made, err := EnsureOwner(ctx, l.pg, l.secrets, OwnerName(), l.o.Now()); err != nil {
+		return l.fail(err)
+	} else if made {
+		l.logf("created the owner account")
+	}
+	l.state.Version = l.o.Version
+	if err := SaveState(L.StateFile(), l.state); err != nil {
+		return l.fail(Failure(FixDataFolder, err))
+	}
+
+	ollamaURL := "http://127.0.0.1:11434"
+	if !l.o.SkipOllama {
+		if ollamaURL, err = OllamaURL(l.o.Getenv("OLLAMA_HOST")); err != nil {
+			return l.fail(err)
+		}
+	}
+	l.ollama = NewOllama(ollamaURL)
+
+	if err := l.startAI(ollamaURL); err != nil {
+		return l.fail(err)
+	}
+	if err := l.startAPI(); err != nil {
+		return l.fail(err)
+	}
+	l.mu.Lock()
+	l.status.Phase = "running"
+	l.status.AppURL = l.AppURL()
+	l.mu.Unlock()
+	return nil
+}
+
+func (l *Launcher) startAI(ollamaURL string) error {
+	L := l.o.Layout
+	worker := "1"
+	if l.o.NoWorker {
+		worker = "0"
+	}
+	port := l.state.Ports["ai"]
+	env := ChildEnv(l.o.Environ, []string{L.AIDir()}, map[string]string{
+		"DATABASE_URL":        l.pg.URL(AIServiceRole, l.secrets.AIServicePassword, DatabaseName),
+		"INTERNAL_API_TOKEN":  l.secrets.InternalToken,
+		"MEDSUM_MODE":         "desktop",
+		"MEDSUM_RESOURCE_DIR": L.AIDir(),
+		"MEDSUM_LOG_FILE":     L.Log("ai-service.jsonl"),
+		"MEDSUM_CODE_VERSION": l.o.Version,
+		"MEDSUM_WORKER":       worker,
+		// Local Ollama only, whatever the user's environment says; the
+		// service refuses to start in desktop mode otherwise. Never
+		// MEDSUM_SYNTHETIC_DEPLOYMENT: these are the user's own documents.
+		"OLLAMA_HOST":              ollamaURL,
+		"MEDSUM_PRIMARY_PROVIDER":  "ollama",
+		"MEDSUM_FALLBACK_PROVIDER": "ollama",
+		"PYTHONUTF8":               "1",
+		"PYTHONIOENCODING":         "utf-8",
+	})
+	p, err := l.startChild("ai", Cmd{Path: L.AIExe(), Args: []string{"--host", "127.0.0.1", "--port", strconv.Itoa(port)},
+		Env: env, Dir: L.AIDir()}, fmt.Sprintf("http://127.0.0.1:%d/health", port))
+	l.mu.Lock()
+	l.ai = p
+	l.mu.Unlock()
+	return err
+}
+
+func (l *Launcher) startAPI() error {
+	L := l.o.Layout
+	port := l.state.Ports["api"]
+	hosts := fmt.Sprintf("127.0.0.1:%d,localhost:%d", port, port)
+	origins := fmt.Sprintf("http://127.0.0.1:%d,http://localhost:%d", port, port)
+	env := ChildEnv(l.o.Environ, []string{L.AppDir}, map[string]string{
+		"DATABASE_URL":         l.pg.URL(APIRole, l.secrets.APIPassword, DatabaseName),
+		"INTERNAL_API_TOKEN":   l.secrets.InternalToken,
+		"HTTP_ADDRESS":         fmt.Sprintf("127.0.0.1:%d", port),
+		"UPLOADS_DIR":          L.Uploads(),
+		"INSIGHTS_SERVICE_URL": fmt.Sprintf("http://127.0.0.1:%d", l.state.Ports["ai"]),
+		"ALLOWED_ORIGINS":      origins,
+		"ALLOWED_HOSTS":        hosts,
+		"COOKIE_SECURE":        "true",
+		"MEDSUM_APP_URL":       fmt.Sprintf("http://127.0.0.1:%d", port),
+		"STATIC_DIR":           L.WebDir(),
+		"MEDSUM_MODE":          "desktop",
+		"MEDSUM_DESKTOP_OWNER": l.secrets.OwnerEmail,
+		"MEDSUM_DATA_DIR":      L.DataDir,
+		"MEDSUM_CODE_VERSION":  l.o.Version,
+	})
+	p, err := l.startChild("api", Cmd{Path: L.APIExe(), Env: env, Dir: L.DataDir},
+		fmt.Sprintf("http://127.0.0.1:%d/api/healthz", port))
+	l.mu.Lock()
+	l.api = p
+	l.mu.Unlock()
+	return err
+}
+
+// startChild starts a service, its output to logs\<part>.log, and waits
+// until health answers 200, or the process exits, or the timeout passes.
+func (l *Launcher) startChild(part string, c Cmd, health string) (Process, error) {
+	logf, err := openLog(l.o.Layout.Log(part + ".log"))
+	if err != nil {
+		return nil, Failure(FixDataFolder, err)
+	}
+	fmt.Fprintf(logf, "\n[%s] starting %s %s\n", l.o.Now().Format(time.RFC3339), part, l.o.Version)
+	c.Log = logf
+	l.setPart(part, "starting")
+	p, err := l.o.Runner.Start(c)
+	if err != nil {
+		logf.Close()
+		l.setPart(part, "failed")
+		return nil, Failure(FixService, fmt.Errorf("start %s: %w", part, err))
+	}
+	l.watchers.Add(1)
+	go func() {
+		defer l.watchers.Done()
+		<-p.Done()
+		logf.Close()
+		l.mu.Lock()
+		stopping := l.status.Phase == "stopping" || l.status.Phase == "stopped"
+		l.mu.Unlock()
+		if !stopping {
+			l.logf("%s exited: %v", part, p.Err())
+			l.setPart(part, "stopped")
+			_ = l.fail(Failuref(FixService, "%s stopped (%v); its log is %s", part, p.Err(), l.o.Layout.Log(part+".log")))
+		}
+	}()
+	deadline := time.Now().Add(l.o.HealthTimeout)
+	for {
+		if l.healthy(health) {
+			l.setPart(part, "running")
+			return p, nil
+		}
+		select {
+		case <-p.Done():
+			l.setPart(part, "failed")
+			return p, Failuref(FixService, "%s exited while starting (%v); its log is %s", part, p.Err(), l.o.Layout.Log(part+".log"))
+		case <-time.After(250 * time.Millisecond):
+		}
+		if time.Now().After(deadline) {
+			l.setPart(part, "failed")
+			return p, Failuref(FixService, "%s didn't answer within %s; its log is %s", part, l.o.HealthTimeout, l.o.Layout.Log(part+".log"))
+		}
+	}
+}
+
+func (l *Launcher) healthy(url string) bool {
+	resp, err := l.http.Get(url)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, resp.Body)
+	return resp.StatusCode == http.StatusOK
+}
+
+// CheckOllama makes sure Ollama answers (starting the installed one if
+// not) and has both models. It returns the missing models; a problem is
+// in the status, as its fix.
+func (l *Launcher) CheckOllama(ctx context.Context, wait time.Duration) ([]string, error) {
+	if l.ollama == nil {
+		return nil, errors.New("not started")
+	}
+	exe, serve := FindOllama(l.o.OllamaExe, l.o.Getenv)
+	if err := EnsureOllama(ctx, l.ollama, l.o.Runner, exe, serve, l.o.Environ, wait); err != nil {
+		return nil, l.fail(err)
+	}
+	missing, err := l.ollama.MissingModels(ctx)
+	if err != nil {
+		return nil, l.fail(Failure(FixOllamaNotRunning, err))
+	}
+	l.mu.Lock()
+	l.status.Missing = missing
+	if len(missing) > 0 {
+		fix := FixFor(Failuref(FixModelsMissing, "missing %v", missing), l.o.Layout)
+		l.status.Phase, l.status.Fix, l.status.Detail = "needs_attention", &fix, ""
+	} else if l.status.Fix != nil && isOllamaFix(l.status.Fix.Kind) {
+		l.status.Phase, l.status.Fix, l.status.Detail = "running", nil, ""
+	}
+	l.mu.Unlock()
+	return missing, nil
+}
+
+func isOllamaFix(k FixKind) bool {
+	switch k {
+	case FixOllamaMissing, FixOllamaNotRunning, FixModelsMissing, FixPullFailed:
+		return true
+	}
+	return false
+}
+
+// Pull downloads one missing model, on the user's click.
+func (l *Launcher) Pull(ctx context.Context, model string) error {
+	if l.ollama == nil {
+		return errors.New("not started")
+	}
+	if err := l.ollama.Pull(ctx, model); err != nil {
+		return l.fail(Failure(FixPullFailed, err))
+	}
+	_, err := l.CheckOllama(ctx, 0)
+	return err
+}
+
+// LaunchURL asks the API for a launch token and returns the app's address
+// with it in the fragment.
+func (l *Launcher) LaunchURL(ctx context.Context) (string, error) {
+	return MintLaunchURL(ctx, l.http, l.state.Ports["api"], l.secrets.InternalToken)
+}
+
+// MintLaunchURL asks the API on port for a launch token. A second
+// launcher, finding the first running, uses it too.
+func MintLaunchURL(ctx context.Context, client *http.Client, port int, internalToken string) (string, error) {
+	base := fmt.Sprintf("http://127.0.0.1:%d", port)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/api/internal/desktop/launch-token", bytes.NewReader(nil))
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("X-Internal-Token", internalToken)
+	req.Header.Set("X-Requested-With", "med-sum")
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("launch token: %s", resp.Status)
+	}
+	var out struct {
+		Token string `json:"token"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&out); err != nil || out.Token == "" {
+		return "", fmt.Errorf("launch token: unreadable answer")
+	}
+	return base + "/#launch=" + out.Token, nil
+}
+
+// Stop ends the API, then the AI service (each asked first, then killed
+// after the grace period), then the database.
+func (l *Launcher) Stop(ctx context.Context) {
+	l.mu.Lock()
+	l.status.Phase = "stopping"
+	api, ai := l.api, l.ai
+	l.mu.Unlock()
+	for _, c := range []struct {
+		name string
+		p    Process
+	}{{"api", api}, {"ai", ai}} {
+		if c.p == nil {
+			continue
+		}
+		if err := c.p.Stop(l.o.StopGrace); err != nil {
+			l.logf("%s: %v", c.name, err)
+		}
+		l.setPart(c.name, "stopped")
+	}
+	l.watchers.Wait()
+	if l.pg != nil {
+		if err := l.pg.Stop(ctx); err != nil {
+			l.logf("postgres stop: %v", err)
+		}
+		l.setPart("postgres", "stopped")
+	}
+	l.mu.Lock()
+	l.status.Phase = "stopped"
+	l.mu.Unlock()
+}

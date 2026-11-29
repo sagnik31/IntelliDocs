@@ -1,0 +1,95 @@
+// Package desktop is the Windows desktop launcher's logic: it lays out the
+// data folder, starts the bundled PostgreSQL, the AI service and the API
+// on this machine, checks the user's Ollama, and stops them again. The
+// executable in cmd/desktop adds the tray, the single-instance lock and
+// the browser. See docs/adr/0014-desktop-release.md.
+//
+// Everything that touches the operating system goes through a Runner (for
+// commands and child processes) or an HTTP client, so the tests drive it
+// with fakes.
+package desktop
+
+import (
+	"os"
+	"path/filepath"
+)
+
+// Layout is where the program and its data are.
+//
+//	AppDir (%LOCALAPPDATA%\Programs\Med-Sum)
+//	  medsum.exe, medsum-api.exe, medsumctl.exe
+//	  ai-service\medsum-ai.exe, with prompt\, schemas\ and evaluated-models.json
+//	  pgsql\bin\ (initdb, pg_ctl, pg_dump, postgres)
+//	  web\ (the built frontend)
+//	  db\ (migrations\, api_role.sql, ai_service_role.sql)
+//	DataDir (%LOCALAPPDATA%\Med-Sum)
+//	  pgdata\, uploads\, logs\, backups\, secrets.json, state.json
+type Layout struct {
+	AppDir  string
+	DataDir string
+}
+
+func (l Layout) APIExe() string     { return filepath.Join(l.AppDir, "medsum-api.exe") }
+func (l Layout) AIDir() string      { return filepath.Join(l.AppDir, "ai-service") }
+func (l Layout) AIExe() string      { return filepath.Join(l.AIDir(), "medsum-ai.exe") }
+func (l Layout) PGBin() string      { return filepath.Join(l.AppDir, "pgsql", "bin") }
+func (l Layout) WebDir() string     { return filepath.Join(l.AppDir, "web") }
+func (l Layout) DBDir() string      { return filepath.Join(l.AppDir, "db") }
+func (l Layout) SamplesDir() string { return filepath.Join(l.AppDir, "samples") }
+
+func (l Layout) PGData() string      { return filepath.Join(l.DataDir, "pgdata") }
+func (l Layout) Uploads() string     { return filepath.Join(l.DataDir, "uploads") }
+func (l Layout) Logs() string        { return filepath.Join(l.DataDir, "logs") }
+func (l Layout) Backups() string     { return filepath.Join(l.DataDir, "backups") }
+func (l Layout) SecretsFile() string { return filepath.Join(l.DataDir, "secrets.json") }
+func (l Layout) StateFile() string   { return filepath.Join(l.DataDir, "state.json") }
+func (l Layout) Log(name string) string {
+	return filepath.Join(l.Logs(), name)
+}
+
+// pgTool is a PostgreSQL program in the bundle.
+func (l Layout) pgTool(name string) string { return filepath.Join(l.PGBin(), name+".exe") }
+
+// DefaultLayout is the installed one: the program beside this executable,
+// the data in %LOCALAPPDATA%\Med-Sum.
+func DefaultLayout() (Layout, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return Layout{}, err
+	}
+	local, err := os.UserCacheDir() // %LOCALAPPDATA% on Windows
+	if err != nil {
+		return Layout{}, err
+	}
+	return Layout{AppDir: filepath.Dir(exe), DataDir: filepath.Join(local, "Med-Sum")}, nil
+}
+
+// PrepareDataDir creates the data folder and its parts and checks that a
+// file can be written there; any failure is a FixDataFolder.
+func (l Layout) PrepareDataDir() error {
+	for _, d := range []string{l.DataDir, l.Uploads(), l.Logs(), l.Backups()} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			return Failure(FixDataFolder, err)
+		}
+	}
+	probe := filepath.Join(l.DataDir, ".write-test")
+	if err := os.WriteFile(probe, []byte("ok"), 0o600); err != nil {
+		return Failure(FixDataFolder, err)
+	}
+	_ = os.Remove(probe)
+	return nil
+}
+
+// Missing lists the program's parts that aren't where they should be: a
+// broken install, which reinstalling fixes.
+func (l Layout) Missing() []string {
+	var missing []string
+	for _, p := range []string{l.APIExe(), l.AIExe(), l.pgTool("initdb"), l.pgTool("pg_ctl"), l.pgTool("pg_dump"),
+		filepath.Join(l.WebDir(), "index.html"), filepath.Join(l.DBDir(), "migrations"),
+		filepath.Join(l.DBDir(), "api_role.sql"), filepath.Join(l.DBDir(), "ai_service_role.sql")} {
+		if _, err := os.Stat(p); err != nil {
+			missing = append(missing, p)
+		}
+	}
+	return missing
+}

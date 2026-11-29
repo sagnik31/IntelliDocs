@@ -1,0 +1,152 @@
+package desktop
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
+
+// FixKind names a failure the user can do something about. Each has a
+// page (Fixes) that says what happened and what to do; no failure is a
+// console window that closes.
+type FixKind string
+
+const (
+	FixBrokenInstall    FixKind = "broken_install"
+	FixDataFolder       FixKind = "data_folder"
+	FixLowDisk          FixKind = "low_disk"
+	FixPort             FixKind = "port"
+	FixDatabase         FixKind = "database"
+	FixMigrationRefused FixKind = "migration_refused"
+	FixMigrationFailed  FixKind = "migration_failed"
+	FixService          FixKind = "service"
+	FixOllamaNotLocal   FixKind = "ollama_not_local"
+	FixOllamaMissing    FixKind = "ollama_missing"
+	FixOllamaNotRunning FixKind = "ollama_not_running"
+	FixModelsMissing    FixKind = "models_missing"
+	FixPullFailed       FixKind = "pull_failed"
+)
+
+// Fix is what a page shows for a failure.
+type Fix struct {
+	Kind  FixKind
+	Title string
+	What  string   // what happened, in a sentence
+	Steps []string // what to do, in order
+}
+
+// FixError is a failure with its kind; Detail is for the log and the
+// page's "details" line, never patient data (the launcher sees none).
+type FixError struct {
+	Kind   FixKind
+	Detail string
+	Err    error
+}
+
+func (e *FixError) Error() string {
+	if e.Err != nil {
+		return fmt.Sprintf("%s: %v", e.Kind, e.Err)
+	}
+	return string(e.Kind) + ": " + e.Detail
+}
+
+func (e *FixError) Unwrap() error { return e.Err }
+
+// Failure wraps err as a failure of kind.
+func Failure(kind FixKind, err error) error {
+	return &FixError{Kind: kind, Err: err}
+}
+
+// Failuref is a failure of kind with a detail line.
+func Failuref(kind FixKind, format string, args ...any) error {
+	return &FixError{Kind: kind, Detail: fmt.Sprintf(format, args...)}
+}
+
+// KindOf is the fix kind of err, FixService when it has none.
+func KindOf(err error) FixKind {
+	var fe *FixError
+	if errors.As(err, &fe) {
+		return fe.Kind
+	}
+	return FixService
+}
+
+// FixFor is the page for err. logs is the logs folder, named in the steps.
+func FixFor(err error, l Layout) Fix {
+	logs := l.Logs()
+	backups := l.Backups()
+	switch KindOf(err) {
+	case FixBrokenInstall:
+		return Fix{FixBrokenInstall, "Med-Sum's files are incomplete",
+			"Some of the program's files are missing, so it can't start.",
+			[]string{"Run the Med-Sum installer again. Your data folder is kept."}}
+	case FixDataFolder:
+		return Fix{FixDataFolder, "The data folder can't be used",
+			"Med-Sum couldn't create or write to its data folder, " + l.DataDir + ".",
+			[]string{"Check that the drive is connected and not full, and that you can create files in that folder.",
+				"If another program (an antivirus or a sync tool) locks it, allow Med-Sum or pause that program.",
+				"Then open Med-Sum again from the Start menu."}}
+	case FixLowDisk:
+		return Fix{FixLowDisk, "Not enough free disk space",
+			"Med-Sum needs at least 2 GB free on the drive that holds " + l.DataDir + " to set up its database.",
+			[]string{"Free some space on that drive (Settings > System > Storage).", "Then open Med-Sum again from the Start menu."}}
+	case FixPort:
+		return Fix{FixPort, "No network port is free",
+			"Med-Sum talks to its own parts over ports on this computer only, and none it tried could be used.",
+			[]string{"Restart the computer, which frees ports held by programs that have stopped.",
+				"Then open Med-Sum again from the Start menu."}}
+	case FixDatabase:
+		return Fix{FixDatabase, "The database didn't start",
+			"Med-Sum's own PostgreSQL database couldn't be started or reached.",
+			[]string{"Open the logs folder (" + logs + ") and look at postgres.log for the reason.",
+				"If the computer was switched off while Med-Sum ran, opening it again usually recovers the database.",
+				"If it still fails, restore a backup: see \"Upgrades and backups\" in Med-Sum's documentation."}}
+	case FixMigrationRefused:
+		return Fix{FixMigrationRefused, "This database belongs to another version of Med-Sum",
+			"The database was set up or upgraded by a different release than this one (a newer one, or a changed file), so Med-Sum stopped without changing it.",
+			[]string{"Install the newest Med-Sum release: an older release can't open a newer database.",
+				"Or restore a backup made before the upgrade, from " + backups + ": see \"Upgrades and backups\" in Med-Sum's documentation."}}
+	case FixMigrationFailed:
+		return Fix{FixMigrationFailed, "The database upgrade failed",
+			"Upgrading the database to this release failed. The step that failed was undone, and a backup was written first.",
+			[]string{"Look at launcher.log in " + logs + " for the step that failed.",
+				"To go back, restore the newest backup in " + backups + " and reinstall the release you had: see \"Upgrades and backups\" in Med-Sum's documentation."}}
+	case FixOllamaNotLocal:
+		return Fix{FixOllamaNotLocal, "Ollama is set to another computer",
+			"The OLLAMA_HOST setting points to a computer other than this one. Med-Sum only sends documents to models on this computer.",
+			[]string{"Remove the OLLAMA_HOST environment variable, or set it to an address on this computer (127.0.0.1:11434).",
+				"Then quit Med-Sum from its tray icon and open it again."}}
+	case FixOllamaMissing:
+		return Fix{FixOllamaMissing, "Ollama is not installed",
+			"Med-Sum reads documents with models that run in Ollama, on this computer. Ollama wasn't found.",
+			[]string{"Install Ollama from https://ollama.com/download (Med-Sum never installs it for you).",
+				"Start Ollama, then choose \"Check again\" here."}}
+	case FixOllamaNotRunning:
+		return Fix{FixOllamaNotRunning, "Ollama isn't answering",
+			"Ollama is installed but didn't answer, even after Med-Sum tried to start it.",
+			[]string{"Start Ollama from the Start menu and wait until its icon shows in the tray.",
+				"Then choose \"Check again\" here."}}
+	case FixModelsMissing:
+		return Fix{FixModelsMissing, "A model is missing",
+			"Med-Sum uses two models in Ollama, and Ollama doesn't have them both yet.",
+			[]string{"Choose \"Download\" beside each missing model. Each is a few gigabytes; Med-Sum downloads nothing until you choose it.",
+				"Or run `ollama pull <model>` yourself, then choose \"Check again\"."}}
+	case FixPullFailed:
+		return Fix{FixPullFailed, "The model download failed",
+			"Ollama couldn't download a model.",
+			[]string{"Check the internet connection and the free disk space, then choose \"Download\" again."}}
+	default:
+		return Fix{FixService, "A part of Med-Sum stopped",
+			"One of Med-Sum's parts (its AI service or its server) didn't start or stopped.",
+			[]string{"Open the logs folder (" + logs + "): ai-service.log and api.log say why.",
+				"Quit Med-Sum from its tray icon and open it again."}}
+	}
+}
+
+// detailOf is err's message for the page's details line.
+func detailOf(err error) string {
+	if err == nil {
+		return ""
+	}
+	return strings.TrimSpace(err.Error())
+}
