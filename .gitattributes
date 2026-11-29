@@ -1,0 +1,2 @@
+# Migration files are hashed; keep them LF in every checkout.
+db/migrations/*.sql text eol=lf

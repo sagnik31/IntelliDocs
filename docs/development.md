@@ -12,7 +12,9 @@ backend/
   internal/authz/        roles and the permissions they grant
   internal/httpapi/      handlers, sessions, CORS and CSRF checks, forwarding to the AI service
   internal/db/           PostgreSQL data access (pgx)
-db/schema.sql            the whole database schema (no migrations; see step 2 of setup)
+  internal/migrate/      the schema migration runner behind `medsumctl migrate`
+db/schema.sql            the whole current database schema (see Changing the schema)
+db/migrations/           numbered, forward-only migrations that upgrade an installed database
 db/ai_service_role.sql   the AI service's least-privilege role (see Database roles)
 db/api_role.sql          the Go API's least-privilege role
 docs/adr/                architecture decision records: why the system is built this way
@@ -60,6 +62,33 @@ scripts/
 postman/                 API collection
 .github/workflows/ci.yml  CI: every check below, on each push to main and each pull request
 ```
+
+## Changing the schema
+
+`db/schema.sql` is the whole current schema: a development database (`python -m reset_db --yes`) and the test suites' throwaway databases load it. An installed copy of the desktop app keeps its data across releases, so it is upgraded in place by the files in `db/migrations/` instead ([ADR 0014](adr/0014-desktop-release.md)). A schema change therefore has two parts, in the same commit:
+
+1. Edit `db/schema.sql`.
+2. Add the next file, `db/migrations/NNNN_<what_it_does>.sql` (four digits, lowercase name), that makes the same change to a database at the previous version: `ALTER TABLE`, a new index, a replaced function. If existing rows need a value, the migration fills it in.
+
+Rules:
+
+- **Never edit a migration once it is released.** `medsumctl migrate` records each file's SHA-256 (line endings ignored) and refuses a database whose applied file differs from the shipped one. Fix a released mistake with a new migration.
+- **Forward only.** A database that has a newer migration than the build is refused, never rolled back.
+- **One transaction per file.** A failing statement rolls its whole file back, and the run stops. Don't use statements that can't run in a transaction (`CREATE INDEX CONCURRENTLY`, `VACUUM`).
+- **Grants come from the role scripts.** After the files, `migrate` re-runs `db/api_role.sql` and `db/ai_service_role.sql`, so a new table needs its grant there, as before.
+- **The LangGraph checkpoint tables are not ours.** `langgraph-checkpoint-postgres` creates and migrates them itself, in the `langgraph` schema, when the AI service starts.
+
+`TestTheSchemaFileAndTheMigrationsBuildTheSameDatabase` (`backend/internal/migrate`) loads `schema.sql` into one throwaway database, applies every migration to another, and compares their catalogs: tables, columns, types, defaults, constraints, indexes, triggers, functions, views and grants. A change to one without the other fails it, and its message lists the difference. The runner's own table, `medsum_meta.schema_migrations`, is left out of the comparison and out of the AI service's hash of the table structure.
+
+To apply the migrations by hand (as a superuser, since the role scripts create roles):
+
+```bash
+cd backend
+DATABASE_URL=postgres://postgres:...@localhost:5432/med_sum_copy go run ./cmd/medsumctl migrate --check   # list what is pending
+DATABASE_URL=postgres://postgres:...@localhost:5432/med_sum_copy go run ./cmd/medsumctl migrate
+```
+
+`migrate` works only on a database it built from empty; one loaded from `schema.sql` has no history and is refused.
 
 ## Checks and tests
 

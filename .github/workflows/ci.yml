@@ -2,7 +2,9 @@
 # fake model client, and the eval replay answers from committed cassettes.
 #
 # Jobs:
-#   go         build, vet, gofmt and the tests, the db package against Postgres
+#   go         build, vet, gofmt and the tests, the db package against Postgres,
+#              and the migrate package's check that db/schema.sql and
+#              db/migrations/ build the same catalog
 #   python     ruff, the full pytest suite against Postgres (the check that no
 #              committed file cites the local planning notes is one of its
 #              tests), then the fault check on its own so its counts show
@@ -67,6 +69,10 @@ jobs:
           fi
       - name: Test
         run: go test ./...
+      - name: Schema file and migrations build the same database
+        # Also part of the step above; run on its own so a drift between
+        # db/schema.sql and db/migrations/ is named in the job's summary.
+        run: go test ./internal/migrate -run TestTheSchemaFileAndTheMigrationsBuildTheSameDatabase -count=1 -v
 
   python:
     runs-on: ubuntu-24.04

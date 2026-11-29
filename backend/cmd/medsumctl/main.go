@@ -7,6 +7,7 @@
 //	medsumctl create-admin --email a@b.in --name "A"    [--org ID]
 //	medsumctl reset-link   --email a@b.in
 //	medsumctl seed-dev
+//	medsumctl migrate      [--db-dir DIR] [--check]
 //
 // create-user, create-admin and reset-link print a one-time link to hand to
 // the person; it is the only way to set a password, so no password is ever
@@ -36,6 +37,7 @@ commands:
   reset-link    print a password reset link for an account
   seed-dev      create the development accounts (MEDSUM_ENV=dev only)
   orphan-uploads  list files in UPLOADS_DIR that no document names (deletes nothing)
+  migrate       apply the pending schema migrations as a superuser, then refresh the role grants
 `
 
 func main() {
@@ -52,6 +54,9 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		return errors.New("DATABASE_URL is required")
+	}
+	if args[0] == "migrate" {
+		return migrateCmd(ctx, dsn, args[1:], out)
 	}
 	store, err := db.New(ctx, dsn)
 	if err != nil {

@@ -9,7 +9,7 @@ There are three services and one PostgreSQL database:
 - `frontend/`: a React SPA (Vite, :5173). It talks only to the Go API, with a session cookie.
 - `backend/`: the Go API (`net/http`, :8080). It handles accounts, sessions, uploads, permissions and the audit log, and forwards processing to the AI service with `X-Internal-Token`. The browser never calls the AI service.
 - `scripts/`: the Python AI service (FastAPI, :9000, bound to 127.0.0.1). It runs the document pipeline (a LangGraph graph), the patient summary and the MCP server against two local Ollama models: `qwen3.5:4b` (primary) and `gemma4:e2b` (fallback).
-- `db/schema.sql`: the whole schema, written by hand, with no migrations. To change it, edit the file and run `python -m reset_db --yes` from `scripts/src`. The least-privilege roles are in `db/ai_service_role.sql` and `db/api_role.sql`.
+- `db/schema.sql`: the whole current schema, written by hand; development and test databases load it. An installed database is upgraded by the numbered, forward-only files in `db/migrations/` (`medsumctl migrate`; [0014](docs/adr/0014-desktop-release.md)). To change the schema, edit `schema.sql` **and** add the next migration making the same change, in the same commit (a Go test compares the two catalogs), then run `python -m reset_db --yes` from `scripts/src`. Never edit a released migration. The least-privilege roles are in `db/ai_service_role.sql` and `db/api_role.sql`.
 
 Where to look in `scripts/src/`:
 

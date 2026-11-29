@@ -28,7 +28,7 @@ createdb -U postgres med_sum
 psql -U postgres -d med_sum -f db/schema.sql
 ```
 
-The whole schema is in `db/schema.sql`; there are no migrations, because the database holds synthetic data only. After the schema changes, reset the database from `scripts/src` (with the virtual environment of step 4 active). Without `--yes` it only lists what it would delete. With `--yes` it drops every table, loads `db/schema.sql` and deletes the files in `backend/uploads/`. It only works on a database on this machine, and needs a role that owns the tables (`--database-url`, else `DATABASE_URL`). When the AI service's role exists (see [Database roles](#database-roles)), the reset grants it its privileges again:
+The whole current schema is in `db/schema.sql`. A development database holds synthetic data only, so it is rebuilt rather than upgraded; the numbered files in `db/migrations/` upgrade an installed desktop copy instead ([Changing the schema](development.md#changing-the-schema)). After the schema changes, reset the database from `scripts/src` (with the virtual environment of step 4 active). Without `--yes` it only lists what it would delete. With `--yes` it drops every table, loads `db/schema.sql` and deletes the files in `backend/uploads/`. It only works on a database on this machine, and needs a role that owns the tables (`--database-url`, else `DATABASE_URL`). When the AI service's role exists (see [Database roles](#database-roles)), the reset grants it its privileges again:
 
 ```bash
 python -m reset_db --yes

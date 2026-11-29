@@ -1,9 +1,13 @@
 -- med-sum database schema: the whole of it, in one file.
 --
--- The database holds synthetic data only, so the schema is changed in
--- place, with no migrations: change this file, then reset the database
--- (`python -m reset_db --yes` from scripts/src). The test suites build
--- their throwaway databases from this file too. See docs/adr/0008-patient-data-protection.md.
+-- A fresh development database and the test suites' throwaway databases
+-- are loaded from this file (`python -m reset_db --yes` from scripts/src).
+-- An installed database is upgraded in place instead, by the numbered
+-- files in db/migrations/ (`medsumctl migrate`). So a change to this file
+-- comes with a new migration that makes the same change, in the same
+-- commit: a test applies every migration to one database, loads this file
+-- into another and compares their catalogs. See
+-- docs/adr/0014-desktop-release.md and docs/adr/0008-patient-data-protection.md.
 --
 -- Plain SQL with no psql commands, so it loads through psql or a driver.
 -- Needs PostgreSQL 13+ (gen_random_uuid() is built in).
