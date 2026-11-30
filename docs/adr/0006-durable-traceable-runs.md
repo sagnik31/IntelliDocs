@@ -1,6 +1,6 @@
 # 0006. Durable, traceable runs: LangGraph and a job queue in the application's Postgres
 
-- **Status:** Accepted, 2026-11-07 to 2026-11-16. Built, with a trace screen.
+- **Status:** Accepted, 2026-11-07 to 2026-11-16. Built, with a trace screen. Amended 2026-11-30 by the owner, not built yet: the trace screen runs a replay when asked, and the installed desktop app runs one from its own command, with no Python or checkout needed.
 
 ## Context
 
@@ -20,7 +20,9 @@ A document run takes minutes per page, has loops (repair, fallback) and branches
 
 **Reproducible.** Each run records its git commit and whether the tree was dirty (`MEDSUM_CODE_VERSION` where there is no checkout), a hash of the JSON schemas sent to the models, and a hash of the database's actual structure read from `pg_catalog`. Prompt texts are stored once per hash in `prompts`. `python -m pipeline.replay <step_id>` rebuilds a transcribe, classify, parse or repair call from the database, runs it on today's models and prints a diff; it writes nothing. A repair step stores, per part, the problem lines it sent and a hash of the previous reply (the reply itself stays on the step that produced it), so its conversation can be rebuilt and checked.
 
-**The trace screen.** Clinicians open a document's full trace: every run, and for the one chosen each step's input, output, prompt text and findings with their messages. It is patient data, so it loads only when opened and each load is audited. Admins see the organisation's runs on pages of their own (`runs.read`) with no content: no document, patient, input, output or finding message, only how each step went and which checks failed it by validator, item and field. Both read views (`document_trace_*`, `org_pipeline_*`); the admin views are built on the clinician ones. Whether a step can be replayed is one SQL expression, and a test checks it agrees with `pipeline.replay` step by step. The screen never runs a replay: it shows the command, to copy and run from `scripts/src`, because a replay calls the models and is an operator's check, not part of reading a record.
+**The trace screen.** Clinicians open a document's full trace: every run, and for the one chosen each step's input, output, prompt text and findings with their messages. It is patient data, so it loads only when opened and each load is audited. Admins see the organisation's runs on pages of their own (`runs.read`) with no content: no document, patient, input, output or finding message, only how each step went and which checks failed it by validator, item and field. Both read views (`document_trace_*`, `org_pipeline_*`); the admin views are built on the clinician ones. Whether a step can be replayed is one SQL expression, and a test checks it agrees with `pipeline.replay` step by step. Until 2026-11-30 the screen never ran a replay, only showed the command, because a replay calls the models and was taken for an operator's check rather than part of reading a record.
+
+**Replay from the app (2026-11-30).** The trace is where a reader asks why a value came out as it did, so the screen runs a replay when asked. Each replayable step has a **Replay** button for anyone who may open the trace. The API checks the permission and the organisation and writes an audit row (a replay shows document content), then asks the AI service to run it. The AI service runs the same code as the command, on the models configured now, and returns the comparison the command prints, which the screen shows beside the step. It still writes nothing to the database. A replay shares the worker's turn at the models: one runs at a time, it waits while a document is being read, and the screen says so, so a replay never slows a document down or runs two calls on Ollama at once. The command is still shown, to copy and run from a source checkout; the installed desktop app has the same as `medsum.exe replay <step_id>`, which runs the bundled AI service against the data folder's database, so no Python, packages or checkout are needed.
 
 **Logs** are JSON lines with ids, statuses, counts and timings from an allowlist; exceptions are logged as type and stack without their message. LangSmith, a dependency of LangGraph, is forced off.
 
@@ -31,11 +33,14 @@ A document run takes minutes per page, has loops (repair, fallback) and branches
 - **Hosted tracing (LangSmith) or a self-hosted stack.** The first sends patient content off the machine; the second needs containers.
 - **Hashing the schema file instead of the database.** Describes the file, not the database the run used.
 - **The full prompt on every step.** The same text thousands of times; one row per hash is enough.
+- **Running the replay command with the user's own Python** (2026-11-30). The installed app has no source checkout, its packages are pinned for Python 3.10, and the database's password is in the data folder's secrets; the bundled AI service already has all three.
+- **A replay that runs beside the worker.** Two calls at once on a CPU slow both, and the document's run would take longer for a check nobody needed to wait on.
 
 ## Consequences
 
 - A killed worker's job is taken over after its lease and finishes from its checkpoint; a test kills one mid-run and checks its late write is refused.
 - Any value on screen traces to its step, model call, prompt text and code version. A repair with tools can't be replayed (each turn depends on what the tools returned), and neither can a repair that ran before repairs stored their problems.
+- A replay costs as long as the step it repeats, minutes on a CPU, and its reply comes from today's model build, which may not be the one the run used; the comparison names both.
 - Step rows hold content, so the database is a clinical store throughout; checkpoints are deleted when their run ends ([0008](0008-patient-data-protection.md)).
 
 ## What would change it
