@@ -38,7 +38,7 @@ func (s *Server) handleSessions(w http.ResponseWriter, r *http.Request) {
 		now := s.now()
 		out := []sessionResponse{}
 		for _, x := range sessions {
-			if !sessionLive(x, now) {
+			if !sessionLive(x, now, s.idleTimeout()) {
 				continue // waiting for the hourly purge
 			}
 			out = append(out, sessionResponse{

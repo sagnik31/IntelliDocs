@@ -19,7 +19,7 @@ import DesktopNotice from "./components/DesktopNotice.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
 import IdleWarning from "./components/IdleWarning.jsx";
 import { useAuth } from "./auth/context.js";
-import { PERM, can, homePath, staffPageShown } from "./auth/permissions.js";
+import { PERM, can, homePath, multiUserScreensShown, staffPageShown } from "./auth/permissions.js";
 
 // "/" goes to the start page for the user's roles.
 function Home() {
@@ -72,12 +72,16 @@ function Nav() {
               About
             </Link>
           )}
-          <Link to="/account" className="hover:underline" title={user.email}>
-            {user.full_name}
-          </Link>
-          <button type="button" onClick={handleLogout} className="hover:underline">
-            Log out
-          </button>
+          {multiUserScreensShown(desktop) && (
+            <>
+              <Link to="/account" className="hover:underline" title={user.email}>
+                {user.full_name}
+              </Link>
+              <button type="button" onClick={handleLogout} className="hover:underline">
+                Log out
+              </button>
+            </>
+          )}
         </div>
       ) : status === "out" && !desktop ? (
         <div className="flex gap-4 text-sm">
@@ -97,7 +101,9 @@ function AppRoutes() {
       <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/set-password" element={<SetPasswordPage />} />
-      <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+      {multiUserScreensShown(desktop) && (
+        <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+      )}
       <Route path="/patients" element={<RequireAuth perm={PERM.patientRead}><PatientsPage /></RequireAuth>} />
       <Route path="/patients/:id" element={<RequireAuth perm={PERM.patientRead}><PatientPage /></RequireAuth>} />
       <Route path="/patients/:id/summary" element={<RequireAuth perm={PERM.summaryRead}><PatientSummaryPage /></RequireAuth>} />
@@ -142,7 +148,7 @@ function App() {
       <header className="bg-white border-b shadow-sm">
         <Nav />
       </header>
-      <IdleWarning />
+      {multiUserScreensShown(desktop) && <IdleWarning />}
       {desktop && status === "in" && <DesktopNotice />}
 
       <main className="max-w-4xl mx-auto px-4 py-6">

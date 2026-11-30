@@ -42,7 +42,7 @@ The app has a window of its own: Microsoft Edge WebView2, the engine Windows 10 
 
 **Closing the window doesn't stop Med-Sum**: it keeps running in the tray, so documents keep being read. The tray icon has **Open Med-Sum** (shows the window again), **Status and setup**, **Open data folder**, **Open sample documents** (synthetic documents to try), and **Quit Med-Sum**, which stops the app and its database (the status page has a Quit button too). Starting Med-Sum again while it runs brings its window forward.
 
-The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, and an About page with the version, the data folder and the models' digests. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
+The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, Account page or **Log out**, no sign-out when idle (the Windows lock screen guards an unattended computer; a session still ends 12 hours after it started, and the window signs in again by itself), and an About page with the version, the data folder and the models' digests. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
 
 When something fails (a port taken, a damaged data folder, an upgrade that can't run), the status page names it, says what to do, and points to the log.
 

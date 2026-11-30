@@ -35,3 +35,11 @@ export function homePath(user) {
   if (can(user, PERM.staffManage)) return "/admin/staff";
   return "/account";
 }
+
+// The multi-user screens: the account page (password, sessions), Log out
+// and the idle warning. They stay in the code and work outside desktop
+// mode; the desktop app, one person on one computer signed in by its
+// launcher, hides them. See docs/adr/0014-desktop-release.md.
+export function multiUserScreensShown(desktop) {
+  return !desktop;
+}

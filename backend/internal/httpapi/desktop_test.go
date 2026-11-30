@@ -231,3 +231,27 @@ func TestLaunchTokensAreBounded(t *testing.T) {
 		t.Error("the newest token was dropped")
 	}
 }
+
+// A desktop session has no idle timeout, only the absolute one (ADR 0014):
+// hours without a request don't end it, and the header the page's idle
+// warning reads counts down to the absolute end.
+func TestADesktopSessionHasNoIdleTimeout(t *testing.T) {
+	e := desktopEnv(t)
+	session := sessionCookieFrom(t, e.launch(e.launchToken())).Value
+	e.advance(3 * time.Hour)
+	rec := e.do(http.MethodGet, "/auth/me", session, nil, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("after 3 idle hours: %d, want 200", rec.Code)
+	}
+	if left := rec.Header().Get(sessionExpiresHeader); left != "32400" {
+		t.Errorf("%s = %s, want the 9 hours to the absolute timeout", sessionExpiresHeader, left)
+	}
+	e.server.PurgeExpiredSessions(t.Context())
+	if len(e.store.sessions) != 1 {
+		t.Fatal("the hourly purge removed an idle desktop session")
+	}
+	e.advance(9 * time.Hour)
+	if rec := e.do(http.MethodGet, "/auth/me", session, nil, ""); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("after 12 hours: %d, want 401", rec.Code)
+	}
+}

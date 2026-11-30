@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PERM, can, homePath, staffPageShown } from "./permissions.js";
+import { PERM, can, homePath, multiUserScreensShown, staffPageShown } from "./permissions.js";
 
 const owner = { permissions: [PERM.patientRead, PERM.staffManage, PERM.auditRead] };
 const clinician = { permissions: [PERM.patientRead] };
@@ -21,4 +21,9 @@ test("a user who can read patients starts at the patient list", () => {
   assert.equal(homePath(owner), "/patients");
   assert.equal(homePath({ permissions: [PERM.staffManage] }), "/admin/staff");
   assert.equal(homePath({ permissions: [] }), "/account");
+});
+
+test("the desktop app hides the account page, Log out and the idle warning; the server build keeps them", () => {
+  assert.equal(multiUserScreensShown(true), false);
+  assert.equal(multiUserScreensShown(false), true);
 });

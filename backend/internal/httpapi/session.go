@@ -147,9 +147,20 @@ func userAgent(r *http.Request) string {
 // request context. An expired session is removed; a disabled account's
 // session is refused.
 // sessionLive reports whether a session is within both its idle and
-// absolute timeouts at now.
-func sessionLive(sess db.Session, now time.Time) bool {
-	return now.Before(sess.ExpiresAt) && now.Sub(sess.LastSeenAt) < idleTimeout
+// absolute timeouts at now; an idle timeout of 0 means none.
+func sessionLive(sess db.Session, now time.Time, idle time.Duration) bool {
+	return now.Before(sess.ExpiresAt) && (idle == 0 || now.Sub(sess.LastSeenAt) < idle)
+}
+
+// idleTimeout is this server's: none in desktop mode, where one person
+// uses one computer and the Windows lock screen guards it when unattended,
+// so only the absolute timeout ends a session. See
+// docs/adr/0014-desktop-release.md and docs/adr/0010-staff-access-and-security.md.
+func (s *Server) idleTimeout() time.Duration {
+	if s.desktop() {
+		return 0
+	}
+	return idleTimeout
 }
 
 // backgroundHeader marks a poll the page makes on its own (a document or a
@@ -181,7 +192,7 @@ func (s *Server) withSession(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		now := s.now()
-		if !sessionLive(sess.Session, now) || sess.User.Status != db.StatusActive {
+		if !sessionLive(sess.Session, now, s.idleTimeout()) || sess.User.Status != db.StatusActive {
 			if err := s.db.DeleteSession(ctx, hash, nil); err != nil {
 				log.Printf("DeleteSession error: %v", err)
 			}
@@ -197,7 +208,7 @@ func (s *Server) withSession(next http.HandlerFunc) http.HandlerFunc {
 				lastSeen = now
 			}
 		}
-		setSessionExpires(w, sess.Session, lastSeen, now)
+		setSessionExpires(w, sess.Session, lastSeen, now, s.idleTimeout())
 		p := &Principal{
 			UserID:    sess.User.ID,
 			OrgID:     sess.User.OrgID,
@@ -214,7 +225,13 @@ func (s *Server) withSession(next http.HandlerFunc) http.HandlerFunc {
 // PurgeExpiredSessions removes sessions that can no longer be used. The
 // server runs it at startup and every hour.
 func (s *Server) PurgeExpiredSessions(ctx context.Context) {
-	n, err := s.db.DeleteExpiredSessions(ctx, s.now(), idleTimeout)
+	idle := s.idleTimeout()
+	if idle == 0 {
+		// Unused for longer than a session can last: past its absolute
+		// timeout already.
+		idle = absoluteTimeout
+	}
+	n, err := s.db.DeleteExpiredSessions(ctx, s.now(), idle)
 	if err != nil {
 		log.Printf("DeleteExpiredSessions error: %v", err)
 		return

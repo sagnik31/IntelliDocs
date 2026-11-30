@@ -145,10 +145,10 @@ func (s *Server) withAuthRateLimit(next http.Handler) http.Handler {
 // matter. The frontend warns before then and offers to stay signed in.
 const sessionExpiresHeader = "X-Session-Expires-In"
 
-func setSessionExpires(w http.ResponseWriter, sess db.Session, lastSeen, now time.Time) {
-	end := lastSeen.Add(idleTimeout)
-	if sess.ExpiresAt.Before(end) {
-		end = sess.ExpiresAt
+func setSessionExpires(w http.ResponseWriter, sess db.Session, lastSeen, now time.Time, idle time.Duration) {
+	end := sess.ExpiresAt
+	if idle > 0 && lastSeen.Add(idle).Before(end) {
+		end = lastSeen.Add(idle)
 	}
 	left := int(end.Sub(now) / time.Second)
 	w.Header().Set(sessionExpiresHeader, strconv.Itoa(max(left, 0)))
