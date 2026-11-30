@@ -10,6 +10,7 @@ type Permission string
 const (
 	PatientRead       Permission = "patient.read"
 	PatientWrite      Permission = "patient.write"
+	PatientDelete     Permission = "patient.delete"
 	DocumentUpload    Permission = "document.upload"
 	DocumentRead      Permission = "document.read"
 	DocumentDelete    Permission = "document.delete"
@@ -35,7 +36,7 @@ const (
 // needs both holds both roles.
 var rolePermissions = map[string][]Permission{
 	RoleClinician: {
-		PatientRead, PatientWrite,
+		PatientRead, PatientWrite, PatientDelete,
 		DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
 		ReviewWrite, SummaryRead, SummaryGenerate,
 	},

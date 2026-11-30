@@ -255,7 +255,6 @@ func TestPatientRouting(t *testing.T) {
 		{http.MethodGet, "/patients/" + unknownID, http.StatusNotFound},
 		{http.MethodGet, "/patients/" + p.ID + "/other", http.StatusNotFound},
 		{http.MethodGet, "/patients/" + p.ID + "/documents/extra", http.StatusNotFound},
-		{http.MethodDelete, "/patients/" + p.ID, http.StatusMethodNotAllowed},
 		{http.MethodPut, "/patients", http.StatusMethodNotAllowed},
 		{http.MethodDelete, "/patients/" + p.ID + "/summary", http.StatusMethodNotAllowed},
 	} {

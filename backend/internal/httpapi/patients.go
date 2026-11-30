@@ -44,8 +44,9 @@ func (s *Server) handlePatientByID(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case len(parts) == 1:
 		routes = map[string]methodRoute{
-			http.MethodGet:   {authz.PatientRead, func(w http.ResponseWriter, r *http.Request) { s.handleGetPatient(w, r, id) }},
-			http.MethodPatch: {authz.PatientWrite, func(w http.ResponseWriter, r *http.Request) { s.handleUpdatePatient(w, r, id) }},
+			http.MethodGet:    {authz.PatientRead, func(w http.ResponseWriter, r *http.Request) { s.handleGetPatient(w, r, id) }},
+			http.MethodPatch:  {authz.PatientWrite, func(w http.ResponseWriter, r *http.Request) { s.handleUpdatePatient(w, r, id) }},
+			http.MethodDelete: {authz.PatientDelete, func(w http.ResponseWriter, r *http.Request) { s.handleDeletePatient(w, r, id) }},
 		}
 	case parts[1] == "documents":
 		routes = map[string]methodRoute{
@@ -238,6 +239,32 @@ func (s *Server) handleCreatePatient(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, patient)
+}
+
+// handleDeletePatient deletes a patient softly, with each of their
+// documents still shown, in one transaction with its audit row (the count
+// of documents, never a name). A deleted patient is gone from every list,
+// search, page and tool answer, and answers 404 as another organisation's
+// would; their summary is cleared and never rebuilt. Nothing is removed:
+// a purge at the database does that. See
+// docs/adr/0015-patient-records-on-the-desktop.md.
+func (s *Server) handleDeletePatient(w http.ResponseWriter, r *http.Request, id string) {
+	p, _ := principalFromContext(r.Context())
+	if s.loadPatient(w, r, id) == nil {
+		return
+	}
+	_, ok, err := s.db.SoftDeletePatient(r.Context(), p.OrgID, id, p.UserID, s.now(),
+		s.patientEvent(r, actPatientDeleted, id))
+	if err != nil {
+		log.Printf("SoftDeletePatient error: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if !ok {
+		http.Error(w, "not found", http.StatusNotFound) // deleted meanwhile
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) handleUpdatePatient(w http.ResponseWriter, r *http.Request, id string) {

@@ -137,8 +137,15 @@ CREATE TABLE patients (
     created_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
     created_at    timestamptz NOT NULL DEFAULT now(),
     updated_at    timestamptz NOT NULL DEFAULT now(),
+    -- Deleting a patient is soft, as deleting a document is: the row, their
+    -- documents and files stay, and every query that shows or uses
+    -- patients leaves deleted ones out. See
+    -- docs/adr/0015-patient-records-on-the-desktop.md.
+    deleted_at    timestamptz,
+    deleted_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
     UNIQUE (org_id, mrn),
-    CHECK (date_of_birth IS NULL OR age_years IS NULL)
+    CHECK (date_of_birth IS NULL OR age_years IS NULL),
+    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
 );
 -- Two MRNs that differ only in case or spacing are one: the patient-match
 -- check reads them as the same ID, so a document of one patient would pass
@@ -231,6 +238,27 @@ CREATE TRIGGER documents_deleted_clear_summary
     AFTER UPDATE OF deleted_at ON documents
     FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
     EXECUTE FUNCTION clear_summary_of_deleted_document();
+
+-- Deleting a patient clears their summary page and stops a build under
+-- way: moving updated_at on takes the build's claim, so its result is
+-- never written, and nothing rebuilds a deleted patient's summary (the AI
+-- service won't claim it). Their documents are deleted in the same
+-- transaction. The API may not write patient_summaries, so the owner's
+-- function does. See docs/adr/0015-patient-records-on-the-desktop.md.
+CREATE FUNCTION clear_summary_of_deleted_patient() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+    UPDATE public.patient_summaries
+    SET html = NULL, status = 'completed', error = NULL,
+        rerun_requested = false, updated_at = clock_timestamp()
+    WHERE patient_id = NEW.id;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER patients_deleted_clear_summary
+    AFTER UPDATE OF deleted_at ON patients
+    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
+    EXECUTE FUNCTION clear_summary_of_deleted_patient();
 
 -- -------------------------------------------------------------------
 -- Pipeline runs and steps: what produced what. See docs/adr/0006-durable-traceable-runs.md.

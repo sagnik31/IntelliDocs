@@ -62,6 +62,8 @@ Everything is in `%LOCALAPPDATA%\Med-Sum`, and nothing in it is sent anywhere:
 
 Nothing is encrypted at rest beyond what Windows does for your profile; use BitLocker for that. To move Med-Sum to another computer, quit it and copy the whole folder.
 
+**Deleting erases nothing.** Deleting a document, or a patient with their documents, hides it everywhere in the app (lists, searches, pages, the summary and the tools) but keeps its rows in `pgdata\` and its files in `uploads\`, with who deleted it and when; it frees no disk space, and the app can't bring it back yet ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)). To remove a patient's data for good, purge their row at the database as its owner (the `postgres` user, whose password is in `secrets.json`): deleting the `patients` row removes their documents and everything stored about them, and `medsumctl orphan-uploads` then lists the upload files no row names, to delete by hand. Their audit trail stays, with ids only.
+
 ## Upgrades and backups
 
 Install a newer release over the old one; the data folder isn't touched by the installer. Quit Med-Sum first; setup asks you to if it's running. On its next start Med-Sum compares the database with the release:

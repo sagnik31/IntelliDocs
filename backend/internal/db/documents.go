@@ -93,7 +93,7 @@ func (s *Store) CreateDocument(ctx context.Context, orgID string, nd NewDocument
 		var id string
 		err := tx.QueryRow(ctx, `
 INSERT INTO documents (patient_id, uploaded_by, original_name, content_type, storage_path, sha256)
-SELECT p.id, $3, $4, $5, $6, $7 FROM patients p WHERE p.id = $1 AND p.org_id = $2
+SELECT p.id, $3, $4, $5, $6, $7 FROM patients p WHERE p.id = $1 AND p.org_id = $2 AND p.deleted_at IS NULL
 RETURNING id`,
 			nd.PatientID, orgID, nd.UploadedBy, nd.OriginalName, nd.ContentType, nd.StoragePath, nd.SHA256,
 		).Scan(&id)

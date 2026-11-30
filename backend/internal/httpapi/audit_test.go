@@ -96,6 +96,7 @@ func TestEachPatientRouteWritesOneAuditEvent(t *testing.T) {
 			{"record", http.MethodGet, "/documents/" + d + "/record", nil, actRecordViewed, "document"},
 			{"reprocess", http.MethodPost, "/documents/" + d + "/reprocess", nil, actDocumentReprocess, "document"},
 			{"delete", http.MethodDelete, "/documents/" + d, nil, actDocumentDeleted, "document"},
+			{"delete patient", http.MethodDelete, "/patients/" + p, nil, actPatientDeleted, "patient"},
 		}
 	}
 	for _, c := range calls(newAuditFixture(t)) {
@@ -226,16 +227,16 @@ func TestAChangeThatCantBeAuditedDoesNotHappen(t *testing.T) {
 	}
 }
 
-func TestARefusedDeleteIsAudited(t *testing.T) {
+func TestADeleteByAnotherClinicianIsAudited(t *testing.T) {
 	fx := newAuditFixture(t)
-	_, other := fx.e.login("other@hospital.test")
+	otherID, other := fx.e.login("other@hospital.test")
 	before := fx.e.store.eventCount()
 
 	rec := fx.e.do(http.MethodDelete, "/documents/"+fx.doc, other, nil, "")
 
 	events := fx.e.store.newEvents(before)
-	if rec.Code != http.StatusForbidden || len(events) != 1 || events[0].Action != actDocumentDeleted ||
-		events[0].Outcome != db.OutcomeDenied || events[0].Details["reason"] != "not_uploader" {
+	if rec.Code != http.StatusNoContent || len(events) != 1 || events[0].Action != actDocumentDeleted ||
+		events[0].Outcome != db.OutcomeSuccess || events[0].ActorID == nil || *events[0].ActorID != otherID {
 		t.Errorf("%d %+v", rec.Code, events)
 	}
 }

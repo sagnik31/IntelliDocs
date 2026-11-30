@@ -32,6 +32,7 @@ const (
 	actPatientCreated    = "patient_created"
 	actPatientViewed     = "patient_viewed"
 	actPatientUpdated    = "patient_updated"
+	actPatientDeleted    = "patient_deleted"
 	actDocumentsListed   = "patient_documents_listed"
 	actDocumentUploaded  = "document_uploaded"
 	actDocumentViewed    = "document_viewed"

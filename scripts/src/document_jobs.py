@@ -22,12 +22,18 @@ thread per AI service process, one document at a time.
   without a renewal (the database unreachable) counts its claim as lost.
   A worker that lost its claim leaves the run and its checkpoints alone:
   they now belong to the worker that took the job over.
-- A run that ends checks_passed is picked for a clinician's audit at
+- Each of those writes also checks that the job's document is still shown,
+  locking it so a delete waits for the write: a document deleted (or its
+  patient deleted) mid-run gets DocumentDeleted, and the job ends without
+  writing anything of the document's (no step, record, result or failure).
+  See docs/adr/0015-patient-records-on-the-desktop.md.
+- A run that ends checks_passed is picked for an optional audit at
   MEDSUM_AUDIT_SAMPLE_RATE (default 0.10), in the same transaction as its
-  result: see audit_sampled. No run ends verified: every checks_passed
-  document waits for a clinician's sign-off, and an audit sample is one
-  whose sign-off checks every value
-  (docs/adr/0013-model-choice-after-the-first-live-evals.md).
+  result: see audit_sampled. No run ends verified
+  (docs/adr/0013-model-choice-after-the-first-live-evals.md): a
+  checks_passed document is done, labelled as read by no person, and only a
+  clinician's sign-off or a finished audit verifies it
+  (docs/adr/0011-clinician-review.md).
 
 Log lines carry ids, counts and statuses only; error messages go to the
 database (jobs.error, insights.error_message), never the log.
@@ -81,6 +87,25 @@ PARKED = "stopped after {n} attempts: the worker died each time"
 
 class LostClaim(ClaimLost):
     """This worker no longer holds the job's claim."""
+
+
+class DocumentDeleted(LostClaim):
+    """
+    The job's document was deleted (or its patient was) while it ran: the
+    job ends and writes nothing more of the document's.
+    """
+
+
+# Raises DocumentDeleted unless the document is still shown, locking its
+# row until the transaction ends so a delete waits for the write.
+_SHOWN = "SELECT deleted_at IS NULL FROM documents WHERE id = %s FOR SHARE"
+
+
+def _check_shown(cur, document_id: str) -> None:
+    cur.execute(_SHOWN, (document_id,))
+    row = cur.fetchone()
+    if row is None or not row[0]:
+        raise DocumentDeleted(f"document {document_id} was deleted")
 
 
 @dataclass(frozen=True)
@@ -284,6 +309,7 @@ def complete(
         and audit_sampled(run_id)
     )
     with conn.transaction(), conn.cursor() as cur:
+        _check_shown(cur, job.document_id)
         _held(cur, job, worker,
               "UPDATE jobs SET status = 'done', claimed_by = NULL,"
               " lease_until = NULL, error = NULL, updated_at = now()", {})  # fmt: skip
@@ -305,11 +331,26 @@ def complete(
 
 def fail(conn, job: Job, worker: str, message: str) -> None:
     with conn.transaction(), conn.cursor() as cur:
+        _check_shown(cur, job.document_id)
         _held(cur, job, worker,
               "UPDATE jobs SET status = 'failed', claimed_by = NULL,"
               " lease_until = NULL, error = %(e)s, updated_at = now()",
               {"e": message})  # fmt: skip
         _set_insight(cur, job.document_id, "failed", error=message)
+
+
+# The job's own error once its document was deleted mid-run; nothing of the
+# document's is written.
+DELETED_MID_RUN = "the document was deleted"
+
+
+def end_deleted(conn, job: Job, worker: str) -> None:
+    """End the job of a document deleted mid-run, writing nothing of it."""
+    with conn.transaction(), conn.cursor() as cur:
+        _held(cur, job, worker,
+              "UPDATE jobs SET status = 'failed', claimed_by = NULL,"
+              " lease_until = NULL, error = %(e)s, updated_at = now()",
+              {"e": DELETED_MID_RUN})  # fmt: skip
 
 
 # -------------------------------------------------------------------
@@ -379,13 +420,23 @@ class JobClaim:
         if not self.beat.lost.is_set():
             cur.execute(
                 # Qualified: the checkpointer's connection sees only its schema.
-                "SELECT 1 FROM public.jobs"
-                " WHERE id = %(job)s AND claimed_by = %(worker)s"
-                " AND status = 'running' AND lease_until > now() FOR UPDATE",
+                # The document is locked too, so a delete waits for the write.
+                "SELECT d.deleted_at IS NULL AS shown FROM public.jobs j"
+                " JOIN public.documents d ON d.id = j.document_id"
+                " WHERE j.id = %(job)s AND j.claimed_by = %(worker)s"
+                " AND j.status = 'running' AND j.lease_until > now()"
+                " FOR UPDATE OF j FOR SHARE OF d",
                 {"job": self.job.id, "worker": self.worker},
             )
-            if cur.fetchone() is not None:
+            row = cur.fetchone()
+            # The checkpointer's cursor returns dicts, the run's tuples.
+            shown = row and (row["shown"] if isinstance(row, dict) else row[0])
+            if shown:
                 return
+            if row is not None:
+                # Still this worker's job: it ends it, and deletes the
+                # run's checkpoints (they hold the document's content).
+                raise DocumentDeleted(f"document {self.job.document_id} was deleted")
             self.beat.lost.set()
         raise LostClaim(f"job {self.job.id} is no longer claimed by {self.worker}")
 
@@ -403,7 +454,7 @@ def _document_state(conn, document_id: str) -> dict:
             " p.date_of_birth, p.age_years, p.mrn"
             " FROM documents d JOIN patients p ON p.id = d.patient_id"
             " LEFT JOIN staff_users u ON u.id = d.uploaded_by"
-            " WHERE d.id = %s AND d.deleted_at IS NULL",
+            " WHERE d.id = %s AND d.deleted_at IS NULL AND p.deleted_at IS NULL",
             (document_id,),
         )
         row = cur.fetchone()
@@ -504,6 +555,9 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                     # The checkpoints of a run this worker lost are the new
                     # owner's, who resumes from them.
                     if run_id is not None and not beat.lost.is_set():
+                        # Still this worker's: the delete needs no claim check,
+                        # which a document deleted mid-run would refuse.
+                        saver.claim = None
                         _delete_thread(saver, run_id)
             sampled = complete(conn, job, worker, final, run_id=run_id)
             logger.info(
@@ -512,6 +566,17 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                            job_id=job.id, end_state=final["end_state"],
                            audit_sampled=sampled),
             )  # fmt: skip
+        except DocumentDeleted:
+            logger.info(
+                "document job stopped: its document was deleted",
+                extra=_obs(
+                    "job_document_deleted", document_id=job.document_id, job_id=job.id
+                ),
+            )
+            try:
+                end_deleted(conn, job, worker)
+            except LostClaim:
+                pass
         except LostClaim:
             logger.warning(
                 "document job lost its claim; its result is not saved",
@@ -528,6 +593,11 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                 # Shown to the user and stored on the job: identifiers masked.
                 message = redact(str(e) or type(e).__name__, known)
                 fail(conn, job, worker, message)
+            except DocumentDeleted:
+                try:
+                    end_deleted(conn, job, worker)
+                except LostClaim:
+                    pass
             except LostClaim:
                 pass
 

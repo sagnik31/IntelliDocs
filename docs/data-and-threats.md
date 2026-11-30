@@ -12,12 +12,12 @@ This page maps every place a document's content enters, is stored and is deleted
 | Place | What it holds | Deleted |
 |---|---|---|
 | `UPLOADS_DIR` | the uploaded file | kept when its document is deleted in the app; with the patient's records when they are purged |
-| `patients` | the patient's MRN, name, date of birth or age, and sex | purged with the patient: the documents and everything below go too (cascade) |
+| `patients` | the patient's MRN, name, date of birth or age, and sex | hidden on delete in the app, with their documents (soft delete); purged with the patient: the documents and everything below go too (cascade) |
 | `documents` | name, path, hash, the latest transcription (`extracted_markdown`) | hidden on delete in the app (soft delete); purged with its patient |
 | `pipeline_steps` | each step's input, output, findings and error (transcriptions, parses, the record) | with its document (cascade) |
 | `document_records` | the structured record | with its document (cascade) |
 | `insights` | the rendered document page | with its document (cascade) |
-| `patient_summaries` | the patient summary page | cleared at once when a document is deleted, then rebuilt from the remaining ones; with its patient |
+| `patient_summaries` | the patient summary page | cleared at once when a document is deleted, then rebuilt from the remaining ones; cleared and never rebuilt when its patient is deleted; with its patient |
 | `langgraph` schema | checkpoints of the graph's state while a run is open | when the run ends, and when its document is deleted ([0008](adr/0008-patient-data-protection.md)) |
 | `med_sum_evals`, `med_sum_test_py`, `med_sum_test_go` | synthetic documents only | dropped after each eval run or test session |
 
@@ -46,9 +46,9 @@ Logs carry only safe and telemetry fields, and every log message is masked by pa
 
 ## What is protected
 
-- **Least-privilege database roles.** The AI service connects as `medsum_ai`, which can't read accounts, sessions or password hashes, can't delete application rows (only its own checkpoints), and can't alter tables. The Go API connects as `medsum_api`, which can't hard-delete patients, documents or accounts, change or delete audit rows, read the pipeline tables, or alter tables ([0008](adr/0008-patient-data-protection.md)).
+- **Least-privilege database roles.** The AI service connects as `medsum_ai`, which can't read accounts, sessions or password hashes, can't delete application rows (only its own checkpoints), and can't alter tables. The Go API connects as `medsum_api`, which can't hard-delete patients, documents or accounts (it deletes patients and documents softly), change or delete audit rows, read the pipeline tables, or alter tables ([0008](adr/0008-patient-data-protection.md)).
 - **Accounts.** Server-side sessions in an HttpOnly cookie, CSRF protection, and permissions checked in code ([0010](adr/0010-staff-access-and-security.md)).
-- **Deletion is accountable, and a purge is complete.** Only the uploader can delete a document. Deleting it in the app hides it from every screen, the pipeline and the summary, but keeps its rows and file, with who deleted it and when ([0010](adr/0010-staff-access-and-security.md)). Purging a patient's records at the database leaves no row that names their documents in any schema, and a test checks this.
+- **Deletion is accountable, and a purge is complete.** Any clinician of the organisation can delete a document or a patient. Deleting in the app hides it (a patient with their documents) from every screen, the pipeline, the tools and the summary, but keeps its rows and files, with who deleted it and when; a document being processed stops before its next write ([0010](adr/0010-staff-access-and-security.md), [0015](adr/0015-patient-records-on-the-desktop.md)). Deleting frees no disk space. Purging a patient's records at the database leaves no row that names their documents in any schema, and a test checks this.
 - **Every access is recorded.** Each read or change of patient data, and each login, logout and staff change, writes an audit row; a read that can't be recorded is refused, and a change commits with its row or not at all. The table refuses UPDATE and DELETE ([0010](adr/0010-staff-access-and-security.md)).
 - **Organisations are kept apart in SQL.** Every query that finds a patient or a document filters on the caller's organisation, and another organisation's ids answer 404 ([0010](adr/0010-staff-access-and-security.md)).
 - **Duplicates are visible.** The same file uploaded twice for one patient is flagged and counted once in the summary, by a verified copy if there is one, else one that finished processing; among equals, one a clinician corrected, then the earliest.

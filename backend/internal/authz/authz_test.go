@@ -6,7 +6,7 @@ import (
 )
 
 var all = []Permission{
-	PatientRead, PatientWrite, DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
+	PatientRead, PatientWrite, PatientDelete, DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
 	ReviewWrite, SummaryRead, SummaryGenerate, StaffManage, AuditRead, RunsRead,
 }
 
@@ -16,6 +16,7 @@ func TestPermissionMatrix(t *testing.T) {
 	want := map[Permission][2]bool{ // clinician, admin
 		PatientRead:       {true, false},
 		PatientWrite:      {true, false},
+		PatientDelete:     {true, false},
 		DocumentUpload:    {true, false},
 		DocumentRead:      {true, false},
 		DocumentDelete:    {true, false},

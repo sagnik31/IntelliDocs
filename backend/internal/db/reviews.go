@@ -81,7 +81,7 @@ FROM documents d
 JOIN patients p ON p.id = d.patient_id
 LEFT JOIN insights i ON i.document_id = d.id
 LEFT JOIN document_records r ON r.document_id = d.id
-WHERE p.org_id = $1 AND d.deleted_at IS NULL
+WHERE p.org_id = $1 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
   AND ($3 = '' OR d.patient_id::text = $3)
   AND ($4 = '' OR COALESCE(i.status, 'not_started') = $4)
   AND (NOT $5 OR i.status IN ('needs_review', 'failed'))

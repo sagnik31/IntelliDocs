@@ -63,6 +63,7 @@ type Store interface {
 	// Patients, documents and summaries. Every method that finds a patient
 	// or a document takes the caller's organisation and filters on it.
 	CreatePatient(ctx context.Context, orgID, createdBy string, f db.PatientFields, ev *db.AuditEvent) (*db.Patient, error)
+	SoftDeletePatient(ctx context.Context, orgID, patientID, deletedBy string, now time.Time, ev *db.AuditEvent) (int, bool, error)
 	UpdatePatient(ctx context.Context, orgID, patientID string, readAt time.Time, f db.PatientFields, ev *db.AuditEvent) (*db.Patient, error)
 	GetPatient(ctx context.Context, orgID, patientID string) (*db.Patient, error)
 	ListPatients(ctx context.Context, orgID, query string) ([]db.Patient, error)
@@ -666,14 +667,9 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 	if doc == nil {
 		return
 	}
-	if doc.UploadedBy == nil || *doc.UploadedBy != p.UserID {
-		ev := with(s.documentEvent(r, actDocumentDeleted, doc), map[string]any{"reason": "not_uploader"})
-		ev.Outcome = db.OutcomeDenied
-		if s.recordAudit(w, r, ev) {
-			http.Error(w, "only the clinician who uploaded a document can delete it", http.StatusForbidden)
-		}
-		return
-	}
+	// Any clinician of the organisation may delete any of its documents,
+	// not only the one who uploaded it; the delete is soft and audited. See
+	// docs/adr/0010-staff-access-and-security.md.
 	ok, err := s.db.SoftDeleteDocument(r.Context(), p.OrgID, docID, p.UserID, s.now(),
 		s.documentEvent(r, actDocumentDeleted, doc))
 	if err != nil {

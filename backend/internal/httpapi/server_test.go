@@ -191,29 +191,25 @@ func TestDeleteIsSoftAndKeepsTheFile(t *testing.T) {
 	}
 }
 
-func TestOnlyTheUploaderCanDeleteADocument(t *testing.T) {
+// Any clinician of the organisation deletes any of its documents, not
+// only the uploader (docs/adr/0010-staff-access-and-security.md).
+func TestAnyClinicianCanDeleteADocument(t *testing.T) {
 	e := newTestEnv(t)
 	me, _ := e.login("me@hospital.test")
-	_, colleague := e.login("colleague@hospital.test")
-	doc := e.store.addDocument(e.store.addPatient("org-1", "SH-1"), me, "a.pdf")
+	colleagueID, colleague := e.login("colleague@hospital.test")
+	p := e.store.addPatient("org-1", "SH-1")
+	doc := e.store.addDocument(p, me, "a.pdf")
 
-	rec := e.do(http.MethodDelete, "/documents/"+doc, colleague, nil, "")
-
-	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "uploaded") {
-		t.Errorf("delete by a colleague = %d %q, want 403", rec.Code, rec.Body)
+	if rec := e.do(http.MethodDelete, "/documents/"+doc, colleague, nil, ""); rec.Code != http.StatusNoContent {
+		t.Errorf("delete by a colleague = %d %q, want 204", rec.Code, rec.Body)
 	}
-	if _, gone := e.store.deleted[doc]; gone {
-		t.Error("a colleague deleted the document")
+	if by := e.store.deleted[doc]; by != colleagueID {
+		t.Errorf("deleted by %q, want the colleague", by)
 	}
-}
-
-func TestADocumentWithNoUploaderCantBeDeleted(t *testing.T) {
-	e := newTestEnv(t)
-	_, auth := e.login("me@hospital.test")
-	doc := e.store.addDocument(e.store.addPatient("org-1", "SH-1"), "", "a.pdf")
-
-	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusForbidden {
-		t.Errorf("status = %d, want 403", rec.Code)
+	// One made without an upload, too.
+	orphan := e.store.addDocument(p, "", "b.pdf")
+	if rec := e.do(http.MethodDelete, "/documents/"+orphan, colleague, nil, ""); rec.Code != http.StatusNoContent {
+		t.Errorf("status = %d, want 204", rec.Code)
 	}
 }
 

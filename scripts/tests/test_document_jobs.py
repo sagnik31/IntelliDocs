@@ -441,6 +441,59 @@ def test_a_soft_deleted_document_is_not_processed(db, model_client):
     assert row["status"] == "failed" and row["error"] == "the document was deleted"
 
 
+@pytest.mark.parametrize("what", ["document", "patient"])
+def test_a_job_whose_document_is_deleted_mid_run_stops_without_writing(
+    db, model_client, what
+):
+    # docs/adr/0015-patient-records-on-the-desktop.md: every write checks
+    # that the document is still shown, not only the job's start.
+    doc = add_document(db)
+    jobs.enqueue(db, doc)
+    job = jobs.claim_next(db, "A")
+    replies_for(model_client)
+    chat = model_client.chat
+
+    def chat_and_delete(**kw):
+        if len(model_client.calls) == 1:  # during the classify call
+            with db.cursor() as cur:
+                if what == "patient":
+                    cur.execute(
+                        "UPDATE documents SET deleted_at = now() WHERE patient_id ="
+                        " (SELECT patient_id FROM documents WHERE id = %s)",
+                        (doc,),
+                    )
+                    cur.execute(
+                        "UPDATE patients SET deleted_at = now() WHERE id ="
+                        " (SELECT patient_id FROM documents WHERE id = %s)",
+                        (doc,),
+                    )
+                else:
+                    cur.execute(
+                        "UPDATE documents SET deleted_at = now() WHERE id = %s", (doc,)
+                    )
+        return chat(**kw)
+
+    model_client.chat = chat_and_delete
+    jobs.process(job, "A")
+
+    row = job_row(db, doc)
+    assert (row["status"], row["claimed_by"]) == ("failed", None)
+    assert row["error"] == jobs.DELETED_MID_RUN
+    # Nothing of the document's was written after the delete: no result,
+    # no record, no later step, and no checkpoint left holding its content.
+    assert insight_row(db, doc) == ("processing", None, None)
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT count(*) FROM document_records WHERE document_id = %s", (doc,)
+        )
+        assert cur.fetchone() == (0,)
+        cur.execute(
+            "SELECT node FROM pipeline_steps WHERE run_id = %s", (row["run_id"],)
+        )
+        assert "parse" not in [r[0] for r in cur.fetchall()]
+    assert thread_rows(db, row["run_id"]) == 0
+
+
 def test_the_expected_patient_is_the_patient_record(db):
     doc = add_document(db, "d02")
     state = jobs._document_state(db, doc)

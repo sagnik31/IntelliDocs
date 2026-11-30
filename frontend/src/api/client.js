@@ -200,6 +200,11 @@ export function updatePatient(id, changes) {
   return apiRequest(`/patients/${enc(id)}`, { method: "PATCH", json: changes });
 }
 
+// Delete a patient softly, with their documents (404 once deleted).
+export function deletePatient(id) {
+  return apiRequest(`/patients/${enc(id)}`, { method: "DELETE" });
+}
+
 // `{ background: true }` for a poll the page makes on its own.
 export function fetchPatientDocuments(patientId, { background = false } = {}) {
   return apiRequest(`/patients/${enc(patientId)}/documents`, { background });

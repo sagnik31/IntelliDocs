@@ -6,6 +6,7 @@
 export const PERM = {
   patientRead: "patient.read",
   patientWrite: "patient.write",
+  patientDelete: "patient.delete",
   documentRead: "document.read",
   documentDelete: "document.delete",
   documentUpload: "document.upload",

@@ -51,29 +51,31 @@ func TestMain(m *testing.M) {
 // sessions and one-time tokens by their hash; insights by document ID;
 // patients and their summaries by patient ID.
 type fakeStore struct {
-	mu         sync.Mutex
-	nextID     int
-	users      map[string]*db.User
-	sessions   map[string]*db.Session
-	tokens     map[string]*fakeToken
-	patients   map[string]*db.Patient
-	documents  map[string]*db.Document
-	deleted    map[string]string // soft-deleted document ID -> who deleted it
-	insights   map[string]*db.Insight
-	records    map[string]*db.DocumentRecord
-	summaries  map[string]*db.PatientSummary
-	flagged    map[string]int // document ID -> values awaiting review, for the queue
-	reviews    []db.RecordReview
-	processing map[string]*db.ProcessingRun
-	traces     map[string]*db.DocumentTrace // document ID -> its runs and steps
-	orgRuns    map[string][]db.OrgRun       // org ID -> its runs, newest first
-	orgSteps   map[string][]db.OrgStep      // run ID -> its steps
-	auditOpen  map[string]bool              // document ID -> an open audit sample
-	auditToGo  map[string]int               // document ID -> values not yet reviewed in its audit
-	auditLeft  map[string][]string          // document ID -> the holders GetOpenAudit names as not yet reviewed
-	auditSince map[string]time.Time         // document ID -> when its open audit sample was taken
-	auditDone  map[string]time.Time         // document ID -> when CompleteAudit finished its audit
-	failWith   error                        // returned by every method when set
+	mu        sync.Mutex
+	nextID    int
+	users     map[string]*db.User
+	sessions  map[string]*db.Session
+	tokens    map[string]*fakeToken
+	patients  map[string]*db.Patient
+	documents map[string]*db.Document
+	deleted   map[string]string // soft-deleted document ID -> who deleted it
+	// deletedPatients: soft-deleted patient ID -> who deleted them
+	deletedPatients map[string]string
+	insights        map[string]*db.Insight
+	records         map[string]*db.DocumentRecord
+	summaries       map[string]*db.PatientSummary
+	flagged         map[string]int // document ID -> values awaiting review, for the queue
+	reviews         []db.RecordReview
+	processing      map[string]*db.ProcessingRun
+	traces          map[string]*db.DocumentTrace // document ID -> its runs and steps
+	orgRuns         map[string][]db.OrgRun       // org ID -> its runs, newest first
+	orgSteps        map[string][]db.OrgStep      // run ID -> its steps
+	auditOpen       map[string]bool              // document ID -> an open audit sample
+	auditToGo       map[string]int               // document ID -> values not yet reviewed in its audit
+	auditLeft       map[string][]string          // document ID -> the holders GetOpenAudit names as not yet reviewed
+	auditSince      map[string]time.Time         // document ID -> when its open audit sample was taken
+	auditDone       map[string]time.Time         // document ID -> when CompleteAudit finished its audit
+	failWith        error                        // returned by every method when set
 	// audit holds the events written, in order. failAudit fails every
 	// audit write; a change that comes with an event then changes nothing,
 	// as its transaction would roll back.
@@ -94,24 +96,25 @@ type fakeToken struct {
 
 func newFakeStore() *fakeStore {
 	return &fakeStore{
-		users:      map[string]*db.User{},
-		sessions:   map[string]*db.Session{},
-		tokens:     map[string]*fakeToken{},
-		patients:   map[string]*db.Patient{},
-		documents:  map[string]*db.Document{},
-		deleted:    map[string]string{},
-		insights:   map[string]*db.Insight{},
-		records:    map[string]*db.DocumentRecord{},
-		summaries:  map[string]*db.PatientSummary{},
-		flagged:    map[string]int{},
-		processing: map[string]*db.ProcessingRun{},
-		traces:     map[string]*db.DocumentTrace{},
-		orgRuns:    map[string][]db.OrgRun{},
-		orgSteps:   map[string][]db.OrgStep{},
-		auditOpen:  map[string]bool{},
-		auditToGo:  map[string]int{},
-		auditLeft:  map[string][]string{},
-		auditSince: map[string]time.Time{},
+		users:           map[string]*db.User{},
+		sessions:        map[string]*db.Session{},
+		tokens:          map[string]*fakeToken{},
+		patients:        map[string]*db.Patient{},
+		documents:       map[string]*db.Document{},
+		deleted:         map[string]string{},
+		deletedPatients: map[string]string{},
+		insights:        map[string]*db.Insight{},
+		records:         map[string]*db.DocumentRecord{},
+		summaries:       map[string]*db.PatientSummary{},
+		flagged:         map[string]int{},
+		processing:      map[string]*db.ProcessingRun{},
+		traces:          map[string]*db.DocumentTrace{},
+		orgRuns:         map[string][]db.OrgRun{},
+		orgSteps:        map[string][]db.OrgStep{},
+		auditOpen:       map[string]bool{},
+		auditToGo:       map[string]int{},
+		auditLeft:       map[string][]string{},
+		auditSince:      map[string]time.Time{},
 	}
 }
 
@@ -553,10 +556,40 @@ func (f *fakeStore) addPatient(orgID, mrn string) *db.Patient {
 // call it holding f.mu.
 func (f *fakeStore) patientIn(orgID, patientID string) *db.Patient {
 	p, ok := f.patients[patientID]
-	if !ok || p.OrgID != orgID {
+	if _, gone := f.deletedPatients[patientID]; !ok || gone || p.OrgID != orgID {
 		return nil
 	}
 	return p
+}
+
+// SoftDeletePatient follows the real method: the live patient and each of
+// their live documents are marked deleted, with the count in the event.
+func (f *fakeStore) SoftDeletePatient(_ context.Context, orgID, patientID, deletedBy string, _ time.Time, ev *db.AuditEvent) (int, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return 0, false, f.failWith
+	}
+	if ev != nil && f.failAudit != nil {
+		return 0, false, f.failAudit
+	}
+	if f.patientIn(orgID, patientID) == nil {
+		return 0, false, nil
+	}
+	n := 0
+	for id, d := range f.documents {
+		if _, gone := f.deleted[id]; d.PatientID == patientID && !gone {
+			f.deleted[id] = deletedBy
+			n++
+		}
+	}
+	f.deletedPatients[patientID] = deletedBy
+	delete(f.summaries, patientID)
+	if ev != nil {
+		ev.Details = map[string]any{"documents": n}
+	}
+	f.logAudit(ev)
+	return n, true, nil
 }
 
 // mrnKey is what the schema's unique index compares.
@@ -645,7 +678,7 @@ func (f *fakeStore) ListPatients(_ context.Context, orgID, query string) ([]db.P
 	q := strings.ToLower(strings.TrimSpace(query))
 	out := []db.Patient{}
 	for _, p := range f.patients {
-		if p.OrgID != orgID {
+		if _, gone := f.deletedPatients[p.ID]; gone || p.OrgID != orgID {
 			continue
 		}
 		if q == "" || strings.Contains(strings.ToLower(p.FullName), q) || strings.HasPrefix(strings.ToLower(p.MRN), q) {

@@ -22,7 +22,7 @@
 --   sessions           reads, creates, touches and deletes sessions
 --   one_time_tokens    reads, creates, uses and replaces setup and reset links
 --   audit_events       adds rows and reads them; never changes or deletes one
---   patients           reads, creates and changes patients; never deletes one
+--   patients           reads, creates and changes patients, and deletes softly
 --   documents          reads and uploads them, and deletes softly
 --                      (deleted_at, deleted_by); never deletes a row
 --   insights, document_records  reads them (the AI service writes them);
@@ -79,7 +79,7 @@ GRANT UPDATE (used_at) ON one_time_tokens TO medsum_api;
 GRANT SELECT, INSERT ON audit_events TO medsum_api;
 
 GRANT SELECT, INSERT ON patients TO medsum_api;
-GRANT UPDATE (mrn, full_name, date_of_birth, age_years, sex, updated_at) ON patients TO medsum_api;
+GRANT UPDATE (mrn, full_name, date_of_birth, age_years, sex, updated_at, deleted_at, deleted_by) ON patients TO medsum_api;
 
 GRANT SELECT, INSERT ON documents TO medsum_api;
 GRANT UPDATE (deleted_at, deleted_by, updated_at) ON documents TO medsum_api;

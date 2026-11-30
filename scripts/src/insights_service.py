@@ -395,14 +395,21 @@ _TAKEABLE = "(s.status <> 'processing' OR s.updated_at < NOW() - %(stale)s::inte
 
 # One statement, so a run ending at the same moment can't miss the request:
 # the row lock orders it before or after the run's own final write.
+#
+# A deleted patient's summary is never claimed, so never built again: it
+# was cleared when they were deleted (db/schema.sql). See
+# docs/adr/0015-patient-records-on-the-desktop.md.
 _CLAIM_SUMMARY = f"""
 INSERT INTO patient_summaries AS s (patient_id, status, updated_at)
-SELECT id, 'processing', NOW() FROM patients WHERE id = %(patient_id)s
+SELECT id, 'processing', NOW() FROM patients
+WHERE id = %(patient_id)s AND deleted_at IS NULL
 ON CONFLICT (patient_id) DO UPDATE
 SET status = 'processing',
     error = NULL,
     rerun_requested = NOT {_TAKEABLE},
     updated_at = CASE WHEN {_TAKEABLE} THEN NOW() ELSE s.updated_at END
+WHERE NOT EXISTS (SELECT 1 FROM patients p
+                  WHERE p.id = s.patient_id AND p.deleted_at IS NOT NULL)
 RETURNING s.updated_at, s.rerun_requested
 """
 
@@ -492,9 +499,11 @@ def refresh_after_document(job) -> None:
 # awaiting review. Its time is read from the record, since this service's
 # database role can't read record_reviews. The refresh after a job is not stored, so a
 # process that stopped (or lost its database) between the two would leave the
-# summary without the document for good.
+# summary without the document for good. A deleted patient's summary is
+# left cleared (docs/adr/0015-patient-records-on-the-desktop.md).
 _STALE_SUMMARIES = """
 SELECT s.patient_id FROM patient_summaries s
+JOIN patients p ON p.id = s.patient_id AND p.deleted_at IS NULL
 WHERE (s.status <> 'processing' OR s.updated_at < NOW() - %(stale)s::interval)
   AND NOT EXISTS (
       SELECT 1 FROM jobs j JOIN documents o ON o.id = j.document_id

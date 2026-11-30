@@ -95,7 +95,7 @@ func (s *Store) UpdatePatient(ctx context.Context, orgID, patientID string, read
 	const q = `
 UPDATE patients AS p
 SET mrn = $3, full_name = $4, date_of_birth = $5::date, age_years = $6, sex = $7, updated_at = now()
-WHERE p.id = $1 AND p.org_id = $2 AND p.updated_at = $8
+WHERE p.id = $1 AND p.org_id = $2 AND p.updated_at = $8 AND p.deleted_at IS NULL
 RETURNING ` + patientColumns
 	var p *Patient
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
@@ -106,7 +106,7 @@ RETURNING ` + patientColumns
 		}
 		if p == nil {
 			var exists bool
-			if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM patients WHERE id = $1 AND org_id = $2)`,
+			if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM patients WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL)`,
 				patientID, orgID).Scan(&exists); err != nil || !exists {
 				return err
 			}
@@ -123,10 +123,63 @@ RETURNING ` + patientColumns
 	return p, nil
 }
 
-// GetPatient returns the organisation's patient, or nil.
+// GetPatient returns the organisation's patient, or nil. A deleted
+// patient is nil, as another organisation's is.
 func (s *Store) GetPatient(ctx context.Context, orgID, patientID string) (*Patient, error) {
 	return scanPatient(s.pool.QueryRow(ctx,
-		`SELECT `+patientColumns+` FROM patients p WHERE p.id = $1 AND p.org_id = $2`, patientID, orgID))
+		`SELECT `+patientColumns+` FROM patients p WHERE p.id = $1 AND p.org_id = $2 AND p.deleted_at IS NULL`,
+		patientID, orgID))
+}
+
+// SoftDeletePatient marks a live patient of the organisation deleted, by
+// the given account, with each of their documents still shown, at the
+// same time and by the same account, and writes ev in the same
+// transaction with the number of documents in its details. A trigger
+// clears their summary (db/schema.sql). Nothing is removed: the rows and
+// files stay. It returns the number of documents deleted and whether the
+// patient was (nothing is written when not). See
+// docs/adr/0015-patient-records-on-the-desktop.md.
+func (s *Store) SoftDeletePatient(ctx context.Context, orgID, patientID, deletedBy string, now time.Time, ev *AuditEvent) (int, bool, error) {
+	var docs int
+	var marked bool
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		// Lock the patient first, so an upload can't add a document between
+		// the two updates.
+		var id string
+		err := tx.QueryRow(ctx, `
+SELECT id FROM patients WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR UPDATE`,
+			patientID, orgID).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		tag, err := tx.Exec(ctx, `
+UPDATE documents SET deleted_at = $2, deleted_by = $3, updated_at = $2
+WHERE patient_id = $1 AND deleted_at IS NULL`, patientID, now, deletedBy)
+		if err != nil {
+			return err
+		}
+		docs = int(tag.RowsAffected())
+		if _, err := tx.Exec(ctx, `
+UPDATE patients SET deleted_at = $2, deleted_by = $3, updated_at = $2 WHERE id = $1`,
+			patientID, now, deletedBy); err != nil {
+			return err
+		}
+		marked = true
+		if ev != nil {
+			if ev.Details == nil {
+				ev.Details = map[string]any{}
+			}
+			ev.Details["documents"] = docs
+		}
+		return writeAudit(ctx, tx, ev)
+	})
+	if err != nil {
+		return 0, false, err
+	}
+	return docs, marked, nil
 }
 
 // maxPatientList caps a patient search; the list is for finding one.
@@ -147,7 +200,7 @@ SELECT ` + patientColumns + `,
        (SELECT count(*) FROM documents d JOIN insights i ON i.document_id = d.id
         WHERE d.patient_id = p.id AND d.deleted_at IS NULL AND i.status IN ('needs_review', 'failed'))
 FROM patients p
-WHERE p.org_id = $1
+WHERE p.org_id = $1 AND p.deleted_at IS NULL
   AND ($2 = '' OR p.full_name ILIKE '%' || $3 || '%' OR p.mrn ILIKE $3 || '%')
 ORDER BY lower(p.full_name), p.mrn
 LIMIT $4`

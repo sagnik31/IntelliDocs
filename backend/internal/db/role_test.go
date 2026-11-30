@@ -212,6 +212,9 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 	if len(events) == 0 {
 		t.Error("no audit events listed")
 	}
+	if _, ok, err := s.SoftDeletePatient(ctx, org, p.ID, u.ID, now, ev(org, u.ID, "patient_deleted")); err != nil || !ok {
+		t.Fatalf("SoftDeletePatient: %v %v", ok, err)
+	}
 	check("DeleteSession", s.DeleteSession(ctx, session, &AuditEvent{Action: "logout", Outcome: OutcomeSuccess}))
 }
 

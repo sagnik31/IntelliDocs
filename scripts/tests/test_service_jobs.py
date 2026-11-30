@@ -720,6 +720,57 @@ def test_a_document_deleted_during_a_build_is_not_shown_by_it(
     assert html is not None and doc not in html
 
 
+def delete_patient(db, patient_id):
+    """As the API deletes a patient: their documents, then them."""
+    with db.cursor() as cur:
+        cur.execute(
+            "UPDATE documents SET deleted_at = now() WHERE patient_id = %s"
+            " AND deleted_at IS NULL",
+            (patient_id,),
+        )
+        cur.execute(
+            "UPDATE patients SET deleted_at = now() WHERE id = %s", (patient_id,)
+        )
+
+
+def test_a_deleted_patient_s_summary_is_cleared_and_never_rebuilt(db, model_client):
+    # docs/adr/0015-patient-records-on-the-desktop.md
+    user = add_user(db)
+    add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
+    set_summary(db, user, "completed", minutes_ago=5)
+
+    delete_patient(db, user)
+
+    assert summary_row(db, user) == (None, "completed", None)
+    assert service.claim_patient_summary(user) is None
+    with db.cursor() as cur:
+        assert find_stale(cur) is False
+    assert service.refresh_stale_summary() is False
+    assert summary_row(db, user) == (None, "completed", None)
+
+
+def test_a_build_under_way_writes_nothing_once_its_patient_is_deleted(
+    db, model_client, monkeypatch
+):
+    user = add_user(db)
+    add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
+    claim = service.claim_patient_summary(user)
+    import summary.build as build_module
+
+    real = build_module.build_summary
+
+    def deleted_meanwhile(inputs, **kw):
+        result = real(inputs, **kw)
+        delete_patient(db, user)
+        return result
+
+    monkeypatch.setattr(build_module, "build_summary", deleted_meanwhile)
+    model_client.replies[llm.PRIMARY_MODEL] = [""]
+    service.run_patient_summary(user, claim)
+
+    assert summary_row(db, user) == (None, "completed", None)
+
+
 def test_a_summary_left_behind_a_finished_document_is_rebuilt(db, model_client):
     # The process stopped between the job's commit and the refresh after it.
     user = add_user(db)

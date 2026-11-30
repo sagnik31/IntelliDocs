@@ -44,7 +44,9 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(SECRET, "password_hash"),
     },  # fmt: skip
     "patients": {
-        **_cols(SAFE, "id org_id created_by created_at updated_at"),
+        **_cols(
+            SAFE, "id org_id created_by created_at updated_at deleted_at deleted_by"
+        ),
         **_cols(CLINICAL, "mrn full_name date_of_birth age_years sex"),
     },
     "patient_summaries": {

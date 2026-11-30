@@ -16,7 +16,8 @@
 -- What the service does with each table, and so what it is granted:
 --   documents          reads them; writes the transcription (extracted_markdown)
 --   patients           reads the details the patient-match check compares a
---                      document with (name, sex, date of birth or age, MRN);
+--                      document with (name, sex, date of birth or age, MRN),
+--                      and whether they were deleted;
 --                      never writes them
 --   patient_summaries  reads and writes (claims, results and failures)
 --   staff_users        reads id and full_name (who uploaded a document, kept
@@ -61,7 +62,7 @@ GRANT USAGE ON SCHEMA public TO medsum_ai;
 GRANT SELECT ON documents TO medsum_ai;
 GRANT UPDATE (extracted_markdown, updated_at) ON documents TO medsum_ai;
 
-GRANT SELECT (id, full_name, sex, date_of_birth, age_years, mrn) ON patients TO medsum_ai;
+GRANT SELECT (id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO medsum_ai;
 GRANT SELECT, INSERT, UPDATE ON patient_summaries TO medsum_ai;
 GRANT SELECT (id, full_name) ON staff_users TO medsum_ai;
 

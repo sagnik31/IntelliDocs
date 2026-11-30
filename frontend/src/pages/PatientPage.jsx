@@ -1,8 +1,9 @@
 // src/pages/PatientPage.jsx
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import {
   deleteDocument,
+  deletePatient,
   fetchPatient,
   fetchPatientDocuments,
   isTransient,
@@ -14,7 +15,7 @@ import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import PatientForm from "../components/PatientForm.jsx";
-import { changedDetails, describePatient } from "../patients.js";
+import { changedDetails, deleteDocumentQuestion, deletePatientQuestion, describePatient } from "../patients.js";
 import { statusLabel } from "../record/review.js";
 
 const BADGE_CLASSES = {
@@ -37,6 +38,7 @@ const isPending = (doc) =>
 // own), and the way to the patient summary.
 function PatientPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [patient, setPatient] = useState(null);
   const [documents, setDocuments] = useState(null); // null: not loaded yet
@@ -134,7 +136,7 @@ function PatientPage() {
   }
 
   async function handleDelete(doc) {
-    if (!window.confirm(`Delete ${doc.original_name}? It will no longer appear for this patient.`)) {
+    if (!window.confirm(deleteDocumentQuestion(doc))) {
       return;
     }
     setError(null);
@@ -142,6 +144,19 @@ function PatientPage() {
       await deleteDocument(doc.id);
       deleted.current.add(doc.id);
       setDocuments((docs) => docs.filter((d) => d.id !== doc.id));
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function handleDeletePatient() {
+    if (!window.confirm(deletePatientQuestion(patient, documents?.length ?? 0))) {
+      return;
+    }
+    setError(null);
+    try {
+      await deletePatient(id);
+      navigate("/patients", { replace: true });
     } catch (err) {
       setError(err);
     }
@@ -177,11 +192,18 @@ function PatientPage() {
               {describePatient(patient) && <> · {describePatient(patient)}</>}
             </p>
           </div>
-          {can(user, PERM.patientWrite) && (
-            <button type="button" onClick={() => setEditing(true)} className="text-sm text-blue-600 hover:underline">
-              Edit details
-            </button>
-          )}
+          <div className="flex items-center gap-4">
+            {can(user, PERM.patientWrite) && (
+              <button type="button" onClick={() => setEditing(true)} className="text-sm text-blue-600 hover:underline">
+                Edit details
+              </button>
+            )}
+            {can(user, PERM.patientDelete) && (
+              <button type="button" onClick={handleDeletePatient} className="text-sm text-red-600 hover:underline">
+                Delete patient
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -217,6 +239,7 @@ function PatientPage() {
           {documents.map((doc) => {
             const badge = STATUS_BADGES[doc.insight_status] || STATUS_BADGES.not_started;
             const mine = doc.uploaded_by === user.id;
+            // Any clinician deletes any document (docs/adr/0010-staff-access-and-security.md).
             return (
               <li key={doc.id} className="flex items-center justify-between text-sm border rounded-md px-3 py-2">
                 <div className="flex flex-col">
@@ -232,7 +255,7 @@ function PatientPage() {
                   <Link to={`/insights/${doc.id}`} className="text-blue-600 hover:underline text-xs font-medium">
                     Open
                   </Link>
-                  {mine && can(user, PERM.documentDelete) && (
+                  {can(user, PERM.documentDelete) && (
                     <button onClick={() => handleDelete(doc)} className="text-red-600 hover:underline text-xs font-medium">
                       Delete
                     </button>
