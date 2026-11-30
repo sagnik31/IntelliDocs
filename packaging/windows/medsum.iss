@@ -65,9 +65,20 @@ Type: filesandordirs; Name: "{app}\pgsql"
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{userprograms}\Med-Sum"; Filename: "{app}\medsum.exe"; IconFilename: "{app}\medsum.ico"; Comment: "Start Med-Sum"
+; Windows shows a desktop program's notifications only under the
+; AppUserModelID of one of its Start menu shortcuts (desktop.AppID).
+Name: "{userprograms}\Med-Sum"; Filename: "{app}\medsum.exe"; IconFilename: "{app}\medsum.ico"; Comment: "Start Med-Sum"; AppUserModelID: "MedSum.Desktop"
 Name: "{userdesktop}\Med-Sum"; Filename: "{app}\medsum.exe"; IconFilename: "{app}\medsum.ico"; Tasks: desktopicon
 Name: "{userstartup}\Med-Sum"; Filename: "{app}\medsum.exe"; IconFilename: "{app}\medsum.ico"; Tasks: startup
+
+[Registry]
+; A notification's click opens medsum:open?path=<page>, which starts
+; medsum.exe with it; the running launcher shows that page. Per user, and
+; removed with the program.
+Root: HKCU; Subkey: "Software\Classes\medsum"; ValueType: string; ValueData: "URL:Med-Sum"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\medsum"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\medsum\DefaultIcon"; ValueType: string; ValueData: "{app}\medsum.ico"
+Root: HKCU; Subkey: "Software\Classes\medsum\shell\open\command"; ValueType: string; ValueData: """{app}\medsum.exe"" ""%1"""
 
 [Run]
 Filename: "{app}\medsum.exe"; Description: "Start Med-Sum now"; Flags: nowait postinstall skipifsilent

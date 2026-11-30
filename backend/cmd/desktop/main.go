@@ -6,8 +6,10 @@
 //
 // Flags are for testing an install and are never read from the
 // environment: --data-dir and --app-dir move the folders, --no-browser
-// writes the addresses to the log instead of opening them, --open shows a
-// page of the app (a second start passes it to the running one),
+// writes the addresses and notifications to the log instead of showing
+// them, --open shows a page of the app (a second start passes it to the
+// running one; a notification's click starts medsum.exe with
+// medsum:open?path=<page>, which does the same),
 // --devtools-port turns on the window's developer tools, --ollama-exe
 // says where Ollama is ("none": nowhere), `medsum replay <step_id>` replays
 // a stored pipeline step with the bundled AI service, and --selftest starts the whole
@@ -53,6 +55,14 @@ type flags struct {
 
 func parseFlags(args []string) (flags, error) {
 	var f flags
+	// A notification's click starts medsum.exe with its address
+	// (medsum:open?path=...): a second start that shows that page.
+	if len(args) == 1 {
+		if path, ok := desktop.PathFromURI(args[0]); ok {
+			f.open = path
+			return f, nil
+		}
+	}
 	fs := flag.NewFlagSet("medsum", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	fs.StringVar(&f.dataDir, "data-dir", "", "the data folder (default %LOCALAPPDATA%\\Med-Sum)")
@@ -301,7 +311,7 @@ func run(layout desktop.Layout, f flags) {
 		systray.AddSeparator()
 		mQuit := systray.AddMenuItem("Quit Med-Sum", "Stop the app and its database")
 
-		go startUp(ctx, l, shell, f.open)
+		go startUp(ctx, l, shell, f.open, notifier(f, l))
 		go func() {
 			var samples <-chan struct{}
 			if mSamples != nil {
@@ -374,12 +384,13 @@ func newWindow(f flags, layout desktop.Layout, l *desktop.Launcher, page *deskto
 // startUp starts the stack, then checks Ollama and the models, and shows
 // the app signed in (at path, when given), or the status page when
 // something needs the user.
-func startUp(ctx context.Context, l *desktop.Launcher, shell *desktop.Shell, path string) {
+func startUp(ctx context.Context, l *desktop.Launcher, shell *desktop.Shell, path string, n *desktop.Notifier) {
 	if err := l.Start(ctx); err != nil {
 		log.Printf("start: %v", err)
 		shell.OpenStatus()
 		return
 	}
+	go n.Run(ctx, desktop.NotifyEvery)
 	missing, err := l.CheckOllama(ctx, time.Minute)
 	if err != nil || len(missing) > 0 {
 		log.Printf("ollama: missing %v, %v", missing, err)
@@ -387,6 +398,19 @@ func startUp(ctx context.Context, l *desktop.Launcher, shell *desktop.Shell, pat
 		return
 	}
 	shell.OpenApp(ctx, path)
+}
+
+// notifier announces documents that ended with a Windows notification,
+// or in the log under --no-browser.
+func notifier(f flags, l *desktop.Launcher) *desktop.Notifier {
+	show := func(t desktop.Toast) error { return desktop.ShowToast(desktop.AppID, t) }
+	if f.noBrowser {
+		show = func(t desktop.Toast) error {
+			log.Printf("notification: %s: %s (%s)", t.Title, t.Text, t.Path)
+			return nil
+		}
+	}
+	return &desktop.Notifier{Fetch: l.DocumentEvents, Show: show, Log: log.Printf}
 }
 
 // showRunning asks the running launcher to bring its window forward, at

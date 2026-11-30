@@ -398,3 +398,50 @@ WHERE document_id = $1 AND status = 'checks_passed'`, docID, at); err != nil {
 		return writeAudit(ctx, tx, ev)
 	})
 }
+
+// DocumentEvent is a document whose processing ended (checks_passed,
+// needs_review or failed) at At: an id and a status, nothing about the
+// document or its patient.
+type DocumentEvent struct {
+	DocumentID string    `json:"document_id"`
+	Status     string    `json:"status"`
+	At         time.Time `json:"at"`
+}
+
+// MaxDocumentEvents caps one answer of DocumentEvents.
+const MaxDocumentEvents = 200
+
+// DocumentEvents lists the organisation's live documents whose processing
+// ended after since, oldest first, and the database's time now, which the
+// caller asks from next. Only ids and statuses: the desktop launcher's
+// notifications name no patient and no document. See
+// docs/adr/0014-desktop-release.md (a notification when a document is done).
+func (s *Store) DocumentEvents(ctx context.Context, orgID string, since time.Time) ([]DocumentEvent, time.Time, error) {
+	var now time.Time
+	if err := s.pool.QueryRow(ctx, `SELECT now()`).Scan(&now); err != nil {
+		return nil, now, err
+	}
+	rows, err := s.pool.Query(ctx, `
+SELECT d.id, i.status, i.updated_at
+FROM insights i
+JOIN documents d ON d.id = i.document_id
+JOIN patients p ON p.id = d.patient_id
+WHERE p.org_id = $1 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
+  AND i.status IN ('checks_passed', 'needs_review', 'failed')
+  AND i.updated_at > $2
+ORDER BY i.updated_at, d.id
+LIMIT $3`, orgID, since, MaxDocumentEvents)
+	if err != nil {
+		return nil, now, err
+	}
+	defer rows.Close()
+	out := []DocumentEvent{}
+	for rows.Next() {
+		var e DocumentEvent
+		if err := rows.Scan(&e.DocumentID, &e.Status, &e.At); err != nil {
+			return nil, now, err
+		}
+		out = append(out, e)
+	}
+	return out, now, rows.Err()
+}

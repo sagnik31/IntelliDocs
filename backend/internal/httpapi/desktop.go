@@ -148,9 +148,7 @@ func (s *Server) handleLaunchToken(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	got := r.Header.Get("X-Internal-Token")
-	if s.internalToken == "" || subtle.ConstantTimeCompare([]byte(got), []byte(s.internalToken)) != 1 {
-		http.Error(w, "invalid internal token", http.StatusUnauthorized)
+	if !s.internalCaller(w, r) {
 		return
 	}
 	token, err := s.launch.issue(s.now())
@@ -274,4 +272,68 @@ func (s *Server) getInsights(ctx context.Context, path string, out any) error {
 		return err
 	}
 	return json.Unmarshal(raw, out)
+}
+
+// internalCaller checks the internal token of a launcher's request, and
+// answers 401 when it is wrong.
+func (s *Server) internalCaller(w http.ResponseWriter, r *http.Request) bool {
+	got := r.Header.Get("X-Internal-Token")
+	if s.internalToken == "" || subtle.ConstantTimeCompare([]byte(got), []byte(s.internalToken)) != 1 {
+		http.Error(w, "invalid internal token", http.StatusUnauthorized)
+		return false
+	}
+	return true
+}
+
+// ----- GET /internal/desktop/document-events?since= -----
+
+// handleDocumentEvents answers the launcher's notifications: the owner's
+// organisation's documents whose processing ended after since (RFC 3339),
+// as ids and statuses only, and the time to ask from next. Without since
+// it lists none and gives only that time. It is not audited: it reads no
+// patient data, and a notification names no patient and no document. See
+// docs/adr/0014-desktop-release.md (a notification when a document is
+// done).
+func (s *Server) handleDocumentEvents(w http.ResponseWriter, r *http.Request) {
+	if !s.desktop() {
+		http.NotFound(w, r)
+		return
+	}
+	if r.Method != http.MethodGet {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	if !s.internalCaller(w, r) {
+		return
+	}
+	since := time.Time{}
+	if v := r.URL.Query().Get("since"); v != "" {
+		t, err := time.Parse(time.RFC3339Nano, v)
+		if err != nil {
+			http.Error(w, "since must be an RFC 3339 time", http.StatusBadRequest)
+			return
+		}
+		since = t
+	}
+	ctx := r.Context()
+	owner, err := s.db.GetUserByEmail(ctx, s.desktopOwner)
+	if err != nil {
+		log.Printf("GetUserByEmail error: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if owner == nil {
+		http.Error(w, "no owner account", http.StatusServiceUnavailable)
+		return
+	}
+	events, now, err := s.db.DocumentEvents(ctx, owner.OrgID, since)
+	if err != nil {
+		log.Printf("DocumentEvents error: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if since.IsZero() {
+		events = []db.DocumentEvent{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"events": events, "now": now})
 }

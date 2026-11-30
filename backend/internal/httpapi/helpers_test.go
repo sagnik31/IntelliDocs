@@ -1360,3 +1360,36 @@ func listsPatient(details map[string]any, patientID string) bool {
 	}
 	return false
 }
+
+// DocumentEvents follows the real method: the organisation's live
+// documents whose insight ended (checks_passed, needs_review, failed)
+// after since, oldest first, with the fake's clock as now.
+func (f *fakeStore) DocumentEvents(_ context.Context, orgID string, since time.Time) ([]db.DocumentEvent, time.Time, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, time.Time{}, f.failWith
+	}
+	out := []db.DocumentEvent{}
+	for id, d := range f.documents {
+		p := f.patients[d.PatientID]
+		_, gone := f.deleted[id]
+		_, patientGone := f.deletedPatients[d.PatientID]
+		ins := f.insights[id]
+		if gone || patientGone || p == nil || p.OrgID != orgID || ins == nil || ins.UpdatedAt == nil ||
+			!ins.UpdatedAt.After(since) {
+			continue
+		}
+		switch ins.Status {
+		case "checks_passed", "needs_review", "failed":
+			out = append(out, db.DocumentEvent{DocumentID: id, Status: ins.Status, At: *ins.UpdatedAt})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].At.Equal(out[j].At) {
+			return out[i].At.Before(out[j].At)
+		}
+		return out[i].DocumentID < out[j].DocumentID
+	})
+	return out, time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC), nil
+}

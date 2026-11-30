@@ -433,6 +433,12 @@ func (l *Launcher) LaunchURLFor(ctx context.Context, path string) (string, error
 	return MintLaunchURLFor(ctx, l.http, l.state.Ports["api"], l.secrets.InternalToken, path)
 }
 
+// DocumentEvents asks the running API which documents ended after since
+// (FetchEvents), for the notifications.
+func (l *Launcher) DocumentEvents(ctx context.Context, since time.Time) ([]DocumentEvent, time.Time, error) {
+	return FetchEvents(ctx, l.http, l.state.Ports["api"], l.secrets.InternalToken, since)
+}
+
 // MintLaunchURL asks the API on port for a launch token. A second
 // launcher, finding the first running, uses it too.
 func MintLaunchURL(ctx context.Context, client *http.Client, port int, internalToken string) (string, error) {

@@ -84,6 +84,7 @@ type Store interface {
 
 	// Clinician review (review.go)
 	ListDocuments(ctx context.Context, orgID string, f db.DocumentFilter) ([]db.DocumentEntry, error)
+	DocumentEvents(ctx context.Context, orgID string, since time.Time) ([]db.DocumentEvent, time.Time, error)
 	ApplyReview(ctx context.Context, orgID, docID string, recordUpdatedAt time.Time, rv db.RecordReview, ev *db.AuditEvent) (time.Time, error)
 	CompleteAudit(ctx context.Context, orgID, docID, userID string, at time.Time, ev *db.AuditEvent) error
 	SignOff(ctx context.Context, orgID, docID string, recordUpdatedAt, at time.Time, ev *db.AuditEvent) error
@@ -204,6 +205,7 @@ func NewServer(store Store, cfg Config) *Server {
 	s.mux.HandleFunc("/auth/mode", s.handleMode)
 	s.mux.HandleFunc("/auth/desktop-launch", s.handleDesktopLaunch)
 	s.mux.HandleFunc("/internal/desktop/launch-token", s.handleLaunchToken)
+	s.mux.HandleFunc("/internal/desktop/document-events", s.handleDocumentEvents)
 
 	// Logged in
 	s.mux.HandleFunc("/auth/me", s.withSession(s.handleMe))

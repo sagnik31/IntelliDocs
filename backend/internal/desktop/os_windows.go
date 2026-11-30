@@ -4,7 +4,11 @@ package desktop
 
 import (
 	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -189,4 +193,28 @@ func SingleInstance(name string) (release func(), ok bool, err error) {
 		return nil, false, err
 	}
 	return func() { _ = windows.CloseHandle(h) }, true, nil
+}
+
+// ShowToast shows a Windows notification under appID with Windows
+// PowerShell, which reaches the WinRT notification API without cgo. The
+// script goes on standard input; PowerShell starts hidden in its own
+// process group, sharing the launcher's hidden console. Windows shows it
+// only when a Start menu shortcut carries appID (the installer's).
+func ShowToast(appID string, t Toast) error {
+	ps := filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+	c := exec.Command(ps, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "-")
+	c.SysProcAttr = sysProcAttr(false)
+	c.Stdin = strings.NewReader(ToastScript(appID, t))
+	if err := c.Start(); err != nil {
+		return err
+	}
+	done := make(chan error, 1)
+	go func() { done <- c.Wait() }()
+	select {
+	case err := <-done:
+		return err
+	case <-time.After(30 * time.Second):
+		_ = c.Process.Kill()
+		return <-done
+	}
 }

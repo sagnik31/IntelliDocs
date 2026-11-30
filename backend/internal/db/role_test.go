@@ -183,6 +183,8 @@ VALUES ($1, 1, '{"schema_version": 1}', $2)`, doc.ID, now); err != nil {
 	check("GetOrgRun", err)
 	_, err = s.ListDocuments(ctx, org, DocumentFilter{Attention: true})
 	check("ListDocuments", err)
+	_, _, err = s.DocumentEvents(ctx, org, now.Add(-time.Hour))
+	check("DocumentEvents", err)
 	_, err = s.ApplyReview(ctx, org, doc.ID, now, RecordReview{Record: []byte(`{"schema_version": 1}`),
 		HTML: "<p></p>", ItemID: "obs-1", Action: "confirm", ReviewerID: u.ID, At: now.Add(time.Second)},
 		ev(org, u.ID, "field_confirmed"))

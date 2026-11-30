@@ -21,6 +21,16 @@ func TestParseFlags(t *testing.T) {
 	}
 }
 
+func TestANotificationsClickOpensItsPage(t *testing.T) {
+	f, err := parseFlags([]string{"medsum:open?path=%2Finsights%2Fd-1"})
+	if err != nil || f.open != "/insights/d-1" {
+		t.Fatalf("%+v %v", f, err)
+	}
+	if _, err := parseFlags([]string{"medsum:open?path=/x", "--selftest"}); err == nil {
+		t.Fatal("a click with flags was accepted")
+	}
+}
+
 func TestInstanceNameIsPerDataFolder(t *testing.T) {
 	a, b := instanceName(`C:\Users\x\AppData\Local\Med-Sum`), instanceName(`c:\users\X\appdata\local\med-sum`)
 	if a != b {

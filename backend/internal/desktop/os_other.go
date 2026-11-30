@@ -47,3 +47,9 @@ func Alert(title, text string) { fmt.Fprintln(os.Stderr, title+": "+text) }
 
 // HoldMutex does nothing off Windows.
 func HoldMutex(string) func() { return func() {} }
+
+// ShowToast writes the notification to stderr off Windows.
+func ShowToast(_ string, t Toast) error {
+	fmt.Fprintln(os.Stderr, t.Title+": "+t.Text)
+	return nil
+}
