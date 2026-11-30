@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"html/template"
+	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -25,6 +26,9 @@ type StatusServer struct {
 	srv  *http.Server
 	// OnQuit stops Med-Sum, as the tray's Quit does; nil hides the button.
 	OnQuit func()
+	// OnShow brings the window forward, showing path when given: a second
+	// start of Med-Sum asks this of the running one (ShowRunning).
+	OnShow func(path string)
 }
 
 const statusCookie = "medsum_launcher"
@@ -147,6 +151,23 @@ func (s *StatusServer) Handler() http.Handler {
 		go s.OnQuit() // after the answer: quitting closes this server
 		return map[string]bool{"quitting": true}, nil
 	})
+	action("/show", func(r *http.Request) (any, error) {
+		var req struct {
+			Path string `json:"path"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 2048)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+			return nil, err
+		}
+		if s.OnShow == nil {
+			return nil, errors.New("no window")
+		}
+		path := ""
+		if req.Path != "" {
+			path = AppPath(req.Path)
+		}
+		go s.OnShow(path)
+		return map[string]bool{"shown": true}, nil
+	})
 	action("/open", func(r *http.Request) (any, error) {
 		url, err := s.L.LaunchURL(r.Context())
 		if err != nil {
@@ -155,6 +176,35 @@ func (s *StatusServer) Handler() http.Handler {
 		return map[string]string{"url": url}, nil
 	})
 	return withPageHeaders(s, mux)
+}
+
+// ShowRunning asks the launcher already running for this data folder to
+// bring its window forward (showing path, when given), through its status
+// page, whose port and key it saved in state.json.
+func ShowRunning(ctx context.Context, st State, path string) error {
+	if st.StatusPort <= 0 || st.StatusKey == "" {
+		return errors.New("the running launcher has no status page yet")
+	}
+	body, _ := json.Marshal(map[string]string{"path": path})
+	addr := "http://127.0.0.1:" + strconv.Itoa(st.StatusPort)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, addr+"/show", strings.NewReader(string(body)))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("X-Requested-With", "med-sum")
+	req.Header.Set("Content-Type", "application/json")
+	req.AddCookie(&http.Cookie{Name: statusCookie, Value: st.StatusKey})
+	client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: nil}}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, resp.Body)
+	if resp.StatusCode != http.StatusOK {
+		return errors.New("show: " + resp.Status)
+	}
+	return nil
 }
 
 // withPageHeaders checks the Host (only the address the launcher opened)

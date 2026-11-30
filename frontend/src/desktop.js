@@ -6,6 +6,8 @@
 // the launcher instead of a password, so the password pages and the Staff
 // page don't apply. See docs/adr/0014-desktop-release.md.
 
+import { safeNext } from "./auth/links.js";
+
 // What every page that would ask for a password says instead.
 export const REOPEN =
   "Med-Sum signs you in when you open it. Open it again from its tray icon (Open Med-Sum) or from the Start menu.";
@@ -69,4 +71,37 @@ export function anyUnevaluated(models) {
 export function shortDigest(digest) {
   if (!digest) return "";
   return digest.replace(/^sha256:/, "").slice(0, 12);
+}
+
+// The app's own window (WebView2, ADR 0014) gives its pages
+// chrome.webview; a browser tab has none.
+export function appWindow(win) {
+  return win?.chrome?.webview ?? null;
+}
+
+// What a page in the window posts when its session has ended: the
+// launcher signs the window in again and shows `next`. Only the launcher
+// can mint a launch token (it holds the internal token), so the page asks.
+export const SIGN_IN_MESSAGE = "medsum:sign-in";
+
+export function signInMessage(next) {
+  return `${SIGN_IN_MESSAGE} ${safeNext(next)}`;
+}
+
+// Asks the window once per page load, so a launcher that can't sign it in
+// (the API stopped) doesn't make the page ask again and again. True when
+// it asked.
+let asked = false;
+
+export function askWindowToSignIn(win, next) {
+  const webview = appWindow(win);
+  if (!webview || asked) return false;
+  asked = true;
+  webview.postMessage(signInMessage(next));
+  return true;
+}
+
+// For the tests.
+export function resetSignInAsked() {
+  asked = false;
 }

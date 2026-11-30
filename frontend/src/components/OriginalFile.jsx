@@ -7,6 +7,7 @@
 import React from "react";
 import { API_BASE_URL } from "../api/client.js";
 import { originalFileUrl } from "../record/review.js";
+import { appWindow } from "../desktop.js";
 
 function OriginalFile({ documentId, isPdf, page }) {
   const url = originalFileUrl(API_BASE_URL, documentId, isPdf ? page : null);
@@ -16,9 +17,12 @@ function OriginalFile({ documentId, isPdf, page }) {
         <h3 className="text-sm font-semibold text-slate-700">
           Original upload{isPdf && page ? `, page ${page}` : ""}
         </h3>
-        <a href={url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">
-          Open in a new tab
-        </a>
+        {/* The app's own window has no tabs: the file is already shown here. */}
+        {!appWindow(window) && (
+          <a href={url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">
+            Open in a new tab
+          </a>
+        )}
       </div>
       {isPdf ? (
         // Keyed by the page: a PDF viewer reads #page only when it loads.

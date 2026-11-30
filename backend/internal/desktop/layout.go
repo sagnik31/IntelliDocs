@@ -23,7 +23,7 @@ import (
 //	  web\ (the built frontend)
 //	  db\ (migrations\, api_role.sql, ai_service_role.sql)
 //	DataDir (%LOCALAPPDATA%\Med-Sum)
-//	  pgdata\, uploads\, logs\, backups\, secrets.json, state.json
+//	  pgdata\, uploads\, logs\, backups\, webview\, secrets.json, state.json
 type Layout struct {
 	AppDir  string
 	DataDir string
@@ -43,6 +43,9 @@ func (l Layout) Logs() string        { return filepath.Join(l.DataDir, "logs") }
 func (l Layout) Backups() string     { return filepath.Join(l.DataDir, "backups") }
 func (l Layout) SecretsFile() string { return filepath.Join(l.DataDir, "secrets.json") }
 func (l Layout) StateFile() string   { return filepath.Join(l.DataDir, "state.json") }
+
+// WebViewProfile is the app window's own browser profile.
+func (l Layout) WebViewProfile() string { return filepath.Join(l.DataDir, "webview") }
 func (l Layout) Log(name string) string {
 	return filepath.Join(l.Logs(), name)
 }

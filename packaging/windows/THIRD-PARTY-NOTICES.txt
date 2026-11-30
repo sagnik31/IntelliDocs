@@ -9,7 +9,11 @@ licence:
     The packages and their versions are pinned in scripts/requirements.txt
     in Med-Sum's source.
   * fyne.io/systray (BSD-3-Clause), golang.org/x/sys and golang.org/x/crypto
-    (BSD-3-Clause), and jackc/pgx (MIT), compiled into the Go programs.
+    (BSD-3-Clause), jackc/pgx (MIT), and wailsapp/go-webview2 (MIT, its
+    loader ISC) with jchv/go-winloader (MIT), compiled into the Go programs.
+    medsum.exe carries Microsoft's WebView2Loader.dll, from the
+    Microsoft.Web.WebView2 package (BSD-3-Clause), which go-webview2 embeds.
+    The WebView2 runtime itself is Microsoft's, part of Windows.
   * The React app's packages, built into web\; listed in
     frontend/package-lock.json in Med-Sum's source.
   * The installer is made with Inno Setup (https://jrsoftware.org).

@@ -34,11 +34,13 @@ A silent install is `Med-Sum-Setup-<version>.exe /VERYSILENT /CURRENTUSER`.
 
 Start **Med-Sum** from the Start menu. The first start takes a minute or two: it creates the database, sets it up, and makes your account. Then it checks Ollama:
 
-- **Both models there:** the app opens in your browser, signed in.
+- **Both models there:** the app opens in its own window, signed in.
 - **A model missing:** the status page opens with a **Download** button for each. Med-Sum downloads a model only when you click it, through your Ollama, and shows the progress.
 - **Ollama not installed, or not answering:** the status page says so and what to do; **Check again** retries.
 
-A tray icon stays while Med-Sum runs: **Open Med-Sum**, **Status and setup**, **Open data folder**, **Open sample documents** (synthetic documents to try), and **Quit Med-Sum**, which stops the app and its database (the status page has a Quit button too). Starting Med-Sum again while it runs opens the app, signed in.
+The app has a window of its own: Microsoft Edge WebView2, the engine Windows 10 and 11 carry, with its own browser profile in the data folder (`webview\`), so your session lives there and in no browser that other sites or extensions share. The status page (model downloads, fixes) shows in the same window. Links within the app stay in it; any other link opens in your default browser. If the WebView2 runtime is missing (only on an older Windows 10), setup installs it for your account with Microsoft's own installer, which needs the internet; if that fails, Med-Sum opens in your default browser instead, as the first release did.
+
+**Closing the window doesn't stop Med-Sum**: it keeps running in the tray, so documents keep being read. The tray icon has **Open Med-Sum** (shows the window again), **Status and setup**, **Open data folder**, **Open sample documents** (synthetic documents to try), and **Quit Med-Sum**, which stops the app and its database (the status page has a Quit button too). Starting Med-Sum again while it runs brings its window forward.
 
 The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, and an About page with the version, the data folder and the models' digests. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
 
@@ -53,6 +55,7 @@ Everything is in `%LOCALAPPDATA%\Med-Sum`, and nothing in it is sent anywhere:
 | `pgdata\` | the database (a PostgreSQL 18 cluster that only listens on 127.0.0.1, on its own port) |
 | `uploads\` | the documents you uploaded |
 | `backups\` | database backups taken before each upgrade |
+| `webview\` | the app window's browser profile: its cookies (your session) and cache |
 | `logs\` | the launcher's, the database's and each service's logs. They hold ids, counts and field names, never a document's values or a patient's name ([ADR 0008](adr/0008-patient-data-protection.md)) |
 | `secrets.json` | the generated database passwords and the token between the services. Like the rest of your profile, only your Windows account (and an administrator) can read it. Keep it with `pgdata\` |
 | `state.json` | the ports and the last version that ran |
@@ -99,4 +102,4 @@ It builds the React app; the API (`medsum-api.exe`), `medsumctl.exe` and the lau
 
 The [Release workflow](../.github/workflows/release.yml) runs the build every Saturday at 00:47 UTC (06:17 IST), by hand (**Actions › Release › Run workflow**), or on a pushed `v*` tag. A release is named for its UTC date, `v<year>.<month>.<day>` (`v2026.11.29`, `v2026.12.7`), with `.2`, `.3` and so on when that day already has a published release; a manual run can name another version, and a tag names its own. The weekly run builds `main`'s latest commit and skips when that commit already has a release (draft or published) or a `v*` tag, so a quiet week makes no new draft. A draft of the same name is updated rather than duplicated. GitHub turns scheduled runs off after 60 days without activity in the repository; **Actions › Release** turns them back on. The workflow also installs the result silently, runs the installed self-test, and uninstalls it, then uploads the installer and `SHA256SUMS` to a **draft** release. A person publishes it.
 
-The launcher has flags for testing an install. They are never read from the environment: `--data-dir <folder>` and `--app-dir <folder>` move the data and program folders, `--no-browser` writes the addresses to `logs\launcher.log` instead of opening them, and `--ollama-exe <path|none>` says which Ollama to start (`none`: none).
+The launcher has flags for testing an install. They are never read from the environment: `--data-dir <folder>` and `--app-dir <folder>` move the data and program folders, `--no-browser` writes the addresses to `logs\launcher.log` instead of opening a window, `--open <path>` shows that page of the app (a second start passes it to the running one), `--devtools-port <port>` turns on the window's developer tools and Chromium's remote debugging on that loopback port (never use it on a computer holding real documents: anything on the computer could then read the window), and `--ollama-exe <path|none>` says which Ollama to start (`none`: none). The launcher ignores `WEBVIEW2_*` environment variables.

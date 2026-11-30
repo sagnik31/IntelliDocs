@@ -78,6 +78,53 @@ begin
   Result := ExpandConstant('{localappdata}\Med-Sum');
 end;
 
+// The app opens in a WebView2 window (docs/adr/0014-desktop-release.md).
+// Windows 11 and an up-to-date Windows 10 carry the runtime; when it is
+// missing, Microsoft's evergreen bootstrapper installs it for this user.
+// Without it medsum.exe opens the default browser instead, so a failure
+// here never stops the install.
+const
+  WebView2Client = '\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  WebView2Bootstrapper = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
+
+function HasVersion(Root: Integer; Key: String): Boolean;
+var
+  V: String;
+begin
+  Result := RegQueryStringValue(Root, Key, 'pv', V) and (V <> '') and (V <> '0.0.0.0');
+end;
+
+function WebView2Installed(): Boolean;
+begin
+  Result := HasVersion(HKLM, 'SOFTWARE\WOW6432Node' + WebView2Client) or
+    HasVersion(HKLM, 'SOFTWARE' + WebView2Client) or
+    HasVersion(HKCU, 'Software' + WebView2Client);
+end;
+
+procedure InstallWebView2();
+var
+  Code: Integer;
+begin
+  try
+    DownloadTemporaryFile(WebView2Bootstrapper, 'MicrosoftEdgeWebview2Setup.exe', '', nil);
+    if not Exec(ExpandConstant('{tmp}\MicrosoftEdgeWebview2Setup.exe'), '/silent /install', '', SW_HIDE,
+      ewWaitUntilTerminated, Code) or (Code <> 0) then
+      RaiseException('the WebView2 installer ended with ' + IntToStr(Code));
+  except
+    Log('WebView2: ' + GetExceptionMessage());
+    if not WizardSilent() then
+      MsgBox('Med-Sum could not install Microsoft Edge WebView2, which shows the app in a window of its own.' +
+        #13#10 + 'Med-Sum will open in your web browser instead. Installing WebView2 later from Microsoft''s' +
+        ' website gives it its own window again.', mbInformation, MB_OK);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and not WebView2Installed() then
+    InstallWebView2();
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Delete: Boolean;

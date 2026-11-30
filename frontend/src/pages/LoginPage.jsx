@@ -1,9 +1,10 @@
 // src/pages/LoginPage.jsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/context.js";
 import { safeNext } from "../auth/links.js";
 import ReopenNotice from "../components/ReopenNotice.jsx";
+import { askWindowToSignIn } from "../desktop.js";
 
 export const inputClass =
   "w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300";
@@ -19,13 +20,24 @@ function LoginPage() {
 
   // Where RequireAuth sent the user from (?next=), if anywhere.
   const from = safeNext(new URLSearchParams(location.search).get("next"));
+  // In the app's own window a session that ended (its 12 hours, or the API
+  // restarted) is signed in again by the launcher, unasked.
+  const [renewing, setRenewing] = useState(false);
+  useEffect(() => {
+    if (desktop && status === "out" && !launchError && askWindowToSignIn(window, from)) setRenewing(true);
+  }, [desktop, status, launchError, from]);
 
   if (status === "in") {
     return <Navigate to={from} replace />;
   }
   // The desktop app has no password: it signs its owner in when opened.
   if (desktop) {
-    return <ReopenNotice title={status === "loading" ? "Signing in..." : "You are signed out"} error={launchError} />;
+    return (
+      <ReopenNotice
+        title={status === "loading" || renewing ? "Signing in..." : "You are signed out"}
+        error={launchError}
+      />
+    );
   }
 
   async function handleLogin(e) {

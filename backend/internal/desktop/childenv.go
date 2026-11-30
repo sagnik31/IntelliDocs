@@ -58,3 +58,16 @@ func ChildEnv(base []string, pathDirs []string, set map[string]string) []string 
 	sort.Strings(env)
 	return env
 }
+
+// ClearWebViewEnv removes the WEBVIEW2_* variables from the launcher's own
+// environment, which the window's engine would otherwise read (extra
+// browser arguments, another runtime or profile folder): the user's
+// environment never changes the app (ADR 0014).
+func ClearWebViewEnv() {
+	for _, kv := range os.Environ() {
+		k, _, _ := strings.Cut(kv, "=")
+		if strings.HasPrefix(strings.ToUpper(k), "WEBVIEW2_") {
+			_ = os.Unsetenv(k)
+		}
+	}
+}

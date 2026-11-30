@@ -1,11 +1,14 @@
 // Command desktop is Med-Sum's Windows launcher (medsum.exe): it sets up
 // and runs the bundled database, the AI service and the API on this
-// computer, shows a tray icon, and opens the app in the browser, signed in.
+// computer, shows a tray icon, and opens the app in a window of its own,
+// signed in.
 // See docs/adr/0014-desktop-release.md and docs/desktop.md.
 //
 // Flags are for testing an install and are never read from the
 // environment: --data-dir and --app-dir move the folders, --no-browser
-// writes the addresses to the log instead of opening them, --ollama-exe
+// writes the addresses to the log instead of opening them, --open shows a
+// page of the app (a second start passes it to the running one),
+// --devtools-port turns on the window's developer tools, --ollama-exe
 // says where Ollama is ("none": nowhere), and --selftest starts the whole
 // stack once in a temporary data folder, checks it answers, and stops.
 package main
@@ -15,12 +18,10 @@ import (
 	"crypto/rand"
 	_ "embed"
 	"encoding/hex"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"log"
-	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -30,6 +31,7 @@ import (
 	"fyne.io/systray"
 
 	"backend/internal/desktop"
+	"backend/internal/desktop/webview"
 )
 
 // version is set at build time: -ldflags "-X main.version=1.2.3".
@@ -41,6 +43,9 @@ var icon []byte
 type flags struct {
 	dataDir, appDir, ollamaExe string
 	noBrowser, selftest, ver   bool
+	// open is a page of the app to show (a notification's click).
+	open         string
+	devtoolsPort int
 }
 
 func parseFlags(args []string) (flags, error) {
@@ -51,6 +56,8 @@ func parseFlags(args []string) (flags, error) {
 	fs.StringVar(&f.appDir, "app-dir", "", "the program folder (default: this program's)")
 	fs.StringVar(&f.ollamaExe, "ollama-exe", "", "the Ollama program to start; none for nowhere")
 	fs.BoolVar(&f.noBrowser, "no-browser", false, "log the addresses instead of opening them")
+	fs.StringVar(&f.open, "open", "", "a page of the app to show, such as /documents")
+	fs.IntVar(&f.devtoolsPort, "devtools-port", 0, "testing only: the window's developer tools and remote debugging on this port")
 	fs.BoolVar(&f.selftest, "selftest", false, "start once in a temporary data folder, check, stop")
 	fs.BoolVar(&f.ver, "version", false, "print the version")
 	if err := fs.Parse(args); err != nil {
@@ -156,15 +163,9 @@ func instanceName(dataDir string) string {
 
 func run(layout desktop.Layout, f flags) {
 	desktop.AttachHiddenConsole()
-	open := func(what, url string) {
-		if f.noBrowser {
-			log.Printf("%s: %s", what, url)
-			return
-		}
-		if err := desktop.Open(url); err != nil {
-			log.Printf("open %s: %v", what, err)
-		}
-	}
+	// The window's engine reads these from the environment; the user's
+	// own variables never change the app (ADR 0014).
+	desktop.ClearWebViewEnv()
 
 	if err := layout.PrepareDataDir(); err != nil {
 		// No data folder means no log either: a message box is all there is.
@@ -183,9 +184,9 @@ func run(layout desktop.Layout, f flags) {
 		log.Printf("single instance: %v", err)
 	}
 	if !first && err == nil {
-		// Already running: open what it shows rather than start again.
-		log.Printf("already running; opening it")
-		openRunning(layout, open)
+		// Already running: bring its window forward rather than start again.
+		log.Printf("already running; showing its window")
+		showRunning(layout, f.open)
 		return
 	}
 	if release != nil {
@@ -208,10 +209,15 @@ func run(layout desktop.Layout, f flags) {
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
+	shell := &desktop.Shell{Mint: l.LaunchURLFor, StatusURL: page.URL, Log: log.Default()}
+	shell.Win = newWindow(f, layout, l, page, func(source, msg string) {
+		shell.OnMessage(ctx, source, appOrigin(l), msg)
+	})
 	var quitOnce sync.Once
 	quit := func() {
 		quitOnce.Do(func() {
 			cancel()
+			shell.Win.Close()
 			systray.SetTooltip("Med-Sum: stopping")
 			stopCtx, done := context.WithTimeout(context.Background(), 90*time.Second)
 			defer done()
@@ -221,12 +227,15 @@ func run(layout desktop.Layout, f flags) {
 		})
 	}
 	page.OnQuit = quit
+	page.OnShow = func(path string) { shell.Bring(ctx, path) }
 
+	// The tray keeps this, the main thread, and its message loop; the
+	// window runs a loop of its own on another thread (package webview).
 	systray.Run(func() {
 		systray.SetIcon(icon)
 		systray.SetTitle("Med-Sum")
 		systray.SetTooltip("Med-Sum: starting")
-		mOpen := systray.AddMenuItem("Open Med-Sum", "Open the app in the browser")
+		mOpen := systray.AddMenuItem("Open Med-Sum", "Show the Med-Sum window")
 		mStatus := systray.AddMenuItem("Status and setup", "What is running, and how to fix what isn't")
 		mData := systray.AddMenuItem("Open data folder", layout.DataDir)
 		var mSamples *systray.MenuItem
@@ -236,9 +245,7 @@ func run(layout desktop.Layout, f flags) {
 		systray.AddSeparator()
 		mQuit := systray.AddMenuItem("Quit Med-Sum", "Stop the app and its database")
 
-		go func() {
-			startUp(ctx, l, page, open)
-		}()
+		go startUp(ctx, l, shell, f.open)
 		go func() {
 			var samples <-chan struct{}
 			if mSamples != nil {
@@ -247,9 +254,9 @@ func run(layout desktop.Layout, f flags) {
 			for {
 				select {
 				case <-mOpen.ClickedCh:
-					openApp(ctx, l, page, open)
+					shell.Bring(ctx, "")
 				case <-mStatus.ClickedCh:
-					open("status page", page.URL())
+					shell.OpenStatus()
 				case <-mData.ClickedCh:
 					_ = desktop.Open(layout.DataDir)
 				case <-samples:
@@ -274,51 +281,66 @@ func run(layout desktop.Layout, f flags) {
 	}, func() {})
 }
 
-// startUp starts the stack, then checks Ollama and the models, and opens
-// the app signed in, or the status page when something needs the user.
-func startUp(ctx context.Context, l *desktop.Launcher, page *desktop.StatusServer, open func(string, string)) {
+func appOrigin(l *desktop.Launcher) string {
+	return fmt.Sprintf("http://127.0.0.1:%d", l.APIPort())
+}
+
+// newWindow is the app's window: WebView2 when the runtime is there, the
+// default browser when it isn't, and the log under --no-browser.
+func newWindow(f flags, layout desktop.Layout, l *desktop.Launcher, page *desktop.StatusServer,
+	onMessage func(source, msg string)) desktop.Window {
+	if f.noBrowser {
+		return desktop.BrowserWindow{Open: func(u string) error { log.Printf("window: %s", u); return nil }}
+	}
+	w, err := webview.New(webview.Options{
+		Title:      "Med-Sum",
+		Icon:       icon,
+		ProfileDir: layout.WebViewProfile(),
+		Allowed: func(u string) bool {
+			return desktop.InWindow(u, desktop.Origins(l.APIPort(), page.Port()))
+		},
+		External: func(u string) {
+			if desktop.External(u) {
+				_ = desktop.Open(u)
+			}
+		},
+		OnMessage:    onMessage,
+		DevToolsPort: f.devtoolsPort,
+		Log:          log.Printf,
+	})
+	if err != nil {
+		log.Printf("app window: %v; opening the default browser instead", err)
+		return desktop.BrowserWindow{Open: desktop.Open}
+	}
+	return w
+}
+
+// startUp starts the stack, then checks Ollama and the models, and shows
+// the app signed in (at path, when given), or the status page when
+// something needs the user.
+func startUp(ctx context.Context, l *desktop.Launcher, shell *desktop.Shell, path string) {
 	if err := l.Start(ctx); err != nil {
 		log.Printf("start: %v", err)
-		open("status page", page.URL())
+		shell.OpenStatus()
 		return
 	}
 	missing, err := l.CheckOllama(ctx, time.Minute)
 	if err != nil || len(missing) > 0 {
 		log.Printf("ollama: missing %v, %v", missing, err)
-		open("status page", page.URL())
+		shell.OpenStatus()
 		return
 	}
-	openApp(ctx, l, page, open)
+	shell.OpenApp(ctx, path)
 }
 
-func openApp(ctx context.Context, l *desktop.Launcher, page *desktop.StatusServer, open func(string, string)) {
-	url, err := l.LaunchURL(ctx)
-	if err != nil {
-		open("status page", page.URL())
-		return
+// showRunning asks the running launcher to bring its window forward, at
+// path when given.
+func showRunning(layout desktop.Layout, path string) {
+	webview.AllowForeground()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := desktop.ShowRunning(ctx, desktop.LoadState(layout.StateFile()), path); err != nil {
+		log.Printf("show the running window: %v", err)
+		desktop.Alert("Med-Sum", "Med-Sum is already starting. Try again in a minute.")
 	}
-	open("app", url)
-}
-
-// openRunning opens the running launcher's app, signed in, or its status
-// page when the app isn't up.
-func openRunning(layout desktop.Layout, open func(string, string)) {
-	st := desktop.LoadState(layout.StateFile())
-	sec, err := desktop.LoadSecrets(layout.SecretsFile())
-	if err == nil && st.Ports["api"] > 0 {
-		client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: nil}}
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		if url, err := desktop.MintLaunchURL(ctx, client, st.Ports["api"], sec.InternalToken); err == nil {
-			open("app", url)
-			return
-		} else if !errors.Is(err, context.DeadlineExceeded) {
-			log.Printf("launch token: %v", err)
-		}
-	}
-	if st.StatusPort > 0 && st.StatusKey != "" {
-		open("status page", fmt.Sprintf("http://127.0.0.1:%d/start/%s", st.StatusPort, st.StatusKey))
-		return
-	}
-	desktop.Alert("Med-Sum", "Med-Sum is already starting. Try again in a minute.")
 }

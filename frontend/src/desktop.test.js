@@ -73,3 +73,19 @@ test("digests are shortened for reading", () => {
   assert.equal(shortDigest("d8b0f5e9760cd1682034"), "d8b0f5e9760c");
   assert.equal(shortDigest(null), "");
 });
+
+test("only the app's own window is asked to sign in again, once", async () => {
+  const { appWindow, askWindowToSignIn, resetSignInAsked, signInMessage } = await import("./desktop.js");
+  assert.equal(appWindow({}), null);
+  assert.equal(appWindow(undefined), null);
+  const posted = [];
+  const win = { chrome: { webview: { postMessage: (m) => posted.push(m) } } };
+  assert.ok(appWindow(win));
+  assert.equal(signInMessage("/patients/p1"), "medsum:sign-in /patients/p1");
+  assert.equal(signInMessage("//evil.example"), "medsum:sign-in /");
+  resetSignInAsked();
+  assert.equal(askWindowToSignIn({}, "/x"), false);
+  assert.equal(askWindowToSignIn(win, "/patients"), true);
+  assert.equal(askWindowToSignIn(win, "/patients"), false);
+  assert.deepEqual(posted, ["medsum:sign-in /patients"]);
+});

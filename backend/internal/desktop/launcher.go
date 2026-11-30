@@ -73,10 +73,11 @@ type Launcher struct {
 	ollama  *Ollama
 	http    *http.Client
 
-	mu     sync.Mutex
-	status Status
-	ai     Process
-	api    Process
+	mu      sync.Mutex
+	status  Status
+	apiPort int // this run's, once chosen; read by the window's checks
+	ai      Process
+	api     Process
 	// watchers are the goroutines that wait on each child; Stop waits for
 	// them, so every log file is closed when it returns.
 	watchers sync.WaitGroup
@@ -162,6 +163,14 @@ func (l *Launcher) fail(err error) error {
 // Ports is this run's ports, after Start has chosen them.
 func (l *Launcher) Ports() map[string]int { return l.state.Ports }
 
+// APIPort is the API's port once Start has chosen it, else 0. Safe to
+// call while Start runs.
+func (l *Launcher) APIPort() int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.apiPort
+}
+
 // Secrets is the data folder's secrets, after Start has read them.
 func (l *Launcher) Secrets() Secrets { return l.secrets }
 
@@ -190,6 +199,9 @@ func (l *Launcher) Start(ctx context.Context) error {
 	if err := ChoosePorts(&l.state, l.o.PortFree); err != nil {
 		return l.fail(err)
 	}
+	l.mu.Lock()
+	l.apiPort = l.state.Ports["api"]
+	l.mu.Unlock()
 	env := ChildEnv(l.o.Environ, []string{L.PGBin()}, nil)
 	l.pg = &Postgres{L: L, Port: l.state.Ports["postgres"], Password: l.secrets.SuperuserPassword, Run: l.o.Runner, Env: env}
 
@@ -429,12 +441,23 @@ func (l *Launcher) Pull(ctx context.Context, model string) error {
 // LaunchURL asks the API for a launch token and returns the app's address
 // with it in the fragment.
 func (l *Launcher) LaunchURL(ctx context.Context) (string, error) {
-	return MintLaunchURL(ctx, l.http, l.state.Ports["api"], l.secrets.InternalToken)
+	return l.LaunchURLFor(ctx, "/")
+}
+
+// LaunchURLFor is LaunchURL for a page of the app (AppPath).
+func (l *Launcher) LaunchURLFor(ctx context.Context, path string) (string, error) {
+	return MintLaunchURLFor(ctx, l.http, l.state.Ports["api"], l.secrets.InternalToken, path)
 }
 
 // MintLaunchURL asks the API on port for a launch token. A second
 // launcher, finding the first running, uses it too.
 func MintLaunchURL(ctx context.Context, client *http.Client, port int, internalToken string) (string, error) {
+	return MintLaunchURLFor(ctx, client, port, internalToken, "/")
+}
+
+// MintLaunchURLFor is MintLaunchURL for a page of the app: the SPA serves
+// the path, takes the token out of the fragment and signs in there.
+func MintLaunchURLFor(ctx context.Context, client *http.Client, port int, internalToken, path string) (string, error) {
 	base := fmt.Sprintf("http://127.0.0.1:%d", port)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/api/internal/desktop/launch-token", bytes.NewReader(nil))
 	if err != nil {
@@ -456,7 +479,7 @@ func MintLaunchURL(ctx context.Context, client *http.Client, port int, internalT
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&out); err != nil || out.Token == "" {
 		return "", fmt.Errorf("launch token: unreadable answer")
 	}
-	return base + "/#launch=" + out.Token, nil
+	return base + AppPath(path) + "#launch=" + out.Token, nil
 }
 
 // Stop ends the API, then the AI service (each asked first, then killed
