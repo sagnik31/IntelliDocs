@@ -10,7 +10,7 @@
 # v2026.12.7), with .2, .3... when that day already has a published release.
 #
 # Triggers:
-#   - every Saturday at 00:30 UTC (06:00 IST): a draft for main's latest commit, skipped
+#   - every Saturday at 00:47 UTC (06:17 IST): a draft for main's latest commit, skipped
 #     when that commit already has a release (draft or published) or a tag;
 #   - a manual run (Actions > Release > Run workflow), with an optional
 #     version (default: today's date);
@@ -20,7 +20,7 @@ name: Release
 
 on:
   schedule:
-    - cron: "30 0 * * 6"
+    - cron: "47 0 * * 6"
   push:
     tags: ["v*"]
   workflow_dispatch:
