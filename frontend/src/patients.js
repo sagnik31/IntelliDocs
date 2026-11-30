@@ -39,3 +39,13 @@ export function deletePatientQuestion(patient, documentCount) {
 export function deleteDocumentQuestion(doc) {
   return `Delete ${doc.original_name}? It will no longer appear for this patient. Nothing is erased from this computer.`;
 }
+
+// The warning for a patient just added with the same name and date of
+// birth as others: it may be a duplicate, but two people can share both,
+// so it isn't refused. "" when there is none.
+export function duplicateWarning(sameNameAndBirth) {
+  const n = Number(sameNameAndBirth) || 0;
+  if (n <= 0) return "";
+  const others = n === 1 ? "Another patient has" : `${n} other patients have`;
+  return `${others} the same name and date of birth. If this is the same person, delete this record and use the other one.`;
+}

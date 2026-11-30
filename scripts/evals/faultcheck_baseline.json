@@ -43,6 +43,10 @@
     "injected": 13,
     "flagged": 13
   },
+  "id_only_no_mrn": {
+    "injected": 24,
+    "flagged": 24
+  },
   "invented_medicine": {
     "injected": 10,
     "flagged": 10

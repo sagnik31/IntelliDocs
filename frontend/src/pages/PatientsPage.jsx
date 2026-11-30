@@ -44,7 +44,7 @@ function PatientsPage() {
 
   async function handleCreate(details) {
     const patient = await createPatient(details);
-    navigate(`/patients/${patient.id}`);
+    navigate(`/patients/${patient.id}`, { state: { sameNameAndBirth: patient.same_name_and_birth || 0 } });
   }
 
   return (
@@ -99,8 +99,8 @@ function PatientsPage() {
                       {p.attention} need{p.attention === 1 ? "s" : ""} attention
                     </span>
                   )}
-                  <span className="font-mono">{p.mrn}</span>
-                  {describePatient(p) && <> · {describePatient(p)}</>}
+                  {p.mrn && <span className="font-mono">{p.mrn}</span>}
+                  {describePatient(p) && <>{p.mrn ? " · " : ""}{describePatient(p)}</>}
                 </span>
               </Link>
             </li>

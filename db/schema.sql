@@ -129,7 +129,10 @@ CREATE TRIGGER audit_events_no_update_or_delete
 CREATE TABLE patients (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id        uuid NOT NULL REFERENCES organizations (id),
-    mrn           text NOT NULL CHECK (mrn <> '' AND mrn = btrim(mrn)),
+    -- The hospital's patient ID, when there is one: optional, like the
+    -- date of birth or age and the sex. See
+    -- docs/adr/0015-patient-records-on-the-desktop.md.
+    mrn           text CHECK (mrn <> '' AND mrn = btrim(mrn)),
     full_name     text NOT NULL CHECK (full_name <> ''),
     date_of_birth date,
     age_years     integer CHECK (age_years BETWEEN 0 AND 130),
@@ -143,16 +146,18 @@ CREATE TABLE patients (
     -- docs/adr/0015-patient-records-on-the-desktop.md.
     deleted_at    timestamptz,
     deleted_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    UNIQUE (org_id, mrn),
     CHECK (date_of_birth IS NULL OR age_years IS NULL),
     CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
 );
 -- Two MRNs that differ only in case or spacing are one: the patient-match
 -- check reads them as the same ID, so a document of one patient would pass
 -- as the other's (scripts/src/validators/patient.py, _id_key).
--- See docs/adr/0004-deterministic-checks-decide-routing.md.
+-- See docs/adr/0004-deterministic-checks-decide-routing.md. Only patients
+-- not deleted count, so a deleted patient's number can be given to a new
+-- record (docs/adr/0015-patient-records-on-the-desktop.md).
 CREATE UNIQUE INDEX patients_org_id_mrn_key_idx
-    ON patients (org_id, lower(regexp_replace(mrn, '\s', '', 'g')));
+    ON patients (org_id, lower(regexp_replace(mrn, '\s', '', 'g')))
+    WHERE deleted_at IS NULL AND mrn IS NOT NULL;
 CREATE INDEX patients_org_id_name_idx ON patients (org_id, lower(full_name));
 
 -- A patient's cumulative summary, built by the AI service from the

@@ -19,7 +19,9 @@ value in the transcription as well, so every line agrees with it and only
 the PDF's text layer can tell; `wrong_patient` uploads the document to
 another patient of the dataset; `patient_unread` drops every printed
 detail that names the patient (name, ID, date of birth), as a parse that
-missed the header would.
+missed the header would; `id_only_no_mrn` keeps only the printed patient
+ID and uploads the document to its patient's record without an MRN, so
+nothing read can be compared with the record.
 
 A fault is **flagged** when the altered copy raises a routing signal that
 the clean document does not raise; **routed** when it ends needs_review
@@ -44,7 +46,7 @@ import re
 import sys
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
@@ -478,6 +480,13 @@ def _document_faults(
         for name in ("name", "patient_id", "date_of_birth"):
             setattr(mutant.parse.patient, name, None)
         yield Mutant("patient_unread", case.doc_id, "document", mutant)
+
+    # The MRN is optional (docs/adr/0015-patient-records-on-the-desktop.md):
+    # a hospital ID alone can't tie the document to a patient without one.
+    if patient.patient_id and (patient.name or patient.date_of_birth):
+        mutant = _copy(case, expected_patient=replace(case.expected_patient, mrn=None))
+        mutant.parse.patient.name = mutant.parse.patient.date_of_birth = None
+        yield Mutant("id_only_no_mrn", case.doc_id, "document", mutant)
 
     if "LC-13" not in clean.routing_ids():
         uploaded_to = documents()[case.doc_id]["patient"]

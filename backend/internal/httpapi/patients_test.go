@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -21,7 +22,7 @@ func TestCreatePatient(t *testing.T) {
 		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
 	}
 	p := decodeJSON[db.Patient](t, rec)
-	if p.ID == "" || p.MRN != "SH-100231" || p.FullName != "Meera Iyer" || deref(p.DateOfBirth) != "1967-04-12" ||
+	if p.ID == "" || deref(p.MRN) != "SH-100231" || p.FullName != "Meera Iyer" || deref(p.DateOfBirth) != "1967-04-12" ||
 		deref(p.Sex) != "F" || p.AgeYears != nil || deref(p.CreatedBy) != me {
 		t.Errorf("patient = %+v", p)
 	}
@@ -49,8 +50,6 @@ func TestCreatePatientRejectsBadInput(t *testing.T) {
 	e := newTestEnv(t)
 	_, auth := e.login("me@hospital.test")
 	for name, body := range map[string]map[string]any{
-		"no mrn":           {"full_name": "A"},
-		"blank mrn":        {"mrn": "  ", "full_name": "A"},
 		"no name":          {"mrn": "SH-1"},
 		"long mrn":         {"mrn": strings.Repeat("1", 65), "full_name": "A"},
 		"bad date":         {"mrn": "SH-1", "full_name": "A", "date_of_birth": "12/04/1967"},
@@ -136,7 +135,7 @@ func TestUpdatePatientChangesOnlyTheGivenFields(t *testing.T) {
 
 	rec := e.sendJSON(http.MethodPatch, "/patients/"+p.ID, auth, map[string]any{"full_name": "Meera Iyer"})
 	got := decodeJSON[db.Patient](t, rec)
-	if rec.Code != http.StatusOK || got.FullName != "Meera Iyer" || got.MRN != "SH-1" || deref(got.Sex) != "F" ||
+	if rec.Code != http.StatusOK || got.FullName != "Meera Iyer" || deref(got.MRN) != "SH-1" || deref(got.Sex) != "F" ||
 		deref(got.DateOfBirth) != "1967-04-12" {
 		t.Errorf("%d %+v", rec.Code, got)
 	}
@@ -150,8 +149,63 @@ func TestUpdatePatientChangesOnlyTheGivenFields(t *testing.T) {
 	if rec.Code != http.StatusOK || got.DateOfBirth != nil || got.AgeYears == nil || *got.AgeYears != 58 {
 		t.Errorf("%d %+v", rec.Code, got)
 	}
-	if rec := e.sendJSON(http.MethodPatch, "/patients/"+p.ID, auth, map[string]any{"mrn": nil}); rec.Code != http.StatusBadRequest {
-		t.Errorf("clearing the MRN: status = %d, want 400", rec.Code)
+	// The MRN is optional: it can be cleared.
+	rec = e.sendJSON(http.MethodPatch, "/patients/"+p.ID, auth, map[string]any{"mrn": nil})
+	if got = decodeJSON[db.Patient](t, rec); rec.Code != http.StatusOK || got.MRN != nil {
+		t.Errorf("clearing the MRN: %d %+v", rec.Code, got)
+	}
+}
+
+// The MRN is optional, like the date of birth or age and the sex; a blank
+// one is none. A patient with the same name and date of birth as another
+// is warned about, not refused. See
+// docs/adr/0015-patient-records-on-the-desktop.md.
+func TestAPatientNeedsOnlyAName(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	for _, body := range []map[string]any{
+		{"full_name": "Asha Rao", "date_of_birth": "1967-04-12"},
+		{"mrn": "  ", "full_name": "Asha  rao", "date_of_birth": "1967-04-12"},
+		{"mrn": nil, "full_name": "Kabir Sethi"},
+	} {
+		rec := e.postJSON("/patients", auth, body)
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("%v: status = %d: %s", body, rec.Code, rec.Body)
+		}
+		if strings.Contains(rec.Body.String(), `"mrn":""`) {
+			t.Errorf("a blank MRN was stored: %s", rec.Body)
+		}
+	}
+	if len(e.store.patients) != 3 {
+		t.Fatalf("%d patients stored", len(e.store.patients))
+	}
+	var raw map[string]any
+	rec := e.postJSON("/patients", auth, map[string]any{"full_name": "ASHA RAO", "date_of_birth": "1967-04-12"})
+	if err := json.Unmarshal(rec.Body.Bytes(), &raw); err != nil || rec.Code != http.StatusCreated {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if raw["mrn"] != nil || raw["same_name_and_birth"] != float64(2) {
+		t.Errorf("response = %v", raw)
+	}
+	// Another birth date, or none: no warning.
+	rec = e.postJSON("/patients", auth, map[string]any{"full_name": "Asha Rao", "date_of_birth": "1970-01-01"})
+	if strings.Contains(rec.Body.String(), "same_name_and_birth") {
+		t.Errorf("warned for another date of birth: %s", rec.Body)
+	}
+}
+
+func TestADeletedPatientsMRNCanBeGivenAgain(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	first := decodeJSON[db.Patient](t, e.postJSON("/patients", auth, map[string]any{"mrn": "SH-9", "full_name": "A"}))
+	if rec := e.postJSON("/patients", auth, map[string]any{"mrn": "sh - 9", "full_name": "B"}); rec.Code != http.StatusConflict {
+		t.Fatalf("a live patient's MRN: status = %d", rec.Code)
+	}
+	if rec := e.do(http.MethodDelete, "/patients/"+first.ID, auth, nil, ""); rec.Code != http.StatusNoContent {
+		t.Fatalf("delete: %d", rec.Code)
+	}
+	if rec := e.postJSON("/patients", auth, map[string]any{"mrn": "SH-9", "full_name": "B"}); rec.Code != http.StatusCreated {
+		t.Errorf("a deleted patient's MRN: status = %d", rec.Code)
 	}
 }
 
@@ -192,7 +246,7 @@ func TestAPatientChangedMeanwhileIsNotSavedOver(t *testing.T) {
 	if code := patch(`{"full_name":"New Name"}`); code != http.StatusConflict {
 		t.Errorf("a save another overtook = %d, want 409", code)
 	}
-	if got := e.store.patients[p.ID]; got.MRN != "SH-2" || got.FullName == "New Name" {
+	if got := e.store.patients[p.ID]; deref(got.MRN) != "SH-2" || got.FullName == "New Name" {
 		t.Errorf("patient = %+v", got)
 	}
 }

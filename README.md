@@ -59,7 +59,7 @@ Measured on a committed synthetic dataset of 25 documents for 6 fictional patien
 
 | The checks alone, without a model (`python -m evals.faultcheck`) | Result |
 |---|---|
-| Injected faults caught | 1397/1429 (97.8%, 95% CI 96.9%-98.4%) |
+| Injected faults caught | 1421/1453 (97.8%, 95% CI 96.9%-98.4%) |
 | Faults in a value, unit, strength, frequency or date caught | all, but for 6 of 154 units left out (results printed as lines, with no unit column) |
 | Dropped lab results caught | 161/167 |
 | Value misreads in the transcription caught | 110/130 (all 20 missed were on pages without a text layer) |

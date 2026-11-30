@@ -147,7 +147,7 @@ class FindPatientsInput(ToolInput):
 class PatientEntry(ToolOutput):
     patient_id: str
     full_name: str
-    mrn: str
+    mrn: str | None  # optional (docs/adr/0015-patient-records-on-the-desktop.md)
     date_of_birth: str | None
     age_years: int | None
     sex: str | None
@@ -166,7 +166,7 @@ async def _find_patients(api: ApiClient, args: FindPatientsInput) -> dict:
         PatientEntry(
             patient_id=p["id"],
             full_name=p["full_name"],
-            mrn=p["mrn"],
+            mrn=p.get("mrn"),
             date_of_birth=p.get("date_of_birth"),
             age_years=p.get("age_years"),
             sex=p.get("sex"),

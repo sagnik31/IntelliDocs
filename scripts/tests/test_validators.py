@@ -1232,6 +1232,28 @@ def test_a_known_patient_with_nothing_naming_them_read_is_not_confirmed():
     assert check_patient_match(record, ExpectedPatient(sex="M")) == []
 
 
+def test_a_hospital_id_alone_cant_tie_a_document_to_a_patient_without_an_mrn():
+    # docs/adr/0015-patient-records-on-the-desktop.md: no check gets weaker
+    # without an MRN.
+    from dataclasses import replace
+
+    from pipeline.signals import finding_signal
+
+    record = keyed_record("d06")
+    printed = record.patient.printed
+    assert printed.patient_id is not None
+    printed.name = printed.date_of_birth = None
+    no_mrn = replace(expected_patient("d06"), mrn=None)
+    (finding,) = check_patient_match(record, no_mrn)
+    assert (finding.item_id, finding.field) == ("document", None)
+    assert finding_signal(finding) == "LC-22"
+    # With an MRN the ID is compared, as before.
+    assert check_patient_match(record, expected_patient("d06")) == []
+    # A name or date of birth read with it is compared instead.
+    full = keyed_record("d06")
+    assert check_patient_match(full, no_mrn) == []
+
+
 def test_one_printed_identifier_is_enough_to_compare():
     record = keyed_record("d06")
     record.patient.printed.name = record.patient.printed.patient_id = None

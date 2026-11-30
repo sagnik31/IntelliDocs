@@ -4,9 +4,11 @@ import React, { useState } from "react";
 const inputClass =
   "w-full border rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300";
 
-// A patient's details. The MRN (the hospital's patient ID) is required:
-// the pipeline checks the ID printed on each document against it. Give a
-// date of birth, or an age when that is all that is known. onSubmit gets
+// A patient's details. Only the name is required. The MRN (the hospital's
+// patient ID) is optional: when there is one, the pipeline checks the ID
+// printed on each document against it; without one, a document named only
+// by a hospital ID goes to review (docs/adr/0015-patient-records-on-the-desktop.md).
+// Give a date of birth, or an age when that is all that is known. onSubmit gets
 // every field (null for an empty one), with the updated_at of the details the
 // form opened with when it edits a patient, and may throw an ApiError, whose
 // message is shown.
@@ -25,8 +27,8 @@ function PatientForm({ initial = {}, submitLabel, onSubmit, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    if (!mrn.trim() || !name.trim()) {
-      setError("The MRN and the name are required.");
+    if (!name.trim()) {
+      setError("The name is required.");
       return;
     }
     if (born && age) {
@@ -36,7 +38,7 @@ function PatientForm({ initial = {}, submitLabel, onSubmit, onCancel }) {
     setSaving(true);
     try {
       await onSubmit({
-        mrn: mrn.trim(),
+        mrn: mrn.trim() || null,
         full_name: name.trim(),
         date_of_birth: born || null,
         age_years: age ? Number(age) : null,
@@ -53,8 +55,8 @@ function PatientForm({ initial = {}, submitLabel, onSubmit, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       <label className="block">
-        <span className="block text-slate-700 mb-1">MRN</span>
-        <input value={mrn} onChange={(e) => setMrn(e.target.value)} maxLength={64} required className={inputClass} />
+        <span className="block text-slate-700 mb-1">MRN (hospital patient ID, if there is one)</span>
+        <input value={mrn} onChange={(e) => setMrn(e.target.value)} maxLength={64} className={inputClass} />
       </label>
       <label className="block">
         <span className="block text-slate-700 mb-1">Full name</span>

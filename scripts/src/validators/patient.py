@@ -113,6 +113,11 @@ def age_on(born: date, on: date) -> int:
 # The message of the finding for a document on which nothing that names
 # the patient was read (signal LC-22, pipeline.signals).
 UNCONFIRMED = "no printed name, patient ID or date of birth was read"
+# The same signal for a patient with no MRN, on a document where a hospital
+# ID was the only thing naming them: there is nothing to compare it with.
+UNCONFIRMED_ID_ONLY = (
+    "only a printed patient ID was read, and the patient has no MRN to compare it with"
+)
 
 
 def _known(expected: ExpectedPatient) -> bool:
@@ -129,6 +134,12 @@ def check_patient_match(
     read, the document can't be tied to them: a flag on the document with
     no field, so it goes to review instead of ending checks_passed. See
     docs/adr/0004-deterministic-checks-decide-routing.md.
+
+    The MRN is optional. For a patient without one, a printed hospital ID
+    can't be compared, so a document on which it is the only thing naming
+    the patient (no name or date of birth read) can't be tied to them
+    either, and goes to review the same way. No check gets weaker without
+    an MRN. See docs/adr/0015-patient-records-on-the-desktop.md.
     """
     if expected is None:
         return []
@@ -140,6 +151,14 @@ def check_patient_match(
             return []
         return [Finding(validator=Validator.PATIENT_MATCH, severity=Severity.FLAG,
                         message=UNCONFIRMED, item_id="document")]  # fmt: skip
+    if (
+        printed.patient_id
+        and not (printed.name or printed.date_of_birth)
+        and not expected.mrn
+        and _known(expected)
+    ):
+        return [Finding(validator=Validator.PATIENT_MATCH, severity=Severity.FLAG,
+                        message=UNCONFIRMED_ID_ONLY, item_id="document")]  # fmt: skip
     findings = []
 
     def flag(field: str, value: PrintedText, message: str):

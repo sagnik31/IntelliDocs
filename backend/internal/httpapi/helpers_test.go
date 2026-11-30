@@ -605,12 +605,23 @@ func (f *fakeStore) CreatePatient(_ context.Context, orgID, createdBy string, pf
 		return nil, f.failAudit
 	}
 	for _, p := range f.patients {
-		if p.OrgID == orgID && mrnKey(p.MRN) == mrnKey(pf.MRN) {
+		if _, gone := f.deletedPatients[p.ID]; !gone && pf.MRN != "" && p.OrgID == orgID && mrnKey(deref(p.MRN)) == mrnKey(pf.MRN) {
 			return nil, db.ErrMRNTaken
 		}
 	}
+	same := 0
+	for _, p := range f.patients {
+		if _, gone := f.deletedPatients[p.ID]; !gone && p.OrgID == orgID && pf.DateOfBirth != nil &&
+			p.DateOfBirth != nil && *p.DateOfBirth == *pf.DateOfBirth && strings.EqualFold(p.FullName, pf.FullName) {
+			same++
+		}
+	}
 	now := time.Now()
-	p := &db.Patient{ID: f.newID(), OrgID: orgID, MRN: pf.MRN, FullName: pf.FullName,
+	var mrn *string
+	if pf.MRN != "" {
+		mrn = &pf.MRN
+	}
+	p := &db.Patient{ID: f.newID(), OrgID: orgID, MRN: mrn, FullName: pf.FullName,
 		DateOfBirth: pf.DateOfBirth, AgeYears: pf.AgeYears, Sex: pf.Sex, CreatedAt: now, UpdatedAt: now}
 	if createdBy != "" {
 		p.CreatedBy = &createdBy
@@ -621,6 +632,7 @@ func (f *fakeStore) CreatePatient(_ context.Context, orgID, createdBy string, pf
 		f.logAudit(ev)
 	}
 	copied := *p
+	copied.SameNameAndBirth = same
 	return &copied, nil
 }
 
@@ -641,14 +653,18 @@ func (f *fakeStore) UpdatePatient(_ context.Context, orgID, patientID string, re
 		return nil, nil
 	}
 	for _, o := range f.patients {
-		if o.ID != p.ID && o.OrgID == orgID && mrnKey(o.MRN) == mrnKey(pf.MRN) {
+		if _, gone := f.deletedPatients[o.ID]; !gone && pf.MRN != "" && o.ID != p.ID && o.OrgID == orgID && mrnKey(deref(o.MRN)) == mrnKey(pf.MRN) {
 			return nil, db.ErrMRNTaken
 		}
 	}
 	if !p.UpdatedAt.Equal(readAt) {
 		return nil, db.ErrPatientChanged
 	}
-	p.MRN, p.FullName, p.DateOfBirth, p.AgeYears, p.Sex = pf.MRN, pf.FullName, pf.DateOfBirth, pf.AgeYears, pf.Sex
+	p.MRN, p.FullName, p.DateOfBirth, p.AgeYears, p.Sex = nil, pf.FullName, pf.DateOfBirth, pf.AgeYears, pf.Sex
+	if pf.MRN != "" {
+		mrn := pf.MRN
+		p.MRN = &mrn
+	}
 	p.UpdatedAt = p.UpdatedAt.Add(time.Second)
 	f.logAudit(ev)
 	copied := *p
@@ -681,7 +697,7 @@ func (f *fakeStore) ListPatients(_ context.Context, orgID, query string) ([]db.P
 		if _, gone := f.deletedPatients[p.ID]; gone || p.OrgID != orgID {
 			continue
 		}
-		if q == "" || strings.Contains(strings.ToLower(p.FullName), q) || strings.HasPrefix(strings.ToLower(p.MRN), q) {
+		if q == "" || strings.Contains(strings.ToLower(p.FullName), q) || strings.HasPrefix(strings.ToLower(deref(p.MRN)), q) {
 			listed := *p
 			n := 0
 			for id, d := range f.documents {
@@ -1034,9 +1050,8 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 			(filter.Attention && status != "needs_review" && status != "failed") || (filter.Audit && !audit) {
 			continue
 		}
-		mrn := p.MRN
 		out = append(out, db.DocumentEntry{DocumentID: id, PatientID: p.ID, PatientName: p.FullName,
-			PatientMRN: &mrn, OriginalName: d.OriginalName, UploadedAt: d.UploadedAt, StatusSince: since,
+			PatientMRN: p.MRN, OriginalName: d.OriginalName, UploadedAt: d.UploadedAt, StatusSince: since,
 			Status: status, Flagged: f.flagged[id], AuditOpen: audit})
 	}
 	sort.Slice(out, func(i, j int) bool {

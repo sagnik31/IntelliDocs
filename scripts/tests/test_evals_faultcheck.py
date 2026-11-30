@@ -92,7 +92,7 @@ def test_every_fault_is_injected_somewhere(check):
         "dropped_result", "duplicated_item", "frequency_change", "invented_medicine",
         "invented_result", "range_bound", "remark_moved", "strength_shift",
         "qualifier_dropped", "transcription_misread", "unit_dropped", "unit_swap", "values_swapped",
-        "wrong_patient", "patient_unread", "strength_in_name", "frequency_as_dose",
+        "wrong_patient", "patient_unread", "id_only_no_mrn", "strength_in_name", "frequency_as_dose",
         "flag_in_value", "allergy_text_cut", "header_row_as_result",
     }  # fmt: skip
 

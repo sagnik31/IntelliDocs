@@ -1,6 +1,6 @@
 // src/pages/PatientPage.jsx
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import {
   deleteDocument,
   deletePatient,
@@ -15,7 +15,13 @@ import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import PatientForm from "../components/PatientForm.jsx";
-import { changedDetails, deleteDocumentQuestion, deletePatientQuestion, describePatient } from "../patients.js";
+import {
+  changedDetails,
+  deleteDocumentQuestion,
+  deletePatientQuestion,
+  describePatient,
+  duplicateWarning,
+} from "../patients.js";
 import { statusLabel } from "../record/review.js";
 
 const BADGE_CLASSES = {
@@ -39,6 +45,8 @@ const isPending = (doc) =>
 function PatientPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  // Set by the patients page when this patient was just added.
+  const duplicate = duplicateWarning(useLocation().state?.sameNameAndBirth);
   const { user } = useAuth();
   const [patient, setPatient] = useState(null);
   const [documents, setDocuments] = useState(null); // null: not loaded yet
@@ -188,7 +196,13 @@ function PatientPage() {
           <div>
             <h1 className="text-xl font-semibold">{patient.full_name}</h1>
             <p className="text-sm text-slate-600">
-              MRN <span className="font-mono">{patient.mrn}</span>
+              {patient.mrn ? (
+                <>
+                  MRN <span className="font-mono">{patient.mrn}</span>
+                </>
+              ) : (
+                "No MRN"
+              )}
               {describePatient(patient) && <> · {describePatient(patient)}</>}
             </p>
           </div>
@@ -207,6 +221,11 @@ function PatientPage() {
         </div>
       )}
 
+      {duplicate && (
+        <p role="status" className="mb-4 text-sm rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2">
+          {duplicate}
+        </p>
+      )}
       <ApiErrorNotice error={error} />
 
       {can(user, PERM.documentUpload) && (

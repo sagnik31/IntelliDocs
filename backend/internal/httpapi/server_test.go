@@ -365,13 +365,6 @@ func TestGenerateInsightReportsAnUnavailableAIService(t *testing.T) {
 	}
 }
 
-func deref(s *string) string {
-	if s == nil {
-		return ""
-	}
-	return *s
-}
-
 func TestDatabaseErrorsAreInternalErrorsWithoutDetails(t *testing.T) {
 	e := newTestEnv(t)
 	me, auth := e.login("me@hospital.test")

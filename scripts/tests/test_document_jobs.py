@@ -48,7 +48,9 @@ def add_document(db, doc_id: str = "d02") -> str:
         cur.execute(
             "INSERT INTO patients (org_id, mrn, full_name, date_of_birth, sex)"
             " VALUES (%s, %s, %s, %s, %s)"
-            " ON CONFLICT (org_id, mrn) DO UPDATE SET mrn = EXCLUDED.mrn RETURNING id",
+            " ON CONFLICT (org_id, lower(regexp_replace(mrn, '\\s', '', 'g')))"
+            " WHERE deleted_at IS NULL AND mrn IS NOT NULL"
+            " DO UPDATE SET mrn = EXCLUDED.mrn RETURNING id",
             (org, patient.mrn, patient.name, patient.date_of_birth, patient.sex),
         )
         (patient_id,) = cur.fetchone()

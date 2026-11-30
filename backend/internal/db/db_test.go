@@ -218,7 +218,7 @@ func TestCreateAndUpdatePatient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.ID == "" || p.OrgID != me.OrgID || p.MRN != "SH-1" || p.DateOfBirth == nil || *p.DateOfBirth != "1967-04-12" ||
+	if p.ID == "" || p.OrgID != me.OrgID || p.MRN == nil || *p.MRN != "SH-1" || p.DateOfBirth == nil || *p.DateOfBirth != "1967-04-12" ||
 		p.Sex == nil || *p.Sex != "F" || p.AgeYears != nil || p.CreatedBy == nil || *p.CreatedBy != me.ID {
 		t.Errorf("patient = %+v", p)
 	}
@@ -258,7 +258,7 @@ func TestAPatientIsUpdatedOnlyAsItWasRead(t *testing.T) {
 	if _, err := s.UpdatePatient(ctx, me.OrgID, p.ID, p.UpdatedAt, PatientFields{MRN: "SYN-123", FullName: "B"}, nil); !errors.Is(err, ErrPatientChanged) {
 		t.Errorf("an update from the older read: %v, want ErrPatientChanged", err)
 	}
-	if got, _ := s.GetPatient(ctx, me.OrgID, p.ID); got.MRN != "SYN-124" || got.FullName != "A" {
+	if got, _ := s.GetPatient(ctx, me.OrgID, p.ID); got.MRN == nil || *got.MRN != "SYN-124" || got.FullName != "A" {
 		t.Errorf("patient = %+v", got)
 	}
 }
@@ -285,7 +285,6 @@ func TestPatientDetailsAreChecked(t *testing.T) {
 	me := mustUser(t, s, "me@hospital.test")
 	age := 30
 	bad := []PatientFields{
-		{MRN: "", FullName: "No MRN"},
 		{MRN: " SH-2", FullName: "Padded MRN"},
 		{MRN: "SH-3", FullName: ""},
 		{MRN: "SH-4", FullName: "Both", DateOfBirth: strPtr("1990-01-01"), AgeYears: &age},

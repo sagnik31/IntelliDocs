@@ -16,7 +16,7 @@ import (
 type Patient struct {
 	ID          string    `json:"id"`
 	OrgID       string    `json:"-"`
-	MRN         string    `json:"mrn"`
+	MRN         *string   `json:"mrn"` // optional (docs/adr/0015-patient-records-on-the-desktop.md)
 	FullName    string    `json:"full_name"`
 	DateOfBirth *string   `json:"date_of_birth"` // YYYY-MM-DD
 	AgeYears    *int      `json:"age_years"`     // only when no date of birth is known
@@ -27,9 +27,14 @@ type Patient struct {
 	// Attention is how many of the patient's documents need attention
 	// (needs_review or failed); only the patient list sets it.
 	Attention *int `json:"attention,omitempty"`
+	// SameNameAndBirth is how many other patients of the organisation have
+	// this one's name and date of birth when it was added: a warning that it
+	// may be a duplicate, not a refusal. Only CreatePatient sets it.
+	SameNameAndBirth int `json:"same_name_and_birth,omitempty"`
 }
 
-// PatientFields are the details a clinician enters for a patient.
+// PatientFields are the details a clinician enters for a patient. MRN ""
+// is a patient without one.
 type PatientFields struct {
 	MRN         string
 	FullName    string
@@ -42,8 +47,8 @@ type PatientFields struct {
 // read: saving over them would undo that change.
 var ErrPatientChanged = errors.New("the patient's details changed since you opened them; reload the page")
 
-// ErrMRNTaken means the organisation already has a patient with that MRN,
-// ignoring case and spaces.
+// ErrMRNTaken means the organisation already has a patient not deleted
+// with that MRN, ignoring case and spaces.
 var ErrMRNTaken = errors.New("a patient with this MRN already exists")
 
 const patientColumns = `p.id, p.org_id, p.mrn, p.full_name, p.date_of_birth::text, p.age_years,
@@ -67,7 +72,7 @@ func scanPatient(row pgx.Row) (*Patient, error) {
 func (s *Store) CreatePatient(ctx context.Context, orgID, createdBy string, f PatientFields, ev *AuditEvent) (*Patient, error) {
 	const q = `
 INSERT INTO patients AS p (org_id, mrn, full_name, date_of_birth, age_years, sex, created_by)
-VALUES ($1, $2, $3, $4::date, $5, $6, $7)
+VALUES ($1, NULLIF($2, ''), $3, $4::date, $5, $6, $7)
 RETURNING ` + patientColumns
 	var p *Patient
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
@@ -75,6 +80,17 @@ RETURNING ` + patientColumns
 		p, err = scanPatient(tx.QueryRow(ctx, q, orgID, f.MRN, f.FullName, f.DateOfBirth, f.AgeYears, f.Sex, createdBy))
 		if err != nil {
 			return err
+		}
+		// Same name (ignoring case and spacing) and date of birth: warned
+		// about, not refused (docs/adr/0015-patient-records-on-the-desktop.md).
+		if f.DateOfBirth != nil {
+			if err := tx.QueryRow(ctx, `
+SELECT count(*) FROM patients
+WHERE org_id = $1 AND id <> $2 AND deleted_at IS NULL AND date_of_birth = $3::date
+  AND lower(regexp_replace(full_name, '\s+', ' ', 'g')) = lower(regexp_replace($4, '\s+', ' ', 'g'))`,
+				orgID, p.ID, *f.DateOfBirth, f.FullName).Scan(&p.SameNameAndBirth); err != nil {
+				return err
+			}
 		}
 		return writeAudit(ctx, tx, ev.about(p.ID, p.ID))
 	})
@@ -94,7 +110,7 @@ RETURNING ` + patientColumns
 func (s *Store) UpdatePatient(ctx context.Context, orgID, patientID string, readAt time.Time, f PatientFields, ev *AuditEvent) (*Patient, error) {
 	const q = `
 UPDATE patients AS p
-SET mrn = $3, full_name = $4, date_of_birth = $5::date, age_years = $6, sex = $7, updated_at = now()
+SET mrn = NULLIF($3, ''), full_name = $4, date_of_birth = $5::date, age_years = $6, sex = $7, updated_at = now()
 WHERE p.id = $1 AND p.org_id = $2 AND p.updated_at = $8 AND p.deleted_at IS NULL
 RETURNING ` + patientColumns
 	var p *Patient
@@ -202,7 +218,7 @@ SELECT ` + patientColumns + `,
 FROM patients p
 WHERE p.org_id = $1 AND p.deleted_at IS NULL
   AND ($2 = '' OR p.full_name ILIKE '%' || $3 || '%' OR p.mrn ILIKE $3 || '%')
-ORDER BY lower(p.full_name), p.mrn
+ORDER BY lower(p.full_name), p.mrn NULLS LAST, p.id
 LIMIT $4`
 	rows, err := s.pool.Query(ctx, q, orgID, query, likeEscape(query), maxPatientList)
 	if err != nil {

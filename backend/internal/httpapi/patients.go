@@ -183,12 +183,11 @@ func (in patientInput) apply(f *db.PatientFields) {
 }
 
 // checkPatientFields says what is wrong with a patient's details, or "".
-// The MRN is required: the patient-match check compares the ID printed
-// on a document with it.
+// The MRN is optional, like the date of birth or age and the sex: without
+// one, the patient-match check sends a document named only by a hospital
+// ID to review. See docs/adr/0015-patient-records-on-the-desktop.md.
 func checkPatientFields(f db.PatientFields, today time.Time) string {
 	switch {
-	case f.MRN == "":
-		return "mrn is required"
 	case utf8.RuneCountInString(f.MRN) > 64:
 		return "mrn is too long (max 64 characters)"
 	case f.FullName == "":
@@ -282,7 +281,7 @@ func (s *Server) handleUpdatePatient(w http.ResponseWriter, r *http.Request, id 
 		http.Error(w, db.ErrPatientChanged.Error(), http.StatusConflict)
 		return
 	}
-	f := db.PatientFields{MRN: cur.MRN, FullName: cur.FullName, DateOfBirth: cur.DateOfBirth,
+	f := db.PatientFields{MRN: deref(cur.MRN), FullName: cur.FullName, DateOfBirth: cur.DateOfBirth,
 		AgeYears: cur.AgeYears, Sex: cur.Sex}
 	in.apply(&f)
 	if msg := checkPatientFields(f, s.now()); msg != "" {
@@ -396,12 +395,20 @@ func (s *Server) patientEvent(r *http.Request, action, patientID string) *db.Aud
 	return forPatient(on(s.auditEvent(r, action), targetPatient, patientID), patientID)
 }
 
+// deref is the string a pointer holds, or "".
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
 // changedPatientFields names the fields an update changes, for the audit
 // log, which keeps no values.
 func changedPatientFields(cur *db.Patient, f db.PatientFields) []string {
 	same := func(a, b *string) bool { return (a == nil && b == nil) || (a != nil && b != nil && *a == *b) }
 	changed := []string{}
-	if cur.MRN != f.MRN {
+	if deref(cur.MRN) != f.MRN {
 		changed = append(changed, "mrn")
 	}
 	if cur.FullName != f.FullName {

@@ -155,7 +155,9 @@ WITH u AS (SELECT org_id FROM staff_users WHERE id = %(user)s),
 p AS (
     INSERT INTO patients (org_id, mrn, full_name, date_of_birth, sex, created_by)
     SELECT org_id, %(mrn)s, %(name)s, %(born)s, %(sex)s, %(user)s FROM u
-    ON CONFLICT (org_id, mrn) DO UPDATE SET full_name = EXCLUDED.full_name
+    ON CONFLICT (org_id, lower(regexp_replace(mrn, '\\s', '', 'g')))
+        WHERE deleted_at IS NULL AND mrn IS NOT NULL
+    DO UPDATE SET full_name = EXCLUDED.full_name
     RETURNING id)
 INSERT INTO documents (patient_id, uploaded_by, original_name, content_type, storage_path)
 SELECT p.id, %(user)s, %(file)s, %(type)s, %(path)s FROM p
