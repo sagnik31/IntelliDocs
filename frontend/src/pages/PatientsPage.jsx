@@ -94,6 +94,11 @@ function PatientsPage() {
               <Link to={`/patients/${p.id}`} className="flex items-center justify-between px-3 py-2 text-sm hover:bg-slate-50">
                 <span className="font-medium text-slate-800">{p.full_name}</span>
                 <span className="text-slate-500">
+                  {p.attention > 0 && (
+                    <span className="mr-2 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                      {p.attention} need{p.attention === 1 ? "s" : ""} attention
+                    </span>
+                  )}
                   <span className="font-mono">{p.mrn}</span>
                   {describePatient(p) && <> · {describePatient(p)}</>}
                 </span>

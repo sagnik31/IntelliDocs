@@ -1,43 +1,59 @@
 // src/pages/ReviewQueuePage.jsx
 //
-// The organisation's documents waiting for a clinician, longest waiting
-// first, each with how many of its values await review (or that it passed
-// every check and awaits a sign-off). Any clinician of
-// the organisation may review any of them. See docs/adr/0011-clinician-review.md.
+// The organisation's documents that need attention, longest waiting first:
+// those with flagged values to review and sign off, and those whose run
+// failed. A document that passed every check is done and is not listed;
+// audit samples are optional and have a filter of their own. Any clinician
+// of the organisation may review any of them. See
+// docs/adr/0011-clinician-review.md.
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { fetchReviewQueue } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import { queueLabel, reviewLink } from "../record/review.js";
 
-const QUEUE_COLOURS = { audit: "text-purple-700", checks_passed: "text-sky-700" };
+const QUEUE_COLOURS = { audit: "text-purple-700", failed: "text-red-700" };
 
 const TYPE_LABELS = { lab_report: "Lab report", prescription: "Prescription", other: "Other" };
 
 function ReviewQueuePage() {
   const [entries, setEntries] = useState(null);
   const [error, setError] = useState(null);
+  const [audits, setAudits] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    fetchReviewQueue()
+    setEntries(null);
+    setError(null);
+    fetchReviewQueue({ audits })
       .then((data) => !cancelled && setEntries(data.documents))
       .catch((err) => !cancelled && setError(err));
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [audits]);
 
   return (
     <div className="bg-white rounded-xl shadow p-6">
-      <h1 className="text-xl font-semibold mb-1">Review queue</h1>
+      <h1 className="text-xl font-semibold mb-1">Needs attention</h1>
+      <div className="flex gap-2 text-sm mb-3" role="group" aria-label="Show">
+        <button type="button" onClick={() => setAudits(false)} aria-pressed={!audits}
+          className={`px-3 py-1 rounded border ${audits ? "border-slate-300" : "border-blue-600 bg-blue-50"}`}>
+          Flagged or failed
+        </button>
+        <button type="button" onClick={() => setAudits(true)} aria-pressed={audits}
+          className={`px-3 py-1 rounded border ${audits ? "border-blue-600 bg-blue-50" : "border-slate-300"}`}>
+          Audit samples (optional)
+        </button>
+      </div>
       <p className="text-sm text-slate-600 mb-4">
-        Documents with values the checks could not confirm, longest waiting first. Open one, compare each
-        flagged value with the original upload, then confirm or correct it.
+        {audits
+          ? "Documents that passed every check, drawn at random for a person to read in full. Checking them is optional; it measures how often a wrong value passes the checks."
+          : "Documents with values the checks could not confirm, and runs that failed, longest waiting first. Open one, compare each flagged value with the original upload, confirm or correct it, then sign it off. Documents that passed every check are not listed: they need no sign-off."}
       </p>
       <ApiErrorNotice error={error} />
       {!entries && !error && <p className="text-sm text-slate-600">Loading…</p>}
-      {entries && entries.length === 0 && <p className="text-sm text-slate-600">Nothing is waiting for review.</p>}
+      {entries && entries.length === 0 && <p className="text-sm text-slate-600">{audits ? "No audit sample is open." : "Nothing needs attention."}</p>}
       {entries && entries.length > 0 && (
         <table className="w-full text-sm">
           <thead>
@@ -45,7 +61,7 @@ function ReviewQueuePage() {
               <th className="py-1 pr-2">Waiting since</th>
               <th className="py-1 pr-2">Patient</th>
               <th className="py-1 pr-2">Document</th>
-              <th className="py-1">To review</th>
+              <th className="py-1">Why</th>
             </tr>
           </thead>
           <tbody>

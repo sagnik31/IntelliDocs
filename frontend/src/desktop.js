@@ -31,7 +31,7 @@ export function hashWithoutLaunch(hash) {
 
 // The first-run notice is shown until it is acknowledged once, per browser.
 // Its key carries a version, so a changed notice is shown again.
-export const NOTICE_KEY = "medsum.desktop.notice.v1";
+export const NOTICE_KEY = "medsum.desktop.notice.v2";
 
 export function noticeSeen(storage) {
   try {

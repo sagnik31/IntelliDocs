@@ -649,7 +649,17 @@ func (f *fakeStore) ListPatients(_ context.Context, orgID, query string) ([]db.P
 			continue
 		}
 		if q == "" || strings.Contains(strings.ToLower(p.FullName), q) || strings.HasPrefix(strings.ToLower(p.MRN), q) {
-			out = append(out, *p)
+			listed := *p
+			n := 0
+			for id, d := range f.documents {
+				_, gone := f.deleted[id]
+				if ins := f.insights[id]; d.PatientID == p.ID && !gone && ins != nil &&
+					(ins.Status == "needs_review" || ins.Status == "failed") {
+					n++
+				}
+			}
+			listed.Attention = &n
+			out = append(out, listed)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].FullName < out[j].FullName })
@@ -967,9 +977,9 @@ func (f *fakeStore) GetProcessing(_ context.Context, docID string) (*db.Processi
 }
 
 // ListReviewQueue lists the organisation's documents in needs_review or
-// checks_passed (audit when auditOpen), oldest first, with the flagged
-// count the test set in flagged.
-func (f *fakeStore) ListReviewQueue(_ context.Context, orgID string) ([]db.ReviewQueueEntry, error) {
+// failed, or with audits the checks_passed ones with auditOpen, oldest
+// first, with the flagged count the test set in flagged.
+func (f *fakeStore) ListReviewQueue(_ context.Context, orgID string, audits bool) ([]db.ReviewQueueEntry, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
@@ -983,9 +993,11 @@ func (f *fakeStore) ListReviewQueue(_ context.Context, orgID string) ([]db.Revie
 			continue
 		}
 		reason := ins.Status
-		if ins.Status == "checks_passed" && f.auditOpen[id] {
+		switch {
+		case audits && ins.Status == "checks_passed" && f.auditOpen[id]:
 			reason = "audit"
-		} else if ins.Status != "needs_review" && ins.Status != "checks_passed" {
+		case !audits && (ins.Status == "needs_review" || ins.Status == "failed"):
+		default:
 			continue
 		}
 		e := db.ReviewQueueEntry{DocumentID: id, PatientID: p.ID, PatientName: p.FullName,

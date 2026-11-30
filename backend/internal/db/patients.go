@@ -24,6 +24,9 @@ type Patient struct {
 	CreatedBy   *string   `json:"created_by"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+	// Attention is how many of the patient's documents need attention
+	// (needs_review or failed); only the patient list sets it.
+	Attention *int `json:"attention,omitempty"`
 }
 
 // PatientFields are the details a clinician enters for a patient.
@@ -134,12 +137,15 @@ func likeEscape(text string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(text)
 }
 
-// ListPatients returns the organisation's patients by name. A query
-// matches part of the name or the start of the MRN, ignoring case.
+// ListPatients returns the organisation's patients by name, each with how
+// many of their documents need attention (docs/adr/0011-clinician-review.md).
+// A query matches part of the name or the start of the MRN, ignoring case.
 func (s *Store) ListPatients(ctx context.Context, orgID, query string) ([]Patient, error) {
 	query = strings.TrimSpace(query)
 	const q = `
-SELECT ` + patientColumns + `
+SELECT ` + patientColumns + `,
+       (SELECT count(*) FROM documents d JOIN insights i ON i.document_id = d.id
+        WHERE d.patient_id = p.id AND d.deleted_at IS NULL AND i.status IN ('needs_review', 'failed'))
 FROM patients p
 WHERE p.org_id = $1
   AND ($2 = '' OR p.full_name ILIKE '%' || $3 || '%' OR p.mrn ILIKE $3 || '%')
@@ -152,11 +158,14 @@ LIMIT $4`
 	defer rows.Close()
 	out := []Patient{}
 	for rows.Next() {
-		p, err := scanPatient(rows)
-		if err != nil {
+		var p Patient
+		var attention int
+		if err := rows.Scan(&p.ID, &p.OrgID, &p.MRN, &p.FullName, &p.DateOfBirth, &p.AgeYears,
+			&p.Sex, &p.CreatedBy, &p.CreatedAt, &p.UpdatedAt, &attention); err != nil {
 			return nil, err
 		}
-		out = append(out, *p)
+		p.Attention = &attention
+		out = append(out, p)
 	}
 	return out, rows.Err()
 }

@@ -126,7 +126,7 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 1. Open http://localhost:5173 and log in as `dev-clinician@med-sum.test` with your `MEDSUM_DEV_PASSWORD`.
 2. On **Patients**, choose **New patient** and give at least an MRN and a name (synthetic ones: see [Synthetic dataset](development.md#synthetic-dataset)), or open an existing patient.
 3. Upload a lab report or prescription as a PDF, JPG or PNG to the patient. Processing starts straight away; the document list shows its status and updates itself. On a CPU each page takes a few minutes.
-4. Open the document once it shows **Checks passed, awaiting sign-off** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and one whose checks passed waits for a clinician to read it against the upload and sign it off. **Processing details** and **Full trace** below show how it was produced.
+4. Open the document once it shows **Passed every check, not read by a person** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and waits for a clinician to review them and sign it off. One that passed every check is done; read it against the upload before relying on it. **Processing details** and **Full trace** below show how it was produced.
 5. Open the patient's **Patient summary** and choose **Generate summary** to combine every processed document.
 
 ## Configuration
@@ -163,7 +163,7 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 | `MEDSUM_WORKER` | AI service | `1`; `0` starts the service without its document worker (nothing queued is processed) |
 | `MEDSUM_REPAIR`, `MEDSUM_REPAIR_TOOL_TURNS` | AI service | `fixed`, `3`; `tools` lets a repair read the document with read-only tools first, within that many model turns per repair (the fix's included) |
 | `MEDSUM_BREAKER_FAILURES`, `MEDSUM_BREAKER_COOLDOWN_S` | AI service | `3`, `900`; consecutive model errors or timeouts that disable a model, and how long it stays disabled before it is tried again |
-| `MEDSUM_AUDIT_SAMPLE_RATE` | AI service | `0.10`; the share of `checks_passed` documents sent to a clinician as an audit, every value checked before the sign-off (0 to 1) |
+| `MEDSUM_AUDIT_SAMPLE_RATE` | AI service | `0.10`; the share of `checks_passed` documents drawn as an optional audit sample, every value checked before it is finished (0 to 1) |
 | `MEDSUM_JOB_LEASE`, `MEDSUM_JOB_HEARTBEAT_S`, `MEDSUM_JOB_MAX_ATTEMPTS` | AI service | `5 minutes`, `60`, `3`; how long a claim lasts, how often it is renewed, and how many claims a job gets before it is set aside |
 | `MEDSUM_LOG_FILE` | AI service logs (`observability`) | `scripts/logs/medsum.jsonl`; JSON log lines (ids, events, timings) without patient content, also on stderr. Set up when the service starts |
 | `MEDSUM_RESOURCE_DIR` | AI service | `scripts/` of the checkout, or the frozen build's own folder; where `prompt/` and `schemas/` are. A value that isn't a folder holding `prompt/` stops the service at start-up. The desktop launcher sets it |

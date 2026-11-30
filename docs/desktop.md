@@ -2,7 +2,7 @@
 
 Med-Sum for one person on one Windows computer: an installer that sets up its own database and runs the whole app locally, on the Ollama you already have. Nothing to configure and no password to choose: the launcher signs you in. The decision and its trade-offs are in [ADR 0014](adr/0014-desktop-release.md).
 
-It is the same research demo as the server build, **not a medical device**: every document still needs a person to check it and sign it off. A release is a build of the code. It is not the exact setup the evals measured, and the About page says which models differ from the evaluated ones.
+It is the same research demo as the server build, **not a medical device**: a document that passes every check has not been read by a person and may still hold a wrong value, and one with flagged values needs a person to review them and sign it off. A release is a build of the code. It is not the exact setup the evals measured, and the About page says which models differ from the evaluated ones.
 
 ## Requirements
 

@@ -282,8 +282,10 @@ export function fetchTrace(documentId, runId) {
 // The organisation's documents waiting for review, longest waiting first:
 // { documents: [{ document_id, patient_id, patient_name, patient_mrn,
 // original_name, document_type, document_date, queued_at, flagged, reason }] }.
-export function fetchReviewQueue() {
-  return apiRequest("/review/queue");
+// What needs attention (flagged values, failed runs), or with audits the
+// optional audit samples still open.
+export function fetchReviewQueue({ audits = false } = {}) {
+  return apiRequest(audits ? "/review/queue?filter=audit" : "/review/queue");
 }
 
 // Finish the audit of a document that passed its checks and was sampled

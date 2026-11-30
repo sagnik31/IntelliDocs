@@ -252,7 +252,7 @@ progress{width:14rem}
 <h2>Parts</h2><table>{{range $k, $v := .Parts}}<tr><td>{{$k}}</td><td>{{$v}}</td></tr>{{end}}</table>
 <p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open Med-Sum</button> <button id="check">Check again</button>{{if .CanQuit}} <button id="quit">Quit Med-Sum</button>{{end}}</p>
 <p>Data folder: <span class="mono">{{.DataDir}}</span><br>Logs: <span class="mono">{{.LogsDir}}</span></p>
-<p style="font-size:.85rem;color:#475569">Med-Sum is a research demo, not a medical device. Every document needs a person to check and sign it off.</p>
+<p style="font-size:.85rem;color:#475569">Med-Sum is a research demo, not a medical device. A document that passed every check has not been read by a person; one with flagged values needs a person to review and sign it off.</p>
 <p id="msg" role="status"></p>
 </main><script src="/app.js"></script></body></html>`))
 

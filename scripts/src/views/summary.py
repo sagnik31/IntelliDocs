@@ -88,7 +88,7 @@ TEXT = {
     "lab_report": "Lab report",
     "prescription": "Prescription",
     "other": "Unsupported type",
-    "checks_passed": "checks passed, awaiting sign-off",
+    "checks_passed": "passed every check, not read by a person",
     "verified": "verified",
     "needs_review": "awaiting review",
     "undated": "undated",

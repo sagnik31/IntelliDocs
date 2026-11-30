@@ -32,11 +32,20 @@ const (
 	actDocumentSignedOff = "document_signed_off"
 )
 
-// ----- GET /review/queue -----
+// ----- GET /review/queue[?filter=audit] -----
 
+// handleReviewQueue lists the documents that need attention (flagged ones
+// waiting for a review and a sign-off, and failed ones), or with
+// ?filter=audit the open audit samples. A document that passed every check
+// is done and is in neither. See docs/adr/0011-clinician-review.md.
 func (s *Server) handleReviewQueue(w http.ResponseWriter, r *http.Request) {
 	p, _ := principalFromContext(r.Context())
-	entries, err := s.db.ListReviewQueue(r.Context(), p.OrgID)
+	filter := r.URL.Query().Get("filter")
+	if filter != "" && filter != "audit" {
+		http.Error(w, "filter must be audit or absent", http.StatusBadRequest)
+		return
+	}
+	entries, err := s.db.ListReviewQueue(r.Context(), p.OrgID, filter == "audit")
 	if err != nil {
 		log.Printf("ListReviewQueue error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -54,7 +63,7 @@ func (s *Server) handleReviewQueue(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !s.recordAudit(w, r, with(s.auditEvent(r, actReviewQueueViewed),
-		map[string]any{"documents": len(entries), "patient_ids": patients})) {
+		map[string]any{"documents": len(entries), "patient_ids": patients, "audits": filter == "audit"})) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"documents": entries})
@@ -320,7 +329,7 @@ func (s *Server) handleSignOff(w http.ResponseWriter, r *http.Request, docID str
 	now := s.now().UTC()
 	err := s.db.SignOff(r.Context(), p.OrgID, docID, req.RecordUpdatedAt, now, s.documentEvent(r, actDocumentSignedOff, doc))
 	if errors.Is(err, db.ErrNotAwaitingSignOff) {
-		http.Error(w, "this document is not waiting for a sign-off", http.StatusConflict)
+		http.Error(w, "this document can't be signed off: it is verified already, or being processed", http.StatusConflict)
 		return
 	}
 	if errors.Is(err, db.ErrFlaggedBeforeSignOff) {

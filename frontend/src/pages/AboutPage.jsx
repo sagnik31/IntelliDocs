@@ -16,7 +16,7 @@ const TONES = {
 };
 
 export const NOT_A_DEVICE =
-  "Med-Sum is a research demo, not a medical device. Every document needs a person to check it against the original and sign it off before its values are used.";
+  "Med-Sum is a research demo, not a medical device. A document that passed every check has not been read by a person and may still hold a wrong value: check its values against the original before you use them. A document with flagged values needs a person to review them and sign it off.";
 
 function AboutPage() {
   const [env, setEnv] = useState(null);

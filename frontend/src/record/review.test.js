@@ -16,8 +16,11 @@ import {
   flaggedCount,
   headerTarget,
   isPdfName,
+  needsAttention,
   originalFileUrl,
   queueLabel,
+  STATUS_LABELS,
+  statusLabel,
   reprocessQuestion,
   reviewLink,
   reviewNote,
@@ -151,8 +154,21 @@ test("queue entries say what waits", () => {
   assert.equal(queueLabel({ reason: "needs_review", flagged: 1 }), "1 value to review");
   assert.equal(queueLabel({ reason: "needs_review", flagged: 3 }), "3 values to review");
   assert.equal(queueLabel({ reason: "needs_review", flagged: 0 }), "reviewed, awaiting sign-off");
-  assert.match(queueLabel({ reason: "audit", flagged: 0 }), /audit/);
-  assert.equal(queueLabel({ reason: "checks_passed", flagged: 0 }), "checks passed, awaiting sign-off");
+  assert.match(queueLabel({ reason: "audit", flagged: 0 }), /audit sample \(optional\)/);
+  assert.equal(queueLabel({ reason: "failed", flagged: 0 }), "failed: try again");
+  assert.equal(reviewLink({ document_id: "d1", reason: "failed" }), "/insights/d1");
+  assert.equal(reviewLink({ document_id: "d1", reason: "needs_review" }), "/insights/d1?review=1");
+});
+
+test("a document that passed every check is done, labelled as read by no person, never verified", () => {
+  assert.equal(statusLabel("checks_passed"), "Passed every check, not read by a person");
+  assert.equal(statusLabel("verified"), "Verified by a person");
+  assert.doesNotMatch(Object.values(STATUS_LABELS).join(" "), /awaiting sign-off/i);
+  assert.equal(needsAttention("checks_passed"), false);
+  assert.equal(needsAttention("verified"), false);
+  assert.equal(needsAttention("needs_review"), true);
+  assert.equal(needsAttention("failed"), true);
+  assert.equal(statusLabel(undefined), "Unknown");
 });
 
 test("the original opens at the cited page", () => {
@@ -202,7 +218,7 @@ test("reprocessing asks first and says how many reviews it discards", () => {
   assert.equal(reviewedCount(null), 0);
 });
 
-test("only a clinician makes a document ready: a run that passed its checks awaits a sign-off", () => {
+test("only a clinician makes a document ready; a run that passed its checks stays checks_passed", () => {
   assert.equal(pageStatus("verified"), "ready");
   assert.equal(pageStatus("checks_passed"), "checks_passed");
   assert.equal(pageStatus("needs_review"), "needs_review");

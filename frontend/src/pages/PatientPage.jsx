@@ -15,15 +15,19 @@ import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import PatientForm from "../components/PatientForm.jsx";
 import { changedDetails, describePatient } from "../patients.js";
+import { statusLabel } from "../record/review.js";
 
-const STATUS_BADGES = {
-  not_started: { label: "Not started", className: "bg-slate-100 text-slate-600" },
-  processing: { label: "Processing", className: "bg-yellow-100 text-yellow-800" },
-  checks_passed: { label: "Checks passed, awaiting sign-off", className: "bg-sky-100 text-sky-800" },
-  verified: { label: "Verified", className: "bg-emerald-100 text-emerald-800" },
-  needs_review: { label: "Needs review", className: "bg-amber-100 text-amber-800" },
-  failed: { label: "Failed", className: "bg-red-100 text-red-700" },
+const BADGE_CLASSES = {
+  not_started: "bg-slate-100 text-slate-600",
+  processing: "bg-yellow-100 text-yellow-800",
+  checks_passed: "bg-sky-100 text-sky-800",
+  verified: "bg-emerald-100 text-emerald-800",
+  needs_review: "bg-amber-100 text-amber-800",
+  failed: "bg-red-100 text-red-700",
 };
+const STATUS_BADGES = Object.fromEntries(
+  Object.entries(BADGE_CLASSES).map(([k, className]) => [k, { label: statusLabel(k), className }])
+);
 
 // Processing starts at upload, so a new document may briefly have no job yet.
 const isPending = (doc) =>

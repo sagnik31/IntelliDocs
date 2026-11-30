@@ -348,7 +348,7 @@ func TestAnAuditFailureStoresNoReview(t *testing.T) {
 	}
 }
 
-func TestTheReviewQueueListsTheOrganisationsDocumentsOldestFirst(t *testing.T) {
+func TestTheReviewQueueListsWhatNeedsAttentionOldestFirst(t *testing.T) {
 	re := newReviewEnv(t)
 	older := re.store.addDocument(re.patient, re.userID, "older.pdf")
 	at := recordTime.Add(-time.Hour)
@@ -358,6 +358,11 @@ func TestTheReviewQueueListsTheOrganisationsDocumentsOldestFirst(t *testing.T) {
 	re.store.insights[done] = &db.Insight{DocumentID: done, Status: "verified"}
 	theirs := re.store.addDocument(re.store.addPatient("org-2", "OT-1"), re.userID, "theirs.pdf")
 	re.store.insights[theirs] = &db.Insight{DocumentID: theirs, Status: "needs_review"}
+	passed := re.store.addDocument(re.patient, re.userID, "passed.pdf")
+	re.store.insights[passed] = &db.Insight{DocumentID: passed, Status: "checks_passed"}
+	failed := re.store.addDocument(re.patient, re.userID, "failed.pdf")
+	later := recordTime.Add(time.Hour)
+	re.store.insights[failed] = &db.Insight{DocumentID: failed, Status: "failed", UpdatedAt: &later}
 
 	rec := re.do(http.MethodGet, "/review/queue", re.auth, nil, "")
 	if rec.Code != http.StatusOK {
@@ -366,12 +371,14 @@ func TestTheReviewQueueListsTheOrganisationsDocumentsOldestFirst(t *testing.T) {
 	resp := decodeJSON[struct {
 		Documents []db.ReviewQueueEntry `json:"documents"`
 	}](t, rec)
-	if len(resp.Documents) != 2 || resp.Documents[0].DocumentID != older || resp.Documents[0].Flagged != 3 ||
-		resp.Documents[1].DocumentID != re.doc {
+	// Needs attention: flagged and failed, never one that passed every check.
+	if len(resp.Documents) != 3 || resp.Documents[0].DocumentID != older || resp.Documents[0].Flagged != 3 ||
+		resp.Documents[1].DocumentID != re.doc || resp.Documents[2].DocumentID != failed ||
+		resp.Documents[2].Reason != "failed" {
 		t.Fatalf("queue = %+v", resp.Documents)
 	}
 	ev := re.store.audit[len(re.store.audit)-1]
-	if ev.Action != actReviewQueueViewed || ev.Details["documents"] != 2 {
+	if ev.Action != actReviewQueueViewed || ev.Details["documents"] != 3 {
 		t.Errorf("audit = %+v", ev)
 	}
 	// Both documents are one patient's: listed once, by id, never by name.

@@ -175,9 +175,33 @@ export function flaggedCount(record) {
   return holders.filter((h) => h?.provenance?.status === "low_confidence").length;
 }
 
+// A document's processing status in words, the same on every page and
+// list. A document that passed every check is done but was read by no
+// person, and is never called verified (docs/adr/0011-clinician-review.md,
+// docs/adr/0013-model-choice-after-the-first-live-evals.md).
+export const STATUS_LABELS = {
+  not_started: "Not started",
+  processing: "Processing",
+  checks_passed: "Passed every check, not read by a person",
+  verified: "Verified by a person",
+  needs_review: "Needs review",
+  failed: "Failed",
+};
+
+export function statusLabel(status) {
+  return STATUS_LABELS[status] ?? status ?? "Unknown";
+}
+
+// Whether a document needs attention: flagged values to review and sign
+// off, or a failed run to try again. A document that passed every check
+// does not.
+export function needsAttention(status) {
+  return status === "needs_review" || status === "failed";
+}
+
 // A document's status as the insight page names it: "ready" once
-// verified, "checks_passed" (every check passed, awaiting a clinician's
-// sign-off), "needs_review", or null for one with nothing to show yet. No
+// verified, "checks_passed" (every check passed; done, but read by no
+// person), "needs_review", or null for one with nothing to show yet. No
 // run ends verified until the models pass the safety gate, so only a
 // clinician makes a document "ready"
 // (docs/adr/0013-model-choice-after-the-first-live-evals.md).
@@ -189,7 +213,9 @@ export function pageStatus(status) {
 
 // Whether a clinician can sign the document off: it passed every check, or
 // every value flagged in it has been reviewed. Either way the values nothing
-// flagged are unread until then.
+// flagged are unread until then. Only a flagged document needs the
+// sign-off; for one that passed every check it is optional
+// (docs/adr/0011-clinician-review.md).
 export function awaitsSignOff(status, record) {
   if (!record) return false;
   return status === "checks_passed" || (status === "needs_review" && flaggedCount(record) === 0);
@@ -224,10 +250,11 @@ export function reprocessQuestion(record) {
   return `Process this document again from the start? The new run replaces what was read.${lost} It can take several minutes a page.`;
 }
 
-// A queue entry's wait, in plain words: "3 values to review", "audit".
+// Why an entry needs attention, in plain words: "3 values to review",
+// "failed: try again", "audit".
 export function queueLabel(entry) {
-  if (entry.reason === "audit") return "audit sample: check every value";
-  if (entry.reason === "checks_passed") return "checks passed, awaiting sign-off";
+  if (entry.reason === "audit") return "audit sample (optional): check every value";
+  if (entry.reason === "failed") return "failed: try again";
   const n = entry.flagged;
   if (n === 0) return "reviewed, awaiting sign-off";
   return n === 1 ? "1 value to review" : `${n} values to review`;
@@ -236,7 +263,9 @@ export function queueLabel(entry) {
 // Where a queue entry opens: the document in review mode. An audit sample
 // opens in audit mode from the record's own audit state, not the link.
 export function reviewLink(entry) {
-  return `/insights/${encodeURIComponent(entry.document_id)}?review=1`;
+  const page = `/insights/${encodeURIComponent(entry.document_id)}`;
+  // A failed run has nothing to review: its page offers to try again.
+  return entry.reason === "failed" ? page : `${page}?review=1`;
 }
 
 // A holder's place in an open audit (the record response's `audit`, or

@@ -9,9 +9,10 @@ import (
 	"backend/internal/db"
 )
 
-// A checks_passed document sampled for an audit waits in the queue, marked
-// audit, until a clinician finishes the audit, which verifies it.
-func TestAnAuditSampleWaitsInTheQueueUntilItsAuditIsFinished(t *testing.T) {
+// A checks_passed document sampled for an audit is listed under the audit
+// filter, not as needing attention, until a clinician finishes the audit,
+// which verifies it.
+func TestAnAuditSampleIsListedUntilItsAuditIsFinished(t *testing.T) {
 	re := newReviewEnv(t)
 	sampled := recordTime.Add(time.Hour)
 	re.store.insights[re.doc] = &db.Insight{DocumentID: re.doc, Status: "checks_passed", UpdatedAt: &sampled}
@@ -19,9 +20,21 @@ func TestAnAuditSampleWaitsInTheQueueUntilItsAuditIsFinished(t *testing.T) {
 
 	resp := decodeJSON[struct {
 		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, re.do(http.MethodGet, "/review/queue", re.auth, nil, ""))
+	}](t, re.do(http.MethodGet, "/review/queue?filter=audit", re.auth, nil, ""))
 	if len(resp.Documents) != 1 || resp.Documents[0].Reason != "audit" {
-		t.Fatalf("queue = %+v", resp.Documents)
+		t.Fatalf("audits = %+v", resp.Documents)
+	}
+	if ev := re.store.audit[len(re.store.audit)-1]; ev.Details["audits"] != true {
+		t.Errorf("audit row = %+v", ev)
+	}
+	resp = decodeJSON[struct {
+		Documents []db.ReviewQueueEntry `json:"documents"`
+	}](t, re.do(http.MethodGet, "/review/queue", re.auth, nil, ""))
+	if len(resp.Documents) != 0 {
+		t.Fatalf("an audit sample needs attention: %+v", resp.Documents)
+	}
+	if rec := re.do(http.MethodGet, "/review/queue?filter=other", re.auth, nil, ""); rec.Code != http.StatusBadRequest {
+		t.Errorf("unknown filter: %d", rec.Code)
 	}
 
 	rec := re.postJSON("/documents/"+re.doc+"/audit-complete", re.auth, map[string]any{})
@@ -49,7 +62,7 @@ func TestAnAuditSampleWaitsInTheQueueUntilItsAuditIsFinished(t *testing.T) {
 	}
 	resp = decodeJSON[struct {
 		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, re.do(http.MethodGet, "/review/queue", re.auth, nil, ""))
+	}](t, re.do(http.MethodGet, "/review/queue?filter=audit", re.auth, nil, ""))
 	if len(resp.Documents) != 0 {
 		t.Errorf("a finished audit is still queued: %+v", resp.Documents)
 	}

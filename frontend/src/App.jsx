@@ -49,7 +49,7 @@ function Nav() {
           )}
           {can(user, PERM.reviewWrite) && (
             <Link to="/review" className="hover:underline">
-              Review
+              Needs attention
             </Link>
           )}
           {staffPageShown(user, desktop) && (

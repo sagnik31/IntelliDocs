@@ -179,7 +179,7 @@ VALUES ($1, 1, '{"schema_version": 1}', $2)`, doc.ID, now); err != nil {
 	check("ListOrgRuns", err)
 	_, _, err = s.GetOrgRun(ctx, org, "00000000-0000-0000-0000-000000000000")
 	check("GetOrgRun", err)
-	_, err = s.ListReviewQueue(ctx, org)
+	_, err = s.ListReviewQueue(ctx, org, false)
 	check("ListReviewQueue", err)
 	_, err = s.ApplyReview(ctx, org, doc.ID, now, RecordReview{Record: []byte(`{"schema_version": 1}`),
 		HTML: "<p></p>", ItemID: "obs-1", Action: "confirm", ReviewerID: u.ID, At: now.Add(time.Second)},

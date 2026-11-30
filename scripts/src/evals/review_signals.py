@@ -42,7 +42,7 @@ class SignalPrecision:
 class EscapeRate:
     finished: int  # audits finished
     escaped: int  # of those, the ones a clinician corrected a value in
-    open: int  # audits still waiting
+    open: int  # audits drawn and not finished (optional work)
 
     @property
     def rate(self) -> Interval:
@@ -92,6 +92,18 @@ def report(rows: list[SignalPrecision], audits: EscapeRate) -> str:
     else:
         out.append("No reviewed values yet.")
     out += ["", "## Audit sample", ""]
+    # Audits are optional work since 2026-11-30 (docs/adr/0011): the escape
+    # rate rests only on the audits someone chose to finish, so the report
+    # says how many were drawn and how many finished.
+    drawn = audits.finished + audits.open
+    out.append(
+        f"Audits drawn: {drawn}; finished: {audits.finished}; not finished: {audits.open}."
+    )
+    if drawn and audits.finished < drawn:
+        out.append(
+            "Audits are optional: the escape rate covers only the finished ones,"
+            " which someone chose to do, so it may not stand for the rest."
+        )
     if audits.finished:
         out.append(
             f"Escape rate: {audits.rate.text()} of finished audits held a value a"
@@ -99,8 +111,6 @@ def report(rows: list[SignalPrecision], audits: EscapeRate) -> str:
         )
     else:
         out.append("No finished audits yet.")
-    if audits.open:
-        out.append(f"{audits.open} audits are still waiting in the review queue.")
     return "\n".join(out) + "\n"
 
 

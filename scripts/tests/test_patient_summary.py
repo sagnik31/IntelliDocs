@@ -340,6 +340,18 @@ def test_a_document_awaiting_review_is_included_with_its_flags():
     ]  # fmt: skip
 
 
+def test_a_document_that_passed_every_check_says_no_person_read_it():
+    # See docs/adr/0011-clinician-review.md: a checks_passed document is done
+    # and never awaits a sign-off, but it is never called verified either.
+    ins = [*inputs("d09"), *inputs("d11", status="checks_passed")]
+    _, html, soup = page(ins)
+    timeline = soup.select('[data-section="timeline"] tr')
+    assert [r.select("td")[-1].get_text() for r in timeline] == [
+        "verified", "passed every check, not read by a person",
+    ]  # fmt: skip
+    assert "sign-off" not in html
+
+
 def test_documents_without_a_finished_record_are_left_out_and_counted():
     ins = inputs("d09", "d11")
     ins[1] = SummaryInput("id-x", "x.pdf", ins[1].uploaded_at, "processing", key("d11"))

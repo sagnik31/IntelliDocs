@@ -107,6 +107,26 @@ func TestListPatientsSearchesTheOrganisationOnly(t *testing.T) {
 	}
 }
 
+// Each listed patient carries how many of their documents need attention:
+// flagged or failed, not passed, verified or deleted ones.
+func TestThePatientListCountsWhatNeedsAttention(t *testing.T) {
+	e := newTestEnv(t)
+	me, auth := e.login("me@hospital.test")
+	p := e.store.addPatient("org-1", "SH-1")
+	for name, status := range map[string]string{"a.pdf": "needs_review", "b.pdf": "failed", "c.pdf": "checks_passed",
+		"d.pdf": "verified", "e.pdf": "needs_review"} {
+		id := e.store.addDocument(p, me, name)
+		e.store.insights[id] = &db.Insight{DocumentID: id, Status: status}
+		if name == "e.pdf" {
+			e.store.deleted[id] = me
+		}
+	}
+	all := decodeJSON[[]db.Patient](t, e.do(http.MethodGet, "/patients", auth, nil, ""))
+	if len(all) != 1 || all[0].Attention == nil || *all[0].Attention != 2 {
+		t.Fatalf("listed %+v, want 2 needing attention", all)
+	}
+}
+
 func TestUpdatePatientChangesOnlyTheGivenFields(t *testing.T) {
 	e := newTestEnv(t)
 	_, auth := e.login("me@hospital.test")

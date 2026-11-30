@@ -15,18 +15,19 @@ func (re *reviewEnv) signOff(recordUpdatedAt time.Time) *httptest.ResponseRecord
 	return re.postJSON("/documents/"+re.doc+"/sign-off", re.auth, map[string]any{"record_updated_at": recordUpdatedAt})
 }
 
-// No run ends verified: a document that passed every check waits in the
-// queue as checks_passed until a clinician signs it off. See
-// docs/adr/0013-model-choice-after-the-first-live-evals.md.
-func TestADocumentThatPassedItsChecksWaitsForASignOff(t *testing.T) {
+// No run ends verified: a document that passed every check is done, needs
+// no attention, and stays checks_passed until a clinician signs it off,
+// if anyone does. See docs/adr/0013-model-choice-after-the-first-live-evals.md
+// and docs/adr/0011-clinician-review.md.
+func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	re := newReviewEnv(t)
 	re.store.insights[re.doc].Status = "checks_passed"
 
 	resp := decodeJSON[struct {
 		Documents []db.ReviewQueueEntry `json:"documents"`
 	}](t, re.do(http.MethodGet, "/review/queue", re.auth, nil, ""))
-	if len(resp.Documents) != 1 || resp.Documents[0].Reason != "checks_passed" {
-		t.Fatalf("queue = %+v", resp.Documents)
+	if len(resp.Documents) != 0 {
+		t.Fatalf("a document that passed every check needs attention: %+v", resp.Documents)
 	}
 
 	rec := re.signOff(recordTime)

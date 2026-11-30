@@ -34,7 +34,8 @@ const MaxReviewQueue = 500
 const flaggedCount = `(SELECT count(*) FROM jsonb_path_query(r.record,
     'lax $.*.provenance.status ? (@ == "low_confidence")'))`
 
-// ReviewQueueEntry is one document waiting for a clinician.
+// ReviewQueueEntry is one document that needs attention, or an open
+// audit sample.
 type ReviewQueueEntry struct {
 	DocumentID   string     `json:"document_id"`
 	PatientID    string     `json:"patient_id"`
@@ -46,17 +47,20 @@ type ReviewQueueEntry struct {
 	UploadedAt   time.Time  `json:"uploaded_at"`
 	QueuedAt     time.Time  `json:"queued_at"` // when it began waiting
 	Flagged      int        `json:"flagged"`   // values still awaiting review
-	Reason       string     `json:"reason"`    // needs_review, checks_passed (awaiting sign-off), or audit (a checks_passed document sampled for an audit)
+	Reason       string     `json:"reason"`    // needs_review, failed, or audit (a checks_passed document sampled for an audit)
 	UpdatedAt    *time.Time `json:"-"`
 }
 
-// ListReviewQueue lists the organisation's documents that wait for a
-// clinician, longest waiting first: every live document whose processing
-// ended in needs_review, and every one that ended checks_passed, which
-// waits for a sign-off. A checks_passed one with an open audit sample of
-// its current record (a reprocess leaves the old one behind) is listed
-// as audit.
-func (s *Store) ListReviewQueue(ctx context.Context, orgID string) ([]ReviewQueueEntry, error) {
+// ListReviewQueue lists the organisation's live documents that need
+// attention, longest waiting first: those whose processing ended in
+// needs_review, which wait for a review and a sign-off, and those that
+// failed, which wait for Try again. A checks_passed document is done and
+// is not listed (see docs/adr/0011-clinician-review.md: only flagged
+// documents wait for a sign-off). With audits, it lists instead the
+// checks_passed documents with an open audit sample of their current
+// record (a reprocess leaves the old one behind): optional work, under a
+// filter of its own.
+func (s *Store) ListReviewQueue(ctx context.Context, orgID string, audits bool) ([]ReviewQueueEntry, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT d.id, d.patient_id, p.full_name, p.mrn, d.original_name,
        r.record -> 'document' ->> 'type',
@@ -64,16 +68,17 @@ SELECT d.id, d.patient_id, p.full_name, p.mrn, d.original_name,
        d.uploaded_at, w.queued_at, COALESCE(`+flaggedCount+`, 0), w.reason
 FROM (
     SELECT i.document_id, i.updated_at AS queued_at,
-           CASE WHEN i.status = 'checks_passed' AND `+openAuditOf+`
-                THEN 'audit' ELSE i.status END AS reason
-    FROM insights i WHERE i.status IN ('needs_review', 'checks_passed')
+           CASE WHEN i.status = 'checks_passed' THEN 'audit' ELSE i.status END AS reason
+    FROM insights i
+    WHERE CASE WHEN $3 THEN i.status = 'checks_passed' AND `+openAuditOf+`
+               ELSE i.status IN ('needs_review', 'failed') END
 ) w
 JOIN documents d ON d.id = w.document_id
 JOIN patients p ON p.id = d.patient_id
 LEFT JOIN document_records r ON r.document_id = d.id
 WHERE p.org_id = $1 AND d.deleted_at IS NULL
 ORDER BY w.queued_at, d.id
-LIMIT $2`, orgID, MaxReviewQueue)
+LIMIT $2`, orgID, MaxReviewQueue, audits)
 	if err != nil {
 		return nil, err
 	}

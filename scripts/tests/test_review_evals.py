@@ -97,7 +97,9 @@ def test_precision_is_kept_to_one_organisation_when_asked(db):
 def test_an_empty_report_says_so():
     text = review_signals.report([], review_signals.EscapeRate(0, 0, 2))
     assert "No reviewed values yet." in text
-    assert "No finished audits yet." in text and "2 audits are still waiting" in text
+    assert "No finished audits yet." in text
+    assert "Audits drawn: 2; finished: 0; not finished: 2." in text
+    assert "Audits are optional" in text
 
 
 # -------------------------------------------------------------------

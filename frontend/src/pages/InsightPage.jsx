@@ -317,9 +317,10 @@ function InsightPage() {
 
       {!loading && !error && status === "checks_passed" && (
         <div className="mb-4 text-sm bg-sky-50 border border-sky-100 rounded-md px-3 py-2 text-sky-800">
-          Every value in this document passed its checks, but it is not verified until a clinician signs it
-          off: the models have not yet passed the safety gate, and the first evaluations found wrong values
-          that passed every check. Read it against the source document before relying on it.
+          Every value in this document passed its checks, and it needs no sign-off, but no person has read
+          it: the models have not yet passed the safety gate, and the first evaluations found wrong values
+          that passed every check. Read it against the source document before relying on it. Once you have,
+          you can sign it off as verified.
           {signOffButton}
         </div>
       )}
