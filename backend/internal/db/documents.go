@@ -26,6 +26,11 @@ type Document struct {
 	// Status of the document's insight job ("not_started" when there is
 	// none). Set by ListPatientDocuments.
 	InsightStatus string `json:"insight_status,omitempty"`
+	// Progress is where a document being processed has got to: the step of
+	// its running pipeline run, and for a per-page step the page and the
+	// file's page count. Null when it isn't processing or no run has
+	// started yet. Set by ListPatientDocuments.
+	Progress *DocumentProgress `json:"progress,omitempty"`
 	// SHA256 of the uploaded file; kept server-side.
 	SHA256 string `json:"-"`
 	// DuplicateOf is the first live document of the same patient with the
@@ -33,6 +38,27 @@ type Document struct {
 	// docs/adr/0008-patient-data-protection.md.
 	DuplicateOf *string `json:"duplicate_of,omitempty"`
 }
+
+// DocumentProgress is the latest step of a running pipeline run: its node
+// (open, transcribe, classify, parse, ...), the page it is on for a
+// per-page step, and how many pages the file has once it was opened.
+type DocumentProgress struct {
+	Step  string `json:"step"`
+	Page  *int   `json:"page,omitempty"`
+	Pages *int   `json:"pages,omitempty"`
+}
+
+// progressOf is the SQL for a document row d's progress, given its insight
+// row i: the latest step of the document's latest run while that run is
+// going, with the page count its open step found. It reads the
+// content-free view the processing panel reads, not the pipeline tables.
+const progressOf = `
+LEFT JOIN LATERAL (
+    SELECT v.node, v.page, v.pages_in_file AS pages
+    FROM document_processing_steps v
+    WHERE v.document_id = d.id AND v.run_ended_at IS NULL AND i.status = 'processing'
+    ORDER BY v.seq DESC
+    LIMIT 1) pr ON true`
 
 // duplicateOf is the SQL for a document row d's DuplicateOf: the earliest
 // other live document of the same patient with the same file hash.
@@ -135,11 +161,13 @@ WHERE d.id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL`, docID, orgID))
 }
 
 // ListPatientDocuments lists a patient's live documents, latest first,
-// with the status of each one's insight job. Callers load the patient
+// with the status of each one's insight job and, while it is processing,
+// how far it has got. Callers load the patient
 // first; the organisation is checked here as well.
 func (s *Store) ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]Document, error) {
-	rows, err := s.pool.Query(ctx, `SELECT `+documentColumns+`, COALESCE(i.status, 'not_started')`+documentFrom+`
-LEFT JOIN insights i ON i.document_id = d.id
+	rows, err := s.pool.Query(ctx, `SELECT `+documentColumns+`, COALESCE(i.status, 'not_started'),
+       pr.node, pr.page, pr.pages`+documentFrom+`
+LEFT JOIN insights i ON i.document_id = d.id`+progressOf+`
 WHERE d.patient_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
 ORDER BY d.uploaded_at DESC, d.id`, patientID, orgID)
 	if err != nil {
@@ -150,11 +178,16 @@ ORDER BY d.uploaded_at DESC, d.id`, patientID, orgID)
 	docs := []Document{} // encodes as [] rather than null when empty
 	for rows.Next() {
 		var status string
-		d, err := scanDocument(rows, &status)
+		var node *string
+		var page, pages *int
+		d, err := scanDocument(rows, &status, &node, &page, &pages)
 		if err != nil {
 			return nil, err
 		}
 		d.InsightStatus = status
+		if node != nil {
+			d.Progress = &DocumentProgress{Step: *node, Page: page, Pages: pages}
+		}
 		docs = append(docs, *d)
 	}
 	return docs, rows.Err()

@@ -564,8 +564,10 @@ GROUP BY c.model;
 -- attempt (a repair is attempt 2 or more), model calls, and the validator
 -- findings that failed it (error or flag: validator, severity, item and
 -- field, never the message, which quotes the document). error is the
--- step's masked error text. runs counts every run of the document. The API
--- reads this view and none of the tables under it.
+-- step's masked error text. runs counts every run of the document.
+-- pages_in_file is the page count the run's open step found (null before
+-- it), for the "reading page 2 of 5" line. The API reads this view and
+-- none of the tables under it.
 -- See docs/adr/0006-durable-traceable-runs.md.
 CREATE VIEW document_processing_steps AS
 SELECT r.document_id,
@@ -596,7 +598,11 @@ SELECT r.document_id,
                  FROM jsonb_array_elements(s.findings) f
                  WHERE f ->> 'severity' IN ('error', 'flag')), '[]'::jsonb)
                                                               AS failures,
-       s.error
+       s.error,
+       (SELECT (o.output ->> 'pages_in_file')::integer FROM pipeline_steps o
+        WHERE o.run_id = r.id AND o.node = 'open' AND o.status = 'ok'
+          AND jsonb_typeof(o.output -> 'pages_in_file') = 'number'
+        ORDER BY o.seq DESC LIMIT 1)                          AS pages_in_file
 FROM pipeline_runs r
 JOIN pipeline_steps s ON s.run_id = r.id
 WHERE r.id = (SELECT o.id FROM pipeline_runs o

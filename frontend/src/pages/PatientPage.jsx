@@ -8,6 +8,7 @@ import {
   fetchPatientDocuments,
   isTransient,
   pollDelay,
+  reprocessDocument,
   updatePatient,
   uploadDocument,
 } from "../api/client.js";
@@ -23,6 +24,7 @@ import {
   duplicateWarning,
 } from "../patients.js";
 import { statusLabel } from "../record/review.js";
+import { progressLine, splitFiles, uploadSummary } from "../record/uploads.js";
 
 const BADGE_CLASSES = {
   not_started: "bg-slate-100 text-slate-600",
@@ -40,8 +42,9 @@ const STATUS_BADGES = Object.fromEntries(
 const isPending = (doc) =>
   doc.insight_status === "processing" || doc.insight_status === "not_started";
 
-// One patient: details (editable), documents (upload, open, delete your
-// own), and the way to the patient summary.
+// One patient: details (editable), documents (upload several at once or
+// by dropping them, follow each one's progress, try a failed one again,
+// open, delete), and the way to the patient summary.
 function PatientPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -57,8 +60,11 @@ function PatientPage() {
   const [loadError, setLoadError] = useState(null); // the patient couldn't be loaded
   const [error, setError] = useState(null); // an action failed
   const [editing, setEditing] = useState(false);
-  const [file, setFile] = useState(null);
-  const [uploading, setUploading] = useState(false);
+  const [files, setFiles] = useState([]);
+  const [uploading, setUploading] = useState(""); // "" or "Uploading 2 of 3..."
+  const [uploadNote, setUploadNote] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef(null);
 
   const showDocuments = useCallback((list) => {
     setDocuments((list ?? []).filter((d) => !deleted.current.has(d.id)));
@@ -125,21 +131,56 @@ function PatientPage() {
     setEditing(false);
   }
 
-  async function handleUpload(e) {
+  // One upload request per file, one after another, so each is stored or
+  // refused on its own; files of other types are never sent.
+  async function uploadFiles(picked) {
+    const { accepted, refused } = splitFiles(picked);
+    setError(null);
+    setUploadNote("");
+    let uploaded = 0;
+    const failed = [];
+    let lastError = null;
+    for (const [i, f] of accepted.entries()) {
+      setUploading(`Uploading ${i + 1} of ${accepted.length}...`);
+      try {
+        await uploadDocument(id, f);
+        uploaded++;
+      } catch (err) {
+        failed.push(f.name);
+        lastError = err;
+      }
+    }
+    setUploading("");
+    setFiles([]);
+    if (fileInput.current) fileInput.current.value = "";
+    setError(lastError);
+    setUploadNote(uploadSummary({ uploaded, failed, refused }));
+    if (uploaded > 0) {
+      setPolls(0); // new documents: poll often again
+      await loadDocuments();
+    }
+  }
+
+  function handleUpload(e) {
     e.preventDefault();
-    if (!file) return;
-    setUploading(true);
+    if (files.length > 0) uploadFiles(files);
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    setDragging(false);
+    if (!uploading) uploadFiles(e.dataTransfer.files);
+  }
+
+  // Try again: the existing reprocess, a new run from the start.
+  async function handleTryAgain(doc) {
     setError(null);
     try {
-      await uploadDocument(id, file);
-      setFile(null);
-      e.target.reset();
-      setPolls(0); // a new document: poll often again
+      await reprocessDocument(doc.id);
+      setPolls(0);
       await loadDocuments();
     } catch (err) {
       setError(err);
-    } finally {
-      setUploading(false);
     }
   }
 
@@ -229,22 +270,41 @@ function PatientPage() {
       <ApiErrorNotice error={error} />
 
       {can(user, PERM.documentUpload) && (
-        <form onSubmit={handleUpload} className="mb-6 flex items-center gap-3">
+        <form
+          onSubmit={handleUpload}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+          className={`mb-2 flex flex-wrap items-center gap-3 rounded-md border-2 border-dashed px-3 py-3 ${
+            dragging ? "border-indigo-400 bg-indigo-50" : "border-slate-200"
+          }`}
+        >
           <input
+            ref={fileInput}
             type="file"
+            multiple
             accept=".pdf,.jpg,.jpeg,.png"
-            aria-label="Document to upload"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
+            aria-label="Documents to upload"
+            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
             className="block text-sm text-slate-700 file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
           />
           <button
             type="submit"
-            disabled={uploading || !file}
+            disabled={uploading !== "" || files.length === 0}
             className="px-4 py-1.5 text-sm rounded-md bg-slate-900 text-white disabled:opacity-60"
           >
-            {uploading ? "Uploading..." : "Upload"}
+            {uploading || (files.length > 1 ? `Upload ${files.length} files` : "Upload")}
           </button>
+          <span className="text-xs text-slate-500">or drop PDF, JPEG or PNG files here</span>
         </form>
+      )}
+      {uploadNote && (
+        <p role="status" className="mb-4 text-xs text-slate-600">
+          {uploadNote}
+        </p>
       )}
 
       <h2 className="text-sm font-semibold text-slate-700 mb-2">Documents</h2>
@@ -268,9 +328,15 @@ function PatientPage() {
                     {doc.uploaded_by_name && <> · uploaded by {mine ? "you" : doc.uploaded_by_name}</>}
                     {doc.duplicate_of && <> · same file as an earlier upload</>}
                   </span>
+                  {progressLine(doc) && <span className="text-xs text-yellow-800">{progressLine(doc)}...</span>}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`text-xs font-medium px-2 py-0.5 rounded ${badge.className}`}>{badge.label}</span>
+                  {doc.insight_status === "failed" && can(user, PERM.documentReprocess) && (
+                    <button onClick={() => handleTryAgain(doc)} className="text-blue-600 hover:underline text-xs font-medium">
+                      Try again
+                    </button>
+                  )}
                   <Link to={`/insights/${doc.id}`} className="text-blue-600 hover:underline text-xs font-medium">
                     Open
                   </Link>
