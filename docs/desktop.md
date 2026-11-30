@@ -74,6 +74,10 @@ Install a newer release over the old one; the data folder isn't touched by the i
 
 To restore a backup, quit Med-Sum, then from `%LOCALAPPDATA%\Programs\Med-Sum\pgsql\bin`, with the cluster started by `pg_ctl` and `superuser_password` from `secrets.json` as `PGPASSWORD`, run `pg_restore -h 127.0.0.1 -p <the postgres port in state.json> -U postgres -d med_sum --clean --if-exists <the .dump>`. Then stop the cluster and start Med-Sum.
 
+### Replaying a step
+
+The trace of a document (Full trace, on its page) has a **Replay** button on each step that can be replayed. From a console, `medsum.exe replay <step_id>` does the same with the bundled AI service against this data folder's database (add `--data-dir` for another folder), so no Python or source checkout is needed. Med-Sum must be running, for its database. The command prints the stored and replayed replies, which are document content, to the console; it writes nothing, and unlike the button it doesn't wait for the worker, so run it when no document is being read ([ADR 0006](adr/0006-durable-traceable-runs.md)).
+
 ## Uninstall
 
 Uninstall from **Settings › Apps** (or the Start menu). The uninstaller removes the program and asks whether to delete the data folder too, with **No** as the default. A silent uninstall (`unins000.exe /VERYSILENT`) keeps the data unless `/DELETEDATA=1` is given. Reinstalling picks up a kept data folder where it left off.

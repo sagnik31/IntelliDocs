@@ -36,10 +36,11 @@ import hmac
 import json
 import threading
 import logging
+import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, BackgroundTasks, Depends, Header, HTTPException
+from fastapi import FastAPI, BackgroundTasks, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
 import psycopg
 
@@ -49,6 +50,7 @@ import config
 import document_jobs
 import llm
 import model_health
+import replays
 import settings
 from document_jobs import LostClaim
 from observability import configure_logging
@@ -102,13 +104,19 @@ async def lifespan(app: FastAPI):
     configure_logging(log_file=config.LOG_FILE)
     logger.info("service started", extra=_obs("service_started"))
     worker = None
+    queue = None
     if worker_enabled():
         checkpoints.setup()  # the checkpoint tables, created or migrated
+        queue = replays.Replays()
         worker = document_jobs.Worker(
-            after_job=refresh_after_document, idle=refresh_stale_summary
+            after_job=refresh_after_document,
+            idle=refresh_stale_summary,
+            replays=queue,
         )
+        queue.wake = worker.wake.set
         worker.start()
     app.state.worker = worker
+    app.state.replays = queue
     try:
         yield
     finally:
@@ -153,6 +161,10 @@ SUMMARY_HEARTBEAT_S = document_jobs.HEARTBEAT_S
 # -------------------------------------------------------------------
 class GenerateInsightsRequest(BaseModel):
     document_id: str
+
+
+class ReplayRequest(BaseModel):
+    step_id: str
 
 
 class GeneratePatientSummaryRequest(BaseModel):
@@ -357,6 +369,47 @@ def reprocess_document_endpoint(req: GenerateInsightsRequest):
     )
     result = request_document(req.document_id, reprocess=True)
     return {"status": "accepted", "document_id": req.document_id, "result": result}
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        uuid.UUID(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _replays(request: Request) -> replays.Replays:
+    queue = getattr(request.app.state, "replays", None)
+    if queue is None:
+        # Replays run in the worker's turn; this process has no worker.
+        raise HTTPException(status_code=503, detail="no worker runs replays here")
+    return queue
+
+
+@app.post("/internal/replay", dependencies=[Depends(require_internal_token)])
+def replay_endpoint(req: ReplayRequest, request: Request):
+    """
+    Queue a replay of a stored step (pipeline/replay.py) for the trace
+    screen, unless one is queued or running; poll GET /internal/replay/{id}
+    for the result. Called by the Go backend after it has checked the step
+    belongs to a document of the caller's organisation and audited the
+    request. See docs/adr/0006-durable-traceable-runs.md.
+    """
+    if not _is_uuid(req.step_id):
+        raise HTTPException(status_code=422, detail="step_id must be a step id")
+    return _replays(request).request(req.step_id)
+
+
+@app.get("/internal/replay/{step_id}", dependencies=[Depends(require_internal_token)])
+def replay_result_endpoint(step_id: str, request: Request):
+    """The replay's state, and its comparison once done; 404 when none."""
+    if not _is_uuid(step_id):
+        raise HTTPException(status_code=422, detail="step_id must be a step id")
+    view = _replays(request).get(step_id)
+    if view is None:
+        raise HTTPException(status_code=404, detail="no replay of this step")
+    return view
 
 
 @app.post(

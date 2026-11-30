@@ -278,3 +278,16 @@ ORDER BY seq`, orgID, runID)
 	}
 	return &r, steps, rows.Err()
 }
+
+// StepOfDocument reports whether the step is one of the document's runs'
+// steps, and whether it can be replayed. Callers load the document first
+// (GetDocument), which is where the organisation is checked.
+func (s *Store) StepOfDocument(ctx context.Context, docID, stepID string) (found, replayable bool, err error) {
+	err = s.pool.QueryRow(ctx, `
+SELECT replayable FROM document_trace_steps WHERE document_id = $1 AND step_id = $2`,
+		docID, stepID).Scan(&replayable)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, false, nil
+	}
+	return err == nil, replayable, err
+}

@@ -613,13 +613,19 @@ class Worker:
     document for the model; an error in it is logged, never raised.
     `idle()`, if given, runs in it when no job waits, at the start and then
     at most every IDLE_S.
+    `replays`, if given (replays.Replays), are run in it when no job waits,
+    one at a time, so a replay asked for from the trace screen never runs
+    beside a document (docs/adr/0006-durable-traceable-runs.md).
     """
 
-    def __init__(self, *, poll_s: float = POLL_S, after_job=None, idle=None):
+    def __init__(
+        self, *, poll_s: float = POLL_S, after_job=None, idle=None, replays=None
+    ):
         self.name = worker_id()
         self.poll_s = poll_s
         self.after_job = after_job
         self.idle = idle
+        self.replays = replays
         self._idle_at = float("-inf")  # time.monotonic() of the last idle()
         self.wake = threading.Event()
         self._stop = threading.Event()
@@ -644,6 +650,10 @@ class Worker:
                              extra=_obs("after_job_error", job_id=job.id,
                                         document_id=job.document_id))  # fmt: skip
 
+    def _document_running(self, running: bool) -> None:
+        if self.replays is not None:
+            self.replays.document_running = running
+
     def _idle(self) -> None:
         if self.idle is None or time.monotonic() - self._idle_at < IDLE_S:
             return
@@ -660,9 +670,15 @@ class Worker:
                 with connect() as conn:
                     job = claim_next(conn, self.name)
                 if job is not None:
-                    process(job, self.name)
-                    self._after(job)
+                    self._document_running(True)
+                    try:
+                        process(job, self.name)
+                        self._after(job)
+                    finally:
+                        self._document_running(False)
                     continue
+                if self.replays is not None:
+                    self.replays.run_pending()
                 self._idle()
             except Exception:
                 logger.exception("the job worker hit an error",

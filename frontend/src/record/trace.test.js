@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { codeLine, findingLine, notReplayableReason, pretty, promptOf, runLine, tokenLine } from "./trace.js";
+import { codeLine, findingLine, notReplayableReason, pretty, promptOf, replayResultLine, replayStatusLine, runLine, tokenLine } from "./trace.js";
 
 const run = {
   started_at: "2026-11-16T09:00:00Z",
@@ -56,4 +56,19 @@ test("a step without a replay command says why", () => {
   assert.equal(notReplayableReason({ node: "validate", status: "ok" }), "Only model steps can be replayed.");
   assert.equal(notReplayableReason({ node: "parse", status: "running" }), "The step is still running.");
   assert.match(notReplayableReason({ node: "repair", status: "ok" }), /used tools/);
+});
+
+test("a replay's state reads as a line, and its result as a heading", () => {
+  assert.equal(replayStatusLine(null), "");
+  assert.match(replayStatusLine({ status: "queued", waiting_for_document: true }), /a document is being read/);
+  assert.equal(replayStatusLine({ status: "queued", ahead: 2 }), "Waiting for 2 earlier replays.");
+  assert.equal(replayStatusLine({ status: "queued", ahead: 0 }), "Waiting to start.");
+  assert.match(replayStatusLine({ status: "running" }), /^Replaying/);
+  assert.equal(replayStatusLine({ status: "failed", error: "the step is still running" }), "Couldn't replay: the step is still running.");
+  assert.equal(replayStatusLine({ status: "done" }), "");
+  assert.equal(
+    replayResultLine({ stored_model: "qwen3.5:4b", models: ["gemma4:e2b"], prompt_current: false, same: false }),
+    "Stored model qwen3.5:4b; replayed on gemma4:e2b. The prompt has changed in the prompt files since. The reply differs:"
+  );
+  assert.match(replayResultLine({ stored_model: "m", models: ["m"], prompt_current: true, same: true }), /same\.$/);
 });

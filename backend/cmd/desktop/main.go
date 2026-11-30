@@ -9,7 +9,8 @@
 // writes the addresses to the log instead of opening them, --open shows a
 // page of the app (a second start passes it to the running one),
 // --devtools-port turns on the window's developer tools, --ollama-exe
-// says where Ollama is ("none": nowhere), and --selftest starts the whole
+// says where Ollama is ("none": nowhere), `medsum replay <step_id>` replays
+// a stored pipeline step with the bundled AI service, and --selftest starts the whole
 // stack once in a temporary data folder, checks it answers, and stops.
 package main
 
@@ -18,11 +19,13 @@ import (
 	"crypto/rand"
 	_ "embed"
 	"encoding/hex"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -85,7 +88,60 @@ func layoutFor(f flags) (desktop.Layout, error) {
 	return l, nil
 }
 
+// parseReplay reads `replay [--data-dir D] [--app-dir A] <step_id>`.
+func parseReplay(args []string) (flags, string, error) {
+	var f flags
+	fs := flag.NewFlagSet("medsum replay", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	fs.StringVar(&f.dataDir, "data-dir", "", "the data folder")
+	fs.StringVar(&f.appDir, "app-dir", "", "the program folder")
+	if err := fs.Parse(args); err != nil {
+		return f, "", err
+	}
+	if fs.NArg() != 1 {
+		return f, "", fmt.Errorf("usage: medsum replay [--data-dir D] <step_id>")
+	}
+	return f, fs.Arg(0), nil
+}
+
+// replay runs `medsum.exe replay <step_id>` in the console it was started
+// from and returns its exit code (0 the same reply, 1 a different one, 2
+// it couldn't replay). See docs/adr/0006-durable-traceable-runs.md.
+func replay(args []string) int {
+	desktop.AttachParentConsole()
+	f, stepID, err := parseReplay(args)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "medsum:", err)
+		return 2
+	}
+	layout, err := layoutFor(f)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "medsum:", err)
+		return 2
+	}
+	cmd, err := desktop.ReplayCmd(layout, os.Environ(), os.Getenv, version, stepID)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "medsum:", err)
+		return 2
+	}
+	c := exec.Command(cmd.Path, cmd.Args...)
+	c.Env, c.Dir = cmd.Env, cmd.Dir
+	c.Stdout, c.Stderr = os.Stdout, os.Stderr
+	if err := c.Run(); err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) {
+			return exit.ExitCode()
+		}
+		fmt.Fprintln(os.Stderr, "medsum:", err)
+		return 2
+	}
+	return 0
+}
+
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "replay" {
+		os.Exit(replay(os.Args[2:]))
+	}
 	f, err := parseFlags(os.Args[1:])
 	attached := false
 	if f.selftest || f.ver || err != nil {

@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -14,15 +16,22 @@ import (
 // Clinicians of the organisation see a document's runs in full (inputs,
 // outputs, prompts, findings), each view audited as a read of patient data.
 // Admins see their organisation's runs with no content at all, on routes of
-// their own. Neither can run anything: a step that can be replayed comes
-// with the command an operator runs (python -m pipeline.replay, from
-// scripts/src), never a button. See docs/adr/0006-durable-traceable-runs.md.
+// their own. A clinician can replay a step that can be replayed: the AI
+// service runs it in the worker's turn, one at a time and never beside a
+// document, writes nothing, and keeps the comparison in memory; each
+// request and each result read is audited, since the result is document
+// content. The command an operator runs (python -m pipeline.replay, from
+// scripts/src) is still shown. Admins can't replay. See
+// docs/adr/0006-durable-traceable-runs.md.
 
 const (
 	actTraceViewed = "trace_viewed"
 	actRunsListed  = "pipeline_runs_listed"
 	actRunViewed   = "pipeline_run_viewed"
-	targetRun      = "pipeline_run"
+	// A replay asked for from the trace screen, and its result read.
+	actReplayRequested = "step_replay_requested"
+	actReplayViewed    = "step_replay_viewed"
+	targetRun          = "pipeline_run"
 )
 
 // replayCommand is the command that replays a step, for steps that can be.
@@ -165,4 +174,88 @@ func (s *Server) handleRunByID(w http.ResponseWriter, r *http.Request) {
 		out[i] = orgStepOut{st, replayCommand(st.StepID, st.Replayable)}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"run": run, "steps": out})
+}
+
+// ----- POST /documents/{id}/trace/replay {step_id}
+// ----- GET  /documents/{id}/trace/replay?step=<step id> -----
+
+// replayState is the AI service's answer: queued (with how many are ahead
+// and whether a document is being read), running, done (with the
+// comparison) or failed (with why, never document content).
+type replayState struct {
+	StepID             string          `json:"step_id"`
+	Status             string          `json:"status"`
+	Ahead              *int            `json:"ahead,omitempty"`
+	WaitingForDocument *bool           `json:"waiting_for_document,omitempty"`
+	Result             json.RawMessage `json:"result,omitempty"`
+	Error              *string         `json:"error,omitempty"`
+}
+
+// handleReplay starts a replay of one of the document's steps (POST) or
+// reads where it has got (GET). The step must belong to the document,
+// which loadDocument checked is the caller's organisation's.
+func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request, docID string) {
+	var stepID string
+	if r.Method == http.MethodPost {
+		var body struct {
+			StepID string `json:"step_id"`
+		}
+		if !decodeAuthBody(w, r, &body) {
+			return
+		}
+		stepID = body.StepID
+	} else {
+		stepID = r.URL.Query().Get("step")
+	}
+	if !validUUID(stepID) {
+		http.Error(w, "step_id must be a step id", http.StatusBadRequest)
+		return
+	}
+	doc := s.loadDocument(w, r, docID)
+	if doc == nil {
+		return
+	}
+	found, replayable, err := s.db.StepOfDocument(r.Context(), docID, stepID)
+	if err != nil {
+		log.Printf("StepOfDocument error: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if !found {
+		http.Error(w, "this document has no such step", http.StatusNotFound)
+		return
+	}
+	var st replayState
+	if r.Method == http.MethodPost {
+		if !replayable {
+			http.Error(w, "this step can't be replayed", http.StatusConflict)
+			return
+		}
+		if !s.recordAudit(w, r, with(s.documentEvent(r, actReplayRequested, doc), map[string]any{"step_id": stepID})) {
+			return
+		}
+		code, detail, err := s.callInsightsServiceJSON(r.Context(), "/internal/replay", map[string]string{"step_id": stepID}, &st)
+		if err != nil || code != http.StatusOK {
+			log.Printf("insights service replay error: %v %s", err, detail)
+			http.Error(w, "insights service unavailable", http.StatusBadGateway)
+			return
+		}
+		writeJSON(w, http.StatusAccepted, st)
+		return
+	}
+	if err := s.getInsights(r.Context(), "/internal/replay/"+stepID, &st); err != nil {
+		if errors.Is(err, errInsightsNotFound) {
+			http.Error(w, "no replay of this step was asked for", http.StatusNotFound)
+			return
+		}
+		log.Printf("insights service replay error: %v", err)
+		http.Error(w, "insights service unavailable", http.StatusBadGateway)
+		return
+	}
+	// The result is document content: reading it is audited.
+	if st.Status == "done" &&
+		!s.recordAudit(w, r, with(s.documentEvent(r, actReplayViewed, doc), map[string]any{"step_id": stepID})) {
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
 }

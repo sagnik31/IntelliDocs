@@ -78,6 +78,7 @@ type Store interface {
 
 	GetProcessing(ctx context.Context, docID string) (*db.ProcessingRun, error)
 	GetDocumentTrace(ctx context.Context, docID, runID string) (*db.DocumentTrace, bool, error)
+	StepOfDocument(ctx context.Context, docID, stepID string) (found, replayable bool, err error)
 	ListOrgRuns(ctx context.Context, orgID string, before *time.Time) ([]db.OrgRun, error)
 	GetOrgRun(ctx context.Context, orgID, runID string) (*db.OrgRun, []db.OrgStep, error)
 
@@ -539,6 +540,18 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		}
 		if s.permit(w, r, authz.DocumentRead) {
 			s.handleGetProcessing(w, r, docID)
+		}
+		return
+	}
+
+	// /documents/{id}/trace/replay: replay a step, and its result (trace.go)
+	if len(parts) == 3 && parts[1] == "trace" && parts[2] == "replay" {
+		if r.Method != http.MethodGet && r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if s.permit(w, r, authz.DocumentRead) {
+			s.handleReplay(w, r, docID)
 		}
 		return
 	}

@@ -78,3 +78,31 @@ export function notReplayableReason(step) {
   if (step.status === "running") return "The step is still running.";
   return "The step's prompt or result is not stored, or it used tools.";
 }
+
+// The line shown while a replay asked for from the trace waits or runs, or
+// once it failed; "" once done (the comparison is shown instead).
+export function replayStatusLine(state) {
+  if (!state) return "";
+  switch (state.status) {
+    case "queued": {
+      if (state.waiting_for_document) return "Waiting: a document is being read, and a replay never runs beside one.";
+      const ahead = Number(state.ahead) || 0;
+      return ahead > 0 ? `Waiting for ${ahead} earlier ${ahead === 1 ? "replay" : "replays"}.` : "Waiting to start.";
+    }
+    case "running":
+      return "Replaying: this takes as long as the step did.";
+    case "failed":
+      return `Couldn't replay: ${state.error || "unknown error"}.`;
+    default:
+      return "";
+  }
+}
+
+// The heading of a finished replay's comparison.
+export function replayResultLine(result) {
+  if (!result) return "";
+  const models = (result.models || []).join(", ") || "no model";
+  const prompt = result.prompt_current ? "" : " The prompt has changed in the prompt files since.";
+  const same = result.same ? "The reply is the same." : "The reply differs:";
+  return `Stored model ${result.stored_model || "unknown"}; replayed on ${models}.${prompt} ${same}`;
+}

@@ -248,6 +248,9 @@ func (s *Server) handleModels(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(out)
 }
 
+// errInsightsNotFound is an internal AI service route's 404.
+var errInsightsNotFound = errors.New("insights service: not found")
+
 // getInsights GETs an internal AI service route and decodes its JSON.
 func (s *Server) getInsights(ctx context.Context, path string, out any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.insightsURL+path, nil)
@@ -260,6 +263,9 @@ func (s *Server) getInsights(ctx context.Context, path string, out any) error {
 		return err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound {
+		return errInsightsNotFound
+	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("insights service returned %s", resp.Status)
 	}

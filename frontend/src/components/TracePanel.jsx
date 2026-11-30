@@ -22,7 +22,7 @@ function Block({ label, text }) {
   );
 }
 
-function TraceStep({ step, prompts }) {
+function TraceStep({ step, prompts, documentId }) {
   const row = stepRow({ ...step, failures: [] });
   const prompt = promptOf(step, prompts);
   const findings = Array.isArray(step.findings) ? step.findings : [];
@@ -42,7 +42,7 @@ function TraceStep({ step, prompts }) {
       </summary>
       <div className="pl-6 pb-2">
         <p className="mt-1">
-          Replay: <ReplayCommand step={step} />
+          Replay: <ReplayCommand step={step} documentId={documentId} />
         </p>
         {step.error && <p className="mt-1 text-red-700">{step.error}</p>}
         {findings.length > 0 && (
@@ -124,7 +124,7 @@ function TracePanel({ documentId }) {
             </p>
             {run.error && <p className="mb-2 text-red-700">{run.error}</p>}
             {trace.steps.map((s) => (
-              <TraceStep key={s.step_id} step={s} prompts={trace.prompts} />
+              <TraceStep key={s.step_id} step={s} prompts={trace.prompts} documentId={documentId} />
             ))}
           </>
         )}

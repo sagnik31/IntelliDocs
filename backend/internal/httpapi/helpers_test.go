@@ -983,6 +983,23 @@ func (f *fakeStore) GetDocumentTrace(_ context.Context, docID, runID string) (*d
 	return &out, true, nil
 }
 
+// StepOfDocument answers from the steps stored in traces.
+func (f *fakeStore) StepOfDocument(_ context.Context, docID, stepID string) (bool, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return false, false, f.failWith
+	}
+	if t := f.traces[docID]; t != nil {
+		for _, st := range t.Steps {
+			if st.StepID == stepID {
+				return true, st.Replayable, nil
+			}
+		}
+	}
+	return false, false, nil
+}
+
 // ListOrgRuns answers from orgRuns, before `before` when set.
 func (f *fakeStore) ListOrgRuns(_ context.Context, orgID string, before *time.Time) ([]db.OrgRun, error) {
 	f.mu.Lock()

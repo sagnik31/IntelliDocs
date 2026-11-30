@@ -36,3 +36,15 @@ func TestIconIsAnICO(t *testing.T) {
 		t.Fatal("icon.ico is not an icon file")
 	}
 }
+
+func TestReplayTakesOneStepIDAndTheDataFolder(t *testing.T) {
+	f, step, err := parseReplay([]string{"--data-dir", `D:\x`, "3f1e"})
+	if err != nil || step != "3f1e" || f.dataDir != `D:\x` {
+		t.Errorf("parseReplay = %+v, %q, %v", f, step, err)
+	}
+	for _, bad := range [][]string{{}, {"a", "b"}, {"--live", "a"}} {
+		if _, _, err := parseReplay(bad); err == nil {
+			t.Errorf("%v accepted", bad)
+		}
+	}
+}

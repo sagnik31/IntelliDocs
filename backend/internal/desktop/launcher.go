@@ -278,23 +278,7 @@ func (l *Launcher) startAI(ollamaURL string) error {
 		worker = "0"
 	}
 	port := l.state.Ports["ai"]
-	env := ChildEnv(l.o.Environ, []string{L.AIDir()}, map[string]string{
-		"DATABASE_URL":        l.pg.URL(AIServiceRole, l.secrets.AIServicePassword, DatabaseName),
-		"INTERNAL_API_TOKEN":  l.secrets.InternalToken,
-		"MEDSUM_MODE":         "desktop",
-		"MEDSUM_RESOURCE_DIR": L.AIDir(),
-		"MEDSUM_LOG_FILE":     L.Log("ai-service.jsonl"),
-		"MEDSUM_CODE_VERSION": l.o.Version,
-		"MEDSUM_WORKER":       worker,
-		// Local Ollama only, whatever the user's environment says; the
-		// service refuses to start in desktop mode otherwise. Never
-		// MEDSUM_SYNTHETIC_DEPLOYMENT: these are the user's own documents.
-		"OLLAMA_HOST":              ollamaURL,
-		"MEDSUM_PRIMARY_PROVIDER":  "ollama",
-		"MEDSUM_FALLBACK_PROVIDER": "ollama",
-		"PYTHONUTF8":               "1",
-		"PYTHONIOENCODING":         "utf-8",
-	})
+	env := aiServiceEnv(L, l.o.Environ, l.pg, l.secrets, l.o.Version, ollamaURL, worker)
 	p, err := l.startChild("ai", Cmd{Path: L.AIExe(), Args: []string{"--host", "127.0.0.1", "--port", strconv.Itoa(port)},
 		Env: env, Dir: L.AIDir()}, fmt.Sprintf("http://127.0.0.1:%d/health", port))
 	l.mu.Lock()

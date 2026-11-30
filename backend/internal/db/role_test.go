@@ -175,6 +175,8 @@ VALUES ($1, 1, '{"schema_version": 1}', $2)`, doc.ID, now); err != nil {
 	check("GetProcessing", err)
 	_, _, err = s.GetDocumentTrace(ctx, doc.ID, "")
 	check("GetDocumentTrace", err)
+	_, _, err = s.StepOfDocument(ctx, doc.ID, "00000000-0000-0000-0000-000000000000")
+	check("StepOfDocument", err)
 	_, err = s.ListOrgRuns(ctx, org, nil)
 	check("ListOrgRuns", err)
 	_, _, err = s.GetOrgRun(ctx, org, "00000000-0000-0000-0000-000000000000")
