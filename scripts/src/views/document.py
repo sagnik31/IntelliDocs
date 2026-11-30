@@ -12,6 +12,10 @@ What it shows, and what it never does:
   interpretation. A flag is shown only as printed, or as computed from the
   printed range and marked derived.
 
+The print layout (cite=True) is the same page with each value's source:
+the page and lines it was read from, as "p2:3-4", in a Source column or
+after the value. See docs/adr/0015-patient-records-on-the-desktop.md.
+
 A record with no parsed items (a document of a type that isn't parsed, or
 one whose every parse failed) shows its page transcriptions instead, so
 the reviewer still sees what was read.
@@ -20,7 +24,7 @@ The view's own wording is all in TEXT, so a test can check that every
 other word on the page comes from the record.
 """
 
-from record.common import REVIEWED, ItemStatus, Provenance
+from record.common import REVIEWED, Citation, ItemStatus, Provenance
 from record.document import (
     DocumentRecord,
     MedicationRequest,
@@ -104,6 +108,7 @@ TEXT = {
     "not_parsed": "No values were extracted from this document; "
     "its pages are shown as they were read.",
     "page": "Page",
+    "source": "Source",
     "footer": "Values are shown exactly as printed on the document. Values "
     "marked derived were computed by code from the printed text. "
     "This page is not medical advice.",
@@ -117,6 +122,30 @@ def _t(key: str) -> str:
 def _v(value) -> str:
     """A record value in an element of its own."""
     return f'<span class="v">{esc(value)}</span>'
+
+
+def citation_text(c: Citation) -> str:
+    """Where a value was read, as "p2:3" or "p2:3-4"."""
+    lines = (
+        f"{c.first_line}" if c.first_line == c.last_line
+        else f"{c.first_line}-{c.last_line}"
+    )  # fmt: skip
+    return f"p{c.page}:{lines}"
+
+
+def _src(c: Citation, cite: bool) -> str:
+    """A value's source after it, in the print layout; '' otherwise."""
+    if not cite:
+        return ""
+    return f' <cite class="src">{esc(citation_text(c))}</cite>'
+
+
+def _src_cell(c: Citation, cite: bool) -> str:
+    return f'<td class="src">{esc(citation_text(c))}</td>' if cite else ""
+
+
+def _src_head(cite: bool) -> str:
+    return f"<th>{_t('source')}</th>" if cite else ""
 
 
 def _derived(inner: str) -> str:
@@ -188,21 +217,21 @@ def _cell(value: str | None) -> str:
     return f"<td>{esc(value)}</td>" if value is not None else "<td></td>"
 
 
-def _dl_row(label_key: str, value: PrintedText | None) -> str:
+def _dl_row(label_key: str, value: PrintedText | None, cite: bool = False) -> str:
     if value is None:
         return ""
-    return f"<dt>{_t(label_key)}</dt><dd>{esc(value.text)}</dd>"
+    return f"<dt>{_t(label_key)}</dt><dd>{esc(value.text)}{_src(value.citation, cite)}</dd>"
 
 
 # -------------------------------------------------------------------
 # Sections
 # -------------------------------------------------------------------
-def _patient(record: DocumentRecord) -> str:
+def _patient(record: DocumentRecord, cite: bool) -> str:
     if record.patient is None:
         return ""
     p = record.patient.printed
     rows = "".join(
-        _dl_row(k, getattr(p, k))
+        _dl_row(k, getattr(p, k), cite)
         for k in ("name", "age", "sex", "date_of_birth", "patient_id")
     )
     if not rows:
@@ -214,12 +243,12 @@ def _patient(record: DocumentRecord) -> str:
     )
 
 
-def _details(record: DocumentRecord) -> str:
+def _details(record: DocumentRecord, cite: bool) -> str:
     d = record.document
-    rows = [_dl_row("facility", d.printed.facility)]
-    rows += [_dl_row("clinician", c) for c in d.printed.clinicians]
+    rows = [_dl_row("facility", d.printed.facility, cite)]
+    rows += [_dl_row("clinician", c, cite) for c in d.printed.clinicians]
     rows += [
-        _dl_row(k, getattr(d.printed, k))
+        _dl_row(k, getattr(d.printed, k), cite)
         for k in ("report_date", "collection_date", "prescription_date")
     ]
     dates = d.derived
@@ -234,7 +263,7 @@ def _details(record: DocumentRecord) -> str:
     return f'<section data-item="document"><h2>{_t("details")}</h2><dl>{"".join(rows)}</dl></section>'
 
 
-def _observation_rows(o: Observation) -> str:
+def _observation_rows(o: Observation, cite: bool) -> str:
     p, dv = o.printed, o.derived
     computed = (
         _derived(esc(dv.flag_computed.value)) if dv.flag_computed is not None else ""
@@ -251,15 +280,17 @@ def _observation_rows(o: Observation) -> str:
         f"<tr{_row_attrs(o)}>"
         f"<td>{esc(p.test_name)}</td><td>{esc(p.value_text)}</td>{_cell(p.unit)}"
         f"<td>{ranges}</td>{_cell(p.flag_printed)}<td>{computed}</td><td>{converted}</td>"
-        "</tr>"
+        f"{_src_cell(p.citation, cite)}</tr>"
     )
     reasons = _reasons(o)
     if reasons:
-        row += f'<tr class="review"><td colspan="7">{reasons}</td></tr>'
+        row += (
+            f'<tr class="review"><td colspan="{8 if cite else 7}">{reasons}</td></tr>'
+        )
     return row
 
 
-def _observations(record: DocumentRecord) -> str:
+def _observations(record: DocumentRecord, cite: bool) -> str:
     if not record.observations:
         return ""
     panels: dict[str | None, list[Observation]] = {}
@@ -268,11 +299,11 @@ def _observations(record: DocumentRecord) -> str:
     head = "".join(
         f"<th>{_t(k)}</th>"
         for k in ("test", "result", "unit", "range", "flag", "computed", "converted")
-    )
+    ) + _src_head(cite)
     parts = [f"<section><h2>{_t('results')}</h2>"]
     for panel, rows in panels.items():
         title = esc(panel) if panel is not None else _t("no_panel")
-        body = "".join(_observation_rows(o) for o in rows)
+        body = "".join(_observation_rows(o, cite) for o in rows)
         parts.append(
             f"<h3>{title}</h3><table><thead><tr>{head}</tr></thead>"
             f"<tbody>{body}</tbody></table>"
@@ -293,12 +324,16 @@ def _schedule(m: MedicationRequest) -> str:
     return _derived("; ".join(bits)) if bits else ""
 
 
-def _medications(record: DocumentRecord) -> str:
+def _medications(record: DocumentRecord, cite: bool) -> str:
     if not record.medications:
         return ""
     keys = ("form", "medicine", "strength", "dose", "frequency", "route",
             "duration", "instructions")  # fmt: skip
-    head = "".join(f"<th>{_t(k)}</th>" for k in keys) + f"<th>{_t('derived')}</th>"
+    head = (
+        "".join(f"<th>{_t(k)}</th>" for k in keys)
+        + f"<th>{_t('derived')}</th>"
+        + _src_head(cite)
+    )
     rows = []
     for m in record.medications:
         p = m.printed
@@ -315,10 +350,14 @@ def _medications(record: DocumentRecord) -> str:
                 p.instructions,
             )  # fmt: skip
         )
-        rows.append(f"<tr{_row_attrs(m)}>{cells}<td>{_schedule(m)}</td></tr>")
+        rows.append(
+            f"<tr{_row_attrs(m)}>{cells}<td>{_schedule(m)}</td>"
+            f"{_src_cell(p.citation, cite)}</tr>"
+        )
         reasons = _reasons(m)
         if reasons:
-            rows.append(f'<tr class="review"><td colspan="9">{reasons}</td></tr>')
+            cols = 10 if cite else 9
+            rows.append(f'<tr class="review"><td colspan="{cols}">{reasons}</td></tr>')
     return (
         f"<section><h2>{_t('medicines')}</h2><table><thead><tr>{head}</tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table></section>"
@@ -331,21 +370,26 @@ def _list_section(title_key: str, entries: list[str]) -> str:
     return f"<section><h2>{_t(title_key)}</h2><ul>{''.join(entries)}</ul></section>"
 
 
-def _li(item: RecordItem, inner: str) -> str:
-    return f"<li{_row_attrs(item)}>{inner}{_reasons(item)}</li>"
+def _li(item: RecordItem, inner: str, cite: bool = False) -> str:
+    src = _src(item.printed.citation, cite)
+    return f"<li{_row_attrs(item)}>{inner}{src}{_reasons(item)}</li>"
 
 
-def _conditions(record: DocumentRecord) -> str:
+def _conditions(record: DocumentRecord, cite: bool) -> str:
     return _list_section(
         "conditions",
         [
-            _li(c, f"<strong>{_t(c.printed.kind.value)}</strong>: {_v(c.printed.text)}")
+            _li(
+                c,
+                f"<strong>{_t(c.printed.kind.value)}</strong>: {_v(c.printed.text)}",
+                cite,
+            )
             for c in record.conditions
         ],
     )
 
 
-def _remarks(record: DocumentRecord) -> str:
+def _remarks(record: DocumentRecord, cite: bool) -> str:
     entries = []
     for r in record.remarks:
         p = r.printed
@@ -356,32 +400,35 @@ def _remarks(record: DocumentRecord) -> str:
         else:
             where = f'<span class="muted">{_t("on_document")}</span>'
         entries.append(
-            _li(r, f"<strong>{_t(p.kind.value)}</strong> ({where}): {_v(p.text)}")
+            _li(r, f"<strong>{_t(p.kind.value)}</strong> ({where}): {_v(p.text)}", cite)
         )
     return _list_section("remarks", entries)
 
 
-def _vitals(record: DocumentRecord) -> str:
+def _vitals(record: DocumentRecord, cite: bool) -> str:
     if not record.vitals:
         return ""
-    head = "".join(f"<th>{_t(k)}</th>" for k in ("vital", "value", "unit"))
+    head = "".join(f"<th>{_t(k)}</th>" for k in ("vital", "value", "unit")) + _src_head(
+        cite
+    )
     rows = []
     for v in record.vitals:
         p = v.printed
         rows.append(
             f"<tr{_row_attrs(v)}><td>{esc(p.name)}</td><td>{esc(p.value_text)}</td>"
-            f"{_cell(p.unit)}</tr>"
+            f"{_cell(p.unit)}{_src_cell(p.citation, cite)}</tr>"
         )
         reasons = _reasons(v)
         if reasons:
-            rows.append(f'<tr class="review"><td colspan="3">{reasons}</td></tr>')
+            cols = 4 if cite else 3
+            rows.append(f'<tr class="review"><td colspan="{cols}">{reasons}</td></tr>')
     return (
         f"<section><h2>{_t('vitals')}</h2><table><thead><tr>{head}</tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table></section>"
     )
 
 
-def _allergies(record: DocumentRecord) -> str:
+def _allergies(record: DocumentRecord, cite: bool) -> str:
     entries = []
     for a in record.allergies:
         p = a.printed
@@ -391,25 +438,25 @@ def _allergies(record: DocumentRecord) -> str:
             inner += f' <span class="muted">({", ".join(extra)})</span>'
         if a.derived.no_known_allergies:
             inner += " " + _derived(_t("no_known_allergies"))
-        entries.append(_li(a, inner))
+        entries.append(_li(a, inner, cite))
     return _list_section("allergies", entries)
 
 
-def _others(record: DocumentRecord) -> str:
+def _others(record: DocumentRecord, cite: bool) -> str:
     procedures = [
         _li(p, _v(p.printed.name)
-            + (f" ({_v(p.printed.date.text)})" if p.printed.date else ""))
+            + (f" ({_v(p.printed.date.text)})" if p.printed.date else ""), cite)
         for p in record.procedures
     ]  # fmt: skip
     encounters = [
         _li(e, _v(e.printed.kind)
-            + (f" ({_v(e.printed.date.text)})" if e.printed.date else ""))
+            + (f" ({_v(e.printed.date.text)})" if e.printed.date else ""), cite)
         for e in record.encounters
     ]  # fmt: skip
     imaging = [
         _li(i, " ".join(_v(x) for x in (i.printed.modality, i.printed.body_site,
                                          i.printed.finding, i.printed.impression)
-                        if x is not None))
+                        if x is not None), cite)
         for i in record.imaging_findings
     ]  # fmt: skip
     return (
@@ -445,31 +492,40 @@ def _banner(record: DocumentRecord) -> str:
     )
 
 
-def document_html(record: DocumentRecord, *, parsed: bool = True) -> str:
+def document_body(
+    record: DocumentRecord, *, parsed: bool = True, cite: bool = False
+) -> tuple[str, str]:
     """
-    The document's view as a whole HTML page. `parsed` is False when the
-    record holds the page transcriptions only (type other, or no parse
-    succeeded); the pages are shown then.
+    The document's view: its title and the body's HTML. `parsed` is False
+    when the record holds the page transcriptions only (type other, or no
+    parse succeeded); the pages are shown then. `cite` adds each value's
+    source, for the print layout.
     """
     kind = record.document.type
     title = TEXT.get(kind.value, TEXT["title"])
     body = [
         f"<h1>{esc(title)}</h1>",
         _banner(record),
-        _patient(record),
-        _details(record),
+        _patient(record, cite),
+        _details(record, cite),
     ]
     if parsed and kind is not DocumentType.OTHER:
         body += [
-            _observations(record),
-            _medications(record),
-            _conditions(record),
-            _remarks(record),
-            _vitals(record),
-            _allergies(record),
-            _others(record),
+            _observations(record, cite),
+            _medications(record, cite),
+            _conditions(record, cite),
+            _remarks(record, cite),
+            _vitals(record, cite),
+            _allergies(record, cite),
+            _others(record, cite),
         ]
     else:
         body.append(_transcription(record))
     body.append(f"<footer>{_t('footer')}</footer>")
-    return page(title, "\n".join(b for b in body if b))
+    return title, "\n".join(b for b in body if b)
+
+
+def document_html(record: DocumentRecord, *, parsed: bool = True) -> str:
+    """The document's view as a whole HTML page (document_body)."""
+    title, body = document_body(record, parsed=parsed)
+    return page(title, body)

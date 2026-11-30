@@ -60,6 +60,7 @@ from pydantic import ValidationError
 from record.document import DocumentRecord
 from record.review import ReviewError, ReviewRequest, apply_review, reviewed_view
 from views.document import document_html
+from views.print_layout import document_print_html, summary_print_html
 
 
 # -------------------------------------------------------------------
@@ -180,6 +181,20 @@ class ReviewedViewRequest(BaseModel):
     record: dict
 
 
+class DocumentPrintRequest(BaseModel):
+    record: dict
+    status: str
+    version: str
+    printed_at: datetime
+
+
+class SummaryPrintRequest(BaseModel):
+    html: str
+    statuses: dict[str, str]
+    version: str
+    printed_at: datetime
+
+
 # -------------------------------------------------------------------
 # Clinician review
 # -------------------------------------------------------------------
@@ -236,6 +251,52 @@ def review_apply_endpoint(req: ReviewApplyRequest):
         "original": result.original,
         "flagged": result.flagged,
     }
+
+
+@app.post(
+    "/internal/print-view/document", dependencies=[Depends(require_internal_token)]
+)
+def document_print_endpoint(req: DocumentPrintRequest):
+    """
+    A document's page in its print layout, from its stored record as
+    clinicians reviewed it: every value with its page and lines, and a
+    header with the version, the time printed and the document's state.
+    Reads, writes and logs nothing, like reviewed-view. See
+    docs/adr/0015-patient-records-on-the-desktop.md.
+    """
+    try:
+        view = reviewed_view(DocumentRecord.model_validate(req.record))
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="the record is not valid") from None
+    html = document_print_html(
+        view,
+        parsed=view.patient is not None,
+        status=req.status,
+        version=req.version,
+        printed_at=req.printed_at,
+    )
+    return {"html": html}
+
+
+@app.post(
+    "/internal/print-view/summary", dependencies=[Depends(require_internal_token)]
+)
+def summary_print_endpoint(req: SummaryPrintRequest):
+    """
+    The stored patient summary in its print layout: its header gains the
+    version, the time printed and each listed document's state now.
+    Reads, writes and logs nothing.
+    """
+    try:
+        html = summary_print_html(
+            req.html,
+            statuses=req.statuses,
+            version=req.version,
+            printed_at=req.printed_at,
+        )
+    except ValueError:
+        raise HTTPException(status_code=422, detail="not a summary page") from None
+    return {"html": html}
 
 
 @app.post("/internal/reviewed-view", dependencies=[Depends(require_internal_token)])

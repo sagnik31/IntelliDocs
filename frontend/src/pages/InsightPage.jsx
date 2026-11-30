@@ -4,6 +4,7 @@ import { useParams, useSearchParams, Link } from "react-router";
 import {
   completeAudit,
   fetchDocument,
+  fetchDocumentPrint,
   fetchDocumentRecord,
   getInsight,
   isTransient,
@@ -29,6 +30,7 @@ import ProcessingPanel from "../components/ProcessingPanel.jsx";
 import TracePanel from "../components/TracePanel.jsx";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import HtmlFrame from "../components/HtmlFrame.jsx";
+import PrintButton from "../components/PrintButton.jsx";
 import RecordView from "../components/RecordView.jsx";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 
@@ -287,7 +289,10 @@ function InsightPage() {
 
   return (
     <div className="bg-white rounded-xl shadow p-6">
-      <h1 className="text-xl font-semibold mb-2">{doc?.original_name || "Document"}</h1>
+      <div className="flex items-start justify-between gap-4 mb-2">
+        <h1 className="text-xl font-semibold">{doc?.original_name || "Document"}</h1>
+        {processed && record && <PrintButton load={() => fetchDocumentPrint(id)} title="Document" />}
+      </div>
       <p className="text-sm text-slate-600 mb-4">
         {doc?.uploaded_by_name && <>Uploaded by {doc.uploaded_by_name} · </>}
         Document ID: <span className="font-mono">{id}</span>

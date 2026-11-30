@@ -277,6 +277,17 @@ export function fetchProcessing(documentId) {
 // The document's full trace: { document_id, runs, run, steps, prompts }, for
 // the latest run or the one runId names. Each call is audited as a read of
 // patient data. See docs/adr/0006-durable-traceable-runs.md.
+// A page in its print layout, as {html}: the document's page or the
+// patient summary, with every value's page and lines. Each read is
+// audited. See docs/adr/0015-patient-records-on-the-desktop.md.
+export function fetchDocumentPrint(documentId) {
+  return apiRequest(`/documents/${enc(documentId)}/print`);
+}
+
+export function fetchSummaryPrint(patientId) {
+  return apiRequest(`/patients/${enc(patientId)}/summary/print`);
+}
+
 // Replay a step of the document's trace (the AI service runs it in the
 // worker's turn); poll fetchReplay for its state and, once done, the
 // comparison. See docs/adr/0006-durable-traceable-runs.md.

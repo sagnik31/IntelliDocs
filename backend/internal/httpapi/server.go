@@ -522,6 +522,18 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// /documents/{id}/print: the page in its print layout (print.go)
+	if len(parts) == 2 && parts[1] == "print" {
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if s.permit(w, r, authz.DocumentRead) {
+			s.handlePrintDocument(w, r, docID)
+		}
+		return
+	}
+
 	// /documents/{id}/record: the structured record with its citations
 	if len(parts) == 2 && parts[1] == "record" {
 		if r.Method != http.MethodGet {

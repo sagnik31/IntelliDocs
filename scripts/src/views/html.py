@@ -29,6 +29,17 @@ dd { margin: 0; }
 .muted { color: #666; }
 .lines div { font-family: Consolas, monospace; white-space: pre-wrap; }
 footer { margin-top: 32px; font-size: 0.85em; color: #666; }
+cite.src, td.src { font-style: normal; font-size: 0.85em; color: #555; white-space: nowrap; }
+.print-header { border: 1px solid #C4C4C4; padding: 6px 12px; margin-bottom: 16px; }
+.print-header p { margin: 2px 0; }
+@media print {
+  body { margin: 0; font-size: 10pt; }
+  .review, .banner { background: none; }
+  .banner, .print-header { border-color: #888; }
+  tr, li, dl, .reasons-block { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  thead { display: table-header-group; }
+}
 """
 
 

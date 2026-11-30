@@ -43,6 +43,8 @@ const (
 	actRecordViewed      = "record_viewed"
 	actSummaryViewed     = "summary_viewed"
 	actSummaryRequested  = "summary_requested"
+	actSummaryPrinted    = "summary_printed"
+	actDocumentPrinted   = "document_printed"
 	actAuditViewed       = "audit_viewed"
 	targetPatient        = "patient"
 	targetDocument       = "document"
@@ -92,7 +94,7 @@ var auditedSegments = map[string]bool{
 	"admin": true, "users": true, "reset-link": true, "audit": true, "runs": true,
 	"patients": true, "documents": true, "summary": true, "insight": true, "record": true,
 	"reprocess": true, "file": true, "processing": true, "trace": true, "review": true,
-	"queue": true, "sign-off": true, "audit-complete": true,
+	"queue": true, "sign-off": true, "audit-complete": true, "print": true,
 }
 
 // auditedPath is a refused request's path as the audit log keeps it: the

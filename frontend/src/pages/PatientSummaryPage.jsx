@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import {
   fetchPatient,
   fetchPatientSummary,
+  fetchSummaryPrint,
   isTransient,
   pollDelay,
   triggerPatientSummary,
@@ -12,6 +13,7 @@ import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import HtmlFrame from "../components/HtmlFrame.jsx";
+import PrintButton from "../components/PrintButton.jsx";
 import { citeLink } from "../record/recordView.js";
 
 // One patient's cumulative summary, built from their processed documents.
@@ -117,18 +119,23 @@ function PatientSummaryPage() {
                 ? `Last updated ${new Date(summary.updated_at).toLocaleString()}`
                 : "Combines every processed document into one summary."}
             </p>
-            <button
-              onClick={handleGenerate}
-              hidden={!can(user, PERM.summaryGenerate)}
-              disabled={processing || starting || !summary}
-              className="px-4 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {processing
-                ? "Generating..."
-                : status === "none"
-                  ? "Generate summary"
-                  : "Regenerate"}
-            </button>
+            <span className="flex items-start gap-2">
+              {summary?.insights_html && (
+                <PrintButton load={() => fetchSummaryPrint(id)} title="Patient summary" />
+              )}
+              <button
+                onClick={handleGenerate}
+                hidden={!can(user, PERM.summaryGenerate)}
+                disabled={processing || starting || !summary}
+                className="px-4 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
+              >
+                {processing
+                  ? "Generating..."
+                  : status === "none"
+                    ? "Generate summary"
+                    : "Regenerate"}
+              </button>
+            </span>
           </div>
 
           <ApiErrorNotice error={error} backTo="/patients" />

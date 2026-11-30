@@ -1,13 +1,8 @@
 import React, { useRef, useState } from "react";
+import { framedDocument } from "../record/print.js";
 
-// Model output is untrusted: a document could carry instructions that make
-// the model emit, say, an <img> pointing at another server with patient data
-// in its URL. This policy lets the frame use its own inline styles and
-// nothing else, so it cannot load images, fonts, styles or frames from
-// anywhere. Placed before the document, the parser puts it in <head>.
-const CONTENT_POLICY =
-  '<meta http-equiv="Content-Security-Policy" ' +
-  "content=\"default-src 'none'; style-src 'unsafe-inline'\">";
+// The frame's content policy (record/print.js) loads nothing from anywhere:
+// model output is untrusted.
 
 // Renders AI-generated HTML (a full document with its own <style>) in a
 // sandboxed iframe: its CSS cannot leak into the app, and scripts in it
@@ -53,7 +48,7 @@ function HtmlFrame({ html, title, onCite }) {
     <iframe
       ref={frameRef}
       title={title}
-      srcDoc={CONTENT_POLICY + html}
+      srcDoc={framedDocument(html)}
       sandbox="allow-same-origin"
       onLoad={handleLoad}
       className="w-full border-0"

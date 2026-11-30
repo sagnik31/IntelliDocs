@@ -28,10 +28,11 @@ import (
 //	POST /patients/{id}/documents   upload one (multipart, field "file")
 //	GET  /patients/{id}/summary     the patient summary and its status
 //	POST /patients/{id}/summary     (re)build it in the background
+//	GET  /patients/{id}/summary/print  the summary in its print layout (print.go)
 
 func (s *Server) handlePatientByID(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/patients/"), "/")
-	if parts[0] == "" || len(parts) > 2 {
+	if parts[0] == "" || len(parts) > 3 {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
@@ -48,12 +49,16 @@ func (s *Server) handlePatientByID(w http.ResponseWriter, r *http.Request) {
 			http.MethodPatch:  {authz.PatientWrite, func(w http.ResponseWriter, r *http.Request) { s.handleUpdatePatient(w, r, id) }},
 			http.MethodDelete: {authz.PatientDelete, func(w http.ResponseWriter, r *http.Request) { s.handleDeletePatient(w, r, id) }},
 		}
-	case parts[1] == "documents":
+	case len(parts) == 2 && parts[1] == "documents":
 		routes = map[string]methodRoute{
 			http.MethodGet:  {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleListPatientDocuments(w, r, id) }},
 			http.MethodPost: {authz.DocumentUpload, func(w http.ResponseWriter, r *http.Request) { s.handleUploadDocument(w, r, id) }},
 		}
-	case parts[1] == "summary":
+	case len(parts) == 3 && parts[1] == "summary" && parts[2] == "print":
+		routes = map[string]methodRoute{
+			http.MethodGet: {authz.SummaryRead, func(w http.ResponseWriter, r *http.Request) { s.handlePrintSummary(w, r, id) }},
+		}
+	case len(parts) == 2 && parts[1] == "summary":
 		routes = map[string]methodRoute{
 			http.MethodGet:  {authz.SummaryRead, func(w http.ResponseWriter, r *http.Request) { s.handleGetPatientSummary(w, r, id) }},
 			http.MethodPost: {authz.SummaryGenerate, func(w http.ResponseWriter, r *http.Request) { s.handleGeneratePatientSummary(w, r, id) }},
