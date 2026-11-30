@@ -1,0 +1,59 @@
+// src/record/documents.js
+//
+// The documents list's filters: read from the page's address, written back
+// to it, and turned into the API's query. One list of every document, with
+// a filter for what needs attention and one for the optional audit samples.
+// See docs/adr/0015-patient-records-on-the-desktop.md and
+// docs/adr/0011-clinician-review.md.
+import { STATUS_LABELS, statusLabel } from "./review.js";
+
+export const DOCUMENT_STATUSES = Object.keys(STATUS_LABELS);
+
+const ID = /^[0-9a-fA-F-]{36}$/;
+
+// The filter in a page address's search part (a URLSearchParams); anything
+// unknown is dropped, so a bad link shows every document.
+export function readFilter(params) {
+  const patient = params.get("patient") || "";
+  const status = params.get("status") || "";
+  const attention = params.get("attention") === "1";
+  const audit = !attention && params.get("audit") === "1";
+  return {
+    patient: ID.test(patient) ? patient : "",
+    status: DOCUMENT_STATUSES.includes(status) ? status : "",
+    attention,
+    audit,
+  };
+}
+
+// The filter as a search string ("" or "?status=failed&attention=1"), for
+// the page's address and the API's.
+export function filterSearch(filter) {
+  const q = new URLSearchParams();
+  if (filter.patient) q.set("patient", filter.patient);
+  if (filter.status) q.set("status", filter.status);
+  if (filter.attention) q.set("attention", "1");
+  else if (filter.audit) q.set("audit", "1");
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}
+
+// Where a document stands, in plain words, as the list shows it.
+export function entryLabel(entry) {
+  if (entry.status === "checks_passed" && entry.audit_open) return "Audit sample (optional): check every value";
+  if (entry.status === "failed") return "Failed: try again";
+  if (entry.status === "needs_review") {
+    const n = entry.flagged;
+    if (n === 0) return "Reviewed, waiting for a sign-off";
+    return n === 1 ? "Needs review: 1 value" : `Needs review: ${n} values`;
+  }
+  return statusLabel(entry.status);
+}
+
+// Where an entry opens: in review mode when it has values to review or an
+// open audit, else its page (a failed one offers Try again there).
+export function entryLink(entry) {
+  const page = `/insights/${encodeURIComponent(entry.document_id)}`;
+  const review = entry.status === "needs_review" || (entry.status === "checks_passed" && entry.audit_open);
+  return review ? `${page}?review=1` : page;
+}

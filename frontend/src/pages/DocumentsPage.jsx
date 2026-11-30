@@ -1,0 +1,174 @@
+// src/pages/DocumentsPage.jsx
+//
+// Every document the person may see, across patients, newest first, with
+// its patient, status and date. It filters by patient, by status, by what
+// needs attention (flagged documents to review and sign off, and failed
+// ones to try again) and by the optional audit samples. The filter lives in
+// the address, so a link (a notification's, say) opens it filtered. See
+// docs/adr/0015-patient-records-on-the-desktop.md and
+// docs/adr/0011-clinician-review.md.
+import React, { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { fetchDocuments, fetchPatients } from "../api/client.js";
+import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import { DOCUMENT_STATUSES, entryLabel, entryLink, filterSearch, readFilter } from "../record/documents.js";
+import { statusLabel } from "../record/review.js";
+
+const LABEL_COLOURS = {
+  needs_review: "text-amber-800",
+  failed: "text-red-700",
+  checks_passed: "text-sky-800",
+  verified: "text-emerald-800",
+};
+
+const TYPE_LABELS = { lab_report: "Lab report", prescription: "Prescription", other: "Other" };
+
+function chip(on) {
+  return `px-3 py-1 rounded border ${on ? "border-blue-600 bg-blue-50" : "border-slate-300"}`;
+}
+
+function DocumentsPage() {
+  const [params, setParams] = useSearchParams();
+  const filter = readFilter(params);
+  const search = filterSearch(filter);
+  const [entries, setEntries] = useState(null);
+  const [patients, setPatients] = useState([]);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setEntries(null);
+    setError(null);
+    fetchDocuments(search)
+      .then((data) => !cancelled && setEntries(data.documents))
+      .catch((err) => !cancelled && setError(err));
+    return () => {
+      cancelled = true;
+    };
+  }, [search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPatients()
+      .then((data) => !cancelled && setPatients(Array.isArray(data) ? data : []))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function update(change) {
+    setParams(new URLSearchParams(filterSearch({ ...filter, ...change })), { replace: true });
+  }
+
+  const all = !filter.attention && !filter.audit;
+
+  return (
+    <div className="bg-white rounded-xl shadow p-6">
+      <h1 className="text-xl font-semibold mb-3">Documents</h1>
+      <div className="flex flex-wrap items-center gap-2 text-sm mb-3">
+        <button type="button" className={chip(all)} aria-pressed={all} onClick={() => update({ attention: false, audit: false })}>
+          All
+        </button>
+        <button
+          type="button"
+          className={chip(filter.attention)}
+          aria-pressed={filter.attention}
+          onClick={() => update({ attention: true, audit: false })}
+        >
+          Needs attention
+        </button>
+        <button
+          type="button"
+          className={chip(filter.audit)}
+          aria-pressed={filter.audit}
+          onClick={() => update({ attention: false, audit: true })}
+        >
+          Audit samples (optional)
+        </button>
+        <label className="ml-2">
+          <span className="sr-only">Patient</span>
+          <select
+            value={filter.patient}
+            onChange={(e) => update({ patient: e.target.value })}
+            className="border rounded px-2 py-1"
+          >
+            <option value="">Every patient</option>
+            {patients.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.full_name}
+                {p.mrn ? ` (${p.mrn})` : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">Status</span>
+          <select
+            value={filter.status}
+            onChange={(e) => update({ status: e.target.value })}
+            className="border rounded px-2 py-1"
+          >
+            <option value="">Any status</option>
+            {DOCUMENT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {statusLabel(s)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="text-sm text-slate-600 mb-4">
+        {filter.audit
+          ? "Documents that passed every check, drawn at random for a person to read in full. Checking them is optional; it measures how often a wrong value passes the checks."
+          : filter.attention
+            ? "Documents with values the checks could not confirm, to review and sign off, and runs that failed, to try again. A document that passed every check needs no sign-off and is not listed here."
+            : "Every document, newest first. A document that passed every check has not been read by a person."}
+      </p>
+      <ApiErrorNotice error={error} />
+      {!entries && !error && <p className="text-sm text-slate-600">Loading…</p>}
+      {entries && entries.length === 0 && (
+        <p className="text-sm text-slate-600">
+          {filter.attention ? "Nothing needs attention." : filter.audit ? "No audit sample is open." : "No documents match."}
+        </p>
+      )}
+      {entries && entries.length > 0 && (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-slate-500 border-b">
+              <th className="py-1 pr-2">Uploaded</th>
+              <th className="py-1 pr-2">Patient</th>
+              <th className="py-1 pr-2">Document</th>
+              <th className="py-1">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((e) => (
+              <tr key={e.document_id} className="border-b border-slate-100 align-top">
+                <td className="py-2 pr-2 whitespace-nowrap">{(e.uploaded_at || "").slice(0, 10)}</td>
+                <td className="py-2 pr-2">
+                  <Link to={`/patients/${e.patient_id}`} className="text-blue-600 hover:underline">
+                    {e.patient_name}
+                  </Link>
+                  {e.patient_mrn && <div className="text-xs text-slate-500 font-mono">{e.patient_mrn}</div>}
+                </td>
+                <td className="py-2 pr-2">
+                  <Link to={entryLink(e)} className="text-blue-600 hover:underline">
+                    {e.original_name}
+                  </Link>
+                  <div className="text-xs text-slate-500">
+                    {TYPE_LABELS[e.document_type] || "Not yet read"}
+                    {e.document_date ? ` · ${e.document_date}` : " · undated"}
+                  </div>
+                </td>
+                <td className={`py-2 ${LABEL_COLOURS[e.status] || "text-slate-700"}`}>{entryLabel(e)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+export default DocumentsPage;

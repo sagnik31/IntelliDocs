@@ -13,7 +13,7 @@ import StaffPage from "./pages/StaffPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
 import RunsPage from "./pages/RunsPage.jsx";
 import RunPage from "./pages/RunPage.jsx";
-import ReviewQueuePage from "./pages/ReviewQueuePage.jsx";
+import DocumentsPage from "./pages/DocumentsPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import DesktopNotice from "./components/DesktopNotice.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
@@ -47,8 +47,13 @@ function Nav() {
               Patients
             </Link>
           )}
-          {can(user, PERM.reviewWrite) && (
-            <Link to="/review" className="hover:underline">
+          {can(user, PERM.documentRead) && (
+            <Link to="/documents" className="hover:underline">
+              Documents
+            </Link>
+          )}
+          {can(user, PERM.documentRead) && (
+            <Link to="/documents?attention=1" className="hover:underline">
               Needs attention
             </Link>
           )}
@@ -108,7 +113,9 @@ function AppRoutes() {
       <Route path="/patients/:id" element={<RequireAuth perm={PERM.patientRead}><PatientPage /></RequireAuth>} />
       <Route path="/patients/:id/summary" element={<RequireAuth perm={PERM.summaryRead}><PatientSummaryPage /></RequireAuth>} />
       <Route path="/insights/:id" element={<RequireAuth perm={PERM.documentRead}><InsightPage /></RequireAuth>} />
-      <Route path="/review" element={<RequireAuth perm={PERM.reviewWrite}><ReviewQueuePage /></RequireAuth>} />
+      <Route path="/documents" element={<RequireAuth perm={PERM.documentRead}><DocumentsPage /></RequireAuth>} />
+      {/* The review queue became the documents list's "needs attention" filter. */}
+      <Route path="/review" element={<Navigate to="/documents?attention=1" replace />} />
       {!desktop && (
         <Route path="/admin/staff" element={<RequireAuth perm={PERM.staffManage}><StaffPage /></RequireAuth>} />
       )}

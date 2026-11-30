@@ -81,7 +81,7 @@ type Store interface {
 	GetOrgRun(ctx context.Context, orgID, runID string) (*db.OrgRun, []db.OrgStep, error)
 
 	// Clinician review (review.go)
-	ListReviewQueue(ctx context.Context, orgID string, audits bool) ([]db.ReviewQueueEntry, error)
+	ListDocuments(ctx context.Context, orgID string, f db.DocumentFilter) ([]db.DocumentEntry, error)
 	ApplyReview(ctx context.Context, orgID, docID string, recordUpdatedAt time.Time, rv db.RecordReview, ev *db.AuditEvent) (time.Time, error)
 	CompleteAudit(ctx context.Context, orgID, docID, userID string, at time.Time, ev *db.AuditEvent) error
 	SignOff(ctx context.Context, orgID, docID string, recordUpdatedAt, at time.Time, ev *db.AuditEvent) error
@@ -235,12 +235,12 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.PatientWrite, s.handleCreatePatient},
 	})))
 	s.mux.HandleFunc("/patients/", s.withSession(s.handlePatientByID))
-	// /documents/{id} (GET, DELETE) and its /insight, /record, /reprocess, /review
-	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
-	// The documents that need attention, or the open audit samples (review.go)
-	s.mux.HandleFunc("/review/queue", s.withSession(s.byMethod(map[string]methodRoute{
-		http.MethodGet: {authz.ReviewWrite, s.handleReviewQueue},
+	// Every document, with filters (documents_list.go); /documents/{id}
+	// (GET, DELETE) and its /insight, /record, /reprocess, /review
+	s.mux.HandleFunc("/documents", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodGet: {authz.DocumentRead, s.handleListDocuments},
 	})))
+	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
 
 	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.withDesktopRoutes(s.mux))))
 	if cfg.StaticDir != "" {

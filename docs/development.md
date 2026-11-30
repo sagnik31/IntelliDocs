@@ -26,7 +26,7 @@ frontend/
   src/components/        shared components (sandboxed HTML viewer, record view and source page, processing and trace panels, sessions list, idle warning)
   src/record/            what the record view, processing and trace panels show: values, derived values, citations, steps (with tests)
   src/auth/              the logged-in account (AuthProvider), permissions, the route guard, and the login links (with tests)
-  src/pages/             login, set password, account, staff, audit log, pipeline runs, patients, patient, document, patient summary, review queue
+  src/pages/             login, set password, account, staff, audit log, pipeline runs, patients, patient, documents list, document, patient summary
 scripts/
   src/insights_service.py    FastAPI service; starts the document worker
   src/document_jobs.py       the document job queue: claims, leases, the worker

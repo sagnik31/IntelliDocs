@@ -34,7 +34,7 @@ VALUES ($1, 1, $2, $3)`, d.ID, flaggedRecord, at); err != nil {
 	return me, d
 }
 
-func TestTheReviewQueueCountsFlaggedValuesAndStaysInTheOrganisation(t *testing.T) {
+func TestTheDocumentsListCountsFlaggedValuesFiltersAndStaysInTheOrganisation(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
 	at := time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC)
@@ -63,30 +63,57 @@ func TestTheReviewQueueCountsFlaggedValuesAndStaysInTheOrganisation(t *testing.T
 
 	// Needs attention: flagged and failed documents, never one that passed
 	// every check, which is done.
-	queue, err := s.ListReviewQueue(ctx, me.OrgID, false)
+	// Newest upload first.
+	for i, id := range []string{d.ID, older.ID, done.ID, passed.ID, failed.ID} {
+		if _, err := s.pool.Exec(ctx, `UPDATE documents SET uploaded_at = $2 WHERE id = $1`, id,
+			at.Add(time.Duration(i)*time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	queue, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(queue) != 3 || queue[0].DocumentID != older.ID || queue[1].DocumentID != d.ID ||
-		queue[2].DocumentID != failed.ID || queue[2].Reason != "failed" {
+	if len(queue) != 3 || queue[0].DocumentID != failed.ID || queue[0].Status != "failed" ||
+		queue[1].DocumentID != older.ID || queue[2].DocumentID != d.ID {
 		t.Fatalf("queue = %+v", queue)
 	}
-	e := queue[1]
+	e := queue[2]
 	// document, patient, obs-1 and med-1; a page line saying the same
 	// words doesn't count.
-	if e.Flagged != 4 || e.Reason != "needs_review" || e.PatientMRN != "SH-1" || e.DocumentType == nil ||
-		*e.DocumentType != "lab_report" || *e.DocumentDate != "2025-03-03" || !e.QueuedAt.Equal(at) {
+	if e.Flagged != 4 || e.Status != "needs_review" || e.PatientMRN == nil || *e.PatientMRN != "SH-1" ||
+		e.DocumentType == nil || *e.DocumentType != "lab_report" || *e.DocumentDate != "2025-03-03" ||
+		e.StatusSince == nil || !e.StatusSince.Equal(at) {
 		t.Errorf("entry = %+v", e)
 	}
-	if queue[0].Flagged != 0 {
-		t.Errorf("a document without a record has %d flagged", queue[0].Flagged)
+	if queue[1].Flagged != 0 {
+		t.Errorf("a document without a record has %d flagged", queue[1].Flagged)
+	}
+
+	// Every document of the organisation, newest first, and the filters.
+	all, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{})
+	if err != nil || len(all) != 5 || all[0].DocumentID != failed.ID || all[4].DocumentID != d.ID {
+		t.Fatalf("all = %+v (%v)", all, err)
+	}
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Status: "checks_passed"}); len(got) != 1 || got[0].DocumentID != passed.ID {
+		t.Errorf("status filter = %+v", got)
+	}
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{PatientID: p.ID, Status: "verified"}); len(got) != 1 || got[0].DocumentID != done.ID {
+		t.Errorf("patient and status filter = %+v", got)
+	}
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{PatientID: theirs.PatientID}); len(got) != 0 {
+		t.Errorf("another organisation's patient = %+v", got)
+	}
+	plain := mustDocument(t, s, p, me, "g.pdf")
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Status: "not_started"}); len(got) != 1 || got[0].DocumentID != plain.ID || got[0].StatusSince != nil {
+		t.Errorf("not started = %+v", got)
 	}
 
 	if _, err := s.SoftDeleteDocument(ctx, me.OrgID, older.ID, me.ID, at, nil); err != nil {
 		t.Fatal(err)
 	}
-	if queue, _ = s.ListReviewQueue(ctx, me.OrgID, false); len(queue) != 2 {
-		t.Errorf("a deleted document is still queued: %+v", queue)
+	if queue, _ = s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true}); len(queue) != 2 {
+		t.Errorf("a deleted document is still listed: %+v", queue)
 	}
 }
 
@@ -188,8 +215,8 @@ func TestAReviewedDocumentIsQueuedUntilSignedOff(t *testing.T) {
 		ev(me.OrgID, me.ID, "field_confirmed")); err != nil {
 		t.Fatal(err)
 	}
-	queue, _ := s.ListReviewQueue(ctx, me.OrgID, false)
-	if len(queue) != 1 || queue[0].Reason != "needs_review" || queue[0].Flagged != 0 {
+	queue, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true})
+	if len(queue) != 1 || queue[0].Status != "needs_review" || queue[0].Flagged != 0 {
 		t.Fatalf("queue = %+v", queue)
 	}
 	if err := signOff(at); !errors.Is(err, ErrReviewConflict) {
@@ -212,7 +239,7 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	at := time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC)
 	me, d := reviewFixture(t, s, "checks_passed", at)
 
-	queue, err := s.ListReviewQueue(ctx, me.OrgID, false)
+	queue, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true})
 	if err != nil || len(queue) != 0 {
 		t.Fatalf("a document that passed every check needs attention: %+v (%v)", queue, err)
 	}
@@ -246,7 +273,7 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	if ins.Status != "verified" || ins.UpdatedAt == nil || !ins.UpdatedAt.Equal(done) {
 		t.Errorf("insight = %+v", ins)
 	}
-	if queue, _ = s.ListReviewQueue(ctx, me.OrgID, false); len(queue) != 0 {
+	if queue, _ = s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true}); len(queue) != 0 {
 		t.Errorf("a signed-off document is still queued: %+v", queue)
 	}
 	if err := s.SignOff(ctx, me.OrgID, d.ID, at.Add(time.Minute), done, ev(me.OrgID, me.ID, "document_signed_off")); !errors.Is(err, ErrNotAwaitingSignOff) {

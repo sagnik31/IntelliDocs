@@ -18,11 +18,9 @@ import {
   isPdfName,
   needsAttention,
   originalFileUrl,
-  queueLabel,
   STATUS_LABELS,
   statusLabel,
   reprocessQuestion,
-  reviewLink,
   reviewNote,
   reviewedCount,
   statusAfterReview,
@@ -150,16 +148,6 @@ test("a document is signed off once it passed its checks or nothing flagged is l
   assert.equal(awaitsSignOff("ready", reviewed), false);
 });
 
-test("queue entries say what waits", () => {
-  assert.equal(queueLabel({ reason: "needs_review", flagged: 1 }), "1 value to review");
-  assert.equal(queueLabel({ reason: "needs_review", flagged: 3 }), "3 values to review");
-  assert.equal(queueLabel({ reason: "needs_review", flagged: 0 }), "reviewed, awaiting sign-off");
-  assert.match(queueLabel({ reason: "audit", flagged: 0 }), /audit sample \(optional\)/);
-  assert.equal(queueLabel({ reason: "failed", flagged: 0 }), "failed: try again");
-  assert.equal(reviewLink({ document_id: "d1", reason: "failed" }), "/insights/d1");
-  assert.equal(reviewLink({ document_id: "d1", reason: "needs_review" }), "/insights/d1?review=1");
-});
-
 test("a document that passed every check is done, labelled as read by no person, never verified", () => {
   assert.equal(statusLabel("checks_passed"), "Passed every check, not read by a person");
   assert.equal(statusLabel("verified"), "Verified by a person");
@@ -176,11 +164,6 @@ test("the original opens at the cited page", () => {
   assert.equal(originalFileUrl("/api", "abc", null), "/api/documents/abc/file");
   assert.equal(originalFileUrl("/api", "a/b", 0), "/api/documents/a%2Fb/file");
   assert.ok(isPdfName("Report.PDF") && !isPdfName("scan.png") && !isPdfName(null));
-});
-
-test("every queue entry opens in review mode; an audit comes from the record", () => {
-  assert.equal(reviewLink({ document_id: "d1", reason: "needs_review" }), "/insights/d1?review=1");
-  assert.equal(reviewLink({ document_id: "d1", reason: "audit" }), "/insights/d1?review=1");
 });
 
 test("an open audit marks each value and counts what is left", () => {

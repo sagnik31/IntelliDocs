@@ -269,7 +269,7 @@ func TestAnAdminCantReview(t *testing.T) {
 	if rec := re.postJSON("/documents/"+re.doc+"/review", admin, body); rec.Code != http.StatusForbidden {
 		t.Fatalf("status = %d", rec.Code)
 	}
-	if rec := re.do(http.MethodGet, "/review/queue", admin, nil, ""); rec.Code != http.StatusForbidden {
+	if rec := re.do(http.MethodGet, "/documents?attention=1", admin, nil, ""); rec.Code != http.StatusForbidden {
 		t.Fatalf("queue status = %d", rec.Code)
 	}
 }
@@ -348,7 +348,7 @@ func TestAnAuditFailureStoresNoReview(t *testing.T) {
 	}
 }
 
-func TestTheReviewQueueListsWhatNeedsAttentionOldestFirst(t *testing.T) {
+func TestTheDocumentsListFiltersWhatNeedsAttentionNewestFirst(t *testing.T) {
 	re := newReviewEnv(t)
 	older := re.store.addDocument(re.patient, re.userID, "older.pdf")
 	at := recordTime.Add(-time.Hour)
@@ -363,25 +363,31 @@ func TestTheReviewQueueListsWhatNeedsAttentionOldestFirst(t *testing.T) {
 	failed := re.store.addDocument(re.patient, re.userID, "failed.pdf")
 	later := recordTime.Add(time.Hour)
 	re.store.insights[failed] = &db.Insight{DocumentID: failed, Status: "failed", UpdatedAt: &later}
-
-	rec := re.do(http.MethodGet, "/review/queue", re.auth, nil, "")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d", rec.Code)
+	for i, id := range []string{older, re.doc, done, theirs, passed, failed} {
+		re.store.documents[id].UploadedAt = recordTime.Add(time.Duration(i) * time.Minute)
 	}
-	resp := decodeJSON[struct {
-		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, rec)
+	list := func(query string) []db.DocumentEntry {
+		t.Helper()
+		rec := re.do(http.MethodGet, "/documents"+query, re.auth, nil, "")
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: status = %d", query, rec.Code)
+		}
+		return decodeJSON[struct {
+			Documents []db.DocumentEntry `json:"documents"`
+		}](t, rec).Documents
+	}
+
 	// Needs attention: flagged and failed, never one that passed every check.
-	if len(resp.Documents) != 3 || resp.Documents[0].DocumentID != older || resp.Documents[0].Flagged != 3 ||
-		resp.Documents[1].DocumentID != re.doc || resp.Documents[2].DocumentID != failed ||
-		resp.Documents[2].Reason != "failed" {
-		t.Fatalf("queue = %+v", resp.Documents)
+	got := list("?attention=1")
+	if len(got) != 3 || got[0].DocumentID != failed || got[0].Status != "failed" ||
+		got[1].DocumentID != re.doc || got[2].DocumentID != older || got[2].Flagged != 3 {
+		t.Fatalf("attention = %+v", got)
 	}
 	ev := re.store.audit[len(re.store.audit)-1]
-	if ev.Action != actReviewQueueViewed || ev.Details["documents"] != 3 {
+	if ev.Action != actAllDocumentsListed || ev.Details["documents"] != 3 || ev.Details["attention"] != true {
 		t.Errorf("audit = %+v", ev)
 	}
-	// Both documents are one patient's: listed once, by id, never by name.
+	// The documents are one patient's: listed once, by id, never by name.
 	if ids, _ := ev.Details["patient_ids"].([]string); len(ids) != 1 || ids[0] != re.patient.ID {
 		t.Errorf("patient_ids = %v", ev.Details["patient_ids"])
 	}
@@ -389,12 +395,31 @@ func TestTheReviewQueueListsWhatNeedsAttentionOldestFirst(t *testing.T) {
 	if strings.Contains(string(raw), "SH-1") {
 		t.Errorf("audit details hold the MRN: %s", raw)
 	}
+
+	// Every document of the organisation, and the other filters.
+	if got = list(""); len(got) != 5 || got[0].DocumentID != failed || got[4].DocumentID != older {
+		t.Fatalf("all = %+v", got)
+	}
+	if got = list("?status=checks_passed"); len(got) != 1 || got[0].DocumentID != passed {
+		t.Errorf("status = %+v", got)
+	}
+	if got = list("?patient=" + re.patient.ID + "&status=verified"); len(got) != 1 || got[0].DocumentID != done {
+		t.Errorf("patient and status = %+v", got)
+	}
+	for _, bad := range []string{"?status=done", "?patient=x", "?attention=yes", "?attention=1&audit=1"} {
+		if rec := re.do(http.MethodGet, "/documents"+bad, re.auth, nil, ""); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: status = %d", bad, rec.Code)
+		}
+	}
+	if rec := re.do(http.MethodPost, "/documents", re.auth, nil, ""); rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("POST: status = %d", rec.Code)
+	}
 }
 
-func TestTheReviewQueueFailsClosedWhenItCantBeAudited(t *testing.T) {
+func TestTheDocumentsListFailsClosedWhenItCantBeAudited(t *testing.T) {
 	re := newReviewEnv(t)
 	re.store.failAudit = errTest
-	if rec := re.do(http.MethodGet, "/review/queue", re.auth, nil, ""); rec.Code != http.StatusInternalServerError {
+	if rec := re.do(http.MethodGet, "/documents?attention=1", re.auth, nil, ""); rec.Code != http.StatusInternalServerError {
 		t.Fatalf("status = %d", rec.Code)
 	}
 }

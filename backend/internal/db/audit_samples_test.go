@@ -34,15 +34,15 @@ func TestAnAuditSampleIsQueuedReviewedAsAnAuditAndFinished(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	queue, err := s.ListReviewQueue(ctx, me.OrgID, true)
+	queue, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(queue) != 1 || queue[0].Reason != "audit" || !queue[0].QueuedAt.Equal(at) {
+	if len(queue) != 1 || !queue[0].AuditOpen || queue[0].Status != "checks_passed" || queue[0].StatusSince == nil || !queue[0].StatusSince.Equal(at) {
 		t.Fatalf("audits = %+v", queue)
 	}
 	// An audit is optional work: it doesn't need attention.
-	if attention, _ := s.ListReviewQueue(ctx, me.OrgID, false); len(attention) != 0 {
+	if attention, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true}); len(attention) != 0 {
 		t.Fatalf("an audit sample needs attention: %+v", attention)
 	}
 
@@ -109,7 +109,7 @@ VALUES ($1, $2, $3, 'confirm', true, $4, $5)`, d.ID, run, item, me.ID, sampled.A
 	if open, err := s.GetOpenAudit(ctx, d.ID); err != nil || open != nil {
 		t.Errorf("a finished audit is still open: %+v (%v)", open, err)
 	}
-	if queue, _ = s.ListReviewQueue(ctx, me.OrgID, true); len(queue) != 0 {
+	if queue, _ = s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true}); len(queue) != 0 {
 		t.Errorf("a finished audit is still queued: %+v", queue)
 	}
 	if ins, _ := s.GetInsightByDocumentID(ctx, d.ID); ins == nil || ins.Status != "verified" {
@@ -144,10 +144,10 @@ func TestAnAuditSampleOfAnOlderRunIsDead(t *testing.T) {
 		old, d.ID, sampled); err != nil {
 		t.Fatal(err)
 	}
-	if queue, _ := s.ListReviewQueue(ctx, me.OrgID, false); len(queue) != 1 || queue[0].Reason != "needs_review" {
+	if queue, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true}); len(queue) != 1 || queue[0].Status != "needs_review" {
 		t.Errorf("a reprocessed document's old sample is queued: %+v", queue)
 	}
-	if queue, _ := s.ListReviewQueue(ctx, me.OrgID, true); len(queue) != 0 {
+	if queue, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true}); len(queue) != 0 {
 		t.Errorf("a reprocessed document's old sample is listed as an audit: %+v", queue)
 	}
 	if open, err := s.GetOpenAudit(ctx, d.ID); err != nil || open != nil {

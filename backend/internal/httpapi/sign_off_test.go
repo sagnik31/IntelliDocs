@@ -24,8 +24,8 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	re.store.insights[re.doc].Status = "checks_passed"
 
 	resp := decodeJSON[struct {
-		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, re.do(http.MethodGet, "/review/queue", re.auth, nil, ""))
+		Documents []db.DocumentEntry `json:"documents"`
+	}](t, re.do(http.MethodGet, "/documents?attention=1", re.auth, nil, ""))
 	if len(resp.Documents) != 0 {
 		t.Fatalf("a document that passed every check needs attention: %+v", resp.Documents)
 	}
@@ -52,8 +52,8 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 		t.Error("the patient summary was not rebuilt")
 	}
 	resp = decodeJSON[struct {
-		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, re.do(http.MethodGet, "/review/queue", re.auth, nil, ""))
+		Documents []db.DocumentEntry `json:"documents"`
+	}](t, re.do(http.MethodGet, "/documents?attention=1", re.auth, nil, ""))
 	if len(resp.Documents) != 0 {
 		t.Errorf("a signed-off document is still queued: %+v", resp.Documents)
 	}

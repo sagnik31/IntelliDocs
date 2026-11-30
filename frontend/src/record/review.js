@@ -250,24 +250,6 @@ export function reprocessQuestion(record) {
   return `Process this document again from the start? The new run replaces what was read.${lost} It can take several minutes a page.`;
 }
 
-// Why an entry needs attention, in plain words: "3 values to review",
-// "failed: try again", "audit".
-export function queueLabel(entry) {
-  if (entry.reason === "audit") return "audit sample (optional): check every value";
-  if (entry.reason === "failed") return "failed: try again";
-  const n = entry.flagged;
-  if (n === 0) return "reviewed, awaiting sign-off";
-  return n === 1 ? "1 value to review" : `${n} values to review`;
-}
-
-// Where a queue entry opens: the document in review mode. An audit sample
-// opens in audit mode from the record's own audit state, not the link.
-export function reviewLink(entry) {
-  const page = `/insights/${encodeURIComponent(entry.document_id)}`;
-  // A failed run has nothing to review: its page offers to try again.
-  return entry.reason === "failed" ? page : `${page}?review=1`;
-}
-
 // A holder's place in an open audit (the record response's `audit`, or
 // null): "to check" while the audit still names it as unreviewed,
 // "checked" once it was confirmed or corrected during the audit, and null

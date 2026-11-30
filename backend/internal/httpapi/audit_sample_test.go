@@ -19,21 +19,21 @@ func TestAnAuditSampleIsListedUntilItsAuditIsFinished(t *testing.T) {
 	re.store.auditOpen[re.doc] = true
 
 	resp := decodeJSON[struct {
-		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, re.do(http.MethodGet, "/review/queue?filter=audit", re.auth, nil, ""))
-	if len(resp.Documents) != 1 || resp.Documents[0].Reason != "audit" {
+		Documents []db.DocumentEntry `json:"documents"`
+	}](t, re.do(http.MethodGet, "/documents?audit=1", re.auth, nil, ""))
+	if len(resp.Documents) != 1 || !resp.Documents[0].AuditOpen {
 		t.Fatalf("audits = %+v", resp.Documents)
 	}
-	if ev := re.store.audit[len(re.store.audit)-1]; ev.Details["audits"] != true {
+	if ev := re.store.audit[len(re.store.audit)-1]; ev.Details["audit"] != true {
 		t.Errorf("audit row = %+v", ev)
 	}
 	resp = decodeJSON[struct {
-		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, re.do(http.MethodGet, "/review/queue", re.auth, nil, ""))
+		Documents []db.DocumentEntry `json:"documents"`
+	}](t, re.do(http.MethodGet, "/documents?attention=1", re.auth, nil, ""))
 	if len(resp.Documents) != 0 {
 		t.Fatalf("an audit sample needs attention: %+v", resp.Documents)
 	}
-	if rec := re.do(http.MethodGet, "/review/queue?filter=other", re.auth, nil, ""); rec.Code != http.StatusBadRequest {
+	if rec := re.do(http.MethodGet, "/documents?audit=yes", re.auth, nil, ""); rec.Code != http.StatusBadRequest {
 		t.Errorf("unknown filter: %d", rec.Code)
 	}
 
@@ -61,8 +61,8 @@ func TestAnAuditSampleIsListedUntilItsAuditIsFinished(t *testing.T) {
 		t.Errorf("audit = %+v", ev)
 	}
 	resp = decodeJSON[struct {
-		Documents []db.ReviewQueueEntry `json:"documents"`
-	}](t, re.do(http.MethodGet, "/review/queue?filter=audit", re.auth, nil, ""))
+		Documents []db.DocumentEntry `json:"documents"`
+	}](t, re.do(http.MethodGet, "/documents?audit=1", re.auth, nil, ""))
 	if len(resp.Documents) != 0 {
 		t.Errorf("a finished audit is still queued: %+v", resp.Documents)
 	}

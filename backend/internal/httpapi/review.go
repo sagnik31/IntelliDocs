@@ -25,49 +25,11 @@ import (
 // overwritten: a correction sits beside it.
 
 const (
-	actReviewQueueViewed = "review_queue_viewed"
 	actFieldConfirmed    = "field_confirmed"
 	actFieldCorrected    = "field_corrected"
 	actAuditCompleted    = "audit_completed"
 	actDocumentSignedOff = "document_signed_off"
 )
-
-// ----- GET /review/queue[?filter=audit] -----
-
-// handleReviewQueue lists the documents that need attention (flagged ones
-// waiting for a review and a sign-off, and failed ones), or with
-// ?filter=audit the open audit samples. A document that passed every check
-// is done and is in neither. See docs/adr/0011-clinician-review.md.
-func (s *Server) handleReviewQueue(w http.ResponseWriter, r *http.Request) {
-	p, _ := principalFromContext(r.Context())
-	filter := r.URL.Query().Get("filter")
-	if filter != "" && filter != "audit" {
-		http.Error(w, "filter must be audit or absent", http.StatusBadRequest)
-		return
-	}
-	entries, err := s.db.ListReviewQueue(r.Context(), p.OrgID, filter == "audit")
-	if err != nil {
-		log.Printf("ListReviewQueue error: %v", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
-	// The patients the queue showed (ids only), so the audit log's patient
-	// filter finds that their names were listed. See
-	// docs/adr/0010-staff-access-and-security.md.
-	patients := []string{}
-	seen := map[string]bool{}
-	for _, e := range entries {
-		if !seen[e.PatientID] {
-			seen[e.PatientID] = true
-			patients = append(patients, e.PatientID)
-		}
-	}
-	if !s.recordAudit(w, r, with(s.auditEvent(r, actReviewQueueViewed),
-		map[string]any{"documents": len(entries), "patient_ids": patients, "audits": filter == "audit"})) {
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"documents": entries})
-}
 
 // ----- POST /documents/{id}/review -----
 

@@ -976,41 +976,39 @@ func (f *fakeStore) GetProcessing(_ context.Context, docID string) (*db.Processi
 	return f.processing[docID], nil
 }
 
-// ListReviewQueue lists the organisation's documents in needs_review or
-// failed, or with audits the checks_passed ones with auditOpen, oldest
-// first, with the flagged count the test set in flagged.
-func (f *fakeStore) ListReviewQueue(_ context.Context, orgID string, audits bool) ([]db.ReviewQueueEntry, error) {
+// ListDocuments follows the real method's filters over the fake's live
+// documents, newest upload first, with the flagged count the test set in
+// flagged and the open audits in auditOpen.
+func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.DocumentFilter) ([]db.DocumentEntry, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
 		return nil, f.failWith
 	}
-	out := []db.ReviewQueueEntry{}
+	out := []db.DocumentEntry{}
 	for id, d := range f.documents {
-		ins := f.insights[id]
 		p := f.patients[d.PatientID]
-		if ins == nil || p == nil || p.OrgID != orgID {
+		if _, gone := f.deleted[id]; gone || p == nil || p.OrgID != orgID {
 			continue
 		}
-		reason := ins.Status
-		switch {
-		case audits && ins.Status == "checks_passed" && f.auditOpen[id]:
-			reason = "audit"
-		case !audits && (ins.Status == "needs_review" || ins.Status == "failed"):
-		default:
+		status := "not_started"
+		var since *time.Time
+		if ins := f.insights[id]; ins != nil {
+			status, since = ins.Status, ins.UpdatedAt
+		}
+		audit := status == "checks_passed" && f.auditOpen[id]
+		if (filter.PatientID != "" && filter.PatientID != p.ID) || (filter.Status != "" && filter.Status != status) ||
+			(filter.Attention && status != "needs_review" && status != "failed") || (filter.Audit && !audit) {
 			continue
 		}
-		e := db.ReviewQueueEntry{DocumentID: id, PatientID: p.ID, PatientName: p.FullName,
-			PatientMRN: p.MRN, OriginalName: d.OriginalName, UploadedAt: d.UploadedAt,
-			Flagged: f.flagged[id], Reason: reason}
-		if ins.UpdatedAt != nil {
-			e.QueuedAt = *ins.UpdatedAt
-		}
-		out = append(out, e)
+		mrn := p.MRN
+		out = append(out, db.DocumentEntry{DocumentID: id, PatientID: p.ID, PatientName: p.FullName,
+			PatientMRN: &mrn, OriginalName: d.OriginalName, UploadedAt: d.UploadedAt, StatusSince: since,
+			Status: status, Flagged: f.flagged[id], AuditOpen: audit})
 	}
 	sort.Slice(out, func(i, j int) bool {
-		if !out[i].QueuedAt.Equal(out[j].QueuedAt) {
-			return out[i].QueuedAt.Before(out[j].QueuedAt)
+		if !out[i].UploadedAt.Equal(out[j].UploadedAt) {
+			return out[i].UploadedAt.After(out[j].UploadedAt)
 		}
 		return out[i].DocumentID < out[j].DocumentID
 	})

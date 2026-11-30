@@ -24,8 +24,8 @@ import (
 // document is being processed: nothing is written.
 var ErrReviewConflict = errors.New("the record changed or is being processed")
 
-// MaxReviewQueue caps the review queue's length.
-const MaxReviewQueue = 500
+// MaxDocumentList caps the documents list's length.
+const MaxDocumentList = 500
 
 // flaggedCount is the SQL for how many values of a record r still await
 // review: every provenance in it (the document, the patient and each item
@@ -34,60 +34,70 @@ const MaxReviewQueue = 500
 const flaggedCount = `(SELECT count(*) FROM jsonb_path_query(r.record,
     'lax $.*.provenance.status ? (@ == "low_confidence")'))`
 
-// ReviewQueueEntry is one document that needs attention, or an open
-// audit sample.
-type ReviewQueueEntry struct {
+// DocumentEntry is one document in the documents list, with its patient
+// and where it stands.
+type DocumentEntry struct {
 	DocumentID   string     `json:"document_id"`
 	PatientID    string     `json:"patient_id"`
 	PatientName  string     `json:"patient_name"`
-	PatientMRN   string     `json:"patient_mrn"`
+	PatientMRN   *string    `json:"patient_mrn"`
 	OriginalName string     `json:"original_name"`
 	DocumentType *string    `json:"document_type"`
 	DocumentDate *string    `json:"document_date"` // as derived; null when undated
 	UploadedAt   time.Time  `json:"uploaded_at"`
-	QueuedAt     time.Time  `json:"queued_at"` // when it began waiting
-	Flagged      int        `json:"flagged"`   // values still awaiting review
-	Reason       string     `json:"reason"`    // needs_review, failed, or audit (a checks_passed document sampled for an audit)
-	UpdatedAt    *time.Time `json:"-"`
+	StatusSince  *time.Time `json:"status_since"` // when its processing status last changed
+	Status       string     `json:"status"`       // the insight's status; not_started before any
+	Flagged      int        `json:"flagged"`      // values still awaiting review
+	AuditOpen    bool       `json:"audit_open"`   // an open audit sample of its current record
 }
 
-// ListReviewQueue lists the organisation's live documents that need
-// attention, longest waiting first: those whose processing ended in
-// needs_review, which wait for a review and a sign-off, and those that
-// failed, which wait for Try again. A checks_passed document is done and
-// is not listed (see docs/adr/0011-clinician-review.md: only flagged
-// documents wait for a sign-off). With audits, it lists instead the
-// checks_passed documents with an open audit sample of their current
-// record (a reprocess leaves the old one behind): optional work, under a
-// filter of its own.
-func (s *Store) ListReviewQueue(ctx context.Context, orgID string, audits bool) ([]ReviewQueueEntry, error) {
+// DocumentFilter narrows the documents list. Empty fields don't filter.
+type DocumentFilter struct {
+	PatientID string
+	Status    string
+	// Attention keeps the documents that need attention: needs_review,
+	// which wait for a review and a sign-off, and failed, which wait for
+	// Try again. A checks_passed document is done and never needs it.
+	Attention bool
+	// Audit keeps the checks_passed documents with an open audit sample:
+	// optional work, under a filter of its own.
+	Audit bool
+}
+
+// ListDocuments lists the organisation's live documents, newest first,
+// across patients, with the filter's narrowing. See
+// docs/adr/0015-patient-records-on-the-desktop.md (one list of every
+// document) and docs/adr/0011-clinician-review.md (only flagged documents
+// wait for a sign-off; audits are optional).
+func (s *Store) ListDocuments(ctx context.Context, orgID string, f DocumentFilter) ([]DocumentEntry, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT d.id, d.patient_id, p.full_name, p.mrn, d.original_name,
        r.record -> 'document' ->> 'type',
        r.record -> 'document' -> 'derived' ->> 'document_date',
-       d.uploaded_at, w.queued_at, COALESCE(`+flaggedCount+`, 0), w.reason
-FROM (
-    SELECT i.document_id, i.updated_at AS queued_at,
-           CASE WHEN i.status = 'checks_passed' THEN 'audit' ELSE i.status END AS reason
-    FROM insights i
-    WHERE CASE WHEN $3 THEN i.status = 'checks_passed' AND `+openAuditOf+`
-               ELSE i.status IN ('needs_review', 'failed') END
-) w
-JOIN documents d ON d.id = w.document_id
+       d.uploaded_at, i.updated_at, COALESCE(i.status, 'not_started'),
+       COALESCE(`+flaggedCount+`, 0),
+       COALESCE(i.status = 'checks_passed' AND `+openAuditOf+`, false)
+FROM documents d
 JOIN patients p ON p.id = d.patient_id
+LEFT JOIN insights i ON i.document_id = d.id
 LEFT JOIN document_records r ON r.document_id = d.id
 WHERE p.org_id = $1 AND d.deleted_at IS NULL
-ORDER BY w.queued_at, d.id
-LIMIT $2`, orgID, MaxReviewQueue, audits)
+  AND ($3 = '' OR d.patient_id::text = $3)
+  AND ($4 = '' OR COALESCE(i.status, 'not_started') = $4)
+  AND (NOT $5 OR i.status IN ('needs_review', 'failed'))
+  AND (NOT $6 OR (i.status = 'checks_passed' AND `+openAuditOf+`))
+ORDER BY d.uploaded_at DESC, d.id
+LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	out := []ReviewQueueEntry{}
+	out := []DocumentEntry{}
 	for rows.Next() {
-		var e ReviewQueueEntry
+		var e DocumentEntry
 		if err := rows.Scan(&e.DocumentID, &e.PatientID, &e.PatientName, &e.PatientMRN, &e.OriginalName,
-			&e.DocumentType, &e.DocumentDate, &e.UploadedAt, &e.QueuedAt, &e.Flagged, &e.Reason); err != nil {
+			&e.DocumentType, &e.DocumentDate, &e.UploadedAt, &e.StatusSince, &e.Status, &e.Flagged,
+			&e.AuditOpen); err != nil {
 			return nil, err
 		}
 		out = append(out, e)
