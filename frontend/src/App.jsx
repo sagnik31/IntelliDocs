@@ -14,7 +14,7 @@ import AuditPage from "./pages/AuditPage.jsx";
 import RunsPage from "./pages/RunsPage.jsx";
 import RunPage from "./pages/RunPage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
-import AboutPage from "./pages/AboutPage.jsx";
+import SettingsPage from "./pages/SettingsPage.jsx";
 import DesktopNotice from "./components/DesktopNotice.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
 import IdleWarning from "./components/IdleWarning.jsx";
@@ -73,8 +73,8 @@ function Nav() {
             </Link>
           )}
           {desktop && (
-            <Link to="/about" className="hover:underline">
-              About
+            <Link to="/settings" className="hover:underline">
+              Settings
             </Link>
           )}
           {multiUserScreensShown(desktop) && (
@@ -119,7 +119,8 @@ function AppRoutes() {
       {!desktop && (
         <Route path="/admin/staff" element={<RequireAuth perm={PERM.staffManage}><StaffPage /></RequireAuth>} />
       )}
-      <Route path="/about" element={<RequireAuth><AboutPage /></RequireAuth>} />
+      <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+      <Route path="/about" element={<Navigate to="/settings" replace />} />
       <Route path="/admin/audit" element={<RequireAuth perm={PERM.auditRead}><AuditPage /></RequireAuth>} />
       <Route path="/admin/runs" element={<RequireAuth perm={PERM.runsRead}><RunsPage /></RequireAuth>} />
       <Route path="/admin/runs/:id" element={<RequireAuth perm={PERM.runsRead}><RunPage /></RequireAuth>} />

@@ -5,7 +5,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router";
 import { markNoticeSeen, noticeSeen } from "../desktop.js";
-import { NOT_A_DEVICE } from "../pages/AboutPage.jsx";
+import { NOT_A_DEVICE } from "../pages/SettingsPage.jsx";
 
 function storage() {
   try {
@@ -38,7 +38,7 @@ function DesktopNotice() {
           a page takes a few minutes on a CPU.
         </p>
         <p className="text-slate-600">
-          The <Link to="/about" onClick={close} className="underline">About</Link> page says whether your models are
+          The <Link to="/settings" onClick={close} className="underline">Settings</Link> page says whether your models are
           the builds the evals measured.
         </p>
         <button type="button" onClick={close} className="px-4 py-2 rounded-md bg-slate-900 text-white">

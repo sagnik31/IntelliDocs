@@ -74,6 +74,15 @@ test("digests are shortened for reading", () => {
   assert.equal(shortDigest(null), "");
 });
 
+test("the window is asked for the status page; a browser tab has none", async () => {
+  const { askWindowForStatus } = await import("./desktop.js");
+  const posted = [];
+  const win = { chrome: { webview: { postMessage: (m) => posted.push(m) } } };
+  assert.equal(askWindowForStatus({}), false);
+  assert.equal(askWindowForStatus(win), true);
+  assert.deepEqual(posted, ["medsum:status"]);
+});
+
 test("only the app's own window is asked to sign in again, once", async () => {
   const { appWindow, askWindowToSignIn, resetSignInAsked, signInMessage } = await import("./desktop.js");
   assert.equal(appWindow({}), null);

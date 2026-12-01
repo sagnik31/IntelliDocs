@@ -44,7 +44,7 @@ The app has a window of its own: Microsoft Edge WebView2, the engine Windows 10 
 
 **A notification when a document is done.** While Med-Sum runs, a Windows notification says when documents finish, fail or need a review, with how many of each; it names no patient and no document, since Windows keeps notifications in a history of its own outside the data folder. Clicking it opens the document (or the list, for several) in the window. Windows shows them only for the Start menu entry setup made, so a copy started from elsewhere shows none; turn them off in **Settings › System › Notifications › Med-Sum**. Setup registers the `medsum:` address the click opens, which only ever opens a page of the app ([ADR 0014](adr/0014-desktop-release.md)).
 
-The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, Account page or **Log out**, no sign-out when idle (the Windows lock screen guards an unattended computer; a session still ends 12 hours after it started, and the window signs in again by itself), and an About page with the version, the data folder and the models' digests. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
+The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, Account page or **Log out**, no sign-out when idle (the Windows lock screen guards an unattended computer; a session still ends 12 hours after it started, and the window signs in again by itself), and a **Settings** page with the version, the data folder, the models' digests and a way to the backups on the status page. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
 
 When something fails (a port taken, a damaged data folder, an upgrade that can't run), the status page names it, says what to do, and points to the log.
 
@@ -95,7 +95,7 @@ The desktop app has every [limitation](limitations.md) of Med-Sum, and these of 
 - **One person.** One account per Windows user; there is no sharing between accounts, and no staff management.
 - **No automatic updates.** A new release is downloaded and installed by hand.
 - **Signing out of Windows ends Med-Sum abruptly.** The database recovers on the next start (PostgreSQL's own crash recovery), and a document being read is read again, but quitting from the tray first is cleaner.
-- **The models are yours, so they may differ from the evaluated ones.** Ollama can update a model under the same name. The About page compares each model's digest with the one the evals measured, and says which differ.
+- **The models are yours, so they may differ from the evaluated ones.** Ollama can update a model under the same name. The Settings page compares each model's digest with the one the evals measured, and says which differ.
 - **Slow on a CPU.** A document takes minutes without a GPU.
 
 ## Building the installer

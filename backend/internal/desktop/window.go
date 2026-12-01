@@ -46,6 +46,11 @@ func (BrowserWindow) Close()      {}
 // token.
 const SignInMessage = "medsum:sign-in"
 
+// StatusMessage is what the app's page posts to show the launcher's status
+// page (backups, models, Quit), whose address and key only the launcher
+// knows.
+const StatusMessage = "medsum:status"
+
 // Shell decides what the window shows: the app signed in, or the
 // launcher's status page.
 type Shell struct {
@@ -104,8 +109,8 @@ func (s *Shell) Bring(ctx context.Context, path string) {
 }
 
 // OnMessage handles a message a page in the window posted. Only the app's
-// own pages (appOrigin) may ask to be signed in again; anything else is
-// ignored.
+// own pages (appOrigin) may ask to be signed in again or for the status
+// page; anything else is ignored.
 func (s *Shell) OnMessage(ctx context.Context, source, appOrigin, msg string) {
 	if !sameOrigin(source, appOrigin) {
 		return
@@ -113,6 +118,8 @@ func (s *Shell) OnMessage(ctx context.Context, source, appOrigin, msg string) {
 	if msg == SignInMessage || strings.HasPrefix(msg, SignInMessage+" ") {
 		s.logf("the app's session ended; signing the window in again")
 		s.OpenApp(ctx, strings.TrimSpace(strings.TrimPrefix(msg, SignInMessage)))
+	} else if msg == StatusMessage {
+		s.OpenStatus()
 	}
 }
 

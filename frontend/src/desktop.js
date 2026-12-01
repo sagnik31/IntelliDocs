@@ -49,7 +49,7 @@ export function markNoticeSeen(storage) {
   }
 }
 
-// What the About page says of one model from GET /models: whether Ollama
+// What the Settings page says of one model from GET /models: whether Ollama
 // has it, and whether its build is the one the evals measured. A different
 // build is shown, never blocked.
 export function buildStatus(model) {
@@ -62,7 +62,7 @@ export function buildStatus(model) {
 }
 
 // Whether any installed model is a build the evals didn't measure: the
-// notice and the About page say so.
+// notice and the Settings page say so.
 export function anyUnevaluated(models) {
   return (models || []).some((m) => m?.installed && m.evaluated_build === false);
 }
@@ -98,6 +98,17 @@ export function askWindowToSignIn(win, next) {
   if (!webview || asked) return false;
   asked = true;
   webview.postMessage(signInMessage(next));
+  return true;
+}
+
+// What a page in the window posts to show the launcher's status page
+// (backups, models, Quit): only the launcher knows its address and key.
+export const STATUS_MESSAGE = "medsum:status";
+
+export function askWindowForStatus(win) {
+  const webview = appWindow(win);
+  if (!webview) return false;
+  webview.postMessage(STATUS_MESSAGE);
   return true;
 }
 

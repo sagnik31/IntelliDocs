@@ -1,12 +1,13 @@
-// src/pages/AboutPage.jsx
+// src/pages/SettingsPage.jsx
 //
-// The desktop app's About page: which release this is, where its data is,
-// and which builds of the two models Ollama has, beside the builds the evals
-// measured. A different build is shown, never blocked
+// The desktop app's Settings page: which release this is, where its data
+// is, which builds of the two models Ollama has beside the builds the evals
+// measured (a different build is shown, never blocked), and the way to the
+// backups on the launcher's status page
 // (docs/adr/0014-desktop-release.md).
 import React, { useEffect, useState } from "react";
 import { fetchEnvironment, fetchModels } from "../api/client.js";
-import { anyUnevaluated, buildStatus, shortDigest } from "../desktop.js";
+import { anyUnevaluated, appWindow, askWindowForStatus, buildStatus, shortDigest } from "../desktop.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 
 const TONES = {
@@ -18,7 +19,7 @@ const TONES = {
 export const NOT_A_DEVICE =
   "Med-Sum is a research demo, not a medical device. A document that passed every check has not been read by a person and may still hold a wrong value: check its values against the original before you use them. A document with flagged values needs a person to review them and sign it off.";
 
-function AboutPage() {
+function SettingsPage() {
   const [env, setEnv] = useState(null);
   const [models, setModels] = useState(null);
   const [error, setError] = useState(null);
@@ -38,7 +39,7 @@ function AboutPage() {
 
   return (
     <div className="bg-white rounded-xl shadow p-6 space-y-5">
-      <h1 className="text-xl font-semibold">About Med-Sum</h1>
+      <h1 className="text-xl font-semibold">Settings</h1>
       <p className="text-sm text-slate-700">{NOT_A_DEVICE}</p>
       {error && <ApiErrorNotice error={error} />}
 
@@ -51,9 +52,29 @@ function AboutPage() {
           <dd className="break-all font-mono text-xs">{env?.data_folder || "..."}</dd>
         </dl>
         <p className="text-xs text-slate-500 mt-2">
-          The data folder holds the database, the uploaded documents, the logs and the backups taken before each
-          upgrade. Uninstalling keeps it unless you ask for it to be deleted.
+          The data folder holds the database, the uploaded documents, the logs and the backups. Uninstalling keeps
+          it unless you ask for it to be deleted.
         </p>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-2">Backups</h2>
+        <p className="text-sm text-slate-700 mb-2">
+          Back up every patient and document, or restore a backup, on Med-Sum&apos;s status page. A backup is kept in the
+          data folder until you delete it; restoring one replaces everything here with the backup&apos;s, after backing up
+          what is here first.
+        </p>
+        {appWindow(window) ? (
+          <button
+            type="button"
+            onClick={() => askWindowForStatus(window)}
+            className="px-3 py-1.5 text-sm rounded-md border bg-white text-slate-700 hover:bg-slate-50"
+          >
+            Open backups
+          </button>
+        ) : (
+          <p className="text-sm text-slate-500">Choose Status in the menu of Med-Sum&apos;s tray icon.</p>
+        )}
       </section>
 
       <section>
@@ -103,4 +124,4 @@ function AboutPage() {
   );
 }
 
-export default AboutPage;
+export default SettingsPage;

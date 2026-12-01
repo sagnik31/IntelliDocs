@@ -130,6 +130,20 @@ func TestShellSignsInAgainOnlyForTheAppsOwnPage(t *testing.T) {
 	}
 }
 
+func TestTheAppsPageMayAskForTheStatusPage(t *testing.T) {
+	win := &fakeWindow{}
+	s, _ := testShell(win, nil)
+	app := "http://127.0.0.1:8"
+	s.OnMessage(context.Background(), "https://example.com/x", app, StatusMessage)
+	if len(win.shown) != 0 {
+		t.Fatalf("another site opened %v", win.shown)
+	}
+	s.OnMessage(context.Background(), app+"/settings", app, StatusMessage)
+	if win.last() != s.StatusURL() {
+		t.Fatalf("showed %q", win.last())
+	}
+}
+
 func TestAppPath(t *testing.T) {
 	for in, want := range map[string]string{
 		"": "/", "/": "/", "/patients/p1": "/patients/p1", "/documents?status=failed": "/documents?status=failed",
