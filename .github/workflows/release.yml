@@ -1,9 +1,11 @@
 # The Windows desktop release (docs/adr/0014-desktop-release.md,
 # docs/desktop.md). It builds the installer with packaging/windows/build.ps1,
 # runs the staged program's self-test, installs it silently, runs the
-# installed self-test, uninstalls it, and uploads the installer and its
-# SHA256SUMS to a DRAFT release. Publishing the release stays a person's
-# step. No job calls a model: the self-test starts the stack without the
+# installed self-test, uninstalls it, signs SHA256SUMS with the release key
+# (the repository secret MEDSUM_RELEASE_KEY; docs/adr/0016-updates-from-the-app.md),
+# and uploads the installer, SHA256SUMS and SHA256SUMS.sig to a DRAFT
+# release. Without the key nothing is uploaded: the app installs only a
+# signed update. Publishing the release stays a person's step. No job calls a model: the self-test starts the stack without the
 # document worker or Ollama.
 #
 # Versions are dates by default: v<year>.<month>.<day> in UTC (v2026.11.29,
@@ -174,12 +176,25 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "uninstall exit $($p.ExitCode)" }
           if (Test-Path "$dir\medsum.exe") { throw "the uninstaller left medsum.exe" }
 
+      - name: Sign SHA256SUMS, and check the signature against the committed public key
+        env:
+          MEDSUM_RELEASE_KEY: ${{ secrets.MEDSUM_RELEASE_KEY }}
+        run: |
+          if (-not $env:MEDSUM_RELEASE_KEY) { throw "the repository secret MEDSUM_RELEASE_KEY is not set (docs/desktop.md, Updates)" }
+          Push-Location backend
+          go run ./cmd/releasekey sign ../dist/windows/SHA256SUMS
+          if ($LASTEXITCODE -ne 0) { throw "signing failed" }
+          go run ./cmd/releasekey verify ../dist/windows/SHA256SUMS
+          if ($LASTEXITCODE -ne 0) { throw "the signature doesn't match backend/internal/desktop/update_key.txt" }
+          Pop-Location
+
       - uses: actions/upload-artifact@v7
         with:
           name: med-sum-windows-${{ needs.plan.outputs.version }}
           path: |
             dist/windows/Med-Sum-Setup-*.exe
             dist/windows/SHA256SUMS
+            dist/windows/SHA256SUMS.sig
           if-no-files-found: error
 
       - name: Draft release
@@ -188,7 +203,7 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
-          $files = "dist/windows/Med-Sum-Setup-$env:VERSION.exe", "dist/windows/SHA256SUMS"
+          $files = "dist/windows/Med-Sum-Setup-$env:VERSION.exe", "dist/windows/SHA256SUMS", "dist/windows/SHA256SUMS.sig"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
             $draft = gh release view $tag --json isDraft --jq .isDraft
@@ -196,6 +211,6 @@ jobs:
             gh release upload $tag @files --clobber
           } else {
             gh release create $tag @files --draft --target $env:GITHUB_SHA --title "Med-Sum $env:VERSION" `
-              --notes "Windows desktop build of Med-Sum $env:VERSION, a research demo and not a medical device. Check the installer against SHA256SUMS. See docs/desktop.md."
+              --notes "Windows desktop build of Med-Sum $env:VERSION, a research demo and not a medical device. Check the installer against SHA256SUMS, which SHA256SUMS.sig signs. A copy already installed gets it from Settings, Check for updates. See docs/desktop.md."
           }
           if ($LASTEXITCODE -ne 0) { throw "gh release failed" }

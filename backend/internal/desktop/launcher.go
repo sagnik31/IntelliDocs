@@ -3,6 +3,7 @@ package desktop
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -45,6 +46,15 @@ type Options struct {
 	PortFree      func(int) bool
 	HealthTimeout time.Duration
 	StopGrace     time.Duration
+	// OnUpdate is handed a checked installer after the backup made before
+	// an update: it stops Med-Sum and runs the installer
+	// (docs/adr/0016-updates-from-the-app.md). nil: no updates from here.
+	OnUpdate func(installer string)
+	// UpdateURL, UpdateKey and UpdateClient replace the latest-release
+	// address, the release key and the HTTP client: for the tests only.
+	UpdateURL    string
+	UpdateKey    ed25519.PublicKey
+	UpdateClient *http.Client
 }
 
 // Status is what the tray and the status page show.
@@ -63,6 +73,8 @@ type Status struct {
 	// OperationResult what the last one ended with, in a sentence.
 	Operation       string `json:"operation,omitempty"`
 	OperationResult string `json:"operation_result,omitempty"`
+	// Update is the last check for updates and what came of it.
+	Update *Update `json:"update,omitempty"`
 	// Sig is what the status page shows, in one string: the page reloads
 	// when it changes.
 	Sig string `json:"sig"`
@@ -82,6 +94,8 @@ type Launcher struct {
 	// db is the database side of backups and restores; nil is the live
 	// cluster (liveDB). The tests set a fake.
 	db backupDB
+	// release is the update the last check found.
+	release *release
 
 	mu      sync.Mutex
 	status  Status
@@ -144,6 +158,11 @@ func (l *Launcher) Status() Status {
 	if s.Fix != nil {
 		s.Sig += "|" + string(s.Fix.Kind)
 	}
+	if l.status.Update != nil {
+		u := *l.status.Update
+		s.Update = &u
+		s.Sig += "|" + u.State + "|" + u.Version + "|" + u.Message
+	}
 	parts := make([]string, 0, len(s.Parts))
 	for k, v := range s.Parts {
 		parts = append(parts, k+"="+v)
@@ -200,6 +219,8 @@ func (l *Launcher) Start(ctx context.Context) error {
 	if err := L.PrepareDataDir(); err != nil {
 		return l.fail(err)
 	}
+	// The installer of an update already installed, or given up on.
+	_ = os.RemoveAll(L.Updates())
 	var err error
 	var fresh bool
 	if l.secrets, fresh, err = LoadOrCreateSecrets(L.SecretsFile(), l.o.Now()); err != nil {

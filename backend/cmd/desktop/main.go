@@ -178,7 +178,14 @@ func main() {
 		}
 		os.Exit(selftest(layout, f))
 	}
-	run(layout, f)
+	if installer := run(layout, f); installer != "" {
+		// run has returned, so every mutex is released and the installer
+		// finds Med-Sum gone (docs/adr/0016-updates-from-the-app.md).
+		if err := desktop.StartInstaller(installer, layout.Log("update-setup.log")); err != nil {
+			desktop.Alert("Med-Sum", "Med-Sum closed to install an update, but the installer didn't start ("+err.Error()+
+				"). Start Med-Sum again from the Start menu; the update is in "+installer+".")
+		}
+	}
 }
 
 // selftest starts the stack without the worker or Ollama in a temporary
@@ -227,7 +234,10 @@ func instanceName(dataDir string) string {
 	return "MedSum-" + strings.NewReplacer(`\`, "_", ":", "_", "/", "_").Replace(strings.ToLower(dataDir))
 }
 
-func run(layout desktop.Layout, f flags) {
+// run is Med-Sum until Quit. It returns an update's checked installer
+// when the person chose to install one, for main to start once run's
+// mutexes are released; "" otherwise.
+func run(layout desktop.Layout, f flags) (installer string) {
 	desktop.AttachHiddenConsole()
 	// The window's engine reads these from the environment; the user's
 	// own variables never change the app (ADR 0014).
@@ -253,7 +263,7 @@ func run(layout desktop.Layout, f flags) {
 		// Already running: bring its window forward rather than start again.
 		log.Printf("already running; showing its window")
 		showRunning(layout, f.open)
-		return
+		return ""
 	}
 	if release != nil {
 		defer release()
@@ -262,8 +272,16 @@ func run(layout desktop.Layout, f flags) {
 	// in packaging/windows/medsum.iss).
 	defer desktop.HoldMutex("MedSumLauncher")()
 
+	var quit func()
+	var installerMu sync.Mutex
 	l := desktop.New(desktop.Options{Layout: layout, Version: version, OllamaExe: f.ollamaExe,
-		Log: log.New(log.Writer(), "", log.LstdFlags)})
+		Log: log.New(log.Writer(), "", log.LstdFlags),
+		OnUpdate: func(path string) {
+			installerMu.Lock()
+			installer = path
+			installerMu.Unlock()
+			go quit()
+		}})
 	page := &desktop.StatusServer{L: l, Key: randomKey()}
 	st := desktop.LoadState(layout.StateFile())
 	if _, err := page.Listen(st.StatusPort); err != nil {
@@ -275,12 +293,13 @@ func run(layout desktop.Layout, f flags) {
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
-	shell := &desktop.Shell{Mint: l.LaunchURLFor, StatusURL: page.URL, Log: log.Default()}
+	shell := &desktop.Shell{Mint: l.LaunchURLFor, StatusURL: page.URL, Log: log.Default(),
+		CheckUpdates: func() { go func() { _ = l.CheckUpdate(context.Background()) }() }}
 	shell.Win = newWindow(f, layout, l, page, func(source, msg string) {
 		shell.OnMessage(ctx, source, appOrigin(l), msg)
 	})
 	var quitOnce sync.Once
-	quit := func() {
+	quit = func() {
 		quitOnce.Do(func() {
 			cancel()
 			shell.Win.Close()
@@ -345,6 +364,9 @@ func run(layout desktop.Layout, f flags) {
 			}
 		}()
 	}, func() {})
+	installerMu.Lock()
+	defer installerMu.Unlock()
+	return installer
 }
 
 func appOrigin(l *desktop.Launcher) string {

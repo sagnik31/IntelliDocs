@@ -1,0 +1,6 @@
+# The public key that signs Med-Sum's releases (SHA256SUMS.sig): one line
+# of base64, a 32-byte Ed25519 public key. The launcher checks an update
+# against it before running anything, and offers no updates while this file
+# holds no key. `go run ./cmd/releasekey keygen` in backend/ makes a key
+# pair; its private key is the repository secret MEDSUM_RELEASE_KEY.
+# See docs/adr/0016-updates-from-the-app.md.

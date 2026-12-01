@@ -53,3 +53,6 @@ func ShowToast(_ string, t Toast) error {
 	fmt.Fprintln(os.Stderr, t.Title+": "+t.Text)
 	return nil
 }
+
+// StartInstaller: updates install on Windows only.
+func StartInstaller(string, string) error { return errors.New("updates install on Windows only") }

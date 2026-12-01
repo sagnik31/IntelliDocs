@@ -112,6 +112,19 @@ export function askWindowForStatus(win) {
   return true;
 }
 
+// What Settings' Check for updates posts: the launcher checks GitHub for a
+// newer release and shows its status page's Updates section, where it can
+// be installed (docs/adr/0016-updates-from-the-app.md). The app's own
+// server never goes online.
+export const UPDATES_MESSAGE = "medsum:updates";
+
+export function askWindowForUpdates(win) {
+  const webview = appWindow(win);
+  if (!webview) return false;
+  webview.postMessage(UPDATES_MESSAGE);
+  return true;
+}
+
 // For the tests.
 export function resetSignInAsked() {
   asked = false;

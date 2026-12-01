@@ -218,3 +218,16 @@ func ShowToast(appID string, t Toast) error {
 		return <-done
 	}
 }
+
+// StartInstaller runs an update's installer silently, on its own: not in
+// the launcher's job, so it outlives the launcher, which exits next. /UPDATE=1
+// makes it wait for the launcher to be gone and start Med-Sum again
+// (packaging/windows/medsum.iss). See docs/adr/0016-updates-from-the-app.md.
+func StartInstaller(path, logPath string) error {
+	c := exec.Command(path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE=1", "/LOG="+logPath)
+	c.SysProcAttr = sysProcAttr(true)
+	if err := c.Start(); err != nil {
+		return err
+	}
+	return c.Process.Release()
+}

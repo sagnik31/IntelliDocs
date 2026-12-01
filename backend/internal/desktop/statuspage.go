@@ -194,6 +194,33 @@ func (s *StatusServer) Handler() http.Handler {
 		go func() { _ = s.L.Restore(context.Background(), req.Name) }()
 		return map[string]bool{"started": true}, nil
 	})
+	// Updates (docs/adr/0016-updates-from-the-app.md): a check asks
+	// GitHub; an install downloads, checks, backs up and hands over to the
+	// installer. Both run on after the request; the page follows the status.
+	action("/update/check", func(r *http.Request) (any, error) {
+		if s.L.updateBusy() {
+			return nil, errors.New("an update is already under way")
+		}
+		go func() { _ = s.L.CheckUpdate(context.Background()) }()
+		return map[string]bool{"started": true}, nil
+	})
+	action("/update/install", func(r *http.Request) (any, error) {
+		var req struct {
+			Version string `json:"version"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1024)).Decode(&req); err != nil {
+			return nil, err
+		}
+		u := s.L.updateState()
+		if u.State != "available" || req.Version != u.Version {
+			return nil, errors.New("check for updates first")
+		}
+		if op := s.L.Status().Operation; op != "" {
+			return nil, errors.New("a " + op + " is already under way")
+		}
+		go func() { _ = s.L.InstallUpdate(context.Background()) }()
+		return map[string]bool{"started": true}, nil
+	})
 	action("/open", func(r *http.Request) (any, error) {
 		url, err := s.L.LaunchURL(r.Context())
 		if err != nil {
@@ -259,6 +286,21 @@ type page struct {
 	BackupsDir string
 }
 
+// UpdateBusy is true while a check, a download or an install runs.
+func (p page) UpdateBusy() bool {
+	if p.Update == nil {
+		return false
+	}
+	switch p.Update.State {
+	case "checking", "downloading", "installing":
+		return true
+	}
+	return false
+}
+
+// UpdateReady is true when a newer release can be installed.
+func (p page) UpdateReady() bool { return p.Update != nil && p.Update.State == "available" }
+
 var pageTemplate = template.Must(template.New("page").Parse(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Med-Sum</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -281,12 +323,20 @@ progress{width:14rem}
 <p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open Med-Sum</button> <button id="check">Check again</button>{{if .CanQuit}} <button id="quit">Quit Med-Sum</button>{{end}}</p>
 <h2 id="backups">Backups</h2>
 <p>A backup is a copy of the database and of every uploaded file, in <span class="mono">{{.BackupsDir}}</span>. It is kept until you delete its folder. Restoring one replaces every patient and document with the backup's; Med-Sum backs up what is there first.</p>
-{{if .Operation}}<p role="status"><strong>{{if eq .Operation "restore"}}Restoring. Med-Sum's window can't be used until this finishes.{{else}}Backing up...{{end}}</strong></p>{{end}}
+{{if and .Operation (ne .Operation "update")}}<p role="status"><strong>{{if eq .Operation "restore"}}Restoring. Med-Sum's window can't be used until this finishes.{{else}}Backing up...{{end}}</strong></p>{{end}}
 {{if .OperationResult}}<p role="status">{{.OperationResult}}</p>{{end}}
 <p><button id="backup" {{if .Operation}}disabled{{end}}>Back up now</button></p>
 {{if .Backups}}<table>{{range .Backups}}<tr><td class="mono">{{.Name}}</td><td>{{.Created.Local.Format "2006-01-02 15:04"}}</td><td>Med-Sum {{.AppVersion}}</td>
-<td>{{.Files}} files</td><td>{{if eq .Reason "before_restore"}}made before a restore{{end}}</td>
+<td>{{.Files}} files</td><td>{{if eq .Reason "before_restore"}}made before a restore{{else if eq .Reason "before_update"}}made before an update{{end}}</td>
 <td><button data-restore="{{.Name}}" {{if $.Operation}}disabled{{end}}>Restore</button></td></tr>{{end}}</table>{{else}}<p>No backups yet.</p>{{end}}
+<h2 id="updates">Updates</h2>
+<p>Checking asks GitHub for the latest published release of Med-Sum. Med-Sum goes online for nothing else, and only when you ask. An update is checked against the project's signature before it runs, and Med-Sum backs up first.</p>
+{{with .Update}}<p role="status">{{if eq .State "checking"}}Checking...{{else if eq .State "up_to_date"}}<span class="ok">Med-Sum {{$.Version}} is up to date.</span>
+{{else if eq .State "available"}}<strong>Med-Sum {{.Version}} is available.</strong>{{if .Page}} <a href="{{.Page}}">What's new</a>{{end}}
+{{else if eq .State "downloading"}}Downloading Med-Sum {{.Version}}... <progress id="update-progress" max="{{if .Bytes}}{{.Bytes}}{{else}}1{{end}}" value="{{.Done}}"></progress>
+{{else if eq .State "installing"}}<strong>Installing Med-Sum {{.Version}}.</strong> {{.Message}}
+{{else if eq .State "failed"}}<span class="bad">{{.Message}}</span>{{end}}</p>{{end}}
+<p><button id="update-check" {{if .UpdateBusy}}disabled{{end}}>Check for updates</button>{{if .UpdateReady}} <button id="update-install" data-version="{{.Update.Version}}" {{if .Operation}}disabled{{end}}>Install Med-Sum {{.Update.Version}}</button>{{end}}</p>
 <p>Data folder: <span class="mono">{{.DataDir}}</span><br>Logs: <span class="mono">{{.LogsDir}}</span></p>
 <p style="font-size:.85rem;color:#475569">Med-Sum is a research demo, not a medical device. A document that passed every check has not been read by a person; one with flagged values needs a person to review and sign it off.</p>
 <p id="msg" role="status"></p>
@@ -308,6 +358,13 @@ document.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("c
   if (!confirm("Restore the backup " + b.dataset.restore + "? Every patient and document now in Med-Sum is replaced by the backup's. Med-Sum backs up what is there first, and its window can't be used until the restore finishes.")) return;
   b.disabled = true; post("/restore", {name: b.dataset.restore}).then(() => msg("Restoring...")).catch((e) => { b.disabled = false; msg(e.message); });
 }));
+document.getElementById("update-check").addEventListener("click", (e) => { e.target.disabled = true; post("/update/check").then(() => msg("Checking for updates...")).catch((err) => { e.target.disabled = false; msg(err.message); }); });
+const install = document.getElementById("update-install");
+if (install) install.addEventListener("click", () => {
+  const v = install.dataset.version;
+  if (!confirm("Install Med-Sum " + v + "? Med-Sum backs up every patient and document first, then closes, installs the update and starts again by itself. Documents being read stop and are read again after the restart.")) return;
+  install.disabled = true; post("/update/install", {version: v}).then(() => msg("Downloading Med-Sum " + v + "...")).catch((e) => { install.disabled = false; msg(e.message); });
+});
 document.getElementById("open").addEventListener("click", () => post("/open").then((j) => { location.href = j.url; }).catch((e) => msg(e.message)));
 // Reload when what the page shows (phase, missing models, fix, parts) has
 // changed since it was rendered; the progress bars update in place.
@@ -318,6 +375,8 @@ setInterval(() => quitting || fetch("/status.json").then((r) => r.json()).then((
     bar.hidden = false; bar.max = p.total || 1; bar.value = p.completed || 0;
     st.textContent = p.error ? "Failed: " + p.error : p.done ? "Done" : (p.status || "") + (p.total ? " " + Math.round(100 * p.completed / p.total) + "%" : "");
   }
+  const up = document.getElementById("update-progress");
+  if (up && s.update) { up.max = s.update.bytes || 1; up.value = s.update.done || 0; }
   if (s.sig !== document.body.dataset.sig) location.reload();
 }).catch(() => {}), 1500);
 `

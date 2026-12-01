@@ -30,6 +30,7 @@ This page maps every place a document's content enters, is stored and is deleted
 - **The browser, except through the API.** The browser never calls the AI service ([0010](adr/0010-staff-access-and-security.md)).
 - **A cloud model.** None is configured by default. `llm.chat` refuses one unless the documents are known to be synthetic: marked so for the call (the evals) or declared so for a development deployment (`MEDSUM_SYNTHETIC_DEPLOYMENT=1` with `MEDSUM_ENV=dev`). Then it may send text and page images. A real document's never go, and the AI service won't start with a cloud model configured outside such a deployment ([0005](adr/0005-local-models-with-fallback.md)).
 
+- **Updates.** The desktop app goes online only when the person clicks Check for updates. It then reads the project's latest GitHub release, which sends no patient data and no identifier of the copy. An update runs only if its checksums are signed by the project's key, which the app carries, and the installer matches them. Everything is backed up first ([0016](adr/0016-updates-from-the-app.md)).
 - **Notifications.** The desktop app's Windows notifications say how many documents finished and in what state, never a patient's or a document's name; the route they come from returns ids, statuses and times only, and isn't audited for that reason ([0014](adr/0014-desktop-release.md)).
 
 `python -m pipeline.replay` prints a stored step's content to the terminal. It is a developer's tool run against a local database, not a service endpoint.

@@ -51,6 +51,11 @@ const SignInMessage = "medsum:sign-in"
 // knows.
 const StatusMessage = "medsum:status"
 
+// UpdatesMessage is what Settings' Check for updates posts: the launcher
+// checks for an update and shows the status page's Updates section
+// (docs/adr/0016-updates-from-the-app.md).
+const UpdatesMessage = "medsum:updates"
+
 // Shell decides what the window shows: the app signed in, or the
 // launcher's status page.
 type Shell struct {
@@ -60,7 +65,10 @@ type Shell struct {
 	// StatusURL is the status page's address, which also gives the window
 	// the page's cookie.
 	StatusURL func() string
-	Log       *log.Logger
+	// CheckUpdates starts a check for updates (UpdatesMessage); nil shows
+	// the Updates section without one.
+	CheckUpdates func()
+	Log          *log.Logger
 
 	mu    sync.Mutex
 	shown bool // the window has shown something, so Raise has a page to raise
@@ -120,6 +128,12 @@ func (s *Shell) OnMessage(ctx context.Context, source, appOrigin, msg string) {
 		s.OpenApp(ctx, strings.TrimSpace(strings.TrimPrefix(msg, SignInMessage)))
 	} else if msg == StatusMessage {
 		s.OpenStatus()
+	} else if msg == UpdatesMessage {
+		if s.CheckUpdates != nil {
+			s.CheckUpdates()
+		}
+		// The fragment outlives the status page's redirect from /start/.
+		s.navigate(s.StatusURL() + "#updates")
 	}
 }
 

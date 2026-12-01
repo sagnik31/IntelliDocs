@@ -82,11 +82,37 @@ Root: HKCU; Subkey: "Software\Classes\medsum\shell\open\command"; ValueType: str
 
 [Run]
 Filename: "{app}\medsum.exe"; Description: "Start Med-Sum now"; Flags: nowait postinstall skipifsilent
+; An update the app started (/UPDATE=1) starts Med-Sum again by itself.
+Filename: "{app}\medsum.exe"; Flags: nowait; Check: IsAppUpdate
 
 [Code]
 function DataDir(): String;
 begin
   Result := ExpandConstant('{localappdata}\Med-Sum');
+end;
+
+// The app starts this installer with /UPDATE=1 as its launcher exits
+// (docs/adr/0016-updates-from-the-app.md): wait up to two minutes for the
+// launcher's mutex to go before anything is replaced.
+function IsAppUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
+function InitializeSetup(): Boolean;
+var
+  I: Integer;
+begin
+  Result := True;
+  if not IsAppUpdate() then
+    exit;
+  for I := 1 to 240 do
+  begin
+    if not CheckForMutexes('MedSumLauncher') then
+      exit;
+    Sleep(500);
+  end;
+  Log('Med-Sum was still running after two minutes');
 end;
 
 // The app opens in a WebView2 window (docs/adr/0014-desktop-release.md).

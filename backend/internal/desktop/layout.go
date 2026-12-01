@@ -41,6 +41,7 @@ func (l Layout) PGData() string      { return filepath.Join(l.DataDir, "pgdata")
 func (l Layout) Uploads() string     { return filepath.Join(l.DataDir, "uploads") }
 func (l Layout) Logs() string        { return filepath.Join(l.DataDir, "logs") }
 func (l Layout) Backups() string     { return filepath.Join(l.DataDir, "backups") }
+func (l Layout) Updates() string     { return filepath.Join(l.DataDir, "updates") }
 func (l Layout) SecretsFile() string { return filepath.Join(l.DataDir, "secrets.json") }
 func (l Layout) StateFile() string   { return filepath.Join(l.DataDir, "state.json") }
 

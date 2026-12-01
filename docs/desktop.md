@@ -57,6 +57,7 @@ Everything is in `%LOCALAPPDATA%\Med-Sum`, and nothing in it is sent anywhere:
 | `pgdata\` | the database (a PostgreSQL 18 cluster that only listens on 127.0.0.1, on its own port) |
 | `uploads\` | the documents you uploaded |
 | `backups\` | your backups (`manual-<time>\`, each a database dump, a copy of `uploads\` and a `backup.json`), and the database dumps taken before each upgrade |
+| `updates\` | an update's installer while it is checked and installed; emptied at the next start |
 | `webview\` | the app window's browser profile: its cookies (your session) and cache |
 | `logs\` | the launcher's, the database's and each service's logs. They hold ids, counts and field names, never a document's values or a patient's name ([ADR 0008](adr/0008-patient-data-protection.md)) |
 | `secrets.json` | the generated database passwords and the token between the services. Like the rest of your profile, only your Windows account (and an administrator) can read it. Keep it with `pgdata\` |
@@ -68,7 +69,18 @@ Nothing is encrypted at rest beyond what Windows does for your profile; use BitL
 
 ## Upgrades and backups
 
-Install a newer release over the old one; the data folder isn't touched by the installer. Quit Med-Sum first; setup asks you to if it's running. On its next start Med-Sum compares the database with the release:
+**From the app:** **Settings › Check for updates** (or **Check for updates** on the status page) asks GitHub for the latest published release. Med-Sum contacts GitHub at no other time. When a newer release is out, the status page offers **Install Med-Sum <version>**, with a link to what's new. Installing it:
+
+1. downloads `SHA256SUMS`, `SHA256SUMS.sig` and the installer into the data folder's `updates\`,
+2. checks the signature with the project's public key, which Med-Sum carries, and then checks the installer against the signed checksum. Anything that fails a check is deleted and never run.
+3. backs up everything, as **Back up now** does. The backup is listed as "made before an update".
+4. closes Med-Sum and runs the installer silently. The installer replaces the program and starts Med-Sum again, which upgrades the database as below.
+
+A development build, or a build made without the public key, doesn't offer updates. An update can't be undone from the app: the backup made first holds your data, and an older installer can still be run by hand ([ADR 0016](adr/0016-updates-from-the-app.md)).
+
+**By hand:** install a newer release over the old one. The installer doesn't touch the data folder. Quit Med-Sum first; setup asks you to if it's running.
+
+On its next start Med-Sum compares the database with the release:
 
 - **Nothing to change:** it starts.
 - **An upgrade to make:** it first backs up the database to `backups\<date>-v<old version>.dump` (keeping the last three), then applies the release's migrations, each in its own transaction. A migration that fails changes nothing, and the status page says so.
@@ -93,7 +105,7 @@ The desktop app has every [limitation](limitations.md) of Med-Sum, and these of 
 - **Not code-signed.** SmartScreen warns on the installer, and the SHA-256 is the check.
 - **Windows only, x64 only.** No macOS or Linux build.
 - **One person.** One account per Windows user; there is no sharing between accounts, and no staff management.
-- **No automatic updates.** A new release is downloaded and installed by hand.
+- **Updates only when you ask.** Nothing checks on its own. **Check for updates** in Settings finds a newer release and installs it ([Upgrades and backups](#upgrades-and-backups)).
 - **Signing out of Windows ends Med-Sum abruptly.** The database recovers on the next start (PostgreSQL's own crash recovery), and a document being read is read again, but quitting from the tray first is cleaner.
 - **A restore replaces everything.** It can't merge a backup with what is there; the backup it makes first is the way back. Backups and exports aren't encrypted, and the app never deletes a backup: delete old backup folders yourself.
 - **Notifications need the installed app.** Windows shows them only for the Start menu shortcut's app id, so a development run logs them instead; a click opens the page through the `medsum:` link the installer registers.
@@ -112,6 +124,8 @@ It builds the React app; the API (`medsum-api.exe`), `medsumctl.exe` and the lau
 
 `medsum.exe --selftest` starts the database, the AI service (without its document worker) and the API in a temporary data folder, checks that the API answers and mints a launch token, stops everything, and deletes the folder. It calls no model and doesn't touch Ollama.
 
-The [Release workflow](../.github/workflows/release.yml) runs the build every Saturday at 00:47 UTC (06:17 IST), by hand (**Actions › Release › Run workflow**), or on a pushed `v*` tag. A release is named for its UTC date, `v<year>.<month>.<day>` (`v2026.11.29`, `v2026.12.7`), with `.2`, `.3` and so on when that day already has a published release; a manual run can name another version, and a tag names its own. The weekly run builds `main`'s latest commit and skips when that commit already has a release (draft or published) or a `v*` tag, so a quiet week makes no new draft. A draft of the same name is updated rather than duplicated. GitHub turns scheduled runs off after 60 days without activity in the repository; **Actions › Release** turns them back on. The workflow also installs the result silently, runs the installed self-test, and uninstalls it, then uploads the installer and `SHA256SUMS` to a **draft** release. A person publishes it.
+The [Release workflow](../.github/workflows/release.yml) runs the build every Saturday at 00:47 UTC (06:17 IST), by hand (**Actions › Release › Run workflow**), or on a pushed `v*` tag. A release is named for its UTC date, `v<year>.<month>.<day>` (`v2026.11.29`, `v2026.12.7`), with `.2`, `.3` and so on when that day already has a published release; a manual run can name another version, and a tag names its own. The weekly run builds `main`'s latest commit and skips when that commit already has a release (draft or published) or a `v*` tag, so a quiet week makes no new draft. A draft of the same name is updated rather than duplicated. GitHub turns scheduled runs off after 60 days without activity in the repository; **Actions › Release** turns them back on. The workflow also installs the result silently, runs the installed self-test, and uninstalls it, then signs `SHA256SUMS` and uploads the installer, `SHA256SUMS` and `SHA256SUMS.sig` to a **draft** release. A person publishes it, and only then is it offered to the app.
+
+**The release key** is set up once. In `backend/`, run `go run ./cmd/releasekey keygen <a file outside the repository>`. That writes the private key to the file and prints the public key. Put the public key, as the one line that isn't a comment, in [`backend/internal/desktop/update_key.txt`](../backend/internal/desktop/update_key.txt) and commit it. Store the private key's text as the repository secret `MEDSUM_RELEASE_KEY` (**Settings › Secrets and variables › Actions**), and keep the file somewhere safe or delete it. Without the secret, the workflow stops before uploading anything. It also checks the signature against the committed public key. Copies built before the public key was committed can't update from the app: install the next release by hand once. A new key means the same for copies that carry the old one.
 
 The launcher has flags for testing an install. They are never read from the environment: `--data-dir <folder>` and `--app-dir <folder>` move the data and program folders, `--no-browser` writes the addresses to `logs\launcher.log` instead of opening a window, `--open <path>` shows that page of the app (a second start passes it to the running one), `--devtools-port <port>` turns on the window's developer tools and Chromium's remote debugging on that loopback port (never use it on a computer holding real documents: anything on the computer could then read the window), and `--ollama-exe <path|none>` says which Ollama to start (`none`: none). The launcher ignores `WEBVIEW2_*` environment variables.

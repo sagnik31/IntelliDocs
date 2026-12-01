@@ -3,11 +3,18 @@
 // The desktop app's Settings page: which release this is, where its data
 // is, which builds of the two models Ollama has beside the builds the evals
 // measured (a different build is shown, never blocked), and the way to the
-// backups on the launcher's status page
-// (docs/adr/0014-desktop-release.md).
+// backups and the updates on the launcher's status page
+// (docs/adr/0014-desktop-release.md, docs/adr/0016-updates-from-the-app.md).
 import React, { useEffect, useState } from "react";
 import { fetchEnvironment, fetchModels } from "../api/client.js";
-import { anyUnevaluated, appWindow, askWindowForStatus, buildStatus, shortDigest } from "../desktop.js";
+import {
+  anyUnevaluated,
+  appWindow,
+  askWindowForStatus,
+  askWindowForUpdates,
+  buildStatus,
+  shortDigest,
+} from "../desktop.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 
 const TONES = {
@@ -55,6 +62,28 @@ function SettingsPage() {
           The data folder holds the database, the uploaded documents, the logs and the backups. Uninstalling keeps
           it unless you ask for it to be deleted.
         </p>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-2">Updates</h2>
+        <p className="text-sm text-slate-700 mb-2">
+          Checking asks GitHub for the latest published release of Med-Sum; Med-Sum goes online for nothing else, and
+          only when you ask. A newer release is installed from Med-Sum&apos;s status page: it is checked against the
+          project&apos;s signature, everything is backed up first, and Med-Sum starts again by itself.
+        </p>
+        {appWindow(window) ? (
+          <button
+            type="button"
+            onClick={() => askWindowForUpdates(window)}
+            className="px-3 py-1.5 text-sm rounded-md border bg-white text-slate-700 hover:bg-slate-50"
+          >
+            Check for updates
+          </button>
+        ) : (
+          <p className="text-sm text-slate-500">
+            Choose Status and setup in the menu of Med-Sum&apos;s tray icon, then Check for updates.
+          </p>
+        )}
       </section>
 
       <section>
