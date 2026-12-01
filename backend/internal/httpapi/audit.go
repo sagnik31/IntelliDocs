@@ -95,6 +95,7 @@ var auditedSegments = map[string]bool{
 	"patients": true, "documents": true, "summary": true, "insight": true, "record": true,
 	"reprocess": true, "file": true, "processing": true, "trace": true, "review": true,
 	"queue": true, "sign-off": true, "audit-complete": true, "print": true,
+	"export": true,
 }
 
 // auditedPath is a refused request's path as the audit log keeps it: the

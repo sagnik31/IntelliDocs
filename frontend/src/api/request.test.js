@@ -7,6 +7,7 @@ import {
   UNAUTHORIZED_EVENT,
   UnreadableAnswer,
   apiRequest,
+  fileNameOf,
   findingsOf,
   isTransient,
   pollDelay,
@@ -121,4 +122,22 @@ test("a poll carries on through the network or a server error, not a refusal", (
   assert.ok(isTransient(new TypeError("Failed to fetch")));
   for (const status of [408, 429, 500, 502, 503]) assert.ok(isTransient(new ApiError(status, "x")), status);
   for (const status of [400, 401, 403, 404]) assert.ok(!isTransient(new ApiError(status, "x")), status);
+});
+
+test("a file answer is a blob with the name the API gave", async () => {
+  answer = () =>
+    new Response("PK", {
+      status: 200,
+      headers: { "Content-Disposition": 'attachment; filename="med-sum-export-2026-12-01.zip"' },
+    });
+  const out = await apiRequest("/api", "/patients/p/export", { file: true });
+  assert.equal(out.name, "med-sum-export-2026-12-01.zip");
+  assert.equal(await out.blob.text(), "PK");
+});
+
+test("a file name is never a path", () => {
+  assert.equal(fileNameOf('attachment; filename="a.zip"'), "a.zip");
+  assert.equal(fileNameOf('attachment; filename="../a.zip"'), "download");
+  assert.equal(fileNameOf("attachment; filename=\"..\\a.zip\""), "download");
+  assert.equal(fileNameOf(null), "download");
 });

@@ -1,0 +1,63 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { EXPORT_WARNING, chooseSaveTarget, exportFileName, saveFile } from "./download.js";
+
+test("the export is named by the local date, never the patient", () => {
+  assert.equal(exportFileName(new Date(2026, 0, 5, 23, 59)), "med-sum-export-2026-01-05.zip");
+});
+
+test("the warning says the file leaves the app's protection", () => {
+  assert.match(EXPORT_WARNING, /outside Med-Sum's protection/);
+});
+
+test("the save dialog: a handle, null on cancel, undefined without one", async () => {
+  const handle = {};
+  let asked;
+  const win = {
+    showSaveFilePicker: async (opts) => {
+      asked = opts;
+      return handle;
+    },
+  };
+  assert.equal(await chooseSaveTarget(win, "a.zip"), handle);
+  assert.equal(asked.suggestedName, "a.zip");
+
+  const cancel = new Error("cancelled");
+  cancel.name = "AbortError";
+  assert.equal(await chooseSaveTarget({ showSaveFilePicker: async () => Promise.reject(cancel) }, "a.zip"), null);
+  assert.equal(await chooseSaveTarget({}, "a.zip"), undefined);
+  await assert.rejects(chooseSaveTarget({ showSaveFilePicker: async () => Promise.reject(new Error("x")) }, "a.zip"));
+});
+
+test("a chosen file gets the whole blob and is closed", async () => {
+  const written = [];
+  let closed = false;
+  const handle = {
+    createWritable: async () => ({
+      write: async (b) => written.push(b),
+      close: async () => {
+        closed = true;
+      },
+    }),
+  };
+  const blob = new Blob(["PK"]);
+  await saveFile(handle, blob, "a.zip", null);
+  assert.deepEqual(written, [blob]);
+  assert.ok(closed);
+});
+
+test("without a handle the browser downloads it under the name", async () => {
+  const clicked = [];
+  const doc = {
+    body: { appendChild() {} },
+    createElement: () => {
+      const a = { click: () => clicked.push({ href: a.href, download: a.download }), remove() {} };
+      return a;
+    },
+  };
+  await saveFile(undefined, new Blob(["PK"]), "a.zip", doc);
+  assert.equal(clicked.length, 1);
+  assert.equal(clicked[0].download, "a.zip");
+  assert.match(clicked[0].href, /^blob:/);
+});

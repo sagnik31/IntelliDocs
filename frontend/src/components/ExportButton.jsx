@@ -1,0 +1,92 @@
+// src/components/ExportButton.jsx
+//
+// Export: says first that the file leaves the app's protection, then asks
+// where to save it and saves the patient's zip there. The API audits it.
+// See docs/adr/0015-patient-records-on-the-desktop.md.
+import React, { useState } from "react";
+import { fetchPatientExport } from "../api/client.js";
+import { EXPORT_WARNING, chooseSaveTarget, exportFileName, saveFile } from "../record/download.js";
+import ApiErrorNotice from "./ApiErrorNotice.jsx";
+
+function ExportButton({ patientId }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [saved, setSaved] = useState(false);
+
+  async function save() {
+    setError(null);
+    setSaved(false);
+    try {
+      const name = exportFileName(new Date());
+      // Asked first, while the click still counts as the person's.
+      const handle = await chooseSaveTarget(window, name);
+      if (handle === null) return; // cancelled in the save dialog
+      setBusy(true);
+      const out = await fetchPatientExport(patientId);
+      await saveFile(handle, out.blob, handle ? name : out.name, document);
+      setSaved(true);
+      setOpen(false);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+        className="text-sm text-blue-600 hover:underline"
+      >
+        Export
+      </button>
+      {saved && !open && (
+        <span role="status" className="text-sm text-green-700">
+          Export saved.
+        </span>
+      )}
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="export-title"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4"
+        >
+          <div className="bg-white rounded-xl shadow-lg max-w-lg w-full p-6">
+            <h2 id="export-title" className="text-lg font-semibold mb-2">
+              Export this patient&apos;s records
+            </h2>
+            <p className="text-sm text-slate-700 mb-4">{EXPORT_WARNING}</p>
+            <ApiErrorNotice error={error} />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                disabled={busy}
+                className="px-3 py-1.5 text-sm rounded-md border bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={save}
+                disabled={busy}
+                className="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
+              >
+                {busy ? "Preparing the export..." : "Choose where to save"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default ExportButton;

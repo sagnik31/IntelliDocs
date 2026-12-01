@@ -15,6 +15,7 @@ import {
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import ExportButton from "../components/ExportButton.jsx";
 import PatientForm from "../components/PatientForm.jsx";
 import {
   changedDetails,
@@ -253,6 +254,7 @@ function PatientPage() {
                 Edit details
               </button>
             )}
+            {can(user, PERM.documentRead) && <ExportButton patientId={id} />}
             {can(user, PERM.patientDelete) && (
               <button type="button" onClick={handleDeletePatient} className="text-sm text-red-600 hover:underline">
                 Delete patient

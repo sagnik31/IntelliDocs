@@ -74,11 +74,12 @@ export class UnreadableAnswer extends Error {
  * - body: a raw body (FormData for uploads)
  * - signalUnauthorized: fire UNAUTHORIZED_EVENT on a 401 (default true)
  * - background: a poll the page makes on its own (BACKGROUND_HEADER)
+ * - file: answer {blob, name} (a download) instead of parsed JSON
  */
 export async function apiRequest(
   baseUrl,
   path,
-  { method = "GET", json, body, signalUnauthorized = true, background = false } = {}
+  { method = "GET", json, body, signalUnauthorized = true, background = false, file = false } = {}
 ) {
   const headers = new Headers();
   if (background) {
@@ -109,11 +110,19 @@ export async function apiRequest(
     throw new ApiError(response.status, text || `API error ${response.status}: ${response.statusText}`);
   }
   if (response.status === 204) return null;
+  if (file) return { blob: await response.blob(), name: fileNameOf(response.headers.get("Content-Disposition")) };
   try {
     return await response.json();
   } catch {
     throw new UnreadableAnswer();
   }
+}
+
+// The file name a Content-Disposition header gives, or "download". Only a
+// plain quoted name is taken, and never a path.
+export function fileNameOf(disposition) {
+  const m = /filename="([^"/\\]+)"/.exec(disposition || "");
+  return m && !m[1].startsWith(".") ? m[1] : "download";
 }
 
 export class ReviewFindings extends Error {
