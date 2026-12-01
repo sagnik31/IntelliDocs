@@ -2,7 +2,7 @@
 
 Med-Sum for one person on one Windows computer: an installer that sets up its own database and runs the whole app locally, on the Ollama you already have. Nothing to configure and no password to choose: the launcher signs you in. The decision and its trade-offs are in [ADR 0014](adr/0014-desktop-release.md).
 
-It is the same research demo as the server build, **not a medical device**: a document that passes every check has not been read by a person and may still hold a wrong value, and one with flagged values needs a person to review them and sign it off. A release is a build of the code. It is not the exact setup the evals measured, and the About page says which models differ from the evaluated ones.
+It is the same research demo as the server build, **not a medical device**: a document that passes every check has not been read by a person and may still hold a wrong value, and one with flagged values needs a person to review them and sign it off. A release is a build of the code. It is not the exact setup the evals measured, and the Settings page says which models differ from the evaluated ones.
 
 ## Requirements
 
@@ -44,7 +44,7 @@ The app has a window of its own: Microsoft Edge WebView2, the engine Windows 10 
 
 **A notification when a document is done.** While Med-Sum runs, a Windows notification says when documents finish, fail or need a review, with how many of each; it names no patient and no document, since Windows keeps notifications in a history of its own outside the data folder. Clicking it opens the document (or the list, for several) in the window. Windows shows them only for the Start menu entry setup made, so a copy started from elsewhere shows none; turn them off in **Settings › System › Notifications › Med-Sum**. Setup registers the `medsum:` address the click opens, which only ever opens a page of the app ([ADR 0014](adr/0014-desktop-release.md)).
 
-The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, Account page or **Log out**, no sign-out when idle (the Windows lock screen guards an unattended computer; a session still ends 12 hours after it started, and the window signs in again by itself), and a **Settings** page with the version, the data folder, the models' digests and a way to the backups on the status page. Uploading, reading, reviewing and signing off work as described in [How it works](how-it-works.md).
+The app is the server build with a few things changed: one account (yours, with both the clinician and admin roles), no passwords or setup links, no Staff page, Account page or **Log out**, no sign-out when idle (the Windows lock screen guards an unattended computer; a session still ends 12 hours after it started, and the window signs in again by itself), and a **Settings** page with the version, the data folder, the models' digests and a way to the backups on the status page. Uploading (several files at once), reading, reviewing and signing off, the documents list, deleting, printing and exporting work as described in [How it works](how-it-works.md).
 
 When something fails (a port taken, a damaged data folder, an upgrade that can't run), the status page names it, says what to do, and points to the log.
 
@@ -95,6 +95,8 @@ The desktop app has every [limitation](limitations.md) of Med-Sum, and these of 
 - **One person.** One account per Windows user; there is no sharing between accounts, and no staff management.
 - **No automatic updates.** A new release is downloaded and installed by hand.
 - **Signing out of Windows ends Med-Sum abruptly.** The database recovers on the next start (PostgreSQL's own crash recovery), and a document being read is read again, but quitting from the tray first is cleaner.
+- **A restore replaces everything.** It can't merge a backup with what is there; the backup it makes first is the way back. Backups and exports aren't encrypted, and the app never deletes a backup: delete old backup folders yourself.
+- **Notifications need the installed app.** Windows shows them only for the Start menu shortcut's app id, so a development run logs them instead; a click opens the page through the `medsum:` link the installer registers.
 - **The models are yours, so they may differ from the evaluated ones.** Ollama can update a model under the same name. The Settings page compares each model's digest with the one the evals measured, and says which differ.
 - **Slow on a CPU.** A document takes minutes without a GPU.
 

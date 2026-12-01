@@ -30,6 +30,8 @@ This page maps every place a document's content enters, is stored and is deleted
 - **The browser, except through the API.** The browser never calls the AI service ([0010](adr/0010-staff-access-and-security.md)).
 - **A cloud model.** None is configured by default. `llm.chat` refuses one unless the documents are known to be synthetic: marked so for the call (the evals) or declared so for a development deployment (`MEDSUM_SYNTHETIC_DEPLOYMENT=1` with `MEDSUM_ENV=dev`). Then it may send text and page images. A real document's never go, and the AI service won't start with a cloud model configured outside such a deployment ([0005](adr/0005-local-models-with-fallback.md)).
 
+- **Notifications.** The desktop app's Windows notifications say how many documents finished and in what state, never a patient's or a document's name; the route they come from returns ids, statuses and times only, and isn't audited for that reason ([0014](adr/0014-desktop-release.md)).
+
 `python -m pipeline.replay` prints a stored step's content to the terminal. It is a developer's tool run against a local database, not a service endpoint.
 
 ## Data classes
@@ -56,6 +58,7 @@ Logs carry only safe and telemetry fields, and every log message is masked by pa
 ## What isn't protected yet
 
 - **No encryption at rest.** The database and the uploads folder are plain on disk; protecting them is left to the disk.
+- **What leaves the app on purpose is outside it.** A printout, a PDF saved from the print dialog, a patient's export (a zip with the original files, the pages and the records as JSON) and a desktop backup folder (a database dump and a copy of the uploads) hold patient data, unencrypted. Printing and exporting are audited, with counts only; after that, nothing records who opens the file, and deleting the patient in the app doesn't delete it. The export dialog says so before the file is saved ([0015](adr/0015-patient-records-on-the-desktop.md), [0014](adr/0014-desktop-release.md)).
 - **Step rows hold some content.** A transcribe step keeps its page's lines and a parse step its reply, so `pipeline_steps.input` and `output` are clinical. Steps that would repeat another table's content store a hash instead.
 - **Secrets are in files on the developer's machine.** The internal token and database passwords live in each service's untracked `.env.local`; there is no secrets manager ([0010](adr/0010-staff-access-and-security.md)).
 
