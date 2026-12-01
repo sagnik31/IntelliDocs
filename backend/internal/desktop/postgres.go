@@ -167,20 +167,43 @@ func (p *Postgres) Backup(ctx context.Context, version string, now time.Time, ke
 	}
 	name := fmt.Sprintf("%s-v%s.dump", now.Format("2006-01-02-150405"), sanitize(strings.TrimPrefix(version, "v")))
 	out := filepath.Join(p.L.Backups(), name)
-	env := append(append([]string{}, p.Env...), "PGPASSWORD="+p.Password)
-	logf, err := p.logWriter()
-	if err != nil {
-		return "", err
-	}
-	defer logf.Close()
-	fmt.Fprintf(logf, "\n[%s] pg_dump to %s\n", now.Format(time.RFC3339), name)
-	err = p.Run.Run(ctx, Cmd{Path: p.L.pgTool("pg_dump"), Env: env, Log: logf, Dir: p.L.DataDir,
-		Args: []string{"-h", "127.0.0.1", "-p", strconv.Itoa(p.Port), "-U", "postgres", "-Fc", "-f", out, DatabaseName}})
-	if err != nil {
-		_ = os.Remove(out)
+	if err := p.Dump(ctx, out); err != nil {
 		return "", Failure(FixMigrationFailed, fmt.Errorf("backup before upgrading: %w", err))
 	}
 	return out, PruneBackups(p.L.Backups(), keep)
+}
+
+// superTool runs a PostgreSQL client program as the superuser against the
+// cluster, the password in its environment rather than its arguments.
+func (p *Postgres) superTool(ctx context.Context, name string, args ...string) error {
+	env := append(append([]string{}, p.Env...), "PGPASSWORD="+p.Password)
+	logf, err := p.logWriter()
+	if err != nil {
+		return err
+	}
+	defer logf.Close()
+	fmt.Fprintf(logf, "\n[%s] %s %s\n", time.Now().Format(time.RFC3339), name, strings.Join(args, " "))
+	return p.Run.Run(ctx, Cmd{Path: p.L.pgTool(name), Env: env, Log: logf, Dir: p.L.DataDir,
+		Args: append([]string{"-h", "127.0.0.1", "-p", strconv.Itoa(p.Port), "-U", "postgres"}, args...)})
+}
+
+// Dump writes a pg_dump of med_sum (custom format) to out; nothing is left
+// at out when it fails.
+func (p *Postgres) Dump(ctx context.Context, out string) error {
+	if err := p.superTool(ctx, "pg_dump", "-Fc", "-f", out, DatabaseName); err != nil {
+		_ = os.Remove(out)
+		return fmt.Errorf("pg_dump: %w", err)
+	}
+	return nil
+}
+
+// RestoreDump loads a custom-format dump into the (empty) med_sum in one
+// transaction: all of it, or nothing.
+func (p *Postgres) RestoreDump(ctx context.Context, dump string) error {
+	if err := p.superTool(ctx, "pg_restore", "--exit-on-error", "--single-transaction", "-d", DatabaseName, dump); err != nil {
+		return fmt.Errorf("pg_restore: %w", err)
+	}
+	return nil
 }
 
 func sanitize(s string) string {

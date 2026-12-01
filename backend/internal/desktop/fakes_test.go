@@ -16,13 +16,23 @@ type fakeRunner struct {
 	adopted []int
 	runErr  error
 	onStart func(c Cmd) *fakeProcess
+	onRun   func(c Cmd) error // when set, decides what Run does
 }
 
 func (r *fakeRunner) Run(_ context.Context, c Cmd) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.ran = append(r.ran, c)
+	if r.onRun != nil {
+		return r.onRun(c)
+	}
 	return r.runErr
+}
+
+func (r *fakeRunner) ranCmds() []Cmd {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]Cmd(nil), r.ran...)
 }
 
 func (r *fakeRunner) Start(c Cmd) (Process, error) {

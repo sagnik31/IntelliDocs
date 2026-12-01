@@ -52,7 +52,7 @@ try {
     # headers, the docs or the debug symbols.
     $license = Get-ChildItem -Path $pgsql -Filter "*.txt" -File -ErrorAction SilentlyContinue
     foreach ($f in $license) { Copy-Item $f.FullName (Join-Path $Dest $f.Name) }
-    foreach ($tool in "initdb.exe", "pg_ctl.exe", "postgres.exe", "pg_dump.exe") {
+    foreach ($tool in "initdb.exe", "pg_ctl.exe", "postgres.exe", "pg_dump.exe", "pg_restore.exe") {
         if (-not (Test-Path (Join-Path $Dest "bin\$tool"))) { throw "the zip has no bin\$tool" }
     }
     Write-Host "PostgreSQL $Version unpacked to $Dest"

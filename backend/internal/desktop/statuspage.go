@@ -93,7 +93,8 @@ func (s *StatusServer) Handler() http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = pageTemplate.Execute(w, page{Status: s.L.Status(), CanQuit: s.OnQuit != nil})
+		_ = pageTemplate.Execute(w, page{Status: s.L.Status(), CanQuit: s.OnQuit != nil,
+			Backups: ListBackups(s.L.o.Layout), BackupsDir: s.L.o.Layout.Backups()})
 	})
 	mux.HandleFunc("/app.js", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
@@ -168,6 +169,31 @@ func (s *StatusServer) Handler() http.Handler {
 		go s.OnShow(path)
 		return map[string]bool{"shown": true}, nil
 	})
+	// Backups run on after the request (a restore restarts the API and the
+	// AI service); the page follows them through the status.
+	action("/backup", func(r *http.Request) (any, error) {
+		if op := s.L.Status().Operation; op != "" {
+			return nil, errors.New("a " + op + " is already under way")
+		}
+		go func() { _, _ = s.L.BackUp(context.Background()) }()
+		return map[string]bool{"started": true}, nil
+	})
+	action("/restore", func(r *http.Request) (any, error) {
+		var req struct {
+			Name string `json:"name"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1024)).Decode(&req); err != nil {
+			return nil, err
+		}
+		if _, err := s.L.CheckRestore(req.Name); err != nil {
+			return nil, err
+		}
+		if op := s.L.Status().Operation; op != "" {
+			return nil, errors.New("a " + op + " is already under way")
+		}
+		go func() { _ = s.L.Restore(context.Background(), req.Name) }()
+		return map[string]bool{"started": true}, nil
+	})
 	action("/open", func(r *http.Request) (any, error) {
 		url, err := s.L.LaunchURL(r.Context())
 		if err != nil {
@@ -228,7 +254,9 @@ func withPageHeaders(s *StatusServer, next http.Handler) http.Handler {
 // page is what the template shows: the status, and whether it has Quit.
 type page struct {
 	Status
-	CanQuit bool
+	CanQuit    bool
+	Backups    []BackupInfo
+	BackupsDir string
 }
 
 var pageTemplate = template.Must(template.New("page").Parse(`<!doctype html>
@@ -251,6 +279,14 @@ progress{width:14rem}
 <td><button data-pull="{{.}}">Download</button></td><td><progress data-progress="{{.}}" max="1" value="0" hidden></progress> <span data-state="{{.}}"></span></td></tr>{{end}}</table>{{end}}
 <h2>Parts</h2><table>{{range $k, $v := .Parts}}<tr><td>{{$k}}</td><td>{{$v}}</td></tr>{{end}}</table>
 <p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open Med-Sum</button> <button id="check">Check again</button>{{if .CanQuit}} <button id="quit">Quit Med-Sum</button>{{end}}</p>
+<h2 id="backups">Backups</h2>
+<p>A backup is a copy of the database and of every uploaded file, in <span class="mono">{{.BackupsDir}}</span>. It is kept until you delete its folder. Restoring one replaces every patient and document with the backup's; Med-Sum backs up what is there first.</p>
+{{if .Operation}}<p role="status"><strong>{{if eq .Operation "restore"}}Restoring. Med-Sum's window can't be used until this finishes.{{else}}Backing up...{{end}}</strong></p>{{end}}
+{{if .OperationResult}}<p role="status">{{.OperationResult}}</p>{{end}}
+<p><button id="backup" {{if .Operation}}disabled{{end}}>Back up now</button></p>
+{{if .Backups}}<table>{{range .Backups}}<tr><td class="mono">{{.Name}}</td><td>{{.Created.Local.Format "2006-01-02 15:04"}}</td><td>Med-Sum {{.AppVersion}}</td>
+<td>{{.Files}} files</td><td>{{if eq .Reason "before_restore"}}made before a restore{{end}}</td>
+<td><button data-restore="{{.Name}}" {{if $.Operation}}disabled{{end}}>Restore</button></td></tr>{{end}}</table>{{else}}<p>No backups yet.</p>{{end}}
 <p>Data folder: <span class="mono">{{.DataDir}}</span><br>Logs: <span class="mono">{{.LogsDir}}</span></p>
 <p style="font-size:.85rem;color:#475569">Med-Sum is a research demo, not a medical device. A document that passed every check has not been read by a person; one with flagged values needs a person to review and sign it off.</p>
 <p id="msg" role="status"></p>
@@ -267,6 +303,11 @@ document.getElementById("check").addEventListener("click", () => { msg("Checking
 const quit = document.getElementById("quit");
 let quitting = false;
 if (quit) quit.addEventListener("click", () => post("/quit").then(() => { quitting = true; document.body.textContent = "Med-Sum is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
+document.getElementById("backup").addEventListener("click", (e) => { e.target.disabled = true; post("/backup").then(() => msg("Backing up...")).catch((err) => { e.target.disabled = false; msg(err.message); }); });
+document.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", () => {
+  if (!confirm("Restore the backup " + b.dataset.restore + "? Every patient and document now in Med-Sum is replaced by the backup's. Med-Sum backs up what is there first, and its window can't be used until the restore finishes.")) return;
+  b.disabled = true; post("/restore", {name: b.dataset.restore}).then(() => msg("Restoring...")).catch((e) => { b.disabled = false; msg(e.message); });
+}));
 document.getElementById("open").addEventListener("click", () => post("/open").then((j) => { location.href = j.url; }).catch((e) => msg(e.message)));
 // Reload when what the page shows (phase, missing models, fix, parts) has
 // changed since it was rendered; the progress bars update in place.

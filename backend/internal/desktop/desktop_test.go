@@ -373,7 +373,8 @@ func TestConfigureListensOnLoopbackOnly(t *testing.T) {
 func TestEveryFixHasAPage(t *testing.T) {
 	L := Layout{AppDir: `C:\app`, DataDir: `C:\data`}
 	kinds := []FixKind{FixBrokenInstall, FixDataFolder, FixLowDisk, FixPort, FixDatabase, FixMigrationRefused,
-		FixMigrationFailed, FixService, FixOllamaNotLocal, FixOllamaMissing, FixOllamaNotRunning, FixModelsMissing, FixPullFailed}
+		FixMigrationFailed, FixService, FixOllamaNotLocal, FixOllamaMissing, FixOllamaNotRunning, FixModelsMissing, FixPullFailed,
+		FixRestoreFailed}
 	seen := map[string]bool{}
 	for _, k := range kinds {
 		f := FixFor(Failuref(k, "detail"), L)

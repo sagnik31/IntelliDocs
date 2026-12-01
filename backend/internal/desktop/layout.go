@@ -19,7 +19,7 @@ import (
 //	AppDir (%LOCALAPPDATA%\Programs\Med-Sum)
 //	  medsum.exe, medsum-api.exe, medsumctl.exe
 //	  ai-service\medsum-ai.exe, with prompt\, schemas\ and evaluated-models.json
-//	  pgsql\bin\ (initdb, pg_ctl, pg_dump, postgres)
+//	  pgsql\bin\ (initdb, pg_ctl, pg_dump, pg_restore, postgres)
 //	  web\ (the built frontend)
 //	  db\ (migrations\, api_role.sql, ai_service_role.sql)
 //	DataDir (%LOCALAPPDATA%\Med-Sum)
@@ -87,7 +87,7 @@ func (l Layout) PrepareDataDir() error {
 // broken install, which reinstalling fixes.
 func (l Layout) Missing() []string {
 	var missing []string
-	for _, p := range []string{l.APIExe(), l.AIExe(), l.pgTool("initdb"), l.pgTool("pg_ctl"), l.pgTool("pg_dump"),
+	for _, p := range []string{l.APIExe(), l.AIExe(), l.pgTool("initdb"), l.pgTool("pg_ctl"), l.pgTool("pg_dump"), l.pgTool("pg_restore"),
 		filepath.Join(l.WebDir(), "index.html"), filepath.Join(l.DBDir(), "migrations"),
 		filepath.Join(l.DBDir(), "api_role.sql"), filepath.Join(l.DBDir(), "ai_service_role.sql")} {
 		if _, err := os.Stat(p); err != nil {

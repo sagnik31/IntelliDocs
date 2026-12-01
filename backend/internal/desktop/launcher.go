@@ -59,6 +59,10 @@ type Status struct {
 	DataDir string            `json:"data_folder"`
 	LogsDir string            `json:"logs_folder"`
 	AppURL  string            `json:"app_url,omitempty"` // without a token
+	// Operation is a backup or restore under way ("backup", "restore"), and
+	// OperationResult what the last one ended with, in a sentence.
+	Operation       string `json:"operation,omitempty"`
+	OperationResult string `json:"operation_result,omitempty"`
 	// Sig is what the status page shows, in one string: the page reloads
 	// when it changes.
 	Sig string `json:"sig"`
@@ -72,6 +76,12 @@ type Launcher struct {
 	pg      *Postgres
 	ollama  *Ollama
 	http    *http.Client
+	// ollamaURL is the Ollama the AI service was started with, for a
+	// restart after a restore.
+	ollamaURL string
+	// db is the database side of backups and restores; nil is the live
+	// cluster (liveDB). The tests set a fake.
+	db backupDB
 
 	mu      sync.Mutex
 	status  Status
@@ -130,7 +140,7 @@ func (l *Launcher) Status() Status {
 	if l.ollama != nil {
 		s.Pulls = l.ollama.Pulls()
 	}
-	s.Sig = s.Phase + "|" + strings.Join(s.Missing, ",")
+	s.Sig = s.Phase + "|" + strings.Join(s.Missing, ",") + "|" + s.Operation + "|" + s.OperationResult
 	if s.Fix != nil {
 		s.Sig += "|" + string(s.Fix.Kind)
 	}
@@ -257,6 +267,7 @@ func (l *Launcher) Start(ctx context.Context) error {
 		}
 	}
 	l.ollama = NewOllama(ollamaURL)
+	l.ollamaURL = ollamaURL
 
 	if err := l.startAI(ollamaURL); err != nil {
 		return l.fail(err)
@@ -338,7 +349,7 @@ func (l *Launcher) startChild(part string, c Cmd, health string) (Process, error
 		<-p.Done()
 		logf.Close()
 		l.mu.Lock()
-		stopping := l.status.Phase == "stopping" || l.status.Phase == "stopped"
+		stopping := l.status.Phase == "stopping" || l.status.Phase == "stopped" || l.status.Phase == "restoring"
 		l.mu.Unlock()
 		if !stopping {
 			l.logf("%s exited: %v", part, p.Err())

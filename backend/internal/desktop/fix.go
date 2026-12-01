@@ -25,6 +25,7 @@ const (
 	FixOllamaNotRunning FixKind = "ollama_not_running"
 	FixModelsMissing    FixKind = "models_missing"
 	FixPullFailed       FixKind = "pull_failed"
+	FixRestoreFailed    FixKind = "restore_failed"
 )
 
 // Fix is what a page shows for a failure.
@@ -131,6 +132,11 @@ func FixFor(err error, l Layout) Fix {
 			"Med-Sum uses two models in Ollama, and Ollama doesn't have them both yet.",
 			[]string{"Choose \"Download\" beside each missing model. Each is a few gigabytes; Med-Sum downloads nothing until you choose it.",
 				"Or run `ollama pull <model>` yourself, then choose \"Check again\"."}}
+	case FixRestoreFailed:
+		return Fix{FixRestoreFailed, "The restore failed",
+			"Restoring a backup failed part way. Before it started, Med-Sum backed up the records that were there; the details below name that backup.",
+			[]string{"Look at launcher.log and postgres-tools.log in " + logs + " for the step that failed.",
+				"Then restore the backup named below to go back to the records you had, or try the restore again."}}
 	case FixPullFailed:
 		return Fix{FixPullFailed, "The model download failed",
 			"Ollama couldn't download a model.",

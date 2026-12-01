@@ -56,7 +56,7 @@ Everything is in `%LOCALAPPDATA%\Med-Sum`, and nothing in it is sent anywhere:
 |---|---|
 | `pgdata\` | the database (a PostgreSQL 18 cluster that only listens on 127.0.0.1, on its own port) |
 | `uploads\` | the documents you uploaded |
-| `backups\` | database backups taken before each upgrade |
+| `backups\` | your backups (`manual-<time>\`, each a database dump, a copy of `uploads\` and a `backup.json`), and the database dumps taken before each upgrade |
 | `webview\` | the app window's browser profile: its cookies (your session) and cache |
 | `logs\` | the launcher's, the database's and each service's logs. They hold ids, counts and field names, never a document's values or a patient's name ([ADR 0008](adr/0008-patient-data-protection.md)) |
 | `secrets.json` | the generated database passwords and the token between the services. Like the rest of your profile, only your Windows account (and an administrator) can read it. Keep it with `pgdata\` |
@@ -74,7 +74,9 @@ Install a newer release over the old one; the data folder isn't touched by the i
 - **An upgrade to make:** it first backs up the database to `backups\<date>-v<old version>.dump` (keeping the last three), then applies the release's migrations, each in its own transaction. A migration that fails changes nothing, and the status page says so.
 - **A database from a newer release, or one changed by hand:** it refuses to start rather than guess. Install the newer release again.
 
-To restore a backup, quit Med-Sum, then from `%LOCALAPPDATA%\Programs\Med-Sum\pgsql\bin`, with the cluster started by `pg_ctl` and `superuser_password` from `secrets.json` as `PGPASSWORD`, run `pg_restore -h 127.0.0.1 -p <the postgres port in state.json> -U postgres -d med_sum --clean --if-exists <the .dump>`. Then stop the cluster and start Med-Sum.
+**Back up and restore** from the status page (the tray's **Status**). **Back up now** writes `backups\manual-<time>\`: a dump of the database, a copy of every uploaded file, and `backup.json` (when, which release, the database's migration), written last, so a folder without it is an unfinished backup and is never offered. Backups are kept until you delete their folders. **Restore** beside a backup stops the server and the AI service, backs up what is there now (listed as "made before a restore"), replaces the database (in one transaction) and the uploads with the backup's, upgrades the database when the backup is from an older release, and starts them again. The app window can't be used until it finishes. A backup from a newer release is refused: install that release first. If a restore fails part way, the status page names the backup made first; restore it to go back. Copy a backup folder elsewhere (another drive) to keep it if the computer is lost; it holds patient records, so keep it where they may be kept ([ADR 0014](adr/0014-desktop-release.md)).
+
+The dumps taken before an upgrade are not offered on the status page. To restore one, quit Med-Sum, then from `%LOCALAPPDATA%\Programs\Med-Sum\pgsql\bin`, with the cluster started by `pg_ctl` and `superuser_password` from `secrets.json` as `PGPASSWORD`, run `pg_restore -h 127.0.0.1 -p <the postgres port in state.json> -U postgres -d med_sum --clean --if-exists <the .dump>`. Then stop the cluster and start Med-Sum.
 
 ### Replaying a step
 

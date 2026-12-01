@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/cookiejar"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -151,5 +152,32 @@ func TestStatusPageShowsAFix(t *testing.T) {
 	}
 	if strings.Contains(page, "<b>Ollama</b>") {
 		t.Error("detail not escaped")
+	}
+}
+
+func TestStatusPageListsBackupsAndRefusesAnUnknownOne(t *testing.T) {
+	s, base := statusPage(t)
+	writeFile(t, filepath.Join(s.L.o.Layout.Backups(), "manual-2026-12-01-090000", manifestName),
+		`{"format": 1, "created": "2026-12-01T09:00:00Z", "app_version": "1.2.3", "schema_version": 3, "files": 2, "reason": "manual"}`)
+	jar, _ := cookiejar.New(nil)
+	c := &http.Client{Jar: jar}
+	resp, err := c.Get(s.URL())
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if !strings.Contains(string(body), `data-restore="manual-2026-12-01-090000"`) || !strings.Contains(string(body), "Back up now") {
+		t.Errorf("page = %s", body)
+	}
+	req, _ := http.NewRequest(http.MethodPost, base+"/restore", strings.NewReader(`{"name":"../secrets"}`))
+	req.Header.Set("X-Requested-With", "med-sum")
+	resp, err = c.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusConflict {
+		t.Errorf("restore of an unknown backup: %d", resp.StatusCode)
 	}
 }
