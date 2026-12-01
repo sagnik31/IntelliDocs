@@ -9,16 +9,16 @@ Why Med-Sum is built the way it is: the decisions the rest of the design follows
 | [0003](0003-printed-and-derived-values.md) | Printed values from the model, derived values from code, in one versioned record | Built |
 | [0004](0004-deterministic-checks-decide-routing.md) | Deterministic checks decide what a clinician must review | Built |
 | [0005](0005-local-models-with-fallback.md) | Local models with a fallback and a circuit breaker; cloud only for synthetic documents | Built |
-| [0006](0006-durable-traceable-runs.md) | Durable, traceable runs: LangGraph and a job queue in the application's Postgres | Built; amended 2026-11-30 (replay from the app), not built yet |
+| [0006](0006-durable-traceable-runs.md) | Durable, traceable runs: LangGraph and a job queue in the application's Postgres | Built; amended 2026-11-30 (replay from the app), built |
 | [0007](0007-pages-built-by-code.md) | Document pages and the patient summary are built by code, with one checked model overview | Built |
 | [0008](0008-patient-data-protection.md) | Patient data: protected where it must live, masked where it leaves, deleted with its document | Built; its no-migrations rule ended by 0014 |
 | [0009](0009-measured-evals.md) | Evals measure the safety net, on a committed synthetic dataset, with honest uncertainty | Built; live suite run 2026-11-22, MCP client eval not run yet; amended 2026-11-29 (run tiers, incremental live runs) |
-| [0010](0010-staff-access-and-security.md) | Staff access: admin-issued accounts, server-side sessions, permissions in code, scope in SQL | Partly built (see its status); amended 2026-11-30 (any clinician deletes, patient delete, no idle timeout on the desktop), not built yet |
-| [0011](0011-clinician-review.md) | Clinician review: confirm or correct beside the reading, never over it | Built; amended by 0013; amended 2026-11-30 (only flagged documents wait for a sign-off), not built yet |
+| [0010](0010-staff-access-and-security.md) | Staff access: admin-issued accounts, server-side sessions, permissions in code, scope in SQL | Partly built (see its status); amended 2026-11-30 (any clinician deletes, patient delete, no idle timeout on the desktop), built |
+| [0011](0011-clinician-review.md) | Clinician review: confirm or correct beside the reading, never over it | Built; amended by 0013; amended 2026-11-30 (only flagged documents wait for a sign-off), built |
 | [0012](0012-shared-tool-layer.md) | One read-only tool layer, used in-process and served over MCP through the API | Built; client eval not run yet |
 | [0013](0013-model-choice-after-the-first-live-evals.md) | `qwen3.5:4b` stays primary; `gemma4:e2b` falls back for reading and parsing only; no auto-verification until the safety gate passes | Accepted, 2026-11-23; built; noted 2026-11-30 that a document passing every check no longer waits for a sign-off (0011) |
-| [0014](0014-desktop-release.md) | A Windows desktop release: the whole stack on the user's machine, one local user, real schema migrations | Accepted, 2026-11-29; built; amended 2026-11-30 (its own window, the desktop as the product, notifications, backups), not built yet |
-| [0015](0015-patient-records-on-the-desktop.md) | Patient records on the desktop: one list of every document, deleting hides, the MRN is optional, records can be exported | Accepted, 2026-11-30; not built yet |
+| [0014](0014-desktop-release.md) | A Windows desktop release: the whole stack on the user's machine, one local user, real schema migrations | Accepted, 2026-11-29; built; amended 2026-11-30 (its own window, the desktop as the product, notifications, backups), built |
+| [0015](0015-patient-records-on-the-desktop.md) | Patient records on the desktop: one list of every document, deleting hides, the MRN is optional, records can be exported | Accepted, 2026-11-30; built |
 
 Where patient data lives and the threats considered are on the [data-flow page](../data-and-threats.md).
 

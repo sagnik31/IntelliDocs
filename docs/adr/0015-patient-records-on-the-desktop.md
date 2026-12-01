@@ -1,6 +1,6 @@
 # 0015. Patient records on the desktop: one list of every document, deleting hides, the MRN is optional, records can be exported
 
-- **Status:** Accepted, 2026-11-30, by the owner. Not built yet.
+- **Status:** Accepted, 2026-11-30, by the owner. Built 2026-11-30 to 2026-12-01: the documents list `d1eab41`, soft delete of documents and patients `fb3b1af`, the optional MRN `b8b6813`, several uploads with progress and Try again `7d0ce00`, printing `5cb3820` and the export `0af01ad`. The print and save dialogs are not yet tried by hand.
 
 ## Context
 

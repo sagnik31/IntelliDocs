@@ -1,6 +1,6 @@
 # 0006. Durable, traceable runs: LangGraph and a job queue in the application's Postgres
 
-- **Status:** Accepted, 2026-11-07 to 2026-11-16. Built, with a trace screen. Amended 2026-11-30 by the owner, not built yet: the trace screen runs a replay when asked, and the installed desktop app runs one from its own command, with no Python or checkout needed.
+- **Status:** Accepted, 2026-11-07 to 2026-11-16. Built, with a trace screen. Amended 2026-11-30 by the owner, and built 2026-11-30 (`d6eed3b`): the trace screen runs a replay when asked, and the installed desktop app runs one from its own command, with no Python or checkout needed. A real replay (it calls a model) and the command in an installed build are not yet tried by hand.
 
 ## Context
 
