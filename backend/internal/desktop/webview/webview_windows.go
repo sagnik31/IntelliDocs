@@ -218,7 +218,10 @@ func (w *Window) run(ready chan<- error) {
 	c.DataPath = w.o.ProfileDir
 	// The library exits the process after an error it reports; this only
 	// gets it into the log first. New checks the runtime beforehand, so
-	// the usual failure (no runtime) never gets this far.
+	// the usual failure (no runtime) never gets this far. Once the window
+	// is up, it calls WebView2 itself for what can fail at run time
+	// (focus, navigate) and logs the error instead: an exit there would
+	// take the database and the services down with the window.
 	c.SetErrorCallback(func(err error) { w.o.Log("webview: %v", err) })
 	if w.o.DevToolsPort > 0 {
 		c.Debug = true
@@ -302,8 +305,8 @@ func wndProc(hwnd, message, wparam, lparam uintptr) uintptr {
 			_ = w.chromium.NotifyParentWindowPositionChanged()
 		}
 	case wmActivate:
-		if wparam&0xFFFF != 0 && w.ready.Load() {
-			w.chromium.Focus()
+		if focusOnActivate(wparam) && w.ready.Load() {
+			w.focus()
 		}
 	case wmClose:
 		if !w.quitting.Load() {
@@ -346,12 +349,38 @@ func (w *Window) show() {
 		pShowWindow.Call(w.hwnd, swShow)
 	}
 	pSetForegroundWindow.Call(w.hwnd)
+	// The WM_ACTIVATE of a first ShowWindow comes before the page is
+	// showing, so focus it again now that it is.
+	if w.ready.Load() {
+		w.focus()
+	}
+}
+
+// focus moves the keyboard focus into the page. WebView2 refuses while
+// it isn't showing (E_INVALIDARG), which only means there is nothing to
+// focus yet; the library's Focus would exit the process instead.
+func (w *Window) focus() {
+	if err := w.chromium.GetController().MoveFocus(edge.COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC); err != nil {
+		w.o.Log("webview: focus: %v", err)
+	}
+}
+
+// navigate shows url, on the window's thread, logging a failure rather
+// than exiting the process as the library's Navigate does.
+func (w *Window) navigate(url string) {
+	core, err := w.chromium.GetController().GetCoreWebView2()
+	if err == nil {
+		err = core.Navigate(url)
+	}
+	if err != nil {
+		w.o.Log("webview: navigate: %v", err)
+	}
 }
 
 // Navigate shows url and brings the window forward.
 func (w *Window) Navigate(url string) {
 	w.post(func() {
-		w.chromium.Navigate(url)
+		w.navigate(url)
 		w.show()
 	})
 }
@@ -449,7 +478,7 @@ func (w *Window) watchNavigation() error {
 		u := args.uri()
 		args.call(newWindowPutHandled, comTrue)
 		if w.allowed(u) {
-			w.post(func() { w.chromium.Navigate(u) })
+			w.post(func() { w.navigate(u) })
 		} else {
 			w.external(u)
 		}
