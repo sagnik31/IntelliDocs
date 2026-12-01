@@ -17,9 +17,9 @@ Why Med-Sum is built the way it is: the decisions the rest of the design follows
 | [0011](0011-clinician-review.md) | Clinician review: confirm or correct beside the reading, never over it | Built; amended by 0013; amended 2026-11-30 (only flagged documents wait for a sign-off), built |
 | [0012](0012-shared-tool-layer.md) | One read-only tool layer, used in-process and served over MCP through the API | Built; client eval not run yet |
 | [0013](0013-model-choice-after-the-first-live-evals.md) | `qwen3.5:4b` stays primary; `gemma4:e2b` falls back for reading and parsing only; no auto-verification until the safety gate passes | Accepted, 2026-11-23; built; noted 2026-11-30 that a document passing every check no longer waits for a sign-off (0011) |
-| [0014](0014-desktop-release.md) | A Windows desktop release: the whole stack on the user's machine, one local user, real schema migrations | Accepted, 2026-11-29; built; amended 2026-11-30 (its own window, the desktop as the product, notifications, backups), built |
+| [0014](0014-desktop-release.md) | A Windows desktop release: the whole stack on the user's machine, one local user, real schema migrations | Accepted, 2026-11-29; built; amended 2026-11-30 (its own window, the desktop as the product, notifications, backups), built; amended 2026-12-01 (the workflow publishes, a new version every run) |
 | [0015](0015-patient-records-on-the-desktop.md) | Patient records on the desktop: one list of every document, deleting hides, the MRN is optional, records can be exported | Accepted, 2026-11-30; built |
-| [0016](0016-updates-from-the-app.md) | Updates from the app: only when asked, from the published GitHub release, signed, backed up first | Accepted, 2026-12-01; built; no real update installed yet |
+| [0016](0016-updates-from-the-app.md) | Updates from the app: only when asked, from the published GitHub release, signed, backed up first | Accepted, 2026-12-01; built; no real update installed yet; amended 2026-12-01 (the workflow publishes) |
 
 Where patient data lives and the threats considered are on the [data-flow page](../data-and-threats.md).
 

@@ -3,20 +3,25 @@
 # runs the staged program's self-test, installs it silently, runs the
 # installed self-test, uninstalls it, signs SHA256SUMS with the release key
 # (the repository secret MEDSUM_RELEASE_KEY; docs/adr/0016-updates-from-the-app.md),
-# and uploads the installer, SHA256SUMS and SHA256SUMS.sig to a DRAFT
-# release. Without the key nothing is uploaded: the app installs only a
-# signed update. Publishing the release stays a person's step. No job calls a model: the self-test starts the stack without the
-# document worker or Ollama.
+# and PUBLISHES a release with the installer, SHA256SUMS and SHA256SUMS.sig,
+# which installed copies are then offered (Settings, Check for updates).
+# Only a build that passed every step above is published; without the key
+# nothing is. No job calls a model: the self-test starts the stack without
+# the document worker or Ollama.
 #
 # Versions are dates by default: v<year>.<month>.<day> in UTC (v2026.11.29,
-# v2026.12.7), with .2, .3... when that day already has a published release.
+# v2026.12.7), then .2, .3... for each further run that day. Every run gets
+# a name no release (draft or published) or tag has yet, so a release is
+# never overwritten.
 #
 # Triggers:
-#   - every Saturday at 00:47 UTC (06:17 IST): a draft for main's latest commit, skipped
-#     when that commit already has a release (draft or published) or a tag;
+#   - every Saturday at 00:47 UTC (06:17 IST): a release of main's latest commit,
+#     skipped when that commit already has a release (draft or published) or a tag;
 #   - a manual run (Actions > Release > Run workflow), with an optional
-#     version (default: today's date);
+#     version (default: today's date, numbered as above);
 #   - a pushed v* tag: the release is that tag.
+# A version given by hand or by a tag that already has a release fails the
+# run rather than replace it.
 
 name: Release
 
@@ -28,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (default: today's date, e.g. 2026.11.29); the draft release is v<version>"
+        description: "Version (default: today's date, then .2, .3... for later runs that day); the release is v<version>"
         required: false
 
 permissions:
@@ -64,18 +69,21 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          published() {  # a published release or a tag already has this name
-            git rev-parse -q --verify "refs/tags/v$1" >/dev/null && return 0
-            [ "$(gh release view "v$1" --json isDraft --jq .isDraft 2>/dev/null || true)" = "false" ]
-          }
+          # Every release's name, drafts included (a draft has no tag yet).
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
+          released() { grep -qxF "v$1" <<<"$releases"; }
+          taken() { released "$1" || git rev-parse -q --verify "refs/tags/v$1" >/dev/null; }
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             v="${GITHUB_REF_NAME#v}"
+            if released "$v"; then echo "v$v already has a release; not replacing it"; exit 1; fi
           elif [ -n "${INPUT_VERSION:-}" ]; then
             v="${INPUT_VERSION#v}"
+            if taken "$v"; then echo "v$v already has a release or tag; not replacing it"; exit 1; fi
           else
+            # The day's first run is the date; each later one adds .2, .3...
             day="$(date -u +%Y.%-m.%-d)"
             v="$day"; n=1
-            while published "$v"; do n=$((n + 1)); v="$day.$n"; done
+            while taken "$v"; do n=$((n + 1)); v="$day.$n"; done
           fi
           if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
             echo "not a version: $v"; exit 1
@@ -197,20 +205,17 @@ jobs:
             dist/windows/SHA256SUMS.sig
           if-no-files-found: error
 
-      - name: Draft release
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
           $files = "dist/windows/Med-Sum-Setup-$env:VERSION.exe", "dist/windows/SHA256SUMS", "dist/windows/SHA256SUMS.sig"
+          # The plan job chose a name no release had; one that appeared since
+          # is never replaced.
           gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            $draft = gh release view $tag --json isDraft --jq .isDraft
-            if ($draft -ne "true") { throw "$tag is already published; not replacing its files" }
-            gh release upload $tag @files --clobber
-          } else {
-            gh release create $tag @files --draft --target $env:GITHUB_SHA --title "Med-Sum $env:VERSION" `
-              --notes "Windows desktop build of Med-Sum $env:VERSION, a research demo and not a medical device. Check the installer against SHA256SUMS, which SHA256SUMS.sig signs. A copy already installed gets it from Settings, Check for updates. See docs/desktop.md."
-          }
+          if ($LASTEXITCODE -eq 0) { throw "$tag already has a release; not replacing it" }
+          gh release create $tag @files --target $env:GITHUB_SHA --title "Med-Sum $env:VERSION" `
+            --notes "Windows desktop build of Med-Sum $env:VERSION (commit $env:GITHUB_SHA), a research demo and not a medical device. Check the installer against SHA256SUMS, which SHA256SUMS.sig signs. A copy already installed gets it from Settings, Check for updates. See docs/desktop.md."
           if ($LASTEXITCODE -ne 0) { throw "gh release failed" }

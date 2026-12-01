@@ -1,6 +1,6 @@
 # 0016. Updates from the app: on request, from the published GitHub release, signed, backed up first
 
-- **Status:** Accepted, 2026-12-01, by the owner. Built 2026-12-01. No real update has been installed this way yet: the first signed release is needed, and the signing key is the owner's to create.
+- **Status:** Accepted, 2026-12-01, by the owner. Built 2026-12-01. No real update has been installed this way yet: the first signed release is needed, and the signing key is the owner's to create. Amended 2026-12-01 by the owner: a release that passed every check in the workflow is published by the workflow, not by hand ([0014](0014-desktop-release.md)).
 
 ## Context
 
@@ -12,9 +12,9 @@ The app holds patient records and otherwise never goes online on its own: the mo
 
 - **Only when asked.** Settings has **Check for updates**, which opens the launcher's status page and checks there; the status page has the same button. The app contacts GitHub at no other time: no check at start, no schedule. The request carries no patient data, no account and no identifier of this copy beyond what any web request carries.
 - **From the latest published release of the project's repository.** The launcher reads the latest published release (drafts and pre-releases are never offered) from GitHub's API and offers it only when its version is newer than this copy's. A development build never updates itself.
-- **Signed checksums, checked before anything runs.** The release workflow signs `SHA256SUMS` with an Ed25519 key held as a repository secret and uploads `SHA256SUMS.sig` beside it; the workflow fails rather than draft an unsigned release. The launcher carries the public key, checks the signature over the file it downloaded, takes the installer's SHA-256 from it, and checks the installer it downloaded against that. A release without a signature, with a signature that doesn't verify, or with an installer that doesn't match is refused and nothing is run. A build without a public key doesn't offer updates at all.
+- **Signed checksums, checked before anything runs.** The release workflow signs `SHA256SUMS` with an Ed25519 key held as a repository secret and uploads `SHA256SUMS.sig` beside it; the workflow fails rather than publish an unsigned release. The launcher carries the public key, checks the signature over the file it downloaded, takes the installer's SHA-256 from it, and checks the installer it downloaded against that. A release without a signature, with a signature that doesn't verify, or with an installer that doesn't match is refused and nothing is run. A build without a public key doesn't offer updates at all.
 - **Backed up, then installed, then started again.** **Install** asks first. The launcher downloads and checks the installer into the data folder, makes a backup (as the status page's Back up now does, marked as made before an update), stops everything, and starts the installer silently. The installer waits for the launcher to be gone, replaces the program, and starts Med-Sum again, which upgrades the database as any start does. The data folder is never touched by the installer.
-- **Publishing stays a person's step.** A release reaches the app only once its draft is published by hand ([0014](0014-desktop-release.md)).
+- **The workflow publishes (2026-12-01).** A release reaches the app once the workflow has built it, installed it and run its self-test, signed it and checked the signature, and then published it ([0014](0014-desktop-release.md)). Until then a person published each draft by hand; the drafts went unpublished and no copy was offered anything. The check still only happens when the person asks, and **Install** still asks first.
 
 ## Alternatives rejected
 
