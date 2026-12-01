@@ -298,6 +298,7 @@ func wndProc(hwnd, message, wparam, lparam uintptr) uintptr {
 		return 0
 	case wmSize:
 		if w.ready.Load() {
+			w.setVisible(visibleAfterSize(wparam))
 			w.chromium.Resize()
 		}
 	case wmMove:
@@ -352,7 +353,19 @@ func (w *Window) show() {
 	// The WM_ACTIVATE of a first ShowWindow comes before the page is
 	// showing, so focus it again now that it is.
 	if w.ready.Load() {
+		w.setVisible(true)
 		w.focus()
+	}
+}
+
+// setVisible shows or hides the WebView inside the window. WebView2 draws
+// nothing until its host says it is visible: without this the window,
+// created hidden, showed only its white background over a loaded page.
+// Hiding it while minimized lets WebView2 stop drawing, as it asks hosts
+// to.
+func (w *Window) setVisible(visible bool) {
+	if err := w.chromium.GetController().PutIsVisible(visible); err != nil {
+		w.o.Log("webview: visible %v: %v", visible, err)
 	}
 }
 

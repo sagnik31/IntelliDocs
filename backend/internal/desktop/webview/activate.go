@@ -8,3 +8,11 @@ package webview
 func focusOnActivate(wparam uintptr) bool {
 	return wparam&0xFFFF != 0 && (wparam>>16)&0xFFFF == 0
 }
+
+// visibleAfterSize says whether the WebView should be visible after a
+// WM_SIZE with this wParam: hidden while the window is minimized
+// (SIZE_MINIMIZED), visible otherwise.
+func visibleAfterSize(wparam uintptr) bool {
+	const sizeMinimized = 1
+	return wparam != sizeMinimized
+}

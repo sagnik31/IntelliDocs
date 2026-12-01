@@ -19,3 +19,12 @@ func TestFocusOnActivate(t *testing.T) {
 		}
 	}
 }
+
+func TestVisibleAfterSize(t *testing.T) {
+	// SIZE_RESTORED, SIZE_MINIMIZED, SIZE_MAXIMIZED
+	for wparam, want := range map[uintptr]bool{0: true, 1: false, 2: true} {
+		if got := visibleAfterSize(wparam); got != want {
+			t.Errorf("visibleAfterSize(%d) = %v, want %v", wparam, got, want)
+		}
+	}
+}
