@@ -9,38 +9,31 @@
 # nothing is. No job calls a model: the self-test starts the stack without
 # the document worker or Ollama.
 #
-# Versions are dates by default: v<year>.<month>.<day> in UTC (v2026.11.29,
-# v2026.12.7), then .2, .3... for each further run that day. Every run gets
-# a name no release (draft or published) or tag has yet, so a release is
-# never overwritten.
+# Versions come only from the UTC date and a run number for the day:
+# v<year>.<month>.<day>.<n>, the day's first release .1, then .2, .3...
+# (v2026.12.1.1, v2026.12.1.2). Nobody names a version: there is no version
+# input and no tag trigger. Every run takes the next number no release
+# (draft or published) or tag has, so a release is never overwritten.
 #
 # Triggers:
 #   - every Saturday at 00:47 UTC (06:17 IST): a release of main's latest commit,
 #     skipped when that commit already has a release (draft or published) or a tag;
-#   - a manual run (Actions > Release > Run workflow), with an optional
-#     version (default: today's date, numbered as above);
-#   - a pushed v* tag: the release is that tag.
-# A version given by hand or by a tag that already has a release fails the
-# run rather than replace it.
+#   - a manual run (Actions > Release > Run workflow).
 
 name: Release
 
 on:
   schedule:
     - cron: "47 0 * * 6"
-  push:
-    tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Version (default: today's date, then .2, .3... for later runs that day); the release is v<version>"
-        required: false
 
 permissions:
   contents: write
 
+# One release run at a time, from any branch, so two never pick the same
+# number.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 env:
@@ -66,28 +59,16 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           # Every release's name, drafts included (a draft has no tag yet).
           releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
-          released() { grep -qxF "v$1" <<<"$releases"; }
-          taken() { released "$1" || git rev-parse -q --verify "refs/tags/v$1" >/dev/null; }
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            v="${GITHUB_REF_NAME#v}"
-            if released "$v"; then echo "v$v already has a release; not replacing it"; exit 1; fi
-          elif [ -n "${INPUT_VERSION:-}" ]; then
-            v="${INPUT_VERSION#v}"
-            if taken "$v"; then echo "v$v already has a release or tag; not replacing it"; exit 1; fi
-          else
-            # The day's first run is the date; each later one adds .2, .3...
-            day="$(date -u +%Y.%-m.%-d)"
-            v="$day"; n=1
-            while taken "$v"; do n=$((n + 1)); v="$day.$n"; done
-          fi
-          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
-            echo "not a version: $v"; exit 1
-          fi
+          taken() { grep -qxF "v$1" <<<"$releases" || git rev-parse -q --verify "refs/tags/v$1" >/dev/null; }
+          # The day's first release is .1; each later one takes the next number.
+          day="$(date -u +%Y.%-m.%-d)"
+          n=1
+          while taken "$day.$n"; do n=$((n + 1)); done
+          v="$day.$n"
           skip=false
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             built="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \

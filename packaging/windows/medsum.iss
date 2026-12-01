@@ -1,7 +1,7 @@
 ; Inno Setup script for Med-Sum's Windows desktop build: a per-user install
 ; that needs no administrator rights. build.ps1 stages the program and
 ; compiles this with
-;   ISCC.exe /DAppVersion=<x.y.z> /DStageDir=<stage> /DOutDir=<out> medsum.iss
+;   ISCC.exe /DAppVersion=<year.month.day.n> /DStageDir=<stage> /DOutDir=<out> medsum.iss
 ; See docs/adr/0014-desktop-release.md and docs/desktop.md.
 ;
 ; The program goes to %LOCALAPPDATA%\Programs\Med-Sum, the data (written by
