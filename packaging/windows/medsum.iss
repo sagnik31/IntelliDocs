@@ -124,8 +124,8 @@ begin
   except
     Log('WebView2: ' + GetExceptionMessage());
     if not WizardSilent() then
-      MsgBox('Med-Sum could not install Microsoft Edge WebView2, which shows the app in a window of its own.' +
-        #13#10 + 'Med-Sum will open in your web browser instead. Installing WebView2 later from Microsoft''s' +
+      MsgBox('Med-Sum could not install Microsoft Edge WebView2, which shows the app in a window of its own.' + #13#10 +
+        'Med-Sum will open in your web browser instead. Installing WebView2 later from Microsoft''s' +
         ' website gives it its own window again.', mbInformation, MB_OK);
   end;
 end;
