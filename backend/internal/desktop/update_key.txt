@@ -4,3 +4,4 @@
 # holds no key. `go run ./cmd/releasekey keygen` in backend/ makes a key
 # pair; its private key is the repository secret MEDSUM_RELEASE_KEY.
 # See docs/adr/0016-updates-from-the-app.md.
+WQi3lWsnUHots9XSSYW9C4NeeiddsbVvqZ8oMHmAdDQ=

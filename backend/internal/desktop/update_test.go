@@ -207,9 +207,9 @@ func TestADevelopmentBuildOrOneWithoutAKeyNeverAsks(t *testing.T) {
 	}
 	l.o.Version = "2026.12.1"
 	l.o.UpdateKey = nil
-	if len(ReleaseKey()) != 0 {
-		t.Skip("this build carries a release key")
-	}
+	saved := updateKeyFile
+	updateKeyFile = "# no key"
+	t.Cleanup(func() { updateKeyFile = saved })
 	if err := l.CheckUpdate(context.Background()); err == nil || !strings.Contains(err.Error(), "without the key") {
 		t.Fatalf("%v", err)
 	}
