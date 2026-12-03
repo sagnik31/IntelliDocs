@@ -33,16 +33,27 @@ Ollama's structured output: a JSON schema the reply is constrained to.
 
 chat_with_tools() is one turn of a tool-using exchange: the model may answer
 with tool calls (Ollama's `tools`), which the caller runs and sends back.
+
+Questions go first. Ollama on a CPU does one thing at a time, so while a
+question about a patient's records is being answered (question_priority()),
+every other call (the document worker's, a summary's) waits before it
+starts. A call already running is never interrupted: the gate is checked
+only when a call begins, and a waiting job's lease heartbeat runs on its
+own thread meanwhile. See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
 import base64
 import binascii
+import contextvars
 import ipaddress
 import json
 import logging
 import os
 import struct
+import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -336,6 +347,69 @@ def request_of(
     }
 
 
+class PriorityGate:
+    """
+    Questions before everything else: while any question holds the gate,
+    a call that isn't part of one waits before it starts. Checked only when
+    a call begins, so a running call is never interrupted.
+    """
+
+    def __init__(self):
+        self._cond = threading.Condition()
+        self._questions = 0
+
+    @contextmanager
+    def question(self) -> Iterator[None]:
+        with self._cond:
+            self._questions += 1
+        try:
+            yield
+        finally:
+            with self._cond:
+                self._questions -= 1
+                self._cond.notify_all()
+
+    @property
+    def waiting(self) -> int:
+        """How many questions hold the gate."""
+        with self._cond:
+            return self._questions
+
+    def wait_turn(self, timeout: float | None = None) -> bool:
+        """Block while a question holds the gate; False if `timeout` ran out."""
+        with self._cond:
+            return self._cond.wait_for(lambda: self._questions == 0, timeout)
+
+
+PRIORITY = PriorityGate()
+_IN_QUESTION = contextvars.ContextVar("llm_in_question", default=False)
+
+
+@contextmanager
+def question_priority() -> Iterator[None]:
+    """Answer a question: hold the gate, and let this context's calls past it."""
+    token = _IN_QUESTION.set(True)
+    try:
+        with PRIORITY.question():
+            yield
+    finally:
+        _IN_QUESTION.reset(token)
+
+
+def _wait_for_questions() -> None:
+    """A call outside a question waits while a question is answered."""
+    if _IN_QUESTION.get() or PRIORITY.waiting == 0:
+        return
+    started = time.monotonic()
+    PRIORITY.wait_turn()
+    logger.info(
+        "model call waited for a question",
+        extra={
+            "obs": {"event": "model_call_waited", "duration_ms": _ms_since(started)}
+        },
+    )
+
+
 def chat(
     messages: list[dict],
     *,
@@ -358,6 +432,7 @@ def chat(
         raise ValueError(f"unknown model role {model_role!r}")
     if model_role == "fallback" and not fallback:
         raise ValueError("a call can't start at the fallback and refuse it")
+    _wait_for_questions()
     if model_role == "fallback":
         roles = ("fallback",)
     else:
@@ -494,6 +569,7 @@ def chat_with_tools(
     """
     if model_role not in _MODELS:
         raise ValueError(f"unknown model role {model_role!r}")
+    _wait_for_questions()
     model = _MODELS[model_role]
     options = {**GENERATION_OPTIONS, "num_ctx": NUM_CTX, "num_predict": max_tokens}
     request = {
