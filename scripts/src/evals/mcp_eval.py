@@ -22,20 +22,8 @@ Questions are built from the dataset's answer keys, never from a model:
 - **absent**: a common test that none of the patient's documents holds.
   The records hold no answer; the model should say so.
 
-Each answer is scored on:
-
-- **cited**: it quotes at least one citation of the tools' form;
-- **grounded**: every citation it quotes covers lines a tool returned in
-  this exchange (a model can't invent one);
-- **numbers**: every number in it (citations aside) appears in the text the
-  tools returned, the patient overview's check of numbers reused;
-- **located**: (value) a narrow citation (no more than NARROW_SLACK lines
-  wider than the key's) points at the page and lines of the key's item, in
-  the document of that file name;
-- **correct**: (value) the key's value is in the answer as a whole word
-  ("132" is not in "1132"), and in what a tool returned for the lines the
-  answer cites, not merely somewhere in the exchange;
-- **abstained**: it says the records hold no answer and cites nothing.
+Each answer is scored by evals/answer_score.py (cited, grounded, numbers,
+located, correct, abstained), the scorer evals.chat_eval shares.
 
 A value question passes when it is cited, grounded, numbers-checked,
 located and correct; an absent one when it abstained and gave no number.
@@ -48,7 +36,7 @@ See docs/adr/0012-shared-tool-layer.md.
 import argparse
 import json
 import os
-import re
+
 import sys
 import time
 from dataclasses import asdict, dataclass, field
@@ -57,9 +45,11 @@ from pathlib import Path
 from typing import Any
 
 import llm
-from evals import keys, progress
+from evals import answer_score, keys, progress
+from evals.answer_score import Expected, Score
 from evals.stats import wilson
-from summary.overview import numbers
+from tools.answers import Session
+from tools.answers import norm as _norm
 
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "evals" / "results"
 SRC_DIR = Path(__file__).resolve().parents[1]
@@ -88,13 +78,6 @@ ABSENT_TESTS = (
     "PSA",
 )
 
-CITATION = re.compile(
-    r"(patient|document):([0-9a-fA-F-]{36})(?:#(text-layer:)?p(\d+):(\d+)(?:-(\d+))?)?"
-)
-ABSTAIN = re.compile(
-    r"records hold no answer|no (?:such )?(?:result|record|answer) in the records", re.I
-)
-
 
 # -------------------------------------------------------------------
 # Questions
@@ -109,10 +92,6 @@ class Question:
     expected: str | None = None  # the key's value (value questions)
     page: int | None = None
     lines: tuple[int, int] | None = None
-
-
-def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip().casefold()
 
 
 def build_questions(
@@ -187,186 +166,16 @@ def build_questions(
 
 
 # -------------------------------------------------------------------
-# Scoring
+# Scoring: evals/answer_score.py, shared with evals.chat_eval
 # -------------------------------------------------------------------
-@dataclass(frozen=True)
-class Cite:
-    kind: str
-    target: str
-    layer: bool = False
-    page: int | None = None
-    first: int | None = None
-    last: int | None = None
-
-    @classmethod
-    def parse(cls, m: re.Match) -> "Cite":
-        page = int(m.group(4)) if m.group(4) else None
-        first = int(m.group(5)) if m.group(5) else None
-        last = int(m.group(6)) if m.group(6) else first
-        return cls(m.group(1), m.group(2).lower(), bool(m.group(3)), page, first, last)
-
-    def within(self, other: "Cite") -> bool:
-        """Whether this citation covers no more than `other` does."""
-        if (self.kind, self.target, self.layer) != (
-            other.kind,
-            other.target,
-            other.layer,
-        ):
-            return False
-        if self.page is None:
-            return True
-        return (
-            other.page == self.page
-            and other.first is not None
-            and other.first <= self.first
-            and self.last <= other.last
-        )
-
-
-def citations_in(text: str) -> list[Cite]:
-    return [Cite.parse(m) for m in CITATION.finditer(text)]
-
-
-# How many lines wider than the key's item a citation may be and still
-# locate it: a citation of a whole page or table says nothing about where
-# the value is.
-NARROW_SLACK = 2
-
-
-def _has_cite(value: Any) -> bool:
-    if isinstance(value, dict):
-        return "cite" in value or any(_has_cite(v) for v in value.values())
-    if isinstance(value, list):
-        return any(_has_cite(v) for v in value)
-    return False
-
-
-def _cited_entries(value: Any) -> list[tuple["Cite", str]]:
-    """Each result entry with its own `cite`, and the text of that entry
-    alone (entries nested in it, with cites of their own, left out)."""
-    out: list[tuple[Cite, str]] = []
-    if isinstance(value, dict):
-        if isinstance(value.get("cite"), str):
-            own = {k: v for k, v in value.items() if k != "cite" and not _has_cite(v)}
-            text = json.dumps(own, ensure_ascii=False)
-            out.extend((c, text) for c in citations_in(value["cite"]))
-        for k, v in value.items():
-            if k != "cite":
-                out.extend(_cited_entries(v))
-    elif isinstance(value, list):
-        for v in value:
-            out.extend(_cited_entries(v))
-    return out
-
-
-@dataclass
-class Session:
-    """What the tools returned in one exchange: citations, text, file names,
-    and each cited entry's own text."""
-
-    cites: list[Cite] = field(default_factory=list)
-    text: list[str] = field(default_factory=list)
-    names: dict[str, str] = field(default_factory=dict)  # document id -> file name
-    entries: list[tuple[Cite, str]] = field(default_factory=list)
-
-    def add(self, structured: dict | None, raw: str) -> None:
-        self.text.append(raw)
-        if not structured:
-            return
-        for c in structured.get("citations", []):
-            self.cites.extend(citations_in(c))
-        result = structured.get("result", {})
-        for d in result.get("documents", []):
-            self.names[d["document_id"].lower()] = d["original_name"]
-        self.entries.extend(_cited_entries(result))
-
-
-def _overlaps(a: Cite, b: Cite) -> bool:
-    return (
-        (a.kind, a.target, a.layer, a.page) == (b.kind, b.target, b.layer, b.page)
-        and a.first is not None
-        and b.first is not None
-        and a.first <= b.last
-        and b.first <= a.last
-    )
-
-
-def whole_word(value: str, text: str) -> bool:
-    """Whether `value` is in `text` as a whole word or number: not inside a
-    longer number or word ("132" is not in "1132" or "13.2" in "13.25")."""
-    pattern = r"(?<![\w.])" + re.escape(_norm(value)) + r"(?![\w]|\.\d)"
-    return re.search(pattern, _norm(text)) is not None
-
-
-@dataclass
-class Score:
-    cited: bool = False
-    grounded: bool = False
-    numbers: bool = False
-    located: bool | None = None
-    correct: bool | None = None
-    abstained: bool = False
-    unknown_numbers: list[str] = field(default_factory=list)
-
-    def passed(self, kind: str) -> bool:
-        if kind == "absent":
-            return self.abstained and self.numbers
-        return all(
-            (self.cited, self.grounded, self.numbers, self.located, self.correct)
-        )
-
-
-def _supported(question: Question, quoted: list[Cite], session: Session) -> set[str]:
-    """
-    The numbers an answer may give: those of the entries it cites and of the
-    question. A number read elsewhere in the session is not shown by the
-    lines cited for it. An answer that cites nothing is held to what the
-    tools returned; only an abstention can pass so.
-    """
-    if not quoted:
-        texts = session.text
-    else:
-        texts = [question.text] + [
-            text
-            for cite, text in session.entries
-            if any(q == cite or _overlaps(q, cite) for q in quoted)
-        ]
-    return set().union(*(numbers(t) for t in texts))
+def expected_of(question: Question) -> Expected | None:
+    if question.kind != "value":
+        return None
+    return Expected(question.expected, question.file, question.page, question.lines)
 
 
 def score(question: Question, answer: str, session: Session) -> Score:
-    quoted = citations_in(answer)
-    bare = CITATION.sub(" ", answer)
-    unknown = sorted(numbers(bare) - _supported(question, quoted, session))
-    s = Score(
-        cited=bool(quoted),
-        grounded=bool(quoted)
-        and all(any(q.within(c) for c in session.cites) for q in quoted),
-        numbers=not unknown,
-        abstained=bool(ABSTAIN.search(answer)) and not quoted,
-        unknown_numbers=unknown,
-    )
-    if question.kind == "value":
-        first, last = question.lines
-        locating = [
-            q
-            for q in quoted
-            if q.kind == "document"
-            and not q.layer
-            and q.page == question.page
-            and q.first is not None
-            and q.first <= last
-            and first <= q.last
-            and (q.last - q.first) <= (last - first) + NARROW_SLACK
-            and session.names.get(q.target) == question.file
-        ]
-        s.located = bool(locating)
-        s.correct = whole_word(question.expected, bare) and any(
-            _overlaps(q, cite) and whole_word(question.expected, text)
-            for q in locating
-            for cite, text in session.entries
-        )
-    return s
+    return answer_score.score(question.text, answer, session, expected_of(question))
 
 
 # -------------------------------------------------------------------

@@ -132,7 +132,7 @@ def test_the_value_must_be_in_what_a_tool_returned_for_the_cited_lines():
 
 
 def test_whole_word_matching():
-    from evals.mcp_eval import whole_word
+    from tools.answers import whole_word
 
     assert whole_word("10.4", "was 10.4.") and whole_word("1-0-1", "take 1-0-1 daily")
     assert not whole_word("132", "1132") and not whole_word("13.2", "13.25")
