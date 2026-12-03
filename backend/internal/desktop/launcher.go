@@ -55,6 +55,10 @@ type Options struct {
 	UpdateURL    string
 	UpdateKey    ed25519.PublicKey
 	UpdateClient *http.Client
+	// BeforeMigrate runs once the database is up and before med_sum is
+	// created or migrated: the self-test's upgrade check loads an older
+	// release's database there (SeedFixture). nil: nothing.
+	BeforeMigrate func(ctx context.Context, pg *Postgres) error
 }
 
 // Status is what the tray and the status page show.
@@ -96,6 +100,8 @@ type Launcher struct {
 	db backupDB
 	// release is the update the last check found.
 	release *release
+	// migrated is what this start's Migrate did.
+	migrated MigrateResult
 
 	mu      sync.Mutex
 	status  Status
@@ -203,6 +209,10 @@ func (l *Launcher) APIPort() int {
 // Secrets is the data folder's secrets, after Start has read them.
 func (l *Launcher) Secrets() Secrets { return l.secrets }
 
+// Migrated is what the last Start's migration did: the backup it took
+// first and the files it applied.
+func (l *Launcher) Migrated() MigrateResult { return l.migrated }
+
 // AppURL is the app's address (no token).
 func (l *Launcher) AppURL() string {
 	return fmt.Sprintf("http://127.0.0.1:%d/", l.state.Ports["api"])
@@ -257,6 +267,11 @@ func (l *Launcher) Start(ctx context.Context) error {
 	}
 	l.setPart("postgres", "running")
 
+	if l.o.BeforeMigrate != nil {
+		if err := l.o.BeforeMigrate(ctx, l.pg); err != nil {
+			return l.fail(err)
+		}
+	}
 	created, err := l.pg.EnsureDatabase(ctx)
 	if err != nil {
 		return l.fail(err)
@@ -265,6 +280,7 @@ func (l *Launcher) Start(ctx context.Context) error {
 	if err != nil {
 		return l.fail(err)
 	}
+	l.migrated = res
 	if res.Backup != "" {
 		l.logf("backed up the database to %s before upgrading", res.Backup)
 	}

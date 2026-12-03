@@ -58,3 +58,16 @@ func TestReplayTakesOneStepIDAndTheDataFolder(t *testing.T) {
 		}
 	}
 }
+
+func TestUpgradeFromGoesWithTheSelfTestInATemporaryFolder(t *testing.T) {
+	f, err := parseFlags([]string{"--selftest", "--upgrade-from", `C:\repo\db\upgrade-fixtures\0001_baseline.sql`})
+	if err != nil || !f.selftest || f.upgradeFrom == "" {
+		t.Fatalf("got %+v, %v", f, err)
+	}
+	if _, err := parseFlags([]string{"--upgrade-from", "x.sql"}); err == nil {
+		t.Error("--upgrade-from without --selftest was accepted")
+	}
+	if _, err := parseFlags([]string{"--selftest", "--data-dir", `C:\d`, "--upgrade-from", "x.sql"}); err == nil {
+		t.Error("--upgrade-from with --data-dir was accepted: it would seed a folder the person may use")
+	}
+}

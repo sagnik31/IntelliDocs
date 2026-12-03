@@ -119,6 +119,13 @@ if ($SelfTest) {
     Step "Self-test of the staged program"
     $p = Start-Process -FilePath (Join-Path $stage "medsum.exe") -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
     if ($p.ExitCode -ne 0) { throw "medsum.exe --selftest failed (exit $($p.ExitCode))" }
+    # An installed copy's database from an earlier release, upgraded: each
+    # fixture must keep its data (docs/adr/0014-desktop-release.md).
+    foreach ($fixture in Get-ChildItem (Join-Path $repo "db\upgrade-fixtures") -Filter "*.sql") {
+        Step "Upgrade self-test from $($fixture.Name)"
+        $p = Start-Process -FilePath (Join-Path $stage "medsum.exe") -ArgumentList "--selftest", "--upgrade-from", "`"$($fixture.FullName)`"" -Wait -PassThru -NoNewWindow
+        if ($p.ExitCode -ne 0) { throw "medsum.exe --selftest --upgrade-from $($fixture.Name) failed (exit $($p.ExitCode))" }
+    }
 }
 
 Step "The installer"

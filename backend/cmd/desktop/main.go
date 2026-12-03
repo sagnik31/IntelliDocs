@@ -13,7 +13,9 @@
 // --devtools-port turns on the window's developer tools, --ollama-exe
 // says where Ollama is ("none": nowhere), `medsum replay <step_id>` replays
 // a stored pipeline step with the bundled AI service, and --selftest starts the whole
-// stack once in a temporary data folder, checks it answers, and stops.
+// stack once in a temporary data folder, checks it answers, and stops;
+// with --upgrade-from <fixture.sql> it first loads that older database and
+// checks that the upgrade kept its data.
 package main
 
 import (
@@ -26,6 +28,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -37,6 +40,7 @@ import (
 
 	"backend/internal/desktop"
 	"backend/internal/desktop/webview"
+	"backend/internal/migrate"
 )
 
 // version is set at build time: -ldflags "-X main.version=1.2.3".
@@ -51,6 +55,9 @@ type flags struct {
 	// open is a page of the app to show (a notification's click).
 	open         string
 	devtoolsPort int
+	// upgradeFrom is an upgrade fixture for the self-test
+	// (db/upgrade-fixtures/NNNN_<name>.sql).
+	upgradeFrom string
 }
 
 func parseFlags(args []string) (flags, error) {
@@ -72,12 +79,16 @@ func parseFlags(args []string) (flags, error) {
 	fs.StringVar(&f.open, "open", "", "a page of the app to show, such as /documents")
 	fs.IntVar(&f.devtoolsPort, "devtools-port", 0, "testing only: the window's developer tools and remote debugging on this port")
 	fs.BoolVar(&f.selftest, "selftest", false, "start once in a temporary data folder, check, stop")
+	fs.StringVar(&f.upgradeFrom, "upgrade-from", "", "with --selftest: load this upgrade fixture first and check the upgrade kept its data")
 	fs.BoolVar(&f.ver, "version", false, "print the version")
 	if err := fs.Parse(args); err != nil {
 		return f, err
 	}
 	if fs.NArg() > 0 {
 		return f, fmt.Errorf("unexpected argument %q", fs.Arg(0))
+	}
+	if f.upgradeFrom != "" && (!f.selftest || f.dataDir != "") {
+		return f, fmt.Errorf("--upgrade-from goes with --selftest, in a temporary data folder (no --data-dir)")
 	}
 	return f, nil
 }
@@ -190,8 +201,20 @@ func main() {
 
 // selftest starts the stack without the worker or Ollama in a temporary
 // data folder (unless --data-dir names one), checks that the API mints a
-// launch token, stops, and removes the folder it made.
+// launch token, stops, and removes the folder it made. With --upgrade-from
+// the database starts as the fixture's older release left it: the start
+// must back it up and apply every later migration, and the API must then
+// list the fixture's patients and documents (docs/adr/0014-desktop-release.md).
 func selftest(layout desktop.Layout, f flags) int {
+	var fx *migrate.Fixture
+	if f.upgradeFrom != "" {
+		loaded, err := migrate.LoadFixture(f.upgradeFrom)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "selftest:", err)
+			return 1
+		}
+		fx = &loaded
+	}
 	if f.dataDir == "" {
 		dir, err := os.MkdirTemp("", "medsum-selftest-")
 		if err != nil {
@@ -202,11 +225,25 @@ func selftest(layout desktop.Layout, f flags) int {
 		layout.DataDir = dir
 	}
 	logger := log.New(os.Stdout, "selftest: ", log.Ltime)
-	l := desktop.New(desktop.Options{Layout: layout, Version: version, Log: logger, NoWorker: true, SkipOllama: true})
+	opts := desktop.Options{Layout: layout, Version: version, Log: logger, NoWorker: true, SkipOllama: true}
+	if fx != nil {
+		opts.BeforeMigrate = desktop.SeedFixture(*fx)
+	}
+	l := desktop.New(opts)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 	logger.Printf("Med-Sum %s, program %s, data %s", version, layout.AppDir, layout.DataDir)
+	if fx != nil {
+		logger.Printf("upgrading from %s (migration %04d)", filepath.Base(fx.Path), fx.Version)
+	}
 	err := l.Start(ctx)
+	if err == nil && fx != nil {
+		err = checkUpgrade(ctx, l, layout, *fx)
+		if err == nil {
+			logger.Printf("ok: the upgrade backed up the database, applied %d migrations and kept %d patients and %d documents",
+				len(l.Migrated().Applied), len(fx.Expect.Patients), len(fx.Expect.Documents))
+		}
+	}
 	if err == nil {
 		_, err = l.LaunchURL(ctx)
 	}
@@ -221,6 +258,23 @@ func selftest(layout desktop.Layout, f flags) int {
 	}
 	logger.Printf("ok: the database, the AI service and the API started, answered and stopped")
 	return 0
+}
+
+// checkUpgrade is the --upgrade-from part of the self-test, once the
+// stack is running.
+func checkUpgrade(ctx context.Context, l *desktop.Launcher, layout desktop.Layout, fx migrate.Fixture) error {
+	shipped, err := desktop.LatestMigration(layout)
+	if err != nil {
+		return err
+	}
+	if err := desktop.CheckUpgrade(l.Migrated(), fx, shipped); err != nil {
+		return fmt.Errorf("upgrade: %w", err)
+	}
+	client := &http.Client{Timeout: 30 * time.Second, Transport: &http.Transport{Proxy: nil}}
+	if err := desktop.CheckFixture(ctx, client, l.APIPort(), l.Secrets().InternalToken, fx.Expect); err != nil {
+		return fmt.Errorf("upgrade: %w", err)
+	}
+	return nil
 }
 
 func randomKey() string {

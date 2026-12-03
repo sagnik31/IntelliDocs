@@ -1,0 +1,11 @@
+{
+  "patients": [
+    {"id": "0f1e0000-0000-4000-8000-000000000101", "full_name": "Fixture Patient One", "mrn": "FX-0001"},
+    {"id": "0f1e0000-0000-4000-8000-000000000102", "full_name": "Fixture Patient Two", "mrn": "FX-0002"}
+  ],
+  "documents": [
+    {"document_id": "0f1e0000-0000-4000-8000-000000000201", "status": "checks_passed"},
+    {"document_id": "0f1e0000-0000-4000-8000-000000000202", "status": "needs_review"},
+    {"document_id": "0f1e0000-0000-4000-8000-000000000203", "status": "verified"}
+  ]
+}

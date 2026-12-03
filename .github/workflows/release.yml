@@ -161,6 +161,12 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "install exit $($p.ExitCode)" }
           $p = Start-Process -Wait -PassThru -NoNewWindow "$dir\medsum.exe" -ArgumentList "--selftest"
           if ($p.ExitCode -ne 0) { throw "installed self-test exit $($p.ExitCode)" }
+          # The upgrade an update makes: each fixture is an earlier release's
+          # database, which the installed build must back up, migrate and still show.
+          foreach ($fixture in Get-ChildItem db\upgrade-fixtures -Filter *.sql) {
+            $p = Start-Process -Wait -PassThru -NoNewWindow "$dir\medsum.exe" -ArgumentList "--selftest","--upgrade-from","`"$($fixture.FullName)`""
+            if ($p.ExitCode -ne 0) { throw "installed upgrade self-test from $($fixture.Name) exit $($p.ExitCode)" }
+          }
           $p = Start-Process -Wait -PassThru "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"
           if ($p.ExitCode -ne 0) { throw "uninstall exit $($p.ExitCode)" }
           if (Test-Path "$dir\medsum.exe") { throw "the uninstaller left medsum.exe" }
