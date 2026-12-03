@@ -161,6 +161,14 @@ def test_the_checkpoint_setup_runs_as_the_role(as_role, role):
         "SELECT * FROM audit_samples",
         "UPDATE audit_samples SET completed_at = now()",
         "DELETE FROM audit_samples",
+        "INSERT INTO chat_conversations (patient_id) SELECT id FROM patients LIMIT 1",
+        "UPDATE chat_conversations SET deleted_at = now()",
+        "INSERT INTO chat_turns (conversation_id, seq, question)"
+        " SELECT id, 1, 'x' FROM chat_conversations LIMIT 1",
+        "UPDATE chat_turns SET question = 'x'",
+        "UPDATE chat_turns SET delivered_at = now()",
+        "DELETE FROM chat_turns",
+        "DELETE FROM chat_model_calls",
     ],
 )
 def test_what_the_service_has_no_business_with_is_refused(db, as_role, statement):

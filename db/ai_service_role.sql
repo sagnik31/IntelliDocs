@@ -33,6 +33,12 @@
 --   review_signal_precision, audit_sample_outcomes  reads (counts and
 --                      ids for the review report; record_reviews itself,
 --                      which holds clinical values, is not granted)
+--   chat_conversations reads them (the API starts them)
+--   chat_turns         reads them; claims a question, writes its progress
+--                      line and its outcome (answer, citations, the ids and
+--                      counts its audit row needs); never adds one
+--   chat_model_calls   adds and reads them (no deletes: rows go with their
+--                      question, through ON DELETE CASCADE)
 --   langgraph schema   creates and migrates its checkpoint tables, and reads,
 --                      writes and deletes checkpoints
 -- Nothing on organizations, sessions, one_time_tokens, audit_events or
@@ -72,6 +78,13 @@ GRANT SELECT, INSERT, UPDATE
     TO medsum_ai;
 
 GRANT SELECT, INSERT ON prompts TO medsum_ai;
+
+GRANT SELECT ON chat_conversations TO medsum_ai;
+GRANT SELECT ON chat_turns TO medsum_ai;
+GRANT UPDATE (status, answer, citations, progress, left_out, documents_read, tool_calls,
+              failure, started_at, ended_at, updated_at)
+    ON chat_turns TO medsum_ai;
+GRANT SELECT, INSERT ON chat_model_calls TO medsum_ai;
 GRANT INSERT ON audit_samples TO medsum_ai;
 GRANT SELECT ON review_signal_precision, audit_sample_outcomes TO medsum_ai;
 

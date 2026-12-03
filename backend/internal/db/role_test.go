@@ -268,6 +268,13 @@ func TestTheAPIRoleIsRefusedTheRest(t *testing.T) {
 		`SELECT * FROM pipeline_steps`,
 		`SELECT * FROM pipeline_model_calls`,
 		`SELECT * FROM prompts`,
+		`SELECT * FROM chat_model_calls`,
+		`DELETE FROM chat_conversations`,
+		`DELETE FROM chat_turns`,
+		`UPDATE chat_conversations SET patient_id = patient_id`,
+		`UPDATE chat_turns SET answer = 'x'`,
+		`UPDATE chat_turns SET citations = '[]'`,
+		`UPDATE chat_turns SET question = 'x'`,
 	} {
 		_, err := conn.Exec(context.Background(), q)
 		var pgErr *pgconn.PgError

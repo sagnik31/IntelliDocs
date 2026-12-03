@@ -109,6 +109,34 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(SAFE, "document_id schema_version run_id created_at updated_at"),
         **_cols(CLINICAL, "record"),
     },
+    # The chat (docs/adr/0017-questions-on-a-patients-records.md): the
+    # questions, answers, citations and progress lines quote or describe the
+    # patient's records; documents_read and tool_calls are ids and counts.
+    "chat_conversations": _cols(
+        SAFE,
+        "id patient_id document_id started_by created_at updated_at deleted_at"
+        " deleted_by",
+    ),
+    "chat_turns": {
+        **_cols(
+            SAFE,
+            "id conversation_id seq document_id asked_by status left_out"
+            " documents_read tool_calls failure cancel_requested created_at"
+            " started_at ended_at updated_at delivered_at",
+        ),
+        **_cols(CLINICAL, "question answer citations progress"),
+    },
+    "chat_model_calls": {
+        **_cols(SAFE, "id turn_id"),
+        **_cols(
+            TELEMETRY,
+            "seq started_at ended_at provider model model_digest role request"
+            " prompt_hash status error_type input_tokens output_tokens total_ms"
+            " load_ms prompt_eval_ms eval_ms first_token_ms wall_ms",
+        ),
+        # What was sent and what came back: the patient's records.
+        **_cols(CLINICAL, "messages reply reply_tool_calls"),
+    },
     "pipeline_runs": {
         **_cols(SAFE, "id trace_id document_id"),
         **_cols(

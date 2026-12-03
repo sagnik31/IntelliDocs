@@ -39,6 +39,12 @@
 --   org_pipeline_runs, org_pipeline_steps  reads them: the same runs with no
 --                      document content, for admins
 --   patient_summaries  reads them (the AI service writes them)
+--   chat_conversations reads and starts conversations, and deletes softly
+--   chat_turns         adds questions and reads them; cancels one, ends one
+--                      the AI service stopped answering, and marks an answer
+--                      delivered (its audit row written); never writes an
+--                      answer, its citations or its progress
+-- Nothing on chat_model_calls.
 -- Nothing on jobs, prompts, the pipeline tables and their other views, or the
 -- langgraph schema. Keep this list in step with the API's queries;
 -- backend/internal/db/role_test.go runs them as this role.
@@ -91,6 +97,12 @@ GRANT UPDATE (record, updated_at) ON document_records TO medsum_api;
 GRANT SELECT, INSERT ON record_reviews TO medsum_api;
 GRANT SELECT ON audit_samples TO medsum_api;
 GRANT UPDATE (completed_at, completed_by) ON audit_samples TO medsum_api;
+
+GRANT SELECT, INSERT ON chat_conversations TO medsum_api;
+GRANT UPDATE (updated_at, deleted_at, deleted_by) ON chat_conversations TO medsum_api;
+GRANT SELECT, INSERT ON chat_turns TO medsum_api;
+GRANT UPDATE (status, failure, cancel_requested, ended_at, updated_at, delivered_at)
+    ON chat_turns TO medsum_api;
 
 GRANT SELECT ON document_processing_steps TO medsum_api;
 GRANT SELECT ON document_trace_runs, document_trace_steps, document_trace_prompts,

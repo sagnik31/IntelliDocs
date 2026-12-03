@@ -18,6 +18,8 @@ This page maps every place a document's content enters, is stored and is deleted
 | `document_records` | the structured record | with its document (cascade) |
 | `insights` | the rendered document page | with its document (cascade) |
 | `patient_summaries` | the patient summary page | cleared at once when a document is deleted, then rebuilt from the remaining ones; cleared and never rebuilt when its patient is deleted; with its patient |
+| `chat_conversations`, `chat_turns` | conversations about one patient: each question, its checked answer, the citations code built and the progress line ([0017](adr/0017-questions-on-a-patients-records.md)) | a conversation hidden on delete in the app (soft delete), and all of a patient's when the patient is deleted; purged with the patient (cascade); not in the patient's export |
+| `chat_model_calls` | every model call a question made, in full: the messages sent, the reply and its tool calls, options, tokens and timings | with its question (cascade) |
 | `langgraph` schema | checkpoints of the graph's state while a run is open | when the run ends, and when its document is deleted ([0008](adr/0008-patient-data-protection.md)) |
 | `med_sum_evals`, `med_sum_test_py`, `med_sum_test_go` | synthetic documents only | dropped after each eval run or test session |
 
