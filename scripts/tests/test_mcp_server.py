@@ -140,6 +140,7 @@ ONE_CALL_EACH = {
     "get_text_layer": {"document_id": DOC, "page": 1, "first": 1, "last": 5},
     "list_items": {"document_id": DOC},
     "get_item": {"document_id": DOC, "item_id": "obs-1"},
+    "find_values": {"patient_id": PATIENT, "test": "Haemoglobin"},
 }
 
 
@@ -184,6 +185,32 @@ def test_the_document_tools_keep_the_shared_tools_inputs():
         ours = mcp_tools.TOOLS[name].input_schema()["properties"]
         theirs = shared.input_model.model_json_schema()["properties"]
         assert set(ours) == set(theirs) | {"document_id"}, name
+
+
+def test_find_values_keeps_the_shared_tools_input():
+    from tools import PATIENT_TOOLS
+
+    ours = mcp_tools.TOOLS["find_values"].input_schema()["properties"]
+    theirs = PATIENT_TOOLS["find_values"].input_model.model_json_schema()
+    assert set(ours) == set(theirs["properties"]) | {"patient_id"}
+
+
+def test_find_values_reads_the_patients_finished_documents_each_audited(fake):
+    result, _ = run(
+        fake,
+        lambda c: c.call_tool(
+            "find_values", {"patient_id": PATIENT, "test": "Haemoglobin"}
+        ),
+    )
+    answer = structured(result)
+    assert answer["result"]["documents_read"] == 1
+    assert answer["citations"] == [v["cite"] for v in answer["result"]["values"]]
+    assert all(c.startswith(f"document:{DOC}#p") for c in answer["citations"])
+    reads = [a for a in fake.audit if a["tool"] == "find_values"]
+    assert [a["path"] for a in reads] == [
+        f"/patients/{PATIENT}/documents",
+        f"/documents/{DOC}/record",
+    ]
 
 
 def test_each_answer_fits_its_output_schema(fake):
@@ -396,14 +423,18 @@ def test_another_organisations_data_is_refused(fake, name, arguments):
 # One audited request per call; a new login when the session ends
 # -------------------------------------------------------------------
 def test_each_tool_call_is_one_api_request_and_one_audit_row_naming_it(fake):
+    """find_values aside: one request for the list and one per document read
+    (test_find_values_reads_the_patients_finished_documents_each_audited)."""
+    one_each = [n for n in ONE_CALL_EACH if n != "find_values"]
+
     async def calls(c):
-        for name, arguments in ONE_CALL_EACH.items():
-            await c.call_tool(name, arguments)
+        for name in one_each:
+            await c.call_tool(name, ONE_CALL_EACH[name])
 
     _, client = run(fake, calls)
-    assert [a["tool"] for a in fake.audit] == list(ONE_CALL_EACH)
+    assert [a["tool"] for a in fake.audit] == one_each
     reads = [r for r in fake.requests if r[0] != "/auth/login"]
-    assert [tool for _, tool in reads] == list(ONE_CALL_EACH)
+    assert [tool for _, tool in reads] == one_each
     assert client.logins == 1
 
 

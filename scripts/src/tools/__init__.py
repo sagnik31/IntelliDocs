@@ -13,6 +13,11 @@ See docs/adr/0012-shared-tool-layer.md.
     get_text_layer        the PDF's own text for a page
     list_items            the record's items, with their citations
     get_item              one item, with the text of the lines it cites
+
+and one over a set of the patient's documents (tools/values.py), which the
+chat and the MCP server offer:
+
+    find_values           one test's values across the documents, each cited
 """
 
 from tools.base import (
@@ -26,11 +31,15 @@ from tools.base import (
 )
 from tools.record import GET_ITEM, LIST_ITEMS
 from tools.transcription import GET_LINES, GET_TEXT_LAYER, SEARCH_TRANSCRIPTION
+from tools.values import FIND_VALUES, PatientDocument
 
 TOOLS: dict[str, Tool] = {
     t.name: t
     for t in (GET_LINES, SEARCH_TRANSCRIPTION, GET_TEXT_LAYER, LIST_ITEMS, GET_ITEM)
 }
+# Tools whose source is the patient's documents (a sequence of
+# PatientDocument), not one document.
+PATIENT_TOOLS: dict[str, Tool] = {FIND_VALUES.name: FIND_VALUES}
 
 
 def subset(*names: str) -> dict[str, Tool]:
@@ -42,6 +51,9 @@ def subset(*names: str) -> dict[str, Tool]:
 
 
 __all__ = [
+    "FIND_VALUES",
+    "PATIENT_TOOLS",
+    "PatientDocument",
     "GET_ITEM",
     "GET_LINES",
     "GET_TEXT_LAYER",

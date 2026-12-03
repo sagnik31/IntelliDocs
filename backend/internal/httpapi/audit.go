@@ -70,6 +70,7 @@ const toolHeader = "X-Medsum-Tool"
 // with it (scripts/tests/test_mcp_audit_names.py).
 var mcpTools = map[string]bool{
 	"find_patients":        true,
+	"find_values":          true,
 	"get_item":             true,
 	"get_lines":            true,
 	"get_text_layer":       true,
