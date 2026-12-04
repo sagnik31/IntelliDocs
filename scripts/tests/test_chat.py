@@ -440,3 +440,18 @@ def test_a_chip_over_two_items_shows_the_less_reviewed_one():
     assert (chip["item_id"], chip["review"]) == ("obs-2", "unread")
     [alone] = citations.chips(f"11.2 ({hb_line(NEW)})", _scope_with(r))
     assert alone["review"] == "confirmed"
+
+
+def test_a_value_cited_from_the_text_layer_is_held_to_that_line():
+    s = _session_after(
+        ("get_text_layer", {"document_id": NEW, "page": 1, "first": 8, "last": 9})
+    )
+    line_8 = f"document:{NEW}#text-layer:p1:8"
+    assert check("q", f"Haemoglobin was 10.4 ({line_8}).", s).kind == "answered"
+    assert check("q", f"Haemoglobin was 13.5 ({line_8}).", s).failure == (
+        "unknown_number"
+    )
+    line_9 = f"document:{NEW}#text-layer:p1:9"
+    assert check("q", f"Haemoglobin was 10.4 ({line_9}).", s).failure == (
+        "unknown_number"
+    )

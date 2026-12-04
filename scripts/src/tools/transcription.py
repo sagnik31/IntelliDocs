@@ -180,6 +180,10 @@ class TextLayerInput(ToolInput):
         return self
 
 
+class LayerLine(Line):
+    cite: str = Field(description="Where this line is, as text-layer:pP:N.")
+
+
 class TextLayerOutput(ToolOutput):
     page: int
     has_text_layer: bool = Field(
@@ -187,7 +191,7 @@ class TextLayerOutput(ToolOutput):
         "so the transcription is the only reading of the page."
     )
     layer_lines: int = Field(description="How many lines the text layer has.")
-    lines: list[Line]
+    lines: list[LayerLine]
     cut: bool
 
     def sizes(self) -> dict[str, int]:
@@ -216,7 +220,12 @@ def _text_layer(
         )
     asked = args.last if args.last is not None else total
     last = min(asked, total, args.first + MAX_LINES - 1)
-    lines = [Line(number=n, text=layer[n - 1]) for n in range(args.first, last + 1)]
+    # Each line cites itself, so an answer may quote the one it read from
+    # and its numbers are held to that line.
+    lines = [
+        LayerLine(number=n, text=layer[n - 1], cite=f"text-layer:{cite(args.page, n)}")
+        for n in range(args.first, last + 1)
+    ]
     return TextLayerOutput(
         page=args.page,
         has_text_layer=True,
