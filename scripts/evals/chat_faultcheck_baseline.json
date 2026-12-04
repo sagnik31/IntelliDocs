@@ -1,0 +1,22 @@
+{
+  "citation_not_returned": {
+    "injected": 174,
+    "caught": 174
+  },
+  "extra_number": {
+    "injected": 174,
+    "caught": 174
+  },
+  "invented_number": {
+    "injected": 174,
+    "caught": 166
+  },
+  "missing_citation": {
+    "injected": 174,
+    "caught": 174
+  },
+  "other_patient_document": {
+    "injected": 174,
+    "caught": 174
+  }
+}

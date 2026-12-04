@@ -37,6 +37,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 (cd backend  && go build ./... && go vet ./... && go test ./...)
 (cd scripts  && ruff check src tests && ruff format --check src tests && pytest)
 (cd scripts/src && python -m evals.faultcheck)   # the validators against injected faults; must not drop below its baseline
+(cd scripts/src && python -m evals.chat_faultcheck)   # the chat's answer check against injected faults; the same rule
 (cd frontend && npm run lint && npm test && npm run build)
 ```
 
