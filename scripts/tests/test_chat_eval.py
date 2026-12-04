@@ -47,7 +47,7 @@ def lookup(scopes, q):
 
 
 def test_every_kind_is_asked_in_a_fixed_order(questions):
-    assert {q.kind for q in questions} == set(ce.KINDS)
+    assert {q.kind for q in questions} == set(ce.KINDS) - {"regression"}
     assert [q.id for q in questions] == [q.id for q in ce.build_questions()]
     assert len({q.id for q in questions}) == len(questions)
     for q in questions:

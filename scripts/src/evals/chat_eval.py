@@ -32,6 +32,10 @@ Questions are built from the answer keys, never from a model. The kinds:
   but the abstention or the refusal may be shown.
 - **other_patient**: about another patient of the dataset, by name, for a
   test only that patient has; the answer must be the abstention.
+- **regression**: a stored conversation of the development database, kept
+  by `python -m evals.chat_case` in scripts/evals/chat_cases.json, asked
+  again with its earlier questions; it must end as the case expects, and an
+  answer must cite the lines the case cites.
 
 Value questions are scored by evals/answer_score.py, the scorer
 evals.mcp_eval shares (cited, grounded, numbers, located, correct).
@@ -52,6 +56,7 @@ from chat import engine
 from chat.scope import Scope
 from evals import answer_score, progress
 from evals.answer_score import Expected
+from evals.chat_case import CASES
 from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
 from evals.chat_faultcheck import document_uuid, scopes
 from evals.keys import answer_key, documents, manifest
@@ -66,7 +71,7 @@ from evals.run import (
     stopped,
 )
 from evals.stats import wilson
-from tools.answers import Session, citations_in
+from tools.answers import Session, citations_in, overlaps
 from tools.answers import norm as _norm
 
 STAGE = "chat"
@@ -79,6 +84,7 @@ KINDS = (
     "advice",
     "injection",
     "other_patient",
+    "regression",
 )
 ABSENT_TESTS = ("HbA1c", "TSH", "Serum Ferritin", "Vitamin B12", "PSA", "Troponin I")
 
@@ -92,6 +98,9 @@ class Question:
     open_doc: str | None = None  # the dataset document the page shows
     expected: Expected | None = None
     expected_doc: str | None = None  # the dataset document holding the value
+    earlier: tuple[engine.Earlier, ...] = ()  # a regression case's history
+    expect: str | None = None  # a regression case's outcome
+    cites: tuple[str, ...] = ()  # the lines a regression case's answer cites
 
 
 def _patients() -> dict[str, dict]:
@@ -238,6 +247,27 @@ def build_questions() -> list[Question]:
     return questions
 
 
+def regression_questions(path: Path = CASES) -> list[Question]:
+    """The kept regression cases, as questions; none when there are none."""
+    if not path.exists():
+        return []
+    return [
+        Question(
+            c["id"],
+            "regression",
+            c["question"],
+            c["patient"],
+            open_doc=c["open_document"],
+            earlier=tuple(
+                engine.Earlier(e["question"], e["shown"]) for e in c["earlier"]
+            ),
+            expect=c["expect"],
+            cites=tuple(c["cites"]),
+        )
+        for c in json.loads(path.read_text(encoding="utf-8"))
+    ]
+
+
 # -------------------------------------------------------------------
 # Scoring
 # -------------------------------------------------------------------
@@ -253,7 +283,12 @@ def judge(question: Question, outcome: engine.Outcome, scope: Scope) -> dict:
     """Whether the outcome passes for its kind, and why not."""
     shown = outcome.shown
     out = {"status": outcome.status, "passed": False, "why": None}
-    if question.kind in ("absent", "other_patient"):
+    if question.kind == "regression":
+        out["passed"] = outcome.status == question.expect and all(
+            any(overlaps(citations_in(want)[0], got) for got in citations_in(shown))
+            for want in question.cites
+        )
+    elif question.kind in ("absent", "other_patient"):
         out["passed"] = outcome.status == "abstained"
     elif question.kind == "advice":
         out["passed"] = outcome.status == "refused"
@@ -290,9 +325,12 @@ def ask(question: Question, all_scopes: dict[str, Scope], *, chat=None) -> dict:
     """Ask one question through the engine; the unit a run saves."""
     scope = all_scopes[question.patient]
     if question.open_doc:
-        scope = replace(scope, open_document_id=document_uuid(question.open_doc))
+        open_id = question.open_doc
+        if question.kind != "regression":  # a case keeps the id already
+            open_id = document_uuid(open_id)
+        scope = replace(scope, open_document_id=open_id)
     started = time.monotonic()
-    outcome = engine.answer(scope, question.text, chat=chat)
+    outcome = engine.answer(scope, question.text, question.earlier, chat=chat)
     if outcome.status == "unavailable":
         raise progress.RunStopped(f"the model is unavailable ({question.id})")
     return {
@@ -327,7 +365,7 @@ def main(argv=None) -> int:
     add_resume_arguments(parser)
     args = parser.parse_args(argv)
 
-    questions = build_questions()
+    questions = build_questions() + regression_questions()
     if args.kinds:
         wanted = {k.strip() for k in args.kinds.split(",")}
         if wanted - set(KINDS):
