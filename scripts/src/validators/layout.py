@@ -5,6 +5,7 @@ results, and which lines no item uses.
 """
 
 import re
+from dataclasses import dataclass
 
 from derive.build import same_text
 from record.common import Citation
@@ -280,6 +281,54 @@ def unit_cells(lines: list[str]) -> dict[int, str]:
                     if cell.casefold() not in _NO_UNIT:
                         found[n] = cell
     return found
+
+
+# A results table's reference column: "Reference Range", "Ref. Interval",
+# "Normal Values", "Biological Ref. Range", "Range".
+_REFERENCE_HEADER = re.compile(
+    r"\b(?:ref(?:erence)?|normal|range|interval)\b", re.IGNORECASE
+)
+# A reference cell that prints nothing.
+_NO_REFERENCE = {"", "-", "--", "na", "n/a", "not applicable"}
+
+
+@dataclass(frozen=True)
+class RowCells:
+    result: str
+    reference: str
+
+
+def result_and_reference_cells(lines: list[str]) -> dict[int, RowCells]:
+    """
+    What a results table's result and reference columns print on each data
+    row: line number to the two cells. Only tables whose header names one
+    result column and one reference column are read, and only rows with as
+    many cells as the header, so the cells can be told apart.
+    """
+    found = {}
+    rows = set(results_table_rows(lines))
+    columns = width = None
+    for n, line in enumerate(lines, start=1):
+        if n < len(lines) and _TABLE_SEPARATOR.match(lines[n]):
+            cells = _cells(line)
+            ref = [i for i, c in enumerate(cells) if _REFERENCE_HEADER.search(c)]
+            res = [
+                i
+                for i, c in enumerate(cells)
+                if _RESULT_HEADER.search(c) and i not in ref
+            ]
+            ok = len(ref) == 1 and len(res) == 1
+            columns, width = ((res[0], ref[0]) if ok else None), len(cells)
+        elif n in rows and columns is not None:
+            cells = _cells(line)
+            if len(cells) == width:
+                found[n] = RowCells(cells[columns[0]], cells[columns[1]])
+    return found
+
+
+def printed_reference(cell: str) -> bool:
+    """Whether a reference cell prints a reference at all."""
+    return cell.casefold() not in _NO_REFERENCE
 
 
 def check_result_coverage(record: DocumentRecord) -> list[Finding]:

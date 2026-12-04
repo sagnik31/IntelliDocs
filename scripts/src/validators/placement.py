@@ -14,6 +14,10 @@ cited line:
     longer a number, so no flag is computed or compared;
   - a unit left out: the row's unit cell prints one and the result has none.
     Without it the value is compared with nothing in another unit;
+  - a value read from the reference column ("Negative" from a row whose
+    result column prints "Positive"), or a reference range left out that
+    the row's reference column prints: either reverses or loses the flag
+    computed from the range;
   - an allergy whose text leaves out its own substance or reaction (text
     "Sulfa drugs", reaction "rash"): the text is the whole statement, so
     its parts are in it.
@@ -34,7 +38,12 @@ import unicodedata
 from derive.medicines import parse_frequency
 from record.document import DocumentRecord
 from validators.findings import Finding, Severity, Validator
-from validators.layout import is_table_furniture, unit_cells
+from validators.layout import (
+    is_table_furniture,
+    printed_reference,
+    result_and_reference_cells,
+    unit_cells,
+)
 from validators.text import cited_numbers, normalise
 
 # A strength at the end of a name: a number and a strength unit ("40 mg",
@@ -79,6 +88,7 @@ def check_field_placement(record: DocumentRecord) -> list[Finding]:
     findings = []
     v = Validator.FIELD_PLACEMENT
     units = {p.page: unit_cells(p.lines) for p in record.pages}
+    columns = {p.page: result_and_reference_cells(p.lines) for p in record.pages}
     for m in record.medications:
         p = m.printed
         strength = _STRENGTH_AT_END.search(p.name)
@@ -116,6 +126,28 @@ def check_field_placement(record: DocumentRecord) -> list[Finding]:
                 findings.append(_finding(
                     v, f"result {p.test_name!r} has no unit, and its row prints "
                     f"{unit!r} in the unit column", o, "unit"))  # fmt: skip
+        # The reference column: the value isn't read from it, and what it
+        # prints isn't dropped (a flag is computed from it).
+        rows = [
+            cells
+            for n in cited_numbers(record, p.citation)
+            if (cells := columns.get(page, {}).get(n))
+        ]
+        if len(rows) == 1:
+            (cells,) = rows
+            value, result, ref = (
+                normalise(x) for x in (p.value_text, cells.result, cells.reference)
+            )
+            if result and value == ref and value != result:
+                findings.append(_finding(
+                    v, f"result {p.test_name!r} has its row's reference "
+                    f"{cells.reference!r} as its value, and the result column "
+                    "prints another", o, "value_text"))  # fmt: skip
+            elif printed_reference(cells.reference) and not p.reference_ranges:
+                findings.append(_finding(
+                    v, f"result {p.test_name!r} has no reference range, and its "
+                    f"row prints {cells.reference!r} in the reference column", o,
+                    "reference_ranges"))  # fmt: skip
     for a in record.allergies:
         p = a.printed
         text = _norm(p.text)

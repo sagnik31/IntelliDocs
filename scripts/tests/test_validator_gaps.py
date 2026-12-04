@@ -394,3 +394,39 @@ def test_a_unit_read_with_its_value_is_not_left_out():
     assert "LC-23" not in found
     plain = [WHO, WHEN, HEAD, RULE, "| Marker | 5 | U/L | |"]
     assert not routed(plain, [result(plain, "Marker", "5", 5, unit="U/L")])
+
+
+# -------------------------------------------------------------------
+# The reference column
+# -------------------------------------------------------------------
+def test_a_value_read_from_the_reference_column_is_an_error():
+    lines = [WHO, WHEN, HEAD, RULE, "| Marker | Positive | | Negative |"]
+    swapped = result(lines, "Marker", "Negative", 5, reference_ranges=["Negative"])
+    _, found, findings = check(lines, [swapped])
+    assert "LC-04" in found or "LC-23" in found
+    assert any(
+        f.validator.value == "field_placement" and f.field == "value_text"
+        for f in findings
+    )
+    right = result(lines, "Marker", "Positive", 5, reference_ranges=["Negative"])
+    assert not routed(lines, [right])
+
+
+@pytest.mark.parametrize(
+    "value, ref",
+    [("0.5", "0 - 1"), ("3", "< 5"), ("12", "> 10"), ("Negative", "Negative")],
+)
+def test_a_dropped_reference_range_is_an_error(value, ref):
+    lines = [WHO, WHEN, HEAD, RULE, f"| Marker | {value} | U/L | {ref} |"]
+    dropped = result(lines, "Marker", value, 5, unit="U/L")
+    _, found, findings = check(lines, [dropped])
+    assert found
+    assert any(f.field == "reference_ranges" for f in findings)
+    kept = result(lines, "Marker", value, 5, unit="U/L", reference_ranges=[ref])
+    assert not routed(lines, [kept])
+
+
+@pytest.mark.parametrize("cell", ["", "-", "NA"])
+def test_an_empty_reference_cell_needs_no_range(cell):
+    lines = [WHO, WHEN, HEAD, RULE, f"| Marker | 7 | U/L | {cell} |"]
+    assert not routed(lines, [result(lines, "Marker", "7", 5, unit="U/L")])
