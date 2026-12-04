@@ -639,11 +639,14 @@ def refresh_after_document(job) -> None:
 _STALE_SUMMARIES = """
 SELECT s.patient_id FROM patient_summaries s
 JOIN patients p ON p.id = s.patient_id AND p.deleted_at IS NULL
-WHERE (s.status <> 'processing' OR s.updated_at < NOW() - %(stale)s::interval)
-  AND NOT EXISTS (
+WHERE NOT EXISTS (
       SELECT 1 FROM jobs j JOIN documents o ON o.id = j.document_id
       WHERE o.patient_id = s.patient_id AND j.status IN ('queued', 'running'))
-  AND EXISTS (
+  AND (
+  -- A build whose claim expired was interrupted: build again, whether or not
+  -- an input changed (the claim moved updated_at past every input).
+  (s.status = 'processing' AND s.updated_at < NOW() - %(stale)s::interval)
+  OR (s.status <> 'processing' AND EXISTS (
       SELECT 1 FROM documents d LEFT JOIN insights i ON i.document_id = d.id
       LEFT JOIN document_records r ON r.document_id = d.id
       WHERE d.patient_id = s.patient_id
@@ -654,7 +657,7 @@ WHERE (s.status <> 'processing' OR s.updated_at < NOW() - %(stale)s::interval)
                  AND EXISTS (
                      SELECT 1 FROM jsonb_path_query(
                          r.record, 'lax $.*.corrections[*].at') AS c(at)
-                     WHERE (c.at #>> '{}')::timestamptz > s.updated_at))))
+                     WHERE (c.at #>> '{}')::timestamptz > s.updated_at))))))
 ORDER BY s.updated_at LIMIT 1
 """
 

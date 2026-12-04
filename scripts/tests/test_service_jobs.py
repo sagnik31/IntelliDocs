@@ -837,6 +837,26 @@ def test_a_live_build_or_an_open_job_is_not_a_summary_left_behind(db, model_clie
     assert service.refresh_stale_summary() is False
 
 
+def test_an_abandoned_build_with_no_newer_inputs_is_taken_over(db, model_client):
+    # A build was claimed after every input settled, then the service
+    # stopped before saving. Nothing changes; once the claim expires the
+    # idle worker builds it again instead of leaving it processing.
+    user = add_user(db)
+    add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
+    with db.cursor() as cur:
+        cur.execute("UPDATE insights SET updated_at = now() - interval '2 hours'")
+        cur.execute(
+            "UPDATE document_records SET updated_at = now() - interval '2 hours'"
+        )
+    set_summary(db, user, "processing", minutes_ago=5)
+    assert service.refresh_stale_summary() is False  # still live
+    set_summary(db, user, "processing", minutes_ago=31)
+    model_client.replies[llm.PRIMARY_MODEL] = [""]
+    assert service.refresh_stale_summary() is True
+    html, status, _ = summary_row(db, user)
+    assert status == "completed" and html != "old summary"
+
+
 def test_the_worker_does_its_idle_work_and_survives_its_errors(db, monkeypatch):
     seen = []
 
