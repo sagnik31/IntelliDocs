@@ -43,6 +43,18 @@ def test_list_documents_lists_only_the_scope_and_marks_the_open_one():
     assert [d["open"] for d in docs] == [False, True]
 
 
+def test_list_documents_counts_every_listed_document_as_read():
+    done = tools.call(scope(), "list_documents", {})
+    assert done.documents_read == [OLD, NEW]
+
+
+def test_a_turn_with_only_the_document_list_audits_both_documents(model_client):
+    model_client.replies[PRIMARY] = [ToolReply(("list_documents", {})), ABSTENTION]
+    out = engine.answer(scope(), "q")
+    assert out.status == "abstained"
+    assert sorted(out.documents_read) == [OLD, NEW]
+
+
 def test_a_document_tool_defaults_to_the_open_document():
     done = tools.call(scope(open_document_id=NEW), "list_items", {})
     assert done.ok and done.documents_read == [NEW]

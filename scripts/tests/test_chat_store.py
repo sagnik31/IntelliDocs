@@ -72,7 +72,8 @@ def test_a_question_is_answered_and_every_model_call_is_stored(
     assert (status, answer, failure, left_out, chips, progress, ended) == (
         "abstained", None, None, 1, 0, None, True,
     )  # fmt: skip
-    assert tools == {"list_documents": 1} and read == []
+    # The listed document's details were read, so it is audited.
+    assert tools == {"list_documents": 1} and read == [doc]
     calls = one(
         db,
         "SELECT count(*), min(model), bool_and(prompt_hash = %s),"

@@ -167,6 +167,8 @@ def _list_documents(scope: Scope) -> Called:
         structured,
         json.dumps(structured, ensure_ascii=False),
         "Listing the patient's documents",
+        # Listing reads each document's details: audited like any read.
+        documents_read=[e["document_id"] for e in entries],
     )
 
 
