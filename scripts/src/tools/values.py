@@ -134,7 +134,7 @@ def _entries(doc: PatientDocument, matches) -> list[ValueEntry]:
                 unit=unit,
                 reference_ranges=ranges,
                 flag=flag,
-                status=_status(item),
+                status=_status(item, record),
                 cited_lines=_lines(doc.source, c),
                 cite=f"document:{doc.document_id}#"
                 + cite(c.page, c.first_line, c.last_line),

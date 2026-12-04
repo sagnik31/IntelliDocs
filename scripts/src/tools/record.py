@@ -7,7 +7,9 @@ from typing import Any
 
 from pydantic import Field
 
+from record.common import ItemStatus
 from record.document import DocumentRecord
+from record.review import signal_ids
 from tools.base import Tool, ToolError, ToolInput, ToolOutput, ToolSource, cite
 
 # The record's item groups, with the kind each item is listed as.
@@ -48,7 +50,24 @@ STATUS_DESCRIPTION = (
 )
 
 
-def _status(item) -> str:
+def wrong_patient(record: DocumentRecord | None) -> bool:
+    """
+    Whether the document awaits review because it is printed for another
+    patient (LC-13, not yet resolved by a clinician). Every value in it then
+    awaits review, whatever its own checks found, as in the patient summary.
+    See docs/adr/0007-pages-built-by-code.md.
+    """
+    p = record.document.provenance if record is not None else None
+    return (
+        p is not None
+        and p.status is ItemStatus.LOW_CONFIDENCE
+        and "LC-13" in signal_ids(p.low_confidence_reasons)
+    )
+
+
+def _status(item, record: DocumentRecord | None = None) -> str:
+    if wrong_patient(record):
+        return ItemStatus.LOW_CONFIDENCE.value
     p = item.provenance
     return p.status.value if p is not None else "extracted"
 
@@ -73,12 +92,19 @@ class ItemReview(ToolOutput):
     )
 
 
-def _review(item) -> ItemReview:
+def _review(item, record: DocumentRecord | None = None) -> ItemReview:
     p = item.provenance
     last = (getattr(item, "corrections", None) or [None])[-1]
+    reasons = list(p.low_confidence_reasons) if p is not None else []
+    if wrong_patient(record):
+        reasons += [
+            r
+            for r in record.document.provenance.low_confidence_reasons
+            if r not in reasons
+        ]
     return ItemReview(
-        status=_status(item),
-        reasons=list(p.low_confidence_reasons) if p is not None else [],
+        status=_status(item, record),
+        reasons=reasons,
         last_correction=(
             LastCorrection(
                 field=last.field,
@@ -141,7 +167,7 @@ def _list_items(
                 item_id=item.id,
                 kind=kind,
                 name=_name(item.printed),
-                status=_status(item),
+                status=_status(item, source.record),
                 cite=cite(c.page, c.first_line, c.last_line),
             )
         )
@@ -210,7 +236,7 @@ def _get_item(source: ToolSource, args: GetItemInput) -> GetItemOutput | ToolErr
         printed=item.printed.model_dump(mode="json"),
         derived=derived.model_dump(mode="json", exclude_none=True) if derived else None,
         cited_lines=lines,
-        review=_review(item),
+        review=_review(item, source.record),
         cite=cite(c.page, c.first_line, c.last_line),
     )
 

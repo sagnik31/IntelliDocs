@@ -1023,3 +1023,15 @@ def test_values_of_a_test_without_a_unit_can_have_a_trend():
     facts = build_facts(inputs(*records, records=records))
     [inr] = [s for s in facts.labs if s.key == "name:inr"]
     assert inr.trend.direction == "rising"
+
+
+def test_no_latest_range_without_an_eligible_latest_value():
+    # Only another patient's report holds these tests: no latest value, so
+    # no latest reference range either.
+    lc13 = [SignalHit(signal="LC-13", details={"field": "name"})]
+    ins = inputs("d20", records={"d20": marked("d20", lc13)}, status="needs_review")
+    facts, _, soup = page(ins)
+    assert facts.labs and all(s.latest is None for s in facts.labs)
+    for s in facts.labs:
+        row = soup.find("tr", attrs={"data-series": s.key})
+        assert row.find_all("td")[2].get_text() == ""

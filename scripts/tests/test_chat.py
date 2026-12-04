@@ -352,3 +352,91 @@ def test_a_document_citation_beside_a_line_citation_is_allowed():
     s = _session_after(("list_documents", {}), ("find_values", {"test": "Haemoglobin"}))
     reply = f"Haemoglobin was 11.2 ({hb_line(NEW)}), in cbc.pdf (document:{NEW})."
     assert check("q", reply, s).kind == "answered"
+
+
+# -------------------------------------------------------------------
+# Review state: a document for another patient, and a chip over two items
+# -------------------------------------------------------------------
+def _scope_with(record_of_new):
+    from chat.scope import Scope, ScopeDocument
+    from chat_fixtures import PATIENT, doc
+
+    new = ScopeDocument(NEW, "cbc.pdf", "needs_review", record_of_new)
+    return Scope(PATIENT, (doc(OLD, None), new), 0, None)
+
+
+def _wrong_patient_record(acknowledged=False):
+    from datetime import date
+
+    from chat_fixtures import record
+    from pipeline import signals
+    from pipeline.signals import SignalHit
+    from record.common import ItemStatus, Provenance
+
+    r = record(NEW, date(2026, 10, 12), "11.2")
+    for holder in [r.document, r.patient, *r.items()]:
+        if holder is not None:
+            holder.provenance = Provenance(run_id="r", node="parse")
+    signals.apply(r, [SignalHit(signal="LC-13", details={"field": "name"})])
+    assert r.document.provenance.status is ItemStatus.LOW_CONFIDENCE
+    if acknowledged:
+        from datetime import datetime, timezone
+
+        from record.review import ReviewRequest, apply_review
+
+        r = apply_review(
+            r,
+            ReviewRequest(
+                action="confirm", item_id="document", acknowledge=["LC-13"],
+                reviewer="Dr. Test", at=datetime(2026, 10, 13, tzinfo=timezone.utc),
+            ),
+        ).record  # fmt: skip
+        assert r.document.provenance.status is ItemStatus.CLINICIAN_CONFIRMED
+    return r
+
+
+def test_a_value_in_another_patient_s_document_awaits_review():
+    s = _scope_with(_wrong_patient_record())
+    done = tools.call(s, "find_values", {"test": "Haemoglobin"})
+    [entry] = [v for v in done.structured["result"]["values"] if v["value"] == "11.2"]
+    assert entry["status"] == "low_confidence"
+    items = tools.call(s, "list_items", {"document_id": NEW}).structured["result"]
+    assert {i["status"] for i in items["items"]} == {"low_confidence"}
+    item = tools.call(s, "get_item", {"document_id": NEW, "item_id": "obs-1"})
+    review = item.structured["result"]["review"]
+    assert review["status"] == "low_confidence"
+    assert any(r.startswith("LC-13") for r in review["reasons"])
+    [chip] = citations.chips(f"11.2 ({hb_line(NEW)})", s)
+    assert chip["review"] == "awaiting"
+
+
+def test_after_the_wrong_patient_flag_is_resolved_the_status_is_the_item_s_own():
+    s = _scope_with(_wrong_patient_record(acknowledged=True))
+    done = tools.call(s, "find_values", {"test": "Haemoglobin"})
+    [entry] = [v for v in done.structured["result"]["values"] if v["value"] == "11.2"]
+    assert entry["status"] == "validated"
+    [chip] = citations.chips(f"11.2 ({hb_line(NEW)})", s)
+    assert chip["review"] == "unread"
+
+
+def test_a_chip_over_two_items_shows_the_less_reviewed_one():
+    from datetime import date, datetime, timezone
+
+    from chat_fixtures import record
+    from record.common import ItemStatus, Provenance
+
+    r = record(NEW, date(2026, 10, 12), "11.2")
+    obs1, obs2 = r.observations[0], r.observations[1]
+    assert obs2.printed.citation.first_line == obs1.printed.citation.last_line + 1
+    obs1.provenance = Provenance(
+        run_id="r", node="review", status=ItemStatus.CLINICIAN_CONFIRMED,
+        reviewed_by="Dr. Test", reviewed_at=datetime(2026, 10, 13, tzinfo=timezone.utc),
+    )  # fmt: skip
+    obs2.provenance = Provenance(run_id="r", node="parse", status=ItemStatus.VALIDATED)
+    c1 = obs1.printed.citation
+    cite = f"document:{NEW}#p{c1.page}:{c1.first_line}-{c1.first_line + 1}"
+    [chip] = citations.chips(f"It was 1.5 ({cite}).", _scope_with(r))
+    assert chip["review"] != "confirmed"
+    assert (chip["item_id"], chip["review"]) == ("obs-2", "unread")
+    [alone] = citations.chips(f"11.2 ({hb_line(NEW)})", _scope_with(r))
+    assert alone["review"] == "confirmed"

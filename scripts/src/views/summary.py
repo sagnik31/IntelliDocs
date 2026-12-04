@@ -349,8 +349,13 @@ def _labs(facts: Facts) -> str:
     for panel, series in panels.items():
         rows = ""
         for s in series:
-            latest = s.latest or s.values[-1]
-            ranges = "<br>".join(esc(r) for r in latest.item.printed.reference_ranges)
+            # No eligible latest value (every one undated or in doubt): the
+            # latest range is left blank, not taken from a value in doubt.
+            ranges = (
+                "<br>".join(esc(r) for r in s.latest.item.printed.reference_ranges)
+                if s.latest is not None
+                else ""
+            )
             rows += (
                 f'<tr data-series="{esc(s.key)}"><td>{esc(s.name)}</td><td>{_series_values(s)}</td>'
                 f"<td>{ranges}</td><td>{_trend(s)}</td></tr>"
