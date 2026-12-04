@@ -261,3 +261,16 @@ def test_a_conflict_stays_when_a_later_round_leaves_the_detail_out():
 def test_a_conflict_goes_when_every_part_is_read_again_and_agrees():
     old = parts.header_conflicts(named("Avery Reed", "Avery Ross"))
     assert parts.kept_conflicts(old, named("Avery Reed", "Avery Reed")) == []
+
+
+def test_a_conflict_moving_between_parts_keeps_every_unsettled_part():
+    # Round 1: parts 0 and 1 disagree. Round 2: part 1 prints nothing and
+    # part 2 disagrees. Round 3: part 1 still prints nothing; 0 and 2 agree.
+    # Part 1 never printed a name that agrees, so the conflict stays.
+    a, b, c = "Avery Reed", "Bina Shah", "Chetan Rao"
+    kept = parts.kept_conflicts([], named(a, b, None))
+    assert kept == [{"field": "patient.name", "parts": [0, 1]}]
+    kept = parts.kept_conflicts(kept, named(a, None, c))
+    assert kept == [{"field": "patient.name", "parts": [0, 1, 2]}]
+    kept = parts.kept_conflicts(kept, named(a, None, a))
+    assert kept and kept[0]["field"] == "patient.name"

@@ -82,7 +82,9 @@ class DocEntry:
     record: DocumentRecord = field(repr=False)
     awaiting: int = 0  # items and header values awaiting review
     reasons: list[PlainReason] = field(default_factory=list)  # document-level
-    in_doubt: bool = False  # printed for another patient (LC-13), not yet confirmed
+    # Printed for another patient (LC-13), or its pages print different
+    # patient details or dates (LC-20); not yet resolved by a clinician.
+    in_doubt: bool = False
 
     @property
     def parsed(self) -> bool:
@@ -193,9 +195,16 @@ def _reasons(p: Provenance | None) -> list[PlainReason]:
     return [plain(r) for r in p.low_confidence_reasons] if _awaits(p) else []
 
 
+# Document signals that put every value of the document in doubt until a
+# clinician resolves them: it is printed for another patient (LC-13), or
+# its pages print different patient details or dates (LC-20), so a page may
+# be another patient's. See docs/adr/0007-pages-built-by-code.md.
+IN_DOUBT = frozenset({"LC-13", "LC-20"})
+
+
 def _another_patient(p: Provenance | None) -> bool:
-    """The document awaits review because it is printed for another patient."""
-    return _awaits(p) and "LC-13" in signal_ids(p.low_confidence_reasons)
+    """The document awaits review because it may be another patient's."""
+    return _awaits(p) and bool(IN_DOUBT & set(signal_ids(p.low_confidence_reasons)))
 
 
 def order_documents(inputs: list[SummaryInput]) -> tuple[list[DocEntry], int]:

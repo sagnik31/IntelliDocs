@@ -281,13 +281,19 @@ def kept_conflicts(earlier: list[dict], parses: list[Parse]) -> list[dict]:
     """
     conflicts = header_conflicts(parses)
     for old in earlier:
-        if any(c["field"] == old["field"] for c in conflicts):
-            continue
         holder, name = old["field"].split(".")
-        if any(
-            i >= len(parses) or getattr(getattr(parses[i], holder), name) is None
+        unsettled = [
+            i
             for i in old["parts"]
-        ):
+            if i >= len(parses) or getattr(getattr(parses[i], holder), name) is None
+        ]
+        now = next((c for c in conflicts if c["field"] == old["field"]), None)
+        if now is not None:
+            # The field conflicts again, maybe between other parts: the
+            # parts that printed it before and print nothing now are still
+            # in it, since they have settled nothing.
+            now["parts"] = sorted({*now["parts"], *unsettled})
+        elif unsettled:
             conflicts.append(old)
     return conflicts
 

@@ -1096,3 +1096,39 @@ def test_values_of_the_same_specimen_still_trend():
     facts = build_facts(_two_specimen_inputs("Serum", "SERUM"))
     [s] = facts.labs
     assert s.trend is not None and s.trend.direction == "rising"
+
+
+def _inr_report(value: str, on: date, hits=()):
+    record = key("d09").model_copy(deep=True)
+    record.document.derived = record.document.derived.model_copy(
+        update={"document_date": on}
+    )
+    record.observations = [o for o in record.observations if o.derived.analyte == "tsh"]
+    [o] = record.observations
+    o.printed.value_text, o.derived.value_num = value, float(value)
+    for holder in [record.document, record.patient, *record.items()]:
+        if holder is not None:
+            holder.provenance = Provenance(run_id="r", node="parse")
+    signals.apply(record, list(hits))
+    return record
+
+
+def test_a_document_whose_pages_print_different_patients_is_in_doubt():
+    # An earlier matching report reads 1; a two-page document whose second
+    # page names someone else (LC-20) reads 2. Its value must not make a
+    # rising trend or become the latest until a clinician resolves it.
+    lc20 = [SignalHit(signal="LC-20", field="patient.name", details={"parts": "1, 2"})]
+    ins = [
+        SummaryInput("id-1", "1.pdf", datetime(2026, 1, 1, tzinfo=timezone.utc),
+                     "verified", _inr_report("1", date(2025, 1, 1))),
+        SummaryInput("id-2", "2.pdf", datetime(2026, 1, 2, tzinfo=timezone.utc),
+                     "needs_review", _inr_report("2", date(2025, 2, 1), lc20)),
+    ]  # fmt: skip
+    facts = build_facts(ins)
+    [s] = facts.labs
+    assert s.trend is None
+    assert s.latest.doc.document_id == "id-1"
+    [doubt] = [d for d in facts.documents if d.document_id == "id-2"]
+    assert doubt.in_doubt
+    [v] = [v for v in s.values if v.doc is doubt]
+    assert v.awaiting
