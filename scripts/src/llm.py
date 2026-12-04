@@ -350,8 +350,9 @@ def request_of(
 class PriorityGate:
     """
     Questions before everything else: while any question holds the gate,
-    a call that isn't part of one waits before it starts. Checked only when
-    a call begins, so a running call is never interrupted.
+    a call that isn't part of one waits before it starts, and before each
+    model it tries (the fallback after the primary failed is another start).
+    Checked only then, so a running call is never interrupted.
     """
 
     def __init__(self):
@@ -432,7 +433,6 @@ def chat(
         raise ValueError(f"unknown model role {model_role!r}")
     if model_role == "fallback" and not fallback:
         raise ValueError("a call can't start at the fallback and refuse it")
-    _wait_for_questions()
     if model_role == "fallback":
         roles = ("fallback",)
     else:
@@ -463,6 +463,10 @@ def chat(
                 + (f" (next try in {wait:.0f} s)" if wait is not None else "")
             )
             continue
+        # Each model tried is a new start: a question that arrived while the
+        # primary ran goes before the fallback. See
+        # docs/adr/0017-questions-on-a-patients-records.md.
+        _wait_for_questions()
         tried = True
         attempt = _Attempt()
         try:

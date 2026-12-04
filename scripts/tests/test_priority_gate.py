@@ -72,6 +72,48 @@ def test_a_running_call_is_not_interrupted_by_a_question(model_client):
     assert out == ["page"]
 
 
+def test_a_fallback_waits_for_a_question_that_came_while_the_primary_ran(
+    model_client,
+):
+    started, fail_now = threading.Event(), threading.Event()
+    fallback_started = threading.Event()
+
+    class Failing:
+        """The primary's streamed reply: it fails once told to."""
+
+        def __iter__(self):
+            started.set()
+            fail_now.wait(5)
+            raise ConnectionError("connection reset")
+            yield  # a generator
+
+    original = model_client.chat
+
+    def chat(**kw):
+        if kw["model"] == PRIMARY:
+            model_client.calls.append(kw)
+            return Failing()
+        fallback_started.set()
+        return original(**kw)
+
+    model_client.chat = chat
+    model_client.replies[llm.FALLBACK_MODEL] = ["from the fallback"]
+    out = []
+    t = threading.Thread(
+        target=lambda: out.append(
+            llm.chat([{"role": "user", "content": "d"}], max_tokens=8)
+        )
+    )
+    t.start()
+    started.wait(5)
+    with llm.question_priority():
+        fail_now.set()  # the primary fails while the question holds the gate
+        assert not fallback_started.wait(0.3), "the fallback started first"
+    t.join(5)
+    model_client.chat = original
+    assert out == ["from the fallback"]
+
+
 def test_the_questions_own_tool_turns_pass_the_gate(model_client):
     model_client.replies[PRIMARY] = [ToolReply(("get_lines", {"page": 1})), "done"]
     spec = [{"type": "function", "function": {"name": "get_lines", "parameters": {}}}]
