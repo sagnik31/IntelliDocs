@@ -148,6 +148,13 @@ def test_findings_can_be_stored_as_json():
         ("| BE | -5 | mmol/L |", "5", False),
         ("| HBsAg | Non-Reactive |", "Reactive", False),
         ("| HBsAg | Non Reactive |", "Reactive", False),
+        ("| HBsAg | Non\u2013Reactive |", "Reactive", False),  # en dash
+        ("| HBsAg | Non\u2011Reactive |", "Reactive", False),  # no-break hyphen
+        ("| HBsAg | Non\u2014 Reactive |", "Reactive", False),  # em dash
+        ("| BE | \u22125 | mmol/L |", "5", False),  # Unicode minus
+        ("| BE | \u2212 0.5 | mmol/L |", "0.5", False),  # a sign a space away
+        ("| BE | - 0.5 | mmol/L |", "0.5", False),
+        ("| BE | (- 0.5) |", "0.5", False),
         ("| HIV | Not Detected |", "Detected", False),
         ("| Culture | No growth |", "growth", False),
         ("| HBsAg | Non-Reactive |", "Non-Reactive", True),
@@ -156,6 +163,11 @@ def test_findings_can_be_stored_as_json():
         ("| CRP | 5 | mg/L | < 5.0 |", "5", True),
         ("| Eosinophils | 6 | % | 1-6 |", "6", True),  # a range's dash
         ("| Eosinophils | 6 | % | 1 - 6 |", "6", True),
+        ("| Eosinophils | 6 | % | 1\u20136 |", "6", True),  # an en dash range
+        ("| Eosinophils | 6 | % | 1 \u2013 6 |", "6", True),
+        ("Haemoglobin - 13.2", "13.2", True),  # a dash after a name
+        ("5 mg (oral) \u2014 1 tab", "1 tab", True),  # a separator
+        ("5 mg (oral) - 1 tab", "1 tab", True),
         ("Reg No 12345", "12345", True),  # "No" before a number
         ("| Monocytes | Detected |", "Detected", True),
     ],
@@ -362,6 +374,8 @@ def test_a_value_that_lost_its_comparator_in_the_parse_is_an_error():
     [
         ("HBsAgNon-Reactive", "Reactive", False),
         ("HBsAgNonReactive", "Reactive", False),
+        ("HBsAgNon\u2013Reactive", "Reactive", False),
+        ("HBsAgNon\u2011Reactive", "Reactive", False),
         ("HIVNotDetected", "Detected", False),
         ("CRP<0.5mg/L", "0.5", False),
         ("HBsAgReactive", "Reactive", True),

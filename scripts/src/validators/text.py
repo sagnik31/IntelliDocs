@@ -119,7 +119,14 @@ def squashed_in(
 _COMPARATORS = "<>≤≥≦≧"
 # One at the end of a text, whole: "<=" and ">=" too (and "</=").
 _COMPARATOR_AT_END = re.compile(rf"[{_COMPARATORS}]\s*/?\s*=?$|=\s*[<>]$")
-_SIGNS = "-+−"
+# Dashes a negation's hyphen is printed with ("Non-Reactive"): hyphen,
+# the Unicode hyphen and non-breaking hyphen, en and em dash, and minus.
+# A sign is any of them but the em dash, which separates fields
+# ("5 mg \u2014 1 tab").
+_DASHES = "-\u2010\u2011\u2013\u2014\u2212"
+_SIGNS = "+-\u2010\u2011\u2013\u2212"
+# Where a cell starts: a sign one space after one is a sign.
+_CELL_START = "(:|"
 _NEGATIONS = ("non", "not", "no")
 
 
@@ -138,20 +145,30 @@ def qualified(before: str, needle: str, *, squashed: bool = False) -> bool:
     if _COMPARATOR_AT_END.search(rest):
         return True
     if needle[0].isdigit():
-        # A sign right before the number, not a dash between two numbers
-        # ("1-6" is a range, so its "6" is still found).
-        return (
-            bool(before)
-            and before[-1] in _SIGNS
-            and (len(before) == 1 or not before[-2].isalnum())
-        )
+        return _signed(before)
     if needle[0].isalpha():
-        word = rest.rstrip("-").rstrip()
+        word = rest.rstrip(_DASHES).rstrip()
         for neg in _NEGATIONS:
             if word.casefold().endswith(neg) and (
                 squashed or len(word) == len(neg) or not word[-len(neg) - 1].isalpha()
             ):
                 return True
+    return False
+
+
+def _signed(before: str) -> bool:
+    """
+    Whether `before` ends in a sign of the number after it: one stuck to it
+    ("-5", or a Unicode minus), or one space away at the start of a cell
+    ("- 0.5" first in the text, or after "(", ":" or "|"). A dash between
+    two numbers is a range ("1-6", "1 - 6"), and one after a word or ")"
+    a separator, so the number after it is still found.
+    """
+    if before[-1:] and before[-1] in _SIGNS:
+        return len(before) == 1 or not before[-2].isalnum()
+    if before[-2:-1] and before[-2] in _SIGNS and before[-1] == " ":
+        lead = before[:-2].rstrip()
+        return not lead or lead[-1] in _CELL_START
     return False
 
 

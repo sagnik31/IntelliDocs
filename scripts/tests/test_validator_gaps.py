@@ -102,6 +102,26 @@ def test_a_value_that_lost_its_comparator_is_an_error(op):
     assert not routed(lines, [result(lines, "Marker", f"{op} 5", 5, unit="U/L")])
 
 
+@pytest.mark.parametrize("dash", ["-", "\u2010", "\u2011", "\u2013", "\u2014"])
+@pytest.mark.parametrize("with_layer", [False, True])
+def test_a_negated_reading_parsed_as_affirmative_is_an_error(dash, with_layer):
+    lines = [WHO, WHEN, HEAD, RULE, f"| HBsAg | Non{dash}Reactive | | |"]
+    layer = "\n".join(lines) if with_layer else None
+    record, found, findings = check(
+        lines, [result(lines, "HBsAg", "Reactive", 5)], layer=layer
+    )
+    assert "LC-04" in found
+    assert any(f.field == "value_text" for f in findings)
+    assert not routed(
+        lines, [result(lines, "HBsAg", f"Non{dash}Reactive", 5)], layer=layer
+    )
+
+
+def test_a_value_that_lost_a_spaced_minus_sign_is_an_error():
+    lines = [WHO, WHEN, HEAD, RULE, "| Marker | \u2212 0.5 | U/L | |"]
+    assert routed(lines, [result(lines, "Marker", "0.5", 5, unit="U/L")]) == {"LC-04"}
+
+
 @pytest.mark.parametrize(
     "printed, ok",
     [
