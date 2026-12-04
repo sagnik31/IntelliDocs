@@ -690,8 +690,10 @@ class Worker:
                     finally:
                         self._document_running(False)
                     continue
-                if self.replays is not None:
-                    self.replays.run_pending()
+                # One replay at a time: a document queued while it ran goes
+                # before the next. See docs/adr/0006-durable-traceable-runs.md.
+                if self.replays is not None and self.replays.run_pending(limit=1):
+                    continue
                 self._idle()
             except Exception:
                 logger.exception("the job worker hit an error",

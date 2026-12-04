@@ -158,6 +158,55 @@ def test_the_worker_runs_replays_only_when_no_document_waits(monkeypatch):
     assert q.document_running is False
 
 
+def test_a_document_queued_during_a_replay_goes_before_the_next(monkeypatch):
+    events, waiting = [], []
+
+    @contextmanager
+    def fake_connect():
+        yield None
+
+    def claim(conn, name):
+        return jobs.Job("job-1", "doc-1", 1, None) if waiting else None
+
+    def process(job, name):
+        events.append("document")
+        waiting.clear()
+
+    monkeypatch.setattr(jobs, "connect", fake_connect)
+    monkeypatch.setattr(jobs, "claim_next", claim)
+    monkeypatch.setattr(jobs, "process", process)
+    done = threading.Event()
+
+    def run(step_id):
+        events.append(f"replay-{1 if step_id == STEP else 2}")
+        if step_id == STEP:
+            waiting.append("job-1")  # a document is uploaded meanwhile
+        else:
+            done.set()
+        return a_replay(step_id)
+
+    q = replays.Replays(run=run)
+    q.request(STEP)
+    q.request(OTHER)
+    worker = jobs.Worker(poll_s=0.05, replays=q)
+    q.wake = worker.wake.set
+    worker.start()
+    try:
+        assert done.wait(5)
+    finally:
+        worker.stop(timeout=5)
+    assert events == ["replay-1", "document", "replay-2"]
+
+
+def test_a_limit_runs_only_that_many_replays():
+    q = replays.Replays(run=a_replay)
+    q.request(STEP)
+    q.request(OTHER)
+    assert q.run_pending(limit=1) == 1
+    assert q.get(STEP)["status"] == "done" and q.get(OTHER)["status"] == "queued"
+    assert q.run_pending() == 1
+
+
 # -------------------------------------------------------------------
 # The routes
 # -------------------------------------------------------------------

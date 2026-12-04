@@ -142,10 +142,11 @@ class Replays:
             e.status = "running"
             return e
 
-    def run_pending(self) -> int:
-        """Run the queued replays in order, one at a time; how many ran."""
+    def run_pending(self, limit: int | None = None) -> int:
+        """Run the queued replays in order, one at a time, at most `limit` of
+        them; how many ran."""
         ran = 0
-        while (e := self._next()) is not None:
+        while (limit is None or ran < limit) and (e := self._next()) is not None:
             ran += 1
             result, error = None, None
             try:
