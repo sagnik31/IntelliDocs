@@ -48,6 +48,7 @@ EXPECTED_TABLES = {
     "patient_summaries", "documents",
     "insights", "pipeline_runs", "pipeline_steps", "pipeline_model_calls", "prompts",
     "document_records", "record_reviews", "audit_samples", "jobs",
+    "chat_conversations", "chat_turns", "chat_model_calls",
 }  # fmt: skip
 
 
