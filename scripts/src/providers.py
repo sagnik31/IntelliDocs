@@ -323,6 +323,14 @@ class OpenAICompatClient:
             raise ollama.ResponseError(
                 f"{self.provider.name} sent a reply with no message", -1
             ) from None
+        if not _well_formed(choice, message, data.get("usage")):
+            # A reply of the wrong shape is the provider's failure, which
+            # llm.py handles like any other (the fallback is tried), never
+            # an exception of the adapter's own. See
+            # docs/adr/0005-local-models-with-fallback.md.
+            raise ollama.ResponseError(
+                f"{self.provider.name} sent a reply of the wrong shape", -1
+            )
         usage = data.get("usage") or {}
         yield SimpleNamespace(
             message=SimpleNamespace(
@@ -506,6 +514,25 @@ def data_url(image) -> str:
     data = image_bytes(image)
     mime = "image/jpeg" if data[:2] == b"\xff\xd8" else "image/png"
     return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+
+
+def _well_formed(choice, message, usage) -> bool:
+    """Whether a completion has the shape the adapter reads: a message
+    object whose content is text, parts or nothing, tool calls (if any) a
+    list of objects with a function object, and usage (if any) an object."""
+    if not isinstance(choice, dict) or not isinstance(message, dict):
+        return False
+    if not isinstance(message.get("content"), (str, list, type(None))):
+        return False
+    calls = message.get("tool_calls")
+    if calls is not None and not (
+        isinstance(calls, list)
+        and all(
+            isinstance(c, dict) and isinstance(c.get("function"), dict) for c in calls
+        )
+    ):
+        return False
+    return usage is None or isinstance(usage, dict)
 
 
 def _text(content) -> str:

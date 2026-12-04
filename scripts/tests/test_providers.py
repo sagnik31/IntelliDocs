@@ -417,6 +417,41 @@ def test_llm_chat_falls_back_from_a_rate_limited_provider(model_client, monkeypa
     )
 
 
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"choices": [{"message": None}]},
+        {"choices": [{"message": "text"}]},
+        {"choices": []},
+        {"choices": [None]},
+        {"choices": [{"message": {"content": 5}}]},
+        {"choices": [{"message": {"content": "", "tool_calls": {"a": 1}}}]},
+        {"choices": [{"message": {"content": "", "tool_calls": [None]}}]},
+        {"choices": [{"message": {"content": "", "tool_calls": [{"function": 1}]}}]},
+        {"choices": [{"message": {"content": "x"}}], "usage": "lots"},
+    ],
+)
+def test_a_reply_of_the_wrong_shape_is_a_provider_error(data):
+    with pytest.raises(ollama.ResponseError):
+        chat(adapter(Server(data)))
+
+
+def test_llm_chat_falls_back_from_a_reply_of_the_wrong_shape(model_client, monkeypatch):
+    """HTTP 200 with a null message: the fallback answers, not an exception."""
+    from observability import context
+
+    monkeypatch.setenv("MEDSUM_PRIMARY_PROVIDER", "nvidia")
+    client = adapter(Server(*[{"choices": [{"message": None}]}] * 5))
+    monkeypatch.setattr(
+        llm, "_client", providers.ModelRouter(model_client, {llm.PRIMARY_MODEL: client})
+    )
+    model_client.replies[llm.FALLBACK_MODEL] = ["from the fallback"]
+    with context.synthetic_documents():
+        assert llm.chat([{"role": "user", "content": "x"}], max_tokens=5) == (
+            "from the fallback"
+        )
+
+
 def test_llm_chat_reads_a_reply_from_the_adapter(model_client, monkeypatch):
     """The whole path: llm.chat, the router, the adapter, a recorded call."""
     from observability import context
