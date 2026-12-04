@@ -43,7 +43,9 @@ def join_halves(top: list[str], bottom: list[str]) -> tuple[list[str], int] | No
     """
     t = [(i, _key(x)) for i, x in enumerate(top) if _key(x)]
     b = [(i, _key(x)) for i, x in enumerate(bottom) if _key(x)]
-    best, at = 0, []
+    # Each run that could be the overlap, by the alignment it puts the
+    # halves at (bottom's line index less top's, blank lines left out).
+    runs: dict[int, list[tuple[int, int, int]]] = {}
     for ti in range(len(t)):
         for bi in range(min(len(b), EDGE_LINES + 1)):
             k = 0
@@ -52,12 +54,14 @@ def join_halves(top: list[str], bottom: list[str]) -> tuple[list[str], int] | No
             # The run must reach the top half's last lines (but for its edge).
             if k < MIN_OVERLAP or len(t) - (ti + k) > EDGE_LINES:
                 continue
-            if k > best:
-                best, at = k, [(ti, bi)]
-            elif k == best:
-                at.append((ti, bi))
-    if len(at) != 1:
+            runs.setdefault(bi - ti, []).append((k, ti, bi))
+    # Runs at two alignments, even of unequal length, put the halves
+    # together in two ways: which is right can't be told from the text.
+    if len(runs) != 1:
         return None
+    (candidates,) = runs.values()
+    best = max(k for k, _, _ in candidates)
+    at = [(ti, bi) for k, ti, bi in candidates if k == best]
     ti, bi = at[0]
     if _periodic([t[ti + j][1] for j in range(best)]):
         # Lines that repeat in a cycle ("A B A B") straddling the cut: the

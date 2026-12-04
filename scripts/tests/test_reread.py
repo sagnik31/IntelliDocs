@@ -51,6 +51,14 @@ def test_an_overlap_found_in_two_places_is_not_joined():
     assert join_halves(top, ["| Protein | Nil |", "| Glucose | Nil |", "end"]) is None
 
 
+def test_overlaps_at_two_alignments_are_not_joined():
+    # "A B C" and "A B" both reach the cut, at different alignments: the
+    # longer one would drop "distinct" and the repeated rows.
+    top = ["| A | 1 |", "| B | 2 |", "| C | 3 |", "distinct", "| A | 1 |", "| B | 2 |"]
+    bottom = ["| A | 1 |", "| B | 2 |", "| C | 3 |", "| D | 4 |"]
+    assert join_halves(top, bottom) is None
+
+
 @pytest.mark.parametrize(
     "top, bottom",
     [
