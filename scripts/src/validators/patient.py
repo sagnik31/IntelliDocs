@@ -16,6 +16,7 @@ from datetime import date
 from derive.dates import parse_date
 from record.common import PrintedText
 from record.document import DocumentRecord
+from record.printed import PrintedPatientDetails
 from validators.findings import Finding, Severity, Validator
 from validators.text import cited_lines, normalise
 
@@ -76,24 +77,53 @@ _OTHER_ID = re.compile(
 )
 
 
-def _other_hospital_id(record: DocumentRecord, pid: PrintedText, mrn: str) -> bool:
+def _compare_id(record: DocumentRecord, pid: PrintedText, mrn: str) -> bool | None:
     """
-    Whether the hospital ID printed for `pid` is another than `mrn`. The
-    label nearest before the ID says whose it is. Under another label (a
-    lab's number) the hospital's own ID is elsewhere on the lines, so the
-    MRN must be somewhere on them.
+    Whether the hospital ID printed for `pid` is the patient's `mrn`, or
+    None when there is no hospital ID on its lines to compare. The label
+    nearest before the ID says whose it is. Under another label (a lab's
+    number) the hospital's own ID is elsewhere on the lines, so the MRN
+    must be somewhere on them.
     """
     lines = cited_lines(record, pid.citation)
     text = normalise("\n".join(lines) if lines else pid.citation.quote)
     if not _HOSPITAL_ID.search(text):
-        return False
+        return None
     at = text.find(normalise(pid.text))
     before = text[:at] if at >= 0 else ""
     own = [m.end() for m in _HOSPITAL_ID.finditer(before)]
     other = [m.end() for m in _OTHER_ID.finditer(before)]
     if other and (not own or other[-1] > own[-1]):
-        return _id_key(mrn) not in _id_key(text)
-    return _id_key(pid.text) != _id_key(mrn)
+        return _id_key(mrn) in _id_key(text)
+    return _id_key(pid.text) == _id_key(mrn)
+
+
+def _other_hospital_id(record: DocumentRecord, pid: PrintedText, mrn: str) -> bool:
+    """Whether the hospital ID printed for `pid` is another than `mrn`."""
+    return _compare_id(record, pid, mrn) is False
+
+
+def _comparable(
+    record: DocumentRecord, printed: PrintedPatientDetails, expected: ExpectedPatient
+) -> bool:
+    """
+    Whether anything printed can be compared with the patient: a name when
+    they have one, a date of birth that can be read when they have one, a
+    hospital ID when they have an MRN. A lab's number, or a date of birth
+    with none on file, names nobody the check can confirm.
+    """
+    if printed.name and expected.name:
+        return True
+    if (
+        printed.date_of_birth
+        and expected.date_of_birth
+        and parse_date(printed.date_of_birth.text) is not None
+    ):
+        return True
+    pid = printed.patient_id
+    return bool(
+        pid and expected.mrn and _compare_id(record, pid, expected.mrn) is not None
+    )
 
 
 def read_sex(text: str) -> str | None:
@@ -160,6 +190,12 @@ def check_patient_match(
         return [Finding(validator=Validator.PATIENT_MATCH, severity=Severity.FLAG,
                         message=UNCONFIRMED_ID_ONLY, item_id="document")]  # fmt: skip
     findings = []
+    if _known(expected) and not _comparable(record, printed, expected):
+        # Something was printed, but nothing that can tie the document to
+        # the patient: the same as nothing read.
+        findings.append(Finding(validator=Validator.PATIENT_MATCH,
+                                severity=Severity.FLAG, message=UNCONFIRMED,
+                                item_id="document"))  # fmt: skip
 
     def flag(field: str, value: PrintedText, message: str):
         findings.append(Finding(

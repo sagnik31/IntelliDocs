@@ -27,7 +27,13 @@ from validators.layout import (
     unused_lines,
 )
 from validators.duplicates import check_duplicates
-from validators.patient import check_patient_match, names_match, read_age, read_sex
+from validators.patient import (
+    UNCONFIRMED,
+    check_patient_match,
+    names_match,
+    read_age,
+    read_sex,
+)
 from validators.placement import check_field_placement, check_header_rows
 from validators.source import check_source_text, check_text_layer
 from validators.text import contains, squashed_in
@@ -1082,7 +1088,11 @@ def test_age_is_compared_within_a_year():
 
     for shift, flagged in [(0, False), (1, False), (-1, False), (2, True)]:
         want = ExpectedPatient(date_of_birth=born.replace(year=born.year - shift))
-        assert bool(check_patient_match(record, want)) is flagged, shift
+        # d06 prints no date of birth, so with only one on file nothing
+        # confirms the patient (LC-22) whatever the age; only age is tested.
+        found = check_patient_match(record, want)
+        assert any(f.field == "age" for f in found) is flagged, shift
+        assert any(f.message == UNCONFIRMED for f in found)
 
 
 def test_only_what_is_known_is_compared():

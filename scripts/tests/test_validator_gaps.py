@@ -253,6 +253,41 @@ def test_a_lab_number_beside_the_hospital_id_is_not_taken_for_it():
     assert "LC-13" in routed(lines, [], patient=patient, mrn="SYN-2")
 
 
+def test_a_lab_number_alone_does_not_confirm_the_patient():
+    lines = ["Lab No: L-77", WHEN]
+    patient = {"name": None, "patient_id": said(lines, "L-77", 1)}
+    assert "LC-22" in routed(lines, [], patient=patient)
+    assert "LC-22" in routed(lines, [], patient=patient, mrn="SYN-1")
+
+
+def test_a_date_of_birth_with_none_on_file_does_not_confirm_the_patient():
+    lines = ["DOB: 01/01/1980", WHEN]
+    patient = {"name": None, "date_of_birth": said(lines, "01/01/1980", 1)}
+    assert "LC-22" in routed(lines, [], patient=patient)
+
+
+def test_a_comparable_detail_confirms_the_patient():
+    # A matching name (the helper's default), or a matching hospital ID.
+    assert not routed([WHO, WHEN], [])
+    lines = ["UHID: SYN-1", WHEN]
+    patient = {"name": None, "patient_id": said(lines, "SYN-1", 1)}
+    assert not routed(lines, [], patient=patient, mrn="SYN-1")
+
+
+def test_a_matching_date_of_birth_on_file_confirms_the_patient():
+    lines = ["DOB: 01/01/1980", WHEN]
+    patient = {"name": None, "date_of_birth": said(lines, "01/01/1980", 1)}
+    record, _, _ = check(lines, [], patient=patient)
+    found = validate(
+        record,
+        expected_patient=ExpectedPatient(
+            name="Avery Reed", date_of_birth=date(1980, 1, 1)
+        ),
+        today=TODAY,
+    )
+    assert not {h.signal for h in signals.from_findings(found) if h.routes}
+
+
 def test_a_prescription_is_dated_by_its_own_date():
     lines = [WHO, "Date: 12/04/2025", "Prior report: 11/04/2025", "Tab Synalpha 1 tab"]
     items = [medicine(lines, "Synalpha", "1 tab", 4)]
