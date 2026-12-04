@@ -104,6 +104,8 @@ class Outcome:
     model_calls: list[StoredCall] = field(default_factory=list)
     turns: int = 0
     seconds: float = 0.0
+    # What the tools returned in the exchange, for an eval's scorer; not stored.
+    session: Session | None = field(default=None, repr=False)
 
     @property
     def shown(self) -> str:
@@ -162,7 +164,7 @@ def answer(
     outcome = Outcome(status="failed")
     messages = messages_for(scope, question, list(earlier))
     specs = tools.specs()
-    session = Session()
+    session = outcome.session = Session()
     counts: Counter[str] = Counter()
     read: dict[str, None] = {}
     retries = RETRIES
