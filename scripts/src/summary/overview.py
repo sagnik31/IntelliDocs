@@ -116,7 +116,13 @@ RETRIES = 1  # a rejected reply is sent back once with what failed
 
 # A token: letters and digits, joined by . , ' or - inside it ("8.9",
 # "2024-09-05", "Uprise-D3", "TSH's"). One with a digit is a number.
-_TOKEN = re.compile(r"(?:[<>≤≥](?=\d))?[^\W_]+(?:[.,'’\-][^\W_]+)*", re.UNICODE)
+_SIGN_MARK = "\ue000"  # a private-use character standing for a minus sign
+_TOKEN = re.compile(r"(?:[<>≤≥\ue000](?=\d))?[^\W_]+(?:[.,'’\-][^\W_]+)*", re.UNICODE)
+# A minus sign before a number is part of it ("-5" is not 5): a hyphen,
+# minus or en dash right before a digit, at the start of the text or after
+# a space, "(", ":" or a quote, and not after another number ("1 -6" stays a
+# range). Inside a token it joins instead ("1-6", "11-04-2025").
+_SIGN = re.compile(r"(?:^|(?<=[\s(:\"]))[-\u2212\u2013](?=\d)")
 # Where an overview sentence ends (a full stop inside "8.9" doesn't).
 _SENTENCE_END = re.compile(r"[.!?;]+(?:\s+|$)|\n+")
 # Tokens of the facts a number stands near, either side.
@@ -139,12 +145,24 @@ def _norm(text: str) -> str:
 _COMPARED = re.compile(r"([<>≤≥])\s*/?\s*(=?)\s*(?=\d)")
 
 
+def _signed(text: str) -> str:
+    """`text` with each minus sign of a number (_SIGN) marked."""
+
+    def mark(m: re.Match) -> str:
+        before = text[: m.start()].rstrip(" \t\n(:")
+        return m[0] if before[-1:].isdigit() else _SIGN_MARK
+
+    return _SIGN.sub(mark, text.replace(_SIGN_MARK, " "))
+
+
 def _tokens(text: str) -> list[str]:
     text = _COMPARED.sub(
         lambda m: f" {m[1]}" if not m[2] else f" {'≤' if m[1] in '<≤' else '≥'}",
-        _norm(text).casefold(),
+        _signed(_norm(text)).casefold(),
     )
-    return [re.sub(r"['’]s$", "", t) for t in _TOKEN.findall(text)]
+    return [
+        re.sub(r"['’]s$", "", t).replace(_SIGN_MARK, "-") for t in _TOKEN.findall(text)
+    ]
 
 
 def _is_number(token: str) -> bool:

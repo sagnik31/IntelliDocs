@@ -478,6 +478,21 @@ def test_an_overview_with_anything_outside_the_facts_fails(text, numbers, words)
     assert (result.unknown_numbers, result.unknown_words) == (numbers, words)
 
 
+def test_an_overview_that_drops_a_minus_sign_fails():
+    record = key("d09").model_copy(deep=True)
+    [tsh] = [o for o in record.observations if o.printed.test_name.startswith("TSH")]
+    tsh.printed.value_text, tsh.derived.value_num = "-8.9", -8.9
+    lines = facts_text(build_facts(inputs("d09", records={"d09": record})))
+    reply = (
+        "The patient has one lab report dated 2024-09-05. The latest report flags "
+        "TSH at {} µIU/mL as high. No trends are listed. No prescriptions or "
+        "diagnoses are stated."
+    )
+    assert not check(reply.format("8.9"), lines).follows_facts
+    assert check(reply.format("-8.9"), lines).follows_facts
+    assert check(reply.format("−8.9"), lines).follows_facts
+
+
 def test_a_failed_check_leaves_the_overview_out_and_says_why():
     facts = build_facts(inputs(*PATIENTS["rohan"]))
 

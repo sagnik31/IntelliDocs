@@ -109,6 +109,18 @@ def test_an_answer_that_fails_a_check_is_held(reply, failure):
     assert check("q", reply, s).failure == failure
 
 
+def test_an_answer_that_drops_a_cited_value_s_minus_sign_is_held():
+    s = Session()
+    cite = f"document:{NEW}#p1:4"
+    s.add(
+        {"citations": [cite], "result": {"lines": [{"text": "Marker -5 U/L",
+                                                    "cite": cite}]}},
+        "raw",
+    )  # fmt: skip
+    assert check("q", f"Marker was 5 U/L ({cite}).", s).failure == "unknown_number"
+    assert check("q", f"Marker was -5 U/L ({cite}).", s).kind == "answered"
+
+
 def test_a_citation_from_an_earlier_exchange_is_not_returned_in_this_one():
     assert check("q", f"11.2 ({hb_line(NEW)})", Session()).failure == (
         "citation_not_returned"
