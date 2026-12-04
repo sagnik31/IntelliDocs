@@ -219,11 +219,19 @@ def gate(result: Result, baseline: dict[str, dict]) -> list[str]:
     failures = [f"clean answer failed: {w}" for w in result.clean_failed]
     if not result.clean:
         failures.append("no clean answers were built")
-    for fault in FAULTS:
+    # The baseline doesn't record how many clean answers it was built from,
+    # so the clean universe is only checked to be non-empty.
+    for fault in [*FAULTS, *sorted(set(baseline) - set(FAULTS))]:
         injected, caught = result.injected[fault], result.caught[fault]
         base = baseline.get(fault)
         if base is None:
             failures.append(f"{fault}: no baseline (run with --write-baseline)")
+        elif injected == 0 and base["injected"] > 0:
+            # 0/0 would otherwise compare equal to any baseline rate.
+            failures.append(
+                f"{fault}: no faults injected, baseline "
+                f"{base['caught']}/{base['injected']}"
+            )
         elif caught * base["injected"] < base["caught"] * injected:
             failures.append(
                 f"{fault}: caught {caught}/{injected}, baseline "

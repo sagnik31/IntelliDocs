@@ -49,3 +49,20 @@ def test_the_faults_are_built_from_what_the_tool_returned():
     own = {d.document_id for d in scopes[case.patient].documents}
     assert not any(doc in other for doc in own)
     assert case.cite not in cf.FAULTS["missing_citation"](case, scopes)
+
+
+def test_a_fault_class_with_no_injections_fails_the_gate():
+    # 0/0 must not count as matching a baseline that injected faults.
+    result = cf.Result(clean=1)
+    base = {f: {"injected": 10, "caught": 10} for f in cf.FAULTS}
+    failures = cf.gate(result, base)
+    assert failures == [f"{f}: no faults injected, baseline 10/10" for f in cf.FAULTS]
+
+
+def test_a_baselined_fault_class_the_run_does_not_know_fails_the_gate():
+    result = cf.Result(clean=1)
+    for fault in cf.FAULTS:
+        result.injected[fault], result.caught[fault] = 10, 10
+    base = {f: {"injected": 10, "caught": 10} for f in cf.FAULTS}
+    base["retired_fault"] = {"injected": 5, "caught": 5}
+    assert cf.gate(result, base) == ["retired_fault: no faults injected, baseline 5/5"]

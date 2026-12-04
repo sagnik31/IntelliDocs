@@ -645,7 +645,18 @@ def gate(check: FaultCheck, baseline: dict[str, dict]) -> list[str]:
         for c in check.clean
         if not c.right
     ]
-    for fault, s in by_fault(check).items():
+    if not check.clean:
+        failures.append("no clean documents were checked")
+    faults = by_fault(check)
+    # A baselined class the run no longer generates would otherwise pass
+    # unmeasured; a class must be exercised to be compared.
+    for fault, base in sorted(baseline.items()):
+        if base.get("injected", 0) > 0 and fault not in faults:
+            failures.append(
+                f"{fault}: no faults injected, baseline "
+                f"{base['flagged']}/{base['injected']}"
+            )
+    for fault, s in faults.items():
         base = baseline.get(fault)
         if base is None:
             failures.append(f"{fault}: no baseline (run with --write-baseline)")

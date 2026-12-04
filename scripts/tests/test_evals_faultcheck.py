@@ -190,6 +190,23 @@ def test_the_gate_fails_for_a_fault_without_a_baseline(check):
     ]
 
 
+def test_an_empty_run_fails_the_gate():
+    # A run that generates nothing must not pass the committed baseline.
+    failures = fc.gate(fc.FaultCheck(), fc.load_baseline())
+    assert "no clean documents were checked" in failures
+    assert "date_swap: no faults injected, baseline 16/16" in failures
+
+
+def test_the_gate_fails_when_a_baselined_fault_class_vanishes(check):
+    gone = fc.FaultCheck(
+        clean=check.clean,
+        results=[r for r in check.results if r.fault != "date_swap"],
+    )
+    assert fc.gate(gone, fc.load_baseline()) == [
+        "date_swap: no faults injected, baseline 16/16"
+    ]
+
+
 def test_the_gate_fails_when_a_clean_document_ends_elsewhere(check):
     broken = fc.FaultCheck(
         clean=[fc.CleanResult("d01", "checks_passed", "needs_review", [], ["LC-04"])],
