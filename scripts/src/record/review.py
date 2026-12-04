@@ -43,6 +43,7 @@ from record.common import (
     Strict,
 )
 from record.document import DocumentRecord
+from record.printed import DocumentType
 from validators.findings import Finding
 from validators.values import check_dates, check_flag_agreement, check_units_ranges
 
@@ -362,7 +363,14 @@ def apply_review(
         ):
             # No date was read here: on an undated document the clinician
             # adds one from the source; a dated one has its printed dates.
-            if any(getattr(holder.printed, f) is not None for f in DATE_FIELDS):
+            # A prescription is dated by its own date only, so another
+            # date printed on it doesn't stop one being added.
+            own = (
+                ("prescription_date",)
+                if holder.type is DocumentType.PRESCRIPTION
+                else DATE_FIELDS
+            )
+            if any(getattr(holder.printed, f) is not None for f in own):
                 raise ReviewError(
                     f"nothing was read for {request.field!r} and the document "
                     "has a printed date: correct that one"

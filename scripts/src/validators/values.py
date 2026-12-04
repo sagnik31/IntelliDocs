@@ -216,17 +216,18 @@ def check_dates(record: DocumentRecord, today: date | None = None) -> list[Findi
         read[field] = on
 
     # A prescription has its own date; another document's may be printed on
-    # it, and dating it by that would change which is the latest.
+    # it, and never dates it, so one with only such a date is undated.
     derived = record.document.derived
+    other = next(
+        (f for f in ("report_date", "collection_date") if getattr(details, f)), None
+    )
     if (
         record.document.type is DocumentType.PRESCRIPTION
-        and derived.document_date is not None
         and derived.date_source is not DateSource.PRESCRIPTION_DATE
-        and getattr(details, derived.date_source.value) is not None
+        and other is not None
     ):
-        field = derived.date_source.value
-        add(f"the prescription is dated by its {field}, with no date of its own "
-            "read", "document", field, getattr(details, field))  # fmt: skip
+        add(f"the prescription has a {other} but no date of its own read, so "
+            "it is undated", "document", other, getattr(details, other))  # fmt: skip
 
     collected, reported = read.get("collection_date"), read.get("report_date")
     if collected and reported and collected > reported:

@@ -47,8 +47,9 @@ def parse_date(text: str | None) -> date | None:
     return None
 
 
-# The order the document date is picked in, and the order for a prescription:
-# a report date on one is another document's ("Prior report: 11/04/2025").
+# The order the document date is picked in. A prescription is dated by its
+# own date only: a report date on one is another document's ("Prior
+# report: 11/04/2025"), so one with only such a date is undated.
 DATE_RULES = (
     DateSource.REPORT_DATE,
     DateSource.COLLECTION_DATE,
@@ -56,7 +57,7 @@ DATE_RULES = (
 )
 
 
-PRESCRIPTION_RULES = (DateSource.PRESCRIPTION_DATE, *DATE_RULES[:2])
+PRESCRIPTION_RULES = (DateSource.PRESCRIPTION_DATE,)
 
 
 def document_dates(
@@ -68,8 +69,8 @@ def document_dates(
     """
     Every printed date, and the document date: the report date, otherwise
     the collection date, otherwise the prescription date; else undated. A
-    prescription's own date comes first; one dated by another date only is
-    flagged (validator 7).
+    prescription is dated by its own date only; one with only another date
+    is undated, and flagged (validator 7).
     A printed date that can't be read is skipped (validator 7 reports it).
     `entered` holds dates a clinician added in review where none was
     printed (field -> text); they count as that field's date, by the same

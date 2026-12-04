@@ -3,15 +3,19 @@ Small synthetic documents for holes found in a code review: each wrong
 reading must be caught, and the right one beside it must pass.
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
 from derive import build_record
+from derive.dates import document_dates
 from derive.numbers import parse_range
 from pipeline import signals
-from record.document import PageTranscription
+from record.common import Provenance
+from record.document import DateSource, PageTranscription
 from record.printed import DocumentType, LabReportParse, PrescriptionParse
+from record.review import ReviewRequest, apply_review, reviewed_view
+from summary.facts import SummaryInput, build_facts
 from validators import ExpectedPatient, validate
 
 TODAY = date(2026, 11, 24)
@@ -261,6 +265,60 @@ def test_a_prescription_is_dated_by_its_own_date():
     assert not found
     other_only = {"report_date": both["report_date"]}
     assert "LC-11" in routed(lines, items, rx=True, dates=other_only)
+
+
+def _prescription(prescribed=None):
+    lines = [WHO, "Date: 12/04/2025", "Prior report: 11/04/2025", "Tab Synalpha 1 tab"]
+    dates = {"report_date": said(lines, "11/04/2025", 3)}
+    if prescribed:
+        dates["prescription_date"] = said(lines, prescribed, 2)
+    return check(lines, [medicine(lines, "Synalpha", "1 tab", 4)], rx=True, dates=dates)
+
+
+def test_a_prescription_with_only_another_document_s_date_is_undated():
+    record, found, _ = _prescription()
+    derived = record.document.derived
+    assert derived.report_date == date(2025, 4, 11)  # still read
+    assert derived.document_date is None
+    assert derived.date_source is DateSource.UNDATED
+    assert "LC-11" in found  # LC-12 (undated) is raised from the record itself
+
+
+def test_an_undated_prescription_is_never_the_latest():
+    undated, _, _ = _prescription()
+    dated, _, _ = _prescription(prescribed="01/04/2025")
+    assert dated.document.derived.document_date == date(2025, 4, 1)
+    ins = [
+        SummaryInput("rx-dated", "dated.pdf", datetime(2026, 1, 1, tzinfo=UTC),
+                     "needs_review", dated),
+        SummaryInput("rx-undated", "undated.pdf", datetime(2026, 1, 2, tzinfo=UTC),
+                     "needs_review", undated),
+    ]  # fmt: skip
+    facts = build_facts(ins)
+    assert facts.latest_prescription.doc.document_id == "rx-dated"
+    assert [p.doc.document_id for p in facts.earlier_prescriptions] == ["rx-undated"]
+
+
+def test_a_prescription_date_added_in_review_dates_it():
+    record, _, _ = _prescription()
+    record.document.provenance = Provenance(run_id="r", node="parse")
+    reviewed = apply_review(
+        record,
+        ReviewRequest(
+            action="correct", item_id="document", field="prescription_date",
+            value="12/04/2025", reviewer="Dr. Test",
+            at=datetime(2025, 5, 1, tzinfo=UTC),
+        ),
+        today=TODAY,
+    ).record  # fmt: skip
+    view = reviewed_view(reviewed).document.derived
+    assert view.document_date == date(2025, 4, 12)
+    assert view.date_source is DateSource.PRESCRIPTION_DATE
+    # An entered date counts as the prescription's own date.
+    assert document_dates(
+        record.document.printed, {"prescription_date": "12/04/2025"},
+        doc_type=DocumentType.PRESCRIPTION,
+    ).document_date == date(2025, 4, 12)  # fmt: skip
 
 
 # -------------------------------------------------------------------
