@@ -90,6 +90,16 @@ def test_only_the_synthetic_dataset_becomes_a_case():
         cc.case_of(conversation(), PATIENT, [{"id": DB_DOC, "original_name": "x.pdf"}])
 
 
+@pytest.mark.parametrize("opened", [True, False])
+def test_a_conversation_about_a_deleted_document_is_refused(opened):
+    # The document was deleted since: the patient's list no longer has it.
+    conv = conversation(status="abstained" if opened else "answered")
+    if not opened:
+        conv["turns"][1]["document_id"] = None
+    with pytest.raises(cc.Refused, match="no longer listed"):
+        cc.case_of(conv, PATIENT, [])
+
+
 def test_an_earlier_question_can_be_picked():
     case = cc.case_of(conversation(), PATIENT, DOCS, seq=1)
     assert (case["expect"], case["earlier"]) == ("abstained", [])

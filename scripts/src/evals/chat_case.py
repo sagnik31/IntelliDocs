@@ -34,6 +34,7 @@ from evals.chat_faultcheck import document_uuid
 from evals.keys import documents, manifest
 from medsum_mcp.api import ApiClient, ApiError, ConfigError, credentials
 from medsum_mcp.server import ENV_FILE, NotDevApi, require_dev_api, settings
+from tools.answers import CITATION
 
 CASES = DATASET_DIR.parent / "chat_cases.json"
 OUTCOMES = ("answered", "abstained", "refused")
@@ -86,6 +87,20 @@ def case_of(
     if not turns or (seq is not None and turns[-1]["seq"] != seq):
         raise Refused("no finished question with that number")
     turn, earlier = turns[-1], turns[:-1]
+    # Every document the case names must still be listed (one deleted since
+    # the conversation is not), or the case would point at no document.
+    named = [turn.get("document_id")] + [
+        m[2]
+        for t in [*earlier, turn]
+        for text in (t["question"], shown_of(t), *(c["cite"] for c in t["citations"]))
+        for m in CITATION.finditer(text or "")
+        if m[1] == "document"
+    ]
+    if any(d and d.lower() not in ids for d in named):
+        raise Refused(
+            "a document the conversation opened or cites is no longer listed "
+            "(deleted since)"
+        )
     status = expect or turn["status"]
     if status not in OUTCOMES:
         raise Refused(
