@@ -1,6 +1,6 @@
 # 0017. Questions about a patient's records: answers from the records only, each cited and checked by code before it is shown
 
-- **Status:** Accepted, 2026-12-04, by the owner. Not built. It ships without waiting for an eval, labelled "Experimental" until a live run of its eval meets the targets below. That run also decides which model answers, and its result amends this record.
+- **Status:** Accepted, 2026-12-04, by the owner. Built 2026-12-04, labelled "Experimental"; the chat eval has not been run live yet. It ships without waiting for an eval, labelled "Experimental" until a live run of its eval meets the targets below. That run also decides which model answers, and its result amends this record.
 
 ## Context
 
