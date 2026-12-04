@@ -1062,3 +1062,37 @@ def test_an_undated_prescription_is_not_reported_as_none():
     lines = facts_text(facts)
     assert "Prescriptions: none" not in lines
     assert not check("No prescriptions are recorded.", lines).follows_facts
+
+
+def _two_specimen_inputs(first_panel, second_panel):
+    """Two dated reports of TSH, 13 then 18, under the given panels."""
+    out = []
+    for n, (panel, value) in enumerate(((first_panel, "13"), (second_panel, "18"))):
+        record = key("d09").model_copy(deep=True)
+        record.document.derived = record.document.derived.model_copy(
+            update={"document_date": date(2025, 1 + n, 1)}
+        )
+        record.observations = [
+            o for o in record.observations if o.derived.analyte == "tsh"
+        ]
+        [o] = record.observations
+        o.printed.panel, o.printed.value_text, o.derived.value_num = (
+            panel, value, float(value),
+        )  # fmt: skip
+        out.append(
+            SummaryInput(f"id-{n}", f"{n}.pdf", datetime(2026, 1, 1 + n,
+                         tzinfo=timezone.utc), "verified", record)
+        )  # fmt: skip
+    return out
+
+
+def test_values_of_different_specimens_are_two_series_with_no_trend():
+    facts = build_facts(_two_specimen_inputs("Serum", "Saliva"))
+    assert len(facts.labs) == 2
+    assert all(s.trend is None for s in facts.labs)
+
+
+def test_values_of_the_same_specimen_still_trend():
+    facts = build_facts(_two_specimen_inputs("Serum", "SERUM"))
+    [s] = facts.labs
+    assert s.trend is not None and s.trend.direction == "rising"

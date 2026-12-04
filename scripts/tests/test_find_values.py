@@ -85,3 +85,13 @@ def test_undated_values_never_crowd_out_a_dated_one():
     assert out.values[0].document_id == OLD
     assert len(out.values) == MAX_VALUES and out.more
     assert all(v.document_date is None for v in out.values[1:])
+
+
+def test_each_value_carries_its_panel_and_specimen():
+    serum = _doc(OLD, date(2025, 1, 1), "10.4")
+    saliva = _doc(NEW, date(2025, 6, 1), "11.0")
+    obs = saliva.source.record.observations[0]
+    obs.printed.panel = "Saliva Profile"
+    out = call([serum, saliva], test="Haemoglobin").output
+    assert [v.specimen for v in out.values] == [None, "saliva"]
+    assert out.values[1].panel == "Saliva Profile"

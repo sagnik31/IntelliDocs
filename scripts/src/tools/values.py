@@ -23,6 +23,7 @@ from typing import Any
 
 from pydantic import Field
 
+from derive.specimens import specimen
 from derive.units import lookup_analyte, name_key
 from tools.base import Tool, ToolInput, ToolOutput, ToolSource, cite
 from tools.record import STATUS_DESCRIPTION, _status
@@ -58,6 +59,12 @@ class ValueEntry(ToolOutput):
     )
     item_id: str
     test_name: str = Field(description="The name as printed on this document.")
+    panel: str | None = Field(description="The panel it is printed under, if any.")
+    specimen: str | None = Field(
+        description="The specimen its panel names when it isn't blood (urine, "
+        "saliva, CSF, ...), else null. Values of different specimens are "
+        "different tests: never compare them as one trend."
+    )
     value: str = Field(description="The value as printed (or as corrected).")
     unit: str | None
     reference_ranges: list[str] = Field(description="Ranges as printed, if any.")
@@ -105,21 +112,23 @@ def _entries(doc: PatientDocument, matches) -> list[ValueEntry]:
         return []
     when = record.document.derived.document_date
     out = []
-    candidates: list[tuple[Any, str | None, str, str, Any, list, str | None]] = []
+    candidates: list[
+        tuple[Any, str | None, str, str | None, str, Any, list, str | None]
+    ] = []
     for o in record.observations:
         p = o.printed
         flag = p.flag_printed or (
             o.derived.flag_computed.value if o.derived.flag_computed else None
         )
         candidates.append(
-            (o, o.derived.analyte, p.test_name, p.value_text, p.unit,
+            (o, o.derived.analyte, p.test_name, p.panel, p.value_text, p.unit,
              list(p.reference_ranges), flag)
         )  # fmt: skip
     for v in record.vitals:
         p = v.printed
         kind = v.derived.kind.value if v.derived.kind else None
-        candidates.append((v, kind, p.name, p.value_text, p.unit, [], None))
-    for item, key, name, value, unit, ranges, flag in candidates:
+        candidates.append((v, kind, p.name, None, p.value_text, p.unit, [], None))
+    for item, key, name, panel, value, unit, ranges, flag in candidates:
         if not matches(key, name):
             continue
         c = item.printed.citation
@@ -130,6 +139,8 @@ def _entries(doc: PatientDocument, matches) -> list[ValueEntry]:
                 document_date=when.isoformat() if when else None,
                 item_id=item.id,
                 test_name=name,
+                panel=panel,
+                specimen=specimen(panel),
                 value=value,
                 unit=unit,
                 reference_ranges=ranges,

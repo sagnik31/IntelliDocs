@@ -28,10 +28,10 @@ Rules:
   other than those printed as diagnoses.
 """
 
-import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+from derive.specimens import specimen
 from record.common import Citation, ItemStatus, Provenance
 from record.document import (
     Allergy,
@@ -248,20 +248,8 @@ def _fact(doc: DocEntry, item: RecordItem) -> Fact:
     return Fact(doc, item, doc.source(item.printed.citation), awaiting)
 
 
-# A panel naming a specimen other than blood makes its tests other tests:
-# a bare "Creatinine" under "Urine Biochemistry" is not serum creatinine,
-# and the two never share a trend or a "latest" value.
-# Every such word counts: a spot and a 24-hour urine are two tests as well.
-_SPECIMENS = ("urine", "urinary", "urinalysis", "csf", "stool", "fluid", "ascitic", "pleural",
-              "synovial", "24 hour", "spot")  # fmt: skip
-_DAY_LONG = re.compile(r"\b24\s*-?\s*(?:hours?|hrs?|h)\b")
-
-
-def _specimen(panel: str | None) -> str | None:
-    words = " ".join(panel.casefold().split()) if panel else ""
-    words = _DAY_LONG.sub("24 hour", words)
-    found = [w for w in _SPECIMENS if re.search(rf"\b{w}\b", words)]
-    return "+".join(found) or None
+# The specimen a panel names (derive/specimens.py), shared with find_values.
+_specimen = specimen
 
 
 def _series_key(o: Observation) -> str:
