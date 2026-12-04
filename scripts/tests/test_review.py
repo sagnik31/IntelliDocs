@@ -581,3 +581,22 @@ def test_a_corrected_allergy_substance_replaces_the_text_that_holds_the_old_one(
     said = "An allergy to Cephalexin is recorded."
     assert check(said, lines).ok
     assert not check(said.replace("Cephalexin", "Penicillin"), lines).ok
+
+
+def test_a_substance_added_to_an_nkda_statement_clears_no_known_allergies():
+    data = flagged_record().model_dump(mode="json")
+    assert data["allergies"][0]["printed"]["text"] == "NKDA"
+    assert data["allergies"][0]["derived"]["no_known_allergies"]
+    data["allergies"][0]["provenance"] = provenance(
+        status="low_confidence", low_confidence_reasons=["LC-03: differs"]
+    )
+    record = apply_review(
+        DocumentRecord.model_validate(data),
+        req(item_id="alg-1", field="substance", value="Penicillin"),
+    ).record
+    view = reviewed_view(record)
+    assert not view.allergies[0].derived.no_known_allergies
+    assert "no known allergies" not in document_html(view).lower()
+    facts = build_facts([SummaryInput("id-1", "cbc.pdf", AT, "verified", view)])
+    required = facts_text(facts).required
+    assert any("penicillin" in words for _, words in required)

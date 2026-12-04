@@ -218,12 +218,18 @@ NO_KNOWN_ALLERGIES = {
 
 
 def allergy(item_id: str, printed: PrintedAllergy) -> Allergy:
+    """
+    An allergy, and whether it says there are none. A statement with a
+    named substance is never "no known allergies", even when its text
+    still reads "NKDA": a clinician who corrects the substance in review
+    corrects what the statement says (the view derives it again).
+    """
     return Allergy(
         id=item_id,
         printed=printed,
         derived=AllergyDerived(
             # Dots dropped first: "N.K.D.A." is NKDA.
-            no_known_allergies=_words(printed.text.replace(".", ""))
-            in NO_KNOWN_ALLERGIES
+            no_known_allergies=not (printed.substance or "").strip()
+            and _words(printed.text.replace(".", "")) in NO_KNOWN_ALLERGIES
         ),
     )
