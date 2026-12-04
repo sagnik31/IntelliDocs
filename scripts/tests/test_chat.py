@@ -330,3 +330,25 @@ def test_a_line_number_or_count_is_not_a_cited_value():
         "unknown_number"
     )
     assert check("q", f"It is on line 8 ({cite}).", s).failure == "unknown_number"
+
+
+def test_a_document_citation_alone_does_not_ground_an_answer():
+    s = _session_after(("list_documents", {}))
+    reply = f"The test was negative (document:{NEW})."
+    assert check("q", reply, s).failure == "no_line_citation"
+
+
+def test_a_qualitative_answer_backed_only_by_the_document_list_is_held(model_client):
+    model_client.replies[PRIMARY] = [
+        ToolReply(("list_documents", {})),
+        f"The test was negative (document:{NEW}).",
+        f"The test was negative (document:{NEW}).",
+    ]
+    out = engine.answer(scope(), "Was the test negative?")
+    assert out.status != "answered"
+
+
+def test_a_document_citation_beside_a_line_citation_is_allowed():
+    s = _session_after(("list_documents", {}), ("find_values", {"test": "Haemoglobin"}))
+    reply = f"Haemoglobin was 11.2 ({hb_line(NEW)}), in cbc.pdf (document:{NEW})."
+    assert check("q", reply, s).kind == "answered"

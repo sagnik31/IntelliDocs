@@ -26,6 +26,7 @@ The model has no tool that finds patients, so a question about anyone else can't
 **The answer is checked by code before it is shown.** The model's reply is held until it passes the same checks `evals.mcp_eval` scores:
 
 - it cites at least once, unless it is exactly the abstention or the refusal below;
+- at least one citation names a page and lines: a whole document's citation says which document, not where a statement was read;
 - every citation is one a tool returned in this exchange;
 - every number in it, citations aside, appears in the lines it cites (the patient overview's check of numbers, reused).
 

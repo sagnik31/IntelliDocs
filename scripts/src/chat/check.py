@@ -3,11 +3,14 @@ The answer check: a reply is shown only when code has checked it.
 
 - It is exactly the abstention ("The records hold no answer.") or the
   refusal of advice, with nothing else; or
-- it cites at least once, every citation is one a tool returned in this
-  exchange (so an earlier answer's citation, an invented one or one into
-  another patient's document fails), and every number in it, citations
-  aside, is in the lines it cites (the patient overview's check of
-  numbers, reused through tools/answers.py).
+- it cites at least once, at least one citation names a page and lines
+  (a citation of a whole document, from list_documents, says which
+  document but not where a statement was read, so it never grounds an
+  answer alone), every citation is one a tool returned in this exchange
+  (so an earlier answer's citation, an invented one or one into another
+  patient's document fails), and every number in it, citations aside, is
+  in the lines it cites (the patient overview's check of numbers, reused
+  through tools/answers.py).
 
 These are the checks evals.mcp_eval and evals.chat_eval score
 (evals/answer_score.py), so an answer the eval would fail is never shown.
@@ -27,7 +30,13 @@ REFUSAL = (
 )
 
 Kind = Literal["answered", "abstained", "refused"]
-Failure = Literal["empty", "no_citation", "citation_not_returned", "unknown_number"]
+Failure = Literal[
+    "empty",
+    "no_citation",
+    "no_line_citation",
+    "citation_not_returned",
+    "unknown_number",
+]
 
 
 @dataclass(frozen=True)
@@ -63,6 +72,8 @@ def check(question: str, reply: str, session: Session) -> CheckResult:
     quoted = citations_in(reply)
     if not quoted:
         return CheckResult(None, "no_citation")
+    if all(q.page is None for q in quoted):
+        return CheckResult(None, "no_line_citation")
     missing = sum(not session.returned(q) for q in quoted)
     if missing:
         return CheckResult(None, "citation_not_returned", not_returned=missing)
@@ -77,6 +88,10 @@ def retry_message(result: CheckResult) -> str:
     why = {
         "empty": "it was empty",
         "no_citation": "it quotes no citation",
+        "no_line_citation": (
+            "it cites no page and lines: a document's citation says which "
+            "document, not where the answer is read from"
+        ),
         "citation_not_returned": (
             "it quotes a citation no tool returned while answering this question"
         ),
