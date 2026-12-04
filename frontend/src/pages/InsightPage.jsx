@@ -29,6 +29,7 @@ import OriginalFile from "../components/OriginalFile.jsx";
 import ProcessingPanel from "../components/ProcessingPanel.jsx";
 import TracePanel from "../components/TracePanel.jsx";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import ChatPanel from "../components/ChatPanel.jsx";
 import HtmlFrame from "../components/HtmlFrame.jsx";
 import PrintButton from "../components/PrintButton.jsx";
 import RecordView from "../components/RecordView.jsx";
@@ -475,6 +476,10 @@ function InsightPage() {
           <ProcessingPanel key={`${attempt}-${reviewed}-${status === "generating"}`} documentId={id} />
           <TracePanel key={`trace-${attempt}-${reviewed}-${status === "generating"}`} documentId={id} />
         </>
+      )}
+
+      {doc && can(user, PERM.documentRead) && (
+        <ChatPanel key={id} patientId={doc.patient_id} documentId={id} />
       )}
 
       <div className="mt-4">

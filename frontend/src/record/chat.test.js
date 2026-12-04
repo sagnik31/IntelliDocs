@@ -1,0 +1,85 @@
+// Run with `npm test`.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  OUTCOMES,
+  answerParts,
+  chipLabel,
+  chipLink,
+  chipNotes,
+  conversationLabel,
+  isOpen,
+  leftOutNote,
+} from "./chat.js";
+
+const DOC = "11111111-2222-4333-8444-555555555555";
+const OTHER = "99999999-2222-4333-8444-555555555555";
+const CITE = `document:${DOC}#p1:4`;
+const CHIP = {
+  cite: CITE,
+  document_id: DOC,
+  page: 1,
+  first_line: 4,
+  last_line: 4,
+  text_layer: false,
+  item_id: "obs-1",
+  review: "awaiting",
+  document: "lab report, 12 Oct 2026",
+  other_document: false,
+};
+
+test("an answer becomes text and chips, the citation's brackets with it", () => {
+  const parts = answerParts(`Haemoglobin was 10.4 g/dL (${CITE}).`, [CHIP]);
+  assert.equal(parts.length, 3);
+  assert.deepEqual(parts[0], { text: "Haemoglobin was 10.4 g/dL " });
+  assert.equal(parts[1].chip.cite, CITE);
+  assert.deepEqual(parts[2], { text: "." });
+});
+
+test("an answer is never markup: tags and links stay text", () => {
+  const parts = answerParts(`<img src=x onerror=alert(1)> [x](http://evil) (${CITE})`, [CHIP]);
+  assert.equal(parts[0].text.includes("<img"), true);
+  assert.equal(parts.filter((p) => p.chip).length, 1);
+});
+
+test("a citation with no chip is left out, not shown raw", () => {
+  const parts = answerParts(`10.4 (document:${OTHER}#p1:4)`, [CHIP]);
+  assert.deepEqual(parts, [{ text: "10.4 " }]);
+});
+
+test("a chip says what changed since the answer", () => {
+  const [, { chip }] = answerParts(`x (${CITE})`, [CHIP], { correctedSince: [CITE] });
+  assert.deepEqual(chipNotes(chip), ["awaiting review", "corrected since this answer"]);
+  const [, { chip: gone }] = answerParts(`x (${CITE})`, [CHIP], { deletedSince: [CITE] });
+  assert.equal(chipLink(gone), null);
+});
+
+test("another document's chip is labelled with its type and date", () => {
+  const notes = chipNotes({ ...CHIP, other_document: true, review: "corrected" });
+  assert.deepEqual(notes, ["From another document: lab report, 12 Oct 2026", "corrected by a clinician"]);
+});
+
+test("a chip's label and link point at the cited lines", () => {
+  assert.equal(chipLabel(CHIP), "p. 1, line 4");
+  assert.equal(chipLabel({ ...CHIP, last_line: 6 }), "p. 1, lines 4-6");
+  assert.equal(chipLink(CHIP), `/insights/${DOC}?page=1&lines=4`);
+  assert.equal(chipLink({ ...CHIP, text_layer: true }), null);
+  assert.equal(chipLink({ ...CHIP, document_id: "../x" }), null);
+});
+
+test("every outcome but an answer has its fixed sentence", () => {
+  for (const s of ["abstained", "refused", "unavailable", "timed_out", "failed", "cancelled"]) {
+    assert.ok(OUTCOMES[s], s);
+  }
+  assert.equal(isOpen({ status: "running" }), true);
+  assert.equal(isOpen({ status: "answered" }), false);
+});
+
+test("the notes and labels code adds", () => {
+  assert.equal(leftOutNote(0), null);
+  assert.match(leftOutNote(2), /^2 of the patient's documents are/);
+  assert.equal(
+    conversationLabel({ updated_at: "2026-12-04T10:00:00Z", questions: 1, document_id: DOC }),
+    "4 Dec 2026 · 1 question · opened on a document"
+  );
+});

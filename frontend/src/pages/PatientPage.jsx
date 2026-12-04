@@ -15,6 +15,7 @@ import {
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import ChatPanel from "../components/ChatPanel.jsx";
 import ExportButton from "../components/ExportButton.jsx";
 import PatientForm from "../components/PatientForm.jsx";
 import {
@@ -364,6 +365,8 @@ function PatientPage() {
           </Link>
         </div>
       )}
+
+      {patient && can(user, PERM.documentRead) && <ChatPanel patientId={id} />}
     </div>
   );
 }

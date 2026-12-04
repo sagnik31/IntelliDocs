@@ -1,0 +1,123 @@
+// The chat panel's plain logic: an answer split into text and the chips
+// code built for its citations, the fixed sentences of every other
+// outcome, and the notes code adds. Answers are shown as plain text with
+// these chips, never as Markdown, HTML, links or images, so text a
+// document plants for the model can't make the window fetch anything.
+// See docs/adr/0017-questions-on-a-patients-records.md.
+import { citeLink } from "./recordView.js";
+
+export const FOOTER = "Answers quote the records; they are not medical advice.";
+export const EXPERIMENTAL =
+  "Experimental: answers are checked by code, but how often they are right hasn't been measured yet.";
+
+// What the person sees for each outcome that isn't an answer.
+export const OUTCOMES = {
+  abstained: "The records hold no answer.",
+  refused: "I only report what the records say, and can't advise on diagnosis or treatment.",
+  unavailable: "The assistant is unavailable right now.",
+  timed_out: "Couldn't answer in time.",
+  failed: "Couldn't give a checked answer.",
+  cancelled: "Cancelled.",
+};
+
+const REVIEW = {
+  corrected: "corrected by a clinician",
+  confirmed: "confirmed by a clinician",
+  awaiting: "awaiting review",
+  signed_off: "signed off by a clinician",
+  unread: "read by no person",
+};
+
+export function reviewLabel(state) {
+  return REVIEW[state] ?? REVIEW.unread;
+}
+
+export function isOpen(turn) {
+  return turn.status === "queued" || turn.status === "running";
+}
+
+// The same citation form the tools use; the chips are matched by it.
+const CITATION =
+  /(?:patient|document):[0-9a-fA-F-]{36}(?:#(?:text-layer:)?p\d+:\d+(?:-\d+)?)?/g;
+
+// The answer as parts: { text } and { chip } in order. A citation's
+// surrounding brackets go with it; a citation no chip was built for stays
+// out (the check let none through, so it can only be a stored oddity).
+export function answerParts(answer, citations = [], { correctedSince = [], deletedSince = [] } = {}) {
+  const byCite = new Map(citations.map((c) => [c.cite, c]));
+  const corrected = new Set(correctedSince);
+  const deleted = new Set(deletedSince);
+  const parts = [];
+  let at = 0;
+  const pushText = (text) => {
+    if (!text) return;
+    const last = parts[parts.length - 1];
+    if (last && "text" in last) last.text += text;
+    else parts.push({ text });
+  };
+  for (const m of answer.matchAll(CITATION)) {
+    let start = m.index;
+    let end = start + m[0].length;
+    if (answer[start - 1] === "(" && answer[end] === ")") {
+      start -= 1;
+      end += 1;
+    }
+    pushText(answer.slice(at, start).replace(/\s+$/, start > at ? " " : ""));
+    const chip = byCite.get(m[0]);
+    if (chip) {
+      parts.push({
+        chip: {
+          ...chip,
+          correctedSince: corrected.has(chip.cite),
+          deletedSince: deleted.has(chip.cite),
+        },
+      });
+    }
+    at = end;
+  }
+  pushText(answer.slice(at));
+  return parts.map((p) => ("text" in p ? { text: p.text.replace(/ +([.,;:])/g, "$1") } : p));
+}
+
+// "p. 2, line 7" or "p. 2, lines 7-9"; "text layer" for the PDF's own text.
+export function chipLabel(chip) {
+  if (!chip.page) return chip.document;
+  const lines = chip.first_line === chip.last_line ? `line ${chip.first_line}` : `lines ${chip.first_line}-${chip.last_line}`;
+  return `${chip.text_layer ? "text layer, " : ""}p. ${chip.page}, ${lines}`;
+}
+
+// The words beside a chip: where it is from (another document's, on a
+// document page), its review state, and what changed since the answer.
+export function chipNotes(chip) {
+  const notes = [];
+  if (chip.other_document) notes.push(`From another document: ${chip.document}`);
+  notes.push(reviewLabel(chip.review));
+  if (chip.correctedSince) notes.push("corrected since this answer");
+  if (chip.deletedSince) notes.push("document deleted since this answer");
+  return notes;
+}
+
+// Where a chip leads: the cited lines on the document page, or nowhere for
+// the text layer or a deleted document.
+export function chipLink(chip) {
+  if (chip.text_layer || chip.deletedSince || !chip.page) return null;
+  const lines = chip.first_line === chip.last_line ? `${chip.first_line}` : `${chip.first_line}-${chip.last_line}`;
+  return citeLink({ documentId: chip.document_id, page: String(chip.page), lines });
+}
+
+export function leftOutNote(n) {
+  if (!n) return null;
+  return n === 1
+    ? "1 of the patient's documents is still being read or failed, and wasn't searched."
+    : `${n} of the patient's documents are still being read or failed, and weren't searched.`;
+}
+
+// "4 Dec 2026 · 3 questions · opened on a document"
+export function conversationLabel(conv) {
+  const d = new Date(conv.updated_at);
+  const when = Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const count = conv.questions === 1 ? "1 question" : `${conv.questions} questions`;
+  return [when, count, conv.document_id ? "opened on a document" : null].filter(Boolean).join(" · ");
+}
