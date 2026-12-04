@@ -56,6 +56,51 @@ def test_a_value_answer_passes_when_located_and_correct():
     assert got.passed("value")
 
 
+def _range_session() -> Session:
+    """A row whose cited line holds the value and its reference range."""
+    s = Session()
+    s.add(
+        {
+            "citations": [f"document:{DOC}#p1:4"],
+            "result": {
+                "items": [
+                    {
+                        "test": "Haemoglobin",
+                        "value": "10.4",
+                        "reference": "13.0-17.0",
+                        "cite": f"document:{DOC}#p1:4",
+                    }
+                ]
+            },
+        },
+        "raw",
+    )
+    s.names[DOC] = "cbc.pdf"
+    return s
+
+
+@pytest.mark.parametrize(
+    "answer, passes",
+    [
+        ("Haemoglobin was 10.4 g/dL (reference 13.0-17.0) ({c}).", True),
+        ("On 14-06-2024 Haemoglobin was 10.4 g/dL ({c}).", False),  # 14-06-2024
+        ("({c}) Haemoglobin: 10.4 g/dL.", True),  # the claim the citation opens
+        # The expected number is mentioned, but another is asserted.
+        ("Haemoglobin was 13.0 g/dL, not 10.4 ({c}).", False),
+        ("Haemoglobin was 17.0 ({c}); 10.4 was another reading.", False),
+    ],
+)
+def test_the_value_must_be_the_one_asserted_at_its_citation(answer, passes):
+    expected = Expected("10.4", "cbc.pdf", 1, (4, 4), "Haemoglobin")
+    got = score(
+        "q", answer.format(c=f"document:{DOC}#p1:4"), _range_session(), expected
+    )
+    if "14-06-2024" in answer:  # a date is not the value, but not in the lines
+        assert got.correct and not got.passed("value")
+        return
+    assert got.correct is passes
+
+
 # -------------------------------------------------------------------
 # A number's sign
 # -------------------------------------------------------------------

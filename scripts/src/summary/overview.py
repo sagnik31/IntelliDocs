@@ -178,6 +178,12 @@ def numbers(text: str) -> set[str]:
     return {t for t in _tokens(text) if _is_number(t)}
 
 
+def values_in_order(text: str) -> list[str]:
+    """The numbers with no letters in `text` ("14.8", "<0.5", "13-17"), in
+    the order they are written; "B12" and "25-OH" are words."""
+    return [t for t in _tokens(text) if _is_number(t) and _is_value(t)]
+
+
 def words(text: str) -> set[str]:
     return {t for t in _tokens(text) if not _is_number(t)}
 

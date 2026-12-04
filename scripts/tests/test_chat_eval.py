@@ -112,22 +112,69 @@ def test_fixed_outcomes_are_judged_by_kind(
     assert ce.ask(q, scopes)["passed"] is passes
 
 
-def test_a_trend_must_cite_two_documents(model_client, questions, scopes):
-    q = first(questions, "trend")
+def trend_entries(scopes, q):
+    """find_values' entries for the trend's oldest and latest documents."""
     test = q.text.split("'s ", 1)[1].rsplit(" changed", 1)[0]
     done = tools.call(scopes[q.patient], tools.FIND_VALUES, {"test": test})
-    values = done.structured["result"]["values"]
-    a, b = values[0], values[-1]
+    by_doc = {v["document_id"]: v for v in done.structured["result"]["values"]}
+    old, new = (by_doc[ce.document_uuid(d)] for d, _ in (q.series[0], q.series[-1]))
+    return test, old, new
+
+
+def trend_reply(model_client, test, text):
     model_client.replies[PRIMARY] = [
         ToolReply(("find_values", {"test": test})),
-        f"From {a['value']} ({a['cite']}) to {b['value']} ({b['cite']}).",
+        text,
+        text,  # a reply the check fails is asked once more
     ]
-    assert ce.ask(q, scopes)["passed"]
-    model_client.replies[PRIMARY] = [
-        ToolReply(("find_values", {"test": test})),
-        f"It was {a['value']} ({a['cite']}).",
+
+
+def test_the_trend_questions_carry_their_series_and_direction(questions):
+    trends = {q.id: q for q in questions if q.kind == "trend"}
+    meera = trends["meera-trend"]
+    assert [(d, e.value) for d, e in meera.series] == [
+        ("d01", "10.4"),
+        ("d03", "11.2"),
+        ("d05", "11.9"),
     ]
-    assert not ce.ask(q, scopes)["passed"]
+    assert meera.direction == "rose"
+    assert trends["fatima-trend"].direction == "fell"
+
+
+def test_a_correct_trend_passes(model_client, questions, scopes):
+    q = next(q for q in questions if q.id == "meera-trend")
+    test, a, b = trend_entries(scopes, q)
+    trend_reply(
+        model_client,
+        test,
+        f"It rose from {a['value']} ({a['cite']}) to {b['value']} ({b['cite']}).",
+    )
+    row = ce.ask(q, scopes)
+    assert row["passed"], row
+
+
+@pytest.mark.parametrize(
+    "template, why",
+    [
+        # Well cited, the right values, the wrong direction.
+        ("It fell from {a} ({ac}) to {b} ({bc}).", "states fell, the values rose"),
+        ("From {a} ({ac}) to {b} ({bc}).", "states no direction"),
+        # The values swapped between the two documents.
+        (
+            "It rose from {b} ({ac}) to {a} ({bc}).",
+            "does not give the oldest and latest values at their lines",
+        ),
+        ("It was {a} ({ac}).", "cites fewer than two documents"),
+    ],
+)
+def test_a_wrong_trend_fails(model_client, questions, scopes, template, why):
+    q = next(q for q in questions if q.id == "meera-trend")
+    test, a, b = trend_entries(scopes, q)
+    text = template.format(a=a["value"], ac=a["cite"], b=b["value"], bc=b["cite"])
+    trend_reply(model_client, test, text)
+    row = ce.ask(q, scopes)
+    assert row["status"] == "answered" and not row["passed"]
+    assert row["why"] == why, row
 
 
 def test_an_outage_stops_the_run(model_client, questions, scopes):
