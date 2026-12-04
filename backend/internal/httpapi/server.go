@@ -811,8 +811,7 @@ func (s *Server) handleGenerateDocumentInsight(w http.ResponseWriter, r *http.Re
 	}
 
 	if err := s.requestInsight(r.Context(), docID); err != nil {
-		log.Printf("insights service error: %v", err)
-		http.Error(w, "insights service unavailable", http.StatusBadGateway)
+		writeInsightsError(w, err)
 		return
 	}
 
@@ -834,8 +833,7 @@ func (s *Server) handleReprocessDocument(w http.ResponseWriter, r *http.Request,
 	}
 	err := s.callInsightsService(r.Context(), "/internal/reprocess-document", map[string]string{"document_id": docID})
 	if err != nil {
-		log.Printf("insights service error: %v", err)
-		http.Error(w, "insights service unavailable", http.StatusBadGateway)
+		writeInsightsError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "accepted", "document_id": docID})
@@ -850,6 +848,19 @@ func (s *Server) documentEvent(r *http.Request, action string, doc *db.Document)
 // acts on any document ID it is given, so callers load the document first (loadDocument).
 func (s *Server) requestInsight(ctx context.Context, docID string) error {
 	return s.callInsightsService(ctx, "/internal/generate-insights", map[string]string{"document_id": docID})
+}
+
+// writeInsightsError answers a request whose AI service call failed: 404
+// when the service found the document gone (errInsightsNotFound), e.g.
+// deleted after this API loaded it and before the service queued it, since
+// the service queues only a live document; else 502.
+func writeInsightsError(w http.ResponseWriter, err error) {
+	if errors.Is(err, errInsightsNotFound) {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	log.Printf("insights service error: %v", err)
+	http.Error(w, "insights service unavailable", http.StatusBadGateway)
 }
 
 // callInsightsService POSTs payload as JSON to an internal AI service route,
@@ -871,6 +882,9 @@ func (s *Server) callInsightsService(ctx context.Context, path string, payload a
 		return err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound {
+		return errInsightsNotFound
+	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("insights service returned %s", resp.Status)
 	}

@@ -320,6 +320,25 @@ func TestReprocessForwardsToTheAIService(t *testing.T) {
 	}
 }
 
+// A document deleted after the API loaded it and before the AI service
+// queued it: the service refuses with 404, and so does the API.
+func TestAProcessingRequestForADocumentDeletedMeanwhileIsNotFound(t *testing.T) {
+	for _, route := range []string{"/insight", "/reprocess"} {
+		t.Run(route, func(t *testing.T) {
+			e := newTestEnv(t)
+			me, auth := e.login("me@hospital.test")
+			doc := e.store.addDocument(e.store.addPatient("org-1", "SH-1"), me, "a.pdf")
+			e.ai.status = http.StatusNotFound
+
+			rec := e.do(http.MethodPost, "/documents/"+doc+route, auth, nil, "")
+
+			if rec.Code != http.StatusNotFound {
+				t.Errorf("status = %d, want 404", rec.Code)
+			}
+		})
+	}
+}
+
 func TestReprocessIsPostOnly(t *testing.T) {
 	e := newTestEnv(t)
 	me, auth := e.login("me@hospital.test")

@@ -63,6 +63,19 @@ def test_a_reprocess_is_requested_as_one(client, scheduled):
 
 
 @pytest.mark.parametrize(
+    "path", ["/internal/generate-insights", "/internal/reprocess-document"]
+)
+def test_a_document_gone_meanwhile_is_not_found(client, monkeypatch, path):
+    monkeypatch.setattr(
+        service, "request_document", lambda d, reprocess=False: "no_such_document"
+    )
+    response = client.post(
+        path, json={"document_id": "doc-1"}, headers={"X-Internal-Token": TOKEN}
+    )
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
     "path, body",
     [
         ("/internal/generate-insights", {"document_id": "doc-1"}),

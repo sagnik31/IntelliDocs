@@ -416,6 +416,9 @@ def generate_insights_endpoint(req: GenerateInsightsRequest):
         extra=_obs("job_requested", document_id=req.document_id),
     )
     result = request_document(req.document_id)
+    if result == "no_such_document":
+        # Gone (or deleted) since the API checked it: nothing is queued.
+        raise HTTPException(status_code=404, detail="no such document")
     return {"status": "accepted", "document_id": req.document_id, "result": result}
 
 
@@ -433,6 +436,8 @@ def reprocess_document_endpoint(req: GenerateInsightsRequest):
         extra=_obs("job_requested", document_id=req.document_id, reprocess=True),
     )
     result = request_document(req.document_id, reprocess=True)
+    if result == "no_such_document":
+        raise HTTPException(status_code=404, detail="no such document")
     return {"status": "accepted", "document_id": req.document_id, "result": result}
 
 

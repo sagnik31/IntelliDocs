@@ -139,14 +139,19 @@ def enqueue(conn, document_id: str, *, reprocess: bool = False) -> str:
     """
     Queue a job for the document. Returns what happened: "queued",
     "already_queued", "already_done" (an end state and not a reprocess),
-    or "no_such_document".
+    or "no_such_document" (none, or deleted, or its patient deleted). The
+    document's row is locked while it is checked and the job inserted, so
+    a delete in between waits: a deleted document never gets a job.
+    See docs/adr/0015-patient-records-on-the-desktop.md.
     """
     try:
         with conn.transaction(), conn.cursor() as cur:
             cur.execute(
                 "SELECT d.id, i.status FROM documents d"
+                " JOIN patients p ON p.id = d.patient_id"
                 " LEFT JOIN insights i ON i.document_id = d.id"
-                " WHERE d.id = %s FOR UPDATE OF d",
+                " WHERE d.id = %s AND d.deleted_at IS NULL AND p.deleted_at IS NULL"
+                " FOR UPDATE OF d",
                 (document_id,),
             )
             row = cur.fetchone()

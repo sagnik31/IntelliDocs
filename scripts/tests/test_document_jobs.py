@@ -156,6 +156,25 @@ def test_an_unknown_document_is_not_queued(db, doc):
     assert jobs.enqueue(db, doc) == "no_such_document"
 
 
+@pytest.mark.parametrize("deleted", ["documents", "patients"])
+@pytest.mark.parametrize("reprocess", [False, True])
+def test_a_deleted_document_is_not_queued(db, deleted, reprocess):
+    # Deleted after the API checked it, before the service queued it.
+    doc = add_document(db)
+    with db.cursor() as cur:
+        if deleted == "documents":
+            cur.execute("UPDATE documents SET deleted_at = now() WHERE id = %s", (doc,))
+        else:
+            cur.execute(
+                "UPDATE patients SET deleted_at = now()"
+                " WHERE id = (SELECT patient_id FROM documents WHERE id = %s)",
+                (doc,),
+            )
+
+    assert jobs.enqueue(db, doc, reprocess=reprocess) == "no_such_document"
+    assert job_row(db, doc) is None
+
+
 # -------------------------------------------------------------------
 # Claims
 # -------------------------------------------------------------------
