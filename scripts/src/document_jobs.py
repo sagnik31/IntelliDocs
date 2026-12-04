@@ -245,12 +245,17 @@ def _set_insight(cur, document_id, status, *, html=None, error=None) -> None:
     )
 
 
+# The claim is held while this worker has the running job and its lease
+# hasn't run out: past it, another worker may take the job over at any time.
+_HOLDS = (
+    " WHERE id = %(job)s AND claimed_by = %(worker)s AND status = 'running'"
+    " AND lease_until > now()"
+)
+
+
 def _held(cur, job: Job, worker: str, sql: str, params: dict) -> None:
     """Run an UPDATE of the job that applies only while the claim is held."""
-    cur.execute(
-        sql + " WHERE id = %(job)s AND claimed_by = %(worker)s AND status = 'running'",
-        {**params, "job": job.id, "worker": worker},
-    )
+    cur.execute(sql + _HOLDS, {**params, "job": job.id, "worker": worker})
     if cur.rowcount == 0:
         raise LostClaim(f"job {job.id} is no longer claimed by {worker}")
 
@@ -261,8 +266,8 @@ def renew_lease(conn, job: Job, worker: str) -> float:
         cur.execute(
             "UPDATE jobs SET lease_until = now() + %(lease)s::interval,"
             " updated_at = now()"
-            " WHERE id = %(job)s AND claimed_by = %(worker)s AND status = 'running'"
-            " RETURNING extract(epoch FROM lease_until - now())",
+            + _HOLDS
+            + " RETURNING extract(epoch FROM lease_until - now())",
             {"lease": LEASE, "job": job.id, "worker": worker},
         )
         row = cur.fetchone()
@@ -471,20 +476,27 @@ def _document_state(conn, document_id: str) -> dict:
     )
 
 
-def _open_run(conn, job: Job, worker: str):
-    """The job's run: the one it left off (after a takeover), or a new one."""
+def _open_run(conn, job: Job, worker: str, claim: "JobClaim"):
+    """The job's run: the one it left off (after a takeover), or a new one.
+    The claim is checked in the first write of either, and kept on the run."""
     if job.run_id is not None:
         try:
-            run = resume_run(job.run_id)
+            run = resume_run(job.run_id, claim=claim)
             logger.info(
                 "document job resumed its run",
                 extra=_obs("job_resumed", job_id=job.id, run_id=job.run_id),
             )
             return run
+        except LostClaim:
+            raise
         except Exception:
             pass  # the run ended or is gone: start again
-    run = start_run(job.document_id, document_graph.GRAPH_VERSION)
-    set_run(conn, job, worker, run.id)
+    run = start_run(job.document_id, document_graph.GRAPH_VERSION, claim=claim)
+    try:
+        set_run(conn, job, worker, run.id)
+    except BaseException:
+        run.close()
+        raise
     return run
 
 
@@ -541,12 +553,13 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                 compiled = (build or document_graph.build)(checkpointer=saver)
                 run_id = None
                 try:
-                    run = _open_run(conn, job, worker)
+                    claim = JobClaim(job, worker, beat)
+                    run = _open_run(conn, job, worker, claim)
                     run.add_identifiers(*nodes.expected_identifiers(state))
                     # A failure from here on is masked with every identifier
                     # the run has noted, the printed patient's included.
                     known = run.identifiers
-                    run.claim = saver.claim = JobClaim(job, worker, beat)
+                    saver.claim = claim
                     with run:
                         run_id = run.id
                         final = _invoke(compiled, run, state)

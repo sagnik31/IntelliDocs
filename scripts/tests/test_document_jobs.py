@@ -6,7 +6,9 @@ worker's run resumed from its checkpoint by another, and the worker thread.
 """
 
 import json
+import threading
 import time
+import types
 import uuid
 
 import pytest
@@ -246,11 +248,105 @@ def test_a_worker_that_lost_its_claim_writes_nothing(db, write):
     assert insight_row(db, doc) == ("processing", None, None)
 
 
-def test_the_heartbeat_renews_the_lease_and_notices_a_lost_claim(db):
+@pytest.mark.parametrize(
+    "write",
+    [
+        lambda db, job, w: jobs.renew_lease(db, job, w),
+        lambda db, job, w: jobs.set_run(db, job, w, None),
+        lambda db, job, w: jobs.complete(db, job, w, {"end_state": "checks_passed"}),
+        lambda db, job, w: jobs.fail(db, job, w, "late error"),
+    ],
+    ids=["renew", "set-run", "complete", "fail"],
+)
+def test_a_lease_that_ran_out_untaken_is_not_held(db, write):
+    # No other worker has taken the job yet, but it may at any moment.
     doc = add_document(db)
     jobs.enqueue(db, doc)
     job = jobs.claim_next(db, "A")
     expire_lease(db, job.id)
+
+    with pytest.raises(LostClaim):
+        write(db, job, "A")
+
+    row = job_row(db, doc)
+    assert (row["status"], row["claimed_by"], row["error"]) == ("running", "A", None)
+    assert insight_row(db, doc) == ("processing", None, None)
+
+
+def _no_beat():
+    """A heartbeat that never noticed anything: the claim is checked in SQL."""
+    return types.SimpleNamespace(lost=threading.Event())
+
+
+def step_row(db, run_id, node) -> tuple:
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT status, output FROM pipeline_steps WHERE run_id = %s AND node = %s",
+            (run_id, node),
+        )
+        return cur.fetchone()
+
+
+@pytest.mark.parametrize("how", ["taken_over", "lease_ran_out", "deleted"])
+def test_a_step_ending_after_the_claim_is_gone_writes_nothing(db, how):
+    doc = add_document(db)
+    jobs.enqueue(db, doc)
+    job = jobs.claim_next(db, "A")
+    claim = jobs.JobClaim(job, "A", _no_beat())
+    run = start_run(doc, document_graph.GRAPH_VERSION, claim=claim)
+    jobs.set_run(db, job, "A", run.id)
+    with pytest.raises(LostClaim), run.step("parse") as step:
+        # The model call is under way when the claim goes.
+        expire_lease(db, job.id)
+        if how == "taken_over":
+            jobs.claim_next(db, "B")
+        elif how == "lease_ran_out":
+            pass
+        else:
+            with db.cursor() as cur:
+                cur.execute(
+                    "UPDATE jobs SET lease_until = now() + interval '5 minutes'"
+                    " WHERE id = %s",
+                    (job.id,),
+                )
+                cur.execute(
+                    "UPDATE documents SET deleted_at = now() WHERE id = %s", (doc,)
+                )
+        step.output = {"parsed": "late"}
+    assert step_row(db, run.id, "parse") == ("running", None)
+    run.close()
+
+
+def test_an_old_worker_reopening_a_taken_over_run_changes_nothing(db):
+    doc = add_document(db)
+    jobs.enqueue(db, doc)
+    a = jobs.claim_next(db, "A")
+    run = start_run(doc, document_graph.GRAPH_VERSION)
+    jobs.set_run(db, a, "A", run.id)
+    run.close()  # A pauses
+    expire_lease(db, a.id)
+    b = jobs.claim_next(db, "B")
+    new = resume_run(run.id, claim=jobs.JobClaim(b, "B", _no_beat()))
+    under_way = new.step("transcribe")  # B's step, under way
+    under_way.__enter__()
+
+    with pytest.raises(LostClaim):
+        resume_run(run.id, claim=jobs.JobClaim(a, "A", _no_beat()))
+
+    assert step_row(db, run.id, "transcribe") == ("running", None)
+    under_way.__exit__(None, None, None)
+    new.close()
+
+
+def test_the_heartbeat_renews_the_lease_and_notices_a_lost_claim(db):
+    doc = add_document(db)
+    jobs.enqueue(db, doc)
+    job = jobs.claim_next(db, "A")
+    with db.cursor() as cur:  # about to run out: only renewals keep it
+        cur.execute(
+            "UPDATE jobs SET lease_until = now() + interval '0.2 second' WHERE id = %s",
+            (job.id,),
+        )
 
     with jobs.Heartbeat(job, "A", every=0.05) as beat:
         time.sleep(0.3)

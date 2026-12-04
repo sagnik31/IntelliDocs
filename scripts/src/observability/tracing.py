@@ -105,12 +105,20 @@ def _ms_since(start: float) -> int:
 # -------------------------------------------------------------------
 # Runs
 # -------------------------------------------------------------------
-def start_run(document_id: str, graph_version: str, *, connect=None) -> "Run":
-    """Insert a pipeline_runs row and return the run; use it as a context manager."""
+def start_run(
+    document_id: str, graph_version: str, *, connect=None, claim=None
+) -> "Run":
+    """
+    Insert a pipeline_runs row and return the run; use it as a context
+    manager. `claim`, a job's claim (Run.claim), is checked in the insert's
+    transaction and kept on the run, so no write of it goes unchecked.
+    """
     conn = _open(connect)
     commit, dirty = versions.run_code_version()
     try:
         with conn.transaction(), conn.cursor() as cur:
+            if claim is not None:
+                claim.check(cur)
             db_schema = versions.db_schema_hash(cur)
             cur.execute(
                 "INSERT INTO pipeline_runs (document_id, graph_version,"
@@ -124,6 +132,7 @@ def start_run(document_id: str, graph_version: str, *, connect=None) -> "Run":
         conn.close()
         raise
     run = Run(conn, run_id, trace_id, str(document_id), graph_version)
+    run.claim = claim
     logger.info(
         "run started",
         extra={
@@ -139,11 +148,13 @@ def start_run(document_id: str, graph_version: str, *, connect=None) -> "Run":
     return run
 
 
-def resume_run(run_id: str, *, connect=None) -> "Run":
+def resume_run(run_id: str, *, connect=None, claim=None) -> "Run":
     """
     Reopen a run that hasn't ended, e.g. after a crash, when the graph
     resumes from its checkpoint. Steps left running by the crashed process
-    are closed as failed; new steps continue the run's sequence.
+    are closed as failed; new steps continue the run's sequence. `claim`,
+    as for start_run, is checked before those steps are closed: a worker
+    that lost its job must not close the new owner's running step.
     """
     conn = _open(connect)
     try:
@@ -159,6 +170,8 @@ def resume_run(run_id: str, *, connect=None) -> "Run":
             trace_id, document_id, graph_version, ended_at = row
             if ended_at is not None:
                 raise RunError(f"pipeline run {run_id} has already ended")
+            if claim is not None:
+                claim.check(cur)
             cur.execute(
                 "UPDATE pipeline_steps SET status = 'failed', ended_at = now(),"
                 " error = coalesce(error, %s)"
@@ -170,6 +183,7 @@ def resume_run(run_id: str, *, connect=None) -> "Run":
         conn.close()
         raise
     run = Run(conn, str(run_id), trace_id, str(document_id), graph_version)
+    run.claim = claim
     logger.info(
         "run resumed",
         extra={
@@ -454,6 +468,9 @@ class Run:
             "error": self.redacted(step.error),
         }
         with self._tx() as cur:
+            # A step ending after the job was lost (or its document deleted)
+            # writes nothing: its output belongs to no one now.
+            self.check_claim(cur)
             if step.prompt_text is not None:
                 # A prompt's text, the first time any step uses it.
                 cur.execute(
