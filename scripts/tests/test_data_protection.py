@@ -20,11 +20,12 @@ from db_rows import add_patient
 from evals import redaction
 from observability import context, data_classes, logs
 from observability.data_classes import COLUMNS, LOG_FIELDS, OUTSIDE_CLINICAL, TELEMETRY
-from observability.redact import PATIENT, redact, redact_finding
+from observability.redact import PATIENT, VALUE, redact, redact_finding
 from pipeline import graph as pipeline_graph
 from pipeline import nodes
 from pipeline.state import initial_state
 from validators.patient import ExpectedPatient
+from validators.source import check_source_text
 
 PRIMARY, FALLBACK = llm.PRIMARY_MODEL, llm.FALLBACK_MODEL
 
@@ -102,12 +103,51 @@ def test_a_finding_s_message_and_details_are_masked():
     finding = {
         "validator": "patient",
         "message": "printed Meera Iyer, expected Rohan Kulkarni",
-        "details": {"printed": "Meera Iyer", "lines": "3"},
+        "details": {"printed": "Meera Iyer", "lines": "3", "same_as": "obs-2"},
     }
     out = redact_finding(finding, ["Meera Iyer", "Rohan Kulkarni"])
     assert out["message"] == f"printed {PATIENT}, expected {PATIENT}"
-    assert out["details"] == {"printed": PATIENT, "lines": "3"}
+    # Detail values are what was read: only their keys stay, and an item id.
+    assert out["details"] == {"printed": VALUE, "lines": VALUE, "same_as": "obs-2"}
     assert finding["message"].startswith("printed Meera")  # not changed in place
+
+
+def _source_findings():
+    """The source check's findings for a value and a quote not on their line."""
+    record = key("d01")
+    hb = next(o for o in record.observations if o.printed.test_name == "Haemoglobin")
+    hb.printed.value_text = "17.91"
+    hb.printed.citation.quote = "| Haemoglobin | 17.91 |"
+    return [f.model_dump(mode="json") for f in check_source_text(record)], record
+
+
+def test_a_finding_s_telemetry_copy_holds_no_value_or_line_text():
+    findings, record = _source_findings()
+    assert {f["field"] for f in findings} >= {"value_text", None}
+    page = record.pages[0].lines
+    for finding in findings:
+        out = redact_finding(finding)
+        text = json.dumps(out)
+        assert "17.91" not in text
+        assert "Haemoglobin" not in text
+        assert not any(line.strip() and line in text for line in page)
+        # The structure stays: which check, which item and field, where.
+        for k in ("validator", "severity", "item_id", "field", "page", "lines"):
+            assert out[k] == finding[k]
+        assert set(out.get("details", {})) == set(finding["details"])
+
+
+def test_a_finding_s_message_keeps_its_words_and_indexes():
+    finding = {
+        "message": "reference_ranges[1] '10-20 mg/dL' of o12 is 3 times the value 4.5",
+    }
+    assert redact_finding(finding)["message"] == (
+        f"reference_ranges[1] {VALUE} of o12 is {VALUE} times the value {VALUE}"
+    )
+    finding = {"message": "printed hospital ID \"O'Neil-9\" is not the patient's 'X'"}
+    assert redact_finding(finding)["message"] == (
+        f"printed hospital ID {VALUE} is not the patient's {VALUE}"
+    )
 
 
 def test_redaction_recall_with_the_run_s_known_values_is_complete():
@@ -341,8 +381,9 @@ def test_no_dataset_identifier_reaches_a_log_or_a_telemetry_column(
     with db.cursor() as cur:  # the wrong-patient finding was stored, masked
         cur.execute(
             "SELECT count(*) FROM pipeline_steps"
-            " WHERE findings::text LIKE %s AND node = 'validate'",
-            (f"%{PATIENT}%",),
+            " WHERE findings::text LIKE %s AND findings::text LIKE %s"
+            " AND node = 'validate'",
+            ('%"field": "name"%', f"%{VALUE}%"),
         )
         assert cur.fetchone()[0] >= 1
 
@@ -366,7 +407,7 @@ def test_a_finding_s_nested_details_are_masked():
     }  # fmt: skip
     out = redact_finding(finding, ["Meera Iyer", "Rohan Kulkarni"])
     assert out["details"] == {
-        "parts": [{"name": PATIENT}, {"name": PATIENT}],
+        "parts": [{"name": VALUE}, {"name": VALUE}],
         "count": 2,
     }
 

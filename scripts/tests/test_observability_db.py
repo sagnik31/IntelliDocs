@@ -25,6 +25,7 @@ from observability import (
     start_run,
     traced,
 )
+from observability.redact import redact_finding
 from observability.tracing import LEFT_RUNNING_AT_END, LEFT_RUNNING_AT_RESUME
 from validators import Finding, Severity, Validator
 
@@ -158,7 +159,9 @@ def test_a_traced_node_writes_a_complete_step(db, document_id, model_client):
     assert step["prompt_name"] == "txt/parse.txt"
     assert step["prompt_hash"] == prompt_hash("Parse the page.")
     assert (step["model"], step["model_role"]) == (llm.PRIMARY_MODEL, "primary")
-    assert step["findings"] == [finding.model_dump(mode="json")]
+    # The telemetry copy keeps the finding's structure, not the value it quotes.
+    assert step["findings"] == [redact_finding(finding.model_dump(mode="json"))]
+    assert "13.2" not in step["findings"][0]["message"]
     assert run_row(db, run.id)["models_used"] == [llm.PRIMARY_MODEL]
 
 
@@ -541,7 +544,9 @@ def test_logs_carry_ids_and_timings_but_never_patient_content(
     parse_row, repair_row = step_rows(db, run.id)
     assert parse_row["input"] == {"text": SECRET}
     assert parse_row["output"] == {"out": SECRET}
-    assert SECRET in parse_row["findings"][0]["message"]
+    # A finding is telemetry: it keeps which check and where, not the values.
+    assert parse_row["findings"][0]["validator"] == "source_text"
+    assert "13.2" not in parse_row["findings"][0]["message"]
     assert SECRET in repair_row["error"]
 
     # Each model round trip is logged and stored with sizes, never the text.

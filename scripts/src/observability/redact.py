@@ -76,14 +76,58 @@ def redact(text: str | None, known: Iterable[str] = ()) -> str | None:
     return text
 
 
+# The telemetry copy of a finding keeps its structure, not what was read:
+# these fields are ids, names of fields, page and line numbers.
+FINDING_FIELDS = ("validator", "severity", "item_id", "field", "page", "lines")
+# Detail keys whose values are structural (an item id, the name of a part).
+STRUCTURAL_DETAILS = frozenset({"same_as", "part"})
+VALUE = "[value]"
+# A quoted value, as a message prints it with !r: the quote must open after
+# a non-word character, so "patient's" is not a quote.
+_QUOTED = re.compile(r"""(?<!\w)(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')(?!\w)""")
+# A number, with its sign, decimals and a range or date's separators; not
+# one inside a word or an index ("o12", "reference_ranges[1]").
+_NUMBER = re.compile(r"(?<![\w\[])[-+−]?\d[\d.,/:\-–]*(?![\w\]])")
+
+
+def value_free(text: str | None, known: Iterable[str] = ()) -> str | None:
+    """`text` with quoted values and numbers replaced, then identifiers masked."""
+    if not text:
+        return text
+    text = _QUOTED.sub(VALUE, text)
+    text = _NUMBER.sub(VALUE, text)
+    return redact(text, known)
+
+
 def redact_finding(finding: dict, known: Iterable[str] = ()) -> dict:
-    """A finding (as stored) with its message and detail values redacted."""
+    """
+    The telemetry copy of a finding (as stored): its structural fields as
+    they are, its message without the values it quotes, and its details'
+    keys with their values replaced (an item id or a part's name kept).
+    The record keeps the finding whole for review; telemetry never holds
+    what was read. See docs/adr/0008-patient-data-protection.md.
+    """
     known = list(known)
-    out = dict(finding)
-    out["message"] = redact(out.get("message"), known)
-    if isinstance(out.get("details"), dict):
-        out["details"] = _redact_values(out["details"], known)
+    out = {k: finding[k] for k in FINDING_FIELDS if k in finding}
+    if "message" in finding:
+        out["message"] = value_free(finding.get("message"), known)
+    if isinstance(finding.get("details"), dict):
+        out["details"] = {
+            k: (_redact_values(v, known) if k in STRUCTURAL_DETAILS else _mask(v))
+            for k, v in finding["details"].items()
+        }
     return out
+
+
+def _mask(value):
+    """Every string inside `value` replaced; numbers and booleans kept."""
+    if isinstance(value, str):
+        return VALUE
+    if isinstance(value, dict):
+        return {k: _mask(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_mask(v) for v in value]
+    return value
 
 
 def _redact_values(value, known: list[str]):
