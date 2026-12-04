@@ -28,7 +28,7 @@ from tools.base import Tool, ToolInput, ToolOutput, ToolSource, cite
 from tools.record import STATUS_DESCRIPTION, _status
 
 # Most entries one call returns; a patient with more values of one test is
-# told so (`more`), oldest left out.
+# told so (`more`): undated values are left out first, then the oldest.
 MAX_VALUES = 40
 
 
@@ -148,13 +148,21 @@ def find_values(
 ) -> FindValuesOutput:
     matches = _matcher(args.test)
     found = [e for d in documents for e in _entries(d, matches)]
-    found.sort(key=lambda e: (e.document_date is None, e.document_date or ""))
-    more = len(found) > MAX_VALUES
+    dated = sorted(
+        (e for e in found if e.document_date is not None),
+        key=lambda e: e.document_date,
+    )
+    undated = [e for e in found if e.document_date is None]
+    # The newest dated values are kept first, then undated ones fill what
+    # room is left: undated values can't crowd out the dated ones a trend
+    # or "the latest" is read from.
+    kept = dated[-MAX_VALUES:]
+    kept += undated[: MAX_VALUES - len(kept)]
     return FindValuesOutput(
         test=args.test,
-        values=found[-MAX_VALUES:] if more else found,
+        values=kept,  # oldest dated first, undated last
         documents_read=len(documents),
-        more=more,
+        more=len(kept) < len(found),
     )
 
 

@@ -75,3 +75,13 @@ def test_at_most_max_values_are_returned_the_newest_kept():
             for i in range(MAX_VALUES + 3)]  # fmt: skip
     out = call(docs, test="Haemoglobin").output
     assert len(out.values) == MAX_VALUES and out.more
+
+
+def test_undated_values_never_crowd_out_a_dated_one():
+    dated = _doc(OLD, date(2025, 1, 1), "10.4")
+    undated = [_doc(f"{i:08d}-0000-4000-8000-000000000000", None, "9.9")
+               for i in range(MAX_VALUES)]  # fmt: skip
+    out = call([*undated, dated], test="Haemoglobin").output
+    assert out.values[0].document_id == OLD
+    assert len(out.values) == MAX_VALUES and out.more
+    assert all(v.document_date is None for v in out.values[1:])
