@@ -164,6 +164,10 @@ class Facts:
     labs: list[Series]
     vitals: list[Series]
     remarks: list[Fact]
+    # For the overview: each test's last flagged value(s), from the latest
+    # dated, trusted report on which the test was flagged; it can be older
+    # than the test's latest report (whose value may be normal).
+    last_flagged: list[Fact] = field(default_factory=list)
 
     @property
     def dated(self) -> list[DocEntry]:
@@ -401,6 +405,16 @@ def build_facts(inputs: list[SummaryInput]) -> Facts:
         if latest is None:
             continue
         attention += [v for v in s.values if v.doc is latest.doc and _flagged(v.item)]
+    last_flagged = []
+    for s in labs:
+        flagged = [
+            v
+            for v in s.values
+            if v.date is not None and not v.doc.in_doubt and _flagged(v.item)
+        ]
+        if flagged:
+            last = flagged[-1].doc
+            last_flagged += [v for v in flagged if v.doc is last]
 
     prescriptions = [
         _prescription(d) for d in parsed if d.type is DocumentType.PRESCRIPTION
@@ -424,6 +438,7 @@ def build_facts(inputs: list[SummaryInput]) -> Facts:
         labs=labs,
         vitals=vitals,
         remarks=[_fact(d, r) for d in parsed for r in d.record.remarks],
+        last_flagged=last_flagged,
     )
 
 

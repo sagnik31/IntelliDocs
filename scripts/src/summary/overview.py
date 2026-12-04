@@ -348,7 +348,7 @@ def facts_text(facts: Facts) -> FactLines:
     # The latest value of each flagged test, with its own date: it can be on
     # an earlier report than the latest one, so the line never says "in the
     # latest report".
-    for f in facts.attention:
+    for f in facts.last_flagged:
         o = f.item.printed
         flag = []
         if o.flag_printed:
@@ -380,7 +380,7 @@ def facts_text(facts: Facts) -> FactLines:
                 *_printed_direction(o.flag_printed, said_of),
             ),
         )
-    if not facts.attention:
+    if not facts.last_flagged:
         w.none_of("Latest flagged values: none.", "flagged flags values value")
     for series in facts.labs:
         if series.trend is not None:
@@ -414,6 +414,15 @@ def facts_text(facts: Facts) -> FactLines:
         for m in rx.medicines:
             name = m.item.printed.name
             w.require(f"the medicine {name} on the latest prescription", _named(name))
+    elif facts.earlier_prescriptions:
+        # Prescriptions exist, but none is dated and trusted as the latest:
+        # the facts must not say there are none.
+        n = str(len(facts.earlier_prescriptions))
+        w.add(
+            f"Prescriptions: {n}, none of them undoubtedly the latest (undated or"
+            " awaiting review).",
+            (n, "prescriptions prescription"),
+        )
     else:
         w.none_of("Prescriptions: none.", "prescriptions prescription medicines")
     # A document printed for another patient (LC-13) may say nothing of this

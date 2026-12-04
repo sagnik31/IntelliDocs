@@ -830,8 +830,8 @@ ROHAN_LINES = facts_text(build_facts(inputs(*PATIENTS["rohan"])))
         ("fatima", "No prescriptions are listed."),
         # A count in words that isn't the count.
         ("fatima", "Five documents are included."),
-        # A flag said of a value that isn't flagged.
-        ("fatima", "TSH is flagged."),
+        # A flag said of a test none of whose values is flagged.
+        ("fatima", "T3 (Total) is flagged."),
     ],
 )
 def test_an_overview_that_contradicts_the_facts_fails(lines, text):
@@ -1035,3 +1035,30 @@ def test_no_latest_range_without_an_eligible_latest_value():
     for s in facts.labs:
         row = soup.find("tr", attrs={"data-series": s.key})
         assert row.find_all("td")[2].get_text() == ""
+
+
+def test_the_overview_gives_a_test_s_last_flagged_value_even_if_older():
+    # Fatima's TSH was flagged high (8.9) on 2024-09-05 and is normal on the
+    # later report: the overview facts still give the flagged value, dated.
+    facts = build_facts(inputs(*PATIENTS["fatima"]))
+    tsh = [f for f in facts.attention if f.item.derived.analyte == "tsh"]
+    assert not tsh  # the latest report's TSH is not flagged
+    lines = facts_text(facts)
+    assert "Latest flagged value: TSH 8.9" in lines and "2024-09-05" in lines
+    assert check(
+        "TSH was flagged high at 8.9 µIU/mL on 2024-09-05.", lines
+    ).follows_facts
+
+
+def test_an_undated_prescription_is_not_reported_as_none():
+    record = key("d12").model_copy(deep=True)
+    assert record.document.type.value == "prescription"
+    record.document.derived = record.document.derived.model_copy(
+        update={"document_date": None, "date_source": DateSource.UNDATED,
+                "prescription_date": None}
+    )  # fmt: skip
+    facts = build_facts(inputs("d09", "d12", records={"d12": record}))
+    assert facts.latest_prescription is None and facts.earlier_prescriptions
+    lines = facts_text(facts)
+    assert "Prescriptions: none" not in lines
+    assert not check("No prescriptions are recorded.", lines).follows_facts
