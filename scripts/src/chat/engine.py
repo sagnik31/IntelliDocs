@@ -201,6 +201,9 @@ def answer(
                     raise _Stop("failed", "model_failed") from None
                 _note_reply(outcome, turn)
                 outcome.turns += 1
+                # The reply may come back after a cancel or past the
+                # deadline: it is not used then, whatever it says.
+                guard()
                 if turn.tool_calls:
                     messages.append(
                         {

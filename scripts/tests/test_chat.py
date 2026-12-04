@@ -261,6 +261,26 @@ def test_past_the_deadline_it_times_out(model_client):
     assert (out.status, out.failure) == ("timed_out", "deadline")
 
 
+def test_a_reply_that_comes_back_past_the_deadline_is_not_used(model_client):
+    model_client.replies[PRIMARY] = [ABSTENTION]
+    ticks = iter([0, 0])  # started, the guard before the call; then 241 s on
+
+    out = engine.answer(scope(), "q", clock=lambda: next(ticks, 241))
+    assert (out.status, out.failure) == ("timed_out", "deadline")
+    assert out.answer is None
+
+
+def test_a_cancel_during_the_final_call_ends_it_cancelled(model_client):
+    asked = {"cancel": False}
+
+    def chat(messages, **kw):
+        asked["cancel"] = True  # the person cancels while the model works
+        return llm.ToolTurn(PRIMARY, "primary", ABSTENTION, ())
+
+    out = engine.answer(scope(), "q", cancelled=lambda: asked["cancel"], chat=chat)
+    assert (out.status, out.answer) == ("cancelled", None)
+
+
 def test_an_unreachable_model_is_unavailable_with_no_fallback(model_client):
     model_client.replies[PRIMARY] = [ConnectionError("refused")]
     out = engine.answer(scope(), "q")

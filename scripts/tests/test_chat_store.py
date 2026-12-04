@@ -142,6 +142,29 @@ def test_a_cancel_mid_answer_ends_it_cancelled(db, connect, model_client):
     assert out.status == "cancelled" and turn_row(db, turn)[0] == "cancelled"
 
 
+def test_a_cancel_asked_before_the_outcome_is_written_wins(db, connect):
+    patient = add_user(db)
+    _, turn = ask(db, patient)
+    with connect() as conn:
+        assert store.claim(conn, turn) is not None
+        one(
+            db,
+            "UPDATE chat_turns SET cancel_requested = true WHERE id = %s RETURNING id",
+            (turn,),
+        )
+        db.commit()
+        answered = engine.Outcome(
+            status="answered",
+            answer="It was 12.1.",
+            citations=[{"cite": "x"}],
+        )
+        assert store.finish(conn, turn, answered, 0)
+    status, answer, failure, *_rest, chips, _progress, ended = turn_row(db, turn)
+    assert (status, answer, failure, chips, ended) == (
+        "cancelled", None, "cancelled", 0, True,
+    )  # fmt: skip
+
+
 def test_earlier_questions_of_the_conversation_are_context(db, connect, model_client):
     patient = add_user(db)
     conversation, first = ask(db, patient, "first?")

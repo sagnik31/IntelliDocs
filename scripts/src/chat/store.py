@@ -50,10 +50,17 @@ _CANCELLED = (
     "SELECT cancel_requested OR status <> 'running' FROM chat_turns WHERE id = %s"
 )
 
+# A cancel asked for while the outcome was being made wins: the question
+# ends cancelled with no answer, in the same update, so an answer is never
+# written over it.
 _FINISH = """
 UPDATE chat_turns
-SET status = %(status)s, answer = %(answer)s, citations = %(citations)s,
-    failure = %(failure)s, documents_read = %(read)s, tool_calls = %(tools)s,
+SET status = CASE WHEN cancel_requested THEN 'cancelled' ELSE %(status)s END,
+    answer = CASE WHEN cancel_requested THEN NULL ELSE %(answer)s END,
+    citations = CASE WHEN cancel_requested THEN '[]'::jsonb
+                     ELSE %(citations)s END,
+    failure = CASE WHEN cancel_requested THEN 'cancelled' ELSE %(failure)s END,
+    documents_read = %(read)s, tool_calls = %(tools)s,
     left_out = %(left_out)s, progress = NULL, ended_at = now(), updated_at = now()
 WHERE id = %(turn)s AND status = 'running'
 """
