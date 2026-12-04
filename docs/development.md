@@ -47,12 +47,13 @@ scripts/
   src/reset_db.py            resets the development database and uploads
   schemas/                   those schemas exported as JSON (regenerate: `python -m record.schemas` in src/)
   src/dataset/               synthetic dataset generator and loader
-  src/evals/                 eval runner (by stage: vision, reasoning, e2e), scoring against the answer keys, fault check, injection eval, overview eval and its judge, model choice, reports
+  src/evals/                 eval runner (by stage: vision, reasoning, e2e), scoring against the answer keys, fault check, injection eval, overview eval and its judge, model choice, the chat's eval, fault check and regression cases, reports
   src/demo/                  `python -m demo`: two documents through the real graph from recorded replies
   evals/dataset/             the generated dataset: fictional documents, answer keys, transcriptions
   evals/injection/           attacked copies of six dataset documents, the injection eval's own split
   evals/faultcheck_baseline.json   the fault check's committed detection counts (its gate)
   evals/chat_faultcheck_baseline.json   the chat answer check's committed catch counts (its gate)
+  evals/chat_cases.json     chat regression cases kept from development conversations (`python -m evals.chat_case`; none yet)
   evals/repair_cases.json    the repair eval's cases: one injected fault each (`python -m evals.repair_cases`)
   evals/stale_recordings.json  recordings known not to replay, which `--known-stale` leaves out (empty today)
   evals/history/             one small JSON per live eval run (counts only), compared between runs

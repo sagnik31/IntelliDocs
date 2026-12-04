@@ -65,7 +65,7 @@ Everything is in `%LOCALAPPDATA%\Med-Sum`, and nothing in it is sent anywhere:
 
 Nothing is encrypted at rest beyond what Windows does for your profile; use BitLocker for that. To move Med-Sum to another computer, quit it and copy the whole folder.
 
-**Deleting erases nothing.** Deleting a document, or a patient with their documents, hides it everywhere in the app (lists, searches, pages, the summary and the tools) but keeps its rows in `pgdata\` and its files in `uploads\`, with who deleted it and when; it frees no disk space, and the app can't bring it back yet ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)). To remove a patient's data for good, purge their row at the database as its owner (the `postgres` user, whose password is in `secrets.json`): deleting the `patients` row removes their documents and everything stored about them, and `medsumctl orphan-uploads` then lists the upload files no row names, to delete by hand. Their audit trail stays, with ids only.
+**Deleting erases nothing.** Deleting a document, or a patient with their documents, hides it everywhere in the app (lists, searches, pages, the summary, the tools and the chat; a deleted patient's conversations are hidden too, and an answer citing a deleted document says so on its chip) but keeps its rows in `pgdata\` and its files in `uploads\`, with who deleted it and when; it frees no disk space, and the app can't bring it back yet ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)). To remove a patient's data for good, purge their row at the database as its owner (the `postgres` user, whose password is in `secrets.json`): deleting the `patients` row removes their documents and everything stored about them, and `medsumctl orphan-uploads` then lists the upload files no row names, to delete by hand. Their audit trail stays, with ids only.
 
 ## Upgrades and backups
 
@@ -110,7 +110,8 @@ The desktop app has every [limitation](limitations.md) of Med-Sum, and these of 
 - **A restore replaces everything.** It can't merge a backup with what is there; the backup it makes first is the way back. Backups and exports aren't encrypted, and the app never deletes a backup: delete old backup folders yourself.
 - **Notifications need the installed app.** Windows shows them only for the Start menu shortcut's app id, so a development run logs them instead; a click opens the page through the `medsum:` link the installer registers.
 - **The models are yours, so they may differ from the evaluated ones.** Ollama can update a model under the same name. The Settings page compares each model's digest with the one the evals measured, and says which differ.
-- **Slow on a CPU.** A document takes minutes without a GPU.
+- **Slow on a CPU.** A document takes minutes without a GPU. A question to **Ask about the records** waits for the model too, and goes before the next document's model call ([ADR 0017](adr/0017-questions-on-a-patients-records.md)).
+- **The chat is Experimental.** It answers only from the records, with a citation for every value, but it hasn't been measured with a model yet ([Limitations](limitations.md)).
 
 ## Building the installer
 

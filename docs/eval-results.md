@@ -6,6 +6,8 @@ This page gives the headline numbers and what they show. Each run's full report 
 
 The code has changed since these runs ([ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)): two more checks (validators 11 and 12), an overview check for allergies and the latest prescription, no fallback model for the overview, and no auto-verification, so a document that passes every check now ends `checks_passed` (since 2026-11-30 done without a sign-off, labelled as read by no person; [ADR 0011](adr/0011-clinician-review.md)). The end-to-end and injection evals have been measured again under those changes, in [Under the current code](#under-the-current-code). The vision, reasoning, overview and tool-probe numbers are still from before them.
 
+The chat ([ADR 0017](adr/0017-questions-on-a-patients-records.md)) is not on this page: `evals.chat_eval` has not run live yet. Its answer check is measured with no model by `evals.chat_faultcheck` ([Development](development.md#evals)).
+
 Every count comes with a 95% Wilson interval in its report. With 25 documents, or 6 patients, most intervals are wide, so a gap of a few points between the models is not a difference.
 
 ## The runs
