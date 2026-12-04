@@ -1132,3 +1132,25 @@ def test_a_document_whose_pages_print_different_patients_is_in_doubt():
     assert doubt.in_doubt
     [v] = [v for v in s.values if v.doc is doubt]
     assert v.awaiting
+
+
+def test_header_fields_and_prescribers_cite_their_lines():
+    from views.print_layout import summary_print_html
+
+    facts, html, soup = page(inputs(*PATIENTS["fatima"]))
+    p = facts.patient
+    header = soup.find("dt", string=lambda t: t and "Patient" in t).find_next("dd")
+    cites = header.find_all("cite")
+    printed = [x for x in (p.name, p.age, p.sex, p.patient_id) if x is not None]
+    assert len(cites) == len(printed)
+    for x, c in zip(printed, cites):
+        assert c["data-page"] == str(x.citation.page)
+        assert c["data-lines"].split("-")[0] == str(x.citation.first_line)
+    rx = facts.latest_prescription
+    assert rx.clinicians
+    block = soup.find(attrs={"data-section": "latest_rx"}).find("p")
+    [doctor] = rx.clinicians
+    assert doctor.text in block.get_text() and block.find("cite") is not None
+    printed_page = summary_print_html(html, statuses={}, version="test", printed_at=NOW)
+    for c in (cites[0], block.find("cite")):
+        assert f"{c.get_text()}</cite>" in printed_page

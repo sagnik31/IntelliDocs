@@ -116,16 +116,25 @@ def _v(value) -> str:
 
 
 def _cite(f: Fact) -> str:
+    return _cite_source(f.doc, f.source)
+
+
+def _cite_at(doc: DocEntry, citation) -> str:
+    """The reference of a printed detail that is not an item (a header field,
+    a clinician's name): its own page and lines, like an item's."""
+    return _cite_source(doc, doc.source(citation))
+
+
+def _cite_source(doc: DocEntry, s) -> str:
     # data-document-id lets the app open the document at these lines; it
     # is an id, not patient data.
-    s = f.source
     lines = (
         f"{s.first_line}"
         if s.first_line == s.last_line
         else f"{s.first_line}-{s.last_line}"
     )
     return (
-        f'<cite data-doc="D{s.doc}" data-document-id="{esc(f.doc.document_id)}" '
+        f'<cite data-doc="D{s.doc}" data-document-id="{esc(doc.document_id)}" '
         f'data-page="{s.page}" data-lines="{lines}">'
         f"D{s.doc} p{s.page}:{lines}</cite>"
     )
@@ -180,7 +189,9 @@ def _header(facts: Facts, generated_at: datetime) -> str:
         details = [x for x in (p.name, p.age, p.sex, p.patient_id) if x is not None]
         rows.append(
             f"<dt>{_t('patient')} D{p.doc.number})</dt><dd>"
-            + ", ".join(_v(x.text) for x in details)
+            + ", ".join(
+                f"{_v(x.text)} ({_cite_at(p.doc, x.citation)})" for x in details
+            )
             + "</dd>"
         )
     rows.append(f"<dt>{_t('documents')}</dt><dd>{_v(len(facts.documents))}</dd>")
@@ -279,7 +290,9 @@ def _allergy(a: Fact) -> str:
 
 
 def _prescription(rx: Prescription) -> str:
-    clinicians = ", ".join(_v(c.text) for c in rx.clinicians)
+    clinicians = ", ".join(
+        f"{_v(c.text)} ({_cite_at(rx.doc, c.citation)})" for c in rx.clinicians
+    )
     head = f"<p>D{rx.doc.number}, {_date(rx.doc)}{', ' + clinicians if clinicians else ''}</p>"
     items = "".join(
         f'<li data-item="{esc(m.item.id)}">{" ".join(_v(x) for x in medicine_line(m.item))} ({_cite(m)}){_awaiting(m)}</li>'
