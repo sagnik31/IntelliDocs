@@ -41,7 +41,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, BackgroundTasks, Depends, Header, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import psycopg
 
 import os
@@ -170,6 +170,10 @@ class ReplayRequest(BaseModel):
 
 class GeneratePatientSummaryRequest(BaseModel):
     patient_id: str
+
+
+class ChatRequest(BaseModel):
+    turn_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
 
 
 class ReviewApplyRequest(BaseModel):
@@ -471,6 +475,23 @@ def replay_result_endpoint(step_id: str, request: Request):
     if view is None:
         raise HTTPException(status_code=404, detail="no replay of this step")
     return view
+
+
+@app.post("/internal/chat", dependencies=[Depends(require_internal_token)])
+def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks):
+    """
+    Answer a question about a patient's records, in the background.
+
+    Called by the Go backend (POST /patients/{id}/chat) after it stored the
+    question and checked the patient's organisation; the question, its
+    patient and its conversation are read from the database by id, never
+    taken from the request. The page polls the API for the outcome.
+    See docs/adr/0017-questions-on-a-patients-records.md.
+    """
+    from chat import store as chat_store
+
+    background_tasks.add_task(chat_store.run_turn, req.turn_id, get_db_connection)
+    return {"status": "accepted"}
 
 
 @app.post(

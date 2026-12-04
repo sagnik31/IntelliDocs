@@ -1,0 +1,103 @@
+package db
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+)
+
+// The chat's store against Postgres: organisation and account scope in SQL,
+// one open question per conversation, a delivery written once with its
+// audit row, stalled questions ended, a stored chip checked against the
+// record as it is now. See docs/adr/0017-questions-on-a-patients-records.md.
+
+func TestChatScopeOpenQuestionAndDelivery(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	org := mustOrg(t, s)
+	u := mustUser(t, s, "chat@hospital.test")
+	p := mustPatient(t, s, org, u.ID, "SH-CHAT")
+	now := time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
+
+	conv, turn, err := s.AskChat(ctx, org, p.ID, u.ID, nil, nil, "Hb?", now)
+	if err != nil || conv == nil || turn == "" {
+		t.Fatalf("AskChat: %v %v %q", conv, err, turn)
+	}
+	if _, _, err := s.AskChat(ctx, org, p.ID, u.ID, &conv.ID, nil, "again?", now); !errors.Is(err, ErrChatBusy) {
+		t.Fatalf("a second open question: %v", err)
+	}
+	other := mustUser(t, s, "other@hospital.test")
+	if c, _, err := s.AskChat(ctx, org, p.ID, other.ID, &conv.ID, nil, "x", now); c != nil || err != nil {
+		t.Fatalf("another account continued it: %v %v", c, err)
+	}
+	if c, _, err := s.GetChatConversation(ctx, "00000000-0000-0000-0000-000000000000", conv.ID); c != nil || err != nil {
+		t.Fatalf("another organisation opened it: %v %v", c, err)
+	}
+
+	// Stalled: no word from the AI service since before the cutoff.
+	if err := s.ExpireChatTurns(ctx, conv.ID, now.Add(time.Minute), now.Add(2*time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	_, turns, err := s.GetChatConversation(ctx, org, conv.ID)
+	if err != nil || len(turns) != 1 || turns[0].Status != "timed_out" || !turns[0].Ended() {
+		t.Fatalf("after expiry: %+v %v", turns, err)
+	}
+
+	delivered, err := s.DeliverChatTurn(ctx, turn, now, ev(org, u.ID, "chat_question"))
+	if err != nil || !delivered {
+		t.Fatalf("first delivery: %v %v", delivered, err)
+	}
+	if again, err := s.DeliverChatTurn(ctx, turn, now, ev(org, u.ID, "chat_question")); err != nil || again {
+		t.Fatalf("second delivery: %v %v", again, err)
+	}
+	var rows int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM audit_events WHERE action = 'chat_question'`).Scan(&rows); err != nil || rows != 1 {
+		t.Fatalf("chat_question rows = %d %v", rows, err)
+	}
+
+	list, err := s.ListChatConversations(ctx, org, p.ID, u.ID)
+	if err != nil || len(list) != 1 || list[0].Questions != 1 {
+		t.Fatalf("list = %+v %v", list, err)
+	}
+	if theirs, _ := s.ListChatConversations(ctx, org, p.ID, other.ID); len(theirs) != 0 {
+		t.Errorf("another account lists %d", len(theirs))
+	}
+}
+
+func TestAStoredChipIsCheckedAgainstTheRecordAsItIsNow(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	org := mustOrg(t, s)
+	u := mustUser(t, s, "chips@hospital.test")
+	p := mustPatient(t, s, org, u.ID, "SH-CHIPS")
+	doc := mustDocument(t, s, p, u, "a.pdf")
+	now := time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
+	conv, turn, err := s.AskChat(ctx, org, p.ID, u.ID, nil, nil, "Hb?", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cite := "document:" + doc.ID + "#p1:4"
+	if _, err := s.pool.Exec(ctx, `
+UPDATE chat_turns SET status = 'answered', answer = 'Hb 10.4 (`+cite+`)', ended_at = $2,
+    citations = jsonb_build_array(jsonb_build_object('cite', $3::text, 'document_id', $4::text, 'item_id', 'obs-1'))
+WHERE id = $1`, turn, now, cite, doc.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, `
+INSERT INTO record_reviews (document_id, item_id, field, action, original, corrected, reviewer_id, reviewed_at)
+VALUES ($1, 'obs-1', 'value_text', 'correct', '10.4', '11.4', $2, $3)`, doc.ID, u.ID, now.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	_, turns, err := s.GetChatConversation(ctx, org, conv.ID)
+	if err != nil || len(turns[0].CorrectedSince) != 1 || turns[0].CorrectedSince[0] != cite {
+		t.Fatalf("corrected since = %+v %v", turns, err)
+	}
+	if _, err := s.SoftDeleteDocument(ctx, org, doc.ID, u.ID, now, nil); err != nil {
+		t.Fatal(err)
+	}
+	_, turns, _ = s.GetChatConversation(ctx, org, conv.ID)
+	if len(turns[0].DeletedSince) != 1 {
+		t.Errorf("deleted since = %v", turns[0].DeletedSince)
+	}
+}

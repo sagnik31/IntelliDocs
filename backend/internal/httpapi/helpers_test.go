@@ -87,6 +87,9 @@ type fakeStore struct {
 	// beforeWrite runs just before a write that depends on what the
 	// handler read earlier, to change it in between.
 	beforeWrite func()
+	// chats: conversation ID -> the conversation and its turns
+	// (fake_chat_test.go); made on first use.
+	chats map[string]*fakeChat
 }
 
 type fakeToken struct {

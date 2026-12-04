@@ -88,6 +88,16 @@ type Store interface {
 	ApplyReview(ctx context.Context, orgID, docID string, recordUpdatedAt time.Time, rv db.RecordReview, ev *db.AuditEvent) (time.Time, error)
 	CompleteAudit(ctx context.Context, orgID, docID, userID string, at time.Time, ev *db.AuditEvent) error
 	SignOff(ctx context.Context, orgID, docID string, recordUpdatedAt, at time.Time, ev *db.AuditEvent) error
+
+	// Questions about a patient's records (chat.go)
+	AskChat(ctx context.Context, orgID, patientID, userID string, conversationID, documentID *string, question string, now time.Time) (*db.ChatConversation, string, error)
+	ListChatConversations(ctx context.Context, orgID, patientID, userID string) ([]db.ChatConversation, error)
+	GetChatConversation(ctx context.Context, orgID, id string) (*db.ChatConversation, []db.ChatTurn, error)
+	ExpireChatTurns(ctx context.Context, conversationID string, stale, now time.Time) error
+	EndChatTurn(ctx context.Context, turnID, status, failure string, now time.Time) error
+	CancelChatTurn(ctx context.Context, conversationID, turnID string, now time.Time) (bool, error)
+	DeliverChatTurn(ctx context.Context, turnID string, now time.Time, ev *db.AuditEvent) (bool, error)
+	SoftDeleteChatConversation(ctx context.Context, orgID, id, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
 }
 
 // Config is what the server needs besides its store.
@@ -245,6 +255,8 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodGet: {authz.DocumentRead, s.handleListDocuments},
 	})))
 	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
+	// Questions about a patient's records (chat.go): /chat/{id} and its turns
+	s.mux.HandleFunc("/chat/", s.withSession(s.handleChatByID))
 
 	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.withDesktopRoutes(s.mux))))
 	if cfg.StaticDir != "" {

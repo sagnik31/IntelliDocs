@@ -150,3 +150,35 @@ def test_earlier_questions_of_the_conversation_are_context(db, connect, model_cl
     store.run_turn(second, connect)
     sent = [m["content"] for m in model_client.calls[1]["messages"][1:]]
     assert sent == ["first?", ABSTENTION, "second?"]
+
+
+# -------------------------------------------------------------------
+# The AI service's route
+# -------------------------------------------------------------------
+def test_the_route_answers_the_question_it_is_given_by_id(
+    db, model_client, monkeypatch
+):
+    from fastapi.testclient import TestClient
+
+    import insights_service as service
+    from test_service_jobs import TOKEN
+
+    monkeypatch.setattr(service, "INTERNAL_API_TOKEN", TOKEN)
+    client = TestClient(service.app)
+    patient = add_user(db)
+    _, turn = ask(db, patient)
+    model_client.replies[PRIMARY] = [ABSTENTION]
+    headers = {"X-Internal-Token": TOKEN}
+    assert client.post("/internal/chat", json={"turn_id": turn}).status_code in (
+        401,
+        403,
+    )
+    assert (
+        client.post(
+            "/internal/chat", json={"turn_id": "x"}, headers=headers
+        ).status_code
+        == 422
+    )
+    answer = client.post("/internal/chat", json={"turn_id": turn}, headers=headers)
+    assert answer.status_code == 200
+    assert turn_row(db, turn)[0] == "abstained"

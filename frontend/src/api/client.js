@@ -227,6 +227,44 @@ export function triggerPatientSummary(patientId) {
   return apiRequest(`/patients/${enc(patientId)}/summary`, { method: "POST" });
 }
 
+// ---------- Questions about a patient's records (the chat) ----------
+// See docs/adr/0017-questions-on-a-patients-records.md.
+
+// Ask a question: a new conversation, or the next question of one.
+// { question, document_id?, conversation_id? } -> { conversation_id, turn_id }
+export function askChat(patientId, { question, documentId, conversationId } = {}) {
+  const json = { question };
+  if (documentId) json.document_id = documentId;
+  if (conversationId) json.conversation_id = conversationId;
+  return apiRequest(`/patients/${enc(patientId)}/chat`, { method: "POST", json });
+}
+
+// The account's own conversations about a patient: dates and counts only.
+export function fetchChats(patientId) {
+  return apiRequest(`/patients/${enc(patientId)}/chat`);
+}
+
+// A conversation with its questions and answers (audited).
+export function fetchChat(id) {
+  return apiRequest(`/chat/${enc(id)}`);
+}
+
+// Poll a question: its status and progress line, then its outcome.
+export function pollChatTurn(conversationId, turnId) {
+  return apiRequest(`/chat/${enc(conversationId)}/turns/${enc(turnId)}`, { background: true });
+}
+
+export function cancelChatTurn(conversationId, turnId) {
+  return apiRequest(`/chat/${enc(conversationId)}/turns/${enc(turnId)}/cancel`, {
+    method: "POST",
+  });
+}
+
+// Deleting is soft: the conversation is hidden from the list.
+export function deleteChat(id) {
+  return apiRequest(`/chat/${enc(id)}`, { method: "DELETE" });
+}
+
 // ---------- Documents API ----------
 
 // One document: { id, patient_id, uploaded_by, uploaded_by_name, original_name, ... }

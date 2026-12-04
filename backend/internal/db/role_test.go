@@ -205,6 +205,23 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 		t.Fatal(err)
 	}
 	check("CompleteAudit", s.CompleteAudit(ctx, org, doc.ID, u.ID, now, ev(org, u.ID, "audit_completed")))
+	// The chat: ask, list, open, end, deliver, cancel, delete.
+	conv, turn, err := s.AskChat(ctx, org, p.ID, u.ID, nil, &doc.ID, "Hb?", now)
+	check("AskChat", err)
+	_, err = s.ListChatConversations(ctx, org, p.ID, u.ID)
+	check("ListChatConversations", err)
+	_, _, err = s.GetChatConversation(ctx, org, conv.ID)
+	check("GetChatConversation", err)
+	check("ExpireChatTurns", s.ExpireChatTurns(ctx, conv.ID, now.Add(-time.Hour), now))
+	check("EndChatTurn", s.EndChatTurn(ctx, turn, "unavailable", "service_unreachable", now))
+	_, err = s.DeliverChatTurn(ctx, turn, now, ev(org, u.ID, "chat_question"))
+	check("DeliverChatTurn", err)
+	_, turn, err = s.AskChat(ctx, org, p.ID, u.ID, &conv.ID, nil, "And before?", now)
+	check("AskChat (follow-up)", err)
+	_, err = s.CancelChatTurn(ctx, conv.ID, turn, now)
+	check("CancelChatTurn", err)
+	_, err = s.SoftDeleteChatConversation(ctx, org, conv.ID, u.ID, now, ev(org, u.ID, "chat_conversation_deleted"))
+	check("SoftDeleteChatConversation", err)
 	ok, err := s.SoftDeleteDocument(ctx, org, doc.ID, u.ID, now, ev(org, u.ID, "document_deleted"))
 	if err != nil || !ok {
 		t.Fatalf("SoftDeleteDocument: %v %v", ok, err)
