@@ -292,3 +292,41 @@ def test_the_gate_is_held_while_answering(model_client):
 
     engine.answer(scope(), "q", chat=chat)
     assert seen == [1] and llm.PRIORITY.waiting == 0
+
+
+# -------------------------------------------------------------------
+# Numbers come from the cited lines only
+# -------------------------------------------------------------------
+LINES_8_9 = ("get_lines", {"document_id": NEW, "page": 1, "first": 8, "last": 9})
+
+
+def test_a_number_only_in_the_question_is_not_shown_by_the_citation():
+    s = _session_after(("find_values", {"test": "Haemoglobin"}))
+    reply = f"Haemoglobin was 777 g/dL ({hb_line(NEW)})."
+    assert check("Was Haemoglobin 777?", reply, s).failure == "unknown_number"
+
+
+def test_a_narrowed_citation_holds_only_the_lines_it_names():
+    s = _session_after(LINES_8_9)
+    line_8, line_9 = f"document:{NEW}#p1:8", f"document:{NEW}#p1:9"
+    assert check("q", f"Haemoglobin was 10.4 ({line_8}).", s).kind == "answered"
+    assert check("q", f"Haemoglobin was 10.4 ({line_9}).", s).failure == (
+        "unknown_number"
+    )
+    assert check("q", f"It was 10.4 ({line_8}-9).", s).kind == "answered"
+
+
+def test_a_reversed_line_range_is_not_returned():
+    s = _session_after(LINES_8_9)
+    reply = f"Haemoglobin was 10.4 (document:{NEW}#p1:9-8)."
+    assert check("q", reply, s).failure == "citation_not_returned"
+
+
+def test_a_line_number_or_count_is_not_a_cited_value():
+    s = _session_after(LINES_8_9)
+    cite = f"document:{NEW}#p1:8-9"
+    # 12 is how many lines the page has; 8 is a line number.
+    assert check("q", f"The page has 12 lines ({cite}).", s).failure == (
+        "unknown_number"
+    )
+    assert check("q", f"It is on line 8 ({cite}).", s).failure == "unknown_number"

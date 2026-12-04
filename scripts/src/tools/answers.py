@@ -66,6 +66,8 @@ class Cite:
             return False
         if self.page is None:
             return True
+        if self.first > self.last:  # a reversed range ("p1:5-3") covers nothing
+            return False
         return (
             other.page == self.page
             and other.first is not None
@@ -101,15 +103,61 @@ def has_cite(value: Any) -> bool:
     return False
 
 
+# Keys of a tool's result that say where something is or how much was
+# returned, not what the record says: a line or page number, a count, an
+# id. They are never evidence for a number in an answer. Ids are left out
+# whatever they hold; the others when they hold a number.
+IDS = frozenset({"cite", "item_id", "document_id", "documents_read"})
+STRUCTURAL = frozenset(
+    "number page first last line page_lines layer_lines cut more left_out"
+    " open lines_returned hits".split()
+)
+
+
+def _structural(key: str, value: Any) -> bool:
+    return key in IDS or (key in STRUCTURAL and isinstance(value, int | float))
+
+
+def _evidence(entry: dict) -> str:
+    """The text of an entry's own clinical fields (structural keys and
+    entries with cites of their own left out)."""
+    own = {k: v for k, v in entry.items() if not _structural(k, v) and not has_cite(v)}
+    return json.dumps(own, ensure_ascii=False)
+
+
+def _numbered_lines(value: dict) -> list[dict] | None:
+    """The numbered lines of a get_lines-style result ({"number", "text"}),
+    or None when it has none."""
+    lines = value.get("lines")
+    if not isinstance(lines, list) or not lines:
+        return None
+    if all(isinstance(x, dict) and {"number", "text"} <= set(x) for x in lines):
+        return lines
+    return None
+
+
 def cited_entries(value: Any) -> list[tuple[Cite, str]]:
-    """Each result entry with its own `cite`, and the text of that entry
-    alone (entries nested in it, with cites of their own, left out)."""
+    """Each result entry with its own `cite`, and the text of that entry's
+    clinical fields alone (entries nested in it, with cites of their own,
+    left out). A result of numbered lines is one entry per line, cited by
+    its own line, so a citation narrower than what was returned holds only
+    the lines it names."""
     out: list[tuple[Cite, str]] = []
     if isinstance(value, dict):
         if isinstance(value.get("cite"), str):
-            own = {k: v for k, v in value.items() if k != "cite" and not has_cite(v)}
-            text = json.dumps(own, ensure_ascii=False)
-            out.extend((c, text) for c in citations_in(value["cite"]))
+            lines = _numbered_lines(value)
+            for c in citations_in(value["cite"]):
+                if lines is not None and c.page is not None:
+                    out.extend(
+                        (
+                            Cite(c.kind, c.target, c.layer, c.page, n, n),
+                            json.dumps({"text": x["text"]}, ensure_ascii=False),
+                        )
+                        for x in lines
+                        if isinstance(n := x["number"], int) and c.first <= n <= c.last
+                    )
+                else:
+                    out.append((c, _evidence(value)))
         for k, v in value.items():
             if k != "cite":
                 out.extend(cited_entries(v))
@@ -150,6 +198,8 @@ def overlaps(a: Cite, b: Cite) -> bool:
         (a.kind, a.target, a.layer, a.page) == (b.kind, b.target, b.layer, b.page)
         and a.first is not None
         and b.first is not None
+        and a.first <= a.last
+        and b.first <= b.last
         and a.first <= b.last
         and b.first <= a.last
     )
@@ -162,17 +212,18 @@ def whole_word(value: str, text: str) -> bool:
     return re.search(pattern, norm(text)) is not None
 
 
-def supported_numbers(question: str, quoted: list[Cite], session: Session) -> set[str]:
+def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
     """
-    The numbers an answer may give: those of the entries it cites and of the
-    question. A number read elsewhere in the session is not shown by the
-    lines cited for it. An answer that cites nothing is held to what the
-    tools returned; only an abstention can pass so.
+    The numbers an answer may give: those of the entries it cites, never the
+    question's (a number asked about is not shown by being asked) nor a
+    line number, page or count. A number read elsewhere in the session is
+    not shown by the lines cited for it. An answer that cites nothing is
+    held to what the tools returned; only an abstention can pass so.
     """
     if not quoted:
         texts = session.text
     else:
-        texts = [question] + [
+        texts = [
             text
             for cite, text in session.entries
             if any(q == cite or overlaps(q, cite) for q in quoted)
@@ -181,10 +232,12 @@ def supported_numbers(question: str, quoted: list[Cite], session: Session) -> se
 
 
 def unknown_numbers(question: str, answer: str, session: Session) -> list[str]:
-    """The numbers in `answer` (citations aside) that its cited lines don't hold."""
+    """The numbers in `answer` (citations aside) that its cited lines don't
+    hold. The question is not evidence: it is taken only so every caller
+    passes the same exchange."""
     quoted = citations_in(answer)
     found = numbers(without_citations(answer))
-    return sorted(found - supported_numbers(question, quoted, session))
+    return sorted(found - supported_numbers(quoted, session))
 
 
 # -------------------------------------------------------------------
