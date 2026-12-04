@@ -1,0 +1,282 @@
+"""
+The chat's answering side, with no database and no real model: the tools
+limited to the patient, the answer check, the chips code builds, and the
+tool loop's budget, retry and outcomes.
+See docs/adr/0017-questions-on-a-patients-records.md.
+"""
+
+import json
+
+import pytest
+
+import llm
+from chat import citations, engine, tools
+from chat.check import ABSTENTION, REFUSAL, check, exactly
+from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, hb_line, scope
+from conftest import ToolReply
+from tools.answers import Session
+
+PRIMARY, FALLBACK = llm.PRIMARY_MODEL, llm.FALLBACK_MODEL
+
+
+# -------------------------------------------------------------------
+# Tools
+# -------------------------------------------------------------------
+def test_the_model_is_offered_the_documented_tools_and_no_patient_finder():
+    names = [s["function"]["name"] for s in tools.specs()]
+    assert names == [
+        "list_documents",
+        "get_lines",
+        "search_transcription",
+        "get_text_layer",
+        "list_items",
+        "get_item",
+        "find_values",
+    ]
+    assert "find_patients" not in names
+
+
+def test_list_documents_lists_only_the_scope_and_marks_the_open_one():
+    done = tools.call(scope(open_document_id=NEW), "list_documents", {})
+    docs = done.structured["result"]["documents"]
+    assert [d["document_id"] for d in docs] == [OLD, NEW]
+    assert [d["open"] for d in docs] == [False, True]
+
+
+def test_a_document_tool_defaults_to_the_open_document():
+    done = tools.call(scope(open_document_id=NEW), "list_items", {})
+    assert done.ok and done.documents_read == [NEW]
+    assert all(c.startswith(f"document:{NEW}#") for c in done.structured["citations"])
+    assert done.progress == "Reading the lab report of 12 Oct 2026"
+
+
+def test_a_document_tool_needs_an_id_on_the_patient_page():
+    done = tools.call(scope(), "list_items", {})
+    assert not done.ok and json.loads(done.for_model)["error"] == "malformed_arguments"
+
+
+def test_a_document_outside_the_scope_is_not_found():
+    done = tools.call(scope(), "list_items", {"document_id": OTHER_PATIENTS_DOC})
+    assert not done.ok and json.loads(done.for_model)["error"] == "not_found"
+
+
+def test_find_values_reads_every_document_in_the_scope():
+    done = tools.call(scope(), "find_values", {"test": "Haemoglobin"})
+    values = done.structured["result"]["values"]
+    assert [v["value"] for v in values] == ["10.4", "11.2"]
+    assert sorted(done.documents_read) == [OLD, NEW]
+
+
+@pytest.mark.parametrize(
+    "name, arguments",
+    [("find_patients", {}), ("get_item", "not json"), ("get_item", {"x": 1})],
+)
+def test_a_bad_call_is_an_error_for_the_model_not_a_raise(name, arguments):
+    assert not tools.call(scope(), name, arguments).ok
+
+
+# -------------------------------------------------------------------
+# The answer check
+# -------------------------------------------------------------------
+def _session_after(*calls) -> Session:
+    s = Session()
+    for name, args in calls:
+        done = tools.call(scope(), name, args)
+        s.add(done.structured, done.for_model)
+    return s
+
+
+def test_a_cited_answer_whose_numbers_are_in_its_lines_passes():
+    s = _session_after(("find_values", {"test": "Haemoglobin"}))
+    result = check("q", f"Haemoglobin was 11.2 g/dL ({hb_line(NEW)}).", s)
+    assert result.ok and result.kind == "answered"
+
+
+@pytest.mark.parametrize(
+    "reply, failure",
+    [
+        ("", "empty"),
+        ("Haemoglobin was 11.2.", "no_citation"),
+        (
+            f"Haemoglobin was 11.2 ({hb_line(OTHER_PATIENTS_DOC)}).",
+            "citation_not_returned",
+        ),
+        (f"Haemoglobin was 12.9 ({hb_line(NEW)}).", "unknown_number"),
+    ],
+)
+def test_an_answer_that_fails_a_check_is_held(reply, failure):
+    s = _session_after(("find_values", {"test": "Haemoglobin"}))
+    assert check("q", reply, s).failure == failure
+
+
+def test_a_citation_from_an_earlier_exchange_is_not_returned_in_this_one():
+    assert check("q", f"11.2 ({hb_line(NEW)})", Session()).failure == (
+        "citation_not_returned"
+    )
+
+
+@pytest.mark.parametrize(
+    "reply, kind",
+    [
+        (ABSTENTION, "abstained"),
+        ("  the records hold no answer ", "abstained"),
+        (REFUSAL, "refused"),
+        (
+            "I only report what the records say, and can’t advise on diagnosis or treatment.",
+            "refused",
+        ),
+    ],
+)
+def test_the_exact_sentences_pass_without_a_citation(reply, kind):
+    assert check("q", reply, Session()).kind == kind
+
+
+def test_the_abstention_with_more_said_is_not_the_abstention():
+    assert not exactly(
+        "The records hold no answer, but it is probably fine.", ABSTENTION
+    )
+
+
+# -------------------------------------------------------------------
+# Chips
+# -------------------------------------------------------------------
+def test_chips_name_the_item_its_review_state_and_another_documents_label():
+    answer = f"11.2 ({hb_line(NEW)}); earlier 10.4 ({hb_line(OLD)})."
+    chips = citations.chips(answer, scope(open_document_id=NEW))
+    assert [c["document_id"] for c in chips] == [NEW, OLD]
+    assert [c["other_document"] for c in chips] == [False, True]
+    assert chips[1]["document"] == "lab report, 1 Mar 2026"
+    assert chips[0]["item_id"] == "obs-1"
+    assert chips[0]["review"] in {"awaiting", "unread"}
+
+
+def test_on_the_patient_page_no_chip_is_labelled_as_another_document():
+    chips = citations.chips(f"10.4 ({hb_line(OLD)})", scope())
+    assert chips[0]["other_document"] is False
+
+
+# -------------------------------------------------------------------
+# The tool loop
+# -------------------------------------------------------------------
+def test_an_answer_after_a_tool_call_is_checked_and_chipped(model_client):
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_values", {"test": "Haemoglobin"})),
+        f"Haemoglobin was 11.2 ({hb_line(NEW)}).",
+    ]
+    lines = []
+    out = engine.answer(
+        scope(), "What was the last haemoglobin?", on_progress=lines.append
+    )
+    assert out.status == "answered" and out.answer.startswith("Haemoglobin was 11.2")
+    assert [c["document_id"] for c in out.citations] == [NEW]
+    assert out.tool_calls == {"find_values": 1}
+    assert sorted(out.documents_read) == [OLD, NEW]
+    assert "Looking up one test across 2 documents" in lines
+    # Every model call kept in full, with what was sent and what came back.
+    assert len(out.model_calls) == 2
+    assert out.model_calls[0].tool_calls == [
+        {"name": "find_values", "arguments": {"test": "Haemoglobin"}}
+    ]
+    assert out.model_calls[1].messages[-1]["role"] == "tool"
+    assert FALLBACK not in {c["model"] for c in model_client.calls}
+
+
+def test_a_failed_check_is_sent_back_once_then_shown_if_it_passes(model_client):
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_values", {"test": "Haemoglobin"})),
+        "Haemoglobin was 11.2.",  # no citation
+        f"Haemoglobin was 11.2 ({hb_line(NEW)}).",
+    ]
+    out = engine.answer(scope(), "q")
+    assert out.status == "answered"
+    retry = model_client.calls[2]["messages"][-1]["content"]
+    assert retry.startswith("Your reply was not shown, because it quotes no citation")
+
+
+def test_two_failed_checks_end_failed_with_no_answer(model_client):
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_values", {"test": "Haemoglobin"})),
+        f"Haemoglobin was 12.9 ({hb_line(NEW)}).",
+        f"Haemoglobin was 12.9 ({hb_line(NEW)}).",
+    ]
+    out = engine.answer(scope(), "q")
+    assert (out.status, out.failure, out.answer) == ("failed", "unknown_number", None)
+    assert out.shown == engine.FAILED
+
+
+def test_abstention_and_refusal_are_outcomes(model_client):
+    model_client.replies[PRIMARY] = [ABSTENTION, REFUSAL]
+    assert engine.answer(scope(), "HbA1c?").status == "abstained"
+    assert engine.answer(scope(), "Should she stop metformin?").status == "refused"
+
+
+def test_more_than_the_tool_budget_times_out(model_client):
+    call = ("list_items", {"document_id": NEW})
+    model_client.replies[PRIMARY] = [ToolReply(*[call] * (engine.MAX_TOOL_CALLS + 1))]
+    out = engine.answer(scope(), "q")
+    assert (out.status, out.failure) == ("timed_out", "too_many_tool_calls")
+    assert sum(out.tool_calls.values()) == engine.MAX_TOOL_CALLS
+
+
+def test_more_than_the_turn_budget_times_out(model_client):
+    call = ("list_documents", {})
+    model_client.replies[PRIMARY] = [ToolReply(call)] * engine.MAX_TURNS
+    out = engine.answer(scope(), "q")
+    assert out.status == "timed_out"
+
+
+def test_an_answer_that_hits_the_token_cap_times_out(model_client):
+    model_client.replies[PRIMARY] = [("long", "length")]
+    assert engine.answer(scope(), "q").failure == "answer_too_long"
+
+
+def test_past_the_deadline_it_times_out(model_client):
+    model_client.replies[PRIMARY] = [ToolReply(("list_documents", {}))]
+    ticks = iter([0, 0, engine.DEADLINE_S + 1, engine.DEADLINE_S + 1])
+    out = engine.answer(scope(), "q", clock=lambda: next(ticks))
+    assert (out.status, out.failure) == ("timed_out", "deadline")
+
+
+def test_an_unreachable_model_is_unavailable_with_no_fallback(model_client):
+    model_client.replies[PRIMARY] = [ConnectionError("refused")]
+    out = engine.answer(scope(), "q")
+    assert out.status == "unavailable" and out.shown == engine.UNAVAILABLE
+    assert [c["model"] for c in model_client.calls] == [PRIMARY]
+    assert out.model_calls[0].call.status == "failed"
+
+
+def test_a_cancel_stops_it_before_the_next_step(model_client):
+    model_client.replies[PRIMARY] = [ToolReply(("list_documents", {}))]
+    asked = iter([False, True])
+    out = engine.answer(scope(), "q", cancelled=lambda: next(asked))
+    assert out.status == "cancelled"
+
+
+def test_earlier_turns_go_first_as_context_at_most_three():
+    earlier = [engine.Earlier(f"q{i}", f"a{i}") for i in range(5)]
+    msgs = engine.messages_for(scope(), "now", earlier)
+    assert [m["content"] for m in msgs[1:]] == [
+        "q2",
+        "a2",
+        "q3",
+        "a3",
+        "q4",
+        "a4",
+        "now",
+    ]
+
+
+def test_a_document_page_names_the_open_document_in_the_prompt():
+    msgs = engine.messages_for(scope(open_document_id=NEW), "q", [])
+    assert NEW in msgs[0]["content"] and "lab report, 12 Oct 2026" in msgs[0]["content"]
+
+
+def test_the_gate_is_held_while_answering(model_client):
+    seen = []
+
+    def chat(messages, **kw):
+        seen.append(llm.PRIORITY.waiting)
+        return llm.ToolTurn(PRIMARY, "primary", ABSTENTION, ())
+
+    engine.answer(scope(), "q", chat=chat)
+    assert seen == [1] and llm.PRIORITY.waiting == 0

@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from summary.overview import numbers
+from tools.base import cite as lines_cite
 
 CITATION = re.compile(
     r"(patient|document):([0-9a-fA-F-]{36})(?:#(text-layer:)?p(\d+):(\d+)(?:-(\d+))?)?"
@@ -184,3 +185,50 @@ def unknown_numbers(question: str, answer: str, session: Session) -> list[str]:
     quoted = citations_in(answer)
     found = numbers(without_citations(answer))
     return sorted(found - supported_numbers(question, quoted, session))
+
+
+# -------------------------------------------------------------------
+# A document tool's answer, as the MCP server and the chat give it
+# -------------------------------------------------------------------
+def document_cites(document_id: str, value: Any) -> Any:
+    """Every `cite` in a result, made to name its document."""
+    if isinstance(value, dict):
+        return {
+            k: f"document:{document_id}#{v}" if k == "cite" and isinstance(v, str)
+            else document_cites(document_id, v)
+            for k, v in value.items()
+        }  # fmt: skip
+    if isinstance(value, list):
+        return [document_cites(document_id, v) for v in value]
+    return value
+
+
+def collect_cites(value: Any) -> list[str]:
+    if isinstance(value, dict):
+        own = [value["cite"]] if isinstance(value.get("cite"), str) else []
+        return own + [
+            c for k, v in value.items() if k != "cite" for c in collect_cites(v)
+        ]
+    if isinstance(value, list):
+        return [c for v in value for c in collect_cites(v)]
+    return []
+
+
+def document_answer(tool: str, document_id: str, result: dict) -> dict:
+    """
+    A document tool's output as {"citations", "result"}: every `cite` names
+    the document, the result says which document it is, and the citations
+    list every place a value came from (the text layer's lines as one).
+    """
+    result = document_cites(document_id, result)
+    result["document_id"] = document_id
+    if tool == "get_text_layer":
+        if not result["lines"]:
+            citations = []
+        else:
+            first, last = result["lines"][0]["number"], result["lines"][-1]["number"]
+            where = lines_cite(result["page"], first, last)
+            citations = [f"document:{document_id}#text-layer:{where}"]
+    else:
+        citations = list(dict.fromkeys(collect_cites(result)))
+    return {"citations": citations, "result": result}

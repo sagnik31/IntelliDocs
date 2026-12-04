@@ -1,0 +1,262 @@
+"""
+The tool loop that answers one question, within its budget, on the
+primary model only, and the outcome code decides.
+
+A question may take at most MAX_TOOL_CALLS tool calls, MAX_TURNS model
+turns and a MAX_TOKENS answer, within DEADLINE_S; past any of them the
+outcome is timed_out ("Couldn't answer in time"), with no partial answer.
+Every model call passes the priority gate as a question (llm.py), so the
+document worker waits. The reply is checked (check.py) before it can be an
+answer; a reply that fails is sent back once with the failure named, and a
+second failure is failed ("Couldn't give a checked answer."). When the
+model is unavailable the outcome is unavailable; there is no fallback
+until the chat eval decides one. Cancelling is checked before every model
+turn and tool call.
+
+The conversation's last HISTORY_PAIRS questions and answers go first, as
+context: an answer may cite only lines read in its own exchange, so an old
+value can't be repeated without being read again.
+
+Every model call is kept in full (messages, reply, tool calls, options,
+tokens and timings) for chat_model_calls. Nothing here touches the
+database: store.py does, through the callbacks.
+See docs/adr/0017-questions-on-a-patients-records.md.
+"""
+
+import hashlib
+import json
+import time
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+
+import config
+import llm
+from chat import citations, tools
+from chat.check import ABSTENTION, REFUSAL, check, retry_message
+from chat.scope import Scope
+from observability.context import ModelCall, model_call_sink
+from tools.answers import Session
+
+MAX_TOOL_CALLS = 6
+MAX_TURNS = 8
+MAX_TOKENS = 512
+DEADLINE_S = 240
+HISTORY_PAIRS = 3
+RETRIES = 1
+
+PROMPT_FILE = Path(config.RESOURCE_DIR) / "prompt" / "txt" / "chat_system.txt"
+
+# The sentences code shows for each outcome that isn't an answer.
+UNAVAILABLE = "The assistant is unavailable right now."
+TIMED_OUT = "Couldn't answer in time."
+FAILED = "Couldn't give a checked answer."
+CANCELLED = "Cancelled."
+FIXED = {
+    "abstained": ABSTENTION,
+    "refused": REFUSAL,
+    "unavailable": UNAVAILABLE,
+    "timed_out": TIMED_OUT,
+    "failed": FAILED,
+    "cancelled": CANCELLED,
+}
+
+
+@cache
+def system_prompt() -> str:
+    return PROMPT_FILE.read_text(encoding="utf-8")
+
+
+def prompt_hash() -> str:
+    return hashlib.sha256(system_prompt().encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class Earlier:
+    """An earlier question of the conversation, and what was shown for it."""
+
+    question: str
+    shown: str
+
+
+@dataclass
+class StoredCall:
+    """One model call as chat_model_calls keeps it."""
+
+    call: ModelCall
+    messages: list[dict]
+    reply: str = ""
+    tool_calls: list[dict] = field(default_factory=list)
+
+
+@dataclass
+class Outcome:
+    status: (
+        str  # answered, abstained, refused, failed, unavailable, timed_out, cancelled
+    )
+    answer: str | None = None  # the checked reply, when answered
+    citations: list[dict] = field(default_factory=list)
+    failure: str | None = None  # a kind, never content
+    documents_read: list[str] = field(default_factory=list)
+    tool_calls: dict[str, int] = field(default_factory=dict)
+    model_calls: list[StoredCall] = field(default_factory=list)
+    turns: int = 0
+    seconds: float = 0.0
+
+    @property
+    def shown(self) -> str:
+        """What the person sees, besides the chips and notes code adds."""
+        return self.answer if self.status == "answered" else FIXED[self.status]
+
+
+def _open_note(scope: Scope) -> str | None:
+    doc = scope.open_document
+    if scope.open_document_id is None:
+        return None
+    if doc is None:
+        return (
+            f"The question is asked on the page of document {scope.open_document_id}, "
+            "which can't be read yet. The patient's other documents can be."
+        )
+    return (
+        f"The question is asked on the page of document {doc.document_id} "
+        f"({doc.describe()}). The document tools read it when you leave out "
+        "document_id; the patient's other documents can be read too."
+    )
+
+
+def messages_for(scope: Scope, question: str, earlier: list[Earlier]) -> list[dict]:
+    system = system_prompt()
+    note = _open_note(scope)
+    if note:
+        system += "\n" + note
+    out = [{"role": "system", "content": system}]
+    for e in earlier[-HISTORY_PAIRS:]:
+        out.append({"role": "user", "content": e.question})
+        out.append({"role": "assistant", "content": e.shown})
+    out.append({"role": "user", "content": question})
+    return out
+
+
+class _Stop(Exception):
+    def __init__(self, status: str, failure: str):
+        self.status, self.failure = status, failure
+
+
+def answer(
+    scope: Scope,
+    question: str,
+    earlier: list[Earlier] = (),
+    *,
+    on_progress: Callable[[str], None] = lambda line: None,
+    cancelled: Callable[[], bool] = lambda: False,
+    clock: Callable[[], float] = time.monotonic,
+    chat=None,
+) -> Outcome:
+    """Answer `question` about the patient of `scope`; never raises for the
+    model's sake (an outage, a cap, a bad reply are outcomes)."""
+    chat = chat or llm.chat_with_tools
+    started = clock()
+    outcome = Outcome(status="failed")
+    messages = messages_for(scope, question, list(earlier))
+    specs = tools.specs()
+    session = Session()
+    counts: Counter[str] = Counter()
+    read: dict[str, None] = {}
+    retries = RETRIES
+
+    def keep(call: ModelCall) -> None:
+        outcome.model_calls.append(StoredCall(call, json.loads(json.dumps(messages))))
+
+    def guard() -> None:
+        if cancelled():
+            raise _Stop("cancelled", "cancelled")
+        if clock() - started > DEADLINE_S:
+            raise _Stop("timed_out", "deadline")
+
+    token = model_call_sink.set(keep)
+    try:
+        with llm.question_priority():
+            while True:
+                guard()
+                if outcome.turns >= MAX_TURNS:
+                    raise _Stop("timed_out", "too_many_turns")
+                on_progress("Asking the model")
+                try:
+                    turn = chat(
+                        messages,
+                        tools=specs,
+                        max_tokens=MAX_TOKENS,
+                        model_role="primary",
+                    )
+                except llm.OutputCappedError:
+                    raise _Stop("timed_out", "answer_too_long") from None
+                except (llm.ModelUnavailableError, llm.ModelsDownError):
+                    raise _Stop("unavailable", "model_unavailable") from None
+                except llm.ModelOutputError:
+                    raise _Stop("failed", "model_failed") from None
+                _note_reply(outcome, turn)
+                outcome.turns += 1
+                if turn.tool_calls:
+                    messages.append(
+                        {
+                            "role": "assistant",
+                            "content": turn.content,
+                            "tool_calls": [
+                                {"function": {"name": c.name, "arguments": c.arguments}}
+                                for c in turn.tool_calls
+                            ],
+                        }
+                    )
+                    for c in turn.tool_calls:
+                        guard()
+                        if sum(counts.values()) >= MAX_TOOL_CALLS:
+                            raise _Stop("timed_out", "too_many_tool_calls")
+                        done = tools.call(scope, c.name, c.arguments)
+                        counts[done.tool] += 1
+                        read.update(dict.fromkeys(done.documents_read))
+                        on_progress(done.progress)
+                        session.add(done.structured, done.for_model)
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_name": c.name,
+                                "content": done.for_model,
+                            }
+                        )
+                    continue
+                on_progress("Checking the answer")
+                result = check(question, turn.content, session)
+                if result.ok:
+                    outcome.status = result.kind
+                    if result.kind == "answered":
+                        outcome.answer = turn.content.strip()
+                        outcome.citations = citations.chips(outcome.answer, scope)
+                    break
+                if retries == 0:
+                    raise _Stop("failed", result.failure)
+                retries -= 1
+                messages.append({"role": "assistant", "content": turn.content})
+                messages.append({"role": "user", "content": retry_message(result)})
+    except _Stop as stop:
+        outcome.status, outcome.failure = stop.status, stop.failure
+        outcome.answer, outcome.citations = None, []
+    finally:
+        model_call_sink.reset(token)
+    outcome.documents_read = list(read)
+    outcome.tool_calls = dict(counts)
+    outcome.seconds = round(clock() - started, 1)
+    return outcome
+
+
+def _note_reply(outcome: Outcome, turn) -> None:
+    """Put the reply and its tool calls on the model call just kept."""
+    if turn is None or not outcome.model_calls:
+        return
+    last = outcome.model_calls[-1]
+    last.reply = turn.content
+    last.tool_calls = [
+        {"name": c.name, "arguments": c.arguments} for c in turn.tool_calls
+    ]

@@ -39,6 +39,7 @@ import tools as shared
 from medsum_mcp.api import ApiClient, ApiError
 from record.document import DocumentRecord
 from record.review import reviewed_view
+from tools.answers import document_answer
 from tools.base import ToolInput, ToolOutput, ToolSource, _describe
 
 log = logging.getLogger("medsum_mcp")
@@ -258,40 +259,6 @@ LIST_DOCUMENTS = ServerTool(
 # -------------------------------------------------------------------
 # The document tools of tools/
 # -------------------------------------------------------------------
-def _document_cites(document_id: str, value: Any) -> Any:
-    """Every `cite` in a result, made to name its document."""
-    if isinstance(value, dict):
-        return {
-            k: f"document:{document_id}#{v}" if k == "cite" and isinstance(v, str)
-            else _document_cites(document_id, v)
-            for k, v in value.items()
-        }  # fmt: skip
-    if isinstance(value, list):
-        return [_document_cites(document_id, v) for v in value]
-    return value
-
-
-def _collect_cites(value: Any) -> list[str]:
-    if isinstance(value, dict):
-        own = [value["cite"]] if isinstance(value.get("cite"), str) else []
-        return own + [
-            c for k, v in value.items() if k != "cite" for c in _collect_cites(v)
-        ]
-    if isinstance(value, list):
-        return [c for v in value for c in _collect_cites(v)]
-    return []
-
-
-def _citations(tool: str, document_id: str, result: dict) -> list[str]:
-    if tool == "get_text_layer":
-        if not result["lines"]:
-            return []
-        first, last = result["lines"][0]["number"], result["lines"][-1]["number"]
-        where = shared.cite(result["page"], first, last)
-        return [f"document:{document_id}#text-layer:{where}"]
-    return list(dict.fromkeys(_collect_cites(result)))
-
-
 def _document_tool(tool: shared.Tool) -> ServerTool:
     input_model = create_model(
         "".join(p.title() for p in tool.name.split("_")) + "McpInput",
@@ -318,11 +285,9 @@ def _document_tool(tool: shared.Tool) -> ServerTool:
         outcome = shared.invoke({tool.name: tool}, tool.name, rest, source)
         if not outcome.ok:
             return ErrorAnswer(outcome.error.kind, outcome.error.message)
-        result = _document_cites(
-            args.document_id, outcome.output.model_dump(mode="json")
+        return document_answer(
+            tool.name, args.document_id, outcome.output.model_dump(mode="json")
         )
-        result["document_id"] = args.document_id
-        return _cited(result, _citations(tool.name, args.document_id, result))
 
     return ServerTool(
         name=tool.name,

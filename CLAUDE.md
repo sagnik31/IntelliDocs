@@ -21,6 +21,7 @@ Where to look in `scripts/src/`:
 | Values code computes (numbers, ranges, flags, units, dates) | `derive/` |
 | Deterministic checks, returning findings | `validators/` |
 | Pages built by code; patient summary and its overview check | `views/`, `summary/` |
+| Questions about a patient's records: tool loop, answer check | `chat/` |
 | Job queue, leases, heartbeat | `document_jobs.py` |
 | Read-only tools and the MCP server | `tools/`, `medsum_mcp/` |
 | Runs, steps, provenance, JSON logs | `observability/` |

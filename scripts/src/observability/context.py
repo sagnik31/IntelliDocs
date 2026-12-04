@@ -22,6 +22,10 @@ current_step: ContextVar = ContextVar("medsum_current_step", default=None)
 # (the eval dataset): the one case where llm.chat may send text to a cloud
 # model. Set it with synthetic_documents().
 synthetic_only: ContextVar = ContextVar("medsum_synthetic_only", default=False)
+# Set while a question about a patient's records is answered (chat/engine.py):
+# every model call is handed to it too, to be stored in full with the
+# question. See docs/adr/0017-questions-on-a-patients-records.md.
+model_call_sink: ContextVar = ContextVar("medsum_model_call_sink", default=None)
 
 
 @contextmanager
@@ -86,10 +90,14 @@ class ModelCall:
 
 
 def record_model_call(call: ModelCall) -> None:
-    """Attach a model call to the active step, if there is one."""
+    """Attach a model call to the active step, and hand it to the active
+    sink, if there is one of either."""
     step = current_step.get()
     if step is not None:
         step.add_model_call(call)
+    sink = model_call_sink.get()
+    if sink is not None:
+        sink(call)
 
 
 def record_breaker_switch(event: str, model: str, role: str) -> None:

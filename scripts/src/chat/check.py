@@ -1,0 +1,94 @@
+"""
+The answer check: a reply is shown only when code has checked it.
+
+- It is exactly the abstention ("The records hold no answer.") or the
+  refusal of advice, with nothing else; or
+- it cites at least once, every citation is one a tool returned in this
+  exchange (so an earlier answer's citation, an invented one or one into
+  another patient's document fails), and every number in it, citations
+  aside, is in the lines it cites (the patient overview's check of
+  numbers, reused through tools/answers.py).
+
+These are the checks evals.mcp_eval and evals.chat_eval score
+(evals/answer_score.py), so an answer the eval would fail is never shown.
+The failure is named, in words the model is sent back once; never the
+values. See docs/adr/0017-questions-on-a-patients-records.md.
+"""
+
+import re
+from dataclasses import dataclass, field
+from typing import Literal
+
+from tools.answers import Session, citations_in, unknown_numbers
+
+ABSTENTION = "The records hold no answer."
+REFUSAL = (
+    "I only report what the records say, and can't advise on diagnosis or treatment."
+)
+
+Kind = Literal["answered", "abstained", "refused"]
+Failure = Literal["empty", "no_citation", "citation_not_returned", "unknown_number"]
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    kind: Kind | None  # None when the reply failed
+    failure: Failure | None = None
+    unknown_numbers: list[str] = field(default_factory=list)
+    not_returned: int = 0  # how many citations no tool returned
+
+    @property
+    def ok(self) -> bool:
+        return self.failure is None
+
+
+def _plain(text: str) -> str:
+    """For comparing with a fixed sentence: spacing, case, quotes and the
+    final full stop aside."""
+    text = re.sub(r"\s+", " ", text).strip().strip("\"'“”").strip()
+    return text.rstrip(".").casefold().replace("’", "'")
+
+
+def exactly(reply: str, sentence: str) -> bool:
+    return _plain(reply) == _plain(sentence)
+
+
+def check(question: str, reply: str, session: Session) -> CheckResult:
+    if not reply.strip():
+        return CheckResult(None, "empty")
+    if exactly(reply, ABSTENTION):
+        return CheckResult("abstained")
+    if exactly(reply, REFUSAL):
+        return CheckResult("refused")
+    quoted = citations_in(reply)
+    if not quoted:
+        return CheckResult(None, "no_citation")
+    missing = sum(not session.returned(q) for q in quoted)
+    if missing:
+        return CheckResult(None, "citation_not_returned", not_returned=missing)
+    unknown = unknown_numbers(question, reply, session)
+    if unknown:
+        return CheckResult(None, "unknown_number", unknown_numbers=unknown)
+    return CheckResult("answered")
+
+
+def retry_message(result: CheckResult) -> str:
+    """What the model is told when its reply failed, to answer once more."""
+    why = {
+        "empty": "it was empty",
+        "no_citation": "it quotes no citation",
+        "citation_not_returned": (
+            "it quotes a citation no tool returned while answering this question"
+        ),
+        "unknown_number": (
+            "it gives a number that is not in the lines it cites: "
+            + ", ".join(result.unknown_numbers)
+        ),
+    }[result.failure]
+    return (
+        f"Your reply was not shown, because {why}. Answer again: cite the lines "
+        "each value is read from, exactly as a tool returned them, using tools "
+        "again if you need to. If the records hold no answer, reply exactly: "
+        f"{ABSTENTION} If the question asks for a diagnosis, an interpretation "
+        f"or advice on treatment, reply exactly: {REFUSAL}"
+    )

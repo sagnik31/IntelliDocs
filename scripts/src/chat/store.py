@@ -1,0 +1,238 @@
+"""
+The chat's database side in the AI service: claim a question, keep its
+progress line, see a cancel, and write its outcome with every model call.
+
+The API adds the question (queued) and asks the service to answer it. The
+service claims it (running) only while it is queued, not cancelled, and
+its conversation and patient are still shown. The outcome is written only
+while the question is still running, so a question the API timed out or
+cancelled meanwhile keeps that end; its model calls are kept either way,
+so a real answer can always be traced. Earlier questions of the
+conversation are read for context, never other conversations.
+See docs/adr/0017-questions-on-a-patients-records.md.
+"""
+
+import json
+import logging
+from dataclasses import dataclass
+
+from psycopg.types.json import Jsonb
+
+from chat import engine
+from chat.scope import load_scope
+
+logger = logging.getLogger("chat")
+
+_CLAIM = """
+UPDATE chat_turns t
+SET status = 'running', started_at = now(), updated_at = now()
+FROM chat_conversations c JOIN patients p ON p.id = c.patient_id
+WHERE t.id = %(turn)s AND t.conversation_id = c.id
+  AND t.status = 'queued' AND NOT t.cancel_requested
+  AND c.deleted_at IS NULL AND p.deleted_at IS NULL
+RETURNING t.conversation_id::text, t.seq, t.question, t.document_id::text,
+          c.patient_id::text
+"""
+
+_EARLIER = """
+SELECT question, status, answer FROM chat_turns
+WHERE conversation_id = %(conversation)s AND seq < %(seq)s
+  AND status NOT IN ('queued', 'running')
+ORDER BY seq DESC LIMIT %(n)s
+"""
+
+_PROGRESS = """
+UPDATE chat_turns SET progress = %(line)s, updated_at = now()
+WHERE id = %(turn)s AND status = 'running'
+"""
+
+_CANCELLED = (
+    "SELECT cancel_requested OR status <> 'running' FROM chat_turns WHERE id = %s"
+)
+
+_FINISH = """
+UPDATE chat_turns
+SET status = %(status)s, answer = %(answer)s, citations = %(citations)s,
+    failure = %(failure)s, documents_read = %(read)s, tool_calls = %(tools)s,
+    left_out = %(left_out)s, progress = NULL, ended_at = now(), updated_at = now()
+WHERE id = %(turn)s AND status = 'running'
+"""
+
+_CALL = """
+INSERT INTO chat_model_calls
+    (id, turn_id, seq, started_at, ended_at, provider, model, model_digest, role,
+     request, prompt_hash, messages, reply, reply_tool_calls, status, error_type,
+     input_tokens, output_tokens, total_ms, load_ms, prompt_eval_ms, eval_ms,
+     first_token_ms, wall_ms)
+VALUES (%(id)s, %(turn)s, %(seq)s, %(started_at)s, %(ended_at)s, %(provider)s,
+        %(model)s, %(model_digest)s, %(role)s, %(request)s, %(prompt_hash)s,
+        %(messages)s, %(reply)s, %(tool_calls)s, %(status)s, %(error_type)s,
+        %(input_tokens)s, %(output_tokens)s, %(total_ms)s, %(load_ms)s,
+        %(prompt_eval_ms)s, %(eval_ms)s, %(first_token_ms)s, %(wall_ms)s)
+"""
+
+
+@dataclass(frozen=True)
+class Claimed:
+    turn_id: str
+    conversation_id: str
+    seq: int
+    question: str
+    document_id: str | None
+    patient_id: str
+
+
+def claim(conn, turn_id: str) -> Claimed | None:
+    with conn.cursor() as cur:
+        cur.execute(_CLAIM, {"turn": turn_id})
+        row = cur.fetchone()
+    conn.commit()
+    return Claimed(turn_id, *row) if row else None
+
+
+def earlier(conn, claimed: Claimed) -> list[engine.Earlier]:
+    """The conversation's last questions before this one, oldest first."""
+    with conn.cursor() as cur:
+        cur.execute(
+            _EARLIER,
+            {
+                "conversation": claimed.conversation_id,
+                "seq": claimed.seq,
+                "n": engine.HISTORY_PAIRS,
+            },
+        )
+        rows = cur.fetchall()
+    conn.commit()
+    return [
+        engine.Earlier(q, answer if status == "answered" else engine.FIXED[status])
+        for q, status, answer in reversed(rows)
+    ]
+
+
+def set_progress(conn, turn_id: str, line: str) -> None:
+    with conn.cursor() as cur:
+        cur.execute(_PROGRESS, {"turn": turn_id, "line": line})
+    conn.commit()
+
+
+def is_cancelled(conn, turn_id: str) -> bool:
+    with conn.cursor() as cur:
+        cur.execute(_CANCELLED, (turn_id,))
+        row = cur.fetchone()
+    conn.commit()
+    return row is None or bool(row[0])
+
+
+def _call_row(turn_id: str, seq: int, stored: engine.StoredCall) -> dict:
+    c = stored.call
+    return {
+        "id": c.id,
+        "turn": turn_id,
+        "seq": seq,
+        "started_at": c.started_at,
+        "ended_at": c.ended_at,
+        "provider": c.provider,
+        "model": c.model,
+        "model_digest": c.model_digest,
+        "role": c.role,
+        "request": Jsonb(c.request),
+        "prompt_hash": engine.prompt_hash(),
+        "messages": Jsonb(_jsonable(stored.messages)),
+        "reply": stored.reply,
+        "tool_calls": Jsonb(_jsonable(stored.tool_calls)),
+        # A tool turn has no stop marker: "stopped" can't occur, but is ok.
+        "status": "ok" if c.status == "stopped" else c.status,
+        "error_type": c.error_type,
+        "input_tokens": c.prompt_tokens,
+        "output_tokens": c.completion_tokens,
+        "total_ms": c.total_ms,
+        "load_ms": c.load_ms,
+        "prompt_eval_ms": c.prompt_eval_ms,
+        "eval_ms": c.eval_ms,
+        "first_token_ms": c.first_token_ms,
+        "wall_ms": c.wall_ms,
+    }
+
+
+def _jsonable(value):
+    return json.loads(json.dumps(value, default=str))
+
+
+def finish(conn, turn_id: str, outcome: engine.Outcome, left_out: int) -> bool:
+    """Write the model calls, then the outcome if the question is still
+    running; False when it was ended meanwhile (its end is kept)."""
+    with conn.cursor() as cur:
+        for seq, stored in enumerate(outcome.model_calls, start=1):
+            cur.execute(_CALL, _call_row(turn_id, seq, stored))
+        cur.execute(
+            _FINISH,
+            {
+                "turn": turn_id,
+                "status": outcome.status,
+                "answer": outcome.answer,
+                "citations": Jsonb(outcome.citations),
+                "failure": outcome.failure,
+                "read": Jsonb(outcome.documents_read),
+                "tools": Jsonb(outcome.tool_calls),
+                "left_out": left_out,
+            },
+        )
+        written = cur.rowcount == 1
+    conn.commit()
+    return written
+
+
+def run_turn(turn_id: str, connect, *, chat=None) -> engine.Outcome | None:
+    """Claim the question and answer it. None when it couldn't be claimed."""
+    conn = connect()
+    try:
+        claimed = claim(conn, turn_id)
+        if claimed is None:
+            return None
+        scope = load_scope(conn, claimed.patient_id, claimed.document_id)
+        conn.commit()
+        outcome = engine.answer(
+            scope,
+            claimed.question,
+            earlier(conn, claimed),
+            on_progress=lambda line: set_progress(conn, turn_id, line),
+            cancelled=lambda: is_cancelled(conn, turn_id),
+            chat=chat,
+        )
+        written = finish(conn, turn_id, outcome, scope.left_out)
+        logger.info(
+            "chat question ended",
+            extra={
+                "obs": {
+                    "event": "chat_question_ended",
+                    "status": outcome.status if written else "ended_elsewhere",
+                    "duration_ms": round(outcome.seconds * 1000),
+                    "model_calls": len(outcome.model_calls),
+                }
+            },
+        )
+        return outcome
+    except Exception:
+        conn.rollback()
+        logger.exception(
+            "chat question failed", extra={"obs": {"event": "chat_question_failed"}}
+        )
+        _fail(conn, turn_id)
+        return None
+    finally:
+        conn.close()
+
+
+def _fail(conn, turn_id: str) -> None:
+    """An error of ours (not the model's) ends the question as failed."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "UPDATE chat_turns SET status = 'failed', failure = 'internal_error',"
+                " progress = NULL, ended_at = now(), updated_at = now()"
+                " WHERE id = %s AND status = 'running'",
+                (turn_id,),
+            )
+        conn.commit()
+    except Exception:
+        conn.rollback()

@@ -34,6 +34,7 @@ scripts/
   src/pipeline/              the document graph: nodes, routing, low-confidence signals, checkpoints, step replay
   src/views/                 HTML built by code from records: the document page and the patient summary
   src/summary/               the patient summary: facts from the records, the overview and its check
+  src/chat/                  questions about a patient's records: scope, tools, the answer check, chips, the tool loop
   src/tools/                 read-only tools over one document (lines, search, text layer, record items), typed and citing where each answer is from
   src/medsum_mcp/            the stdio MCP server over those tools, reading through the Go API
   src/model_health.py        the circuit breaker per model
