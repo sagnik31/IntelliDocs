@@ -38,6 +38,34 @@ def test_a_resume_names_what_changed(tmp_path):
     assert "model digests" in str(info.value) and "units to run" in str(info.value)
 
 
+@pytest.mark.parametrize(
+    "environ, words",
+    [
+        ({"OLLAMA_HOST": "http://10.0.0.9:11434"}, "model providers"),
+        ({"MEDSUM_PRIMARY_EXTRA_BODY": '{"top_k": 5}'}, "model providers"),
+        ({"MEDSUM_PRIMARY_RPM": "7"}, "model providers"),
+    ],
+)
+def test_a_changed_provider_or_its_settings_refuses_a_resume(
+    tmp_path, monkeypatch, environ, words
+):
+    for name in ("OLLAMA_HOST", "MEDSUM_PRIMARY_EXTRA_BODY", "MEDSUM_PRIMARY_RPM"):
+        monkeypatch.delenv(name, raising=False)
+    p = progress.Progress.open("x", run(), resume=False, root=tmp_path)
+    p.save("m/d01", {"from": "old provider"}, seconds=1, end="verified")
+    assert progress.Progress.open("x", run(), resume=True, root=tmp_path)
+    for name, value in environ.items():
+        monkeypatch.setenv(name, value)
+    with pytest.raises(progress.ResumeRefused, match=words):
+        progress.Progress.open("x", run(), resume=True, root=tmp_path)
+
+
+def test_a_fingerprint_key_with_no_words_is_still_compared(tmp_path):
+    progress.Progress.open("x", run(), resume=False, root=tmp_path)
+    with pytest.raises(progress.ResumeRefused, match="'new_part'"):
+        progress.Progress.open("x", run(new_part=1), resume=True, root=tmp_path)
+
+
 def test_nothing_to_resume_is_refused(tmp_path):
     with pytest.raises(progress.ResumeRefused, match="no run named"):
         progress.Progress.open("nope", run(), resume=True, root=tmp_path)

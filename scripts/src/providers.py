@@ -538,8 +538,23 @@ def _int(value) -> int | None:
     return value if isinstance(value, int) else None
 
 
-def describe(models: Mapping[str, str], environ=os.environ) -> dict[str, str]:
-    """Each configured model's provider and host, for run fingerprints."""
+def describe(models: Mapping[str, str], environ=os.environ) -> dict[str, dict]:
+    """
+    Each configured model's provider and every setting that changes its
+    requests (the base URL, without any user, password or query; the rate;
+    the extra body), for run fingerprints. Never an API key: only the name
+    of the variable holding it is configured, and it is left out.
+    """
     return {
-        m: f"{p.name}@{p.host}" for m, p in sorted(configured(models, environ).items())
+        m: {
+            "provider": p.name,
+            "base_url": str(
+                httpx.URL(p.base_url).copy_with(
+                    username=None, password=None, query=None
+                )  # fmt: skip
+            ),
+            "requests_per_minute": p.requests_per_minute,
+            "extra_body": dict(p.extra_body),
+        }
+        for m, p in sorted(configured(models, environ).items())
     }

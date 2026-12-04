@@ -188,6 +188,7 @@ _PARTS = {
     "prompts": "the prompts",
     "digests": "the model digests (a model was pulled again)",
     "generation_options": "the generation options",
+    "providers": "the model providers or their settings",
     "dataset": "the dataset",
     "models": "the models",
     "selection": "the selection (documents, split, subset or variant)",
@@ -198,9 +199,12 @@ _PARTS = {
 
 
 def differences(old: dict, new: dict) -> list[str]:
-    """What differs between two fingerprints, in words."""
+    """What differs between two fingerprints, in words. Every key is
+    compared: one with no words here is named as it is."""
     out = []
-    for part, words in _PARTS.items():
+    extra = sorted((set(old) | set(new)) - set(_PARTS))
+    for part, words in [*_PARTS.items(), *((k, f"the fingerprint's {k!r}")
+                                           for k in extra)]:  # fmt: skip
         if old.get(part) != new.get(part):
             if part == "prompts":
                 a, b = old.get(part) or {}, new.get(part) or {}

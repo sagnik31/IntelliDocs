@@ -44,9 +44,30 @@ def test_a_role_names_its_provider_base_url_rate_and_extra_body():
     assert fallback.base_url == "http://127.0.0.1:8000/v1"
     assert fallback.requests_per_minute is None
     assert providers.describe(MODELS, environ) == {
-        "gemma4:e2b": "openai@127.0.0.1",
-        "qwen3.5:4b": "nvidia@integrate.api.nvidia.com",
+        "gemma4:e2b": {
+            "provider": "openai",
+            "base_url": "http://127.0.0.1:8000/v1",
+            "requests_per_minute": None,
+            "extra_body": {},
+        },
+        "qwen3.5:4b": {
+            "provider": "nvidia",
+            "base_url": "https://integrate.api.nvidia.com/v1",
+            "requests_per_minute": 10,
+            "extra_body": {"top_p": 1},
+        },
     }
+
+
+def test_a_description_holds_no_key_or_credentials():
+    environ = {
+        "MEDSUM_PRIMARY_PROVIDER": "openai",
+        "MEDSUM_PRIMARY_BASE_URL": "https://user:secret@host.example/v1?key=k1",
+        "OPENAI_API_KEY": "sk-not-in-the-fingerprint",
+    }
+    text = str(providers.describe(MODELS, environ))
+    assert "secret" not in text and "k1" not in text and "sk-not" not in text
+    assert "host.example/v1" in text
 
 
 def test_a_rate_of_zero_turns_spacing_off():
