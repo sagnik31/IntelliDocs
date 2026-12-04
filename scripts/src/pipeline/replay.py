@@ -45,6 +45,7 @@ from pipeline.nodes import (
     PARSE_MAX_TOKENS,
     lines_of,
     plain_text,
+    repair_prompt,
     repair_request,
 )
 from pipeline.prompts import (
@@ -173,8 +174,21 @@ def _transcriptions(cur, run_id: str, wanted: list[int]) -> list[PageTranscripti
 
 
 def _current(name: str, stored_hash: str) -> bool:
-    base = name.split("+")[0]
-    return base in FILES and prompt_hash(prompt(base)) == stored_hash
+    """Whether the step's prompt, rebuilt from the prompt files as the step
+    built it, hashes as it did: a repair's is the parse prompt with the
+    repair instructions (and notes), not the parse prompt alone."""
+    base, *rest = name.split("+")
+    if base not in FILES:
+        return False
+    if not rest:
+        text = prompt(base)
+    elif rest == ["repair_parse"]:
+        text = repair_prompt(base, "fixed")[1]
+    elif rest == ["repair_parse", "tools"]:
+        text = repair_prompt(base, "tools")[1]
+    else:
+        return False
+    return prompt_hash(text) == stored_hash
 
 
 def _json_text(reply: str | None) -> str:

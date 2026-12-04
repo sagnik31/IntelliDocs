@@ -660,6 +660,22 @@ def part_problems(state: GraphState) -> dict[int, list[str]]:
 PROBLEMS_OPEN, PROBLEMS_CLOSE = "<problems>", "</problems>"
 
 
+def repair_prompt(name: str, way: str) -> tuple[str, str]:
+    """
+    The repair step's prompt name and the text it stores and hashes: the
+    parse prompt `name`, the repair instructions, and with tools (`way`
+    "tools") the notes on reading and on the final reply. Replay rebuilds
+    the same text to tell whether the prompt files changed since.
+    """
+    text = prompt(name) + prompt("repair_parse")
+    if way == "tools":
+        return (
+            f"{name}+repair_parse+tools",
+            text + tool_repair.READING_NOTE + tool_repair.FINAL_NOTE,
+        )
+    return f"{name}+repair_parse", text
+
+
 def repair_request(instructions: str, lines: list[str]) -> str:
     """
     The repair's user message: its instructions, then the problem lines
@@ -740,14 +756,7 @@ def repair(state: GraphState) -> dict:
     way = tool_repair.variant()
     instructions = prompt("repair_parse")
     step = _step()
-    if way == "tools":
-        step.set_prompt(
-            f"{name}+repair_parse+tools",
-            prompt(name) + instructions + tool_repair.READING_NOTE
-            + tool_repair.FINAL_NOTE,
-        )  # fmt: skip
-    else:
-        step.set_prompt(f"{name}+repair_parse", prompt(name) + instructions)
+    step.set_prompt(*repair_prompt(name, way))
     plan = {p.index: p for p in parse_parts(state)}
     by_index = {r.index: r for r in state.get("part_results", [])}
     attempt = state.get("parse_attempts", 0) + 1

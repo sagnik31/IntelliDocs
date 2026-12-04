@@ -295,6 +295,18 @@ def test_an_edited_prompt_file_is_noted(db, ran, model_client):
     assert "(changed in the prompt files since)" in replay_mod.report(r)
 
 
+@pytest.mark.parametrize("way", ["fixed", "tools"])
+def test_an_unchanged_repair_prompt_is_current_and_an_edited_one_is_not(way):
+    from pipeline.nodes import repair_prompt
+
+    name, text = repair_prompt("parse_lab_report", way)
+    assert name.startswith("parse_lab_report+repair_parse")
+    assert replay_mod._current(name, prompt_hash(text))
+    older = prompt("parse_lab_report") + "an older repair instruction"
+    assert not replay_mod._current(name, prompt_hash(older))
+    assert not replay_mod._current(name, prompt_hash(prompt("parse_lab_report")))
+
+
 def test_the_command_exits_by_whether_the_reply_changed(ran, model_client, capsys):
     model_client.replies[PRIMARY] = [page_text(DOC)]
     assert replay_mod.main([ran["transcribe"]]) == 0
