@@ -292,6 +292,9 @@ func (l *Launcher) Start(ctx context.Context) error {
 	} else if made {
 		l.logf("created the owner account")
 	}
+	if err := l.rebaseUploads(ctx); err != nil {
+		return l.fail(Failure(FixDatabase, err))
+	}
 	l.state.Version = l.o.Version
 	if err := SaveState(L.StateFile(), l.state); err != nil {
 		return l.fail(Failure(FixDataFolder, err))

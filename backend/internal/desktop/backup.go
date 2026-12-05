@@ -16,6 +16,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"backend/internal/db"
 	"backend/internal/migrate"
 )
 
@@ -61,6 +62,9 @@ type backupDB interface {
 	// Prepare brings a restored database to this build: pending
 	// migrations, the roles and their passwords, the owner account.
 	Prepare(ctx context.Context) error
+	// RebaseUploads points documents stored under another folder at the
+	// file of the same name in root, when it is there (db.RebaseUploads).
+	RebaseUploads(ctx context.Context, root string) (int, error)
 }
 
 // liveDB is backupDB on the launcher's cluster.
@@ -113,6 +117,30 @@ func (d liveDB) Prepare(ctx context.Context) error {
 	}
 	_, err = EnsureOwner(ctx, d.l.pg, d.l.secrets, OwnerName(), d.l.o.Now())
 	return err
+}
+
+func (d liveDB) RebaseUploads(ctx context.Context, root string) (int, error) {
+	store, err := db.New(ctx, d.l.pg.SuperURL(DatabaseName))
+	if err != nil {
+		return 0, err
+	}
+	defer store.Close()
+	return store.RebaseUploads(ctx, root)
+}
+
+// rebaseUploads points the documents at this data folder's uploads: a
+// folder copied to another account or computer, or a backup restored from
+// one, names the uploads folder where it was made. Only the count is
+// logged. See docs/adr/0014-desktop-release.md.
+func (l *Launcher) rebaseUploads(ctx context.Context) error {
+	n, err := l.backupDB().RebaseUploads(ctx, l.o.Layout.Uploads())
+	if err != nil {
+		return err
+	}
+	if n > 0 {
+		l.logf("pointed %d documents at this folder's uploads", n)
+	}
+	return nil
 }
 
 // LatestMigration is the newest migration this build ships.
@@ -363,6 +391,9 @@ func (l *Launcher) restoreFrom(ctx context.Context, name string) error {
 	// Already in the backup made first.
 	if err := os.RemoveAll(old); err != nil {
 		l.logf("restore: couldn't remove %s: %v", old, err)
+	}
+	if err := l.rebaseUploads(ctx); err != nil {
+		return fmt.Errorf("pointing the documents at the restored uploads: %w", err)
 	}
 	return nil
 }

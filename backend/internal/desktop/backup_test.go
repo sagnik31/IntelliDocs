@@ -17,6 +17,7 @@ type fakeBackupDB struct {
 	version     int
 	calls       []string
 	recreateErr error
+	rebaseRoot  string // the folder RebaseUploads was last given
 }
 
 func (d *fakeBackupDB) SchemaVersion(context.Context) (int, error) {
@@ -38,6 +39,14 @@ func (d *fakeBackupDB) Prepare(context.Context) error {
 	defer d.mu.Unlock()
 	d.calls = append(d.calls, "prepare")
 	return nil
+}
+
+func (d *fakeBackupDB) RebaseUploads(_ context.Context, root string) (int, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.calls = append(d.calls, "rebase")
+	d.rebaseRoot = root
+	return 0, nil
 }
 
 func (d *fakeBackupDB) called() string {
@@ -211,8 +220,10 @@ func TestRestoreBacksUpFirstThenReplacesTheDatabaseAndTheUploads(t *testing.T) {
 	if readFile(t, filepath.Join(up, "a.pdf")) != "first" || readFile(t, filepath.Join(up, "new.pdf")) != "" {
 		t.Error("the uploads aren't the backup's")
 	}
-	if got := db.called(); got != "version,version,recreate,prepare" {
-		t.Errorf("database calls: %s", got)
+	// The documents are pointed at this folder's uploads once they are in
+	// place, as a backup from another computer names its own.
+	if got := db.called(); got != "version,version,recreate,prepare,rebase" || db.rebaseRoot != up {
+		t.Errorf("database calls: %s (rebase of %q)", got, db.rebaseRoot)
 	}
 	var restored bool
 	for _, c := range r.ranCmds() {
@@ -249,6 +260,19 @@ func TestRestoreBacksUpFirstThenReplacesTheDatabaseAndTheUploads(t *testing.T) {
 	}
 	if fileExists(up+".replaced") || fileExists(up+".restoring") {
 		t.Error("a temporary uploads folder is left")
+	}
+}
+
+// Every start points the documents at this data folder's uploads, after the
+// migrations, so a folder moved to another account or computer still finds
+// its originals.
+func TestStartingPointsTheDocumentsAtThisFoldersUploads(t *testing.T) {
+	l, db := backupLauncher(t, &fakeRunner{})
+	if err := l.rebaseUploads(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if db.called() != "rebase" || db.rebaseRoot != l.o.Layout.Uploads() {
+		t.Errorf("calls %s, root %q", db.called(), db.rebaseRoot)
 	}
 }
 

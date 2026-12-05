@@ -4,6 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -242,4 +246,64 @@ func (s *Store) StoragePaths(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
+// RebaseUploads points every document whose file was stored under another
+// folder at the file of the same name in root, the current uploads folder,
+// when that file is there; it returns how many it changed. Uploads are
+// stored flat under a random name, so the name finds the file after the
+// data folder was moved to another account or restored under another root.
+// A row whose file isn't in root (an eval's dataset file, a file really
+// missing) is left alone. One transaction; the rows are locked as read.
+// See docs/adr/0014-desktop-release.md.
+func (s *Store) RebaseUploads(ctx context.Context, root string) (int, error) {
+	root = filepath.Clean(root)
+	changed := 0
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT id, storage_path FROM documents FOR UPDATE`)
+		if err != nil {
+			return err
+		}
+		type move struct{ id, path string }
+		var moves []move
+		for rows.Next() {
+			var id, path string
+			if err := rows.Scan(&id, &path); err != nil {
+				rows.Close()
+				return err
+			}
+			if sameDir(filepath.Dir(filepath.Clean(path)), root) {
+				continue
+			}
+			target := filepath.Join(root, filepath.Base(filepath.Clean(path)))
+			if fi, err := os.Lstat(target); err != nil || !fi.Mode().IsRegular() {
+				continue
+			}
+			moves = append(moves, move{id, target})
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		for _, m := range moves {
+			if _, err := tx.Exec(ctx, `UPDATE documents SET storage_path = $2 WHERE id = $1`, m.id, m.path); err != nil {
+				return err
+			}
+		}
+		changed = len(moves)
+		return nil
+	})
+	if err != nil {
+		return 0, err
+	}
+	return changed, nil
+}
+
+// sameDir compares two cleaned folder paths as the file system does:
+// ignoring case on Windows.
+func sameDir(a, b string) bool {
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
 }
