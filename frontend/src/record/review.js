@@ -241,6 +241,25 @@ export function reviewedCount(record) {
 // What to ask before reprocessing: a new run replaces the record, so its
 // reviews start again (docs/adr/0011-clinician-review.md), and on a CPU it
 // takes minutes a page.
+// The Insight panel after a review, by the state of its HTML: "current",
+// "updating" (read again after a saved review) or "failed" (that read
+// failed or came back without the HTML). Only the current HTML is shown,
+// never the page from before the review beside the reviewed values.
+// See docs/adr/0011-clinician-review.md.
+export function insightNotice(state) {
+  if (state === "updating") {
+    return { showHtml: false, text: "Updating the insight after the review…", retry: false };
+  }
+  if (state === "failed") {
+    return {
+      showHtml: false,
+      text: "The review was saved, but the insight could not be loaded again.",
+      retry: true,
+    };
+  }
+  return { showHtml: true, text: null, retry: false };
+}
+
 export function reprocessQuestion(record) {
   const n = reviewedCount(record);
   const lost =

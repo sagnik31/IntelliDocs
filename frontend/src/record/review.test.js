@@ -15,6 +15,7 @@ import {
   currentValue,
   flaggedCount,
   headerTarget,
+  insightNotice,
   isPdfName,
   needsAttention,
   originalFileUrl,
@@ -207,4 +208,18 @@ test("only a clinician makes a document ready; a run that passed its checks stay
   assert.equal(pageStatus("needs_review"), "needs_review");
   assert.equal(pageStatus("processing"), null);
   assert.equal(pageStatus("failed"), null);
+});
+
+test("after a review the insight is shown only once it is read again", () => {
+  assert.deepEqual(insightNotice("current"), { showHtml: true, text: null, retry: false });
+  assert.deepEqual(insightNotice("updating"), {
+    showHtml: false,
+    text: "Updating the insight after the review…",
+    retry: false,
+  });
+  assert.deepEqual(insightNotice("failed"), {
+    showHtml: false,
+    text: "The review was saved, but the insight could not be loaded again.",
+    retry: true,
+  });
 });

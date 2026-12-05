@@ -20,6 +20,7 @@ import {
   auditProgress,
   awaitsSignOff,
   flaggedCount,
+  insightNotice,
   isPdfName,
   pageStatus,
   reprocessQuestion,
@@ -78,6 +79,8 @@ function InsightPage() {
   // Counts the requests for the page's HTML after a review, so that only
   // the latest one is shown.
   const htmlRequest = useRef(0);
+  // The Insight HTML after a review: "current", "updating" or "failed".
+  const [insightState, setInsightState] = useState("current");
   const auditing = audit !== null && !auditDone;
   const auditLeft = audit?.unreviewed?.length ?? 0;
   // The original upload beside the transcription; always on in review mode.
@@ -103,6 +106,7 @@ function InsightPage() {
     let timer;
 
     htmlRequest.current += 1;
+    setInsightState("current");
     setLoading(true);
     setError(null);
     setFailure("");
@@ -213,14 +217,32 @@ function InsightPage() {
       setSaving(false);
     }
     setReviewed((n) => n + 1);
+    reloadInsight();
+  }
+
+  // Read the page's HTML again after a review. Until the latest read brings
+  // it, the panel shows a notice instead of the HTML from before.
+  function reloadInsight() {
     htmlRequest.current += 1;
     const request = htmlRequest.current;
+    setInsightState("updating");
     getInsight(id)
       .then((data) => {
-        if (data?.insights_html && request === htmlRequest.current) setInsight(data.insights_html);
+        if (request !== htmlRequest.current) return;
+        if (data?.insights_html) {
+          setInsight(data.insights_html);
+          setInsightState("current");
+        } else {
+          setInsightState("failed");
+        }
       })
-      .catch((err) => console.error(err)); // the next load shows it
+      .catch((err) => {
+        console.error(err);
+        if (request === htmlRequest.current) setInsightState("failed");
+      });
   }
+
+  const notice = insightNotice(insightState);
 
   async function handleFinishAudit() {
     setAuditError(null);
@@ -384,9 +406,23 @@ function InsightPage() {
           <h2 className="text-sm font-semibold text-slate-700 mb-2">
             Insight
           </h2>
-          <div className="bg-slate-50 border border-slate-200 rounded-md">
-            <HtmlFrame html={insight} title="Document insight" />
-          </div>
+          {notice.showHtml ? (
+            <div className="bg-slate-50 border border-slate-200 rounded-md">
+              <HtmlFrame html={insight} title="Document insight" />
+            </div>
+          ) : (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-md px-3 py-2">
+              {notice.text}
+              {notice.retry && (
+                <>
+                  {" "}
+                  <button type="button" onClick={reloadInsight} className="text-blue-600 hover:underline font-medium">
+                    Load it again
+                  </button>
+                </>
+              )}
+            </p>
+          )}
           {/* Not while reviewing: a new run discards the reviews. */}
           {canReprocess && !reviewing && (
             <button
