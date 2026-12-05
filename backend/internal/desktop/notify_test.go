@@ -71,6 +71,26 @@ func TestTheNotifierAnnouncesEachEndedDocumentOnceAndNothingFromBeforeItStarted(
 	}
 }
 
+// A document processed again that ends in the same status is announced
+// again; the same ending, returned by overlapping asks, only once.
+func TestAReprocessedDocumentIsAnnouncedAgainInTheSameStatus(t *testing.T) {
+	t0 := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	ev := func(at time.Duration) DocumentEvent {
+		return DocumentEvent{DocumentID: "a", Status: "needs_review", At: t0.Add(at)}
+	}
+	f := &fakeEvents{
+		answers: [][]DocumentEvent{nil, {ev(time.Second)}, {ev(time.Second)}, {ev(7 * time.Second)}, {ev(7 * time.Second)}},
+		nows:    []time.Time{t0, t0.Add(5 * time.Second), t0.Add(6 * time.Second), t0.Add(10 * time.Second), t0.Add(15 * time.Second)},
+	}
+	n := f.notifier()
+	for range f.answers {
+		n.Poll(context.Background())
+	}
+	if len(f.shown) != 2 {
+		t.Fatalf("shown %d toasts, want one for each run: %+v", len(f.shown), f.shown)
+	}
+}
+
 func TestTheNotifierKeepsQuietWhileTheAPIIsDown(t *testing.T) {
 	var logged int
 	f := &fakeEvents{err: errors.New("connection refused")}

@@ -40,7 +40,8 @@ const NotifyEvery = 5 * time.Second
 const notifyOverlap = 2 * time.Minute
 
 // DocumentEvent is a document whose processing ended: an id, a status and
-// when, as the API's /internal/desktop/document-events answers.
+// when, as the API's /internal/desktop/document-events answers. The time is
+// when that run ended, so a document and a time name one ending.
 type DocumentEvent struct {
 	DocumentID string    `json:"document_id"`
 	Status     string    `json:"status"`
@@ -94,7 +95,7 @@ type Notifier struct {
 	started bool
 	start   time.Time // the first answer's time: nothing before it is shown
 	next    time.Time
-	shown   map[string]string // document id -> the status last shown
+	shown   map[string]time.Time // document id -> when the ending last shown happened
 	failing bool
 }
 
@@ -123,7 +124,7 @@ func (n *Notifier) Poll(ctx context.Context) {
 	n.failing = false
 	if !n.started {
 		n.started, n.start, n.next = true, now, now
-		n.shown = map[string]string{}
+		n.shown = map[string]time.Time{}
 		return
 	}
 	if now.After(n.next) {
@@ -131,15 +132,17 @@ func (n *Notifier) Poll(ctx context.Context) {
 	}
 	var fresh []DocumentEvent
 	for _, e := range events {
-		if !e.At.After(n.start) || n.shown[e.DocumentID] == e.Status {
+		// Keyed by the ending's time, not its status: a document processed
+		// again that ends as it did before is a new ending to announce.
+		if !e.At.After(n.start) || n.shown[e.DocumentID].Equal(e.At) {
 			continue
 		}
-		n.shown[e.DocumentID] = e.Status
+		n.shown[e.DocumentID] = e.At
 		fresh = append(fresh, e)
 	}
 	if len(n.shown) > 10000 {
 		// Only the overlap needs remembering; start again from this answer.
-		n.shown = map[string]string{}
+		n.shown = map[string]time.Time{}
 		n.start = now
 	}
 	t, ok := ToastFor(fresh)
