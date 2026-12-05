@@ -1,6 +1,6 @@
 # 0003. Printed values from the model, derived values from code, in one versioned record
 
-- **Status:** Accepted, 2026-11-07. Built.
+- **Status:** Accepted, 2026-11-07. Built. Amended 2026-12-05 by [0018](0018-domain-packs.md): the printed/derived split, the versioned record and its provenance are the core's rule for every domain pack; the record, units, flags and dates below are the medical pack's.
 
 ## Context
 

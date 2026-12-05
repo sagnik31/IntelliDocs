@@ -1,6 +1,6 @@
 # 0001. Extract and display for hospital staff; never infer
 
-- **Status:** Accepted, 2026-11-07 and 2026-11-08; scope settled 2026-11-13. Built; patients became records of their own, shared by an organisation's clinicians, on 2026-11-14 ([0010](0010-staff-access-and-security.md)).
+- **Status:** Accepted, 2026-11-07 and 2026-11-08; scope settled 2026-11-13. Built; patients became records of their own, shared by an organisation's clinicians, on 2026-11-14 ([0010](0010-staff-access-and-security.md)). Amended 2026-12-05 by [0018](0018-domain-packs.md): extract and display, and never infer, is the rule of every domain pack; what this record says about patients, clinicians and medical codes is the medical pack's.
 
 ## Context
 

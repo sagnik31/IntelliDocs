@@ -1,6 +1,6 @@
 # 0007. Document pages and the patient summary are built by code, with one checked model overview
 
-- **Status:** Accepted, 2026-11-09 (summary rules) and 2026-11-12 (built); layout kept as built, 2026-11-13; the overview must name allergies and the latest prescription, and has no fallback model, 2026-11-23 ([0013](0013-model-choice-after-the-first-live-evals.md)).
+- **Status:** Accepted, 2026-11-09 (summary rules) and 2026-11-12 (built); layout kept as built, 2026-11-13; the overview must name allergies and the latest prescription, and has no fallback model, 2026-11-23 ([0013](0013-model-choice-after-the-first-live-evals.md)). Amended 2026-12-05 by [0018](0018-domain-packs.md): every domain pack's pages are built by code under these rules; the document page, the patient summary and its overview are the medical pack's.
 
 ## Context
 

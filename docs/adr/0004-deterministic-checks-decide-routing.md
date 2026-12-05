@@ -1,6 +1,6 @@
 # 0004. Deterministic checks decide what a clinician must review
 
-- **Status:** Accepted, 2026-11-07 (validators) and 2026-11-09 (signals); checks added 2026-11-13; validator 10 and LC-19 added 2026-11-17; LC-20 added 2026-11-20; validators 11 and 12, LC-23 and LC-24 added 2026-11-23 ([0013](0013-model-choice-after-the-first-live-evals.md)); holes a code review found closed 2026-11-24. Built.
+- **Status:** Accepted, 2026-11-07 (validators) and 2026-11-09 (signals); checks added 2026-11-13; validator 10 and LC-19 added 2026-11-17; LC-20 added 2026-11-20; validators 11 and 12, LC-23 and LC-24 added 2026-11-23 ([0013](0013-model-choice-after-the-first-live-evals.md)); holes a code review found closed 2026-11-24. Built. Amended 2026-12-05 by [0018](0018-domain-packs.md): routing on deterministic checks, the severities and the signal kinds are the core's rule for every domain pack; the validators and signals listed here are the medical pack's, and each pack lists its own.
 
 ## Context
 

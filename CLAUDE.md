@@ -8,7 +8,7 @@ There are three services and one PostgreSQL database:
 
 - `frontend/`: a React SPA (Vite, :5173). It talks only to the Go API, with a session cookie.
 - `backend/`: the Go API (`net/http`, :8080). It handles accounts, sessions, uploads, permissions and the audit log, and forwards processing to the AI service with `X-Internal-Token`. The browser never calls the AI service.
-- `scripts/`: the Python AI service (FastAPI, :9000, bound to 127.0.0.1). It runs the document pipeline (a LangGraph graph), the patient summary and the MCP server against two local Ollama models: `qwen3.5:4b` (primary) and `gemma4:e2b` (fallback).
+- `scripts/`: the Python AI service (FastAPI, :9000, bound to 127.0.0.1). It runs the document pipeline (a LangGraph graph), the patient summary and the MCP server against two local Ollama models: `qwen3.5:4b` (primary) and `gemma4:e2b` (fallback). It is one domain-free agentic core plus domain packs, each a Python package in a static registry implementing one `DomainPack` protocol ([0018](docs/adr/0018-domain-packs.md)). The core speaks of a *case*; a pack keeps its own word for it (the medical pack's patient).
 - `db/schema.sql`: the whole current schema, written by hand; development and test databases load it. An installed database is upgraded by the numbered, forward-only files in `db/migrations/` (`medsumctl migrate`; [0014](docs/adr/0014-desktop-release.md)). To change the schema, edit `schema.sql` **and** add the next migration making the same change, in the same commit (a Go test compares the two catalogs), then run `python -m reset_db --yes` from `scripts/src`. Never edit a released migration. The least-privilege roles are in `db/ai_service_role.sql` and `db/api_role.sql`.
 
 Where to look in `scripts/src/`:
@@ -49,15 +49,15 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 
 ## Rules the code depends on
 
-Don't break these without a new or amended ADR.
+Don't break these without a new or amended ADR. They hold in every domain pack ([0018](docs/adr/0018-domain-packs.md)).
 
 - **Models transcribe and parse; code decides.** Derived values, flags, dates, routing to review and every page are code, never model output ([0001](docs/adr/0001-extract-and-display.md), [0003](docs/adr/0003-printed-and-derived-values.md), [0004](docs/adr/0004-deterministic-checks-decide-routing.md), [0007](docs/adr/0007-pages-built-by-code.md)).
-- **Never relax a check to make a document pass.** If a validator or signal looks wrong, report it with the evidence. Its catch rate is gated by `evals.faultcheck` and `scripts/evals/faultcheck_baseline.json`.
+- **Never relax a check to make a document pass.** If a validator or signal looks wrong, report it with the evidence. Each pack's catch rate is gated by `evals.faultcheck` against its own committed baseline.
 - **Every value cites its page and lines.** Nothing reaches a page or a tool answer without its citation ([0012](docs/adr/0012-shared-tool-layer.md)).
 - **All model calls go through `llm.py`.** Only the two configured models are used, each on its provider (Ollama on this machine by default; `providers.py`), and a cloud model only ever sees synthetic documents ([0005](docs/adr/0005-local-models-with-fallback.md)).
-- **Patient data stays out of logs, telemetry and audit details.** These hold ids, counts and field names, never values or names. A finding's telemetry copy is masked where it is written; the record keeps the finding whole, values and all, for the clinician who reviews it. Organisation scope is enforced in the SQL of every query, not in handlers, and every read of patient data writes an audit row ([0008](docs/adr/0008-patient-data-protection.md), [0010](docs/adr/0010-staff-access-and-security.md)).
+- **Patient data, and every pack's case data, stays out of logs, telemetry and audit details.** These hold ids, counts and field names, never values or names. A finding's telemetry copy is masked where it is written; the record keeps the finding whole, values and all, for the clinician who reviews it. Organisation scope is enforced in the SQL of every query, not in handlers, and every read of patient data writes an audit row ([0008](docs/adr/0008-patient-data-protection.md), [0010](docs/adr/0010-staff-access-and-security.md)).
 - **Runs are durable and traceable.** Every step, prompt hash, model and reply is stored, and every write checks that the worker still holds its job's lease ([0006](docs/adr/0006-durable-traceable-runs.md)).
-- **The three services stay consistent in every commit.** A status, field or route added in one lands with its counterpart in the others.
+- **The three services stay consistent in every commit.** A status, field or route added in one lands with its counterpart in the others. A domain is chosen when its case is created; the Go API and the React app know a pack only where a person uses it.
 
 ## How to work here
 

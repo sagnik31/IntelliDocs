@@ -1,6 +1,6 @@
 # 0012. One read-only tool layer, used in-process and served over MCP through the API
 
-- **Status:** Accepted, 2026-11-15. Built; the client eval (`evals/mcp_eval.py`) is built but not run yet.
+- **Status:** Accepted, 2026-11-15. Built; the client eval (`evals/mcp_eval.py`) is built but not run yet. Amended 2026-12-05 by [0018](0018-domain-packs.md): the tool layer, its citation format and the MCP server's shell are the core's; the tools over a record's items read through the document's domain pack, and `find_patients` and `find_values` are the medical pack's.
 
 ## Context
 

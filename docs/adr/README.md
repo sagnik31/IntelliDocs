@@ -20,7 +20,8 @@ Why Med-Sum is built the way it is: the decisions the rest of the design follows
 | [0014](0014-desktop-release.md) | A Windows desktop release: the whole stack on the user's machine, one local user, real schema migrations | Accepted, 2026-11-29; built; amended 2026-11-30 (its own window, the desktop as the product, notifications, backups), built; amended 2026-12-01 (the workflow publishes, a new version every run) |
 | [0015](0015-patient-records-on-the-desktop.md) | Patient records on the desktop: one list of every document, deleting hides, the MRN is optional, records can be exported | Accepted, 2026-11-30; built |
 | [0016](0016-updates-from-the-app.md) | Updates from the app: only when asked, from the published GitHub release, signed, backed up first | Accepted, 2026-12-01; built; no real update installed yet; amended 2026-12-01 (the workflow publishes) and 2026-12-05 (the installer checked again before it starts) |
-| [0017](0017-questions-on-a-patients-records.md) | Questions about a patient's records: answers from the records only, each cited and checked by code before it is shown | Accepted, 2026-12-04; built; amended 2026-12-05; second live eval 2026-12-05 met all 4 targets, Experimental label removed |
+| [0017](0017-questions-on-a-patients-records.md) | Questions about a patient's records: answers from the records only, each cited and checked by code before it is shown | Accepted, 2026-12-04; built; amended 2026-12-05 (and by 0018); second live eval 2026-12-05 met all 4 targets, Experimental label removed |
+| [0018](0018-domain-packs.md) | One agentic core with domain packs: medicine is one pack, invoices the second | Accepted, 2026-12-05, delegated by the owner; to be reviewed |
 
 Where patient data lives and the threats considered are on the [data-flow page](../data-and-threats.md).
 
