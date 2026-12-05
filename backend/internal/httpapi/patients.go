@@ -225,11 +225,14 @@ func checkPatientFields(f db.PatientFields, today time.Time) string {
 		return `sex must be "F", "M" or "O"`
 	}
 	if f.DateOfBirth != nil {
-		dob, err := time.Parse("2006-01-02", *f.DateOfBirth)
+		// Compared as calendar dates in the API's time zone: today's date
+		// is a valid birth date from its first minute to its last.
+		dob, err := time.ParseInLocation("2006-01-02", *f.DateOfBirth, today.Location())
 		if err != nil {
 			return "date_of_birth must be a date, YYYY-MM-DD"
 		}
-		if dob.After(today) {
+		y, m, d := today.Date()
+		if dob.After(time.Date(y, m, d, 0, 0, 0, 0, today.Location())) {
 			return "date_of_birth is in the future"
 		}
 	}

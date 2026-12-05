@@ -432,3 +432,27 @@ func TestPatientSummaryReportsAnUnavailableAIService(t *testing.T) {
 		t.Errorf("status = %d, want 502", rec.Code)
 	}
 }
+
+// A date of birth is compared with today's date where the API runs, not
+// with UTC midnight against the clock.
+func TestADateOfBirthIsCheckedAgainstTheLocalDate(t *testing.T) {
+	dob := func(s string) db.PatientFields {
+		return db.PatientFields{FullName: "A", DateOfBirth: &s}
+	}
+	ist := time.FixedZone("IST", 5*3600+1800)
+	early := time.Date(2026, 12, 5, 1, 0, 0, 0, ist)
+	if msg := checkPatientFields(dob("2026-12-05"), early); msg != "" {
+		t.Errorf("today's date at 01:00 IST refused: %s", msg)
+	}
+	if msg := checkPatientFields(dob("2026-12-06"), early); msg == "" {
+		t.Error("tomorrow's date accepted at 01:00 IST")
+	}
+	west := time.FixedZone("UTC-8", -8*3600)
+	evening := time.Date(2026, 12, 4, 20, 0, 0, 0, west)
+	if msg := checkPatientFields(dob("2026-12-05"), evening); msg == "" {
+		t.Error("tomorrow's date accepted at 20:00 in UTC-8")
+	}
+	if msg := checkPatientFields(dob("2026-12-04"), evening); msg != "" {
+		t.Errorf("today's date at 20:00 in UTC-8 refused: %s", msg)
+	}
+}
