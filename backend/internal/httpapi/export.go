@@ -46,9 +46,9 @@ type exportEntry struct {
 	Original     string    `json:"original,omitempty"` // file names inside the folder; empty when absent
 	// OriginalMissing marks a document whose original file couldn't be read
 	// when the export was made: kept in the export, but not complete.
-	OriginalMissing bool `json:"original_missing,omitempty"`
-	Page         string    `json:"page,omitempty"`
-	Record       string    `json:"record,omitempty"`
+	OriginalMissing bool   `json:"original_missing,omitempty"`
+	Page            string `json:"page,omitempty"`
+	Record          string `json:"record,omitempty"`
 }
 
 // exportDoc is a document ready to be written: its open original (nil when
