@@ -30,7 +30,11 @@ function ReplayResult({ documentId, stepId }) {
         if (!cancelled) setState(next);
       } catch (err) {
         if (!isTransient(err)) {
-          if (!cancelled) setError(err);
+          // Stop waiting, so Replay can be pressed again beside the error.
+          if (!cancelled) {
+            setError(err);
+            setState(null);
+          }
           return;
         }
       }

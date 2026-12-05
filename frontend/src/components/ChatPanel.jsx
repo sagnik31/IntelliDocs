@@ -7,7 +7,6 @@ import {
   deleteChat,
   fetchChat,
   fetchChats,
-  isTransient,
   pollChatTurn,
 } from "../api/client.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
@@ -23,6 +22,7 @@ import {
   isOpen,
   leftOutNote,
   patchTurn,
+  pollFailure,
   withAskedTurn,
 } from "../record/chat.js";
 
@@ -67,21 +67,29 @@ function ChatPanel({ patientId, documentId = null }) {
   // answer's delivery.
   useEffect(() => {
     if (!conv || !pending) return;
+    const convId = conv.id;
+    const turnId = pending.id;
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const turn = await pollChatTurn(conv.id, pending.id);
+        const turn = await pollChatTurn(convId, turnId);
         if (cancelled) return;
-        setConv((c) =>
-          c && c.id === conv.id
-            ? { ...c, turns: c.turns.map((t) => (t.id === turn.id ? { ...t, ...turn } : t)) }
-            : c
-        );
+        setConv((c) => patchTurn(c, convId, turn.id, turn));
         if (!isOpen(turn)) loadList();
       } catch (err) {
         if (cancelled) return;
-        if (!isTransient(err)) setError(err);
-        else setConv((c) => (c ? { ...c, turns: [...c.turns] } : c)); // try again
+        const failure = pollFailure(err);
+        if (failure === "retry") {
+          setConv((c) => (c ? { ...c, turns: [...c.turns] } : c)); // try again
+          return;
+        }
+        setError(err);
+        if (failure === "gone") {
+          setConv((c) => (c && c.id === convId ? null : c));
+          loadList();
+        } else {
+          setConv((c) => patchTurn(c, convId, turnId, { status: "lost" }));
+        }
       }
     }, POLL_MS);
     return () => {

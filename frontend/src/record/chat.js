@@ -4,6 +4,7 @@
 // these chips, never as Markdown, HTML, links or images, so text a
 // document plants for the model can't make the window fetch anything.
 // See docs/adr/0017-questions-on-a-patients-records.md.
+import { isTransient } from "../api/request.js";
 import { citeLink } from "./recordView.js";
 
 export const FOOTER = "Answers quote the records; they are not medical advice.";
@@ -18,6 +19,8 @@ export const OUTCOMES = {
   timed_out: "Couldn't answer in time.",
   failed: "Couldn't give a checked answer.",
   cancelled: "Cancelled.",
+  // Set by the panel, never by the server: a poll failed for good.
+  lost: "Lost track of this question. Open the conversation again to see whether it was answered.",
 };
 
 const REVIEW = {
@@ -30,6 +33,15 @@ const REVIEW = {
 
 export function reviewLabel(state) {
   return REVIEW[state] ?? REVIEW.unread;
+}
+
+// What to do when polling a question fails: "retry" a transient failure,
+// treat the conversation as "gone" on a 404 (deleted, say in another tab),
+// and mark the question "lost" on any other refusal, so the panel stops
+// waiting and Ask is released.
+export function pollFailure(err) {
+  if (isTransient(err)) return "retry";
+  return err.status === 404 ? "gone" : "lost";
 }
 
 export function isOpen(turn) {

@@ -1,6 +1,7 @@
 // Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { ApiError } from "../api/request.js";
 import {
   OUTCOMES,
   answerParts,
@@ -11,6 +12,7 @@ import {
   isOpen,
   leftOutNote,
   patchTurn,
+  pollFailure,
   withAskedTurn,
 } from "./chat.js";
 
@@ -79,7 +81,7 @@ test("a chip's label and link point at the cited lines", () => {
 });
 
 test("every outcome but an answer has its fixed sentence", () => {
-  for (const s of ["abstained", "refused", "unavailable", "timed_out", "failed", "cancelled"]) {
+  for (const s of ["abstained", "refused", "unavailable", "timed_out", "failed", "cancelled", "lost"]) {
     assert.ok(OUTCOMES[s], s);
   }
   assert.equal(isOpen({ status: "running" }), true);
@@ -117,4 +119,13 @@ test("an asked question's answer goes only to the conversation it was sent from"
   assert.equal(withAskedTurn(b, "A", { conversation_id: "A" }, turn), b);
   assert.equal(withAskedTurn(b, null, { conversation_id: "N" }, turn), b);
   assert.equal(withAskedTurn(null, "A", { conversation_id: "A" }, turn), null);
+});
+
+test("a poll that fails for good says whether the question is gone or lost", () => {
+  assert.equal(pollFailure(new ApiError(404, "not found")), "gone");
+  assert.equal(pollFailure(new ApiError(403, "forbidden")), "lost");
+  assert.equal(pollFailure(new ApiError(503, "unavailable")), "retry");
+  assert.equal(pollFailure(new TypeError("Failed to fetch")), "retry");
+  assert.equal(isOpen({ status: "lost" }), false);
+  assert.match(OUTCOMES.lost, /^Lost track of this question\./);
 });
