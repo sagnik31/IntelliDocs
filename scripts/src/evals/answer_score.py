@@ -120,12 +120,22 @@ def _located_and_correct(
     answer: str, session: Session, expected: Expected
 ) -> tuple[bool, bool]:
     locating = [q for q in citations_in(answer) if locates(q, session, expected)]
-    correct = whole_word(expected.value, without_citations(answer)) and any(
-        overlaps(q, cite) and whole_word(expected.value, text)
+    correct = _holds(expected.value, without_citations(answer)) and any(
+        overlaps(q, cite) and _holds(expected.value, text)
         for q in locating
         for cite, text in session.entries
     )
     return bool(locating), correct
+
+
+def _holds(value: str, text: str) -> bool:
+    """Whether `text` gives `value`: its numbers, read as the answer check
+    reads them ("less than 0.5" is "< 0.5", and neither is "0.5"), or the
+    value's words as a whole ("Nil", "Positive")."""
+    want = values_in_order(value)
+    if not want:
+        return whole_word(value, text)
+    return set(want) <= numbers(text)
 
 
 def asserts(

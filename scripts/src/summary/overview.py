@@ -143,6 +143,31 @@ def _norm(text: str) -> str:
 
 # A comparator is part of the number it qualifies: "< 1.6" is not 1.6.
 _COMPARED = re.compile(r"([<>≤≥])\s*/?\s*(=?)\s*(?=\d)")
+# A comparator written in words is the same comparator: "less than 0.5" is
+# "<0.5", as printed, and not the 0.5 a line printing "0.5" holds. The
+# longer phrases come first ("less than or equal to" before "less than").
+_WRITTEN = {
+    "less than or equal to": "≤",
+    "greater than or equal to": "≥",
+    "no more than": "≤",
+    "no less than": "≥",
+    "at most": "≤",
+    "at least": "≥",
+    "less than": "<",
+    "lower than": "<",
+    "below": "<",
+    "greater than": ">",
+    "more than": ">",
+    "higher than": ">",
+    "above": ">",
+}
+_WRITTEN_COMPARED = re.compile(
+    r"\b("
+    + "|".join(w.replace(" ", r"\s+") for w in _WRITTEN)
+    + r")\s+(?=[\d"
+    + _SIGN_MARK
+    + "])"
+)
 
 
 def _signed(text: str) -> str:
@@ -160,6 +185,7 @@ def _tokens(text: str) -> list[str]:
         lambda m: f" {m[1]}" if not m[2] else f" {'≤' if m[1] in '<≤' else '≥'}",
         _signed(_norm(text)).casefold(),
     )
+    text = _WRITTEN_COMPARED.sub(lambda m: " " + _WRITTEN[" ".join(m[1].split())], text)
     return [
         re.sub(r"['’]s$", "", t).replace(_SIGN_MARK, "-") for t in _TOKEN.findall(text)
     ]

@@ -994,6 +994,8 @@ def test_the_overview_keeps_a_qualified_value_qualified():
         assert not check(f"{name} is 1.6.", lines).follows_facts
         assert check(f"{name} {printed}.", lines).follows_facts
     assert not check(f"{name} < 1.6.", lines).follows_facts  # it is ≤
+    assert check(f"{name} is at most 1.6.", lines).follows_facts
+    assert not check(f"{name} is less than 1.6.", lines).follows_facts
 
 
 @pytest.mark.parametrize(

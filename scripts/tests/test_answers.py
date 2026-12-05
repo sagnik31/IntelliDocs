@@ -126,6 +126,52 @@ def test_the_tokenizer_keeps_a_minus_sign_but_not_a_range_dash(text, expected):
     assert numbers(text) == expected
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("CRP less than 0.5 mg/L", {"<0.5"}),
+        ("CRP below 0.5", {"<0.5"}),
+        ("eGFR greater than 90", {">90"}),
+        ("eGFR above  90", {">90"}),
+        ("at least 60", {"≥60"}),
+        ("no more than 2", {"≤2"}),
+        ("less than or equal to 3", {"≤3"}),
+        ("CRP 0.5", {"0.5"}),  # no comparator, no change
+        ("2 less than 5", {"2", "<5"}),
+        ("below the range", set()),
+    ],
+)
+def test_a_comparator_in_words_is_part_of_its_number(text, expected):
+    from summary.overview import numbers
+
+    assert numbers(text) == expected
+
+
+def _comparator_session() -> Session:
+    s = Session()
+    s.add(
+        {
+            "citations": [f"document:{DOC}#p1:37"],
+            "result": {
+                "hits": [
+                    {"text": "| CRP | < 0.5 | mg/L |", "cite": f"document:{DOC}#p1:37"}
+                ]
+            },
+        },
+        "raw",
+    )
+    return s
+
+
+def test_a_comparator_in_words_matches_the_printed_one_and_nothing_else():
+    s = _comparator_session()
+    cite = f"(document:{DOC}#p1:37)"
+    assert unknown_numbers("q", f"The CRP was less than 0.5 mg/L {cite}.", s) == []
+    assert unknown_numbers("q", f"The CRP was < 0.5 mg/L {cite}.", s) == []
+    assert unknown_numbers("q", f"The CRP was 0.5 mg/L {cite}.", s) == ["0.5"]
+    assert unknown_numbers("q", f"The CRP was above 0.5 mg/L {cite}.", s) == [">0.5"]
+
+
 def _signed_session() -> Session:
     s = Session()
     s.add(
@@ -191,3 +237,23 @@ def test_a_wrong_value_beside_a_returned_file_name_still_fails():
     s = _listed_session("d13_lab_report.pdf")
     answer = f"Hb in d13_lab_report.pdf was 14.1 (document:{DOC}#p1:4)"
     assert unknown_numbers("q", answer, s) == ["14.1"]
+
+
+@pytest.mark.parametrize(
+    "answer, correct",
+    [
+        ("The CRP was less than 0.5 mg/L ({c}).", True),
+        ("The CRP was < 0.5 mg/L ({c}).", True),
+        ("The CRP was <0.5 mg/L ({c}).", True),
+        ("The CRP was 0.5 mg/L ({c}).", False),  # the comparator is the value
+        ("The CRP was above 0.5 mg/L ({c}).", False),
+    ],
+)
+def test_a_qualified_value_is_correct_however_its_comparator_is_written(
+    answer, correct
+):
+    s = _comparator_session()
+    s.names[DOC] = "lab.pdf"
+    expected = Expected("< 0.5", "lab.pdf", 1, (37, 37), "CRP")
+    got = score("q", answer.format(c=f"document:{DOC}#p1:37"), s, expected)
+    assert got.correct is correct
