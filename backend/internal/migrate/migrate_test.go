@@ -299,16 +299,39 @@ func roleScripts(t *testing.T) []string {
 // so a change to schema.sql without its migration, or a migration that
 // does something else, fails here.
 func TestTheSchemaFileAndTheMigrationsBuildTheSameDatabase(t *testing.T) {
+	compareSchemaWithMigrations(t, filepath.Join(repoDB(t), "schema.sql"))
+}
+
+// A checkout that gives schema.sql Windows line endings compares the same:
+// the file is read as the migrations are, with CRLF made LF, so function
+// bodies and comments don't differ by a carriage return.
+func TestASchemaFileWithCRLFLineEndingsComparesTheSame(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(repoDB(t), "schema.sql"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	crlf := strings.ReplaceAll(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n", "\r\n")
+	path := filepath.Join(t.TempDir(), "schema.sql")
+	if err := os.WriteFile(path, []byte(crlf), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	compareSchemaWithMigrations(t, path)
+}
+
+func compareSchemaWithMigrations(t *testing.T, schemaPath string) {
+	t.Helper()
 	scripts := roleScripts(t)
 	fromFile := throwaway(t)
 	migrated := throwaway(t)
 	ctx := context.Background()
 
-	schema, err := os.ReadFile(filepath.Join(repoDB(t), "schema.sql"))
+	data, err := os.ReadFile(schemaPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := fromFile.Exec(ctx, string(schema), pgx.QueryExecModeSimpleProtocol); err != nil {
+	// Read as Load reads the migrations: a CRLF checkout is LF here.
+	schema := strings.ReplaceAll(string(data), "\r\n", "\n")
+	if _, err := fromFile.Exec(ctx, schema, pgx.QueryExecModeSimpleProtocol); err != nil {
 		t.Fatalf("load schema.sql: %v", err)
 	}
 	for _, p := range scripts {

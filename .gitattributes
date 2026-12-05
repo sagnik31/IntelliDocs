@@ -1,2 +1,4 @@
-# Migration files are hashed; keep them LF in every checkout.
+# Migration files are hashed, and schema.sql is compared with them; the role
+# scripts are run beside both. Keep every SQL file here LF in every checkout.
+db/*.sql text eol=lf
 db/migrations/*.sql text eol=lf
