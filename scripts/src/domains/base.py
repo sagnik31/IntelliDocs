@@ -121,6 +121,12 @@ class DomainPack(Protocol):
     def schema_files(self) -> dict[str, dict]:
         """The pack's JSON schemas by file name, committed under scripts/schemas/."""
 
+    def case_peers(self, records: list[Mapping]) -> list | None:
+        """
+        What validate's `peers` needs of the case's other documents, from
+        their stored records; None when the pack's checks need none.
+        """
+
     # --- identifiers masked in what leaves the stores -----------------
     def expected_identifiers(self, state: Mapping) -> list: ...
 

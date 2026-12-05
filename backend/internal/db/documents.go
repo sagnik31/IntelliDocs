@@ -18,8 +18,13 @@ import (
 // is found only through the caller's organisation (the patient's); a
 // deleted document (soft delete) is never returned.
 type Document struct {
-	ID             string    `json:"id"`
-	PatientID      string    `json:"patient_id"`
+	ID string `json:"id"`
+	// A document belongs to a patient (the medical pack) or to a case of
+	// another pack, never both (docs/adr/0018-domain-packs.md); Domain is
+	// the pack that reads it.
+	PatientID      string    `json:"patient_id,omitempty"`
+	CaseID         *string   `json:"case_id,omitempty"`
+	Domain         string    `json:"domain"`
 	UploadedBy     *string   `json:"uploaded_by"`      // the uploader's account; null for rows made without an upload
 	UploadedByName *string   `json:"uploaded_by_name"` // their name, for "uploaded by"
 	OriginalName   string    `json:"original_name"`
@@ -65,27 +70,30 @@ LEFT JOIN LATERAL (
     LIMIT 1) pr ON true`
 
 // duplicateOf is the SQL for a document row d's DuplicateOf: the earliest
-// other live document of the same patient with the same file hash.
+// other live document of the same patient or case with the same file hash.
 const duplicateOf = `(
     SELECT o.id FROM documents o
-    WHERE o.patient_id = d.patient_id AND o.sha256 = d.sha256 AND o.deleted_at IS NULL
+    WHERE (o.patient_id = d.patient_id OR o.case_id = d.case_id)
+      AND o.sha256 = d.sha256 AND o.deleted_at IS NULL
       AND (o.uploaded_at, o.id) < (d.uploaded_at, d.id)
     ORDER BY o.uploaded_at, o.id
     LIMIT 1)`
 
-const documentColumns = `d.id, d.patient_id, d.uploaded_by, u.full_name, d.original_name, d.content_type,
+const documentColumns = `d.id, COALESCE(d.patient_id::text, ''), d.case_id, p.domain, d.uploaded_by, u.full_name, d.original_name, d.content_type,
        d.storage_path, d.uploaded_at, d.updated_at, COALESCE(d.sha256, ''), ` + duplicateOf
 
-// documentFrom joins what every document query needs: the patient (for
-// the organisation) and the uploader (for the name).
+// documentFrom joins what every document query needs: its owner, the
+// patient or case (db/schema.sql's document_owners: the organisation,
+// whether the owner was deleted, the domain), and the uploader (for the
+// name).
 const documentFrom = `
 FROM documents d
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 LEFT JOIN staff_users u ON u.id = d.uploaded_by`
 
 func scanDocument(row pgx.Row, extra ...any) (*Document, error) {
 	var d Document
-	dest := append([]any{&d.ID, &d.PatientID, &d.UploadedBy, &d.UploadedByName, &d.OriginalName,
+	dest := append([]any{&d.ID, &d.PatientID, &d.CaseID, &d.Domain, &d.UploadedBy, &d.UploadedByName, &d.OriginalName,
 		&d.ContentType, &d.StoragePath, &d.UploadedAt, &d.UpdatedAt, &d.SHA256, &d.DuplicateOf}, extra...)
 	err := row.Scan(dest...)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -97,9 +105,11 @@ func scanDocument(row pgx.Row, extra ...any) (*Document, error) {
 	return &d, nil
 }
 
-// NewDocument is an uploaded file to record for a patient.
+// NewDocument is an uploaded file to record for a patient or, with
+// CaseID set instead, for a case.
 type NewDocument struct {
 	PatientID    string
+	CaseID       string
 	UploadedBy   string
 	OriginalName string
 	ContentType  string
@@ -120,30 +130,49 @@ func (s *Store) CreateDocument(ctx context.Context, orgID string, nd NewDocument
 	var doc *Document
 	committing := false
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		// Share-lock the live patient first. A delete holding the row waits
-		// this out, and one under way makes this wait and then read the
-		// deleted row, so no live document is left under a deleted patient.
-		// The INSERT's own read takes no lock: it would see the patient as
-		// it was and succeed once the delete commits.
+		// Share-lock the live patient (or case) first. A delete holding the
+		// row waits this out, and one under way makes this wait and then
+		// read the deleted row, so no live document is left under a deleted
+		// owner. The INSERT's own read takes no lock: it would see the owner
+		// as it was and succeed once the delete commits.
 		var id string
-		err := tx.QueryRow(ctx, `
+		if nd.CaseID != "" {
+			err := tx.QueryRow(ctx, `
+SELECT id FROM cases WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR SHARE`,
+				nd.CaseID, orgID).Scan(&id)
+			if err != nil {
+				return err
+			}
+			err = tx.QueryRow(ctx, `
+INSERT INTO documents (case_id, uploaded_by, original_name, content_type, storage_path, sha256)
+SELECT c.id, $3, $4, $5, $6, $7 FROM cases c WHERE c.id = $1 AND c.org_id = $2 AND c.deleted_at IS NULL
+RETURNING id`,
+				nd.CaseID, orgID, nd.UploadedBy, nd.OriginalName, nd.ContentType, nd.StoragePath, nd.SHA256,
+			).Scan(&id)
+			if err != nil {
+				return err
+			}
+		} else {
+			err := tx.QueryRow(ctx, `
 SELECT id FROM patients WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR SHARE`,
-			nd.PatientID, orgID).Scan(&id)
-		if err != nil {
-			return err
-		}
-		err = tx.QueryRow(ctx, `
+				nd.PatientID, orgID).Scan(&id)
+			if err != nil {
+				return err
+			}
+			err = tx.QueryRow(ctx, `
 INSERT INTO documents (patient_id, uploaded_by, original_name, content_type, storage_path, sha256)
 SELECT p.id, $3, $4, $5, $6, $7 FROM patients p WHERE p.id = $1 AND p.org_id = $2 AND p.deleted_at IS NULL
 RETURNING id`,
-			nd.PatientID, orgID, nd.UploadedBy, nd.OriginalName, nd.ContentType, nd.StoragePath, nd.SHA256,
-		).Scan(&id)
-		if err != nil {
-			return err
+				nd.PatientID, orgID, nd.UploadedBy, nd.OriginalName, nd.ContentType, nd.StoragePath, nd.SHA256,
+			).Scan(&id)
+			if err != nil {
+				return err
+			}
 		}
 		if err := writeAudit(ctx, tx, ev.about(id, nd.PatientID)); err != nil {
 			return err
 		}
+		var err error
 		if doc, err = getDocument(ctx, tx, orgID, id); err != nil {
 			return err
 		}
@@ -162,7 +191,7 @@ RETURNING id`,
 	return doc, nil
 }
 
-// GetDocument returns a live document of a live patient of the
+// GetDocument returns a live document of a live patient or case of the
 // organisation, or nil.
 func (s *Store) GetDocument(ctx context.Context, orgID, docID string) (*Document, error) {
 	return getDocument(ctx, s.pool, orgID, docID)
@@ -189,8 +218,13 @@ ORDER BY d.uploaded_at DESC, d.id`, patientID, orgID)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	return scanDocumentList(rows)
+}
 
+// scanDocumentList reads a document list: each row's document columns,
+// then its status and progress.
+func scanDocumentList(rows pgx.Rows) ([]Document, error) {
+	defer rows.Close()
 	docs := []Document{} // encodes as [] rather than null when empty
 	for rows.Next() {
 		var status string
@@ -219,8 +253,8 @@ func (s *Store) SoftDeleteDocument(ctx context.Context, orgID, docID, deletedBy 
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
 UPDATE documents d SET deleted_at = $4, deleted_by = $3, updated_at = $4
-FROM patients p
-WHERE d.id = $1 AND p.id = d.patient_id AND p.org_id = $2 AND d.deleted_at IS NULL`,
+FROM document_owners p
+WHERE d.id = $1 AND p.document_id = d.id AND p.org_id = $2 AND d.deleted_at IS NULL`,
 			docID, orgID, deletedBy, now)
 		if err != nil {
 			return err

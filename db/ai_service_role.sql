@@ -21,6 +21,9 @@
 --                      so the chat's other-patient rule reads the names of
 --                      the patient's own organisation only;
 --                      never writes them
+--   cases, document_owners  reads a document's case: its organisation,
+--                      its domain (which picks the pack) and whether it
+--                      was deleted; never a case's name, never writes
 --   patient_summaries  reads and writes (claims, results and failures)
 --   staff_users        reads id and full_name (who uploaded a document, kept
 --                      on its record); nothing else of an account
@@ -71,6 +74,8 @@ GRANT SELECT ON documents TO medsum_ai;
 GRANT UPDATE (extracted_markdown, updated_at) ON documents TO medsum_ai;
 
 GRANT SELECT (id, org_id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO medsum_ai;
+GRANT SELECT (id, org_id, domain, deleted_at) ON cases TO medsum_ai;
+GRANT SELECT ON document_owners TO medsum_ai;
 GRANT SELECT, INSERT, UPDATE ON patient_summaries TO medsum_ai;
 GRANT SELECT (id, full_name) ON staff_users TO medsum_ai;
 

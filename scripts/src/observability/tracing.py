@@ -106,12 +106,20 @@ def _ms_since(start: float) -> int:
 # Runs
 # -------------------------------------------------------------------
 def start_run(
-    document_id: str, graph_version: str, *, connect=None, claim=None
+    document_id: str,
+    graph_version: str,
+    *,
+    connect=None,
+    claim=None,
+    pack: str = "medical",
+    pack_version: str | None = None,
 ) -> "Run":
     """
     Insert a pipeline_runs row and return the run; use it as a context
     manager. `claim`, a job's claim (Run.claim), is checked in the insert's
     transaction and kept on the run, so no write of it goes unchecked.
+    `pack` and `pack_version` name the domain pack that reads the document,
+    stored on the run and in its log line (docs/adr/0018-domain-packs.md).
     """
     conn = _open(connect)
     commit, dirty = versions.run_code_version()
@@ -122,10 +130,11 @@ def start_run(
             db_schema = versions.db_schema_hash(cur)
             cur.execute(
                 "INSERT INTO pipeline_runs (document_id, graph_version,"
-                " code_version, code_dirty, schema_hash, db_schema_hash)"
-                " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id, trace_id",
+                " code_version, code_dirty, schema_hash, db_schema_hash,"
+                " pack, pack_version)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, trace_id",
                 (document_id, graph_version, commit, dirty,
-                 versions.output_schema_hash(), db_schema),
+                 versions.output_schema_hash(), db_schema, pack, pack_version),
             )  # fmt: skip
             run_id, trace_id = cur.fetchone()
     except BaseException:
@@ -142,6 +151,8 @@ def start_run(
                 "trace_id": run.trace_id,
                 "document_id": run.document_id,
                 "graph_version": graph_version,
+                "pack": pack,
+                "pack_version": pack_version,
             }
         },
     )

@@ -54,6 +54,10 @@ The rules about the run itself (an unreadable line, a page not fully read, a pro
 
 It caught 222 of 227 faults, and every clean document ends as expected. The five it misses are on documents built to fail that same check: the fault adds nothing the clean document didn't already raise.
 
+## Folders
+
+Invoices are uploaded to a folder, a *case* of the invoice pack (the medical pack's cases are patients). A folder lives in the `cases` table with its domain, which picks the pack that reads its documents; its routes are under `/cases` ([api.md](api.md)). When a document of a folder is processed, the AI service reads the records of the folder's other live invoices for the duplicate check, and the run records the pack's name and version (`pipeline_runs.pack`, `pack_version`). The documents list (`GET /documents`) and its review queue stay the patients'.
+
 ## Not built yet
 
 - **No recorded model replies.** The invoice prompts have not been run against a model, so there are no cassettes: `python -m evals.run --pack invoices --replay` says so and exits cleanly, and recording them is a live run.

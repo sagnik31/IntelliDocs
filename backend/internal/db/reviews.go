@@ -165,7 +165,7 @@ func (s *Store) ApplyReview(ctx context.Context, orgID, docID string, recordUpda
 		tag, err := tx.Exec(ctx, `
 UPDATE insights i
 SET html_insights = $3
-FROM documents d JOIN patients p ON p.id = d.patient_id
+FROM documents d JOIN document_owners p ON p.document_id = d.id
 WHERE i.document_id = $1 AND d.id = i.document_id AND p.org_id = $2
   AND d.deleted_at IS NULL AND i.status IN ('checks_passed', 'verified', 'needs_review')`,
 			docID, orgID, rv.HTML)
@@ -261,7 +261,7 @@ func (s *Store) SignOff(ctx context.Context, orgID, docID string, recordUpdatedA
 SELECT true
 FROM insights i
 JOIN documents d ON d.id = i.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE i.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
   AND i.status IN ('checks_passed', 'needs_review')
 FOR UPDATE OF i`, docID, orgID).Scan(&locked)
@@ -359,7 +359,7 @@ SELECT a.sampled_at, COALESCE(`+unreviewedHolders+`, '{}')
 FROM audit_samples a
 JOIN document_records r ON r.document_id = a.document_id AND r.run_id = a.run_id
 JOIN documents d ON d.id = a.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE a.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
   AND a.completed_at IS NULL`, docID, orgID).Scan(&a.SampledAt, &a.Unreviewed)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -390,7 +390,7 @@ func (s *Store) CompleteAudit(ctx context.Context, orgID, docID, userID string, 
 		err := tx.QueryRow(ctx, `
 SELECT true FROM insights i
 JOIN documents d ON d.id = i.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE i.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
   AND i.status = 'checks_passed'
 FOR UPDATE OF i`, docID, orgID).Scan(&held)
@@ -406,7 +406,7 @@ FOR UPDATE OF i`, docID, orgID).Scan(&held)
 SELECT COALESCE(`+unreviewedInAudit+`, 0), a.run_id::text
 FROM audit_samples a
 JOIN documents d ON d.id = a.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 JOIN document_records r ON r.document_id = a.document_id AND r.run_id = a.run_id
 WHERE a.document_id = $1 AND a.completed_at IS NULL
   AND p.org_id = $2 AND d.deleted_at IS NULL
@@ -460,7 +460,7 @@ func (s *Store) DocumentEvents(ctx context.Context, orgID string, since time.Tim
 SELECT d.id, i.status, i.updated_at
 FROM insights i
 JOIN documents d ON d.id = i.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE p.org_id = $1 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
   AND i.status IN ('checks_passed', 'needs_review', 'failed')
   AND i.updated_at > $2

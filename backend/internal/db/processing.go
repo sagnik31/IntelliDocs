@@ -49,7 +49,7 @@ SELECT v.run_id::text, v.graph_version, v.run_started_at, v.run_ended_at, v.end_
        v.model_calls, v.failures, v.error
 FROM document_processing_steps v
 JOIN documents d ON d.id = v.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE v.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
 ORDER BY v.seq`, docID, orgID)
 	if err != nil {

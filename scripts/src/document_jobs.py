@@ -49,6 +49,7 @@ from dataclasses import dataclass
 
 import psycopg
 
+import domains
 import llm
 from observability import ClaimLost, resume_run, start_run
 from observability.redact import redact
@@ -139,7 +140,7 @@ def enqueue(conn, document_id: str, *, reprocess: bool = False) -> str:
     """
     Queue a job for the document. Returns what happened: "queued",
     "already_queued", "already_done" (an end state and not a reprocess),
-    or "no_such_document" (none, or deleted, or its patient deleted). The
+    or "no_such_document" (none, or deleted, or its patient or case deleted). The
     document's row is locked while it is checked and the job inserted, so
     a delete in between waits: a deleted document never gets a job.
     See docs/adr/0015-patient-records-on-the-desktop.md.
@@ -148,7 +149,7 @@ def enqueue(conn, document_id: str, *, reprocess: bool = False) -> str:
         with conn.transaction(), conn.cursor() as cur:
             cur.execute(
                 "SELECT d.id, i.status FROM documents d"
-                " JOIN patients p ON p.id = d.patient_id"
+                " JOIN document_owners p ON p.document_id = d.id"
                 " LEFT JOIN insights i ON i.document_id = d.id"
                 " WHERE d.id = %s AND d.deleted_at IS NULL AND p.deleted_at IS NULL"
                 " FOR UPDATE OF d",
@@ -454,34 +455,55 @@ class JobClaim:
 def _document_state(conn, document_id: str) -> dict:
     """
     The graph's first state for a document: its file, who uploaded it, and
-    the patient record it was uploaded to, which the patient-match check
-    compares the printed details with (name, sex, date of birth or age, and
-    the MRN). A deleted document is not processed.
+    what it was uploaded to. A patient's document carries the patient
+    record, which the patient-match check compares the printed details with
+    (name, sex, date of birth or age, and the MRN). A case's document
+    carries its case's domain, which picks the pack that reads it, and what
+    that pack's checks need of the case's other documents (for invoices,
+    the duplicate check's). A deleted document is not processed.
+    See docs/adr/0018-domain-packs.md.
     """
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT d.storage_path, u.full_name, p.full_name, p.sex,"
-            " p.date_of_birth, p.age_years, p.mrn"
-            " FROM documents d JOIN patients p ON p.id = d.patient_id"
+            "SELECT d.storage_path, u.full_name, o.domain, o.case_id, p.full_name,"
+            " p.sex, p.date_of_birth, p.age_years, p.mrn"
+            " FROM documents d JOIN document_owners o ON o.document_id = d.id"
+            " LEFT JOIN patients p ON p.id = d.patient_id"
             " LEFT JOIN staff_users u ON u.id = d.uploaded_by"
-            " WHERE d.id = %s AND d.deleted_at IS NULL AND p.deleted_at IS NULL",
+            " WHERE d.id = %s AND d.deleted_at IS NULL AND o.deleted_at IS NULL",
             (document_id,),
         )
         row = cur.fetchone()
-    if row is None:
-        raise LookupError("the document was deleted")
-    path, uploader, name, sex, born, age, mrn = row
+        if row is None:
+            raise LookupError("the document was deleted")
+        path, uploader, domain, case_id, name, sex, born, age, mrn = row
+        if case_id is None:
+            return initial_state(
+                document_id,
+                file_path=path,
+                uploaded_by=uploader,
+                expected_patient=ExpectedPatient(
+                    name=name, sex=sex, date_of_birth=born, age_years=age, mrn=mrn
+                ),
+            )
+        cur.execute(
+            "SELECT r.record FROM document_records r"
+            " JOIN documents o ON o.id = r.document_id"
+            " WHERE o.case_id = %s AND o.id <> %s AND o.deleted_at IS NULL"
+            " ORDER BY o.uploaded_at, o.id",
+            (case_id, document_id),
+        )
+        records = [r[0] for r in cur.fetchall()]
     return initial_state(
         document_id,
         file_path=path,
         uploaded_by=uploader,
-        expected_patient=ExpectedPatient(
-            name=name, sex=sex, date_of_birth=born, age_years=age, mrn=mrn
-        ),
+        domain=domain,
+        case_peers=domains.get(domain).case_peers(records),
     )
 
 
-def _open_run(conn, job: Job, worker: str, claim: "JobClaim"):
+def _open_run(conn, job: Job, worker: str, claim: "JobClaim", state: dict):
     """The job's run: the one it left off (after a takeover), or a new one.
     The claim is checked in the first write of either, and kept on the run."""
     if job.run_id is not None:
@@ -496,7 +518,14 @@ def _open_run(conn, job: Job, worker: str, claim: "JobClaim"):
             raise
         except Exception:
             pass  # the run ended or is gone: start again
-    run = start_run(job.document_id, document_graph.GRAPH_VERSION, claim=claim)
+    pack = domains.of_state(state)
+    run = start_run(
+        job.document_id,
+        document_graph.GRAPH_VERSION,
+        claim=claim,
+        pack=pack.name,
+        pack_version=pack.version,
+    )
     try:
         set_run(conn, job, worker, run.id)
     except BaseException:
@@ -559,7 +588,7 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                 run_id = None
                 try:
                     claim = JobClaim(job, worker, beat)
-                    run = _open_run(conn, job, worker, claim)
+                    run = _open_run(conn, job, worker, claim, state)
                     run.add_identifiers(*nodes.expected_identifiers(state))
                     # A failure from here on is masked with every identifier
                     # the run has noted, the printed patient's included.

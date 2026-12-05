@@ -23,6 +23,7 @@ from domains.invoices.validators import (
     InvoicePeer,
     computed_total,
     line_sum,
+    peer_of,
     validate,
 )
 from domains.invoices.views import TEXT, citation_text, document_html
@@ -303,18 +304,12 @@ def test_the_fault_check_holds_its_baseline():
 # -------------------------------------------------------------------
 @pytest.mark.db
 def test_an_invoice_runs_through_the_graph_with_its_pack(db, model_client, monkeypatch):
-    from db_rows import add_patient
+    from db_rows import add_case, add_case_document
     from pipeline import graph, nodes
     from pipeline.state import initial_state
 
     monkeypatch.setattr(nodes, "today", lambda: TODAY)
-    with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type,"
-            " storage_path) VALUES (%s, 'a', 'application/pdf', '/x') RETURNING id",
-            (add_patient(db),),
-        )
-        document_id = str(cur.fetchone()[0])
+    document_id = add_case_document(db, add_case(db))
     record = key("i01")
     state = initial_state(
         document_id,
@@ -341,3 +336,63 @@ def test_an_invoice_runs_through_the_graph_with_its_pack(db, model_client, monke
     )
     assert system[1] == PACK.prompt_files["parse_invoice"].read_text(encoding="utf-8")
     assert model_client.replies[llm.PRIMARY_MODEL] == []
+    # The run records the pack that read the document.
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT pack, pack_version FROM pipeline_runs WHERE document_id = %s",
+            (document_id,),
+        )
+        assert cur.fetchall() == [("invoices", PACK.version)]
+
+
+# -------------------------------------------------------------------
+# A case's documents in the job queue
+# -------------------------------------------------------------------
+@pytest.mark.db
+def test_a_case_document_is_read_by_its_case_pack_with_its_peers(db):
+    import document_jobs as jobs
+    from db_rows import add_case, add_case_document
+
+    case = add_case(db)
+    earlier = add_case_document(db, case)
+    other_case = add_case_document(db, add_case(db))
+    gone = add_case_document(db, case)
+    document_id = add_case_document(db, case)
+    with db.cursor() as cur:
+        for doc, source in ((earlier, "i02"), (other_case, "i03"), (gone, "i04")):
+            data = key(source).model_dump(mode="json")
+            data["document"]["document_id"] = doc
+            cur.execute(
+                "INSERT INTO document_records (document_id, schema_version, record)"
+                " VALUES (%s, %s, %s)",
+                (doc, data["schema_version"], json.dumps(data)),
+            )
+        cur.execute("UPDATE documents SET deleted_at = now() WHERE id = %s", (gone,))
+
+    assert jobs.enqueue(db, document_id) == "queued"
+    state = jobs._document_state(db, document_id)
+    assert state["domain"] == "invoices"
+    assert state["expected_patient"] is None
+    # Only the same folder's live invoices are compared with it.
+    assert [p.document_id for p in state["case_peers"]] == [earlier]
+    assert state["case_peers"][0] == peer_of(key("i02")).model_copy(
+        update={"document_id": earlier}
+    )
+
+
+@pytest.mark.db
+def test_a_deleted_cases_document_is_not_queued(db):
+    import document_jobs as jobs
+    from db_rows import add_case, add_case_document
+
+    case = add_case(db)
+    document_id = add_case_document(db, case)
+    with db.cursor() as cur:
+        cur.execute("UPDATE cases SET deleted_at = now() WHERE id = %s", (case,))
+    assert jobs.enqueue(db, document_id) == "no_such_document"
+    with pytest.raises(LookupError):
+        jobs._document_state(db, document_id)
+
+
+def test_the_medical_pack_compares_no_peers():
+    assert domains.get(domains.MEDICAL).case_peers([{}]) is None

@@ -407,7 +407,13 @@ func (s *Server) handleGeneratePatientSummary(w http.ResponseWriter, r *http.Req
 // organisation first. A request made while a build is running is not
 // dropped: that build runs once more when it ends, from inputs read after
 // the request, so a review or a delete always reaches the summary.
+//
+// A case's document has no patient, and its case no summary: nothing is
+// asked for then.
 func (s *Server) requestPatientSummary(r *http.Request, patientID string) error {
+	if patientID == "" {
+		return nil
+	}
 	err := s.callInsightsService(r.Context(), "/internal/generate-patient-summary",
 		map[string]string{"patient_id": patientID})
 	if err != nil {

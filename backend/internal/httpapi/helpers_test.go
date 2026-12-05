@@ -94,6 +94,9 @@ type fakeStore struct {
 	// chats: conversation ID -> the conversation and its turns
 	// (fake_chat_test.go); made on first use.
 	chats map[string]*fakeChat
+	// cases and deletedCases (case ID -> who deleted it): fake_cases_test.go
+	cases        map[string]*db.Case
+	deletedCases map[string]string
 }
 
 type fakeToken struct {
@@ -751,7 +754,7 @@ func (f *fakeStore) duplicateOf(d *db.Document) *string {
 		if _, gone := f.deleted[o.ID]; gone {
 			continue
 		}
-		if o.PatientID == d.PatientID && o.SHA256 != "" && o.SHA256 == d.SHA256 && o.ID < d.ID &&
+		if o.PatientID == d.PatientID && deref(o.CaseID) == deref(d.CaseID) && o.SHA256 != "" && o.SHA256 == d.SHA256 && o.ID < d.ID &&
 			(first == nil || o.ID < *first) {
 			id := o.ID
 			first = &id
@@ -760,11 +763,18 @@ func (f *fakeStore) duplicateOf(d *db.Document) *string {
 	return first
 }
 
-// documentIn returns the stored live document if its patient is in the
-// organisation; call it holding f.mu.
+// documentIn returns the stored live document if its live patient or
+// case is in the organisation; call it holding f.mu.
 func (f *fakeStore) documentIn(orgID, docID string) *db.Document {
 	d, ok := f.documents[docID]
-	if !ok || f.patientIn(orgID, d.PatientID) == nil {
+	if !ok {
+		return nil
+	}
+	if d.CaseID != nil {
+		if f.caseIn(orgID, *d.CaseID) == nil {
+			return nil
+		}
+	} else if f.patientIn(orgID, d.PatientID) == nil {
 		return nil
 	}
 	if _, gone := f.deleted[docID]; gone {
@@ -785,13 +795,23 @@ func (f *fakeStore) CreateDocument(_ context.Context, orgID string, nd db.NewDoc
 	if f.failCreateDocument != nil {
 		return nil, f.failCreateDocument
 	}
-	if f.patientIn(orgID, nd.PatientID) == nil {
+	domain := "medical"
+	var caseID *string
+	if nd.CaseID != "" {
+		c := f.caseIn(orgID, nd.CaseID)
+		if c == nil {
+			return nil, nil
+		}
+		domain, caseID = c.Domain, &c.ID
+	} else if f.patientIn(orgID, nd.PatientID) == nil {
 		return nil, nil
 	}
 	now := time.Now()
 	d := &db.Document{
 		ID:           f.newID(),
 		PatientID:    nd.PatientID,
+		CaseID:       caseID,
+		Domain:       domain,
 		OriginalName: nd.OriginalName,
 		ContentType:  nd.ContentType,
 		StoragePath:  nd.StoragePath,
@@ -809,7 +829,10 @@ func (f *fakeStore) CreateDocument(_ context.Context, orgID string, nd db.NewDoc
 	}
 	f.documents[d.ID] = d
 	if ev != nil {
-		ev.TargetID, ev.PatientID = &d.ID, &d.PatientID
+		ev.TargetID = &d.ID
+		if d.PatientID != "" {
+			ev.PatientID = &d.PatientID
+		}
 		f.logAudit(ev)
 	}
 	copied := *d

@@ -49,6 +49,16 @@ COLUMNS: dict[str, dict[str, str]] = {
         ),
         **_cols(CLINICAL, "mrn full_name date_of_birth age_years sex"),
     },
+    # Another domain pack's case (docs/adr/0018-domain-packs.md): its name
+    # is the owner's words, which can name a person, so it is kept as a
+    # patient's name is.
+    "cases": {
+        **_cols(
+            SAFE,
+            "id org_id domain created_by created_at deleted_at deleted_by",
+        ),
+        **_cols(CLINICAL, "name"),
+    },
     "patient_summaries": {
         **_cols(SAFE, "patient_id status rerun_requested updated_at"),
         **_cols(CLINICAL, "html"),
@@ -75,8 +85,8 @@ COLUMNS: dict[str, dict[str, str]] = {
     "documents": {
         **_cols(
             SAFE,
-            "id patient_id uploaded_by content_type storage_path uploaded_at"
-            " updated_at deleted_at deleted_by",
+            "id patient_id case_id uploaded_by content_type storage_path"
+            " uploaded_at updated_at deleted_at deleted_by",
         ),
         # A file name can name the patient; the hash fingerprints the file.
         **_cols(CLINICAL, "original_name extracted_markdown sha256"),
@@ -142,7 +152,8 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(
             TELEMETRY,
             "graph_version started_at ended_at end_state models_used"
-            " error code_version code_dirty schema_hash db_schema_hash",
+            " error code_version code_dirty schema_hash db_schema_hash pack"
+            " pack_version",
         ),
     },  # fmt: skip
     "pipeline_steps": {
@@ -180,7 +191,7 @@ LOG_FIELDS: dict[str, str] = {
     **_cols(SAFE, "event run_id trace_id document_id step_id span_id parent_span_id"
                   " model_call_id job_id patient_id reused_from_step item_id"),
     **_cols(TELEMETRY, "node seq attempt attempts page status end_state duration_ms"
-                       " graph_version model model_role model_calls models_used"
+                       " graph_version pack pack_version model model_role model_calls models_used"
                        " model_digest prompt_name prompt_hash prompt_tokens"
                        " completion_tokens findings error_type failures breaker"
                        " cooldown_s quality_kind quality_failures done_reason"

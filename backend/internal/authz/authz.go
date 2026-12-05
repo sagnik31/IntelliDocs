@@ -8,9 +8,14 @@ import "sort"
 type Permission string
 
 const (
-	PatientRead       Permission = "patient.read"
-	PatientWrite      Permission = "patient.write"
-	PatientDelete     Permission = "patient.delete"
+	PatientRead   Permission = "patient.read"
+	PatientWrite  Permission = "patient.write"
+	PatientDelete Permission = "patient.delete"
+	// Cases are what other domain packs' documents are uploaded to (a
+	// folder of invoices); they mirror patients' permissions.
+	CaseRead          Permission = "case.read"
+	CaseWrite         Permission = "case.write"
+	CaseDelete        Permission = "case.delete"
 	DocumentUpload    Permission = "document.upload"
 	DocumentRead      Permission = "document.read"
 	DocumentDelete    Permission = "document.delete"
@@ -37,6 +42,7 @@ const (
 var rolePermissions = map[string][]Permission{
 	RoleClinician: {
 		PatientRead, PatientWrite, PatientDelete,
+		CaseRead, CaseWrite, CaseDelete,
 		DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
 		ReviewWrite, SummaryRead, SummaryGenerate,
 	},

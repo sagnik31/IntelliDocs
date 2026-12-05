@@ -27,7 +27,7 @@ func (s *Store) GetDocumentRecord(ctx context.Context, orgID, docID string) (*Do
 SELECT r.document_id, r.schema_version, r.record, r.run_id::text, r.updated_at
 FROM document_records r
 JOIN documents d ON d.id = r.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE r.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL;
 `
 	var r DocumentRecord

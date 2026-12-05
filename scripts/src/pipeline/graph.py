@@ -18,6 +18,7 @@ failed with the error, and is raised again for the caller.
 
 from langgraph.graph import END, START, StateGraph
 
+import domains
 from observability import start_run
 from pipeline import routing
 from pipeline.nodes import NODES
@@ -99,7 +100,14 @@ def run_document(
     none.
     """
     graph = graph or build()
-    with start_run(state["document_id"], graph_version, connect=connect) as run:
+    pack = domains.of_state(state)
+    with start_run(
+        state["document_id"],
+        graph_version,
+        connect=connect,
+        pack=pack.name,
+        pack_version=pack.version,
+    ) as run:
         final = graph.invoke(
             state,
             config={

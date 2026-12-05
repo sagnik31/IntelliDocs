@@ -23,8 +23,12 @@
 --   one_time_tokens    reads, creates, uses and replaces setup and reset links
 --   audit_events       adds rows and reads them; never changes or deletes one
 --   patients           reads, creates and changes patients, and deletes softly
+--   cases              reads and creates them (another domain pack's owner
+--                      of documents, a folder of invoices), and deletes softly
 --   documents          reads and uploads them, and deletes softly
 --                      (deleted_at, deleted_by); never deletes a row
+--   document_owners    reads it: each document's patient or case, its
+--                      organisation and domain
 --   insights, document_records  reads them (the AI service writes them);
 --                      stores a clinician's review: the reviewed record, the
 --                      page built from it and the verified status (a review
@@ -87,8 +91,12 @@ GRANT SELECT, INSERT ON audit_events TO medsum_api;
 GRANT SELECT, INSERT ON patients TO medsum_api;
 GRANT UPDATE (mrn, full_name, date_of_birth, age_years, sex, updated_at, deleted_at, deleted_by) ON patients TO medsum_api;
 
+GRANT SELECT, INSERT ON cases TO medsum_api;
+GRANT UPDATE (deleted_at, deleted_by) ON cases TO medsum_api;
+
 GRANT SELECT, INSERT ON documents TO medsum_api;
 GRANT UPDATE (deleted_at, deleted_by, updated_at) ON documents TO medsum_api;
+GRANT SELECT ON document_owners TO medsum_api;
 
 GRANT SELECT ON insights, document_records, patient_summaries TO medsum_api;
 GRANT UPDATE (html_insights, status, updated_at) ON insights TO medsum_api;

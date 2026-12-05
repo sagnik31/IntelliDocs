@@ -14,7 +14,7 @@ from pathlib import Path
 
 import config
 from domains.invoices import classify as rules
-from domains.invoices import parts, schemas, signals
+from domains.invoices import parts, schemas, signals, validators
 from domains.invoices.build import build_record
 from domains.invoices.record import (
     PARSE_MODELS,
@@ -103,6 +103,10 @@ class InvoicePack:
 
     def schema_files(self) -> dict[str, dict]:
         return schemas.schema_files()
+
+    def case_peers(self, records) -> list:
+        """The folder's other invoices, for the duplicate check."""
+        return [validators.peer_of(self.load_record(r)) for r in records]
 
     # --- identifiers -------------------------------------------------
     def expected_identifiers(self, state) -> list:

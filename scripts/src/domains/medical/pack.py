@@ -104,6 +104,11 @@ class MedicalPack:
     def schema_files(self) -> dict[str, dict]:
         return schemas.schema_files()
 
+    def case_peers(self, records) -> None:
+        # A patient's documents are compared by the patient-match check,
+        # against the patient record, not with each other.
+        return None
+
     # --- identifiers -------------------------------------------------
     def expected_identifiers(self, state) -> list:
         """The uploader and the expected patient's name, MRN and date of birth."""

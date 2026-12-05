@@ -43,6 +43,8 @@ LOG_FIELDS = frozenset(
         "end_state",
         "duration_ms",
         "graph_version",
+        "pack",
+        "pack_version",
         "model",
         "model_role",
         "model_calls",

@@ -22,6 +22,7 @@ The first version logged in with a phone number and an OTP field nothing checked
 | `review.write` | ✓ | | same organisation; saved with who and when |
 | `document.delete` | ✓ | | same organisation (until 2026-11-30, only the uploader); soft delete; audited |
 | `patient.delete` | ✓ | | same organisation; soft delete, with the patient's documents; audited ([0015](0015-patient-records-on-the-desktop.md), 2026-11-30) |
+| `case.read`, `case.write`, `case.delete` | ✓ | | same organisation; a case is another domain pack's owner of documents, a folder of invoices; delete is soft, with the case's documents; audited ([0018](0018-domain-packs.md), 2026-12-05) |
 | `staff.manage` | | ✓ | same organisation; can't drop their own admin role or disable themselves; one active admin always kept |
 | `audit.read` | | ✓ | same organisation |
 | own account and sessions | ✓ | ✓ | |

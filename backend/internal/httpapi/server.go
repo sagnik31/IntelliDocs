@@ -68,6 +68,11 @@ type Store interface {
 	GetPatient(ctx context.Context, orgID, patientID string) (*db.Patient, error)
 	ListPatients(ctx context.Context, orgID, query string) ([]db.Patient, error)
 	GetPatientSummary(ctx context.Context, orgID, patientID string) (*db.PatientSummary, error)
+	CreateCase(ctx context.Context, orgID, createdBy, domain, name string, ev *db.AuditEvent) (*db.Case, error)
+	GetCase(ctx context.Context, orgID, caseID string) (*db.Case, error)
+	ListCases(ctx context.Context, orgID, domain string) ([]db.Case, error)
+	SoftDeleteCase(ctx context.Context, orgID, caseID, deletedBy string, now time.Time, ev *db.AuditEvent) (int, bool, error)
+	ListCaseDocuments(ctx context.Context, orgID, caseID string) ([]db.Document, error)
 	CreateDocument(ctx context.Context, orgID string, nd db.NewDocument, ev *db.AuditEvent) (*db.Document, error)
 	GetDocument(ctx context.Context, orgID, docID string) (*db.Document, error)
 	ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]db.Document, error)
@@ -249,6 +254,13 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.PatientWrite, s.handleCreatePatient},
 	})))
 	s.mux.HandleFunc("/patients/", s.withSession(s.handlePatientByID))
+	// Cases of the other domain packs (cases.go): /cases, /cases/{id} and
+	// the case's /documents (list, upload)
+	s.mux.HandleFunc("/cases", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodGet:  {authz.CaseRead, s.handleListCases},
+		http.MethodPost: {authz.CaseWrite, s.handleCreateCase},
+	})))
+	s.mux.HandleFunc("/cases/", s.withSession(s.handleCaseByID))
 	// Every document, with filters (documents_list.go); /documents/{id}
 	// (GET, DELETE) and its /insight, /record, /reprocess, /review
 	s.mux.HandleFunc("/documents", s.withSession(s.byMethod(map[string]methodRoute{
@@ -331,10 +343,17 @@ const (
 // handleUploadDocument stores a file as a document of the patient, uploaded
 // by the caller, and starts its processing.
 func (s *Server) handleUploadDocument(w http.ResponseWriter, r *http.Request, patientID string) {
-	p, _ := principalFromContext(r.Context())
 	if s.loadPatient(w, r, patientID) == nil {
 		return
 	}
+	s.upload(w, r, db.NewDocument{PatientID: patientID},
+		forPatient(on(s.auditEvent(r, actDocumentUploaded), targetDocument, ""), patientID))
+}
+
+// upload stores a file uploaded for the owner `to` names (a patient or a
+// case, loaded by the caller), records it with ev, and starts processing.
+func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocument, ev *db.AuditEvent) {
+	p, _ := principalFromContext(r.Context())
 
 	// ParseMultipartForm's argument only limits memory and spills the rest
 	// to temp files; MaxBytesReader is what caps the request size.
@@ -394,13 +413,14 @@ func (s *Server) handleUploadDocument(w http.ResponseWriter, r *http.Request, pa
 	}
 
 	doc, err := s.db.CreateDocument(r.Context(), p.OrgID, db.NewDocument{
-		PatientID:    patientID,
+		PatientID:    to.PatientID,
+		CaseID:       to.CaseID,
 		UploadedBy:   p.UserID,
 		OriginalName: cleanFileName(header.Filename),
 		ContentType:  contentType, // the type the content was checked to be
 		StoragePath:  storagePath,
 		SHA256:       hex.EncodeToString(hash.Sum(nil)),
-	}, forPatient(on(s.auditEvent(r, actDocumentUploaded), targetDocument, ""), patientID))
+	}, ev)
 	if err != nil || doc == nil {
 		// Not when the row may be there: a file no row names is listed by
 		// medsumctl orphan-uploads, but a lost original is lost.
@@ -411,7 +431,7 @@ func (s *Server) handleUploadDocument(w http.ResponseWriter, r *http.Request, pa
 			log.Printf("CreateDocument error: %v", err)
 			http.Error(w, "internal error", http.StatusInternalServerError)
 		} else {
-			http.Error(w, "not found", http.StatusNotFound) // the patient went away meanwhile
+			http.Error(w, "not found", http.StatusNotFound) // the patient or case went away meanwhile
 		}
 		return
 	}
@@ -848,9 +868,14 @@ func (s *Server) handleReprocessDocument(w http.ResponseWriter, r *http.Request,
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "accepted", "document_id": docID})
 }
 
-// documentEvent is an audit event about one document, and so its patient.
+// documentEvent is an audit event about one document, and so its patient
+// (a case's document names its case in the details).
 func (s *Server) documentEvent(r *http.Request, action string, doc *db.Document) *db.AuditEvent {
-	return forPatient(on(s.auditEvent(r, action), targetDocument, doc.ID), doc.PatientID)
+	ev := forPatient(on(s.auditEvent(r, action), targetDocument, doc.ID), doc.PatientID)
+	if doc.CaseID != nil {
+		ev = with(ev, map[string]any{"case_id": *doc.CaseID})
+	}
+	return ev
 }
 
 // requestInsight asks the AI service to process a document. The AI service
