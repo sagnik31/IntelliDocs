@@ -146,3 +146,48 @@ def test_a_dropped_or_added_sign_is_an_unknown_number():
     assert unknown_numbers("q", f"Hb -13.2 (document:{DOC}#p1:4)", _session()) == [
         "-13.2"
     ]
+
+
+def _listed_session(name: str) -> Session:
+    """_session() after list_documents returned the document's file name."""
+    s = _session()
+    s.add(
+        {
+            "citations": [f"document:{DOC}"],
+            "result": {
+                "documents": [
+                    {
+                        "document_id": DOC,
+                        "original_name": name,
+                        "cite": f"document:{DOC}",
+                    }
+                ]
+            },
+        },
+        "raw",
+    )
+    return s
+
+
+@pytest.mark.parametrize("name", ["d13_lab_report.pdf", "report_2024-09-05.pdf"])
+def test_a_returned_file_name_is_not_a_number_of_the_answer(name):
+    s = _listed_session(name)
+    answer = f"Hb in {name} was 13.2 (document:{DOC}#p1:4)"
+    assert unknown_numbers("q", answer, s) == []
+    shouted = answer.replace(name, name.upper())  # case aside
+    assert unknown_numbers("q", shouted, s) == []
+
+
+def test_a_file_name_no_tool_returned_keeps_its_digits():
+    answer = f"Hb in d13_lab_report.pdf was 13.2 (document:{DOC}#p1:4)"
+    assert unknown_numbers("q", answer, _session()) == ["d13"]
+    altered = f"Hb in d14_lab_report.pdf was 13.2 (document:{DOC}#p1:4)"
+    assert unknown_numbers("q", altered, _listed_session("d13_lab_report.pdf")) == [
+        "d14"
+    ]
+
+
+def test_a_wrong_value_beside_a_returned_file_name_still_fails():
+    s = _listed_session("d13_lab_report.pdf")
+    answer = f"Hb in d13_lab_report.pdf was 14.1 (document:{DOC}#p1:4)"
+    assert unknown_numbers("q", answer, s) == ["14.1"]

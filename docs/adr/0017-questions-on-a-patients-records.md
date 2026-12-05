@@ -28,7 +28,7 @@ The model has no tool that finds patients, so a question about anyone else can't
 - it cites at least once, unless it is exactly the abstention or the refusal below;
 - at least one citation names a page and lines: a whole document's citation says which document, not where a statement was read;
 - every citation is one a tool returned in this exchange;
-- every number in it, citations aside, appears in the lines it cites (the patient overview's check of numbers, reused).
+- every number in it, citations aside, appears in the lines it cites (the patient overview's check of numbers, reused). A document's file name, exactly as a tool returned it in this exchange, is no number of the answer: it says which document was read (`d13_lab_report.pdf`, `report_2024-09-05.pdf`). An invented or altered file name keeps its digits. (Amended 2026-12-05, after the first live chat eval rejected every answer that named its file.)
 
 A reply that fails is sent back once with the failure named. If it fails again, the person sees "Couldn't give a checked answer." No unchecked text is ever shown, so answers aren't streamed.
 

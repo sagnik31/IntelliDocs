@@ -8,8 +8,8 @@ The answer check: a reply is shown only when code has checked it.
   document but not where a statement was read, so it never grounds an
   answer alone), every citation is one a tool returned in this exchange
   (so an earlier answer's citation, an invented one or one into another
-  patient's document fails), and every number in it, citations aside, is
-  in the lines it cites (the patient overview's check of numbers, reused
+  patient's document fails), and every number in it, citations and file
+  names a tool returned aside, is in the lines it cites (the patient overview's check of numbers, reused
   through tools/answers.py).
 
 These are the checks evals.mcp_eval and evals.chat_eval score

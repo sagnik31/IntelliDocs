@@ -231,12 +231,24 @@ def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
     return set().union(*(numbers(t) for t in texts))
 
 
+def without_names(text: str, session: Session) -> str:
+    """`text` with each file name a tool returned in this exchange taken
+    out. A file name says which document an answer read ("d13_lab_report.pdf",
+    "report_2024-09-05.pdf"), not a value read from it, so its digits are no
+    number of the answer. Only a returned name, exactly as returned (case
+    aside), is taken out: an invented or altered name keeps its digits."""
+    for name in sorted(set(session.names.values()), key=len, reverse=True):
+        if name:
+            text = re.sub(re.escape(name), " ", text, flags=re.IGNORECASE)
+    return text
+
+
 def unknown_numbers(question: str, answer: str, session: Session) -> list[str]:
-    """The numbers in `answer` (citations aside) that its cited lines don't
-    hold. The question is not evidence: it is taken only so every caller
-    passes the same exchange."""
+    """The numbers in `answer` (citations and returned file names aside)
+    that its cited lines don't hold. The question is not evidence: it is
+    taken only so every caller passes the same exchange."""
     quoted = citations_in(answer)
-    found = numbers(without_citations(answer))
+    found = numbers(without_names(without_citations(answer), session))
     return sorted(found - supported_numbers(quoted, session))
 
 
