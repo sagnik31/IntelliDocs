@@ -165,3 +165,50 @@ def test_yes_needs_the_dev_password(monkeypatch):
 
     with pytest.raises(SystemExit, match="MEDSUM_DEV_PASSWORD"):
         load.main(["--yes"])
+
+
+class FakeFolders(FakeBackend):
+    """The backend's case routes too, in memory."""
+
+    def __init__(self, existing: dict | None = None):
+        super().__init__()
+        self.cases = dict(existing or {})  # name -> id
+        self.case_uploads: list[tuple[str, str]] = []  # (case id, file name)
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        signed_in = (
+            request.headers.get("Cookie")
+            == f"medsum_session=session-{load.CLINICIAN_EMAIL}"
+        )
+        if path == "/cases" and signed_in:
+            self.requests.append(request)
+            if request.method == "GET":
+                assert request.url.params["domain"] == "invoices"
+                return httpx.Response(
+                    200, json=[{"id": i, "name": n} for n, i in self.cases.items()]
+                )
+            body = json.loads(request.content)
+            assert body["domain"] == "invoices"
+            self.cases[body["name"]] = f"case-{len(self.cases) + 1}"
+            return httpx.Response(201, json={"id": self.cases[body["name"]]})
+        if path.startswith("/cases/") and path.endswith("/documents") and signed_in:
+            self.requests.append(request)
+            name = request.content.split(b'filename="', 1)[1].split(b'"', 1)[0]
+            self.case_uploads.append((path.split("/")[2], name.decode()))
+            return httpx.Response(201, json={"id": f"uuid-{len(self.case_uploads)}"})
+        return super().__call__(request)
+
+
+def test_the_invoices_go_to_their_folders_made_once():
+    folders, uploads = load.invoice_plan()
+    backend = FakeFolders(existing={folders["sharma"]["name"]: "case-old"})
+    created = load.load(client_for(backend), PASSWORD, pack="invoices")
+    assert list(created) == [u.document for u in uploads]
+    assert set(backend.cases) == {f["name"] for f in folders.values()}
+    assert len(backend.cases) == len(folders)  # the existing folder reused
+    by_case = {backend.cases[folders[u.patient]["name"]] for u in uploads}
+    assert {c for c, _ in backend.case_uploads} == by_case
+    sharma = [n for c, n in backend.case_uploads if c == "case-old"]
+    assert sharma == [u.file.name for u in uploads if u.patient == "sharma"]
+    assert not backend.patients and backend.uploads == 0  # no patient touched

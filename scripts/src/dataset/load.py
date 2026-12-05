@@ -6,6 +6,12 @@ patients in the manifest's upload order. Run from scripts/src:
 
     python -m dataset.load            # show what would be uploaded
     python -m dataset.load --yes      # upload
+    python -m dataset.load --pack invoices [--yes]
+
+`--pack invoices` loads the synthetic invoices instead
+(scripts/evals/invoices/dataset/): each of its folders is created (or
+found by name, if an earlier load made it) and its invoices uploaded to
+it. See docs/adr/0018-domain-packs.md.
 
 Uploading starts processing on the AI service at once, so --yes means
 live model runs (minutes per page on a CPU) and writes to whatever
@@ -25,6 +31,7 @@ from pathlib import Path
 
 import httpx
 
+from dataset import invoices as invoice_dataset
 from dataset.build import DATASET_DIR
 
 SESSION_COOKIE = "medsum_session"
@@ -101,18 +108,56 @@ def patient_record(client: httpx.Client, headers: dict, patient: dict) -> str:
     raise RuntimeError(f"MRN {patient['mrn']} is taken but no patient has it")
 
 
+def invoice_plan(
+    dataset_dir: Path = invoice_dataset.DATASET_DIR,
+) -> tuple[dict, list[Upload]]:
+    """The invoice folders by key, and the uploads in the manifest's order
+    (Upload.patient holds the folder's key)."""
+    manifest = json.loads((dataset_dir / "manifest.json").read_text(encoding="utf-8"))
+    folders = {f["key"]: f for f in manifest["folders"]}
+    uploads = [
+        Upload(d["id"], d["folder"], dataset_dir / d["file"], d["content_type"])
+        for d in manifest["documents"]
+    ]
+    return folders, uploads
+
+
+def folder_record(client: httpx.Client, headers: dict, folder: dict) -> str:
+    """The backend id of a dataset folder: an existing invoice folder with
+    the same name (an earlier load), or a new one."""
+    found = client.get("/cases", headers=headers, params={"domain": "invoices"})
+    found.raise_for_status()
+    for row in found.json():
+        if row["name"] == folder["name"]:
+            return row["id"]
+    response = client.post(
+        "/cases", headers=headers, json={"domain": "invoices", "name": folder["name"]}
+    )
+    response.raise_for_status()
+    return response.json()["id"]
+
+
 def load(
-    client: httpx.Client, password: str, dataset_dir: Path = DATASET_DIR
+    client: httpx.Client,
+    password: str,
+    dataset_dir: Path | None = None,
+    pack: str = "medical",
 ) -> dict[str, str]:
     """Upload everything; returns dataset id -> the backend's document id."""
-    patients, uploads = plan(dataset_dir)
+    invoices = pack == "invoices"
+    if invoices:
+        owners, uploads = invoice_plan(dataset_dir or invoice_dataset.DATASET_DIR)
+    else:
+        owners, uploads = plan(dataset_dir or DATASET_DIR)
     session = log_in(client, CLINICIAN_EMAIL, password)
     headers = {**CSRF_HEADERS, "Cookie": f"{SESSION_COOKIE}={session}"}
-    records = {key: patient_record(client, headers, p) for key, p in patients.items()}
+    record_of = folder_record if invoices else patient_record
+    records = {key: record_of(client, headers, o) for key, o in owners.items()}
+    route = "/cases" if invoices else "/patients"
     created: dict[str, str] = {}
     for upload in uploads:
         response = client.post(
-            f"/patients/{records[upload.patient]}/documents",
+            f"{route}/{records[upload.patient]}/documents",
             headers=headers,
             files={
                 "file": (
@@ -131,11 +176,12 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base-url", default="http://localhost:8080")
     parser.add_argument("--yes", action="store_true", help="really upload")
+    parser.add_argument("--pack", choices=("medical", "invoices"), default="medical")
     args = parser.parse_args(argv)
 
-    patients, uploads = plan()
+    owners, uploads = invoice_plan() if args.pack == "invoices" else plan()
     for upload in uploads:
-        name = patients[upload.patient]["name"]
+        name = owners[upload.patient]["name"]
         print(f"{upload.document}  {name:<15}  {upload.file.name}")
     if not args.yes:
         print(
@@ -149,7 +195,7 @@ def main(argv: list[str] | None = None) -> None:
             "MEDSUM_DEV_PASSWORD is not set (the password medsumctl seed-dev used)"
         )
     with httpx.Client(base_url=args.base_url, timeout=60) as client:
-        for doc_id, backend_id in load(client, password).items():
+        for doc_id, backend_id in load(client, password, pack=args.pack).items():
             print(f"uploaded {doc_id} as {backend_id}")
 
 
