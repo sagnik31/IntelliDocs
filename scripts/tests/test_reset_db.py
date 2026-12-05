@@ -44,7 +44,7 @@ def filled(db):
 
 EXPECTED_TABLES = {
     "organizations", "staff_users", "sessions", "one_time_tokens", "audit_events",
-    "patients",
+    "patients", "cases",
     "patient_summaries", "documents",
     "insights", "pipeline_runs", "pipeline_steps", "pipeline_model_calls", "prompts",
     "document_records", "record_reviews", "audit_samples", "jobs",
