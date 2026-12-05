@@ -1,7 +1,17 @@
 // Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entryLabel, entryLink, filterSearch, readFilter, uploadDay } from "./documents.js";
+import {
+  DOCUMENT_LIST_LIMIT,
+  PATIENT_LIST_LIMIT,
+  entryLabel,
+  entryLink,
+  filterSearch,
+  listCapped,
+  patientOptions,
+  readFilter,
+  uploadDay,
+} from "./documents.js";
 
 const P = "11111111-2222-4333-8444-555555555555";
 
@@ -57,4 +67,30 @@ test("the upload day is the day in the given time zone, not the UTC date", () =>
   assert.equal(uploadDay(null, "UTC"), "");
   assert.equal(uploadDay(undefined), "");
   assert.equal(uploadDay("not a date", "UTC"), "");
+});
+
+test("a list at the API's cap says it was cut off", () => {
+  assert.equal(DOCUMENT_LIST_LIMIT, 500);
+  assert.equal(PATIENT_LIST_LIMIT, 200);
+  assert.equal(listCapped(new Array(499).fill({})), false);
+  assert.equal(listCapped(new Array(500).fill({})), true);
+  assert.equal(listCapped(null), false);
+  assert.equal(listCapped(new Array(200).fill({}), PATIENT_LIST_LIMIT), true);
+  assert.equal(listCapped(new Array(199).fill({}), PATIENT_LIST_LIMIT), false);
+});
+
+test("the patient filter always shows the patient chosen in the address", () => {
+  const Q = "99999999-2222-4333-8444-555555555555";
+  const patients = [{ id: Q, full_name: "Test Patient Two", mrn: "MRN-2" }];
+  // Chosen but not among the loaded patients: named from the list's entries.
+  assert.deepEqual(patientOptions(patients, P, [{ patient_id: P, patient_name: "Test Patient One" }]), [
+    { id: P, label: "Test Patient One" },
+    { id: Q, label: "Test Patient Two (MRN-2)" },
+  ]);
+  // Before the entries load, or with none.
+  assert.deepEqual(patientOptions(patients, P, null)[0], { id: P, label: "Selected patient" });
+  assert.deepEqual(patientOptions(patients, P, [])[0], { id: P, label: "Selected patient" });
+  // Already among them, or none chosen: no extra option.
+  assert.deepEqual(patientOptions(patients, Q, null), [{ id: Q, label: "Test Patient Two (MRN-2)" }]);
+  assert.deepEqual(patientOptions(patients, "", null), [{ id: Q, label: "Test Patient Two (MRN-2)" }]);
 });

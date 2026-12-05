@@ -11,7 +11,18 @@ import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { fetchDocuments, fetchPatients } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
-import { DOCUMENT_STATUSES, entryLabel, entryLink, filterSearch, readFilter, uploadDay } from "../record/documents.js";
+import {
+  DOCUMENT_LIST_LIMIT,
+  DOCUMENT_STATUSES,
+  PATIENT_LIST_LIMIT,
+  entryLabel,
+  entryLink,
+  filterSearch,
+  listCapped,
+  patientOptions,
+  readFilter,
+  uploadDay,
+} from "../record/documents.js";
 import { statusLabel } from "../record/review.js";
 
 const LABEL_COLOURS = {
@@ -94,13 +105,15 @@ function DocumentsPage() {
             className="border rounded px-2 py-1"
           >
             <option value="">Every patient</option>
-            {patients.map((p) => (
+            {patientOptions(patients, filter.patient, entries).map((p) => (
               <option key={p.id} value={p.id}>
-                {p.full_name}
-                {p.mrn ? ` (${p.mrn})` : ""}
+                {p.label}
               </option>
             ))}
           </select>
+          {listCapped(patients, PATIENT_LIST_LIMIT) && (
+            <span className="ml-1 text-xs text-slate-500">First {PATIENT_LIST_LIMIT} patients only</span>
+          )}
         </label>
         <label>
           <span className="sr-only">Status</span>
@@ -166,6 +179,12 @@ function DocumentsPage() {
             ))}
           </tbody>
         </table>
+      )}
+      {listCapped(entries) && (
+        <p className="mt-3 text-sm text-slate-600">
+          Showing the newest {DOCUMENT_LIST_LIMIT} documents. Older ones are not listed: filter by patient or status to
+          narrow the list.
+        </p>
       )}
     </div>
   );

@@ -71,3 +71,25 @@ export function uploadDay(iso, timeZone) {
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
+
+// The most the API lists: the newest 500 documents and the first 200
+// patients (backend/internal/db: MaxDocumentList and maxPatientList; see
+// docs/api.md). A list this long may have been cut off, so the page says
+// so instead of presenting it as complete.
+export const DOCUMENT_LIST_LIMIT = 500;
+export const PATIENT_LIST_LIMIT = 200;
+
+export function listCapped(list, limit = DOCUMENT_LIST_LIMIT) {
+  return Array.isArray(list) && list.length >= limit;
+}
+
+// The patient filter's options ({ id, label }). A patient chosen in the
+// address but not among the loaded patients (past the cap) still gets an
+// option, first, so the filter never silently reads "Every patient"; it is
+// named from the list's entries when they are loaded.
+export function patientOptions(patients, selected, entries) {
+  const options = patients.map((p) => ({ id: p.id, label: p.mrn ? `${p.full_name} (${p.mrn})` : p.full_name }));
+  if (!selected || options.some((o) => o.id === selected)) return options;
+  const named = (entries || []).find((e) => e.patient_id === selected)?.patient_name;
+  return [{ id: selected, label: named || "Selected patient" }, ...options];
+}
