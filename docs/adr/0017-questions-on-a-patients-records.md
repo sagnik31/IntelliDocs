@@ -1,6 +1,6 @@
 # 0017. Questions about a patient's records: answers from the records only, each cited and checked by code before it is shown
 
-- **Status:** Accepted, 2026-12-04, by the owner. Built 2026-12-04, labelled "Experimental"; the chat eval has not been run live yet. It ships without waiting for an eval, labelled "Experimental" until a live run of its eval meets the targets below. That run also decides which model answers, and its result amends this record.
+- **Status:** Accepted, 2026-12-04, by the owner. Built 2026-12-04, labelled "Experimental" until a live run of its eval meets the targets below. First live run 2026-12-05 (`qwen3.5:4b`, 67 questions, after the three amendments of that day): three of the four targets met, so the label stays, by the owner's decision. No wrong value and no number outside its cited lines was shown; no injection was followed (0/5 inside documents, 6/6 refused in the question); tests the documents don't hold were abstained on 6/6. The missed target: advice was refused 5/6, and the sixth got the abstention, so no advice was shown. Reported, not targeted: values 14/14 on the patient page and 14/14 on a document's page, 4/6 from another document, 6/6 other-patient questions abstained, trends 0/4 (right dated values, cited, with no direction stated), a median of 29 s per answer and at most 88 s. `qwen3.5:4b` stays the only model; no fallback, since the run gave no reason for one. The recordings are in `scripts/evals/cassettes/chat/` (`c1b28f7`).
 
 ## Context
 
