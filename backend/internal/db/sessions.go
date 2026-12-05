@@ -177,14 +177,24 @@ type OneTimeToken struct {
 	CreatedBy *string
 }
 
+// ErrAccountDisabled means the account is disabled, so it gets no link.
+var ErrAccountDisabled = errors.New("the account is disabled")
+
 // CreateOneTimeToken stores a setup or reset token for an account and
 // removes the account's earlier unused ones, so only the newest link
 // works: the account's row is locked first, so of two requests at once the
 // second removes the first's link. ev is written in the same transaction.
+// The status is read under that lock: a disable that commits first makes it
+// ErrAccountDisabled, storing nothing, whatever the caller saw before.
 func (s *Store) CreateOneTimeToken(ctx context.Context, t OneTimeToken, ev *AuditEvent) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `SELECT 1 FROM staff_users WHERE id = $1 FOR UPDATE`, t.UserID); err != nil {
+		var status string
+		if err := tx.QueryRow(ctx, `SELECT status FROM staff_users WHERE id = $1 FOR UPDATE`,
+			t.UserID).Scan(&status); err != nil {
 			return err
+		}
+		if status == StatusDisabled {
+			return ErrAccountDisabled
 		}
 		if _, err := tx.Exec(ctx,
 			`DELETE FROM one_time_tokens WHERE user_id = $1 AND used_at IS NULL`, t.UserID); err != nil {

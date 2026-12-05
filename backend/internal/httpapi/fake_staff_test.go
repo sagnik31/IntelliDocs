@@ -48,6 +48,9 @@ func (f *fakeStore) DeleteUserSession(_ context.Context, userID, sessionID strin
 }
 
 func (f *fakeStore) CreateOneTimeToken(_ context.Context, t db.OneTimeToken, ev *db.AuditEvent) error {
+	if f.beforeWrite != nil {
+		f.beforeWrite()
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
@@ -55,6 +58,9 @@ func (f *fakeStore) CreateOneTimeToken(_ context.Context, t db.OneTimeToken, ev 
 	}
 	if ev != nil && f.failAudit != nil {
 		return f.failAudit
+	}
+	if u := f.users[t.UserID]; u != nil && u.Status == db.StatusDisabled {
+		return db.ErrAccountDisabled
 	}
 	for k, old := range f.tokens {
 		if old.UserID == t.UserID && old.UsedAt == nil {

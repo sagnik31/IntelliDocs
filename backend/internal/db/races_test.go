@@ -370,3 +370,29 @@ func TestAFailureCheckedAgainstAnOldPasswordDoesNotCount(t *testing.T) {
 		t.Errorf("audit = %+v, want the one login_failed", rows)
 	}
 }
+
+// A link issued while the account is being disabled waits for that and is
+// refused: a disabled account gets no new link.
+func TestALinkIssuedDuringADisableIsRefused(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	u := mustUser(t, s, "asha@hospital.test")
+	activate(t, s, u.ID)
+
+	var err error
+	during(t, s, func(tx pgx.Tx) error { // the disable, as SetUserStatus does it
+		_, err := tx.Exec(ctx, `UPDATE staff_users SET status = 'disabled' WHERE id = $1`, u.ID)
+		return err
+	}, 1, func(int) {
+		err = s.CreateOneTimeToken(ctx, OneTimeToken{TokenHash: hashOf("reset"), UserID: u.ID,
+			Purpose: PurposeReset, CreatedAt: t0, ExpiresAt: t0.Add(time.Hour)}, nil)
+	})
+
+	if !errors.Is(err, ErrAccountDisabled) {
+		t.Errorf("error = %v, want ErrAccountDisabled", err)
+	}
+	var n int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM one_time_tokens WHERE user_id = $1`, u.ID).Scan(&n); err != nil || n != 0 {
+		t.Errorf("%d links stored for the disabled account (%v)", n, err)
+	}
+}

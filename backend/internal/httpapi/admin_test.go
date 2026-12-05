@@ -448,4 +448,17 @@ func TestResetLinks(t *testing.T) {
 	if rec := e.postJSON("/admin/users/"+disabled.ID+"/reset-link", admin, nil); rec.Code != http.StatusBadRequest {
 		t.Errorf("disabled account: status = %d, want 400", rec.Code)
 	}
+
+	// Disabled after the handler read the account, before the link is stored.
+	e.store.beforeWrite = func() {
+		e.store.mu.Lock()
+		e.store.users[docID].Status = db.StatusDisabled
+		e.store.mu.Unlock()
+	}
+	if rec := e.postJSON("/admin/users/"+docID+"/reset-link", admin, nil); rec.Code != http.StatusBadRequest {
+		t.Errorf("disabled meanwhile: status = %d, want 400: %s", rec.Code, rec.Body)
+	}
+	if n := e.store.tokensOf(docID); n != 1 {
+		t.Errorf("%d unused links after the refusal, want the earlier one only", n)
+	}
 }

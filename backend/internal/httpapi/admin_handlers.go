@@ -320,6 +320,10 @@ func (s *Server) handleStaffLink(w http.ResponseWriter, r *http.Request, id stri
 		return
 	}
 	link, err := s.issueLink(r, user, p.UserID)
+	if errors.Is(err, db.ErrAccountDisabled) { // disabled since it was read
+		http.Error(w, "the account is disabled; enable it first", http.StatusBadRequest)
+		return
+	}
 	if err != nil {
 		log.Printf("issueLink error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
