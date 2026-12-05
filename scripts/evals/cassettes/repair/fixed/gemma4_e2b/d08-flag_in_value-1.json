@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "4ce3f24ad1e14153b7e37e62d66aa849fe481387266e8399419cf353405bb2a2",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "3200df8baf05c92754292cdbfc74ae282d97391c2f13239767fd5002be5925c2",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"Name: Rohan Kulkarni\"},\"text\":\"Rohan Kulkarni\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 44 Y/M\"},\"text\":\"44 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 44 Y/M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient ID: KCL-120051\"},\"text\":\"KCL-120051\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Kaveri Clinical Laboratory\"},\"text\":\"Kaveri Clinical Laboratory\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Referred By: Dr. Anil Deshpande\"},\"text\":\"Referred By: Dr. Anil Deshpande\"},{\"citation\":{\"page\":1,\"first_line\":39,\"last_line\":39,\"quote\":\"Dr. Prakash Nair, MD (Pathology)\"},\"text\":\"Dr. Prakash Nair, MD (Pathology)\"}],\"report_date\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Reported: 20-May-2025 11:30 AM\"},\"text\":\"20-May-2025 11:30 AM\"},\"collection_date\":null,\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| Total Bilirubin | 0.8 | mg/dL | 0.2 - 1.2 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Total Bilirubin\",\"value_text\":\"0.8\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"0.2 - 1.2\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":20,\"last_line\":20,\"quote\":\"| Direct Bilirubin | 0.2 | mg/dL | 0.0 - 0.3 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Direct Bilirubin\",\"value_text\":\"0.2\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"0.0 - 0.3\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| SGOT (AST) | 32 | U/L | 5 - 40 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"SGOT (AST)\",\"value_text\":\"32\",\"unit\":\"U/L\",\"reference_ranges\":[\"5 - 40\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| SGPT (ALT) | 48 H | U/L | 7 - 45 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"SGPT (ALT)\",\"value_text\":\"48\",\"unit\":\"U/L\",\"reference_ranges\":[\"7 - 45\"],\"flag_printed\":\"H\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| Alkaline Phosphatase | 96 | U/L | 40 - 129 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Alkaline Phosphatase\",\"value_text\":\"96\",\"unit\":\"U/L\",\"reference_ranges\":[\"40 - 129\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| Total Protein | 7.1 | g/dL | 6.4 - 8.3 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Total Protein\",\"value_text\":\"7.1\",\"unit\":\"g/dL\",\"reference_ranges\":[\"6.4 - 8.3\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":25,\"last_line\":25,\"quote\":\"| Albumin | 4.2 | g/dL | 3.5 - 5.2 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Albumin\",\"value_text\":\"4.2\",\"unit\":\"g/dL\",\"reference_ranges\":[\"3.5 - 5.2\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":31,\"last_line\":31,\"quote\":\"| TSH | 2.4 | µIU/mL | 0.27 - 4.20 |\"},\"panel\":\"THYROID\",\"test_name\":\"TSH\",\"value_text\":\"2.4\",\"unit\":\"µIU/mL\",\"reference_ranges\":[\"0.27 - 4.20\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":37,\"last_line\":37,\"quote\":\"| CRP | < 0.5 | mg/L | < 5.0 |\"},\"panel\":\"INFLAMMATORY MARKERS\",\"test_name\":\"CRP\",\"value_text\":\"< 0.5\",\"unit\":\"mg/L\",\"reference_ranges\":[\"< 5.0\"],\"flag_printed\":null}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3218,
+    "eval_count": 1272,
+    "total_duration": 48750183700,
+    "load_duration": 18262300,
+    "prompt_eval_duration": 9328960000,
+    "eval_duration": 39369416000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

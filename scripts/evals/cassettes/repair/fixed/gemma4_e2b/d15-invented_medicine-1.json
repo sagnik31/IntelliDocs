@@ -1,0 +1,45 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "56889c13c860a04a64ca8654962e1cb8aba2eb0e83bed45ce0b83baa3088ffe2",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "6a0f337a52cedcd3f99bf157d65e53d4756a225d5832b97952800c2bef866bcd",
+   "options": "890fa5d1e4bb56c0b288306d93a963fa424269d54431e7a8a23f25a34af466e0",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient: Arjun Menon\"},\"text\":\"Arjun Menon\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"66 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"UHID: SH-100234\"},\"text\":\"SH-100234\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Sahaj Multispeciality Hospital, Karve Road, Pune\"},\"text\":\"Sahaj Multispeciality Hospital\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Dr. Anil Deshpande\"},\"text\":\"Dr. Anil Deshpande\"}],\"report_date\":null,\"collection_date\":null,\"prescription_date\":null},\"medicines\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| 1 | Tab. Rosuvas 10 mg | 1 tab | 0-0-1 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Rosuvas\",\"strength\":\"10 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-0-1\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| 2 | Tab. Ecosprin 75 mg | 1 tab | 0-1-0 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Ecosprin\",\"strength\":\"75 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-1-0\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| 2 | Tab. Ecosprin 75 mg | 1 tab | 0-1-0 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Ecosprin\",\"strength\":\"75 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-1-0\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null}],\"conditions\":[],\"remarks\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2100,
+    "eval_count": 594,
+    "total_duration": 23263715700,
+    "load_duration": 16356600,
+    "prompt_eval_duration": 5863228000,
+    "eval_duration": 17359706000
+   },
+   "tool_calls": [],
+   "seed": 0
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "2575614a8a76c27fd63d44e1136e60ba3edcb195375db7c516dcfdf3a4418d36",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "44748310befea524cc0421c79f7d195a3b5800a70f73c9066a988c212ec8a480",
+   "options": "890fa5d1e4bb56c0b288306d93a963fa424269d54431e7a8a23f25a34af466e0",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient: Arjun Menon\"},\"text\":\"Arjun Menon\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"66 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"UHID: SH-100234\"},\"text\":\"SH-100234\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Sahaj Multispeciality Hospital, Karve Road, Pune\"},\"text\":\"Sahaj Multispeciality Hospital\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Dr. Anil Deshpande\"},\"text\":\"Dr. Anil Deshpande\"}],\"report_date\":null,\"collection_date\":null,\"prescription_date\":null},\"medicines\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| 1 | Tab. Rosuvas 10 mg | 1 tab | 0-0-1 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Rosuvas\",\"strength\":\"10 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-0-1\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| 2 | Tab. Ecosprin 75 mg | 1 tab | 0-1-0 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Ecosprin\",\"strength\":\"75 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-1-0\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null}],\"conditions\":[],\"remarks\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2083,
+    "eval_count": 499,
+    "total_duration": 15790142300,
+    "load_duration": 14913300,
+    "prompt_eval_duration": 1382231000,
+    "eval_duration": 14373164000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1914,
     "eval_count": 269,
-    "total_duration": 14742034500,
-    "load_duration": 7777800,
-    "prompt_eval_duration": 6193892000,
-    "eval_duration": 8502998000
+    "total_duration": 13220286700,
+    "load_duration": 19012000,
+    "prompt_eval_duration": 5423081000,
+    "eval_duration": 7746472000
    },
    "tool_calls": [],
    "seed": 0

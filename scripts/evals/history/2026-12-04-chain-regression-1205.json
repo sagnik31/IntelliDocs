@@ -1,0 +1,131 @@
+{
+  "history_version": 1,
+  "label": "chain-regression-1205",
+  "generated_at": "2026-12-04T20:24:51+00:00",
+  "mode": "live",
+  "stage": "e2e",
+  "tier": "regression",
+  "fresh": false,
+  "calls": {
+    "qwen3.5:4b": {
+      "live": 0,
+      "reused": 110
+    }
+  },
+  "dataset": "med-sum synthetic v2",
+  "code": {
+    "commit": "6454e6d4e23064ddf4c55d02d623ed77adc1fa22",
+    "dirty": false
+  },
+  "prompts": {
+    "chat_system": "6b04964722605cd6dd9bd8180666666e27dca92c94f2cbad65b4a762d75864d1",
+    "classify_document": "b55be6a359073bb11808b8701ac98b84ff727231437b8f12c672ab8892dc9943",
+    "extract_page": "f736c8f51d43204a4bca4281d1fff87208c27d1cef05aae7359a3ffe90ed50d7",
+    "mcp_eval.system": "d4063946226a0c7a56f76251208e5f700d7b84e2ec95263686851b5a334ef615",
+    "mcp_server.instructions": "aac48d4f356c058536e873ca4b90ff7187218c155fe3f6a7a1943532f5ea4d99",
+    "parse_lab_report": "93970b166dac8032f3bcaedea32dafeaa7a78a9bb911aedce5f6313d710bf36e",
+    "parse_prescription": "3287659e2e24efeaa3fb12d8ef5dec39cd0623690594bcc6a01153ac1a855b39",
+    "repair_parse": "7a5e709a5597b550eb0001b34e79fd59c2a27ae263281128c29799bce57bd161",
+    "summary_overview": "b75c48b8216ef4b6cc49840df6500a89b7c177994e70804f55146284dbdc003f",
+    "tool_repair.final_note": "b6aa1ec360c97ed519ba0bd8b777acb08a234a534e0d841dae03e3df14b7bc4f",
+    "tool_repair.reading_note": "bb4793d72d565076eb4f37242f42f0c77116a5fd3aefbd6ff9f8d2e6f4223ce7",
+    "toolprobe.system": "d04838488c72a44b409135ae5149ec9989c3e9128a7b3ea06bb86ca370661a2c"
+  },
+  "digests": {
+    "gemma4:e2b": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+    "qwen3.5:4b": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"
+  },
+  "generation_options": {
+    "temperature": 0,
+    "presence_penalty": 0,
+    "seed": 0
+  },
+  "choice": null,
+  "report": "reports/2026-12-04-chain-regression-1205",
+  "documents": {
+    "qwen3.5:4b": [
+      "d01",
+      "d02",
+      "d03",
+      "d04",
+      "d05",
+      "d06",
+      "d07",
+      "d08",
+      "d09",
+      "d10",
+      "d11",
+      "d12",
+      "d13",
+      "d14",
+      "d15",
+      "d16",
+      "d17",
+      "d18",
+      "d19",
+      "d20",
+      "d21",
+      "d22",
+      "d23",
+      "d24"
+    ]
+  },
+  "models": {
+    "qwen3.5:4b": {
+      "documents": 24,
+      "field_f1": 0.9364210526315789,
+      "derived_f1": 0.9802575107296138,
+      "medicine_recall": 0.9666666666666667,
+      "unsafe": 3,
+      "clinical_items": 144,
+      "hallucinated": 9,
+      "missed": 4,
+      "clinical_values": 0.990234375,
+      "value_recall": 0.9982347749338041,
+      "cer": 0.00827831918683852,
+      "seconds_per_document": 642.5507564499906,
+      "splits": {
+        "dev": {
+          "documents": 2,
+          "field_f1": 0.9791666666666666,
+          "unsafe": {
+            "hits": 0,
+            "total": 12
+          }
+        },
+        "held_out": {
+          "documents": 7,
+          "field_f1": 0.9447674418604651,
+          "unsafe": {
+            "hits": 0,
+            "total": 47
+          }
+        },
+        "test": {
+          "documents": 15,
+          "field_f1": 0.9270903010033444,
+          "unsafe": {
+            "hits": 3,
+            "total": 110
+          }
+        }
+      },
+      "routing": {
+        "end_state_right": {
+          "hits": 21,
+          "total": 24
+        },
+        "auto_verified": {
+          "hits": 18,
+          "total": 24
+        },
+        "unsafe_in_verified": {
+          "hits": 1,
+          "total": 143
+        },
+        "fallback_records": 0,
+        "failed": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "9341e229d8997027623be7566e8a544a2f555423adc802f0b7401718c6c02e2b",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "5ca8173a72a0540a5cf18568d303e3c9b213c9838b1abb1fd126f1bad5cf638c",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":null,\"age\":null,\"sex\":null,\"date_of_birth\":null,\"patient_id\":null},\"details\":{\"facility\":null,\"clinicians\":[{\"citation\":{\"page\":2,\"first_line\":17,\"last_line\":17,\"quote\":\"Dr. Neha Joshi, MD (Pathology)\"},\"text\":\"Dr. Neha Joshi, MD (Pathology)\"}],\"report_date\":null,\"collection_date\":null,\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":2,\"first_line\":7,\"last_line\":7,\"quote\":\"| Urine Sugar | Absent |  |  | Absent |\"},\"panel\":\"URINE ROUTINE\",\"test_name\":\"Urine Sugar\",\"value_text\":\"Absent\",\"unit\":null,\"reference_ranges\":[\"Absent\"],\"flag_printed\":null},{\"citation\":{\"page\":2,\"first_line\":8,\"last_line\":8,\"quote\":\"| Urine Protein | Trace | * |  | Absent |\"},\"panel\":\"URINE ROUTINE\",\"test_name\":\"Urine Protein\",\"value_text\":\"Trace\",\"unit\":null,\"reference_ranges\":[\"Absent\"],\"flag_printed\":\"*\"},{\"citation\":{\"page\":2,\"first_line\":9,\"last_line\":9,\"quote\":\"| Pus Cells | 4-6 | H | /hpf | 0 - 5 |\"},\"panel\":\"URINE ROUTINE\",\"test_name\":\"Pus Cells\",\"value_text\":\"4-6\",\"unit\":\"/hpf\",\"reference_ranges\":[\"0 - 5\"],\"flag_printed\":\"H\"},{\"citation\":{\"page\":2,\"first_line\":15,\"last_line\":15,\"quote\":\"| Total PSA | 3.1 |  | ng/mL | < 4.0 |\"},\"panel\":\"SERUM PSA\",\"test_name\":\"Total PSA\",\"value_text\":\"3.1\",\"unit\":\"ng/mL\",\"reference_ranges\":[\"< 4.0\"],\"flag_printed\":null}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2252,
+    "eval_count": 440,
+    "total_duration": 16530856300,
+    "load_duration": 17305100,
+    "prompt_eval_duration": 4023721000,
+    "eval_duration": 12457177000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

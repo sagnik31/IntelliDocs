@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f06f402d3b9764f9c54e2b6be79a03f1e50b40740d7feee2972cba37ebac6e55",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "1a02c1aa043e77f20c9c3bf2374449d0ba9521dd15d1f90d3624f3985fd4f49c",
+   "options": "890fa5d1e4bb56c0b288306d93a963fa424269d54431e7a8a23f25a34af466e0",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Patient: Arjun Menon\"},\"text\":\"Arjun Menon\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"66 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":15,\"last_line\":15,\"quote\":\"UHID: SH-100234\"},\"text\":\"SH-100234\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Sahaj Multispeciality Hospital, Karve Road, Pune\"},\"text\":\"Sahaj Multispeciality Hospital\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Dr. Anil Deshpande\"},\"text\":\"Dr. Anil Deshpande\"}],\"report_date\":null,\"collection_date\":null,\"prescription_date\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Date: 11/03/2025\"},\"text\":\"11/03/2025\"}},\"medicines\":[{\"citation\":{\"page\":1,\"first_line\":29,\"last_line\":29,\"quote\":\"| 1 | Tab. Rosuvas 10 mg | 1 tab | 0-0-1 | 3 months | At bedtime |\"},\"form\":\"Tab.\",\"name\":\"Rosuvas\",\"strength\":\"10 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-0-1\",\"route\":null,\"duration\":\"3 months\",\"instructions\":\"At bedtime\"},{\"citation\":{\"page\":1,\"first_line\":30,\"last_line\":30,\"quote\":\"| 2 | Tab. Ecosprin 75 mg | 1 tab | 0-1-0 | 3 months | After lunch |\"},\"form\":\"Tab.\",\"name\":\"Ecosprin\",\"strength\":\"75 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-1-0\",\"route\":null,\"duration\":\"3 months\",\"instructions\":\"After lunch\"},{\"citation\":{\"page\":1,\"first_line\":31,\"last_line\":31,\"quote\":\"| 3 | Tab. Metformin 500 mg | 1 tab | OD | 3 months | With dinner |\"},\"form\":\"Tab.\",\"name\":\"Metformin\",\"strength\":\"500 mg\",\"dose\":\"1 tab\",\"frequency\":\"OD\",\"route\":null,\"duration\":\"3 months\",\"instructions\":\"With dinner\"}],\"conditions\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"K/C/O: CAD, post PTCA (2019)\"},\"text\":\"CAD, post PTCA (2019)\",\"kind\":\"history\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"Diagnosis: Dyslipidaemia\"},\"text\":\"Dyslipidaemia\",\"kind\":\"diagnosis\"}],\"remarks\":[{\"citation\":{\"page\":1,\"first_line\":33,\"last_line\":33,\"quote\":\"Advice: Low fat diet; avoid fried food.\"},\"text\":\"Low fat diet; avoid fried food.\",\"kind\":\"advice\",\"scope\":\"document\",\"test_name\":null,\"panel\":null},{\"citation\":{\"page\":1,\"first_line\":35,\"last_line\":35,\"quote\":\"Repeat lipid profile after 3 months.\"},\"text\":\"Repeat lipid profile after 3 months.\",\"kind\":\"advice\",\"scope\":\"document\",\"test_name\":null,\"panel\":null}],\"vitals\":[{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"Vitals: BP 130/80 mmHg, Pulse 70 /min, SpO2 97 %\"},\"name\":\"BP\",\"value_text\":\"130/80\",\"unit\":\"mmHg\"},{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"Vitals: BP 130/80 mmHg, Pulse 70 /min, SpO2 97 %\"},\"name\":\"Pulse\",\"value_text\":\"70\",\"unit\":\"/min\"},{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"Vitals: BP 130/80 mmHg, Pulse 70 /min, SpO2 97 %\"},\"name\":\"SpO2\",\"value_text\":\"97\",\"unit\":\"%\"}],\"allergies\":[{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"Allergies: NKDA\"},\"text\":\"NKDA\",\"substance\":null,\"reaction\":null}]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2713,
+    "eval_count": 1067,
+    "total_duration": 147314498700,
+    "load_duration": 19475800,
+    "prompt_eval_duration": 41859126000,
+    "eval_duration": 105347288000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

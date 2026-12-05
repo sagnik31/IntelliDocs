@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "a8ce5b0ea750836118c77775e3362d31f6218f84ba2e8ff9ba524b543751510c",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "5c0215affacb18da1ad7fcf920443732add3690b3f2828f4885c4a9bf192cda4",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":null,\"age\":null,\"sex\":null,\"date_of_birth\":null,\"patient_id\":null},\"details\":{\"facility\":null,\"clinicians\":[],\"report_date\":null,\"collection_date\":null,\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":1,\"first_line\":35,\"last_line\":35,\"quote\":\"| ESR | 12 |  | mm/hr | 0 - 15 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"ESR\",\"value_text\":\"12\",\"unit\":\"mm/hr\",\"reference_ranges\":[\"0 - 15\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":41,\"last_line\":41,\"quote\":\"| Fasting Plasma Glucose | 108 | H | mg/dL | 70 - 100 |\"},\"panel\":\"GLUCOSE AND LIPIDS\",\"test_name\":\"Fasting Plasma Glucose\",\"value_text\":\"108\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"70 - 100\"],\"flag_printed\":\"H\"},{\"citation\":{\"page\":1,\"first_line\":42,\"last_line\":42,\"quote\":\"| HbA1c | 6.0 |  | % | Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5 |\"},\"panel\":\"GLUCOSE AND LIPIDS\",\"test_name\":\"HbA1c\",\"value_text\":\"6.0\",\"unit\":\"%\",\"reference_ranges\":[\"Normal: < 5.7\",\"Prediabetes: 5.7 - 6.4\",\"Diabetes: >= 6.5\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":43,\"last_line\":43,\"quote\":\"| Total Cholesterol | 168 |  | mg/dL | Desirable: < 200; Borderline: 200 - 239; High: >= 240 |\"},\"panel\":\"GLUCOSE AND LIPIDS\",\"test_name\":\"Total Cholesterol\",\"value_text\":\"168\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"Desirable: < 200\",\"Borderline: 200 - 239\",\"High: >= 240\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":44,\"last_line\":44,\"quote\":\"| Triglycerides | 142 |  | mg/dL | < 150 |\"},\"panel\":\"GLUCOSE AND LIPIDS\",\"test_name\":\"Triglycerides\",\"value_text\":\"142\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"< 150\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":45,\"last_line\":45,\"quote\":\"| HDL Cholesterol | 38 | L | mg/dL | > 40 |\"},\"panel\":\"GLUCOSE AND LIPIDS\",\"test_name\":\"HDL Cholesterol\",\"value_text\":\"38\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"> 40\"],\"flag_printed\":\"L\"},{\"citation\":{\"page\":1,\"first_line\":46,\"last_line\":46,\"quote\":\"| LDL Cholesterol | 94 |  | mg/dL | Optimal: < 100; Near optimal: 100 - 129; Borderline high: 130 - 159; High: >= 160 |\"},\"panel\":\"GLUCOSE AND LIPIDS\",\"test_name\":\"LDL Cholesterol\",\"value_text\":\"94\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"Optimal: < 100\",\"Near optimal: 100 - 129\",\"Borderline high: 130 - 159\",\"High: >= 160\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":47,\"last_line\":47,\"quote\":\"| VLDL Cholesterol | 28.4 |  | mg/dL | < 30 |\"},\"panel\":\"GLUCOSE AND LIPIDS\",\"test_name\":\"VLDL Cholesterol\",\"value_text\":\"28.4\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"< 30\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":53,\"last_line\":53,\"quote\":\"| Blood Urea | 31 |  | mg/dL | 15 - 40 |\"},\"panel\":\"KIDNEY FUNCTION TEST\",\"test_name\":\"Blood Urea\",\"value_text\":\"31\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"15 - 40\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":54,\"last_line\":54,\"quote\":\"| Blood Urea Nitrogen (BUN) | 14.5 |  | mg/dL | 7 - 20 |\"},\"panel\":\"KIDNEY FUNCTION TEST\",\"test_name\":\"Blood Urea Nitrogen (BUN)\",\"value_text\":\"14.5\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"7 - 20\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":55,\"last_line\":55,\"quote\":\"| Serum Creatinine | 1.0 |  | mg/dL | 0.7 - 1.3 |\"},\"panel\":\"KIDNEY FUNCTION TEST\",\"test_name\":\"Serum Creatinine\",\"value_text\":\"1.0\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"0.7 - 1.3\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":56,\"last_line\":56,\"quote\":\"| Uric Acid | 6.1 |  | mg/dL | 3.5 - 7.2 |\"},\"panel\":\"KIDNEY FUNCTION TEST\",\"test_name\":\"Uric Acid\",\"value_text\":\"6.1\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"3.5 - 7.2\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":57,\"last_line\":57,\"quote\":\"| eGFR | 84 |  | mL/min/1.73m² | > 60 |\"},\"panel\":\"KIDNEY FUNCTION TEST\",\"test_name\":\"eGFR\",\"value_text\":\"84\",\"unit\":\"mL/min/1.73m²\",\"reference_ranges\":[\"> 60\"],\"flag_printed\":null}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3441,
+    "eval_count": 1475,
+    "total_duration": 57143431500,
+    "load_duration": 15160300,
+    "prompt_eval_duration": 9866973000,
+    "eval_duration": 47231657000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

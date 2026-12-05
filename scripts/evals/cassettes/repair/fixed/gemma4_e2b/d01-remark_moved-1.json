@@ -12,11 +12,11 @@
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 2839,
-    "eval_count": 972,
-    "total_duration": 41927757800,
-    "load_duration": 26087000,
-    "prompt_eval_duration": 9633888000,
-    "eval_duration": 32190658000
+    "eval_count": 973,
+    "total_duration": 39280981200,
+    "load_duration": 18142400,
+    "prompt_eval_duration": 8549312000,
+    "eval_duration": 30590808000
    },
    "tool_calls": [],
    "seed": 0

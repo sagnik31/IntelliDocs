@@ -4,19 +4,39 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d8611ff6087fc5072b53faa4325977299ad1fe156286d7552560fc905d505a27",
-   "prompt": "4e554a6e3b6abf62ab2e1af5c2164f21449ccecf0c9d7db0171f3797650415f4",
-   "input": "f83848f82cecf8e1ff3261b68a93e2b74c8e3f4cf555ef16ceb13687f73f611f",
+   "request": "2a2d5c37d5bc7ceb789e8b39919f6a0bb28dc59d760d010994d17d09bb9bb5bd",
+   "prompt": "51a41d37848f873456058091f22d195643d8a912b685cacbfb33bf4ac49e6e36",
+   "input": "11376289575e1a0819bb72b15fc4922a2a4b807a69e415d1fa366ffbdeba1423",
    "options": "9692a5b6e0734a49f4ed2a5addc0042013fb287216b171b27d4f69facfb2f4d4",
-   "reply": "Three documents from 2025-02-03 to 2025-05-20 include flagged values of Blood Urea 46 mg/dL, Blood Urea Nitrogen (BUN) 21.5 mg/dL, Serum Creatinine 1.6 mg/dL, eGFR 54 mL/min/1.73m², Uric Acid 7.8 mg/dL, and SGPT (ALT) 48 U/L, with no trends listed. The latest prescription from 2025-02-10 holds Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. Stated diagnoses are Hypertension and Chronic kidney disease, to be evaluated, with an allergy to Sulfa drugs recorded.",
+   "reply": "The summary covers three documents from 2025-02-03 to 2025-05-20. The latest flagged values include Blood Urea 46 mg/dL, Blood Urea Nitrogen 21.5 mg/dL, Serum Creatinine 1.6 mg/dL, eGFR 54 mL/min/1.73m², Uric Acid 7.8 mg/dL, and SGPT 48 U/L, all dated 2025-02-03 except SGPT dated 2025-05-20. There are no trends listed. The latest prescription from 2025-02-10 holds Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. Stated diagnoses are Hypertension and Chronic kidney disease, to be evaluated, both dated 2025-02-10. An allergy to Sulfa drugs with rash is recorded from 2025-02-10.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 758,
-    "eval_count": 185,
-    "total_duration": 32626578400,
-    "load_duration": 23367100,
-    "prompt_eval_duration": 13268153000,
-    "eval_duration": 19239490000
+    "prompt_eval_count": 740,
+    "eval_count": 241,
+    "total_duration": 31983933200,
+    "load_duration": 14635500,
+    "prompt_eval_duration": 10984998000,
+    "eval_duration": 20952839000
+   },
+   "tool_calls": [],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d8bbeccb76c33a95f4896d55f07e56e4dc60378ca4bde7deb95e460b3da04a8a",
+   "prompt": "51a41d37848f873456058091f22d195643d8a912b685cacbfb33bf4ac49e6e36",
+   "input": "b787f4ccff3677f12ea3aa4ddddb5758cd6c6b0df2b120987434020ddd2cf3b4",
+   "options": "9692a5b6e0734a49f4ed2a5addc0042013fb287216b171b27d4f69facfb2f4d4",
+   "reply": "The summary covers three documents from 2025-02-03 to 2025-05-20. The latest flagged values include Blood Urea 46 mg/dL, Blood Urea Nitrogen 21.5 mg/dL, Serum Creatinine 1.6 mg/dL, eGFR 54 mL/min/1.73m², Uric Acid 7.8 mg/dL, and SGPT 48 U/L, with SGPT dated 2025-05-20 and the others dated 2025-02-03. There are no trends listed. The latest prescription from 2025-02-10 holds Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. Stated diagnoses are Hypertension and Chronic kidney disease, to be evaluated, both dated 2025-02-10. An allergy to Sulfa drugs with rash is recorded from 2025-02-10.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1045,
+    "eval_count": 243,
+    "total_duration": 26401690000,
+    "load_duration": 12920100,
+    "prompt_eval_duration": 4956162000,
+    "eval_duration": 21423905000
    },
    "tool_calls": [],
    "seed": 0
