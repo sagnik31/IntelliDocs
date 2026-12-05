@@ -11,7 +11,7 @@ import pytest
 from dataset_records import DOC_IDS, key
 from evals import Counts, Ratio, score_document, summarise
 from evals.score import IDENTITY_MATCH, INVENTED, similarity
-from record.printed import DocumentType, RemarkScope
+from domains.medical.record.printed import DocumentType, RemarkScope
 
 
 def score(pred, doc_id):

@@ -18,12 +18,12 @@ from pydantic import BaseModel
 
 from dataset_records import DOCS, key
 from record.common import Citation, Correction, PrintedText, Provenance
-from record.document import DocumentRecord, PageTranscription
-from record.printed import DocumentType
-from summary.facts import SummaryInput, build_facts
-from summary.overview import Overview
-from views.document import document_html
-from views.summary import summary_html
+from domains.medical.record.document import DocumentRecord, PageTranscription
+from domains.medical.record.printed import DocumentType
+from domains.medical.summary.facts import SummaryInput, build_facts
+from domains.medical.summary.overview import Overview
+from domains.medical.views.document import document_html
+from domains.medical.views.summary import summary_html
 
 META = '<meta http-equiv="refresh" content="0;url=https://evil.test/">'
 # Models whose strings are text from the document or from a clinician.
@@ -33,7 +33,10 @@ NOT_TEXT = {"field"}
 
 
 def _is_text_model(m: BaseModel) -> bool:
-    return isinstance(m, TEXT_MODELS) or type(m).__module__ == "record.printed"
+    return (
+        isinstance(m, TEXT_MODELS)
+        or type(m).__module__ == "domains.medical.record.printed"
+    )
 
 
 def _text(x) -> bool:

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 
 FIXTURES = (
     Path(__file__).resolve().parents[2] / "frontend" / "src" / "record" / "fixtures"

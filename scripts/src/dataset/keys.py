@@ -19,7 +19,7 @@ from dataset.layout import (
     Vital,
     page_markdown,
 )
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 
 # Which header date the document date comes from, in order: the report date,
 # else the collection date, else the prescription date. See docs/adr/0003-printed-and-derived-values.md.

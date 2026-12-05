@@ -14,7 +14,7 @@ from dataset import build, content
 from dataset.layout import LabTest, Range, rng
 from dataset.render import render
 from pipeline.signals import SIGNALS
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 
 DATASET = build.DATASET_DIR
 MANIFEST = json.loads((DATASET / "manifest.json").read_text(encoding="utf-8"))

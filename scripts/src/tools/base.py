@@ -21,7 +21,8 @@ from typing import Any, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from record.document import DocumentRecord, PageTranscription
+from domains.medical.record.document import DocumentRecord
+from record.pages import PageTranscription
 
 
 class ToolInput(BaseModel):

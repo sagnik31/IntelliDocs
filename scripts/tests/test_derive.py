@@ -18,12 +18,17 @@ from dataset_records import (
     key,
     parse_of,
 )
-from derive import build_record
-from derive.build import allergy, remark, vital
-from derive.dates import document_dates, parse_date
-from derive.medicines import parse_duration, parse_frequency
-from derive.numbers import compute_flag, parse_number, parse_range, same_unit
-from derive.units import (
+from domains.medical.derive import build_record
+from domains.medical.derive.build import allergy, remark, vital
+from domains.medical.derive.dates import document_dates, parse_date
+from domains.medical.derive.medicines import parse_duration, parse_frequency
+from domains.medical.derive.numbers import (
+    compute_flag,
+    parse_number,
+    parse_range,
+    same_unit,
+)
+from domains.medical.derive.units import (
     ANALYTES,
     UNITS,
     convert,
@@ -32,8 +37,8 @@ from derive.units import (
     lookup_unit,
 )
 from record.common import Citation, PrintedText
-from record.document import DateSource, Observation, ObservationDerived
-from record.printed import (
+from domains.medical.record.document import DateSource, Observation, ObservationDerived
+from domains.medical.record.printed import (
     PrintedAllergy,
     PrintedDocumentDetails,
     PrintedLabResult,

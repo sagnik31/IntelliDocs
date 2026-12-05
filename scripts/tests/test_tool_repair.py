@@ -12,7 +12,7 @@ import llm
 import model_health
 from pipeline import tool_repair
 from pipeline.tool_repair import RepairRecord, read_then_fix
-from record.document import PageTranscription
+from domains.medical.record.document import PageTranscription
 from tools import ToolSource
 
 PAGE = PageTranscription(page=1, lines=["| Sodium | 139 | mmol/L |", "| K | 4.4 |"])

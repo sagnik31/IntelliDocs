@@ -23,7 +23,7 @@ from medsum_mcp import server as mcp_server
 from medsum_mcp import tools as mcp_tools
 from medsum_mcp.api import ApiClient, Credentials
 from observability.logs import LOG_FIELDS
-from record.review import apply_review
+from domains.medical.record.review import apply_review
 from test_review import flagged_record, req
 
 PATIENT = "11111111-1111-4111-8111-111111111111"

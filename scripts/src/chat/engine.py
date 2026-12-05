@@ -55,7 +55,7 @@ DEADLINE_S = 240
 HISTORY_PAIRS = 3
 RETRIES = 1
 
-PROMPT_FILE = Path(config.RESOURCE_DIR) / "prompt" / "txt" / "chat_system.txt"
+PROMPT_FILE = Path(config.RESOURCE_DIR) / "prompt" / "medical" / "chat_system.txt"
 
 # The sentences code shows for each outcome that isn't an answer.
 UNAVAILABLE = "The assistant is unavailable right now."

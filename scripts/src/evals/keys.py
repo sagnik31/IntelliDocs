@@ -12,9 +12,14 @@ from pathlib import Path
 import pymupdf
 
 from dataset.build import DATASET_DIR
-from record.document import DocumentRecord, PageTranscription
-from record.printed import PARSE_MODELS, DocumentType, LabReportParse, PrescriptionParse
-from validators import ExpectedPatient
+from domains.medical.record.document import DocumentRecord, PageTranscription
+from domains.medical.record.printed import (
+    PARSE_MODELS,
+    DocumentType,
+    LabReportParse,
+    PrescriptionParse,
+)
+from domains.medical.validators import ExpectedPatient
 
 
 @cache

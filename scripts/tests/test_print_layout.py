@@ -8,17 +8,17 @@ from fastapi.testclient import TestClient
 
 import insights_service as service
 from dataset_records import DOCS, key
-from record.printed import DocumentType
-from summary.build import SummaryInput, build_facts
-from summary.overview import Overview
-from views.document import citation_text, document_html
-from views.print_layout import (
+from domains.medical.record.printed import DocumentType
+from domains.medical.summary.build import SummaryInput, build_facts
+from domains.medical.summary.overview import Overview
+from domains.medical.views.document import citation_text, document_html
+from domains.medical.views.print_layout import (
     STATE,
     document_print_html,
     state_words,
     summary_print_html,
 )
-from views.summary import summary_html
+from domains.medical.views.summary import summary_html
 
 TOKEN = "test-internal-token"
 WHEN = datetime(2026, 12, 1, 10, 30, tzinfo=timezone.utc)

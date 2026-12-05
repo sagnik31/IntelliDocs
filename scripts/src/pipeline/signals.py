@@ -28,11 +28,11 @@ from enum import Enum
 from pydantic import Field
 
 from record.common import ItemStatus, Provenance, Strict
-from record.document import DateSource, DocumentRecord
-from record.printed import PARSE_MODELS, DocumentType
-from validators import Finding, Severity, Validator
-from validators.fields import item_citations
-from validators.text import cited_lines, cited_numbers
+from domains.medical.record.document import DateSource, DocumentRecord
+from domains.medical.record.printed import PARSE_MODELS, DocumentType
+from domains.medical.validators import Finding, Severity, Validator
+from domains.medical.validators.fields import item_citations
+from domains.medical.validators.text import cited_lines, cited_numbers
 
 UNREADABLE = "[unreadable]"
 

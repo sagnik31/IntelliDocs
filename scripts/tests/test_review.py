@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 
 import insights_service as service
 from record.common import ItemStatus
-from record.document import DateSource, DocumentRecord
-from record.review import (
+from domains.medical.record.document import DateSource, DocumentRecord
+from domains.medical.record.review import (
     ReviewError,
     ReviewRequest,
     apply_review,
@@ -23,11 +23,11 @@ from record.review import (
     signal_ids,
 )
 from record_examples import cbc_record, provenance
-from summary.facts import SummaryInput, build_facts
-from summary.overview import Overview, check, facts_text
-from validators.findings import Validator
-from views.document import document_html, review_note
-from views.summary import summary_html
+from domains.medical.summary.facts import SummaryInput, build_facts
+from domains.medical.summary.overview import Overview, check, facts_text
+from domains.medical.validators.findings import Validator
+from domains.medical.views.document import document_html, review_note
+from domains.medical.views.summary import summary_html
 
 AT = datetime(2025, 3, 5, 10, 0, tzinfo=timezone.utc)
 TODAY = date(2025, 3, 6)

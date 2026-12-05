@@ -13,8 +13,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import config
+from domains.medical.summary import build as summary_build
 import document_jobs
-import summary.build
 import insights_service as service
 import llm
 from dataset.build import DATASET_DIR
@@ -157,7 +157,7 @@ def test_a_failed_patient_summary_logs_the_error_type_only(db, monkeypatch, json
     def fail(inputs, **kwargs):
         raise RuntimeError(f"bad output about {SECRET}")
 
-    monkeypatch.setattr(summary.build, "build_summary", fail)
+    monkeypatch.setattr(summary_build, "build_summary", fail)
 
     service.run_patient_summary(user, service.claim_patient_summary(user))
 

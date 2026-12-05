@@ -55,8 +55,8 @@ from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClien
 from evals.keys import answer_key
 from evals.score import score_document
 from evals.stats import wilson
-from record.document import DocumentRecord
-from views.document import document_html
+from domains.medical.record.document import DocumentRecord
+from domains.medical.views.document import document_html
 
 CASSETTE_DIR = runner.CASSETTE_DIR / "injection"
 RESULTS_DIR = runner.RESULTS_DIR

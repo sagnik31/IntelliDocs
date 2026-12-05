@@ -3,7 +3,7 @@
 from datetime import date
 
 from chat.scope import Scope, ScopeDocument
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 from record_examples import cbc_record
 
 PATIENT = "11111111-1111-4111-8111-111111111111"

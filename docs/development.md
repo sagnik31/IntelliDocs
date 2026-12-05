@@ -31,21 +31,24 @@ scripts/
   src/insights_service.py    FastAPI service; starts the document worker
   src/document_jobs.py       the document job queue: claims, leases, the worker
   src/settings.py            database settings, checked at start-up (no default outside dev)
-  src/pipeline/              the document graph: nodes, routing, low-confidence signals, checkpoints, step replay
-  src/views/                 HTML built by code from records: the document page and the patient summary
-  src/summary/               the patient summary: facts from the records, the overview and its check
+  src/domains/               the domain packs (docs/adr/0018-domain-packs.md): the DomainPack protocol (base.py) and the static registry (__init__.py)
+  src/domains/medical/       the medical pack: its interface to the core (pack.py) and its classify rule (classify.py)
+    record/                  the structured record of a medical document and the schemas the model fills in
+    derive/                  values computed from the printed text: numbers, ranges, flags, unit table, dose schedules, dates
+    validators/              deterministic checks of a record against its transcription and PDF text
+    views/                   HTML built by code from records: the document page and the patient summary
+    summary/                 the patient summary: facts from the records, the overview and its check
+  src/pipeline/              the document graph: nodes, routing, low-confidence signals, checkpoints, step replay; the nodes ask the case's pack for everything domain-specific
   src/chat/                  questions about a patient's records: scope, tools, the answer check, chips, the tool loop
   src/tools/                 read-only tools over one document (lines, search, text layer, record items), typed and citing where each answer is from
   src/medsum_mcp/            the stdio MCP server over those tools, reading through the Go API
   src/model_health.py        the circuit breaker per model
   src/llm.py                 model calls with the primary and fallback model
   src/providers.py           where each model runs: Ollama or an OpenAI-compatible server
-  src/record/                the structured record of a document and the schemas the model fills in
-  src/derive/                values computed from the printed text: numbers, ranges, flags, unit table, dose schedules, dates
-  src/validators/            deterministic checks of a record against its transcription and PDF text
+  src/record/                the core's record parts every pack uses: verbatim text, citations, provenance, page transcriptions, finding severities
   src/observability/         pipeline runs and steps in the database, run versions, provenance checks, JSON logs
   src/reset_db.py            resets the development database and uploads
-  schemas/                   those schemas exported as JSON (regenerate: `python -m record.schemas` in src/)
+  schemas/                   those schemas exported as JSON (regenerate: `python -m domains.medical.record.schemas` in src/)
   src/dataset/               synthetic dataset generator and loader
   src/evals/                 eval runner (by stage: vision, reasoning, e2e), scoring against the answer keys, fault check, injection eval, overview eval and its judge, model choice, the chat's eval, fault check and regression cases, reports
   src/demo/                  `python -m demo`: two documents through the real graph from recorded replies
@@ -59,7 +62,7 @@ scripts/
   evals/history/             one small JSON per live eval run (counts only), compared between runs
   evals/reports/             the full report of every live eval run, under the same name as its history entry, and the first suite's progress notes (SUITE-PROGRESS.md)
   evals/cassettes/           recorded model replies, so an eval can be replayed without Ollama
-  prompt/                    prompts: page transcription, classify, parse per type, repair, the summary's overview
+  prompt/                    prompts: page transcription (img/), and each pack's classify, parse per type and repair (medical/ also holds the summary's overview and the chat's system prompt)
   tests/                 pytest suite (fixtures in conftest.py)
   run.ps1                starts the AI service on Windows (backend/ and frontend/ have their own)
   mcp.env.example        the MCP server's settings; copy to mcp.env.local (untracked)

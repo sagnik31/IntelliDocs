@@ -11,7 +11,7 @@ import pytest
 from psycopg.types.json import Jsonb
 
 from evals import export_review, review_signals
-from record.review import apply_review
+from domains.medical.record.review import apply_review
 from test_document_jobs import add_document
 from test_review import flagged_record, req
 

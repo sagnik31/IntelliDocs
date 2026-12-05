@@ -17,7 +17,7 @@ import document_jobs as jobs
 import insights_service as service
 import llm
 from dataset_records import key
-from summary.build import load_inputs
+from domains.medical.summary.build import load_inputs
 from db_rows import add_patient
 from test_service_logging import line_with
 
@@ -363,7 +363,7 @@ def test_a_run_that_lost_its_claim_does_not_write_its_summary(
         take_over(db, user)  # the run went quiet and was taken over meanwhile
         return real_build(inputs, **kwargs)
 
-    monkeypatch.setattr("summary.build.build_summary", slow_build)
+    monkeypatch.setattr("domains.medical.summary.build.build_summary", slow_build)
 
     service.run_patient_summary(user, old)
 
@@ -390,7 +390,7 @@ def test_a_live_run_s_heartbeat_keeps_its_claim_past_the_stale_time(
             asked.append(service.claim_patient_summary(user))
         return real_build(inputs, **kwargs)
 
-    monkeypatch.setattr("summary.build.build_summary", slow_build)
+    monkeypatch.setattr("domains.medical.summary.build.build_summary", slow_build)
 
     service.run_patient_summary(user, claim)
 
@@ -467,7 +467,9 @@ def test_a_request_during_a_run_builds_the_summary_again_from_fresh_inputs(
             assert service.claim_patient_summary(user) is None
         return real_build(inputs, **kwargs)
 
-    monkeypatch.setattr("summary.build.build_summary", build_with_a_delete_meanwhile)
+    monkeypatch.setattr(
+        "domains.medical.summary.build.build_summary", build_with_a_delete_meanwhile
+    )
 
     run_summary(user)
 
@@ -496,7 +498,9 @@ def test_a_request_during_a_failing_run_builds_the_summary_again(
             assert service.claim_patient_summary(user) is None
         return inputs
 
-    monkeypatch.setattr("summary.build.load_inputs", load_then_a_document_lands)
+    monkeypatch.setattr(
+        "domains.medical.summary.build.load_inputs", load_then_a_document_lands
+    )
 
     run_summary(user)
 
@@ -512,7 +516,7 @@ def test_a_finished_run_is_not_built_again(db, model_client, monkeypatch):
     real_build = service_build()
     builds = []
     monkeypatch.setattr(
-        "summary.build.build_summary",
+        "domains.medical.summary.build.build_summary",
         lambda inputs, **kw: builds.append(1) or real_build(inputs, **kw),
     )
 
@@ -534,7 +538,7 @@ def test_a_takeover_clears_a_request_queued_behind_the_stale_run(db):
 
 
 def service_build():
-    from summary import build
+    from domains.medical.summary import build
 
     return build.build_summary
 
@@ -699,7 +703,7 @@ def test_a_document_deleted_during_a_build_is_not_shown_by_it(
     set_summary(db, user, "completed")
     claim = service.claim_patient_summary(user)
     model_client.replies[llm.PRIMARY_MODEL] = ["", ""]
-    import summary.build as build_module
+    import domains.medical.summary.build as build_module
 
     real, shown = build_module.build_summary, []
 
@@ -755,7 +759,7 @@ def test_a_build_under_way_writes_nothing_once_its_patient_is_deleted(
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     claim = service.claim_patient_summary(user)
-    import summary.build as build_module
+    import domains.medical.summary.build as build_module
 
     real = build_module.build_summary
 

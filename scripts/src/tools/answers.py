@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from summary.overview import numbers
+from domains.medical.summary.overview import numbers
 from tools.base import cite as lines_cite
 
 CITATION = re.compile(

@@ -54,8 +54,8 @@ from enum import Enum
 from typing import Any, Callable, Iterable
 
 from record.common import Citation, PrintedText
-from record.document import DocumentRecord
-from record.printed import RemarkScope
+from domains.medical.record.document import DocumentRecord
+from domains.medical.record.printed import RemarkScope
 
 IDENTITY_MATCH = 0.9
 CITATION_MATCH = 0.9

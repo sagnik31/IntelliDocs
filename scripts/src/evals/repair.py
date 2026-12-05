@@ -71,7 +71,7 @@ from pipeline.graph import GRAPH_VERSION
 from pipeline.parts import PartResult
 from pipeline.state import initial_state
 from pipeline.tool_repair import VARIANTS
-from validators import Severity
+from domains.medical.validators import Severity
 
 CASSETTE_DIR = DATASET_DIR.parent / "cassettes" / "repair"
 UPLOADED_BY = "Eval runner"

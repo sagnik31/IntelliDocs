@@ -23,8 +23,8 @@ from typing import Any
 
 from pydantic import Field
 
-from derive.specimens import specimen
-from derive.units import lookup_analyte, name_key
+from domains.medical.derive.specimens import specimen
+from domains.medical.derive.units import lookup_analyte, name_key
 from tools.base import Tool, ToolInput, ToolOutput, ToolSource, cite
 from tools.record import STATUS_DESCRIPTION, _status
 

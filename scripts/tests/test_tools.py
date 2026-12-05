@@ -8,7 +8,7 @@ import json
 import pytest
 from dataset_records import keyed_record
 
-from record.document import PageTranscription
+from domains.medical.record.document import PageTranscription
 from tools import GET_LINES, TOOLS, ToolSource, invoke, specs, subset
 from tools import transcription as tools_transcription
 from tools.transcription import MAX_LINES

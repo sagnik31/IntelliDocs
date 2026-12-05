@@ -7,13 +7,12 @@ import pytest
 from pydantic import ValidationError
 
 from record.common import SCHEMA_VERSION, Correction, ItemStatus, Provenance
-from record.document import (
+from domains.medical.record.document import (
     DateSource,
     DocumentDates,
     DocumentRecord,
-    PageTranscription,
-    numbered_document,
 )
+from record.pages import PageTranscription, numbered_document
 from record_examples import CBC_LINES, cbc_record, provenance
 
 REVIEWED_AT = datetime(2025, 3, 4, 10, 0, tzinfo=timezone.utc)

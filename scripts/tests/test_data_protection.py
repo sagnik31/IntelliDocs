@@ -24,8 +24,8 @@ from observability.redact import PATIENT, VALUE, redact, redact_finding
 from pipeline import graph as pipeline_graph
 from pipeline import nodes
 from pipeline.state import initial_state
-from validators.patient import ExpectedPatient
-from validators.source import check_source_text
+from domains.medical.validators.patient import ExpectedPatient
+from domains.medical.validators.source import check_source_text
 
 PRIMARY, FALLBACK = llm.PRIMARY_MODEL, llm.FALLBACK_MODEL
 

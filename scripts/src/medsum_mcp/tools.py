@@ -37,8 +37,8 @@ from pydantic import BaseModel, Field, ValidationError, create_model
 
 import tools as shared
 from medsum_mcp.api import ApiClient, ApiError
-from record.document import DocumentRecord
-from record.review import reviewed_view
+from domains.medical.record.document import DocumentRecord
+from domains.medical.record.review import reviewed_view
 from tools.answers import document_answer
 from tools.base import ToolInput, ToolOutput, ToolSource, _describe
 

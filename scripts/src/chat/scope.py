@@ -20,8 +20,8 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from chat.names import others_of
-from record.document import DocumentRecord
-from record.printed import DocumentType
+from domains.medical.record.document import DocumentRecord
+from domains.medical.record.printed import DocumentType
 from tools import PatientDocument, ToolSource
 
 FINISHED = ("checks_passed", "needs_review", "verified")
@@ -131,7 +131,7 @@ def other_patients(conn, patient_id: str) -> tuple[str, ...]:
 
 
 def load_scope(conn, patient_id: str, open_document_id: str | None) -> Scope:
-    from summary.build import load_inputs
+    from domains.medical.summary.build import load_inputs
 
     return scope_of(
         load_inputs(conn, patient_id),

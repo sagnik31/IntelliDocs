@@ -26,13 +26,17 @@ from itertools import combinations
 
 from pydantic import Field
 
-from derive.dates import parse_date
+from domains.medical.derive.dates import parse_date
 from record.common import Provenance, Strict
-from record.document import PageTranscription
-from record.printed import DocumentType, LabReportParse, PrescriptionParse
-from validators.layout import medicine_line_numbers, results_table_rows
-from validators.patient import names_match, read_age, read_sex
-from validators.text import is_blank, is_heading
+from record.pages import PageTranscription
+from domains.medical.record.printed import (
+    DocumentType,
+    LabReportParse,
+    PrescriptionParse,
+)
+from domains.medical.validators.layout import medicine_line_numbers, results_table_rows
+from domains.medical.validators.patient import names_match, read_age, read_sex
+from domains.medical.validators.text import is_blank, is_heading
 
 Parse = LabReportParse | PrescriptionParse
 

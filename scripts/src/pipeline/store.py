@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 import settings
 
 from observability import check_provenance
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 
 
 class ProvenanceGapError(RuntimeError):

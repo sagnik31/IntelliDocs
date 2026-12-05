@@ -7,7 +7,7 @@ patient's document would pass as the other's.
 
 import pytest
 
-from validators.patient import _id_key
+from domains.medical.validators.patient import _id_key
 
 # Synthetic MRNs that differ only in ways the two normalisations could treat
 # differently: case folding, Unicode case mapping and whitespace kinds.

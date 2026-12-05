@@ -28,7 +28,7 @@ from observability import is_traced, start_run
 from pipeline import nodes, parts
 from pipeline import pages as page_files
 from pipeline import store
-from pipeline.classify import Decision, decide, disagree, keyword_check
+from domains.medical.classify import Decision, decide, disagree, keyword_check
 from pipeline.prompts import (
     END_MARKER,
     FILES,
@@ -39,11 +39,15 @@ from pipeline.prompts import (
 from pipeline.state import PageImage, initial_state, merge_pages
 from record.common import ItemStatus
 from pipeline.parts import PartResult
-from record.document import DocumentRecord, PageTranscription
-from record.printed import DocumentType, LabReportParse, PrescriptionParse
-from record.schemas import classifier_schema, parse_output_schema
-from validators import Finding, Severity, Validator
-from views.document import document_html
+from domains.medical.record.document import DocumentRecord, PageTranscription
+from domains.medical.record.printed import (
+    DocumentType,
+    LabReportParse,
+    PrescriptionParse,
+)
+from domains.medical.record.schemas import classifier_schema, parse_output_schema
+from domains.medical.validators import Finding, Severity, Validator
+from domains.medical.views.document import document_html
 
 LAB, RX, OTHER = DocumentType.LAB_REPORT, DocumentType.PRESCRIPTION, DocumentType.OTHER
 TODAY = date(2026, 11, 9)

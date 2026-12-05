@@ -450,7 +450,7 @@ def _wrong_patient_record(acknowledged=False):
     if acknowledged:
         from datetime import datetime, timezone
 
-        from record.review import ReviewRequest, apply_review
+        from domains.medical.record.review import ReviewRequest, apply_review
 
         r = apply_review(
             r,

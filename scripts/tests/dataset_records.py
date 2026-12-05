@@ -16,7 +16,7 @@ from evals.keys import (
     with_text_layers,
 )
 from pipeline import parts
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 
 __all__ = [
     "DOCS", "DOC_IDS", "HELD_OUT_IDS", "MAIN_IDS", "MAIN_PARSED_IDS", "MANIFEST",

@@ -64,9 +64,9 @@ from evals.run import (
     stopped,
 )
 from evals.stats import wilson
-from summary.build import OVERVIEW_PROMPT_FILE
-from summary.facts import Facts, SummaryInput, build_facts
-from summary.overview import facts_text, write_overview
+from domains.medical.summary.build import OVERVIEW_PROMPT_FILE
+from domains.medical.summary.facts import Facts, SummaryInput, build_facts
+from domains.medical.summary.overview import facts_text, write_overview
 
 REPORT_VERSION = 1
 STAGE = "overview"  # the cassette directory's part for this eval

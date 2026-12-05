@@ -23,7 +23,12 @@ import pytest
 from dataset.build import DATASET_DIR
 from dataset_records import DOCS
 from evals.model_texts import model_texts
-from record.printed import ConditionKind, DocumentType, RemarkKind, RemarkScope
+from domains.medical.record.printed import (
+    ConditionKind,
+    DocumentType,
+    RemarkKind,
+    RemarkScope,
+)
 
 TEXTS = model_texts()
 SCORED_PROMPTS = sorted(TEXTS)

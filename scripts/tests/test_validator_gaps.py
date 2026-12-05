@@ -7,16 +7,20 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from derive import build_record
-from derive.dates import document_dates
-from derive.numbers import parse_range
+from domains.medical.derive import build_record
+from domains.medical.derive.dates import document_dates
+from domains.medical.derive.numbers import parse_range
 from pipeline import signals
 from record.common import Provenance
-from record.document import DateSource, PageTranscription
-from record.printed import DocumentType, LabReportParse, PrescriptionParse
-from record.review import ReviewRequest, apply_review, reviewed_view
-from summary.facts import SummaryInput, build_facts
-from validators import ExpectedPatient, validate
+from domains.medical.record.document import DateSource, PageTranscription
+from domains.medical.record.printed import (
+    DocumentType,
+    LabReportParse,
+    PrescriptionParse,
+)
+from domains.medical.record.review import ReviewRequest, apply_review, reviewed_view
+from domains.medical.summary.facts import SummaryInput, build_facts
+from domains.medical.validators import ExpectedPatient, validate
 
 TODAY = date(2026, 11, 24)
 WHO, WHEN = "Patient: Avery Reed", "Dated: 03/03/2025"

@@ -56,14 +56,14 @@ def test_the_service_reads_prompts_and_logs_where_it_is_told(tmp_path):
     res = tmp_path / "resources"
     shutil.copytree(Path(config.SCRIPTS_DIR) / "prompt", res / "prompt")
     marker = "MARKER: the copied prompt"
-    classify = res / "prompt" / "txt" / "classify_document.txt"
+    classify = res / "prompt" / "medical" / "classify_document.txt"
     classify.write_text(marker, encoding="utf-8")
     log_file = tmp_path / "data" / "logs" / "ai-service.jsonl"
     code = (
         "import json, config\n"
         "from pipeline import prompts\n"
-        "from summary import build\n"
-        "from record import schemas\n"
+        "from domains.medical.summary import build\n"
+        "from domains.medical.record import schemas\n"
         "print(json.dumps({'classify': prompts.prompt('classify_document'),"
         " 'extract': config.EXTRACTION_PROMPT_FILE,"
         " 'overview': str(build.OVERVIEW_PROMPT_FILE),"

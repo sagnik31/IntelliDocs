@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from record.schemas import (
+from domains.medical.record.schemas import (
     SCHEMA_DIR,
     classifier_schema,
     inline_refs,
@@ -168,11 +168,11 @@ def test_the_committed_schema_files_are_up_to_date():
     committed = {p.name for p in SCHEMA_DIR.glob("*.json")}
 
     assert committed == set(expected), (
-        "scripts/schemas/ is out of date: run `python -m record.schemas` "
+        "scripts/schemas/ is out of date: run `python -m domains.medical.record.schemas` "
         "from scripts/src"
     )
     for name, schema in expected.items():
         on_disk = json.loads((SCHEMA_DIR / name).read_text(encoding="utf-8"))
         assert on_disk == schema, (
-            f"{name} is out of date: run `python -m record.schemas` from scripts/src"
+            f"{name} is out of date: run `python -m domains.medical.record.schemas` from scripts/src"
         )

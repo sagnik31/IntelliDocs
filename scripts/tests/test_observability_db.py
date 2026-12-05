@@ -27,7 +27,7 @@ from observability import (
 )
 from observability.redact import redact_finding
 from observability.tracing import LEFT_RUNNING_AT_END, LEFT_RUNNING_AT_RESUME
-from validators import Finding, Severity, Validator
+from domains.medical.validators import Finding, Severity, Validator
 
 GRAPH_VERSION = "test-1"
 MESSAGES = [{"role": "user", "content": "Parse this page."}]

@@ -50,15 +50,14 @@ from pipeline.nodes import (
 )
 from pipeline.prompts import (
     END_MARKER,
-    FILES,
     MAX_TOKENS_PER_PAGE,
+    pack_of_prompt,
     prompt,
+    prompt_file,
     transcription_messages,
 )
 from pipeline.state import PageTranscription
 from pipeline.store import connect as default_connect
-from record.printed import PARSE_MODELS, ClassifierOutput, DocumentType
-from record.schemas import classifier_schema, parse_output_schema
 
 REPLAYABLE = ("transcribe", "classify", "parse", "repair")
 CAPPED_TEXT = f"[{CAPPED}]"
@@ -178,14 +177,17 @@ def _current(name: str, stored_hash: str) -> bool:
     built it, hashes as it did: a repair's is the parse prompt with the
     repair instructions (and notes), not the parse prompt alone."""
     base, *rest = name.split("+")
-    if base not in FILES:
+    try:
+        prompt_file(base)
+    except KeyError:
         return False
+    repair = pack_of_prompt(base).repair_prompt if rest else None
     if not rest:
         text = prompt(base)
-    elif rest == ["repair_parse"]:
-        text = repair_prompt(base, "fixed")[1]
-    elif rest == ["repair_parse", "tools"]:
-        text = repair_prompt(base, "tools")[1]
+    elif rest == [repair]:
+        text = repair_prompt(base, "fixed", repair)[1]
+    elif rest == [repair, "tools"]:
+        text = repair_prompt(base, "tools", repair)[1]
     else:
         return False
     return prompt_hash(text) == stored_hash
@@ -232,6 +234,7 @@ def _classify(cur, step: dict, text: str):
     document = plain_text(pages)[:CLASSIFY_CHARS]
     output = step["output"] or {}
     stored = str(output.get("model_label") or output.get("model_error"))
+    pack = pack_of_prompt(step["prompt_name"])
 
     def call() -> str:
         try:
@@ -241,9 +244,9 @@ def _classify(cur, step: dict, text: str):
                     {"role": "user", "content": document},
                 ],
                 max_tokens=CLASSIFY_MAX_TOKENS,
-                format=classifier_schema(),
+                format=pack.classifier_schema(),
             )
-            return ClassifierOutput.model_validate_json(reply).document_type
+            return pack.classifier_label(reply).value
         except (ValueError, llm.ModelOutputError) as e:
             return type(e).__name__
 
@@ -254,7 +257,8 @@ def _parse(cur, step: dict, text: str):
     given = step["input"]
     part = parts.ParsePart.model_validate(given["part"])
     pages = _transcriptions(cur, step["run_id"], given["pages"])
-    doc_type = DocumentType(given["doc_type"])
+    pack = pack_of_prompt(step["prompt_name"])
+    doc_type = pack.document_types(given["doc_type"])
     messages = [
         {"role": "system", "content": text},
         {"role": "user", "content": parts.part_text(pages, part)},
@@ -267,7 +271,7 @@ def _parse(cur, step: dict, text: str):
             reply = llm.chat(
                 messages,
                 max_tokens=PARSE_MAX_TOKENS,
-                format=parse_output_schema(doc_type),
+                format=pack.parse_output_schema(doc_type),
                 model_role=given.get("model_role", "primary"),
             )
         except llm.OutputCappedError:
@@ -278,7 +282,7 @@ def _parse(cur, step: dict, text: str):
 
 
 def _previous_reply(
-    cur, step: dict, index: int, ref: dict | None, doc_type
+    cur, step: dict, index: int, ref: dict | None, parse_model
 ) -> str | None:
     """
     The reply a repaired part had before: the latest earlier parse or
@@ -297,7 +301,7 @@ def _previous_reply(
                 continue
             reply = r.get("reply")
             if not reply and r.get("parse") is not None:
-                model = PARSE_MODELS[doc_type].model_validate(r["parse"])
+                model = parse_model.model_validate(r["parse"])
                 reply = model.model_dump_json()
             if reply and content_ref(reply) == ref:
                 return reply
@@ -329,7 +333,8 @@ def _repair(cur, step: dict, text: str):
         )
     instructions = text[len(system) :]
     pages = _transcriptions(cur, step["run_id"], given["pages"])
-    doc_type = DocumentType(given["doc_type"])
+    pack = pack_of_prompt(step["prompt_name"])
+    doc_type = pack.document_types(given["doc_type"])
     conversations = []
     for r in given["repairs"]:
         part = parts.ParsePart.model_validate(r["part"])
@@ -337,7 +342,9 @@ def _repair(cur, step: dict, text: str):
             {"role": "system", "content": system},
             {"role": "user", "content": parts.part_text(pages, part)},
         ]
-        previous = _previous_reply(cur, step, r["index"], r["previous"], doc_type)
+        previous = _previous_reply(
+            cur, step, r["index"], r["previous"], pack.parse_models[doc_type]
+        )
         if previous:
             messages.append({"role": "assistant", "content": previous})
         messages.append(
@@ -362,7 +369,7 @@ def _repair(cur, step: dict, text: str):
                 reply = llm.chat(
                     messages,
                     max_tokens=PARSE_MAX_TOKENS,
-                    format=parse_output_schema(doc_type),
+                    format=pack.parse_output_schema(doc_type),
                     model_role=given.get("model_role", "primary"),
                 )
                 out.append(label(index, _json_text(reply)))

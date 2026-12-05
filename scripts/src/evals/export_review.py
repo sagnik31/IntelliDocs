@@ -29,8 +29,8 @@ from pathlib import Path
 import psycopg
 
 from pipeline import checkpoints
-from record.document import DocumentRecord
-from record.review import reviewed_view
+from domains.medical.record.document import DocumentRecord
+from domains.medical.record.review import reviewed_view
 from settings import DEV, SettingsError
 
 

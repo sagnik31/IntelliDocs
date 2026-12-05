@@ -51,7 +51,11 @@ def _counts(d: dict) -> dict:
 
 def metrics(model: dict) -> dict:
     """The headline numbers of one model's part of a report."""
-    s, t, r = model["summary"], model["transcription"], model.get("routing")
+    s, t, r = (
+        model["summary"],
+        model["transcription"],
+        model.get("routing"),
+    )
     out = {
         "documents": s["documents"],
         "field_f1": s["all_fields"]["f1"],

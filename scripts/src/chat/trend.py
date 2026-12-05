@@ -24,7 +24,7 @@ from datetime import date
 
 from chat.citations import items_at
 from chat.scope import Scope
-from record.document import Observation
+from domains.medical.record.document import Observation
 from tools.answers import citations_in
 
 NOTE = "worked out by code from the cited results"

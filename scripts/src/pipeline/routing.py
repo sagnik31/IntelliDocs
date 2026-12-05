@@ -25,10 +25,9 @@ about the document itself, which a re-parse can't change, so it goes to a
 clinician at once. See docs/adr/0002-two-model-steps.md and docs/adr/0004-deterministic-checks-decide-routing.md.
 """
 
-from pipeline import parts
+import domains
+from domains.medical.validators import Severity
 from pipeline.state import GraphState
-from record.printed import PARSE_MODELS
-from validators import Severity
 
 # The first parse plus up to two repairs, per model.
 MAX_PARSE_ATTEMPTS = 3
@@ -41,13 +40,14 @@ def after_transcribe(state: GraphState) -> str:
 
 
 def after_classify(state: GraphState) -> str:
-    return "parse" if state["doc_type"] in PARSE_MODELS else "validate"
+    parsed = state["doc_type"] in domains.of_state(state).parse_models
+    return "parse" if parsed else "validate"
 
 
 def after_parse(state: GraphState) -> str:
     """After parse or repair."""
     answered = {r.index for r in state.get("part_results", [])}
-    if any(p.index not in answered for p in parts.plan(
+    if any(p.index not in answered for p in domains.of_state(state).plan_parts(
         state["transcriptions"], state["doc_type"]
     )):  # fmt: skip
         return "parse"

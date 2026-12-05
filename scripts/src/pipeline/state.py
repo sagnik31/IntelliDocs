@@ -33,10 +33,15 @@ from pipeline.parts import PartResult
 from pipeline.signals import SignalHit
 from pipeline.tool_repair import RepairRecord
 from record.common import Provenance, Strict
-from record.document import DocumentRecord, PageTranscription
-from record.printed import DocumentType, LabReportParse, PrescriptionParse
-from validators import Finding
-from validators.patient import ExpectedPatient
+from domains.medical.record.document import DocumentRecord
+from record.pages import PageTranscription
+from domains.medical.record.printed import (
+    DocumentType,
+    LabReportParse,
+    PrescriptionParse,
+)
+from domains.medical.validators import Finding
+from domains.medical.validators.patient import ExpectedPatient
 
 ModelRole = Literal["primary", "fallback"]
 # No run ends verified: see finish() in pipeline/nodes.py.
@@ -87,6 +92,9 @@ class KeptParse(Strict):
 class GraphState(TypedDict):
     # Given when the run starts -------------------------------------------
     document_id: str
+    # The domain pack of the document's case (docs/adr/0018-domain-packs.md);
+    # absent for a state saved before packs, which was a patient's: medical.
+    domain: NotRequired[str]
     # The stored upload (absolute path). A path, never file content; it is
     # stored in the checkpoint and never logged.
     file_path: NotRequired[str]
@@ -185,8 +193,12 @@ def initial_state(
     file_path: str | None = None,
     uploaded_by: str | None = None,
     expected_patient: ExpectedPatient | None = None,
+    domain: str | None = None,
 ) -> GraphState:
-    """The state a run starts from."""
+    """
+    The state a run starts from. `domain` is the case's pack; none is the
+    medical pack, whose states don't name it, as before packs.
+    """
     state = GraphState(
         document_id=str(document_id),
         uploaded_by=uploaded_by,
@@ -199,6 +211,8 @@ def initial_state(
     )
     if file_path is not None:
         state["file_path"] = str(file_path)
+    if domain is not None and domain != "medical":
+        state["domain"] = domain
     return state
 
 

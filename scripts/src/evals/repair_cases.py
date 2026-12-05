@@ -35,7 +35,7 @@ from dataset.build import DATASET_DIR
 from evals import faultcheck
 from evals.faultcheck import Case
 from evals.keys import documents
-from validators import Severity
+from domains.medical.validators import Severity
 
 CASES_FILE = DATASET_DIR.parent / "repair_cases.json"
 VERSION = 1

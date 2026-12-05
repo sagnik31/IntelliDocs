@@ -73,8 +73,10 @@ def run_code_version(environ=os.environ) -> tuple[str | None, bool | None]:
 @functools.cache
 def output_schema_hash() -> str:
     """The SHA-256 of every structured-output schema the models are sent."""
-    from record.printed import PARSE_MODELS  # here: record imports observability
-    from record.schemas import classifier_schema, parse_output_schema
+    from domains.medical.record.printed import (
+        PARSE_MODELS,
+    )  # here: record imports observability
+    from domains.medical.record.schemas import classifier_schema, parse_output_schema
 
     schemas = {"classify": classifier_schema()}
     for doc_type in sorted(PARSE_MODELS, key=lambda t: t.value):

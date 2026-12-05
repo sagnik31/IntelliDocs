@@ -30,7 +30,7 @@ from datetime import date
 from pathlib import Path
 
 import llm
-from record.document import PageTranscription
+from domains.medical.record.document import PageTranscription
 from tools import TOOLS, ToolSource, invoke, specs
 
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "evals" / "results"

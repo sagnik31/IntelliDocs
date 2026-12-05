@@ -11,13 +11,23 @@ from datetime import date
 import pytest
 
 from dataset_records import DOC_IDS, expected_patient, keyed_record, parse_of
-from derive import build_record
+from domains.medical.derive import build_record
 from pipeline.signals import finding_signal
 from record.common import PrintedText
-from record.document import ComputedFlag, DocumentRecord, PageTranscription
-from record.printed import PrintedMedicine, RemarkScope
-from validators import ExpectedPatient, Finding, Severity, Validator, validate
-from validators.layout import (
+from domains.medical.record.document import (
+    ComputedFlag,
+    DocumentRecord,
+    PageTranscription,
+)
+from domains.medical.record.printed import PrintedMedicine, RemarkScope
+from domains.medical.validators import (
+    ExpectedPatient,
+    Finding,
+    Severity,
+    Validator,
+    validate,
+)
+from domains.medical.validators.layout import (
     check_coverage,
     check_medicine_coverage,
     check_result_coverage,
@@ -26,18 +36,21 @@ from validators.layout import (
     medicine_lines,
     unused_lines,
 )
-from validators.duplicates import check_duplicates
-from validators.patient import (
+from domains.medical.validators.duplicates import check_duplicates
+from domains.medical.validators.patient import (
     UNCONFIRMED,
     check_patient_match,
     names_match,
     read_age,
     read_sex,
 )
-from validators.placement import check_field_placement, check_header_rows
-from validators.source import check_source_text, check_text_layer
-from validators.text import contains, squashed_in
-from validators.values import (
+from domains.medical.validators.placement import (
+    check_field_placement,
+    check_header_rows,
+)
+from domains.medical.validators.source import check_source_text, check_text_layer
+from domains.medical.validators.text import contains, squashed_in
+from domains.medical.validators.values import (
     check_dates,
     check_flag_agreement,
     check_range_bounds,

@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 
 from db_rows import add_patient
 from pipeline import store
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 from record_examples import cbc_record
 
 

@@ -1,21 +1,13 @@
 """
-The structured record of a document, and the schemas the model fills in.
+The core's record parts, which every domain pack's record is built from.
+Each pack's own record and schemas live in its package (the medical
+pack's in domains/medical/record/). See docs/adr/0018-domain-packs.md.
 
 - common.py: verbatim text, citations, provenance, corrections
-- printed.py: what the model reads (classify and parse outputs)
-- document.py: the stored record, with values derived by code
-- schemas.py: JSON schema export (Ollama `format`, committed files)
+- pages.py: a document's pages as transcribed, which citations point into
 """
 
 from record.common import SCHEMA_VERSION
-from record.document import DocumentRecord, PageTranscription
-from record.printed import CLASSIFIER_LABELS, PARSE_MODELS, DocumentType
+from record.pages import PageTranscription
 
-__all__ = [
-    "CLASSIFIER_LABELS",
-    "PARSE_MODELS",
-    "SCHEMA_VERSION",
-    "DocumentRecord",
-    "DocumentType",
-    "PageTranscription",
-]
+__all__ = ["SCHEMA_VERSION", "PageTranscription"]

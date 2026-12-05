@@ -9,11 +9,11 @@ from dataset_records import DOCS, key
 from pipeline import signals
 from pipeline.signals import SIGNALS, SignalHit
 from record.common import ItemStatus, Provenance
-from record.document import DateSource, DocumentRecord
-from record.printed import DocumentType
-from views.document import TEXT, document_html
-from views.html import num
-from views.reasons import FIELD_LABELS, plain
+from domains.medical.record.document import DateSource, DocumentRecord
+from domains.medical.record.printed import DocumentType
+from domains.medical.views.document import TEXT, document_html
+from domains.medical.views.html import num
+from domains.medical.views.reasons import FIELD_LABELS, plain
 
 ALL_IDS = sorted(DOCS)
 PUNCTUATION = re.compile(r"^[\s():;,.\-·]*$")

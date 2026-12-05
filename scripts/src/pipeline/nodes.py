@@ -10,8 +10,8 @@ the current run. See docs/adr/0006-durable-traceable-runs.md.
                 prompt (same image hash) is used again, with no model call;
                 a page cut off by the output cap is read once more in two
                 overlapping halves (pipeline/reread.py)
-    classify    the document type: the model's label checked against
-                keywords (pipeline/classify.py)
+    classify    the document type among the case's pack's types: the
+                model's label checked against the pack's keyword rule
     parse       the type's schema filled in from the transcription
     repair      the parse again, told what was wrong with its last reply
     fallback    switch to the fallback model once the primary's tries are used
@@ -32,6 +32,11 @@ pipeline/graph.py), not theirs. A node raises only for what no retry can
 fix (an unreadable file, no model answering); a parse reply that doesn't
 fit its schema fails the step without raising, and the graph decides what
 comes next.
+
+Everything domain-specific (the types and the classify rule, the prompts,
+the parse schemas, the record, the validators, the signals that are
+domain rules, the page) the nodes ask the document's domain pack for,
+resolved from its case. See docs/adr/0018-domain-packs.md.
 """
 
 import hashlib
@@ -43,31 +48,25 @@ from pydantic import ValidationError
 
 import psycopg
 
+import domains
 import llm
 import model_health
-from derive import build_record
 from observability import add_identifiers, current_step, stamp, traced
 from observability.tracing import prompt_hash
 from observability.jsonable import jsonable
 from pipeline import pages as page_files
 from pipeline import parts, reread, signals, store, tool_repair
-from pipeline.classify import decide, disagree, keyword_check
 from pipeline.prompts import (
     END_MARKER,
     MAX_TOKENS_PER_PAGE,
-    PARSE_PROMPTS,
     prompt,
     transcription_messages,
 )
 from pipeline.parts import ParsePart, PartResult
 from pipeline.state import GraphState, KeptParse
-from record.document import PageTranscription
-from record.printed import PARSE_MODELS, ClassifierOutput, DocumentType
-from record.schemas import classifier_schema, parse_output_schema
+from record.pages import PageTranscription
 from tools import ToolSource
-from validators import Severity
-from validators import validate as run_validators
-from views.document import document_html
+from domains.medical.validators import Severity
 
 CLASSIFY_MAX_TOKENS = 64
 # Characters of transcription the classifier reads: the first page or two
@@ -86,44 +85,28 @@ def _page_numbers(state: GraphState) -> list[int]:
 
 
 def expected_identifiers(state) -> list:
-    """The uploader and the expected patient's name, MRN and date of birth."""
-    expected = state.get("expected_patient")
-    dob = getattr(expected, "date_of_birth", None)
-    return [
-        state.get("uploaded_by"),
-        getattr(expected, "name", None),
-        getattr(expected, "mrn", None),
-        *(
-            (dob.isoformat(), dob.strftime("%d/%m/%Y"), dob.strftime("%d-%m-%Y"))
-            if dob
-            else ()
-        ),
-    ]
+    """Who the document should be for, as its case's pack names them."""
+    return domains.of_state(state).expected_identifiers(state)
 
 
-def printed_identifiers(patient) -> list:
-    """The patient's name, ID and date of birth as printed (parsed or stored)."""
-    if patient is None:
-        return []
-    printed = getattr(patient, "printed", patient)  # a record item or a parse
-    return [
-        getattr(getattr(printed, name, None), "text", None)
-        for name in ("name", "patient_id", "date_of_birth")
-    ]
+def printed_identifiers(holder, state=None) -> list:
+    """Who a record or a parse names (its patient, for the medical pack)."""
+    pack = domains.of_state(state or {})
+    return pack.holder_identifiers(holder)
 
 
 def state_identifiers(state) -> list:
     """
-    Every identifier a graph state holds: the expected patient, and the
-    patient as printed in the record or in any part parsed so far. A run
-    resumed from a checkpoint notes these first, so what it stores from
-    then on is masked as in the run it continues.
+    Every identifier a graph state holds: the expected case, and who the
+    record or any part parsed so far names. A run resumed from a
+    checkpoint notes these first, so what it stores from then on is
+    masked as in the run it continues.
     """
     found = expected_identifiers(state)
-    found += printed_identifiers(getattr(state.get("record"), "patient", None))
-    found += printed_identifiers(getattr(state.get("parse"), "patient", None))
+    found += printed_identifiers(state.get("record"), state)
+    found += printed_identifiers(state.get("parse"), state)
     for part in state.get("part_results") or []:
-        found += printed_identifiers(getattr(part.parse, "patient", None))
+        found += printed_identifiers(part.parse, state)
     return found
 
 
@@ -135,9 +118,9 @@ def _note_expected_patient(state: GraphState) -> None:
     add_identifiers(*expected_identifiers(state))
 
 
-def _note_printed_patient(parsed) -> None:
-    """The patient as the parse read them, noted like the expected one."""
-    add_identifiers(*printed_identifiers(getattr(parsed, "patient", None)))
+def _note_printed_patient(state: GraphState, parsed) -> None:
+    """Who the parse read, noted like the expected one."""
+    add_identifiers(*printed_identifiers(parsed, state))
 
 
 def _step():
@@ -331,27 +314,29 @@ def plain_text(transcriptions: list[PageTranscription]) -> str:
 
 @traced("classify", input_of=lambda s: {"pages": _page_numbers(s)})
 def classify(state: GraphState) -> dict:
+    pack = domains.of_state(state)
     text = plain_text(state["transcriptions"])
-    keywords = keyword_check(text)
+    keywords = pack.keyword_check(text)
 
     step = _step()
-    step.set_prompt("classify_document", prompt("classify_document"))
+    name = pack.classify_prompt
+    step.set_prompt(name, prompt(name))
     label, model_error = None, None
     try:
         reply = llm.chat(
             [
-                {"role": "system", "content": prompt("classify_document")},
+                {"role": "system", "content": prompt(name)},
                 {"role": "user", "content": text[:CLASSIFY_CHARS]},
             ],
             max_tokens=CLASSIFY_MAX_TOKENS,
-            format=classifier_schema(),
+            format=pack.classifier_schema(),
         )
-        label = DocumentType(ClassifierOutput.model_validate_json(reply).document_type)
+        label = pack.classifier_label(reply)
     except (ValidationError, llm.ModelOutputError) as e:
         # The keyword check stands in; an unusable label is not a failure.
         model_error = type(e).__name__
 
-    decision = decide(label, keywords.type)
+    decision = pack.decide(label, keywords.type)
     step.set_output(
         {
             "doc_type": decision.type,
@@ -359,13 +344,12 @@ def classify(state: GraphState) -> dict:
             "model_label": label,
             "model_error": model_error,
             "keyword_type": keywords.type,
-            "lab_signals": keywords.lab_signals,
-            "prescription_signals": keywords.prescription_signals,
+            **keywords.step_output(),
         }
     )
     return {
         "doc_type": decision.type,
-        "classify_disagree": disagree(label, keywords.type),
+        "classify_disagree": pack.disagree(label, keywords.type),
     }
 
 
@@ -374,7 +358,8 @@ def classify(state: GraphState) -> dict:
 # -------------------------------------------------------------------
 def parse_parts(state: GraphState) -> list[ParsePart]:
     """The parts the document is parsed in (planned in code from its pages)."""
-    return parts.plan(state["transcriptions"], state["doc_type"])
+    pack = domains.of_state(state)
+    return pack.plan_parts(state["transcriptions"], state["doc_type"])
 
 
 def next_part(state: GraphState) -> ParsePart | None:
@@ -401,7 +386,7 @@ def _parse_input(state: GraphState) -> dict:
     }
 
 
-def _store_answered(doc_type, answered: list[PartResult], out: dict, **extra) -> None:
+def _store_answered(state, answered: list[PartResult], out: dict, **extra) -> None:
     """
     What a parse or repair step stores as its output: the replies of the
     parts it answered (not the earlier parts' again), and whether the
@@ -415,17 +400,16 @@ def _store_answered(doc_type, answered: list[PartResult], out: dict, **extra) ->
         "merged": out.get("parse") is not None if "parse_error" in out else None,
         **extra,
     })  # fmt: skip
-    errors = [
-        _stored_error(doc_type, r) for r in answered if r.parse is None and r.error
-    ]
+    errors = [_stored_error(state, r) for r in answered if r.parse is None and r.error]
     if errors:
         step.fail("\n".join(errors))
 
 
-def _stored_error(doc_type, result: PartResult) -> str:
+def _stored_error(state, result: PartResult) -> str:
     """A refused part's error for its step, without the keys the model made up."""
+    model = domains.of_state(state).parse_models[state["doc_type"]]
     try:
-        PARSE_MODELS[doc_type].model_validate_json(result.reply or "")
+        model.model_validate_json(result.reply or "")
     except ValidationError as e:
         if result.reply:
             return schema_errors(e, keys=False)
@@ -457,12 +441,13 @@ def _part_call(state: GraphState, part: ParsePart, messages: list[dict]) -> Part
     """
     step = _step()
     doc_type = state["doc_type"]
+    pack = domains.of_state(state)
     calls_before = len(step.model_call_list())
     try:
         reply = llm.chat(
             messages,
             max_tokens=PARSE_MAX_TOKENS,
-            format=parse_output_schema(doc_type),
+            format=pack.parse_output_schema(doc_type),
             model_role=state.get("model_role", "primary"),
         )
     except llm.OutputCappedError:
@@ -473,20 +458,22 @@ def _part_call(state: GraphState, part: ParsePart, messages: list[dict]) -> Part
             truncated=_truncated(step, calls_before),
         )  # fmt: skip
     try:
-        parsed = PARSE_MODELS[doc_type].model_validate_json(reply)
+        parsed = pack.parse_models[doc_type].model_validate_json(reply)
     except ValidationError as e:
         model_health.quality_failure(step.model, step.model_role, "off_schema")
         return PartResult(
             index=part.index, reply=reply, error=schema_errors(e),
             model_role=step.model_role, truncated=_truncated(step, calls_before),
         )  # fmt: skip
-    return _fitted(part, reply, parsed, calls_before)
+    return _fitted(state, part, reply, parsed, calls_before)
 
 
-def _fitted(part: ParsePart, reply: str, parsed, calls_before: int) -> PartResult:
+def _fitted(
+    state: GraphState, part: ParsePart, reply: str, parsed, calls_before: int
+) -> PartResult:
     """A part whose reply fit its schema."""
     step = _step()
-    _note_printed_patient(parsed)
+    _note_printed_patient(state, parsed)
     return PartResult(
         index=part.index,
         reply=reply,
@@ -501,10 +488,11 @@ def _fitted(part: ParsePart, reply: str, parsed, calls_before: int) -> PartResul
 def _fits(state: GraphState, part: ParsePart, text: str, calls_before: int):
     """The part's result when `text` is a reply that fits its schema, else None."""
     try:
-        parsed = PARSE_MODELS[state["doc_type"]].model_validate_json(text)
+        model = domains.of_state(state).parse_models[state["doc_type"]]
+        parsed = model.model_validate_json(text)
     except ValidationError:
         return None
-    return _fitted(part, text, parsed, calls_before)
+    return _fitted(state, part, text, parsed, calls_before)
 
 
 def _truncated(step, calls_before: int) -> bool:
@@ -537,11 +525,12 @@ def _combined(state: GraphState, results: list[PartResult]) -> dict:
                 if line.strip()
             ),
         }
+    pack = domains.of_state(state)
     roles = {r.model_role for r in results}
     parses = [r.parse for r in results]
     return {
-        "parse": parts.merge(parses),
-        "parse_conflicts": parts.kept_conflicts(
+        "parse": pack.merge_parts(parses),
+        "parse_conflicts": pack.kept_conflicts(
             state.get("parse_conflicts", []), parses
         ),
         "parse_error": None,
@@ -570,9 +559,10 @@ def _where(part: ParsePart) -> str:
 
 def _parse_prompt(state: GraphState) -> str:
     doc_type = state["doc_type"]
-    if doc_type not in PARSE_MODELS:
+    pack = domains.of_state(state)
+    if doc_type not in pack.parse_models:
         raise ValueError(f"documents of type {doc_type.value} are not parsed")
-    return PARSE_PROMPTS[doc_type]
+    return pack.parse_prompts[doc_type]
 
 
 def _part_messages(state: GraphState, name: str, part: ParsePart) -> list[dict]:
@@ -606,7 +596,7 @@ def parse(state: GraphState) -> dict:
         out["parse"] = None  # a new round: no merged parse until it ends
     if len(results) == len(parse_parts(state)):
         out.update(_combined(state, results), **_stood_in(state, results))
-    _store_answered(state["doc_type"], [result], out)
+    _store_answered(state, [result], out)
     return out
 
 
@@ -660,20 +650,21 @@ def part_problems(state: GraphState) -> dict[int, list[str]]:
 PROBLEMS_OPEN, PROBLEMS_CLOSE = "<problems>", "</problems>"
 
 
-def repair_prompt(name: str, way: str) -> tuple[str, str]:
+def repair_prompt(name: str, way: str, repair: str = "repair_parse") -> tuple[str, str]:
     """
     The repair step's prompt name and the text it stores and hashes: the
-    parse prompt `name`, the repair instructions, and with tools (`way`
+    parse prompt `name`, the repair instructions (the pack's prompt
+    `repair`), and with tools (`way`
     "tools") the notes on reading and on the final reply. Replay rebuilds
     the same text to tell whether the prompt files changed since.
     """
-    text = prompt(name) + prompt("repair_parse")
+    text = prompt(name) + prompt(repair)
     if way == "tools":
         return (
-            f"{name}+repair_parse+tools",
+            f"{name}+{repair}+tools",
             text + tool_repair.READING_NOTE + tool_repair.FINAL_NOTE,
         )
-    return f"{name}+repair_parse", text
+    return f"{name}+{repair}", text
 
 
 def repair_request(instructions: str, lines: list[str]) -> str:
@@ -714,7 +705,7 @@ def _repair_input(state: GraphState) -> dict:
         "parts": sorted(found),
         "problems": sum(len(v) for v in found.values()),
     }
-    if not found or state.get("doc_type") not in PARSE_MODELS:
+    if not found or state.get("doc_type") not in domains.of_state(state).parse_models:
         return given
     # What pipeline.replay needs to rebuild each part's conversation: the
     # part, the problem lines sent to the model, and a reference to the
@@ -754,9 +745,10 @@ def repair(state: GraphState) -> dict:
     if not found:
         raise ValueError("there is nothing to repair")
     way = tool_repair.variant()
-    instructions = prompt("repair_parse")
+    repair_name = domains.of_state(state).repair_prompt
+    instructions = prompt(repair_name)
     step = _step()
-    step.set_prompt(*repair_prompt(name, way))
+    step.set_prompt(*repair_prompt(name, way, repair_name))
     plan = {p.index: p for p in parse_parts(state)}
     by_index = {r.index: r for r in state.get("part_results", [])}
     attempt = state.get("parse_attempts", 0) + 1
@@ -810,7 +802,7 @@ def repair(state: GraphState) -> dict:
         **_stood_in(state, answered),
     }
     _store_answered(
-        state["doc_type"],
+        state,
         answered,
         out,
         repair=[r.model_dump(mode="json") for r in log],
@@ -885,14 +877,16 @@ def _validate_output(result: dict) -> dict:
 @traced("validate", input_of=_validate_input, output_of=_validate_output)
 def validate(state: GraphState) -> dict:
     doc_type = state["doc_type"]
-    parse_result = state.get("parse") if doc_type in PARSE_MODELS else None
+    pack = domains.of_state(state)
+    parsed_type = doc_type in pack.parse_models
+    parse_result = state.get("parse") if parsed_type else None
     gave_up = parse_result is None and state.get("parse_error") is not None
-    if doc_type in PARSE_MODELS and parse_result is None and not gave_up:
+    if parsed_type and parse_result is None and not gave_up:
         raise ValueError("there is no parse to validate")
     # A parsed type without a parse is one whose every attempt failed: its
     # record holds the pages alone, for review (signal LC-08).
     transcriptions = state["transcriptions"]
-    record = build_record(
+    record = pack.build_record(
         document_id=state["document_id"],
         doc_type=doc_type,
         pages=transcriptions,
@@ -902,9 +896,7 @@ def validate(state: GraphState) -> dict:
     )
     # Pages alone have nothing extracted to check.
     findings = (
-        run_validators(
-            record, expected_patient=state.get("expected_patient"), today=today()
-        )
+        pack.validate(record, expected=state.get("expected_patient"), today=today())
         if parse_result is not None
         else []
     )
@@ -1011,7 +1003,8 @@ def marked_record(state: GraphState, provenance) -> tuple:
         raise ValueError("there is no record to finish")
     record = record.model_copy(deep=True)
     parsed = state.get("record_parsed", False)
-    hits = signals.collect(
+    pack = domains.of_state(state)
+    hits = pack.collect_signals(
         doc_type=state.get("doc_type"),
         record=record,
         parsed=parsed,
@@ -1032,7 +1025,7 @@ def marked_record(state: GraphState, provenance) -> tuple:
         stamp(record, state["parse_provenance"])
     else:
         stamp(record, provenance())
-    signals.apply(record, hits)
+    pack.apply_signals(record, hits)
     return record, hits, parsed
 
 
@@ -1073,14 +1066,15 @@ def _render_output(result: dict) -> dict:
 @traced("render", input_of=_render_input, output_of=_render_output)
 def render(state: GraphState) -> dict:
     """
-    The document view, built by code from the record (views/document.py),
+    The document view, built by code from the record by the case's pack,
     with the same review marks the finish node gives it. No model call.
     """
     restored = best_parse(state)
     record, _, parsed = marked_record(
         {**state, **restored}, lambda: _step().provenance()
     )
-    return {**restored, "insight_html": document_html(record, parsed=parsed)}
+    pack = domains.of_state(state)
+    return {**restored, "insight_html": pack.render(record, parsed=parsed)}
 
 
 # -------------------------------------------------------------------

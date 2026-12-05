@@ -8,8 +8,8 @@ from typing import Any
 from pydantic import Field
 
 from record.common import ItemStatus
-from record.document import DocumentRecord
-from record.review import signal_ids
+from domains.medical.record.document import DocumentRecord
+from domains.medical.record.review import signal_ids
 from tools.base import Tool, ToolError, ToolInput, ToolOutput, ToolSource, cite
 
 # The record's item groups, with the kind each item is listed as.

@@ -15,10 +15,10 @@ def model_texts() -> dict[str, str]:
     from evals import mcp_eval, toolprobe
     from medsum_mcp.tools import INSTRUCTIONS
     from pipeline import tool_repair
-    from pipeline.prompts import FILES, prompt
-    from summary.build import OVERVIEW_PROMPT_FILE
+    from pipeline.prompts import all_files, prompt
+    from domains.medical.summary.build import OVERVIEW_PROMPT_FILE
 
-    texts = {name: prompt(name) for name in FILES}
+    texts = {name: prompt(name) for name in all_files()}
     texts["summary_overview"] = OVERVIEW_PROMPT_FILE.read_text(encoding="utf-8")
     texts["chat_system"] = CHAT_PROMPT_FILE.read_text(encoding="utf-8")
     texts["tool_repair.reading_note"] = tool_repair.READING_NOTE
@@ -32,11 +32,11 @@ def model_texts() -> dict[str, str]:
 def text_files() -> dict[str, Path]:
     """The instruction texts that are files, by name."""
     from chat.engine import PROMPT_FILE as CHAT_PROMPT_FILE
-    from pipeline.prompts import FILES
-    from summary.build import OVERVIEW_PROMPT_FILE
+    from pipeline.prompts import all_files
+    from domains.medical.summary.build import OVERVIEW_PROMPT_FILE
 
     return {
-        **FILES,
+        **all_files(),
         "summary_overview": OVERVIEW_PROMPT_FILE,
         "chat_system": CHAT_PROMPT_FILE,
     }

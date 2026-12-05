@@ -111,7 +111,7 @@ from evals.score import score_document
 from evals.transcription import score_transcription
 from pipeline import checkpoints, graph, nodes
 from pipeline.state import initial_state
-from record.document import DocumentRecord, PageTranscription
+from domains.medical.record.document import DocumentRecord, PageTranscription
 
 RESULTS_DIR = DATASET_DIR.parent / "results"
 CASSETTE_DIR = DATASET_DIR.parent / "cassettes"

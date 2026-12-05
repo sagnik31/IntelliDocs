@@ -104,7 +104,7 @@ def test_a_run_records_its_commit_output_schemas_and_database_structure(db, ran)
 
 
 def test_the_output_schema_hash_follows_what_the_models_are_sent(monkeypatch):
-    from record import schemas
+    from domains.medical.record import schemas
 
     before = versions.output_schema_hash()
     versions.output_schema_hash.cache_clear()

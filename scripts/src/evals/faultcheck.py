@@ -51,8 +51,8 @@ from datetime import date
 from pathlib import Path
 
 from dataset.build import DATASET_DIR
-from derive import build_record
-from derive.medicines import parse_frequency
+from domains.medical.derive import build_record
+from domains.medical.derive.medicines import parse_frequency
 from evals.keys import (
     answer_key,
     documents,
@@ -65,15 +65,15 @@ from evals.keys import (
 from evals.stats import wilson
 from pipeline import signals
 from record.common import Citation
-from record.document import PageTranscription
-from record.printed import (
+from domains.medical.record.document import PageTranscription
+from domains.medical.record.printed import (
     DocumentType,
     LabReportParse,
     PrescriptionParse,
     PrintedLabResult,
 )
-from validators import ExpectedPatient, Finding, validate
-from validators.layout import is_table_furniture, results_table_rows
+from domains.medical.validators import ExpectedPatient, Finding, validate
+from domains.medical.validators.layout import is_table_furniture, results_table_rows
 
 RESULTS_DIR = DATASET_DIR.parent / "results"
 BASELINE = DATASET_DIR.parent / "faultcheck_baseline.json"

@@ -33,7 +33,7 @@ from observability import context
 from observability.context import ModelCall
 from observability.jsonable import jsonable
 from record.common import Provenance
-from validators import Finding, Severity, Validator
+from domains.medical.validators import Finding, Severity, Validator
 
 MESSAGES = [{"role": "user", "content": "Transcribe this page."}]
 

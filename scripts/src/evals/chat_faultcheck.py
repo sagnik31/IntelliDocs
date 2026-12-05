@@ -56,7 +56,7 @@ from chat.names import others_of
 from chat.scope import Scope, ScopeDocument
 from dataset.build import DATASET_DIR
 from evals.keys import answer_key, documents, manifest
-from summary.overview import numbers
+from domains.medical.summary.overview import numbers
 from tools.answers import Session
 
 BASELINE = DATASET_DIR.parent / "chat_faultcheck_baseline.json"

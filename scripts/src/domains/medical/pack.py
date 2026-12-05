@@ -1,0 +1,129 @@
+"""
+The medical pack: lab reports and prescriptions, read for a patient. See
+docs/adr/0018-domain-packs.md.
+
+It hands the core the medical code as it always ran: the classify rule
+(domains/medical/classify.py), the record and its schemas (record/),
+derived values (derive/), the validators (validators/), the signals that
+are medical rules, and the document page (views/). A case of this pack is
+a patient, and everything a person sees of it says "patient".
+"""
+
+from datetime import date
+from pathlib import Path
+
+import config
+from domains.medical import classify as rules
+from domains.medical.derive import build_record
+from domains.medical.record.printed import (
+    PARSE_MODELS,
+    ClassifierOutput,
+    DocumentType,
+)
+from domains.medical.record.schemas import classifier_schema, parse_output_schema
+from domains.medical.validators import validate as run_validators
+from domains.medical.views.document import document_html
+from pipeline import parts, signals
+
+PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "medical"
+
+
+class MedicalPack:
+    name = "medical"
+    # Changes when the pack's rules change; stored with every run.
+    version = "medical-1"
+    document_types = DocumentType
+    other_type = DocumentType.OTHER
+    prompt_files = {
+        "classify_document": PROMPT_DIR / "classify_document.txt",
+        "parse_lab_report": PROMPT_DIR / "parse_lab_report.txt",
+        "parse_prescription": PROMPT_DIR / "parse_prescription.txt",
+        "repair_parse": PROMPT_DIR / "repair_parse.txt",
+        "summary_overview": PROMPT_DIR / "summary_overview.txt",
+        "chat_system": PROMPT_DIR / "chat_system.txt",
+    }
+    classify_prompt = "classify_document"
+    repair_prompt = "repair_parse"
+    parse_prompts = {
+        DocumentType.LAB_REPORT: "parse_lab_report",
+        DocumentType.PRESCRIPTION: "parse_prescription",
+    }
+    parse_models = PARSE_MODELS
+
+    # --- classify ----------------------------------------------------
+    def classifier_schema(self) -> dict:
+        return classifier_schema()
+
+    def classifier_label(self, reply: str) -> DocumentType:
+        return DocumentType(ClassifierOutput.model_validate_json(reply).document_type)
+
+    def keyword_check(self, text: str) -> rules.KeywordCheck:
+        return rules.keyword_check(text)
+
+    def decide(self, model, keywords) -> rules.Decision:
+        return rules.decide(model, keywords)
+
+    def disagree(self, model, keywords) -> bool:
+        return rules.disagree(model, keywords)
+
+    # --- parse -------------------------------------------------------
+    def parse_output_schema(self, doc_type) -> dict:
+        return parse_output_schema(doc_type)
+
+    def plan_parts(self, pages, doc_type):
+        return parts.plan(pages, doc_type)
+
+    def merge_parts(self, parses):
+        return parts.merge(parses)
+
+    def kept_conflicts(self, earlier, parses):
+        return parts.kept_conflicts(earlier, parses)
+
+    # --- record, checks, signals, pages ------------------------------
+    def build_record(self, **kwargs):
+        return build_record(**kwargs)
+
+    def validate(self, record, *, expected, today: date, peers=None):
+        return run_validators(record, expected_patient=expected, today=today)
+
+    def collect_signals(self, **facts):
+        return signals.collect(**facts)
+
+    def apply_signals(self, record, hits) -> None:
+        signals.apply(record, hits)
+
+    def render(self, record, *, parsed: bool) -> str:
+        return document_html(record, parsed=parsed)
+
+    # --- identifiers -------------------------------------------------
+    def expected_identifiers(self, state) -> list:
+        """The uploader and the expected patient's name, MRN and date of birth."""
+        expected = state.get("expected_patient")
+        dob = getattr(expected, "date_of_birth", None)
+        return [
+            state.get("uploaded_by"),
+            getattr(expected, "name", None),
+            getattr(expected, "mrn", None),
+            *(
+                (dob.isoformat(), dob.strftime("%d/%m/%Y"), dob.strftime("%d-%m-%Y"))
+                if dob
+                else ()
+            ),
+        ]
+
+    def printed_identifiers(self, patient) -> list:
+        """The patient's name, ID and date of birth as printed (parsed or stored)."""
+        if patient is None:
+            return []
+        printed = getattr(patient, "printed", patient)  # a record item or a parse
+        return [
+            getattr(getattr(printed, name, None), "text", None)
+            for name in ("name", "patient_id", "date_of_birth")
+        ]
+
+    def holder_identifiers(self, holder) -> list:
+        """The identifiers printed in a record or parse (its patient)."""
+        return self.printed_identifiers(getattr(holder, "patient", None))
+
+
+PACK = MedicalPack()

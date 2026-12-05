@@ -26,7 +26,7 @@ from pipeline import nodes, parts
 from pipeline.routing import MAX_PARSE_ATTEMPTS
 from pipeline.state import initial_state
 from record.common import ItemStatus
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 
 PRIMARY, FALLBACK = llm.PRIMARY_MODEL, llm.FALLBACK_MODEL
 TODAY = date(2026, 11, 9)

@@ -1,0 +1,121 @@
+"""
+What a domain pack provides to the core. See docs/adr/0018-domain-packs.md.
+
+The core (the graph and its nodes, model calls, jobs, runs, tools, the
+chat's loop and answer check, the eval harness) knows nothing about any
+domain's documents. Everything domain-specific it asks the case's pack
+for, through this protocol: the document types and the classify rule
+among them, the prompts, the parse schemas and the record they build, the
+validators and the signals that are domain rules, and the pages.
+
+A pack is a Python package listed in the static registry
+(domains/__init__.py); a case's pack is chosen when the case is created,
+never by a model.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import date
+from enum import Enum
+from pathlib import Path
+from typing import Any, Protocol, runtime_checkable
+
+from pydantic import BaseModel
+
+
+@dataclass(frozen=True)
+class Case:
+    """A case as the core sees it: a pack's name and the case's id there."""
+
+    domain: str
+    id: str
+
+
+@runtime_checkable
+class KeywordCheck(Protocol):
+    """The keyword rule's opinion of a document's type, and what it saw."""
+
+    @property
+    def type(self) -> Enum | None: ...
+
+    def step_output(self) -> dict:
+        """What the classify step stores of the check."""
+
+
+@runtime_checkable
+class Decision(Protocol):
+    type: Enum
+    rule: str
+
+
+@runtime_checkable
+class DomainPack(Protocol):
+    """Everything domain-specific the core asks a pack for."""
+
+    # The pack's registry name (stored with every run), and its version,
+    # which changes when the pack's rules change.
+    name: str
+    version: str
+    # The pack's documents' types; `other_type` is kept, read and sent to
+    # review, never parsed.
+    document_types: type[Enum]
+    other_type: Enum
+    # Prompt files by the name stored on each step that sends one.
+    prompt_files: Mapping[str, Path]
+    classify_prompt: str
+    repair_prompt: str
+    # The parse prompt and parse model of each type that is parsed.
+    parse_prompts: Mapping[Enum, str]
+    parse_models: Mapping[Enum, type[BaseModel]]
+
+    # --- classify ----------------------------------------------------
+    def classifier_schema(self) -> dict: ...
+
+    def classifier_label(self, reply: str) -> Enum:
+        """The type a classify reply names; raises ValidationError if none."""
+
+    def keyword_check(self, text: str) -> KeywordCheck: ...
+
+    def decide(self, model: Enum | None, keywords: Enum | None) -> Decision: ...
+
+    def disagree(self, model: Enum | None, keywords: Enum | None) -> bool: ...
+
+    # --- parse -------------------------------------------------------
+    def parse_output_schema(self, doc_type: Enum) -> dict: ...
+
+    def plan_parts(self, pages: list, doc_type: Enum) -> list:
+        """The parts (pipeline.parts.ParsePart) a document is parsed in."""
+
+    def merge_parts(self, parses: list[BaseModel]) -> BaseModel: ...
+
+    def kept_conflicts(self, earlier: list[dict], parses: list) -> list[dict]: ...
+
+    # --- record, checks, signals, pages ------------------------------
+    def build_record(
+        self,
+        *,
+        document_id: str,
+        doc_type: Enum,
+        pages: list,
+        has_text_layer: bool,
+        parse: BaseModel | None,
+        uploaded_by: str | None = None,
+    ) -> BaseModel: ...
+
+    def validate(
+        self, record: BaseModel, *, expected: Any, today: date, peers: Any = None
+    ) -> list:
+        """The validators' findings on a record built from a parse."""
+
+    def collect_signals(self, **facts) -> list:
+        """Every signal hit for a document at the end of its run."""
+
+    def apply_signals(self, record: BaseModel, hits: list) -> None: ...
+
+    def render(self, record: BaseModel, *, parsed: bool) -> str:
+        """The document's page, built by code from its record."""
+
+    # --- identifiers masked in what leaves the stores -----------------
+    def expected_identifiers(self, state: Mapping) -> list: ...
+
+    def printed_identifiers(self, holder: Any) -> list: ...

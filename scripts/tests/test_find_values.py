@@ -5,7 +5,7 @@ documents, matched by code, oldest first, each citing its own document.
 
 from datetime import date
 
-from record.document import DocumentRecord
+from domains.medical.record.document import DocumentRecord
 from record_examples import cbc_record
 from tools import PATIENT_TOOLS, PatientDocument, ToolSource, invoke
 from tools.values import MAX_VALUES

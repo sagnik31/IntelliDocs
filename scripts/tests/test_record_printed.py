@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from record.common import Citation
-from record.printed import (
+from domains.medical.record.printed import (
     CLASSIFIER_LABELS,
     PARSE_MODELS,
     ClassifierOutput,

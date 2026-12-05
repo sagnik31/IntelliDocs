@@ -57,10 +57,15 @@ from observability import configure_logging
 from observability.redact import redact
 from pipeline import checkpoints
 from pydantic import ValidationError
-from record.document import DocumentRecord
-from record.review import ReviewError, ReviewRequest, apply_review, reviewed_view
-from views.document import document_html
-from views.print_layout import document_print_html, summary_print_html
+from domains.medical.record.document import DocumentRecord
+from domains.medical.record.review import (
+    ReviewError,
+    ReviewRequest,
+    apply_review,
+    reviewed_view,
+)
+from domains.medical.views.document import document_html
+from domains.medical.views.print_layout import document_print_html, summary_print_html
 
 
 # -------------------------------------------------------------------
@@ -872,7 +877,7 @@ def _build_patient_summary(patient_id: str, claim: datetime) -> datetime | None:
     beat = SummaryHeartbeat(patient_id, claim)
     conn = get_db_connection()
     try:
-        from summary.build import build_summary, load_inputs
+        from domains.medical.summary.build import build_summary, load_inputs
 
         with beat:  # renewed while the summary is built
             inputs = load_inputs(conn, patient_id)

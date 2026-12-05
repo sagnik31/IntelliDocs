@@ -15,6 +15,7 @@ import insights_service as service
 import llm
 import model_health
 from db_rows import add_patient
+from domains.medical.record.printed import DocumentType
 from observability import start_run
 from pipeline import nodes
 
@@ -276,7 +277,7 @@ def test_a_parse_off_its_schema_is_a_quality_failure(model_client, monkeypatch):
             return []
 
     monkeypatch.setattr(nodes, "_step", lambda: Step())
-    state = {"doc_type": nodes.DocumentType.LAB_REPORT, "parse_attempts": 0}
+    state = {"doc_type": DocumentType.LAB_REPORT, "parse_attempts": 0}
     part = nodes.ParsePart(index=0, page=1, first_line=1, last_line=1)
     result = nodes._part_call(state, part, MESSAGES)
 

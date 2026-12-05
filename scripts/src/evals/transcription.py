@@ -35,9 +35,9 @@ from difflib import SequenceMatcher
 from typing import Iterable
 
 from evals.score import Counts, Ratio
-from record.document import DocumentRecord, PageTranscription
-from validators.fields import Place, cited_fields
-from validators.text import contains
+from domains.medical.record.document import DocumentRecord, PageTranscription
+from domains.medical.validators.fields import Place, cited_fields
+from domains.medical.validators.text import contains
 
 UNREADABLE = "[unreadable]"
 _SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")

@@ -16,10 +16,10 @@ from dataset_records import key
 from pipeline import signals
 from pipeline.signals import SIGNALS, SignalHit
 from record.common import Provenance
-from record.document import DateSource
-from summary.facts import SummaryInput, _specimen, build_facts, trend
-from summary.overview import Overview, check, facts_text, write_overview
-from views.summary import summary_html
+from domains.medical.record.document import DateSource
+from domains.medical.summary.facts import SummaryInput, _specimen, build_facts, trend
+from domains.medical.summary.overview import Overview, check, facts_text, write_overview
+from domains.medical.views.summary import summary_html
 
 NOW = datetime(2026, 11, 12, 9, 30, tzinfo=timezone.utc)
 JUDGED = (
@@ -1137,7 +1137,7 @@ def test_a_document_whose_pages_print_different_patients_is_in_doubt():
 
 
 def test_header_fields_and_prescribers_cite_their_lines():
-    from views.print_layout import summary_print_html
+    from domains.medical.views.print_layout import summary_print_html
 
     facts, html, soup = page(inputs(*PATIENTS["fatima"]))
     p = facts.patient

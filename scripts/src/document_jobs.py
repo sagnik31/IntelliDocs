@@ -56,7 +56,7 @@ from pipeline import checkpoints, nodes
 from pipeline import graph as document_graph
 from pipeline.nodes import plain_text
 from pipeline.state import initial_state
-from validators import ExpectedPatient
+from domains.medical.validators import ExpectedPatient
 
 logger = logging.getLogger("medsum.jobs")
 

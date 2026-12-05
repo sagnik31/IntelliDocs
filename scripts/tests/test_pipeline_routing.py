@@ -9,9 +9,9 @@ from pipeline import routing
 from pipeline.parts import PartResult
 from pipeline.routing import MAX_PARSE_ATTEMPTS
 from pipeline.state import PageImage
-from record.document import PageTranscription
-from record.printed import DocumentType
-from validators import Finding, Severity, Validator
+from domains.medical.record.document import PageTranscription
+from domains.medical.record.printed import DocumentType
+from domains.medical.validators import Finding, Severity, Validator
 
 LAB, RX, OTHER = DocumentType.LAB_REPORT, DocumentType.PRESCRIPTION, DocumentType.OTHER
 

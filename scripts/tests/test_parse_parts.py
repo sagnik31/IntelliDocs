@@ -9,8 +9,8 @@ import pytest
 from dataset_records import DOCS, PARSED_IDS, key, parse_of, split_parse
 from pipeline import parts
 from record.common import Citation, PrintedText
-from record.document import PageTranscription
-from record.printed import DocumentType
+from domains.medical.record.document import PageTranscription
+from domains.medical.record.printed import DocumentType
 
 LAB, RX = DocumentType.LAB_REPORT, DocumentType.PRESCRIPTION
 

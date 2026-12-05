@@ -8,7 +8,7 @@ The pipeline's safety rests on catching what the model gets wrong. A model judgi
 
 ## Decision
 
-**Validators are code** (`scripts/src/validators/`), never a model. They return findings (validator, severity, message, item, field, page, lines):
+**Validators are code** (`scripts/src/domains/medical/validators/`), never a model. They return findings (validator, severity, message, item, field, page, lines):
 
 1. **Source:** every value is on its cited lines as whole tokens after Unicode (NFKC) and whitespace normalisation, case-sensitive ("10" is not in "10.4", and a "5" printed as "<= 5" is not the value). A result's panel must be the heading its row is under (or the panel carried over from an earlier page); a medicine's dose must be on its own line or on the lines that continue it, never on another medicine's. A quote may be the whole cited line or an exact whole-token part of it.
 2. **Text layer:** where the PDF has one, each value is also in PyMuPDF's text of the page, **in its own row**: near the item's test or medicine name, in a window as wide as its cited row, with whitespace removed and the item's own reference ranges taken out. A number must be there whole, not as part of a longer one. This is the only check that sees a vision misread. Images have no such check, and that risk is accepted; a second model reading every page was judged too slow.

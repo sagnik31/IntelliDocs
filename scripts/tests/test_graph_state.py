@@ -25,9 +25,9 @@ from pipeline.state import (
     initial_state,
     merge_pages,
 )
-from record.document import PageTranscription
-from record.printed import DocumentType
-from validators import ExpectedPatient, validate
+from domains.medical.record.document import PageTranscription
+from domains.medical.record.printed import DocumentType
+from domains.medical.validators import ExpectedPatient, validate
 
 SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 
@@ -130,21 +130,46 @@ def test_the_allowlist_covers_nested_models_enums_and_dataclasses():
     types = set(checkpoint_types())
 
     assert {
-        ("record.document", "DocumentRecord"),
-        ("record.document", "PageTranscription"),
-        ("record.printed", "LabReportParse"),
-        ("record.printed", "PrescriptionParse"),
-        ("validators.findings", "Finding"),
+        ("domains.medical.record.document", "DocumentRecord"),
+        ("record.pages", "PageTranscription"),
+        ("domains.medical.record.printed", "LabReportParse"),
+        ("domains.medical.record.printed", "PrescriptionParse"),
+        ("domains.medical.validators.findings", "Finding"),
         ("pipeline.state", "PageImage"),
         # nested in the ones above
         ("record.common", "Citation"),
         ("record.common", "Provenance"),
-        ("record.document", "DateSource"),
-        ("record.printed", "DocumentType"),
-        ("validators.findings", "Severity"),
+        ("domains.medical.record.document", "DateSource"),
+        ("domains.medical.record.printed", "DocumentType"),
+        ("domains.medical.validators.findings", "Severity"),
         # a dataclass, and the date inside it is a builtin type
-        ("validators.patient", "ExpectedPatient"),
+        ("domains.medical.validators.patient", "ExpectedPatient"),
     } <= types
+
+
+def test_a_checkpoint_saved_before_the_medical_pack_still_restores():
+    """
+    A checkpoint names each class by its module; one saved before the
+    medical code moved into its pack names the old modules, which the
+    reader still accepts and resolves to the moved classes.
+    """
+    from pipeline import checkpoints
+
+    allowed = set(checkpoints.serializer()._allowed_msgpack_modules)
+
+    for old, name in [
+        ("record.document", "DocumentRecord"),
+        ("record.document", "PageTranscription"),
+        ("record.printed", "LabReportParse"),
+        ("validators.findings", "Finding"),
+        ("validators.findings", "Severity"),
+        ("validators.patient", "ExpectedPatient"),
+    ]:
+        assert (old, name) in allowed
+        assert hasattr(importlib.import_module(old), name), (old, name)
+    # Only the module names are mapped: the old packages can't be imported.
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("validators")
 
 
 def test_every_allowed_type_exists():

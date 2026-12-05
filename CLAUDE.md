@@ -15,19 +15,22 @@ Where to look in `scripts/src/`:
 
 | Area | Path |
 |---|---|
+| Domain packs: the `DomainPack` protocol and the static registry | `domains/` (`base.py`, `__init__.py`) |
 | Graph, nodes, routing, low-confidence signals, replay | `pipeline/` |
 | Every model call: fallback, circuit breaker, token caps, providers | `llm.py`, `model_health.py`, `providers.py` |
-| Record schema: model output vs stored record | `record/` (`printed.py`, `document.py`) |
-| Values code computes (numbers, ranges, flags, units, dates) | `derive/` |
-| Deterministic checks, returning findings | `validators/` |
-| Pages built by code; patient summary and its overview check | `views/`, `summary/` |
+| Core record parts: citations, provenance, page transcriptions, findings | `record/` |
+| Medical pack: its interface to the core, classify rule | `domains/medical/` (`pack.py`, `classify.py`) |
+| Medical record schema: model output vs stored record | `domains/medical/record/` (`printed.py`, `document.py`) |
+| Medical values code computes (numbers, ranges, flags, units, dates) | `domains/medical/derive/` |
+| Medical deterministic checks, returning findings | `domains/medical/validators/` |
+| Medical pages built by code; patient summary and its overview check | `domains/medical/views/`, `domains/medical/summary/` |
 | Questions about a patient's records: tool loop, answer check | `chat/` |
 | Job queue, leases, heartbeat | `document_jobs.py` |
 | Read-only tools and the MCP server | `tools/`, `medsum_mcp/` |
 | Runs, steps, provenance, JSON logs | `observability/` |
 | Synthetic dataset, evals, demo | `dataset/`, `evals/`, `demo/` |
 
-The prompts are in `scripts/prompt/` and the exported JSON schemas in `scripts/schemas/`. A test keeps the exported schemas in step with `record/`. The full layout is in [docs/development.md](docs/development.md).
+The prompts are in `scripts/prompt/` (the page transcription in `img/`, each pack's own under its name) and the exported JSON schemas in `scripts/schemas/`. A test keeps the exported schemas in step with each pack's record. The full layout is in [docs/development.md](docs/development.md).
 
 ## Commands
 

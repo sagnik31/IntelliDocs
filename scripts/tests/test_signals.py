@@ -14,9 +14,9 @@ from observability import stamp
 from pipeline import signals
 from pipeline.signals import SIGNALS, Kind, SignalHit
 from record.common import ItemStatus, Provenance
-from record.document import DocumentDates
-from record.printed import DocumentType
-from validators import Finding, Severity, Validator, validate
+from domains.medical.record.document import DocumentDates
+from domains.medical.record.printed import DocumentType
+from domains.medical.validators import Finding, Severity, Validator, validate
 
 LAB, RX, OTHER = DocumentType.LAB_REPORT, DocumentType.PRESCRIPTION, DocumentType.OTHER
 TODAY = date(2026, 11, 9)

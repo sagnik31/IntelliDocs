@@ -29,7 +29,7 @@ docs/adr/0017-questions-on-a-patients-records.md.
 import re
 from dataclasses import dataclass, field
 
-from summary.overview import numbers, values_in_order
+from domains.medical.summary.overview import numbers, values_in_order
 from tools.answers import (
     ABSTAIN,
     CITATION,

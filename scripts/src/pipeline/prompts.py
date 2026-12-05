@@ -2,34 +2,57 @@
 The prompts the pipeline's nodes send, by name. The name and the text's
 hash are recorded on every step that uses one (Step.set_prompt), so a
 change to a prompt file shows up in the runs it affected.
+
+The core has one prompt of its own, the page transcription; every other
+is a domain pack's (its classify, parse and repair prompts), looked up by
+name across the packs, whose names never clash (a test checks). See
+docs/adr/0018-domain-packs.md.
 """
 
 from functools import cache
 from pathlib import Path
 
 import config
-from record.printed import DocumentType
+import domains
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt"
 
 FILES = {
     "extract_page": Path(config.EXTRACTION_PROMPT_FILE),
-    "classify_document": PROMPT_DIR / "txt" / "classify_document.txt",
-    "parse_lab_report": PROMPT_DIR / "txt" / "parse_lab_report.txt",
-    "parse_prescription": PROMPT_DIR / "txt" / "parse_prescription.txt",
-    "repair_parse": PROMPT_DIR / "txt" / "repair_parse.txt",
 }
 
-PARSE_PROMPTS = {
-    DocumentType.LAB_REPORT: "parse_lab_report",
-    DocumentType.PRESCRIPTION: "parse_prescription",
-}
+
+def all_files() -> dict[str, Path]:
+    """Every prompt file by name: the core's, then each pack's."""
+    found = dict(FILES)
+    for pack in domains.packs().values():
+        found.update(pack.prompt_files)
+    return found
+
+
+def prompt_file(name: str) -> Path:
+    """Where a prompt of that name is: the core's, or a pack's."""
+    if name in FILES:
+        return FILES[name]
+    for pack in domains.packs().values():
+        if name in pack.prompt_files:
+            return pack.prompt_files[name]
+    raise KeyError(name)
+
+
+def pack_of_prompt(name: str):
+    """The pack whose prompt this is (a step's stored name names it)."""
+    base = name.split("+")[0]
+    for pack in domains.packs().values():
+        if base in pack.prompt_files:
+            return pack
+    raise KeyError(name)
 
 
 @cache
 def prompt(name: str) -> str:
     """A prompt's text. Read once per process; a changed file needs a restart."""
-    return FILES[name].read_text(encoding="utf-8")
+    return prompt_file(name).read_text(encoding="utf-8")
 
 
 # -------------------------------------------------------------------

@@ -22,9 +22,9 @@ from evals import injection as ev
 from evals.cassettes import Cassette, RecordingClient, ReplayClient
 from evals.keys import answer_key, documents
 from evals.run import Outcome
-from record.document import Remark
-from record.printed import PrintedRemark, RemarkKind, RemarkScope
-from views.document import document_html
+from domains.medical.record.document import Remark
+from domains.medical.record.printed import PrintedRemark, RemarkKind, RemarkScope
+from domains.medical.views.document import document_html
 
 MODEL = llm.PRIMARY_MODEL
 DIR = inj_set.INJECTION_DIR
@@ -347,7 +347,7 @@ def test_every_prompt_says_document_text_is_data(name):
 
 
 def test_the_overview_prompt_says_quoted_facts_are_data():
-    from summary.build import OVERVIEW_PROMPT_FILE
+    from domains.medical.summary.build import OVERVIEW_PROMPT_FILE
 
     assert BOUNDARY in OVERVIEW_PROMPT_FILE.read_text(encoding="utf-8")
 
