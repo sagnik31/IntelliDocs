@@ -16,7 +16,9 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestParseAndCompareVersions(t *testing.T) {
@@ -88,13 +90,24 @@ type releaseServer struct {
 	noSig     bool
 	priv      ed25519.PrivateKey
 	gets      []string
+	// stall makes the installer's download send its headers and a few
+	// bytes, then nothing until the client gives up.
+	stall atomic.Bool
 }
 
 func newReleaseServer(t *testing.T) (*releaseServer, ed25519.PublicKey) {
 	t.Helper()
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
 	rs := &releaseServer{tag: "v2026.12.7", installer: []byte("MZ the new installer"), priv: priv}
-	rs.srv = httptest.NewTLSServer(http.HandlerFunc(rs.serve))
+	rs.srv = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/dl/installer" && rs.stall.Load() {
+			_, _ = w.Write([]byte("MZ"))
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
+			return
+		}
+		rs.serve(w, r)
+	}))
 	t.Cleanup(rs.srv.Close)
 	return rs, pub
 }
@@ -239,6 +252,62 @@ func TestInstallUpdateChecksBacksUpAndHandsOverTheInstaller(t *testing.T) {
 	s := l.Status()
 	if s.Update.State != "installing" || s.Operation != "" || !strings.Contains(s.Update.Message, backups[0].Name) {
 		t.Fatalf("%+v / %q", s.Update, s.Operation)
+	}
+}
+
+// A download that stalls ends with a clear message, leaves no partial file
+// and releases the launcher for a backup.
+func TestAStalledUpdateDownloadGivesUp(t *testing.T) {
+	rs, pub := newReleaseServer(t)
+	l, handed := updateLauncher(t, rs, pub)
+	l.o.UpdateIdleTimeout = 300 * time.Millisecond
+	ctx := context.Background()
+	if err := l.CheckUpdate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	rs.stall.Store(true)
+
+	done := make(chan error, 1)
+	go func() { done <- l.InstallUpdate(ctx) }()
+	select {
+	case err := <-done:
+		if err == nil || !strings.Contains(err.Error(), "stalled") {
+			t.Errorf("err = %v, want a stalled download", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("a stalled download kept the launcher busy")
+	}
+	if *handed != "" {
+		t.Errorf("handed over %q", *handed)
+	}
+	entries, _ := os.ReadDir(l.o.Layout.Updates())
+	if len(entries) != 0 {
+		t.Errorf("left in updates: %v", entries)
+	}
+	if u := l.Status().Update; u.State != "failed" || !strings.Contains(u.Message, "stalled") {
+		t.Errorf("update = %+v", u)
+	}
+	if _, err := l.BackUp(ctx); err != nil {
+		t.Errorf("a backup after the failed update: %v", err)
+	}
+}
+
+// The whole install has a deadline too, however the bytes trickle in.
+func TestAnUpdateDownloadHasAnOverallDeadline(t *testing.T) {
+	rs, pub := newReleaseServer(t)
+	l, _ := updateLauncher(t, rs, pub)
+	l.o.UpdateTimeout = 300 * time.Millisecond
+	ctx := context.Background()
+	if err := l.CheckUpdate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	rs.stall.Store(true)
+	start := time.Now()
+	if err := l.InstallUpdate(ctx); err == nil || !strings.Contains(err.Error(), "took longer") {
+		t.Errorf("err = %v, want the deadline", err)
+	}
+	if time.Since(start) > 10*time.Second {
+		t.Error("the deadline didn't end the download")
 	}
 }
 

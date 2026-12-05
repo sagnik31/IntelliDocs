@@ -250,8 +250,17 @@ func (l *Launcher) InstallUpdate(ctx context.Context) error {
 		return err
 	}
 	l.setUpdate(Update{State: "downloading", Version: plain, Page: rel.Page, Bytes: u.Bytes})
-	path, err := l.downloadUpdate(ctx, *rel)
+	// The download has a deadline as a whole, on top of fetch's idle limit,
+	// so a connection that trickles can't hold the launcher's one operation
+	// (and so every backup and restore) for ever.
+	dctx, cancel := context.WithTimeout(ctx, l.o.UpdateTimeout)
+	path, err := l.downloadUpdate(dctx, *rel)
+	timedOut := errors.Is(dctx.Err(), context.DeadlineExceeded) && ctx.Err() == nil
+	cancel()
 	if err != nil {
+		if timedOut {
+			err = fmt.Errorf("the download took longer than %s", l.o.UpdateTimeout)
+		}
 		return fail(err)
 	}
 	info, err := l.backUp(ctx, "before_update")
@@ -336,12 +345,25 @@ func (l *Launcher) downloadUpdate(ctx context.Context, rel release) (string, err
 	return path, nil
 }
 
+// errStalled is why fetch gives up on a download that has stopped sending.
+var errStalled = errors.New("stalled")
+
 // fetch GETs an https address into w, refusing more than limit bytes, and
-// reports the bytes so far to progress.
-func (l *Launcher) fetch(ctx context.Context, addr string, limit int64, w io.Writer, progress func(int64)) error {
+// reports the bytes so far to progress. A download that sends nothing for
+// Options.UpdateIdleTimeout is given up.
+func (l *Launcher) fetch(ctx context.Context, addr string, limit int64, w io.Writer, progress func(int64)) (err error) {
 	if u, err := url.Parse(addr); err != nil || u.Scheme != "https" {
 		return errors.New("not an https address")
 	}
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	idle := time.AfterFunc(l.o.UpdateIdleTimeout, func() { cancel(errStalled) })
+	defer idle.Stop()
+	defer func() {
+		if err != nil && errors.Is(context.Cause(ctx), errStalled) {
+			err = fmt.Errorf("the download stalled (nothing for %s)", l.o.UpdateIdleTimeout)
+		}
+	}()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, addr, nil)
 	if err != nil {
 		return err
@@ -361,6 +383,7 @@ func (l *Launcher) fetch(ctx context.Context, addr string, limit int64, w io.Wri
 	for {
 		k, rerr := body.Read(buf)
 		if k > 0 {
+			idle.Reset(l.o.UpdateIdleTimeout)
 			n += int64(k)
 			if n > limit {
 				return errors.New("larger than the release says")

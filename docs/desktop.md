@@ -71,7 +71,7 @@ Nothing is encrypted at rest beyond what Windows does for your profile; use BitL
 
 **From the app:** **Settings › Check for updates** (or **Check for updates** on the status page) asks GitHub for the latest published release. Med-Sum contacts GitHub at no other time. When a newer release is out, the status page offers **Install Med-Sum <version>**, with a link to what's new. Installing it:
 
-1. downloads `SHA256SUMS`, `SHA256SUMS.sig` and the installer into the data folder's `updates\`,
+1. downloads `SHA256SUMS`, `SHA256SUMS.sig` and the installer into the data folder's `updates\`. A download that sends nothing for a minute, or takes more than 30 minutes in all, is given up and its partial file deleted, so a stalled connection never holds up a backup or restore,
 2. checks the signature with the project's public key, which Med-Sum carries, and then checks the installer against the signed checksum. Anything that fails a check is deleted and never run.
 3. backs up everything, as **Back up now** does. The backup is listed as "made before an update".
 4. closes Med-Sum and runs the installer silently. The installer replaces the program and starts Med-Sum again, which upgrades the database as below.

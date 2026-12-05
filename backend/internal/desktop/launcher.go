@@ -46,6 +46,10 @@ type Options struct {
 	PortFree      func(int) bool
 	HealthTimeout time.Duration
 	StopGrace     time.Duration
+	// UpdateIdleTimeout ends an update download that has sent nothing for
+	// this long; UpdateTimeout ends one that has run this long in all.
+	UpdateIdleTimeout time.Duration
+	UpdateTimeout     time.Duration
 	// OnUpdate is handed a checked installer after the backup made before
 	// an update: it stops Med-Sum and runs the installer
 	// (docs/adr/0016-updates-from-the-app.md). nil: no updates from here.
@@ -137,6 +141,12 @@ func New(o Options) *Launcher {
 	}
 	if o.StopGrace == 0 {
 		o.StopGrace = 20 * time.Second
+	}
+	if o.UpdateIdleTimeout == 0 {
+		o.UpdateIdleTimeout = time.Minute
+	}
+	if o.UpdateTimeout == 0 {
+		o.UpdateTimeout = 30 * time.Minute
 	}
 	if o.Version == "" {
 		o.Version = "dev"
