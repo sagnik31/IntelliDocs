@@ -41,7 +41,7 @@ ITEM_GROUPS = (
 )
 
 
-def _items_at(doc: ScopeDocument, cite: Cite) -> list:
+def items_at(doc: ScopeDocument, cite: Cite) -> list:
     """The record's items whose citations overlap the cited lines."""
     if cite.page is None or cite.layer:
         return []
@@ -94,7 +94,7 @@ def chips(answer: str, scope: Scope) -> list[dict]:
         doc = scope.document(cite.target) if cite.kind == "document" else None
         if doc is None:
             continue  # the check let no such citation through
-        item, review = _least_reviewed(doc, _items_at(doc, cite))
+        item, review = _least_reviewed(doc, items_at(doc, cite))
         other = (
             scope.open_document_id is not None
             and doc.document_id != scope.open_document_id

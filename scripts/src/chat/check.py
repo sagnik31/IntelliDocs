@@ -1,8 +1,11 @@
 """
 The answer check: a reply is shown only when code has checked it.
 
-- It is exactly the abstention ("The records hold no answer.") or the
-  refusal of advice, with nothing else; or
+- It is exactly the refusal of advice, with nothing else; or exactly the
+  abstention ("The records hold no answer."), given after a tool returned
+  a result in this exchange (an abstention before any read says what
+  the records hold without looking, so it is sent back: the first live
+  chat eval's one missed advice question was such an abstention); or
 - it cites at least once, at least one citation names a page and lines
   (a citation of a whole document, from list_documents, says which
   document but not where a statement was read, so it never grounds an
@@ -42,6 +45,7 @@ Failure = Literal[
     "citation_not_returned",
     "unknown_number",
     "names_other_patient",
+    "abstained_unread",
 ]
 
 
@@ -77,6 +81,8 @@ def check(
     if names_another(reply, others):
         return CheckResult(None, "names_other_patient")
     if exactly(reply, ABSTENTION):
+        if not session.reads:
+            return CheckResult(None, "abstained_unread")
         return CheckResult("abstained")
     if exactly(reply, REFUSAL):
         return CheckResult("refused")
@@ -105,6 +111,10 @@ def retry_message(result: CheckResult) -> str:
         ),
         "citation_not_returned": (
             "it quotes a citation no tool returned while answering this question"
+        ),
+        "abstained_unread": (
+            "it says the records hold no answer before any tool read them: "
+            "read the records with the tools first"
         ),
         "names_other_patient": (
             "it names a person other than this patient: only this patient's "

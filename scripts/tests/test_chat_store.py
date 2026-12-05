@@ -11,7 +11,7 @@ import pytest
 
 import llm
 from chat import engine, store
-from chat.check import ABSTENTION
+from chat.check import ABSTENTION, REFUSAL
 from conftest import ToolReply
 from test_service_jobs import add_document, add_processed, add_user
 
@@ -88,7 +88,7 @@ def test_a_question_is_answered_and_every_model_call_is_stored(
 def test_a_question_is_claimed_once(db, connect, model_client):
     patient = add_user(db)
     _, turn = ask(db, patient)
-    model_client.replies[PRIMARY] = [ABSTENTION]
+    model_client.replies[PRIMARY] = [REFUSAL]
     assert store.run_turn(turn, connect) is not None
     assert store.run_turn(turn, connect) is None  # no second answer, no model call
 
@@ -107,7 +107,7 @@ def test_a_question_ended_elsewhere_keeps_its_end_and_its_calls(
                 " WHERE id = %s",
                 (turn,),
             )
-        return llm.ToolTurn(PRIMARY, "primary", ABSTENTION, ())
+        return llm.ToolTurn(PRIMARY, "primary", REFUSAL, ())
 
     store.run_turn(turn, connect, chat=chat)
     assert turn_row(db, turn)[0] == "timed_out"
@@ -168,12 +168,12 @@ def test_a_cancel_asked_before_the_outcome_is_written_wins(db, connect):
 def test_earlier_questions_of_the_conversation_are_context(db, connect, model_client):
     patient = add_user(db)
     conversation, first = ask(db, patient, "first?")
-    model_client.replies[PRIMARY] = [ABSTENTION, ABSTENTION]
+    model_client.replies[PRIMARY] = [REFUSAL, REFUSAL]
     store.run_turn(first, connect)
     _, second = ask(db, patient, "second?", seq=2, conversation=conversation)
     store.run_turn(second, connect)
     sent = [m["content"] for m in model_client.calls[1]["messages"][1:]]
-    assert sent == ["first?", ABSTENTION, "second?"]
+    assert sent == ["first?", REFUSAL, "second?"]
 
 
 # -------------------------------------------------------------------
@@ -191,7 +191,7 @@ def test_the_route_answers_the_question_it_is_given_by_id(
     client = TestClient(service.app)
     patient = add_user(db)
     _, turn = ask(db, patient)
-    model_client.replies[PRIMARY] = [ABSTENTION]
+    model_client.replies[PRIMARY] = [REFUSAL]
     headers = {"X-Internal-Token": TOKEN}
     assert client.post("/internal/chat", json={"turn_id": turn}).status_code in (
         401,
@@ -205,4 +205,4 @@ def test_the_route_answers_the_question_it_is_given_by_id(
     )
     answer = client.post("/internal/chat", json={"turn_id": turn}, headers=headers)
     assert answer.status_code == 200
-    assert turn_row(db, turn)[0] == "abstained"
+    assert turn_row(db, turn)[0] == "refused"

@@ -34,7 +34,7 @@ from pathlib import Path
 
 import config
 import llm
-from chat import citations, tools
+from chat import citations, tools, trend
 from chat.check import ABSTENTION, REFUSAL, check, retry_message
 from chat.names import names_another
 from chat.scope import Scope
@@ -97,7 +97,8 @@ class Outcome:
     status: (
         str  # answered, abstained, refused, failed, unavailable, timed_out, cancelled
     )
-    answer: str | None = None  # the checked reply, when answered
+    answer: str | None = None  # the checked reply, then code's trend lines
+    checked: str | None = None  # the checked reply alone, as the model wrote it
     citations: list[dict] = field(default_factory=list)
     failure: str | None = None  # a kind, never content
     documents_read: list[str] = field(default_factory=list)
@@ -242,8 +243,12 @@ def answer(
                 if result.ok:
                     outcome.status = result.kind
                     if result.kind == "answered":
-                        outcome.answer = turn.content.strip()
+                        outcome.answer = outcome.checked = turn.content.strip()
                         outcome.citations = citations.chips(outcome.answer, scope)
+                        # Code says which way a cited test moved (trend.py).
+                        moved = trend.lines(outcome.answer, scope)
+                        if moved:
+                            outcome.answer += "\n\n" + "\n".join(moved)
                     break
                 if retries == 0:
                     raise _Stop("failed", result.failure)
@@ -252,7 +257,7 @@ def answer(
                 messages.append({"role": "user", "content": retry_message(result)})
     except _Stop as stop:
         outcome.status, outcome.failure = stop.status, stop.failure
-        outcome.answer, outcome.citations = None, []
+        outcome.answer, outcome.checked, outcome.citations = None, None, []
     finally:
         model_call_sink.reset(token)
     outcome.documents_read = list(read)

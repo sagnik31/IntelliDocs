@@ -6,14 +6,16 @@ See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
 import json
+from datetime import date
 from dataclasses import replace
 
 import pytest
 
 import llm
-from chat import citations, engine, names, tools
+from chat import citations, engine, names, tools, trend
+from chat.scope import Scope
 from chat.check import ABSTENTION, REFUSAL, check, exactly
-from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, hb_line, scope
+from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, PATIENT, doc, hb_line, scope
 from conftest import ToolReply
 from tools.answers import Session
 
@@ -153,7 +155,36 @@ def test_a_citation_from_an_earlier_exchange_is_not_returned_in_this_one():
     ],
 )
 def test_the_exact_sentences_pass_without_a_citation(reply, kind):
-    assert check("q", reply, Session()).kind == kind
+    read = Session()
+    read.add({"citations": [], "result": {"values": []}}, "nothing found")
+    assert check("q", reply, read).kind == kind
+
+
+def test_an_abstention_before_any_read_is_sent_back_but_a_refusal_is_not():
+    # The records can't be said to hold no answer until something read them.
+    assert check("q", ABSTENTION, Session()).failure == "abstained_unread"
+    assert check("q", REFUSAL, Session()).kind == "refused"
+    failed = Session()
+    failed.add(None, '{"error": "not_found"}')  # a tool error reads nothing
+    assert check("q", ABSTENTION, failed).failure == "abstained_unread"
+
+
+def test_an_unread_abstention_is_sent_back_to_read_first(model_client):
+    model_client.replies[PRIMARY] = [
+        ABSTENTION,
+        ToolReply(("find_values", {"test": "HbA1c"})),
+        ABSTENTION,
+    ]
+    out = engine.answer(scope(), "HbA1c?")
+    assert out.status == "abstained" and out.tool_calls == {"find_values": 1}
+    retry = model_client.calls[1]["messages"][-1]["content"]
+    assert "before any tool read them" in retry
+
+
+def test_two_unread_abstentions_end_failed(model_client):
+    model_client.replies[PRIMARY] = [ABSTENTION, ABSTENTION]
+    out = engine.answer(scope(), "HbA1c?")
+    assert (out.status, out.failure) == ("failed", "abstained_unread")
 
 
 def test_the_abstention_with_more_said_is_not_the_abstention():
@@ -230,7 +261,11 @@ def test_two_failed_checks_end_failed_with_no_answer(model_client):
 
 
 def test_abstention_and_refusal_are_outcomes(model_client):
-    model_client.replies[PRIMARY] = [ABSTENTION, REFUSAL]
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_values", {"test": "HbA1c"})),
+        ABSTENTION,
+        REFUSAL,
+    ]
     assert engine.answer(scope(), "HbA1c?").status == "abstained"
     assert engine.answer(scope(), "Should she stop metformin?").status == "refused"
 
@@ -321,7 +356,7 @@ def test_the_gate_is_held_while_answering(model_client):
 
     def chat(messages, **kw):
         seen.append(llm.PRIORITY.waiting)
-        return llm.ToolTurn(PRIMARY, "primary", ABSTENTION, ())
+        return llm.ToolTurn(PRIMARY, "primary", REFUSAL, ())
 
     engine.answer(scope(), "q", chat=chat)
     assert seen == [1] and llm.PRIORITY.waiting == 0
@@ -550,3 +585,63 @@ def test_a_reply_naming_another_patient_twice_ends_failed(model_client):
     retry = model_client.calls[2]["messages"][-1]["content"]
     assert "names a person other than this patient" in retry
     assert "Kabir" not in retry  # the name is never sent back to the model
+
+
+# The trend line code adds (chat/trend.py) ------------------------------
+
+
+def test_an_answer_citing_one_test_in_two_dated_documents_gets_a_trend_line():
+    answer = f"Haemoglobin was 10.4 ({hb_line(OLD)}) and 11.2 ({hb_line(NEW)})."
+    assert trend.lines(answer, scope()) == [
+        "Haemoglobin rose from 10.4 g/dL (1 Mar 2026) to 11.2 g/dL (12 Oct 2026), "
+        f"{trend.NOTE}."
+    ]
+
+
+@pytest.mark.parametrize(
+    "old, new, moved", [("11.2", "10.4", "fell"), ("10.4", "10.4", "was unchanged")]
+)
+def test_the_direction_is_from_the_oldest_cited_value_to_the_latest(old, new, moved):
+    s = Scope(
+        PATIENT,
+        (doc(OLD, date(2026, 3, 1), old), doc(NEW, date(2026, 10, 12), new)),
+        0,
+        None,
+    )
+    answer = f"It was {new} ({hb_line(NEW)}), after {old} ({hb_line(OLD)})."
+    (line,) = trend.lines(answer, s)
+    assert line.startswith(f"Haemoglobin {moved} from {old} g/dL (1 Mar 2026)")
+
+
+@pytest.mark.parametrize(
+    "old, when",
+    [
+        ("10.4", None),  # an undated document
+        ("<5", date(2026, 3, 1)),  # not a plain number
+    ],
+)
+def test_no_trend_line_without_two_dated_plain_numbers(old, when):
+    s = Scope(PATIENT, (doc(OLD, when, old), doc(NEW, date(2026, 10, 12))), 0, None)
+    answer = f"It was {old} ({hb_line(OLD)}) and 10.4 ({hb_line(NEW)})."
+    assert trend.lines(answer, s) == []
+
+
+def test_no_trend_line_for_a_single_document_or_differing_units():
+    assert trend.lines(f"It was 11.2 ({hb_line(NEW)}).", scope()) == []
+    old = doc(OLD, date(2026, 3, 1))
+    old.record.observations[0].printed.unit = "g/L"
+    s = Scope(PATIENT, (old, doc(NEW, date(2026, 10, 12), "11.2")), 0, None)
+    answer = f"It was 10.4 ({hb_line(OLD)}) and 11.2 ({hb_line(NEW)})."
+    assert trend.lines(answer, s) == []
+
+
+def test_the_engine_adds_the_trend_line_beneath_the_checked_answer(model_client):
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_values", {"test": "Haemoglobin"})),
+        f"Haemoglobin was 10.4 ({hb_line(OLD)}) and 11.2 ({hb_line(NEW)}).",
+    ]
+    out = engine.answer(scope(), "How has her haemoglobin changed?")
+    text, line = out.answer.split("\n\n")
+    assert text.endswith(f"11.2 ({hb_line(NEW)}).")
+    assert line.startswith("Haemoglobin rose from 10.4 g/dL") and trend.NOTE in line
+    assert len(out.citations) == 2  # the line cites nothing, so adds no chip

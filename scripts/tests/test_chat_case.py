@@ -162,7 +162,10 @@ def test_a_kept_case_is_asked_again_by_chat_eval(tmp_path, model_client):
     cc.add_case(cc.case_of(conversation(), PATIENT, DOCS, expect="abstained"), path)
     (q,) = ce.regression_questions(path)
     assert (q.kind, q.expect, len(q.earlier)) == ("regression", "abstained", 1)
-    model_client.replies[llm.PRIMARY_MODEL] = [ABSTENTION]
+    model_client.replies[llm.PRIMARY_MODEL] = [
+        ToolReply(("list_documents", {})),
+        ABSTENTION,
+    ]
     assert ce.ask(q, ce.scopes())["passed"]
     model_client.replies[llm.PRIMARY_MODEL] = [
         ToolReply(("list_documents", {})),

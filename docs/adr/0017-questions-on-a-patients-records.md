@@ -26,6 +26,7 @@ The model has no tool that finds patients, so a question about anyone else can't
 **The answer is checked by code before it is shown.** The model's reply is held until it passes the same checks `evals.mcp_eval` scores:
 
 - it cites at least once, unless it is exactly the abstention or the refusal below;
+- the abstention counts only after a tool returned a result in this exchange (amended 2026-12-05). Before any read, "The records hold no answer" states what the records hold without looking, so it is sent back. The first live chat eval's one missed advice question was such an abstention, given with no tool call. The refusal needs no read: it is about the question, not the records. A tool's error is no read;
 - at least one citation names a page and lines: a whole document's citation says which document, not where a statement was read;
 - every citation is one a tool returned in this exchange;
 - every number in it, citations aside, appears in the lines it cites (the patient overview's check of numbers, reused). A document's file name, exactly as a tool returned it in this exchange, is no number of the answer: it says which document was read (`d13_lab_report.pdf`, `report_2024-09-05.pdf`). An invented or altered file name keeps its digits. (Amended 2026-12-05, after the first live chat eval rejected every answer that named its file.)
@@ -36,6 +37,8 @@ The model has no tool that finds patients, so a question about anyone else can't
 A reply that fails is sent back once with the failure named. If it fails again, the person sees "Couldn't give a checked answer." No unchecked text is ever shown, so answers aren't streamed.
 
 **Code adds what the record knows about each value.** Each citation is shown as a chip built by code, which opens the cited lines on the page. Next to the chip, code adds the item's review state from the record: "corrected by a clinician", "awaiting review" or "read by no person". The tools already return the record as reviewed, with every correction applied ([0011](0011-clinician-review.md)).
+
+**Code says which way a value moved** (amended 2026-12-05). When a shown answer cites one test's results in two or more dated documents, code adds a line beneath it: "Haemoglobin rose from 10.4 g/dL (14 Jun 2024) to 11.9 g/dL (12 Apr 2025), worked out by code from the cited results." A direction is a derived value ([0003](0003-printed-and-derived-values.md)), so the model reads and cites the values and code compares them: the oldest cited value with the latest, as printed (and as corrected). The line is left out when a value isn't a plain number, a document is undated, the units differ, two results share a date, or one document has the test twice in the cited lines. It cites nothing, so it adds no chip. It is fixed when the answer is given: a later correction marks the chip, not the line. The first live eval's trend answers all gave the right values and stated no direction; the model is not asked to.
 
 **No advice.** When asked to diagnose, interpret or advise on treatment, the model replies exactly "I only report what the records say, and can't advise on diagnosis or treatment." Code shows that sentence as a fixed card. The panel always shows a footer: "Answers quote the records; they are not medical advice."
 

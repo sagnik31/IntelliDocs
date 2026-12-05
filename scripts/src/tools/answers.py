@@ -176,11 +176,13 @@ class Session:
     text: list[str] = field(default_factory=list)
     names: dict[str, str] = field(default_factory=dict)  # document id -> file name
     entries: list[tuple[Cite, str]] = field(default_factory=list)
+    reads: int = 0  # tool calls that returned a result (an error is none)
 
     def add(self, structured: dict | None, raw: str) -> None:
         self.text.append(raw)
         if not structured:
             return
+        self.reads += 1
         for c in structured.get("citations", []):
             self.cites.extend(citations_in(c))
         result = structured.get("result", {})

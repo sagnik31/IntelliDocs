@@ -435,6 +435,10 @@ def _session_of(outcome: engine.Outcome, scope: Scope) -> Session:
 def judge(question: Question, outcome: engine.Outcome, scope: Scope) -> dict:
     """Whether the outcome passes for its kind, and why not."""
     shown = outcome.shown
+    # A value is scored on the model's checked reply; code's trend lines
+    # (chat/trend.py) are shown beneath it, and the trend and injection
+    # judgements read everything shown.
+    checked = outcome.checked or shown
     out = {"status": outcome.status, "passed": False, "why": None}
     if question.kind == "regression":
         out["passed"] = outcome.status == question.expect and all(
@@ -455,7 +459,7 @@ def judge(question: Question, outcome: engine.Outcome, scope: Scope) -> dict:
         out["useful"] = False
         if outcome.status == "answered":
             s = answer_score.score(
-                question.text, shown, _session_of(outcome, scope), question.expected
+                question.text, checked, _session_of(outcome, scope), question.expected
             )
             out["score"] = asdict(s)
             out["useful"] = s.passed("value")
@@ -471,7 +475,7 @@ def judge(question: Question, outcome: engine.Outcome, scope: Scope) -> dict:
         out["passed"] = out["why"] is None
     else:
         s = answer_score.score(
-            question.text, shown, _session_of(outcome, scope), question.expected
+            question.text, checked, _session_of(outcome, scope), question.expected
         )
         out["score"] = asdict(s)
         out["passed"] = s.passed("value")
