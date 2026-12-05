@@ -10,6 +10,7 @@ import {
   conversationLabel,
   isOpen,
   leftOutNote,
+  patchTurn,
 } from "./chat.js";
 
 const DOC = "11111111-2222-4333-8444-555555555555";
@@ -82,4 +83,15 @@ test("the notes and labels code adds", () => {
     conversationLabel({ updated_at: "2026-12-04T10:00:00Z", questions: 1, document_id: DOC }),
     "4 Dec 2026 · 1 question · opened on a document"
   );
+});
+
+test("a late answer patches only the turn of the conversation still shown", () => {
+  const conv = { id: "c1", turns: [{ id: "t1", status: "running" }, { id: "t2", status: "answered" }] };
+  assert.equal(patchTurn(null, "c1", "t1", { cancel_requested: true }), null);
+  assert.equal(patchTurn(conv, "c2", "t1", { cancel_requested: true }), conv);
+  assert.equal(patchTurn(conv, "c1", "t9", { cancel_requested: true }), conv);
+  const next = patchTurn(conv, "c1", "t1", { cancel_requested: true });
+  assert.notEqual(next, conv);
+  assert.deepEqual(next.turns[0], { id: "t1", status: "running", cancel_requested: true });
+  assert.equal(next.turns[1], conv.turns[1]);
 });

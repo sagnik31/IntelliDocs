@@ -36,6 +36,14 @@ export function isOpen(turn) {
   return turn.status === "queued" || turn.status === "running";
 }
 
+// One turn merged with patch, for an answer that arrives after an await:
+// conv as it is when the panel was cleared, shows another conversation, or
+// no longer has the turn.
+export function patchTurn(conv, convId, turnId, patch) {
+  if (!conv || conv.id !== convId || !conv.turns.some((t) => t.id === turnId)) return conv;
+  return { ...conv, turns: conv.turns.map((t) => (t.id === turnId ? { ...t, ...patch } : t)) };
+}
+
 // The same citation form the tools use; the chips are matched by it.
 const CITATION =
   /(?:patient|document):[0-9a-fA-F-]{36}(?:#(?:text-layer:)?p\d+:\d+(?:-\d+)?)?/g;

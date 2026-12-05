@@ -22,6 +22,7 @@ import {
   conversationLabel,
   isOpen,
   leftOutNote,
+  patchTurn,
 } from "../record/chat.js";
 
 const MAX_QUESTION = 1000;
@@ -124,9 +125,11 @@ function ChatPanel({ patientId, documentId = null }) {
 
   async function handleCancel() {
     if (!conv || !pending) return;
+    const convId = conv.id;
+    const turnId = pending.id;
     try {
-      await cancelChatTurn(conv.id, pending.id);
-      setConv((c) => ({ ...c, turns: c.turns.map((t) => (t.id === pending.id ? { ...t, cancel_requested: true } : t)) }));
+      await cancelChatTurn(convId, turnId);
+      setConv((c) => patchTurn(c, convId, turnId, { cancel_requested: true }));
     } catch (err) {
       setError(err);
     }
