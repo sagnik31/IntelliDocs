@@ -88,7 +88,7 @@ VALUES ($1, $2, 'obs-1', 'confirm', true, $3, $4)`, d.ID, run, me.ID, at); err !
 		t.Fatalf("an incomplete audit: err = %v", err)
 	}
 	// The open audit names the same values, for the review screen to mark.
-	open, err := s.GetOpenAudit(ctx, d.ID)
+	open, err := s.GetOpenAudit(ctx, docOrg(t, s, d.ID), d.ID)
 	if err != nil || open == nil || !open.SampledAt.Equal(sampled) ||
 		strings.Join(open.Unreviewed, ",") != "document,med-1,obs-1,patient" {
 		t.Fatalf("open audit = %+v (%v)", open, err)
@@ -106,7 +106,7 @@ VALUES ($1, $2, $3, 'confirm', true, $4, $5)`, d.ID, run, item, me.ID, sampled.A
 	if err := s.CompleteAudit(ctx, me.OrgID, d.ID, me.ID, done, ev(me.OrgID, me.ID, "audit_completed")); !errors.Is(err, ErrNoOpenAudit) {
 		t.Errorf("finished twice: err = %v", err)
 	}
-	if open, err := s.GetOpenAudit(ctx, d.ID); err != nil || open != nil {
+	if open, err := s.GetOpenAudit(ctx, docOrg(t, s, d.ID), d.ID); err != nil || open != nil {
 		t.Errorf("a finished audit is still open: %+v (%v)", open, err)
 	}
 	if queue, _ = s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true}); len(queue) != 0 {
@@ -150,7 +150,7 @@ func TestAnAuditSampleOfAnOlderRunIsDead(t *testing.T) {
 	if queue, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true}); len(queue) != 0 {
 		t.Errorf("a reprocessed document's old sample is listed as an audit: %+v", queue)
 	}
-	if open, err := s.GetOpenAudit(ctx, d.ID); err != nil || open != nil {
+	if open, err := s.GetOpenAudit(ctx, docOrg(t, s, d.ID), d.ID); err != nil || open != nil {
 		t.Errorf("a reprocessed document's old sample is open: %+v (%v)", open, err)
 	}
 

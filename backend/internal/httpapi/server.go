@@ -67,16 +67,16 @@ type Store interface {
 	UpdatePatient(ctx context.Context, orgID, patientID string, readAt time.Time, f db.PatientFields, ev *db.AuditEvent) (*db.Patient, error)
 	GetPatient(ctx context.Context, orgID, patientID string) (*db.Patient, error)
 	ListPatients(ctx context.Context, orgID, query string) ([]db.Patient, error)
-	GetPatientSummary(ctx context.Context, patientID string) (*db.PatientSummary, error)
+	GetPatientSummary(ctx context.Context, orgID, patientID string) (*db.PatientSummary, error)
 	CreateDocument(ctx context.Context, orgID string, nd db.NewDocument, ev *db.AuditEvent) (*db.Document, error)
 	GetDocument(ctx context.Context, orgID, docID string) (*db.Document, error)
 	ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]db.Document, error)
 	SoftDeleteDocument(ctx context.Context, orgID, docID, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
 	GetInsightByDocumentID(ctx context.Context, orgID, docID string) (*db.Insight, error)
 	GetDocumentRecord(ctx context.Context, orgID, docID string) (*db.DocumentRecord, error)
-	GetOpenAudit(ctx context.Context, docID string) (*db.OpenAudit, error)
+	GetOpenAudit(ctx context.Context, orgID, docID string) (*db.OpenAudit, error)
 
-	GetProcessing(ctx context.Context, docID string) (*db.ProcessingRun, error)
+	GetProcessing(ctx context.Context, orgID, docID string) (*db.ProcessingRun, error)
 	GetDocumentTrace(ctx context.Context, docID, runID string) (*db.DocumentTrace, bool, error)
 	StepOfDocument(ctx context.Context, docID, stepID string) (found, replayable bool, err error)
 	ListOrgRuns(ctx context.Context, orgID string, before *db.RunCursor) ([]db.OrgRun, error)
@@ -731,7 +731,7 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 	}
 	// The patient summary still shows the document's values: rebuild it
 	// if the patient has one. The deletion stands if that fails.
-	summary, err := s.db.GetPatientSummary(r.Context(), doc.PatientID)
+	summary, err := s.db.GetPatientSummary(r.Context(), callerOrg(r.Context()), doc.PatientID)
 	if err == nil && summary.Status != nil {
 		if err := s.requestPatientSummary(r, doc.PatientID); err != nil {
 			log.Printf("could not rebuild the summary after deleting document %s: %v", docID, err)

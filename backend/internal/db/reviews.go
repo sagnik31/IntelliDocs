@@ -330,16 +330,20 @@ type OpenAudit struct {
 	Unreviewed []string
 }
 
-// GetOpenAudit returns the open audit of document docID, or (nil, nil)
-// when it has none for the run its record is from. Callers check
-// ownership first, as for GetDocumentRecord.
-func (s *Store) GetOpenAudit(ctx context.Context, docID string) (*OpenAudit, error) {
+// GetOpenAudit returns the open audit of a live document of the
+// organisation, or (nil, nil) when it has none for the run its record is
+// from or is not one. The organisation is checked in the SQL, as for
+// GetDocumentRecord.
+func (s *Store) GetOpenAudit(ctx context.Context, orgID, docID string) (*OpenAudit, error) {
 	var a OpenAudit
 	err := s.pool.QueryRow(ctx, `
 SELECT a.sampled_at, COALESCE(`+unreviewedHolders+`, '{}')
 FROM audit_samples a
 JOIN document_records r ON r.document_id = a.document_id AND r.run_id = a.run_id
-WHERE a.document_id = $1 AND a.completed_at IS NULL`, docID).Scan(&a.SampledAt, &a.Unreviewed)
+JOIN documents d ON d.id = a.document_id
+JOIN patients p ON p.id = d.patient_id
+WHERE a.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
+  AND a.completed_at IS NULL`, docID, orgID).Scan(&a.SampledAt, &a.Unreviewed)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}

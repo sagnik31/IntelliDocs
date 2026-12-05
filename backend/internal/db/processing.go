@@ -37,17 +37,21 @@ type ProcessingRun struct {
 	Steps        []ProcessingStep `json:"steps"`
 }
 
-// GetProcessing returns the latest run of a document with its steps, or
-// nil when it has never run. Callers load the document first
-// (GetDocument), which is where the organisation is checked.
-func (s *Store) GetProcessing(ctx context.Context, docID string) (*ProcessingRun, error) {
+// GetProcessing returns the latest run of a live document of the
+// organisation with its steps, or nil when it has never run or is not one
+// (another organisation's, or deleted with its patient or alone). The
+// organisation is checked in the SQL. See
+// docs/adr/0010-staff-access-and-security.md.
+func (s *Store) GetProcessing(ctx context.Context, orgID, docID string) (*ProcessingRun, error) {
 	rows, err := s.pool.Query(ctx, `
-SELECT run_id::text, graph_version, run_started_at, run_ended_at, end_state, models_used, runs,
-       seq, node, attempt, page, status, model, model_role, started_at, ended_at, duration_ms,
-       model_calls, failures, error
-FROM document_processing_steps
-WHERE document_id = $1
-ORDER BY seq`, docID)
+SELECT v.run_id::text, v.graph_version, v.run_started_at, v.run_ended_at, v.end_state, v.models_used, v.runs,
+       v.seq, v.node, v.attempt, v.page, v.status, v.model, v.model_role, v.started_at, v.ended_at, v.duration_ms,
+       v.model_calls, v.failures, v.error
+FROM document_processing_steps v
+JOIN documents d ON d.id = v.document_id
+JOIN patients p ON p.id = d.patient_id
+WHERE v.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
+ORDER BY v.seq`, docID, orgID)
 	if err != nil {
 		return nil, err
 	}

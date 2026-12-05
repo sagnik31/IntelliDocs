@@ -359,7 +359,7 @@ func TestGetPatientSummaryOfANewPatientIsEmpty(t *testing.T) {
 	me := mustUser(t, s, "me@hospital.test")
 	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
 
-	sum, err := s.GetPatientSummary(context.Background(), p.ID)
+	sum, err := s.GetPatientSummary(context.Background(), me.OrgID, p.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -371,7 +371,7 @@ func TestGetPatientSummaryOfANewPatientIsEmpty(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sum, err = s.GetPatientSummary(context.Background(), p.ID)
+	sum, err = s.GetPatientSummary(context.Background(), me.OrgID, p.ID)
 	if err != nil || sum.HTML == nil || *sum.HTML != "<p>s</p>" || sum.Status == nil || *sum.Status != "completed" {
 		t.Errorf("summary = %+v, %v", sum, err)
 	}
@@ -571,7 +571,7 @@ func TestSoftDeleteDocument(t *testing.T) {
 		t.Errorf("a deleted document is still listed: %v", ids(docs))
 	}
 	// The summary page showed its values: it goes in the same transaction.
-	if sum, err := s.GetPatientSummary(ctx, p.ID); err != nil || sum.HTML != nil {
+	if sum, err := s.GetPatientSummary(ctx, me.OrgID, p.ID); err != nil || sum.HTML != nil {
 		t.Errorf("summary after the delete = %+v, %v; want no page", sum, err)
 	}
 	// Soft: the row, its insight and who deleted it stay.
@@ -719,4 +719,66 @@ func must[T any](v T, err error) T {
 		panic(err)
 	}
 	return v
+}
+
+// The patient summary, open audit and processing reads carry the
+// organisation in their SQL and see nothing of a deleted document or patient.
+func TestSummaryAuditAndProcessingReadsAreScoped(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	at := time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC)
+	me, d := reviewFixture(t, s, "checks_passed", at)
+	otherOrg, _ := mustOtherOrg(t, s)
+	run := mustRun(t, s, d.ID)
+	for _, q := range []string{
+		`UPDATE document_records SET run_id = $2 WHERE document_id = $1`,
+		`INSERT INTO audit_samples (run_id, document_id, sampled_at) VALUES ($2, $1, now())`,
+		`INSERT INTO pipeline_steps (run_id, seq, node, attempt, started_at, ended_at, status)
+SELECT $2, 1, 'transcribe', 1, now(), now(), 'ok' FROM documents WHERE id = $1`,
+	} {
+		if _, err := s.pool.Exec(ctx, q, d.ID, run); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.pool.Exec(ctx, `INSERT INTO patient_summaries (patient_id, html, status) VALUES ($1, '<p>s</p>', 'completed')`, d.PatientID); err != nil {
+		t.Fatal(err)
+	}
+	type reads struct{ summary, audit, processing bool }
+	read := func(org string) reads {
+		t.Helper()
+		sum, err := s.GetPatientSummary(ctx, org, d.PatientID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		audit, err := s.GetOpenAudit(ctx, org, d.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		proc, err := s.GetProcessing(ctx, org, d.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return reads{sum.HTML != nil, audit != nil, proc != nil}
+	}
+	if got := read(me.OrgID); got != (reads{true, true, true}) {
+		t.Fatalf("own organisation: %+v", got)
+	}
+	if got := read(otherOrg); got != (reads{}) {
+		t.Errorf("another organisation: %+v", got)
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, d.ID, me.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(me.OrgID); got.audit || got.processing {
+		t.Errorf("a deleted document: %+v", got)
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = NULL, deleted_by = NULL WHERE id = $1`, d.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE patients SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, d.PatientID, me.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(me.OrgID); got != (reads{}) {
+		t.Errorf("a deleted patient: %+v", got)
+	}
 }

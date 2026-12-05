@@ -150,7 +150,7 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 	check("GetPatient", err)
 	_, err = s.ListPatients(ctx, org, "b")
 	check("ListPatients", err)
-	_, err = s.GetPatientSummary(ctx, p.ID)
+	_, err = s.GetPatientSummary(ctx, org, p.ID)
 	check("GetPatientSummary", err)
 	doc, err := s.CreateDocument(ctx, org, NewDocument{PatientID: p.ID, UploadedBy: u.ID, OriginalName: "a.pdf",
 		ContentType: "application/pdf", StoragePath: "a.pdf", SHA256: strings.Repeat("0", 64)}, ev(org, u.ID, "document_uploaded"))
@@ -171,7 +171,7 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 VALUES ($1, 1, '{"schema_version": 1}', $2)`, doc.ID, now); err != nil {
 		t.Fatal(err)
 	}
-	_, err = s.GetProcessing(ctx, doc.ID)
+	_, err = s.GetProcessing(ctx, org, doc.ID)
 	check("GetProcessing", err)
 	_, _, err = s.GetDocumentTrace(ctx, doc.ID, "")
 	check("GetDocumentTrace", err)

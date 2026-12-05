@@ -13,7 +13,7 @@ func TestProcessingIsTheLatestRunsStepsWithoutContent(t *testing.T) {
 	me := mustUser(t, s, "me@hospital.test")
 	d := mustDocument(t, s, mustPatient(t, s, me.OrgID, me.ID, "SH-1"), me, "a.pdf")
 
-	if run, err := s.GetProcessing(ctx, d.ID); err != nil || run != nil {
+	if run, err := s.GetProcessing(ctx, docOrg(t, s, d.ID), d.ID); err != nil || run != nil {
 		t.Fatalf("before a run: %+v %v", run, err)
 	}
 	t0 := time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC)
@@ -45,7 +45,7 @@ VALUES (gen_random_uuid(), $1, $2, 1, $3, $3, 'qwen3.5:4b', 'primary', 'ok', 10,
 		t.Fatal(err)
 	}
 
-	run, err := s.GetProcessing(ctx, d.ID)
+	run, err := s.GetProcessing(ctx, docOrg(t, s, d.ID), d.ID)
 	if err != nil {
 		t.Fatal(err)
 	}

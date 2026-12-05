@@ -728,13 +728,15 @@ func (f *fakeStore) ListPatients(_ context.Context, orgID, query string) ([]db.P
 	return out, nil
 }
 
-func (f *fakeStore) GetPatientSummary(_ context.Context, patientID string) (*db.PatientSummary, error) {
+// GetPatientSummary follows the real method: a live patient of the
+// organisation, else an empty summary.
+func (f *fakeStore) GetPatientSummary(_ context.Context, orgID, patientID string) (*db.PatientSummary, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
 		return nil, f.failWith
 	}
-	if s, ok := f.summaries[patientID]; ok {
+	if s, ok := f.summaries[patientID]; ok && f.patientIn(orgID, patientID) != nil {
 		copied := *s
 		return &copied, nil
 	}
@@ -905,14 +907,15 @@ func (f *fakeStore) GetDocumentRecord(_ context.Context, orgID, docID string) (*
 	return nil, nil
 }
 
-// GetOpenAudit answers from auditOpen, auditSince and auditLeft.
-func (f *fakeStore) GetOpenAudit(_ context.Context, docID string) (*db.OpenAudit, error) {
+// GetOpenAudit answers from auditOpen, auditSince and auditLeft, for a
+// live document of the organisation.
+func (f *fakeStore) GetOpenAudit(_ context.Context, orgID, docID string) (*db.OpenAudit, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
 		return nil, f.failWith
 	}
-	if !f.auditOpen[docID] {
+	if !f.auditOpen[docID] || f.documentIn(orgID, docID) == nil {
 		return nil, nil
 	}
 	return &db.OpenAudit{SampledAt: f.auditSince[docID], Unreviewed: f.auditLeft[docID]}, nil
@@ -1065,12 +1068,16 @@ func (f *fakeStore) GetOrgRun(_ context.Context, orgID, runID string) (*db.OrgRu
 	return nil, nil, nil
 }
 
-// GetProcessing returns what the test stored in processing.
-func (f *fakeStore) GetProcessing(_ context.Context, docID string) (*db.ProcessingRun, error) {
+// GetProcessing returns what the test stored in processing, for a live
+// document of the organisation.
+func (f *fakeStore) GetProcessing(_ context.Context, orgID, docID string) (*db.ProcessingRun, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
 		return nil, f.failWith
+	}
+	if f.documentIn(orgID, docID) == nil {
+		return nil, nil
 	}
 	return f.processing[docID], nil
 }

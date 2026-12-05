@@ -365,7 +365,7 @@ func (s *Server) handleGetPatientSummary(w http.ResponseWriter, r *http.Request,
 	if s.loadPatient(w, r, id) == nil {
 		return
 	}
-	summary, err := s.db.GetPatientSummary(r.Context(), id)
+	summary, err := s.db.GetPatientSummary(r.Context(), callerOrg(r.Context()), id)
 	if err != nil {
 		log.Printf("GetPatientSummary error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)

@@ -76,7 +76,7 @@ func (s *Server) printDocumentFromRecord(ctx context.Context, rec *db.DocumentRe
 // with the current state of each document it lists; errNothingToPrint
 // when there is no summary yet.
 func (s *Server) summaryPrintHTML(ctx context.Context, orgID, patientID string) (string, error) {
-	summary, err := s.db.GetPatientSummary(ctx, patientID)
+	summary, err := s.db.GetPatientSummary(ctx, orgID, patientID)
 	if err != nil {
 		return "", err
 	}

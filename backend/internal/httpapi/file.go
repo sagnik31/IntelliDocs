@@ -103,7 +103,7 @@ func (s *Server) handleGetProcessing(w http.ResponseWriter, r *http.Request, doc
 	if doc == nil {
 		return
 	}
-	run, err := s.db.GetProcessing(r.Context(), docID)
+	run, err := s.db.GetProcessing(r.Context(), callerOrg(r.Context()), docID)
 	if err != nil {
 		log.Printf("GetProcessing error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)

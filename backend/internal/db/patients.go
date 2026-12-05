@@ -248,13 +248,17 @@ type PatientSummary struct {
 	UpdatedAt *time.Time
 }
 
-// GetPatientSummary returns the patient's summary; all fields are nil
-// when none was ever asked for. Callers load the patient first, which is
-// where the organisation is checked.
-func (s *Store) GetPatientSummary(ctx context.Context, patientID string) (*PatientSummary, error) {
+// GetPatientSummary returns the summary of a live patient of the
+// organisation; all fields are nil when none was ever asked for, or the
+// patient is another organisation's or deleted. The organisation is checked
+// in the SQL, as for every read of patient data. See
+// docs/adr/0010-staff-access-and-security.md.
+func (s *Store) GetPatientSummary(ctx context.Context, orgID, patientID string) (*PatientSummary, error) {
 	var p PatientSummary
-	err := s.pool.QueryRow(ctx,
-		`SELECT html, status, error, updated_at FROM patient_summaries WHERE patient_id = $1`, patientID,
+	err := s.pool.QueryRow(ctx, `
+SELECT ps.html, ps.status, ps.error, ps.updated_at
+FROM patient_summaries ps JOIN patients p ON p.id = ps.patient_id
+WHERE ps.patient_id = $1 AND p.org_id = $2 AND p.deleted_at IS NULL`, patientID, orgID,
 	).Scan(&p.HTML, &p.Status, &p.Error, &p.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return &PatientSummary{}, nil

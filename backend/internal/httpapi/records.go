@@ -111,7 +111,7 @@ func (s *Server) handleGetDocumentRecord(w http.ResponseWriter, r *http.Request,
 		}
 	}
 
-	open, err := s.db.GetOpenAudit(ctx, docID)
+	open, err := s.db.GetOpenAudit(ctx, callerOrg(ctx), docID)
 	if err != nil {
 		log.Printf("GetOpenAudit error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
