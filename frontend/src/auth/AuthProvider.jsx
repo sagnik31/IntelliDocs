@@ -10,6 +10,7 @@ import {
 } from "../api/client.js";
 import { hashWithoutLaunch, launchTokenFromHash } from "../desktop.js";
 import { AuthContext } from "./context.js";
+import { unauthorizedChecks } from "./unauthorized.js";
 
 const SIGNED_OUT = { status: "out", user: null };
 
@@ -99,9 +100,26 @@ function AuthProvider({ children }) {
     setState(SIGNED_OUT);
   }, []);
 
-  // Any 401 from the API means the session is gone (expired, logged out
-  // elsewhere, account disabled): go back to the login page.
-  useEffect(() => onUnauthorized(signOutHere), [signOutHere]);
+  // The status as a 401 finds it (the handler outlives each render).
+  const status = useRef(state.status);
+  useEffect(() => {
+    status.current = state.status;
+  }, [state.status]);
+
+  // A 401 means the session a request carried is gone (expired, logged out
+  // elsewhere, account disabled), but that request may have been sent
+  // before a new login. So a 401 checks the session, one check at a time
+  // however many 401s come, and only a check that finds none signs out
+  // (refresh). An API that can't be reached leaves things as they are.
+  useEffect(() => {
+    const handle = unauthorizedChecks(
+      () => refresh({ background: true, keepOnError: true }),
+      () => status.current
+    );
+    return onUnauthorized(() => {
+      handle();
+    });
+  }, [refresh]);
 
   // A logout in another tab ends this one's session too, and a login there
   // may be someone else's. A tab that missed it checks when it is shown.

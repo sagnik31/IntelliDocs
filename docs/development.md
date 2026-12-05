@@ -108,7 +108,7 @@ DATABASE_URL=postgres://postgres:...@localhost:5432/med_sum_copy go run ./cmd/me
 
 ## Checks and tests
 
-The frontend's tests (`npm test`) use Node's own test runner on the functions in `src/record/`, with a synthetic record that a pytest test keeps valid against the record schema, and on the request code (`src/api/request.js`: the CSRF header, the 401 and session-expiry events, review findings, with `fetch` stubbed) and the login links (`src/auth/links.js`: where `?next=` may lead, the set-password token).
+The frontend's tests (`npm test`) use Node's own test runner on the functions in `src/record/`, with a synthetic record that a pytest test keeps valid against the record schema, and on the request code (`src/api/request.js`: the CSRF header, the 401 and session-expiry events, review findings, with `fetch` stubbed) the login links (`src/auth/links.js`: where `?next=` may lead, the set-password token), and what a 401 does (`src/auth/unauthorized.js`: a session check rather than a sign-out, one at a time).
 
 Install the Python test tools (pytest, [Ruff](https://docs.astral.sh/ruff/) and Beautiful Soup, which the tests use to read the generated pages) into the AI service's virtual environment:
 
