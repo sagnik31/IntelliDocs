@@ -44,6 +44,16 @@ export function patchTurn(conv, convId, turnId, patch) {
   return { ...conv, turns: conv.turns.map((t) => (t.id === turnId ? { ...t, ...patch } : t)) };
 }
 
+// The panel after a question's answer: the turn appended to the
+// conversation it was sent into, or a new conversation if it was sent as
+// one. If the person opened or started another conversation meanwhile
+// (conv's id is no longer sentConvId), conv is left as it is.
+export function withAskedTurn(conv, sentConvId, res, turn) {
+  if ((conv?.id ?? null) !== sentConvId) return conv;
+  if (conv && conv.id === res.conversation_id) return { ...conv, turns: [...conv.turns, turn] };
+  return { id: res.conversation_id, turns: [turn] };
+}
+
 // The same citation form the tools use; the chips are matched by it.
 const CITATION =
   /(?:patient|document):[0-9a-fA-F-]{36}(?:#(?:text-layer:)?p\d+:\d+(?:-\d+)?)?/g;

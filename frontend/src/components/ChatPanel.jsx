@@ -1,5 +1,5 @@
 // src/components/ChatPanel.jsx
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   askChat,
@@ -23,6 +23,7 @@ import {
   isOpen,
   leftOutNote,
   patchTurn,
+  withAskedTurn,
 } from "../record/chat.js";
 
 const MAX_QUESTION = 1000;
@@ -39,6 +40,14 @@ function ChatPanel({ patientId, documentId = null }) {
   const [question, setQuestion] = useState("");
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
+  // Bumped on every change of what the panel shows, so an answer that
+  // arrives after the person moved on doesn't take the panel over.
+  const selection = useRef(0);
+
+  function showConversation(next) {
+    selection.current += 1;
+    setConv(next);
+  }
 
   const loadList = useCallback(async () => {
     try {
@@ -83,8 +92,10 @@ function ChatPanel({ patientId, documentId = null }) {
 
   async function openConversation(id) {
     setError(null);
+    const mine = ++selection.current;
     try {
       const data = await fetchChat(id);
+      if (selection.current !== mine) return;
       setConv({ id: data.id, turns: data.turns });
     } catch (err) {
       setError(err);
@@ -97,11 +108,13 @@ function ChatPanel({ patientId, documentId = null }) {
     if (!text || sending || pending) return;
     setSending(true);
     setError(null);
+    const sentConvId = conv?.id ?? null;
+    const mine = ++selection.current;
     try {
       const res = await askChat(patientId, {
         question: text,
         documentId: documentId ?? undefined,
-        conversationId: conv?.id,
+        conversationId: sentConvId ?? undefined,
       });
       const turn = {
         id: res.turn_id,
@@ -112,10 +125,9 @@ function ChatPanel({ patientId, documentId = null }) {
         corrected_since: [],
         deleted_since: [],
       };
-      setConv((c) =>
-        c && c.id === res.conversation_id ? { ...c, turns: [...c.turns, turn] } : { id: res.conversation_id, turns: [turn] }
-      );
-      setQuestion("");
+      setConv((c) => withAskedTurn(c, sentConvId, res, turn));
+      if (selection.current === mine) setQuestion("");
+      loadList();
     } catch (err) {
       setError(err);
     } finally {
@@ -139,7 +151,7 @@ function ChatPanel({ patientId, documentId = null }) {
     if (!window.confirm("Delete this conversation? It is hidden from you and kept for the audit.")) return;
     try {
       await deleteChat(id);
-      if (conv?.id === id) setConv(null);
+      if (conv?.id === id) showConversation(null);
       loadList();
     } catch (err) {
       setError(err);
@@ -194,7 +206,7 @@ function ChatPanel({ patientId, documentId = null }) {
 
       {conv && (
         <div className="mb-3">
-          <button type="button" onClick={() => setConv(null)} className="text-xs text-gray-500 hover:underline mb-2">
+          <button type="button" onClick={() => showConversation(null)} className="text-xs text-gray-500 hover:underline mb-2">
             Start a new conversation
           </button>
           <ol className="space-y-4">

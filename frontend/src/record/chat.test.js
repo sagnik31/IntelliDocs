@@ -11,6 +11,7 @@ import {
   isOpen,
   leftOutNote,
   patchTurn,
+  withAskedTurn,
 } from "./chat.js";
 
 const DOC = "11111111-2222-4333-8444-555555555555";
@@ -94,4 +95,17 @@ test("a late answer patches only the turn of the conversation still shown", () =
   assert.notEqual(next, conv);
   assert.deepEqual(next.turns[0], { id: "t1", status: "running", cancel_requested: true });
   assert.equal(next.turns[1], conv.turns[1]);
+});
+
+test("an asked question's answer goes only to the conversation it was sent from", () => {
+  const turn = { id: "t9", status: "queued" };
+  const a = { id: "A", turns: [{ id: "t1", status: "answered" }] };
+  const b = { id: "B", turns: [] };
+  const appended = withAskedTurn(a, "A", { conversation_id: "A" }, turn);
+  assert.deepEqual(appended.turns, [a.turns[0], turn]);
+  assert.deepEqual(withAskedTurn(null, null, { conversation_id: "N" }, turn), { id: "N", turns: [turn] });
+  // The person moved on while the question was sent.
+  assert.equal(withAskedTurn(b, "A", { conversation_id: "A" }, turn), b);
+  assert.equal(withAskedTurn(b, null, { conversation_id: "N" }, turn), b);
+  assert.equal(withAskedTurn(null, "A", { conversation_id: "A" }, turn), null);
 });
