@@ -347,3 +347,51 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 		t.Errorf("%d document_signed_off events, want 1", n)
 	}
 }
+
+func TestDocumentPagesListEveryDocumentThatNeedsAttention(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	p := mustPatient(t, s, me.OrgID, me.ID, "PG-1")
+	t0 := time.Date(2026, 11, 16, 9, 0, 0, 0, time.UTC)
+	// One more flagged document than a page holds; the 6 oldest were
+	// uploaded at one moment, so the first page ends inside that group.
+	if _, err := s.pool.Exec(ctx, `
+WITH d AS (
+  INSERT INTO documents (patient_id, uploaded_by, original_name, content_type, storage_path, uploaded_at)
+  SELECT $1, $2, 'doc-' || i || '.pdf', 'application/pdf', '/nowhere/' || i,
+         CASE WHEN i <= 6 THEN $3::timestamptz ELSE $3::timestamptz + (i * interval '1 second') END
+  FROM generate_series(1, $4::int) AS i
+  RETURNING id)
+INSERT INTO insights (document_id, status) SELECT id, 'needs_review' FROM d`,
+		p.ID, me.ID, t0, MaxDocumentList+1); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]int{}
+	f := DocumentFilter{Attention: true}
+	for pages := 0; ; pages++ {
+		if pages > 3 {
+			t.Fatal("the pages never end")
+		}
+		docs, err := s.ListDocuments(ctx, me.OrgID, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range docs {
+			seen[d.DocumentID]++
+		}
+		if len(docs) < MaxDocumentList {
+			break
+		}
+		last := docs[len(docs)-1]
+		f.Before = &DocumentCursor{UploadedAt: last.UploadedAt, DocumentID: last.DocumentID}
+	}
+	if len(seen) != MaxDocumentList+1 {
+		t.Errorf("saw %d documents of %d", len(seen), MaxDocumentList+1)
+	}
+	for id, n := range seen {
+		if n != 1 {
+			t.Errorf("document %s listed %d times", id, n)
+		}
+	}
+}

@@ -2,12 +2,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DOCUMENT_LIST_LIMIT,
   PATIENT_LIST_LIMIT,
   entryLabel,
   entryLink,
   filterSearch,
   listCapped,
+  nextPageSearch,
   patientOptions,
   readFilter,
   uploadDay,
@@ -69,12 +69,9 @@ test("the upload day is the day in the given time zone, not the UTC date", () =>
   assert.equal(uploadDay("not a date", "UTC"), "");
 });
 
-test("a list at the API's cap says it was cut off", () => {
-  assert.equal(DOCUMENT_LIST_LIMIT, 500);
+test("a patient list at the API's cap says it was cut off", () => {
   assert.equal(PATIENT_LIST_LIMIT, 200);
-  assert.equal(listCapped(new Array(499).fill({})), false);
-  assert.equal(listCapped(new Array(500).fill({})), true);
-  assert.equal(listCapped(null), false);
+  assert.equal(listCapped(null, PATIENT_LIST_LIMIT), false);
   assert.equal(listCapped(new Array(200).fill({}), PATIENT_LIST_LIMIT), true);
   assert.equal(listCapped(new Array(199).fill({}), PATIENT_LIST_LIMIT), false);
 });
@@ -93,4 +90,17 @@ test("the patient filter always shows the patient chosen in the address", () => 
   // Already among them, or none chosen: no extra option.
   assert.deepEqual(patientOptions(patients, Q, null), [{ id: Q, label: "Test Patient Two (MRN-2)" }]);
   assert.deepEqual(patientOptions(patients, "", null), [{ id: Q, label: "Test Patient Two (MRN-2)" }]);
+});
+
+test("the next page of documents keeps the filter and adds the last document's cursor", () => {
+  const at = "2026-12-01T09:00:00.123456Z";
+  const page = { documents: [], next_before: at, next_before_id: P };
+  assert.equal(
+    nextPageSearch("?attention=1", page),
+    `?attention=1&before=${encodeURIComponent(at)}&before_id=${P}`,
+  );
+  assert.equal(nextPageSearch("", page), `?before=${encodeURIComponent(at)}&before_id=${P}`);
+  // The last page has no cursor.
+  assert.equal(nextPageSearch("?attention=1", { documents: [], next_before: null, next_before_id: null }), null);
+  assert.equal(nextPageSearch("", {}), null);
 });

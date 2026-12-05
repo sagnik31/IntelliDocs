@@ -4,21 +4,22 @@
 // its patient, status and date. It filters by patient, by status, by what
 // needs attention (flagged documents to review and sign off, and failed
 // ones to try again) and by the optional audit samples. The filter lives in
-// the address, so a link (a notification's, say) opens it filtered. See
+// the address, so a link (a notification's, say) opens it filtered. It
+// shows a page at a time, with older documents on request. See
 // docs/adr/0015-patient-records-on-the-desktop.md and
 // docs/adr/0011-clinician-review.md.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { fetchDocuments, fetchPatients } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import {
-  DOCUMENT_LIST_LIMIT,
   DOCUMENT_STATUSES,
   PATIENT_LIST_LIMIT,
   entryLabel,
   entryLink,
   filterSearch,
   listCapped,
+  nextPageSearch,
   patientOptions,
   readFilter,
   uploadDay,
@@ -43,20 +44,47 @@ function DocumentsPage() {
   const filter = readFilter(params);
   const search = filterSearch(filter);
   const [entries, setEntries] = useState(null);
+  const [next, setNext] = useState(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [patients, setPatients] = useState([]);
   const [error, setError] = useState(null);
+  const shown = useRef(search);
+  shown.current = search;
 
   useEffect(() => {
     let cancelled = false;
     setEntries(null);
+    setNext(null);
     setError(null);
     fetchDocuments(search)
-      .then((data) => !cancelled && setEntries(data.documents))
+      .then((data) => {
+        if (cancelled) return;
+        setEntries(data.documents);
+        setNext(nextPageSearch(search, data));
+      })
       .catch((err) => !cancelled && setError(err));
     return () => {
       cancelled = true;
     };
   }, [search]);
+
+  // The next page, for the filter now shown: a page that arrives after the
+  // filter changed is dropped.
+  async function loadOlder() {
+    const forSearch = search;
+    setLoadingMore(true);
+    setError(null);
+    try {
+      const data = await fetchDocuments(next);
+      if (shown.current !== forSearch) return;
+      setEntries((prev) => [...(prev || []), ...data.documents]);
+      setNext(nextPageSearch(search, data));
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -180,11 +208,15 @@ function DocumentsPage() {
           </tbody>
         </table>
       )}
-      {listCapped(entries) && (
-        <p className="mt-3 text-sm text-slate-600">
-          Showing the newest {DOCUMENT_LIST_LIMIT} documents. Older ones are not listed: filter by patient or status to
-          narrow the list.
-        </p>
+      {entries && next && (
+        <button
+          type="button"
+          onClick={loadOlder}
+          disabled={loadingMore}
+          className="mt-3 text-sm text-blue-600 hover:underline disabled:text-slate-400"
+        >
+          {loadingMore ? "Loading…" : "Older documents"}
+        </button>
       )}
     </div>
   );

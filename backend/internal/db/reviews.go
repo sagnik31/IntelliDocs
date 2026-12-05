@@ -24,7 +24,7 @@ import (
 // document is being processed: nothing is written.
 var ErrReviewConflict = errors.New("the record changed or is being processed")
 
-// MaxDocumentList caps the documents list's length.
+// MaxDocumentList is the most documents one page of the list holds.
 const MaxDocumentList = 500
 
 // flaggedCount is the SQL for how many values of a record r still await
@@ -62,14 +62,31 @@ type DocumentFilter struct {
 	// Audit keeps the checks_passed documents with an open audit sample:
 	// optional work, under a filter of its own.
 	Audit bool
+	// Before, when set, lists the documents after it in the list's order:
+	// the next page after one that ended with that document.
+	Before *DocumentCursor
+}
+
+// DocumentCursor is where a page of the documents list ended: the last
+// document's upload time and id. The id keeps documents uploaded at the
+// same moment from being skipped between pages.
+type DocumentCursor struct {
+	UploadedAt time.Time
+	DocumentID string
 }
 
 // ListDocuments lists the organisation's live documents, newest first,
-// across patients, with the filter's narrowing. See
+// across patients, with the filter's narrowing, a page of at most
+// MaxDocumentList; f.Before gives the next page. See
 // docs/adr/0015-patient-records-on-the-desktop.md (one list of every
 // document) and docs/adr/0011-clinician-review.md (only flagged documents
 // wait for a sign-off; audits are optional).
 func (s *Store) ListDocuments(ctx context.Context, orgID string, f DocumentFilter) ([]DocumentEntry, error) {
+	var beforeAt *time.Time
+	var beforeID *string
+	if f.Before != nil {
+		beforeAt, beforeID = &f.Before.UploadedAt, &f.Before.DocumentID
+	}
 	rows, err := s.pool.Query(ctx, `
 SELECT d.id, d.patient_id, p.full_name, p.mrn, d.original_name,
        r.record -> 'document' ->> 'type',
@@ -87,8 +104,9 @@ WHERE p.org_id = $1 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
   AND ($4 = '' OR COALESCE(i.status, 'not_started') = $4)
   AND (NOT $5 OR i.status IN ('needs_review', 'failed'))
   AND (NOT $6 OR (i.status = 'checks_passed' AND `+openAuditOf+`))
+  AND ($7::timestamptz IS NULL OR d.uploaded_at < $7 OR (d.uploaded_at = $7 AND d.id > $8::uuid))
 ORDER BY d.uploaded_at DESC, d.id
-LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit)
+LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, beforeAt, beforeID)
 	if err != nil {
 		return nil, err
 	}

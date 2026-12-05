@@ -72,15 +72,26 @@ export function uploadDay(iso, timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
-// The most the API lists: the newest 500 documents and the first 200
-// patients (backend/internal/db: MaxDocumentList and maxPatientList; see
-// docs/api.md). A list this long may have been cut off, so the page says
-// so instead of presenting it as complete.
-export const DOCUMENT_LIST_LIMIT = 500;
+// The most patients the API lists unsearched: the first 200
+// (backend/internal/db: maxPatientList; see docs/api.md). A list this long
+// may have been cut off, so the page says so instead of presenting it as
+// complete. The documents list pages instead (nextPageSearch).
 export const PATIENT_LIST_LIMIT = 200;
 
-export function listCapped(list, limit = DOCUMENT_LIST_LIMIT) {
+export function listCapped(list, limit) {
   return Array.isArray(list) && list.length >= limit;
+}
+
+// The address of the documents list's next page: the filter's search with
+// the cursor the last page ended on (the last document's upload time and
+// id, so documents uploaded at the same moment are not skipped), or null
+// on the last page.
+export function nextPageSearch(search, page) {
+  if (!page?.next_before || !page?.next_before_id) return null;
+  const q = new URLSearchParams(search);
+  q.set("before", page.next_before);
+  q.set("before_id", page.next_before_id);
+  return `?${q.toString()}`;
 }
 
 // The patient filter's options ({ id, label }). A patient chosen in the

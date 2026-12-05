@@ -1117,6 +1117,14 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 		}
 		return out[i].DocumentID < out[j].DocumentID
 	})
+	if c := filter.Before; c != nil {
+		out = slices.DeleteFunc(out, func(e db.DocumentEntry) bool {
+			return !(e.UploadedAt.Before(c.UploadedAt) || (e.UploadedAt.Equal(c.UploadedAt) && e.DocumentID > c.DocumentID))
+		})
+	}
+	if len(out) > db.MaxDocumentList {
+		out = out[:db.MaxDocumentList]
+	}
 	return out, nil
 }
 

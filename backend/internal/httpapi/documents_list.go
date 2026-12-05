@@ -3,6 +3,7 @@ package httpapi
 import (
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
 
@@ -17,7 +18,16 @@ var documentStatuses = map[string]bool{
 	"verified": true, "needs_review": true, "failed": true,
 }
 
-// ----- GET /documents[?patient=&status=&attention=1|audit=1] -----
+// ----- GET /documents[?patient=&status=&attention=1|audit=1][&before=&before_id=] -----
+
+type documentsPage struct {
+	Documents []db.DocumentEntry `json:"documents"`
+	// When the page is full, pass as ?before= and ?before_id= for the
+	// next: the last document's upload time and id, so documents uploaded
+	// at the same moment aren't skipped. Null on the last page.
+	NextBefore   *time.Time `json:"next_before"`
+	NextBeforeID *string    `json:"next_before_id"`
+}
 
 // handleListDocuments lists every document of the organisation, newest
 // first, across patients, filtered by patient, by status, by "needs
@@ -25,7 +35,8 @@ var documentStatuses = map[string]bool{
 // failed ones), or by an open audit sample (optional work). See
 // docs/adr/0015-patient-records-on-the-desktop.md: one list of every
 // document; and docs/adr/0011-clinician-review.md: a document that passed
-// every check is done and never needs attention.
+// every check is done and never needs attention. A page holds
+// db.MaxDocumentList; the cursor gives the next.
 func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 	p, _ := principalFromContext(r.Context())
 	q := r.URL.Query()
@@ -37,6 +48,14 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "invalid patient id", http.StatusBadRequest)
 			return
 		}
+	}
+	if v, id := q.Get("before"), q.Get("before_id"); v != "" || id != "" {
+		t, err := time.Parse(time.RFC3339Nano, v)
+		if err != nil || !validUUID(id) {
+			http.Error(w, "before (an RFC 3339 time) and before_id (a document id) go together", http.StatusBadRequest)
+			return
+		}
+		f.Before = &db.DocumentCursor{UploadedAt: t, DocumentID: id}
 	}
 	switch {
 	case f.Status != "" && !documentStatuses[f.Status]:
@@ -77,5 +96,10 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 	if !s.recordAudit(w, r, with(s.auditEvent(r, actAllDocumentsListed), details)) {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"documents": entries})
+	page := documentsPage{Documents: entries}
+	if len(entries) == db.MaxDocumentList {
+		last := entries[len(entries)-1]
+		page.NextBefore, page.NextBeforeID = &last.UploadedAt, &last.DocumentID
+	}
+	writeJSON(w, http.StatusOK, page)
 }
