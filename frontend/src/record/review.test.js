@@ -200,6 +200,13 @@ test("reprocessing asks first and says how many reviews it discards", () => {
   reviewed.document.corrections = [];
   assert.match(reprocessQuestion(reviewed), /The review made on it will be discarded/);
   assert.equal(reviewedCount(null), 0);
+
+  // No record stored: nothing to lose. Not loaded for another reason: the
+  // reviews couldn't be counted, so the question says they go too.
+  assert.doesNotMatch(reprocessQuestion(null, { status: 404 }), /review/);
+  const unknown = "Any reviews made on it will be discarded too; they could not be counted because its values did not load.";
+  assert.ok(reprocessQuestion(null, { status: 500 }).includes(unknown));
+  assert.ok(reprocessQuestion(null, null).includes(unknown));
 });
 
 test("only a clinician makes a document ready; a run that passed its checks stays checks_passed", () => {

@@ -238,9 +238,6 @@ export function reviewedCount(record) {
   return holders.filter((h) => h?.provenance?.reviewed_by || h?.corrections?.length).length;
 }
 
-// What to ask before reprocessing: a new run replaces the record, so its
-// reviews start again (docs/adr/0011-clinician-review.md), and on a CPU it
-// takes minutes a page.
 // The Insight panel after a review, by the state of its HTML: "current",
 // "updating" (read again after a saved review) or "failed" (that read
 // failed or came back without the HTML). Only the current HTML is shown,
@@ -260,12 +257,25 @@ export function insightNotice(state) {
   return { showHtml: true, text: null, retry: false };
 }
 
-export function reprocessQuestion(record) {
-  const n = reviewedCount(record);
-  const lost =
-    n === 0
-      ? ""
-      : ` The ${n === 1 ? "review" : `${n} reviews`} made on it will be discarded and must be made again.`;
+// What to ask before reprocessing: a new run replaces the record, so its
+// reviews start again (docs/adr/0011-clinician-review.md), and on a CPU it
+// takes minutes a page. Without the record (recordError, or null while it
+// loads) the reviews can't be counted: a 404 means none is stored, so none
+// is lost; otherwise the question says they go too.
+export function reprocessQuestion(record, recordError = null) {
+  let lost;
+  if (!record) {
+    lost =
+      recordError?.status === 404
+        ? ""
+        : " Any reviews made on it will be discarded too; they could not be counted because its values did not load.";
+  } else {
+    const n = reviewedCount(record);
+    lost =
+      n === 0
+        ? ""
+        : ` The ${n === 1 ? "review" : `${n} reviews`} made on it will be discarded and must be made again.`;
+  }
   return `Process this document again from the start? The new run replaces what was read.${lost} It can take several minutes a page.`;
 }
 

@@ -53,6 +53,9 @@ function InsightPage() {
   const [record, setRecord] = useState(null);
   const [recordUpdatedAt, setRecordUpdatedAt] = useState(null);
   const [recordError, setRecordError] = useState(null);
+  // A 404 for the record: the pipeline stored none, so nothing is shown
+  // and reprocessing discards no reviews.
+  const [noRecord, setNoRecord] = useState(false);
   // Review mode shows the confirm and correct controls; a clinician with
   // review.write turns it on. Bumped by a saved review to reload.
   const { user } = useAuth();
@@ -172,6 +175,7 @@ function InsightPage() {
   useEffect(() => {
     setRecord(null);
     setRecordUpdatedAt(null);
+    setNoRecord(false);
     setAudit(null);
     setAuditDone(false);
     setAuditError(null);
@@ -197,7 +201,11 @@ function InsightPage() {
         setAudit(data.audit ?? null);
         setRefreshing(false);
       })
-      .catch((err) => !cancelled && (err?.status !== 404 || reviewed > 0) && setRecordError(err));
+      .catch((err) => {
+        if (cancelled) return;
+        if (err?.status !== 404 || reviewed > 0) setRecordError(err);
+        else setNoRecord(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -275,7 +283,7 @@ function InsightPage() {
   }
 
   async function handleReprocess() {
-    if (!window.confirm(reprocessQuestion(record))) return;
+    if (!window.confirm(reprocessQuestion(record, noRecord ? { status: 404 } : recordError))) return;
     setError(null);
     try {
       await reprocessDocument(id);
@@ -423,12 +431,14 @@ function InsightPage() {
               )}
             </p>
           )}
-          {/* Not while reviewing: a new run discards the reviews. */}
+          {/* Not while reviewing: a new run discards the reviews. Not
+              before the record has loaded or failed to: the question
+              counts the reviews it discards. */}
           {canReprocess && !reviewing && (
             <button
               type="button"
               onClick={handleReprocess}
-              disabled={busy}
+              disabled={busy || (!record && !recordError && !noRecord)}
               className="mt-2 text-sm text-blue-600 hover:underline font-medium disabled:opacity-50"
             >
               Reprocess
@@ -465,7 +475,7 @@ function InsightPage() {
               </button>
             </p>
           )}
-          {!record && !recordError && <p className="text-sm text-slate-600">Loading the record…</p>}
+          {!record && !recordError && !noRecord && <p className="text-sm text-slate-600">Loading the record…</p>}
           {record && (
             // Keyed by the link, so following another source link to this
             // page selects its lines.
