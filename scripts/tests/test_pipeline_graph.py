@@ -22,7 +22,8 @@ from dataset_records import (
 from db_rows import add_patient
 from observability import is_traced
 from pipeline import graph as pipeline_graph
-from pipeline import nodes, parts
+from domains.medical import parts
+from pipeline import nodes
 from pipeline.routing import MAX_PARSE_ATTEMPTS
 from pipeline.state import initial_state
 from record.common import ItemStatus

@@ -15,7 +15,7 @@ from evals.keys import (
     text_layers,
     with_text_layers,
 )
-from pipeline import parts
+from domains.medical import parts
 from domains.medical.record.document import DocumentRecord
 
 __all__ = [

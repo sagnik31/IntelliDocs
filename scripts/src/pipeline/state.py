@@ -137,9 +137,10 @@ class GraphState(TypedDict):
     marker_pages: NotRequired[list[int]]
 
     # parse and repair ----------------------------------------------------
-    # The document is parsed in parts (pipeline/parts.py, planned from the
-    # transcriptions): each part's latest reply, in part order. Empty when
-    # a round of parsing starts (the first parse, and the fallback's).
+    # The document is parsed in parts (pipeline/parts.py, planned by the
+    # case's pack from the transcriptions): each part's latest reply, in
+    # part order. Empty when a round of parsing starts (the first parse,
+    # and the fallback's).
     part_results: NotRequired[list[PartResult]]
     # The parts' parses merged, once every part has one that fit; None
     # while parts are pending or when one was refused.

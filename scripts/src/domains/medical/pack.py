@@ -24,7 +24,8 @@ from domains.medical.record.printed import (
 from domains.medical.record import schemas
 from domains.medical.validators import validate as run_validators
 from domains.medical.views.document import document_html
-from pipeline import parts, signals
+from domains.medical import parts
+from pipeline import signals
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "medical"
 

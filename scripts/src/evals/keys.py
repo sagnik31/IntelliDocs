@@ -105,8 +105,8 @@ def _held(part, value) -> bool:
 def split_parse(parse, plan):
     """
     A whole-document parse cut into the parse each part would give: every
-    value and item in the part whose lines it cites. parts.merge of the
-    pieces is the parse again (a test checks it over the dataset).
+    value and item in the part whose lines it cites. The medical pack's
+    merge (domains/medical/parts.py) of the pieces is the parse again (a test checks it over the dataset).
     """
     pieces = []
     for part in plan:

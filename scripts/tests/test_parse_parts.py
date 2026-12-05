@@ -1,13 +1,14 @@
 """
-The parse in parts (pipeline/parts.py): how a document's pages are cut
-into parts, what each part's call reads, and how the parts' parses are
-merged back into one.
+The medical pack's parse in parts (domains/medical/parts.py, on the core's
+pipeline/parts.py): how a document's pages are cut into parts, what each
+part's call reads, and how the parts' parses are merged back into one.
 """
 
 import pytest
 
 from dataset_records import DOCS, PARSED_IDS, key, parse_of, split_parse
-from pipeline import parts
+from domains.medical import parts
+from pipeline.parts import part_text
 from record.common import Citation, PrintedText
 from domains.medical.record.document import PageTranscription
 from domains.medical.record.printed import DocumentType
@@ -100,7 +101,7 @@ def test_a_part_inside_a_table_reads_the_heading_and_header_first():
         "| Test | Result | Flag | Unit | Reference Range |",
         "| --- | --- | --- | --- | --- |",
     ]
-    text = parts.part_text(record.pages, second)
+    text = part_text(record.pages, second)
     assert text.splitlines()[0] == "=== Page 1 ==="
     assert text.splitlines()[1] == f"{second.context[0]}| ## COMPLETE BLOOD COUNT"
     assert text.splitlines()[4].startswith(f"{second.first_line}| ")

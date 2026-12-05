@@ -66,7 +66,8 @@ from evals.run import (
 from evals.score import score_document
 from evals.stats import wilson
 from observability import start_run
-from pipeline import nodes, parts, routing
+from domains.medical import parts
+from pipeline import nodes, routing
 from pipeline.graph import GRAPH_VERSION
 from pipeline.parts import PartResult
 from pipeline.state import initial_state
