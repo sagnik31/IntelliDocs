@@ -181,7 +181,12 @@ function ReviewControls({
             <select
               value={field}
               onChange={(e) => {
+                // A draft is for the field it was typed for; never save it
+                // as another field's value.
                 setField(e.target.value);
+                setValue("");
+                setNote("");
+                setAskedToCheck(null);
                 setFound(null);
                 const next = fields.find((f) => f.field === e.target.value);
                 if (next?.citation && !isShown([next.citation])) onShow([next.citation]);
