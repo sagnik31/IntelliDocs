@@ -188,7 +188,7 @@ A cloud model gets only documents known to be synthetic. The evals mark their ow
 
 ## Database roles
 
-The development setup connects as `postgres`, a superuser. Anywhere else, give the AI service its own role, `medsum_ai`, with only the privileges it uses ([`db/ai_service_role.sql`](../db/ai_service_role.sql)). It can read documents and write their transcription, read and write processing state (insights, jobs, records, pipeline runs and steps, model calls) and its checkpoints, and read the patient details the checks and the summary need, plus the uploader's name. It cannot read emails, password hashes, sessions or setup links, delete or truncate rows, or create, alter or drop tables in `public`. Create it once per database, as a superuser, after loading the schema, then give it a password:
+The development setup connects as `postgres`, a superuser. Anywhere else, give the AI service its own role, `medsum_ai`, with only the privileges it uses ([`db/ai_service_role.sql`](../db/ai_service_role.sql)). It can read documents and write their transcription, read and write processing state (insights, jobs, records, pipeline runs and steps, model calls) and its checkpoints, and read the patient details the checks and the summary need (and the names of the other patients of the same organisation, for the chat's other-patient rule), plus the uploader's name. It cannot read emails, password hashes, sessions or setup links, delete or truncate rows, or create, alter or drop tables in `public`. Create it once per database, as a superuser, after loading the schema, then give it a password:
 
 ```bash
 psql -U postgres -d med_sum -f db/ai_service_role.sql

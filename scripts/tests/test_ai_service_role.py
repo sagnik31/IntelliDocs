@@ -20,6 +20,8 @@ import document_jobs as jobs
 import insights_service as service
 import llm
 import reset_db
+from chat import scope as chat_scope
+from db_rows import add_patient
 from test_document_jobs import add_document, insight_row, replies_for
 from test_service_jobs import add_processed, add_user, summary_row
 
@@ -125,6 +127,23 @@ def test_the_patient_summary_runs_as_the_role(db, as_role, model_client):
 
     html, status, error = summary_row(db, user)
     assert (status, error) == ("completed", None)
+
+
+def test_the_chat_reads_its_own_organisations_other_patients_as_the_role(db, as_role):
+    me = add_patient(db, name="Arjun Menon")
+    add_patient(db, name="Kabir Sethi")
+    gone = add_patient(db, name="Meera Iyer")
+    with db.cursor() as cur:
+        cur.execute("UPDATE patients SET deleted_at = now() WHERE id = %s", (gone,))
+        cur.execute(
+            "INSERT INTO organizations (name) VALUES ('Other Hospital') RETURNING id"
+        )
+        (org,) = cur.fetchone()
+        cur.execute(
+            "INSERT INTO patients (org_id, full_name) VALUES (%s, 'Rohan Kulkarni')",
+            (org,),
+        )
+    assert chat_scope.other_patients(as_role, me) == ("Kabir Sethi",)
 
 
 def test_the_checkpoint_setup_runs_as_the_role(as_role, role):

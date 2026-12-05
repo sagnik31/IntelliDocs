@@ -36,6 +36,7 @@ import config
 import llm
 from chat import citations, tools
 from chat.check import ABSTENTION, REFUSAL, check, retry_message
+from chat.names import names_another
 from chat.scope import Scope
 from observability.context import ModelCall, model_call_sink
 from tools.answers import Session
@@ -161,6 +162,10 @@ def answer(
     model's sake (an outage, a cap, a bad reply are outcomes)."""
     chat = chat or llm.chat_with_tools
     started = clock()
+    if names_another(question, scope.other_patients):
+        # Another patient's records are never in the scope: code abstains,
+        # and no model is asked (chat/names.py).
+        return Outcome(status="abstained", session=Session())
     outcome = Outcome(status="failed")
     messages = messages_for(scope, question, list(earlier))
     specs = tools.specs()
@@ -233,7 +238,7 @@ def answer(
                         )
                     continue
                 on_progress("Checking the answer")
-                result = check(question, turn.content, session)
+                result = check(question, turn.content, session, scope.other_patients)
                 if result.ok:
                     outcome.status = result.kind
                     if result.kind == "answered":

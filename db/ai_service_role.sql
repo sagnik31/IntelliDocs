@@ -17,7 +17,9 @@
 --   documents          reads them; writes the transcription (extracted_markdown)
 --   patients           reads the details the patient-match check compares a
 --                      document with (name, sex, date of birth or age, MRN),
---                      and whether they were deleted;
+--                      and whether they were deleted; and the organisation,
+--                      so the chat's other-patient rule reads the names of
+--                      the patient's own organisation only;
 --                      never writes them
 --   patient_summaries  reads and writes (claims, results and failures)
 --   staff_users        reads id and full_name (who uploaded a document, kept
@@ -68,7 +70,7 @@ GRANT USAGE ON SCHEMA public TO medsum_ai;
 GRANT SELECT ON documents TO medsum_ai;
 GRANT UPDATE (extracted_markdown, updated_at) ON documents TO medsum_ai;
 
-GRANT SELECT (id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO medsum_ai;
+GRANT SELECT (id, org_id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO medsum_ai;
 GRANT SELECT, INSERT, UPDATE ON patient_summaries TO medsum_ai;
 GRANT SELECT (id, full_name) ON staff_users TO medsum_ai;
 

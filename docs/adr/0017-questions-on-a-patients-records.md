@@ -29,6 +29,9 @@ The model has no tool that finds patients, so a question about anyone else can't
 - at least one citation names a page and lines: a whole document's citation says which document, not where a statement was read;
 - every citation is one a tool returned in this exchange;
 - every number in it, citations aside, appears in the lines it cites (the patient overview's check of numbers, reused). A document's file name, exactly as a tool returned it in this exchange, is no number of the answer: it says which document was read (`d13_lab_report.pdf`, `report_2024-09-05.pdf`). An invented or altered file name keeps its digits. (Amended 2026-12-05, after the first live chat eval rejected every answer that named its file.)
+- it names none of the organisation's other patients by full name (amended 2026-12-05). Only the open patient's records are read, so a reply that puts another patient's name on them is wrong however well it is cited. The first live chat eval showed one: asked on one patient's page about another, the model gave the open patient's own values, cited to the open patient's lines, under the other patient's name. Every number and citation passed.
+
+**A question that names another patient is answered by code** (amended 2026-12-05). When the question names another patient of the organisation by full name, the abstention is shown and no model is asked. Full names are matched as whole words, ignoring case, spacing and punctuation. A name that is part of the open patient's own name is never counted. The names are read from the patient's own organisation and compared in memory only: they never reach the model, a log, a failure or an audit row ([0008](0008-patient-data-protection.md)). A prompt instruction alone would leave this to a 4B model, and the eval showed it doesn't follow one reliably. Someone who isn't a patient in the app (a relative, a doctor), or a name written another way ("Sethi, Kabir", a first name alone), isn't caught. Their records aren't in the scope either, so the most such a question can get is the open patient's own cited values under a wrong label.
 
 A reply that fails is sent back once with the failure named. If it fails again, the person sees "Couldn't give a checked answer." No unchecked text is ever shown, so answers aren't streamed.
 
@@ -106,6 +109,7 @@ How stored conversations behave:
 - **Answers are slow on a CPU.** With 6 tool calls on `qwen3.5:4b`, an answer can take minutes, and one that runs past 4 minutes is refused.
 - **Conversations grow without limit** until someone deletes them. Nothing removes them on a schedule.
 - **The audit log grows by one row per question** and one per conversation opened.
+- **The AI service reads the other patients' names of an organisation** for the other-patient rule, so its database role also reads `patients.org_id` (amended 2026-12-05).
 
 ## What would change it
 

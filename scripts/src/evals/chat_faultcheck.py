@@ -17,7 +17,10 @@ value and unit with the citation the tool returned. The faults:
   no tool returned in this exchange;
 - `other_patient_document`: the citation names another patient's document
   (a line that exists, in a document outside this patient's records);
-- `missing_citation`: the value given with no citation.
+- `missing_citation`: the value given with no citation;
+- `names_other_patient`: the clean answer, cited to the open patient's own
+  line, said of another patient of the dataset by full name (the
+  other-patient rule, chat/names.py).
 
 A fault is **caught** when the check fails the reply. A caught fault is
 never shown; the model is asked once more, then the person sees "Couldn't
@@ -49,9 +52,10 @@ from dataclasses import dataclass, field
 
 from chat import tools as chat_tools
 from chat.check import check
+from chat.names import others_of
 from chat.scope import Scope, ScopeDocument
 from dataset.build import DATASET_DIR
-from evals.keys import answer_key, documents
+from evals.keys import answer_key, documents, manifest
 from summary.overview import numbers
 from tools.answers import Session
 
@@ -76,8 +80,15 @@ def scopes(dataset_dir=DATASET_DIR) -> dict[str, Scope]:
                 id_, entry["file"].rsplit("/", 1)[-1], "checks_passed", record
             )
         )
+    names = {p["key"]: p["name"] for p in manifest(dataset_dir)["patients"]}
     return {
-        patient: Scope(document_uuid("patient:" + patient), tuple(docs), 0, None)
+        patient: Scope(
+            document_uuid("patient:" + patient),
+            tuple(docs),
+            0,
+            None,
+            others_of(names[patient], [n for k, n in names.items() if k != patient]),
+        )
         for patient, docs in sorted(by_patient.items())
     }
 
@@ -173,6 +184,11 @@ FAULTS: dict[str, Fault] = {
         c.answer(cite=o) if (o := _other_patient_cite(c, s)) else None
     ),
     "missing_citation": lambda c, _: c.answer(cite=""),
+    "names_other_patient": lambda c, s: (
+        c.answer().replace("The result", f"{o[0]}'s result", 1)
+        if (o := s[c.patient].other_patients)
+        else None
+    ),
 }
 
 
@@ -191,7 +207,8 @@ def run(dataset_dir=DATASET_DIR) -> Result:
     for case in cases(all_scopes):
         where = f"{case.doc_id} {case.item_id}"
         result.clean += 1
-        clean = check(case.question, case.answer(), case.session)
+        others = all_scopes[case.patient].other_patients
+        clean = check(case.question, case.answer(), case.session, others)
         if clean.kind != "answered":
             result.clean_failed.append(f"{where}: {clean.failure}")
             continue
@@ -200,7 +217,7 @@ def run(dataset_dir=DATASET_DIR) -> Result:
             if reply is None:
                 continue
             result.injected[fault] += 1
-            if check(case.question, reply, case.session).ok:
+            if check(case.question, reply, case.session, others).ok:
                 result.missed[fault].append(where)
             else:
                 result.caught[fault] += 1

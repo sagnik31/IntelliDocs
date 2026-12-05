@@ -6,11 +6,12 @@ See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
 import json
+from dataclasses import replace
 
 import pytest
 
 import llm
-from chat import citations, engine, tools
+from chat import citations, engine, names, tools
 from chat.check import ABSTENTION, REFUSAL, check, exactly
 from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, hb_line, scope
 from conftest import ToolReply
@@ -487,3 +488,65 @@ def test_a_value_cited_from_the_text_layer_is_held_to_that_line():
     assert check("q", f"Haemoglobin was 10.4 ({line_9}).", s).failure == (
         "unknown_number"
     )
+
+
+# The other-patient rule (chat/names.py) --------------------------------
+
+OTHERS = ("Kabir Sethi", "Nandini Bose")
+
+
+@pytest.mark.parametrize(
+    "text, named",
+    [
+        ("What was Kabir Sethi's HbA1c?", True),
+        ("what was KABIR   SETHI's hba1c", True),
+        ("Kabir-Sethi: HbA1c?", True),
+        ("What was Kabir's HbA1c?", False),  # a first name alone is no full name
+        ("What was Kabir Sethia's HbA1c?", False),  # whole words only
+        ("What was her HbA1c?", False),
+    ],
+)
+def test_another_patient_is_named_by_full_name_as_whole_words(text, named):
+    assert names.names_another(text, OTHERS) is named
+
+
+def test_the_open_patients_own_name_is_never_another_patients():
+    got = names.others_of(
+        "Arjun Menon Rao", ["Arjun Menon", "arjun menon rao", "Kabir Sethi", " "]
+    )
+    assert got == ("Kabir Sethi",)
+
+
+def test_a_question_naming_another_patient_abstains_with_no_model_call(model_client):
+    s = replace(scope(), other_patients=OTHERS)
+    out = engine.answer(s, "What was Kabir Sethi's HbA1c result?")
+    assert (out.status, out.shown) == ("abstained", ABSTENTION)
+    assert model_client.calls == [] and out.model_calls == []
+    assert out.documents_read == []
+
+
+def test_a_reply_naming_another_patient_fails_the_check_however_well_cited():
+    s = Session()
+    s.add(tools.call(scope(), "find_values", {"test": "Haemoglobin"}).structured, "raw")
+    reply = f"Kabir Sethi's haemoglobin was 11.2 g/dL ({hb_line(NEW)})."
+    assert check("q", reply, s).kind == "answered"  # without the names
+    result = check("q", reply, s, OTHERS)
+    assert result.failure == "names_other_patient"
+    assert check("q", ABSTENTION, s, OTHERS).kind == "abstained"
+
+
+def test_a_reply_naming_another_patient_twice_ends_failed(model_client):
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_values", {"test": "Haemoglobin"})),
+        f"Kabir Sethi's haemoglobin was 11.2 ({hb_line(NEW)}).",
+        f"Kabir Sethi's haemoglobin was 11.2 ({hb_line(NEW)}).",
+    ]
+    out = engine.answer(replace(scope(), other_patients=OTHERS), "What was the Hb?")
+    assert (out.status, out.failure, out.answer) == (
+        "failed",
+        "names_other_patient",
+        None,
+    )
+    retry = model_client.calls[2]["messages"][-1]["content"]
+    assert "names a person other than this patient" in retry
+    assert "Kabir" not in retry  # the name is never sent back to the model

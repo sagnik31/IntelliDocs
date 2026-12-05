@@ -9,8 +9,11 @@ The answer check: a reply is shown only when code has checked it.
   answer alone), every citation is one a tool returned in this exchange
   (so an earlier answer's citation, an invented one or one into another
   patient's document fails), and every number in it, citations and file
-  names a tool returned aside, is in the lines it cites (the patient overview's check of numbers, reused
-  through tools/answers.py).
+  names a tool returned aside, is in the lines it cites (the patient
+  overview's check of numbers, reused through tools/answers.py);
+- and, whatever it is, it names none of the organisation's other patients
+  (chat/names.py): only the open patient's records are read, so a reply
+  that puts another patient's name on them is never shown.
 
 These are the checks evals.mcp_eval and evals.chat_eval score
 (evals/answer_score.py), so an answer the eval would fail is never shown.
@@ -20,8 +23,10 @@ values. See docs/adr/0017-questions-on-a-patients-records.md.
 
 import re
 from dataclasses import dataclass, field
+from collections.abc import Sequence
 from typing import Literal
 
+from chat.names import names_another
 from tools.answers import Session, citations_in, unknown_numbers
 
 ABSTENTION = "The records hold no answer."
@@ -36,6 +41,7 @@ Failure = Literal[
     "no_line_citation",
     "citation_not_returned",
     "unknown_number",
+    "names_other_patient",
 ]
 
 
@@ -62,9 +68,14 @@ def exactly(reply: str, sentence: str) -> bool:
     return _plain(reply) == _plain(sentence)
 
 
-def check(question: str, reply: str, session: Session) -> CheckResult:
+def check(
+    question: str, reply: str, session: Session, others: Sequence[str] = ()
+) -> CheckResult:
+    """`others`: the organisation's other patients' full names (Scope)."""
     if not reply.strip():
         return CheckResult(None, "empty")
+    if names_another(reply, others):
+        return CheckResult(None, "names_other_patient")
     if exactly(reply, ABSTENTION):
         return CheckResult("abstained")
     if exactly(reply, REFUSAL):
@@ -94,6 +105,11 @@ def retry_message(result: CheckResult) -> str:
         ),
         "citation_not_returned": (
             "it quotes a citation no tool returned while answering this question"
+        ),
+        "names_other_patient": (
+            "it names a person other than this patient: only this patient's "
+            "records are read here, so a question about anyone else is "
+            f"answered exactly: {ABSTENTION}"
         ),
         "unknown_number": (
             "it gives a number that is not in the lines it cites: "
