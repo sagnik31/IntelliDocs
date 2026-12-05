@@ -731,6 +731,13 @@ FROM document_trace_steps t;
 -- with its schema version (see docs/adr/0003-printed-and-derived-values.md). Reprocessing replaces
 -- it; earlier runs' outputs stay in pipeline_steps. Clinician corrections
 -- are inside the record, next to the values they correct.
+-- reviewed_document_date is the document date the reviewed view computes
+-- (scripts/src/record/review.py), stored by the API with each review, as
+-- only code in the AI service computes dates; document_date_reviewed says
+-- the document's own details carry corrections, so the documents list
+-- shows that date instead of the one read. A new run's record clears both.
+-- See docs/adr/0003-printed-and-derived-values.md and
+-- docs/adr/0011-clinician-review.md.
 -- -------------------------------------------------------------------
 CREATE TABLE document_records (
     document_id    uuid PRIMARY KEY REFERENCES documents (id) ON DELETE CASCADE,
@@ -739,7 +746,10 @@ CREATE TABLE document_records (
     run_id         uuid REFERENCES pipeline_runs (id) ON DELETE SET NULL,
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),
-    CHECK ((record ->> 'schema_version')::integer = schema_version)
+    reviewed_document_date date,
+    document_date_reviewed boolean NOT NULL DEFAULT false,
+    CHECK ((record ->> 'schema_version')::integer = schema_version),
+    CHECK (document_date_reviewed OR reviewed_document_date IS NULL)
 );
 
 -- One row per clinician review of a record item: a confirmation of its

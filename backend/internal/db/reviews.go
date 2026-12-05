@@ -73,7 +73,8 @@ func (s *Store) ListDocuments(ctx context.Context, orgID string, f DocumentFilte
 	rows, err := s.pool.Query(ctx, `
 SELECT d.id, d.patient_id, p.full_name, p.mrn, d.original_name,
        r.record -> 'document' ->> 'type',
-       r.record -> 'document' -> 'derived' ->> 'document_date',
+       CASE WHEN r.document_date_reviewed THEN r.reviewed_document_date::text
+            ELSE r.record -> 'document' -> 'derived' ->> 'document_date' END,
        d.uploaded_at, i.updated_at, COALESCE(i.status, 'not_started'),
        COALESCE(`+flaggedCount+`, 0),
        COALESCE(i.status = 'checks_passed' AND `+openAuditOf+`, false)
@@ -121,6 +122,13 @@ type RecordReview struct {
 	Findings   []string
 	ReviewerID string
 	At         time.Time
+	// DocumentDate is the document date of the reviewed view (YYYY-MM-DD,
+	// nil when undated), as the AI service computed it; DocumentDateReviewed
+	// says the document's own details carry corrections, so the documents
+	// list shows that date. Go never computes a date. See
+	// docs/adr/0003-printed-and-derived-values.md.
+	DocumentDate         *string
+	DocumentDateReviewed bool
 }
 
 // ApplyReview stores a review of a live document of the organisation in
@@ -149,10 +157,15 @@ WHERE i.document_id = $1 AND d.id = i.document_id AND p.org_id = $2
 		if tag.RowsAffected() != 1 {
 			return ErrReviewConflict
 		}
+		var reviewedDate *string
+		if rv.DocumentDateReviewed {
+			reviewedDate = rv.DocumentDate
+		}
 		err = tx.QueryRow(ctx, `
-UPDATE document_records SET record = $2, updated_at = $4
+UPDATE document_records SET record = $2, updated_at = $4,
+       reviewed_document_date = $5::date, document_date_reviewed = $6
 WHERE document_id = $1 AND updated_at = $3
-RETURNING updated_at`, docID, []byte(rv.Record), recordUpdatedAt, rv.At).Scan(&updated)
+RETURNING updated_at`, docID, []byte(rv.Record), recordUpdatedAt, rv.At, reviewedDate, rv.DocumentDateReviewed).Scan(&updated)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrReviewConflict
 		}

@@ -68,6 +68,24 @@ func correction(field, value string) map[string]any {
 	return map[string]any{"action": "correct", "item_id": "obs-2", "field": field, "value": value}
 }
 
+// The date the AI service computed from the reviewed view is stored with the
+// review, for the documents list; Go never computes it.
+func TestAReviewedDocumentDateIsStoredWithTheReview(t *testing.T) {
+	re := newReviewEnv(t)
+	re.applied["document_date"] = "2025-03-04"
+	re.applied["document_date_reviewed"] = true
+
+	rec := re.review(map[string]any{"action": "correct", "item_id": "document", "field": "report_date",
+		"value": "04/03/2025"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
+	}
+	rv := re.store.reviews[len(re.store.reviews)-1]
+	if !rv.DocumentDateReviewed || rv.DocumentDate == nil || *rv.DocumentDate != "2025-03-04" {
+		t.Errorf("stored date = %v %v", rv.DocumentDateReviewed, rv.DocumentDate)
+	}
+}
+
 func TestACorrectionIsAppliedByTheAIServiceAndStoredWithItsAuditRow(t *testing.T) {
 	re := newReviewEnv(t)
 
@@ -108,6 +126,9 @@ func TestACorrectionIsAppliedByTheAIServiceAndStoredWithItsAuditRow(t *testing.T
 	if rv.ItemID != "obs-2" || *rv.Field != "value_text" || *rv.Corrected != "5.2" || *rv.Original != "4" ||
 		rv.ReviewerID != re.userID || rv.Action != "correct" || len(rv.Signals) != 1 {
 		t.Errorf("review row = %+v", rv)
+	}
+	if rv.DocumentDateReviewed || rv.DocumentDate != nil {
+		t.Errorf("a value's review stored a reviewed date: %v %v", rv.DocumentDateReviewed, rv.DocumentDate)
 	}
 
 	// One audit row, with ids and names, never the values.

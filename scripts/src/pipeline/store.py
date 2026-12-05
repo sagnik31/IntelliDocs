@@ -46,6 +46,9 @@ def save_record(
                 " ON CONFLICT (document_id) DO UPDATE SET"
                 " schema_version = EXCLUDED.schema_version,"
                 " record = EXCLUDED.record, run_id = EXCLUDED.run_id,"
+                # A new run's record carries no corrections, so the date a
+                # review left no longer applies.
+                " reviewed_document_date = NULL, document_date_reviewed = false,"
                 " updated_at = now()",
                 {
                     "doc": record.document.document_id,

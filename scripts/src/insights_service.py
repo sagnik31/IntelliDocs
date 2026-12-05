@@ -239,8 +239,15 @@ def review_apply_endpoint(req: ReviewApplyRequest):
         ),
     )
     view = reviewed_view(result.record)
+    # The date the documents list shows once the document's own details
+    # carry corrections: computed here, as only code computes dates, and
+    # stored by the API beside the record. See
+    # docs/adr/0003-printed-and-derived-values.md.
+    reviewed_date = view.document.derived.document_date
     return {
         "record": result.record.model_dump(mode="json"),
+        "document_date": reviewed_date.isoformat() if reviewed_date else None,
+        "document_date_reviewed": bool(result.record.document.corrections),
         "html": document_html(view, parsed=view.patient is not None),
         "findings": [
             {

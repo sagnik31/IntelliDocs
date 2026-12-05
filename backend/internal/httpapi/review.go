@@ -69,6 +69,10 @@ type reviewApplied struct {
 	Signals  []string        `json:"signals"`
 	Original *string         `json:"original"`
 	Flagged  int             `json:"flagged"`
+	// The reviewed view's document date and whether the document's details
+	// carry corrections, stored for the documents list.
+	DocumentDate         *string `json:"document_date"`
+	DocumentDateReviewed bool    `json:"document_date_reviewed"`
 }
 
 type reviewResponse struct {
@@ -193,6 +197,7 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 		RunID: rec.RunID, ItemID: req.ItemID, Field: req.Field, Action: req.Action,
 		Original: applied.Original, Corrected: corrected, Note: trimmedOrNil(req.Note),
 		Signals: applied.Signals, Findings: findings, ReviewerID: p.UserID, At: now,
+		DocumentDate: applied.DocumentDate, DocumentDateReviewed: applied.DocumentDateReviewed,
 	}, ev)
 	if errors.Is(err, db.ErrReviewConflict) {
 		http.Error(w, "the record changed since you opened it; reload the page", http.StatusConflict)

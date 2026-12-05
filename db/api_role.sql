@@ -92,7 +92,7 @@ GRANT UPDATE (deleted_at, deleted_by, updated_at) ON documents TO medsum_api;
 
 GRANT SELECT ON insights, document_records, patient_summaries TO medsum_api;
 GRANT UPDATE (html_insights, status, updated_at) ON insights TO medsum_api;
-GRANT UPDATE (record, updated_at) ON document_records TO medsum_api;
+GRANT UPDATE (record, updated_at, reviewed_document_date, document_date_reviewed) ON document_records TO medsum_api;
 
 GRANT SELECT, INSERT ON record_reviews TO medsum_api;
 GRANT SELECT ON audit_samples TO medsum_api;

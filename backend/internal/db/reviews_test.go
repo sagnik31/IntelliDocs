@@ -175,6 +175,68 @@ FROM record_reviews WHERE document_id = $1`, d.ID).Scan(&row.item, &row.action, 
 	}
 }
 
+// The documents list shows the date a review left: a corrected date, or one
+// added to an undated document; the date as read when no review touched the
+// document's details. See docs/adr/0003-printed-and-derived-values.md.
+func TestTheDocumentsListShowsTheReviewedDocumentDate(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	at := time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC).Truncate(time.Microsecond)
+	me, d := reviewFixture(t, s, "needs_review", at)
+	p, _ := s.GetPatient(ctx, me.OrgID, d.PatientID)
+	undated := mustDocument(t, s, p, me, "b.pdf")
+	setInsight(t, s, undated.ID, "needs_review", nil)
+	if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record, updated_at)
+VALUES ($1, 1, '{"schema_version": 1, "document": {"derived": {"document_date": null}}}', $2)`, undated.ID, at); err != nil {
+		t.Fatal(err)
+	}
+	dateOf := func(id string) *string {
+		t.Helper()
+		docs, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range docs {
+			if e.DocumentID == id {
+				return e.DocumentDate
+			}
+		}
+		t.Fatalf("%s not listed", id)
+		return nil
+	}
+	if got := dateOf(d.ID); got == nil || *got != "2025-03-03" {
+		t.Errorf("before a review: %v, want the date as read", got)
+	}
+
+	// A review of a value leaves the document's date as read.
+	if _, err := s.ApplyReview(ctx, me.OrgID, d.ID, at, RecordReview{Record: []byte(flaggedRecord),
+		ItemID: "obs-1", Action: "confirm", ReviewerID: me.ID, At: at.Add(time.Minute)}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := dateOf(d.ID); got == nil || *got != "2025-03-03" {
+		t.Errorf("after a value's review: %v", got)
+	}
+	corrected := "2025-03-04"
+	if _, err := s.ApplyReview(ctx, me.OrgID, d.ID, at.Add(time.Minute), RecordReview{Record: []byte(flaggedRecord),
+		ItemID: "document", Field: strPtr("report_date"), Corrected: strPtr("04/03/2025"), Action: "correct", ReviewerID: me.ID, At: at.Add(2 * time.Minute),
+		DocumentDate: &corrected, DocumentDateReviewed: true}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := dateOf(d.ID); got == nil || *got != corrected {
+		t.Errorf("after the date's correction: %v, want %s", got, corrected)
+	}
+
+	added := "2025-03-01"
+	if _, err := s.ApplyReview(ctx, me.OrgID, undated.ID, at, RecordReview{Record: []byte(`{"schema_version": 1}`),
+		ItemID: "document", Field: strPtr("collection_date"), Corrected: strPtr("01/03/2025"), Action: "correct", ReviewerID: me.ID, At: at.Add(time.Minute),
+		DocumentDate: &added, DocumentDateReviewed: true}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := dateOf(undated.ID); got == nil || *got != added {
+		t.Errorf("an undated document dated in review: %v, want %s", got, added)
+	}
+}
+
 func TestApplyReviewRefusesWhileProcessingAndAcrossOrganisations(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()

@@ -107,7 +107,7 @@ COLUMNS: dict[str, dict[str, str]] = {
     },  # fmt: skip
     "document_records": {
         **_cols(SAFE, "document_id schema_version run_id created_at updated_at"),
-        **_cols(CLINICAL, "record"),
+        **_cols(CLINICAL, "record reviewed_document_date document_date_reviewed"),
     },
     # The chat (docs/adr/0017-questions-on-a-patients-records.md): the
     # questions, answers, citations and progress lines quote or describe the

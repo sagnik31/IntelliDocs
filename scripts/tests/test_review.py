@@ -474,6 +474,35 @@ def test_the_endpoint_returns_the_reviewed_record_and_its_page(client):
     assert "13.1" in data["html"]
 
 
+def test_the_endpoint_returns_the_reviewed_document_date(client):
+    # The documents list shows the date the review leaves, which only code
+    # computes (docs/adr/0003-printed-and-derived-values.md); the API stores
+    # it beside the record.
+    corrected = client.post(
+        "/internal/review-apply",
+        json=body(item_id="document", field="report_date", value="04/03/2025 09:00"),
+        headers={"X-Internal-Token": TOKEN},
+    ).json()
+    assert corrected["document_date"] == "2025-03-04"
+    assert corrected["document_date_reviewed"] is True
+
+    data = body(item_id="document", field="collection_date", value="01/03/2025")
+    data["record"] = undated_record().model_dump(mode="json")
+    added = client.post(
+        "/internal/review-apply", json=data, headers={"X-Internal-Token": TOKEN}
+    ).json()
+    assert added["document_date"] == "2025-03-01"
+    assert added["document_date_reviewed"] is True
+
+    # A review of another item leaves the date as it was read.
+    other = client.post(
+        "/internal/review-apply",
+        json=body(field="value_text", value="13.1"),
+        headers={"X-Internal-Token": TOKEN},
+    ).json()
+    assert other["document_date_reviewed"] is False
+
+
 def test_the_endpoint_refuses_a_review_it_can_t_apply(client):
     response = client.post(
         "/internal/review-apply",
