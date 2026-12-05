@@ -32,7 +32,7 @@ A silent install is `Med-Sum-Setup-<version>.exe /VERYSILENT /CURRENTUSER`.
 
 ## First run
 
-Start **Med-Sum** from the Start menu. The first start takes a minute or two: it creates the database, sets it up, and makes your account. Then it checks Ollama:
+Start **Med-Sum** from the Start menu. The first start takes a minute or two: it creates the database, sets it up, and makes your account. If that first start is cut short after the account was made, the next start finishes setting it up. Then it checks Ollama:
 
 - **Both models there:** the app opens in its own window, signed in.
 - **A model missing:** the status page opens with a **Download** button for each. Med-Sum downloads a model only when you click it, through your Ollama, and shows the progress.
@@ -123,7 +123,7 @@ The installer is built on Windows by [`packaging/windows/build.ps1`](../packagin
 
 It builds the React app; the API (`medsum-api.exe`), `medsumctl.exe` and the launcher (`medsum.exe`); and the AI service, frozen with PyInstaller ([`medsum-ai.spec`](../packaging/windows/medsum-ai.spec)) from the pinned `scripts/requirements.txt` and [`build-requirements.txt`](../packaging/windows/build-requirements.txt). It adds the PostgreSQL 18 binaries ([`fetch-postgres.ps1`](../packaging/windows/fetch-postgres.ps1): one pinned release from EnterpriseDB, checked against a committed SHA-256), the migrations and role scripts, the synthetic sample documents, and `evaluated-models.json` (the digests the latest end-to-end eval ran on). It runs the frozen service's import check and, with `-SelfTest`, `medsum.exe --selftest`. Then it compiles [`medsum.iss`](../packaging/windows/medsum.iss) into `dist\windows\Med-Sum-Setup-<version>.exe` and writes `SHA256SUMS`.
 
-`medsum.exe --selftest` starts the database, the AI service (without its document worker) and the API in a temporary data folder, checks that the API answers and mints a launch token, stops everything, and deletes the folder. It calls no model and doesn't touch Ollama.
+`medsum.exe --selftest` starts the database, the AI service (without its document worker) and the API in a temporary data folder, checks that the API answers and that a launch token it mints signs the owner in, stops everything, and deletes the folder. It calls no model and doesn't touch Ollama.
 
 `medsum.exe --selftest --upgrade-from <fixture.sql>` does the same, but first loads an upgrade fixture from `db/upgrade-fixtures/`: synthetic data as an earlier release left it, at that release's migration. It then starts as an installed copy would after an update. It must back up the database and apply every later migration, and then the API, signed in with a launch token, must list exactly the fixture's patients and documents ([development](development.md#changing-the-schema)). `build.ps1 -SelfTest` and the release workflow run it for every fixture, the workflow on the installed build, so a release whose migrations would lose or break an installed copy's data is never published.
 

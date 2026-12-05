@@ -622,6 +622,39 @@ func TestCheckOllamaWhenOllamaIsNotInstalled(t *testing.T) {
 	}
 }
 
+// The self-test signs in with a launch token, as the window does.
+func TestCheckSignInExchangesALaunchToken(t *testing.T) {
+	ownerOK := true
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/api/internal/desktop/launch-token" && r.Header.Get("X-Internal-Token") == "itok":
+			_, _ = w.Write([]byte(`{"token":"abc"}`))
+		case r.Method == http.MethodPost && r.URL.Path == "/api/auth/desktop-launch" && r.Header.Get("X-Requested-With") != "":
+			var body struct{ Token string }
+			if json.NewDecoder(r.Body).Decode(&body) != nil || body.Token != "abc" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			if !ownerOK {
+				http.Error(w, "the owner account is missing", http.StatusConflict)
+				return
+			}
+			_, _ = w.Write([]byte(`{"id":"u1"}`))
+		default:
+			w.WriteHeader(http.StatusForbidden)
+		}
+	}))
+	defer srv.Close()
+	port := srv.Listener.Addr().(*net.TCPAddr).Port
+	if err := CheckSignIn(context.Background(), srv.Client(), port, "itok"); err != nil {
+		t.Fatalf("sign-in: %v", err)
+	}
+	ownerOK = false
+	if err := CheckSignIn(context.Background(), srv.Client(), port, "itok"); err == nil || !strings.Contains(err.Error(), "409") {
+		t.Fatalf("an owner who can't sign in: %v", err)
+	}
+}
+
 func TestMintLaunchURL(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || r.URL.Path != "/api/internal/desktop/launch-token" ||

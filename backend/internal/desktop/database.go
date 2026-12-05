@@ -93,18 +93,30 @@ func quoteLiteral(s string) string {
 
 // EnsureOwner creates the organisation and the owner account on the first
 // run: both roles, active, with a random password nobody is told, since
-// the launcher signs the owner in with a launch token. An existing owner
-// is left alone.
-func EnsureOwner(ctx context.Context, pg *Postgres, s Secrets, fullName string, now time.Time) (created bool, err error) {
+// the launcher signs the owner in with a launch token. An owner left
+// without a password by an interrupted first run is finished the same way;
+// an active or disabled owner is left alone. made reports either change.
+func EnsureOwner(ctx context.Context, pg *Postgres, s Secrets, fullName string, now time.Time) (made bool, err error) {
 	store, err := db.New(ctx, pg.SuperURL(DatabaseName))
 	if err != nil {
 		return false, Failure(FixDatabase, err)
 	}
 	defer store.Close()
-	if u, err := store.GetUserByEmail(ctx, s.OwnerEmail); err != nil {
+	return ensureOwner(ctx, store, s.OwnerEmail, fullName, now)
+}
+
+func ensureOwner(ctx context.Context, store *db.Store, email, fullName string, now time.Time) (bool, error) {
+	u, err := store.GetUserByEmail(ctx, email)
+	if err != nil {
 		return false, Failure(FixDatabase, err)
-	} else if u != nil {
-		return false, nil
+	}
+	if u != nil {
+		if u.Status == db.StatusDisabled || (u.Status == db.StatusActive && u.PasswordHash != nil) {
+			return false, nil
+		}
+		// Created, but the run stopped before its password was set: the
+		// launch exchange refuses such an account, so finish it.
+		return true, setOwnerPassword(ctx, store, u.ID, now)
 	}
 	orgs, err := store.ListOrganizations(ctx)
 	if err != nil {
@@ -123,37 +135,41 @@ func EnsureOwner(ctx context.Context, pg *Postgres, s Secrets, fullName string, 
 	if fullName == "" {
 		fullName = "Owner"
 	}
-	u, err := store.CreateUser(ctx, db.NewUser{OrgID: orgID, Email: s.OwnerEmail, FullName: fullName,
+	u, err = store.CreateUser(ctx, db.NewUser{OrgID: orgID, Email: email, FullName: fullName,
 		Roles: []string{db.RoleClinician, db.RoleAdmin}}, nil)
 	if err != nil {
 		return false, Failure(FixDatabase, err)
 	}
-	// The password goes through the setup path every account uses, so the
-	// account ends active like any other.
+	return true, setOwnerPassword(ctx, store, u.ID, now)
+}
+
+// setOwnerPassword gives the owner a random password through the setup
+// path every account uses, so the account ends active like any other.
+func setOwnerPassword(ctx context.Context, store *db.Store, userID string, now time.Time) error {
 	_, hash, err := auth.NewToken()
 	if err != nil {
-		return false, err
+		return err
 	}
-	if err := store.CreateOneTimeToken(ctx, db.OneTimeToken{TokenHash: hash, UserID: u.ID, Purpose: db.PurposeSetup,
+	if err := store.CreateOneTimeToken(ctx, db.OneTimeToken{TokenHash: hash, UserID: userID, Purpose: db.PurposeSetup,
 		CreatedAt: now, ExpiresAt: now.Add(time.Hour)}, nil); err != nil {
-		return false, Failure(FixDatabase, err)
+		return Failure(FixDatabase, err)
 	}
 	password, err := randomSecret()
 	if err != nil {
-		return false, err
+		return err
 	}
 	hasher, err := auth.NewHasher(auth.DefaultParams)
 	if err != nil {
-		return false, err
+		return err
 	}
 	pwHash, err := hasher.Hash(password)
 	if err != nil {
-		return false, err
+		return err
 	}
 	if _, err := store.CompletePasswordSetup(ctx, hash, pwHash, now, nil); err != nil {
-		return false, Failure(FixDatabase, err)
+		return Failure(FixDatabase, err)
 	}
-	return true, nil
+	return nil
 }
 
 // OwnerName is the Windows user's name, for the owner account.

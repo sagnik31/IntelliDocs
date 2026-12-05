@@ -300,7 +300,7 @@ func (l *Launcher) Start(ctx context.Context) error {
 	if made, err := EnsureOwner(ctx, l.pg, l.secrets, OwnerName(), l.o.Now()); err != nil {
 		return l.fail(err)
 	} else if made {
-		l.logf("created the owner account")
+		l.logf("set up the owner account")
 	}
 	if err := l.rebaseUploads(ctx); err != nil {
 		return l.fail(Failure(FixDatabase, err))
@@ -544,6 +544,39 @@ func (l *Launcher) LaunchURLFor(ctx context.Context, path string) (string, error
 // (FetchEvents), for the notifications.
 func (l *Launcher) DocumentEvents(ctx context.Context, since time.Time) ([]DocumentEvent, time.Time, error) {
 	return FetchEvents(ctx, l.http, l.state.Ports["api"], l.secrets.InternalToken, since)
+}
+
+// CheckSignIn mints a launch token and exchanges it for a session, as the
+// window does when it opens: the self-test's proof that the owner can sign
+// in, not only that a token can be made.
+func CheckSignIn(ctx context.Context, client *http.Client, port int, internalToken string) error {
+	link, err := MintLaunchURL(ctx, client, port, internalToken)
+	if err != nil {
+		return err
+	}
+	_, token, _ := strings.Cut(link, "#launch=")
+	body, _ := json.Marshal(map[string]string{"token": token})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
+		fmt.Sprintf("http://127.0.0.1:%d/api/auth/desktop-launch", port), bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Requested-With", "med-sum")
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("signing in with a launch token: %s", resp.Status)
+	}
+	return nil
+}
+
+// CheckSignIn is the package's CheckSignIn against the running API.
+func (l *Launcher) CheckSignIn(ctx context.Context) error {
+	return CheckSignIn(ctx, l.http, l.state.Ports["api"], l.secrets.InternalToken)
 }
 
 // MintLaunchURL asks the API on port for a launch token. A second

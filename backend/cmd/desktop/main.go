@@ -200,8 +200,8 @@ func main() {
 }
 
 // selftest starts the stack without the worker or Ollama in a temporary
-// data folder (unless --data-dir names one), checks that the API mints a
-// launch token, stops, and removes the folder it made. With --upgrade-from
+// data folder (unless --data-dir names one), checks that a launch token
+// the API mints signs the owner in, stops, and removes the folder it made. With --upgrade-from
 // the database starts as the fixture's older release left it: the start
 // must back it up and apply every later migration, and the API must then
 // list the fixture's patients and documents (docs/adr/0014-desktop-release.md).
@@ -245,7 +245,7 @@ func selftest(layout desktop.Layout, f flags) int {
 		}
 	}
 	if err == nil {
-		_, err = l.LaunchURL(ctx)
+		err = l.CheckSignIn(ctx)
 	}
 	l.Stop(context.Background())
 	if err != nil {
