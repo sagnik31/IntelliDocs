@@ -175,3 +175,24 @@ VALUES ($1, $2, 'a', 'application/pdf', 'a')`, p.ID, c.ID},
 		}
 	}
 }
+
+// An invoice can't be signed off while any of its values is flagged: the
+// flagged count reads every holder of the record, an invoice's line items
+// as much as a report's results.
+func TestAFlaggedInvoiceIsNotSignedOff(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	d := mustCaseDocument(t, s, mustCase(t, s, me.OrgID, me.ID, "Home"), me, "bill.pdf")
+	setInsight(t, s, d.ID, "needs_review", nil)
+	at := time.Date(2026, 12, 5, 9, 0, 0, 0, time.UTC)
+	if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record, updated_at)
+VALUES ($1, 1, '{"schema_version": 1, "domain": "invoices", "vendor": {"provenance": {"status": "validated"}},
+  "line_items": [{"provenance": {"status": "validated"}}, {"provenance": {"status": "low_confidence"}}]}', $2)`,
+		d.ID, at); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SignOff(ctx, me.OrgID, d.ID, at, at, nil); !errors.Is(err, ErrFlaggedBeforeSignOff) {
+		t.Errorf("SignOff = %v, want ErrFlaggedBeforeSignOff", err)
+	}
+}

@@ -34,6 +34,7 @@ import ChatPanel from "../components/ChatPanel.jsx";
 import HtmlFrame from "../components/HtmlFrame.jsx";
 import PrintButton from "../components/PrintButton.jsx";
 import RecordView from "../components/RecordView.jsx";
+import { chatShown, ownerLink, signOffOffered, valueListShown } from "../record/cases.js";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 
 // How often to check a document that is still being processed.
@@ -305,7 +306,10 @@ function InsightPage() {
     }
   }
 
-  const signOffButton = canReview && !auditing && awaitsSignOff(status, record) && (
+  // The value list and its review are the medical pack's; an invoice shows
+  // its code-built page and the original (docs/adr/0018-domain-packs.md).
+  const medical = valueListShown(doc);
+  const signOffButton = canReview && !auditing && signOffOffered(doc, status, record) && (
     <div className="mt-2">
       <button
         type="button"
@@ -339,8 +343,8 @@ function InsightPage() {
         <div className="mb-4 text-sm bg-amber-50 border border-amber-100 rounded-md px-3 py-2 text-amber-800">
           Some values in this document were flagged for review by a clinician.
           Check them against the source document before relying on them.
-          {record && <> {flaggedCount(record)} still await review.</>}
-          {awaitsSignOff(status, record) && (
+          {record && medical && <> {flaggedCount(record)} still await review.</>}
+          {medical && awaitsSignOff(status, record) && (
             <>
               {" "}
               It is not verified until a clinician signs it off: the values nothing flagged may be wrong
@@ -355,14 +359,14 @@ function InsightPage() {
         <div className="mb-4 text-sm bg-sky-50 border border-sky-100 rounded-md px-3 py-2 text-sky-800">
           Every value in this document passed its checks, and it needs no sign-off, but no person has read
           it: the models have not yet passed the safety gate, and the first evaluations found wrong values
-          that passed every check. Read it against the source document before relying on it. Once you have,
-          you can sign it off as verified.
+          that passed every check. Read it against the source document before relying on it.
+          {signOffButton && " Once you have, you can sign it off as verified."}
           {signOffButton}
         </div>
       )}
       <ApiErrorNotice error={signOffError} />
 
-      {!loading && !error && processed && canReview && record && (
+      {!loading && !error && processed && canReview && record && medical && (
         <div className="mb-4 flex items-center gap-3 text-sm">
           <button
             type="button"
@@ -447,7 +451,21 @@ function InsightPage() {
         </div>
       )}
 
-      {!loading && !error && processed && (
+      {!loading && !error && processed && !medical && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => setShowOriginal((v) => !v)}
+            aria-pressed={showOriginal}
+            className="text-sm text-blue-600 hover:underline"
+          >
+            {showOriginal ? "Hide the original" : "Show the original upload"}
+          </button>
+          {showOriginal && <OriginalFile documentId={id} isPdf={isPdfName(doc?.original_name)} page={1} />}
+        </div>
+      )}
+
+      {!loading && !error && processed && medical && (
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-sm font-semibold text-slate-700">Values and where they are printed</h2>
@@ -524,16 +542,13 @@ function InsightPage() {
         </>
       )}
 
-      {doc && can(user, PERM.documentRead) && (
+      {doc && chatShown(doc) && can(user, PERM.documentRead) && (
         <ChatPanel key={id} patientId={doc.patient_id} documentId={id} />
       )}
 
       <div className="mt-4">
-        <Link
-          to={doc ? `/patients/${doc.patient_id}` : "/patients"}
-          className="text-blue-600 hover:underline text-sm font-medium"
-        >
-          {doc ? "← Back to the patient" : "← Back to patients"}
+        <Link to={ownerLink(doc).to} className="text-blue-600 hover:underline text-sm font-medium">
+          {ownerLink(doc).label}
         </Link>
       </div>
     </div>

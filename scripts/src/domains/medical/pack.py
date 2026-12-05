@@ -101,6 +101,17 @@ class MedicalPack:
 
         return reviewed_view(DocumentRecord.model_validate(data))
 
+    def print_page(self, record, *, status, version, printed_at) -> str:
+        from domains.medical.views.print_layout import document_print_html
+
+        return document_print_html(
+            record,
+            parsed=record.patient is not None,
+            status=status,
+            version=version,
+            printed_at=printed_at,
+        )
+
     def schema_files(self) -> dict[str, dict]:
         return schemas.schema_files()
 

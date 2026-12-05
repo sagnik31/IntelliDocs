@@ -23,7 +23,7 @@ from domains.invoices.record import (
     InvoiceType,
 )
 from domains.invoices.validators import validate as run_validators
-from domains.invoices.views import document_html
+from domains.invoices.views import document_html, document_print_html
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "invoices"
 
@@ -100,6 +100,16 @@ class InvoicePack:
     def load_record(self, data):
         # An invoice record holds no corrections until invoices are reviewed.
         return InvoiceRecord.model_validate(data)
+
+    def print_page(self, record, *, status, version, printed_at) -> str:
+        parsed = bool(record.vendor or record.details or record.line_items)
+        return document_print_html(
+            record,
+            parsed=parsed,
+            status=status,
+            version=version,
+            printed_at=printed_at,
+        )
 
     def schema_files(self) -> dict[str, dict]:
         return schemas.schema_files()

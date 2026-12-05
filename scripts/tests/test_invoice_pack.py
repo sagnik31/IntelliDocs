@@ -396,3 +396,49 @@ def test_a_deleted_cases_document_is_not_queued(db):
 
 def test_the_medical_pack_compares_no_peers():
     assert domains.get(domains.MEDICAL).case_peers([{}]) is None
+
+
+# -------------------------------------------------------------------
+# The AI service's record routes, for an invoice record
+# -------------------------------------------------------------------
+def test_the_record_routes_read_an_invoice_with_its_pack(monkeypatch):
+    from datetime import datetime, timezone
+
+    from fastapi.testclient import TestClient
+
+    import insights_service as service
+
+    monkeypatch.setattr(service, "INTERNAL_API_TOKEN", "t" * 32)
+    client = TestClient(service.app)
+    h = {"X-Internal-Token": "t" * 32}
+    data = key("i01").model_dump(mode="json")
+
+    r = client.post("/internal/reviewed-view", json={"record": data}, headers=h)
+    assert r.status_code == 200 and r.json()["record"] == data
+
+    when = datetime(2026, 12, 5, 9, 0, tzinfo=timezone.utc)
+    body = {
+        "record": data,
+        "status": "checks_passed",
+        "version": "dev",
+        "printed_at": when.isoformat(),
+    }
+    r = client.post("/internal/print-view/document", json=body, headers=h)
+    assert r.status_code == 200
+    html = r.json()["html"]
+    assert "<h1>Tax invoice</h1>" in html and 'data-section="print-header"' in html
+    bad = {**body, "record": {**data, "domain": "recipes"}}
+    r = client.post("/internal/print-view/document", json=bad, headers=h)
+    assert r.status_code == 422
+
+    # Invoice values aren't reviewed yet: the route says so, naming no value.
+    review = {
+        "item_id": "line-1",
+        "action": "confirm",
+        "reviewer": "x",
+        "at": when.isoformat(),
+    }
+    r = client.post(
+        "/internal/review-apply", json={"record": data, "review": review}, headers=h
+    )
+    assert r.status_code == 422 and "can't be reviewed" in r.json()["detail"]

@@ -15,7 +15,7 @@ never by a model.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
@@ -117,6 +117,11 @@ class DomainPack(Protocol):
 
     def load_record(self, data: Mapping) -> BaseModel:
         """A stored record from its JSON, with reviewers' corrections applied."""
+
+    def print_page(
+        self, record: BaseModel, *, status: str, version: str, printed_at: datetime
+    ) -> str:
+        """The page of a loaded record in its print layout, with its header."""
 
     def schema_files(self) -> dict[str, dict]:
         """The pack's JSON schemas by file name, committed under scripts/schemas/."""

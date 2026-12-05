@@ -48,6 +48,7 @@ import os
 
 import config
 import document_jobs
+import domains
 import llm
 import model_health
 import replays
@@ -65,7 +66,7 @@ from domains.medical.record.review import (
     reviewed_view,
 )
 from domains.medical.views.document import document_html
-from domains.medical.views.print_layout import document_print_html, summary_print_html
+from domains.medical.views.print_layout import summary_print_html
 
 
 # -------------------------------------------------------------------
@@ -222,6 +223,12 @@ def review_apply_endpoint(req: ReviewApplyRequest):
     Nothing here is logged but ids: the record and the values are patient
     data.
     """
+    # Only the medical pack's values can be reviewed so far; another
+    # pack's document goes to a person on its page and its print layout.
+    if req.record.get("domain", domains.MEDICAL) != domains.MEDICAL:
+        raise HTTPException(
+            status_code=422, detail="this document's values can't be reviewed yet"
+        )
     try:
         record = DocumentRecord.model_validate(req.record)
         result = apply_review(record, req.review)
@@ -280,16 +287,15 @@ def document_print_endpoint(req: DocumentPrintRequest):
     Reads, writes and logs nothing, like reviewed-view. See
     docs/adr/0015-patient-records-on-the-desktop.md.
     """
+    # The record's own pack loads it and lays out its page
+    # (docs/adr/0018-domain-packs.md).
     try:
-        view = reviewed_view(DocumentRecord.model_validate(req.record))
-    except ValidationError:
+        pack = domains.of_record(req.record)
+        view = pack.load_record(req.record)
+    except (ValidationError, KeyError):
         raise HTTPException(status_code=422, detail="the record is not valid") from None
-    html = document_print_html(
-        view,
-        parsed=view.patient is not None,
-        status=req.status,
-        version=req.version,
-        printed_at=req.printed_at,
+    html = pack.print_page(
+        view, status=req.status, version=req.version, printed_at=req.printed_at
     )
     return {"html": html}
 
@@ -328,8 +334,8 @@ def reviewed_view_endpoint(req: ReviewedViewRequest):
     patient data.
     """
     try:
-        view = reviewed_view(DocumentRecord.model_validate(req.record))
-    except ValidationError:
+        view = domains.load_record(req.record)
+    except (ValidationError, KeyError):
         raise HTTPException(status_code=422, detail="the record is not valid") from None
     return {"record": view.model_dump(mode="json")}
 

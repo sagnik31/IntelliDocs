@@ -1,0 +1,79 @@
+// Cases of the domain packs other than the medical one, and what a page
+// shows for a document of each pack. Plain functions, so they are tested
+// without a browser. A patient is the medical pack's case; a folder of
+// invoices is the invoice pack's. See docs/adr/0018-domain-packs.md.
+
+export const MEDICAL = "medical";
+export const INVOICES = "invoices";
+
+// The longest case name the API takes (backend/internal/httpapi/cases.go).
+export const MAX_CASE_NAME = 200;
+
+// A document's pack: a document from before packs names none.
+export function domainOf(doc) {
+  return doc?.domain || MEDICAL;
+}
+
+import { awaitsSignOff } from "./review.js";
+
+// Where the document page's way back goes: the document's folder or its
+// patient.
+export function ownerLink(doc) {
+  if (!doc) return { to: "/patients", label: "← Back to patients" };
+  if (doc.case_id) return { to: `/folders/${doc.case_id}`, label: "← Back to the folder" };
+  return { to: `/patients/${doc.patient_id}`, label: "← Back to the patient" };
+}
+
+// The list of values with its review controls, and the questions about
+// the patient's records, are the medical pack's: an invoice shows its
+// code-built page, its print layout, its processing and its trace.
+export function valueListShown(doc) {
+  return domainOf(doc) === MEDICAL;
+}
+
+export function chatShown(doc) {
+  return domainOf(doc) === MEDICAL && Boolean(doc?.patient_id);
+}
+
+// The name a folder is saved with (spaces collapsed, as the API does), or
+// what is wrong with it.
+export function checkCaseName(raw) {
+  const name = String(raw ?? "").split(/\s+/).filter(Boolean).join(" ");
+  if (name === "") return { name, error: "Give the folder a name." };
+  if ([...name].length > MAX_CASE_NAME) {
+    return { name, error: `A folder's name can be at most ${MAX_CASE_NAME} characters.` };
+  }
+  return { name, error: "" };
+}
+
+// The count line of a folder in the list.
+export function folderCounts(folder) {
+  const docs = folder?.documents ?? 0;
+  const parts = [`${docs} ${docs === 1 ? "document" : "documents"}`];
+  const attention = folder?.attention ?? 0;
+  if (attention > 0) parts.push(`${attention} need${attention === 1 ? "s" : ""} attention`);
+  return parts.join(" · ");
+}
+
+// What to ask before deleting a folder, and one of its documents.
+export function deleteFolderQuestion(folder, documentCount) {
+  const docs =
+    documentCount === 0 ? "" : ` and ${documentCount === 1 ? "its document" : `its ${documentCount} documents`}`;
+  return (
+    `Delete the folder ${folder.name}${docs}? It will no longer appear anywhere in Med-Sum. ` +
+    "Nothing is erased from this computer: the records and files stay in the data folder until it is purged."
+  );
+}
+
+export function deleteFolderDocumentQuestion(doc) {
+  return `Delete ${doc.original_name}? It will no longer appear in this folder. Nothing is erased from this computer.`;
+}
+
+// Whether the page offers to sign a document off as verified. A medical
+// document is signed off once nothing awaits review; another pack's values
+// can't be reviewed in the app yet, so only one that passed every check
+// is offered (the API refuses a sign-off while any value is flagged).
+export function signOffOffered(doc, status, record) {
+  if (valueListShown(doc)) return awaitsSignOff(status, record);
+  return Boolean(record) && status === "checks_passed";
+}

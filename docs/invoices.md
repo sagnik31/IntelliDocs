@@ -58,7 +58,11 @@ It caught 222 of 227 faults, and every clean document ends as expected. The five
 
 Invoices are uploaded to a folder, a *case* of the invoice pack (the medical pack's cases are patients). A folder lives in the `cases` table with its domain, which picks the pack that reads its documents; its routes are under `/cases` ([api.md](api.md)). When a document of a folder is processed, the AI service reads the records of the folder's other live invoices for the duplicate check, and the run records the pack's name and version (`pipeline_runs.pack`, `pack_version`). The documents list (`GET /documents`) and its review queue stay the patients'.
 
+## Screens
+
+**Invoices** in the menu lists the organisation's folders, with how many documents each holds and how many need attention, and makes new ones. A folder's page uploads invoices (PDF, JPEG or PNG; several at once or by dropping them), follows each one's progress, tries a failed one again, opens or deletes one, and deletes the folder with its documents (softly, as a patient is deleted). An invoice opens on the same document page as a medical report, which shows what fits every pack: the code-built page with a citation beside every value, the print layout, the original upload, processing and the trace. The list of values with its review controls, the patient summary and the questions about a patient's records stay the medical pack's. What a page shows for each pack is decided in `frontend/src/record/cases.js`, with its tests.
+
 ## Not built yet
 
 - **No recorded model replies.** The invoice prompts have not been run against a model, so there are no cassettes: `python -m evals.run --pack invoices --replay` says so and exits cleanly, and recording them is a live run.
-- **Corrections.** An invoice record holds no reviewer's corrections yet; the MCP tools read it as stored.
+- **Review in the app.** An invoice's values can't be confirmed or corrected in the app yet: the AI service's review route refuses another pack's record, and a flagged invoice is checked against its original by a person, reprocessed or deleted. It can be signed off only once it passed every check (the API refuses a sign-off while any value is flagged). The record holds no corrections, and the MCP tools read it as stored.

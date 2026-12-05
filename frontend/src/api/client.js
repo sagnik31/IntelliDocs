@@ -224,6 +224,36 @@ export function uploadDocument(patientId, file) {
   return apiRequest(`/patients/${enc(patientId)}/documents`, { method: "POST", body: formData });
 }
 
+// Cases of the domain packs other than the medical one: a folder of
+// invoices is a case of the "invoices" domain (docs/adr/0018-domain-packs.md).
+export function fetchCases(domain) {
+  return apiRequest(`/cases?domain=${enc(domain)}`);
+}
+
+export function createCase(domain, name) {
+  return apiRequest("/cases", { method: "POST", json: { domain, name } });
+}
+
+export function fetchCase(id) {
+  return apiRequest(`/cases/${enc(id)}`);
+}
+
+// Delete a case softly, with its documents (404 once deleted).
+export function deleteCase(id) {
+  return apiRequest(`/cases/${enc(id)}`, { method: "DELETE" });
+}
+
+// `{ background: true }` for a poll the page makes on its own.
+export function fetchCaseDocuments(caseId, { background = false } = {}) {
+  return apiRequest(`/cases/${enc(caseId)}/documents`, { background });
+}
+
+export function uploadCaseDocument(caseId, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return apiRequest(`/cases/${enc(caseId)}/documents`, { method: "POST", body: formData });
+}
+
 // `{ background: true }` for a poll the page makes on its own.
 export function fetchPatientSummary(patientId, { background = false } = {}) {
   return apiRequest(`/patients/${enc(patientId)}/summary`, { background });
