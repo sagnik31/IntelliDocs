@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entryLabel, entryLink, filterSearch, readFilter } from "./documents.js";
+import { entryLabel, entryLink, filterSearch, readFilter, uploadDay } from "./documents.js";
 
 const P = "11111111-2222-4333-8444-555555555555";
 
@@ -48,4 +48,13 @@ test("an entry with something to review opens in review mode", () => {
   assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: true }), "/insights/d1?review=1");
   assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: false }), "/insights/d1");
   assert.equal(entryLink({ document_id: "d/1", status: "failed" }), "/insights/d%2F1");
+});
+
+test("the upload day is the day in the given time zone, not the UTC date", () => {
+  assert.equal(uploadDay("2026-12-01T20:00:00Z", "Asia/Kolkata"), "2026-12-02");
+  assert.equal(uploadDay("2026-12-01T20:00:00Z", "UTC"), "2026-12-01");
+  assert.equal(uploadDay("", "UTC"), "");
+  assert.equal(uploadDay(null, "UTC"), "");
+  assert.equal(uploadDay(undefined), "");
+  assert.equal(uploadDay("not a date", "UTC"), "");
 });

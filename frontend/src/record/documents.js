@@ -61,3 +61,13 @@ export function entryLink(entry) {
   const review = entry.status === "needs_review" || (entry.status === "checks_passed" && entry.audit_open);
   return review ? `${page}?review=1` : page;
 }
+
+// The day a document was uploaded, as YYYY-MM-DD in timeZone (the
+// browser's own when undefined), so the list shows the same day as the
+// patient page; "" for a missing or unreadable timestamp.
+export function uploadDay(iso, timeZone) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}

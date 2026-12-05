@@ -11,7 +11,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { fetchDocuments, fetchPatients } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
-import { DOCUMENT_STATUSES, entryLabel, entryLink, filterSearch, readFilter } from "../record/documents.js";
+import { DOCUMENT_STATUSES, entryLabel, entryLink, filterSearch, readFilter, uploadDay } from "../record/documents.js";
 import { statusLabel } from "../record/review.js";
 
 const LABEL_COLOURS = {
@@ -145,7 +145,7 @@ function DocumentsPage() {
           <tbody>
             {entries.map((e) => (
               <tr key={e.document_id} className="border-b border-slate-100 align-top">
-                <td className="py-2 pr-2 whitespace-nowrap">{(e.uploaded_at || "").slice(0, 10)}</td>
+                <td className="py-2 pr-2 whitespace-nowrap">{uploadDay(e.uploaded_at)}</td>
                 <td className="py-2 pr-2">
                   <Link to={`/patients/${e.patient_id}`} className="text-blue-600 hover:underline">
                     {e.patient_name}
