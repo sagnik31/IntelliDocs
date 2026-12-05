@@ -111,15 +111,17 @@ func TestLoginFailuresLockAfterTheLimit(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
 	u := mustUser(t, s, "asha@hospital.test")
+	activate(t, s, u.ID)
+	hash := *must(s.GetUserByID(ctx, u.ID)).PasswordHash
 	lock := t0.Add(15*time.Minute + 123456789) // finer than the database keeps
 
 	for i := 1; i <= 4; i++ {
-		locked, err := s.RecordLoginFailure(ctx, u.ID, 5, lock, nil)
+		locked, err := s.RecordLoginFailure(ctx, u.ID, hash, 5, lock, nil)
 		if err != nil || locked != nil {
 			t.Fatalf("failure %d: locked = %v, err = %v", i, locked, err)
 		}
 	}
-	locked, err := s.RecordLoginFailure(ctx, u.ID, 5, lock, nil)
+	locked, err := s.RecordLoginFailure(ctx, u.ID, hash, 5, lock, nil)
 	if err != nil || locked == nil || !locked.Equal(lock.Truncate(time.Microsecond)) {
 		t.Fatalf("5th failure: locked = %v, err = %v; want %v", locked, err, lock)
 	}

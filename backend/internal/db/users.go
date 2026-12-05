@@ -166,12 +166,16 @@ func (s *Store) GetOrgUser(ctx context.Context, orgID, id string) (*User, error)
 // starts the count again. It returns the lock time, if one is set. ev
 // is written in the same transaction, and when this failure locks the
 // account a copy of it with the action ActionAccountLocked as well.
-func (s *Store) RecordLoginFailure(ctx context.Context, userID string, maxFailures int, lockUntil time.Time, ev *AuditEvent) (*time.Time, error) {
+// checkedHash is the stored hash the password was checked against: when a
+// reset or change has replaced it since, the failure was against a password
+// the account no longer has, so ev is written but nothing is counted.
+// See docs/adr/0010-staff-access-and-security.md.
+func (s *Store) RecordLoginFailure(ctx context.Context, userID, checkedHash string, maxFailures int, lockUntil time.Time, ev *AuditEvent) (*time.Time, error) {
 	const q = `
 UPDATE staff_users SET
     failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0 ELSE failed_logins + 1 END,
     locked_until  = CASE WHEN failed_logins + 1 >= $2 THEN $3 ELSE locked_until END
-WHERE id = $1
+WHERE id = $1 AND password_hash = $4
 RETURNING locked_until, failed_logins = 0;
 `
 	// Only the failure that locks leaves the count at 0. The times can't say
@@ -179,7 +183,11 @@ RETURNING locked_until, failed_logins = 0;
 	var locked *time.Time
 	var locksNow bool
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		if err := tx.QueryRow(ctx, q, userID, maxFailures, lockUntil).Scan(&locked, &locksNow); err != nil {
+		err := tx.QueryRow(ctx, q, userID, maxFailures, lockUntil, checkedHash).Scan(&locked, &locksNow)
+		if errors.Is(err, pgx.ErrNoRows) {
+			// The password changed since it was checked: audit, don't count.
+			locked, locksNow = nil, false
+		} else if err != nil {
 			return err
 		}
 		if err := writeAudit(ctx, tx, ev); err != nil {
@@ -203,6 +211,10 @@ RETURNING locked_until, failed_logins = 0;
 // reset, changed or disabled while the request was being answered.
 var ErrCredentialsChanged = errors.New("the account's credentials changed meanwhile")
 
+// ErrAccountLocked means the account was locked after its password was
+// checked: guesses running at the same time locked it.
+var ErrAccountLocked = errors.New("the account was locked meanwhile")
+
 // Login is a password check that passed, to record.
 type Login struct {
 	UserID       string
@@ -215,20 +227,30 @@ type Login struct {
 // RecordLogin clears the failure count and lock, sets last_login_at,
 // stores the rehash if there is one, creates the session and writes ev, in
 // one transaction. It does so only while VerifiedHash is still the
-// account's hash and the account is active, and holds the account's row: a
-// reset that finished first makes it ErrCredentialsChanged, and one that
-// comes after ends the session.
+// account's hash, the account is active and not locked at l.At, and holds
+// the account's row: a reset that finished first makes it
+// ErrCredentialsChanged, and one that comes after ends the session. A lock
+// set after the password was checked (by guesses at the same time) makes it
+// ErrAccountLocked and stays.
 // See docs/adr/0010-staff-access-and-security.md.
 func (s *Store) RecordLogin(ctx context.Context, l Login, ev *AuditEvent) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
 UPDATE staff_users
 SET failed_logins = 0, locked_until = NULL, last_login_at = $2, password_hash = COALESCE($4, password_hash)
-WHERE id = $1 AND password_hash = $3 AND status = 'active'`, l.UserID, l.At, l.VerifiedHash, l.NewHash)
+WHERE id = $1 AND password_hash = $3 AND status = 'active'
+  AND (locked_until IS NULL OR locked_until <= $2)`, l.UserID, l.At, l.VerifiedHash, l.NewHash)
 		if err != nil {
 			return err
 		}
 		if tag.RowsAffected() != 1 {
+			var locked bool
+			err := tx.QueryRow(ctx, `
+SELECT locked_until IS NOT NULL AND locked_until > $2 FROM staff_users
+WHERE id = $1 AND password_hash = $3 AND status = 'active'`, l.UserID, l.At, l.VerifiedHash).Scan(&locked)
+			if err == nil && locked {
+				return ErrAccountLocked
+			}
 			return ErrCredentialsChanged
 		}
 		if err := insertSession(ctx, tx, l.Session); err != nil {

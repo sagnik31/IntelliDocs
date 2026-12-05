@@ -111,7 +111,7 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 	check("GetUserByEmail", err)
 	_, err = s.GetUserByID(ctx, u.ID)
 	check("GetUserByID", err)
-	_, err = s.RecordLoginFailure(ctx, u.ID, 5, now.Add(time.Minute), ev(org, u.ID, "login_failed"))
+	_, err = s.RecordLoginFailure(ctx, u.ID, "hash", 5, now.Add(time.Minute), ev(org, u.ID, "login_failed"))
 	check("RecordLoginFailure", err)
 	check("RecordLogin", s.RecordLogin(ctx, Login{UserID: u.ID, VerifiedHash: "hash", At: now, Session: Session{
 		TokenHash: []byte(strings.Repeat("l", 32)), UserID: u.ID, CreatedAt: now, LastSeenAt: now,

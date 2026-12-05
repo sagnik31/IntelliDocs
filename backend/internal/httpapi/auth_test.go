@@ -233,6 +233,33 @@ func TestALoginThatAResetOvertakesFails(t *testing.T) {
 	}
 }
 
+// Guesses at the same time lock the account after this login's password was
+// checked: the login is refused, audited as locked, and the lock stays.
+func TestALoginThatALockOvertakesFails(t *testing.T) {
+	e := newTestEnv(t)
+	u := e.store.addUser("asha@hospital.test", db.StatusActive)
+	until := e.now().Add(lockDuration)
+	e.store.beforeWrite = func() {
+		e.store.mu.Lock()
+		e.store.users[u.ID].LockedUntil = &until
+		e.store.mu.Unlock()
+	}
+
+	rec := e.postJSON("/auth/login", "", map[string]string{"email": "asha@hospital.test", "password": testPassword})
+
+	if rec.Code != http.StatusUnauthorized || e.store.sessionsOf(u.ID) != 0 {
+		t.Errorf("status = %d with %d sessions, want 401 and none", rec.Code, e.store.sessionsOf(u.ID))
+	}
+	if got := e.store.user(u.ID).LockedUntil; got == nil || !got.Equal(until) {
+		t.Errorf("locked_until = %v, want the lock kept", got)
+	}
+	e.store.mu.Lock()
+	defer e.store.mu.Unlock()
+	if len(e.store.audit) != 1 || e.store.audit[0].Action != actLoginFailed || e.store.audit[0].Details["reason"] != "locked" {
+		t.Errorf("audit = %+v, want one login_failed for a lock", e.store.audit)
+	}
+}
+
 func TestAPasswordChangeThatAResetOvertakesFails(t *testing.T) {
 	e := newTestEnv(t)
 	id, session := e.login("asha@hospital.test")

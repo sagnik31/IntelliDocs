@@ -133,7 +133,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		log.Printf("password hash of user %s is unreadable: %v", user.ID, err)
 	}
 	if !ok {
-		if _, err := s.db.RecordLoginFailure(ctx, user.ID, maxLoginFailures, now.Add(lockDuration),
+		if _, err := s.db.RecordLoginFailure(ctx, user.ID, *user.PasswordHash, maxLoginFailures, now.Add(lockDuration),
 			accountEvent(actLoginFailed, db.OutcomeFailure, map[string]any{"reason": "wrong_password"})); err != nil {
 			log.Printf("RecordLoginFailure error: %v", err)
 			http.Error(w, "internal error", http.StatusInternalServerError)
@@ -156,10 +156,14 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	err = s.db.RecordLogin(ctx, login, accountEvent(actLoginSucceeded, db.OutcomeSuccess, nil))
-	if errors.Is(err, db.ErrCredentialsChanged) {
-		// Reset or disabled since the password was checked.
+	if errors.Is(err, db.ErrCredentialsChanged) || errors.Is(err, db.ErrAccountLocked) {
+		// Reset, disabled or locked since the password was checked.
+		reason := "credentials_changed"
+		if errors.Is(err, db.ErrAccountLocked) {
+			reason = "locked"
+		}
 		if s.recordAudit(w, r, accountEvent(actLoginFailed, db.OutcomeFailure,
-			map[string]any{"reason": "credentials_changed"})) {
+			map[string]any{"reason": reason})) {
 			fail()
 		}
 		return
@@ -242,7 +246,7 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		ev := with(on(s.auditEvent(r, actLoginFailed), targetStaff, user.ID),
 			map[string]any{"reason": "wrong_current_password"})
 		ev.Outcome = db.OutcomeFailure
-		if _, err := s.db.RecordLoginFailure(ctx, user.ID, maxLoginFailures, now.Add(lockDuration), ev); err != nil {
+		if _, err := s.db.RecordLoginFailure(ctx, user.ID, *user.PasswordHash, maxLoginFailures, now.Add(lockDuration), ev); err != nil {
 			log.Printf("RecordLoginFailure error: %v", err)
 			http.Error(w, "internal error", http.StatusInternalServerError)
 			return

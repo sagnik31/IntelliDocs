@@ -712,3 +712,11 @@ func TestStoragePathsListsEveryDocumentsFile(t *testing.T) {
 		t.Errorf("paths = %v", got)
 	}
 }
+
+// must returns v, failing the test run on err.
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}

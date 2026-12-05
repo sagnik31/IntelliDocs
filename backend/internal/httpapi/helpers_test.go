@@ -219,7 +219,7 @@ func (f *fakeStore) GetOrgUser(_ context.Context, orgID, id string) (*db.User, e
 	return &copied, nil
 }
 
-func (f *fakeStore) RecordLoginFailure(_ context.Context, userID string, maxFailures int, lockUntil time.Time, ev *db.AuditEvent) (*time.Time, error) {
+func (f *fakeStore) RecordLoginFailure(_ context.Context, userID, checkedHash string, maxFailures int, lockUntil time.Time, ev *db.AuditEvent) (*time.Time, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
@@ -229,8 +229,11 @@ func (f *fakeStore) RecordLoginFailure(_ context.Context, userID string, maxFail
 		return nil, f.failAudit
 	}
 	u := f.users[userID]
-	u.FailedLogins++
 	f.logAudit(ev)
+	if u.PasswordHash == nil || *u.PasswordHash != checkedHash {
+		return nil, nil // the password changed since it was checked
+	}
+	u.FailedLogins++
 	if u.FailedLogins >= maxFailures {
 		u.FailedLogins = 0
 		u.LockedUntil = &lockUntil
@@ -258,6 +261,9 @@ func (f *fakeStore) RecordLogin(_ context.Context, l db.Login, ev *db.AuditEvent
 	u := f.users[l.UserID]
 	if u.PasswordHash == nil || *u.PasswordHash != l.VerifiedHash || u.Status != db.StatusActive {
 		return db.ErrCredentialsChanged
+	}
+	if u.LockedUntil != nil && l.At.Before(*u.LockedUntil) {
+		return db.ErrAccountLocked
 	}
 	u.FailedLogins, u.LockedUntil, u.LastLoginAt = 0, nil, &l.At
 	if l.NewHash != nil {

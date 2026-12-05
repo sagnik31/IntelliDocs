@@ -139,9 +139,11 @@ func TestLoginEventsAndLockout(t *testing.T) {
 	ctx := context.Background()
 	org := mustOrg(t, s)
 	u := mustUser(t, s, "a@hospital.test")
+	activate(t, s, u.ID)
+	hash := *must(s.GetUserByID(ctx, u.ID)).PasswordHash
 	lockUntil := time.Now().Truncate(time.Second).Add(time.Hour + 123456789) // finer than the database keeps
 	for range 2 {
-		if _, err := s.RecordLoginFailure(ctx, u.ID, 2, lockUntil, event(org, u.ID, "login_failed")); err != nil {
+		if _, err := s.RecordLoginFailure(ctx, u.ID, hash, 2, lockUntil, event(org, u.ID, "login_failed")); err != nil {
 			t.Fatal(err)
 		}
 	}

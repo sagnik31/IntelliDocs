@@ -308,3 +308,65 @@ func TestADocumentOfADeletedPatientIsNotFound(t *testing.T) {
 		t.Errorf("GetDocument = %v, %v; want nil", got, err)
 	}
 }
+
+// A lock set after the password was checked (by guesses running at the same
+// time) refuses the login and stays. See docs/adr/0010-staff-access-and-security.md.
+func TestALockSetAfterThePasswordCheckRefusesTheLogin(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	u := mustUser(t, s, "asha@hospital.test")
+	activate(t, s, u.ID)
+	got, _ := s.GetUserByID(ctx, u.ID) // the handler's snapshot: not locked
+	lockedUntil := t0.Add(15 * time.Minute)
+	if _, err := s.pool.Exec(ctx, `UPDATE staff_users SET locked_until = $2 WHERE id = $1`, u.ID, lockedUntil); err != nil {
+		t.Fatal(err)
+	}
+
+	err := s.RecordLogin(ctx, Login{UserID: u.ID, VerifiedHash: *got.PasswordHash,
+		Session: sessionFor(u.ID, "a"), At: t0}, nil)
+
+	if !errors.Is(err, ErrAccountLocked) {
+		t.Errorf("error = %v, want ErrAccountLocked", err)
+	}
+	after, _ := s.GetUserByID(ctx, u.ID)
+	if after.LockedUntil == nil || !after.LockedUntil.Equal(lockedUntil) {
+		t.Errorf("locked_until = %v, want the lock kept", after.LockedUntil)
+	}
+	var sessions int
+	_ = s.pool.QueryRow(ctx, `SELECT count(*) FROM sessions WHERE user_id = $1`, u.ID).Scan(&sessions)
+	if sessions != 0 {
+		t.Errorf("%d sessions made for a locked account", sessions)
+	}
+	// A lock that has run out doesn't refuse.
+	if err := s.RecordLogin(ctx, Login{UserID: u.ID, VerifiedHash: *got.PasswordHash,
+		Session: sessionFor(u.ID, "b"), At: lockedUntil}, nil); err != nil {
+		t.Errorf("a login when the lock ends: %v", err)
+	}
+}
+
+// A wrong password checked against the hash a reset has since replaced is
+// audited but doesn't count against the new password.
+func TestAFailureCheckedAgainstAnOldPasswordDoesNotCount(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	org := mustOrg(t, s)
+	u := mustUser(t, s, "asha@hospital.test")
+	activate(t, s, u.ID)
+	old, _ := s.GetUserByID(ctx, u.ID)
+	if err := s.SetPasswordHash(ctx, u.ID, "the new password's hash", t0, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	locked, err := s.RecordLoginFailure(ctx, u.ID, *old.PasswordHash, 1, t0.Add(time.Hour), event(org, u.ID, "login_failed"))
+
+	if err != nil || locked != nil {
+		t.Errorf("RecordLoginFailure = %v, %v; want no lock", locked, err)
+	}
+	after, _ := s.GetUserByID(ctx, u.ID)
+	if after.FailedLogins != 0 || after.LockedUntil != nil {
+		t.Errorf("failed_logins = %d, locked_until = %v; want neither", after.FailedLogins, after.LockedUntil)
+	}
+	if rows := auditRows(t, s, org); len(rows) != 1 || rows[0].Action != "login_failed" {
+		t.Errorf("audit = %+v, want the one login_failed", rows)
+	}
+}
