@@ -115,8 +115,15 @@ func TestAClinicianExportsAPatientsRecords(t *testing.T) {
 	if files[u.Folder+"/original.png"] != string(pngBytes) || u.Page != "" || u.Record != "" {
 		t.Errorf("unread document: %+v", u)
 	}
-	if m.Original != "" || m.Page != "" {
+	if m.Original != "" || m.Page != "" || !m.OriginalMissing || r.OriginalMissing || u.OriginalMissing {
 		t.Errorf("missing document: %+v", m)
+	}
+	if !strings.Contains(files["documents.json"], `"original_missing": true`) ||
+		!strings.Contains(files["README.txt"], "original_missing") {
+		t.Errorf("the missing original isn't marked: %s / %s", files["documents.json"], files["README.txt"])
+	}
+	if got := rec.Header().Get(missingOriginalsHeader); got != "1" {
+		t.Errorf("%s = %q, want 1", missingOriginalsHeader, got)
 	}
 	for name := range files {
 		if strings.HasPrefix(name, m.Folder+"/") {

@@ -12,6 +12,21 @@ export const EXPORT_WARNING =
   "is outside Med-Sum's protection: nothing records who opens it, and deleting the patient here doesn't delete " +
   "it. Save it only where patient records may be kept.";
 
+// How many originals the export lacked, from its X-Medsum-Missing-Originals
+// header (a count, never a name); 0 when absent or unreadable.
+export function missingOriginalsOf(header) {
+  const n = Number.parseInt(header ?? "", 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+// What the page says once the export is saved.
+export function exportSavedMessage(missing) {
+  if (!missing) return "Export saved.";
+  return missing === 1
+    ? "Export saved, but 1 original file was missing."
+    : `Export saved, but ${missing} original files were missing.`;
+}
+
 // The name offered in the save dialog, from the local date.
 export function exportFileName(date) {
   const pad = (n) => String(n).padStart(2, "0");

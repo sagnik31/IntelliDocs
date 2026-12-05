@@ -128,11 +128,15 @@ test("a file answer is a blob with the name the API gave", async () => {
   answer = () =>
     new Response("PK", {
       status: 200,
-      headers: { "Content-Disposition": 'attachment; filename="med-sum-export-2026-12-01.zip"' },
+      headers: {
+        "Content-Disposition": 'attachment; filename="med-sum-export-2026-12-01.zip"',
+        "X-Medsum-Missing-Originals": "2",
+      },
     });
   const out = await apiRequest("/api", "/patients/p/export", { file: true });
   assert.equal(out.name, "med-sum-export-2026-12-01.zip");
   assert.equal(await out.blob.text(), "PK");
+  assert.equal(out.headers.get("X-Medsum-Missing-Originals"), "2");
 });
 
 test("a file name is never a path", () => {

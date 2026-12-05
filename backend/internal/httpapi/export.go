@@ -19,6 +19,11 @@ import (
 
 const actPatientExported = "patient_exported"
 
+// missingOriginalsHeader carries how many documents' originals couldn't be
+// read when the export was made: a count, never a name, so the app can say
+// the export is not complete.
+const missingOriginalsHeader = "X-Medsum-Missing-Originals"
+
 // ----- GET /patients/{id}/export -----
 //
 // One patient's records as a zip the person saves where they choose: each
@@ -39,6 +44,9 @@ type exportEntry struct {
 	UploadedAt   time.Time `json:"uploaded_at"`
 	Status       string    `json:"status"`
 	Original     string    `json:"original,omitempty"` // file names inside the folder; empty when absent
+	// OriginalMissing marks a document whose original file couldn't be read
+	// when the export was made: kept in the export, but not complete.
+	OriginalMissing bool `json:"original_missing,omitempty"`
 	Page         string    `json:"page,omitempty"`
 	Record       string    `json:"record,omitempty"`
 }
@@ -91,6 +99,7 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 			d.entry.Original = "original" + d.ext
 			inc("originals")
 		} else {
+			d.entry.OriginalMissing = true
 			inc("missing_files")
 		}
 		rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), doc.ID)
@@ -132,6 +141,7 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 	h.Set("Content-Type", "application/zip")
 	// A generic name: the patient's name stays inside the file.
 	h.Set("Content-Disposition", `attachment; filename="med-sum-export-`+now.Format("2006-01-02")+`.zip"`)
+	h.Set(missingOriginalsHeader, fmt.Sprint(counts["missing_files"]))
 	if err := s.writeExport(w, now, patient, prepared, summary); err != nil {
 		// Too late for a status: the zip is cut short, and a cut zip doesn't open.
 		log.Printf("export of patient %s: writing: %v", id, err)
@@ -180,7 +190,9 @@ patient records may be kept, and delete it when it is no longer needed.
     record.json         the record as read, with clinicians' corrections applied
 
 A document that has not been read, or could not be read, has only its
-original. Values a model read and no person checked are marked so on
+original. A document marked "original_missing": true in documents.json
+had no readable original file when this was exported, so its folder has
+no original.*. Values a model read and no person checked are marked so on
 each page. Med-Sum is not a medical device.
 `
 

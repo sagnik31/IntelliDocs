@@ -5,18 +5,25 @@
 // See docs/adr/0015-patient-records-on-the-desktop.md.
 import React, { useState } from "react";
 import { fetchPatientExport } from "../api/client.js";
-import { EXPORT_WARNING, chooseSaveTarget, exportFileName, saveFile } from "../record/download.js";
+import {
+  EXPORT_WARNING,
+  chooseSaveTarget,
+  exportFileName,
+  exportSavedMessage,
+  missingOriginalsOf,
+  saveFile,
+} from "../record/download.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 
 function ExportButton({ patientId }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(null); // the message once saved
 
   async function save() {
     setError(null);
-    setSaved(false);
+    setSaved(null);
     try {
       const name = exportFileName(new Date());
       // Asked first, while the click still counts as the person's.
@@ -25,7 +32,7 @@ function ExportButton({ patientId }) {
       setBusy(true);
       const out = await fetchPatientExport(patientId);
       await saveFile(handle, out.blob, handle ? name : out.name, document);
-      setSaved(true);
+      setSaved(exportSavedMessage(missingOriginalsOf(out.headers?.get("X-Medsum-Missing-Originals"))));
       setOpen(false);
     } catch (err) {
       setError(err);
@@ -47,8 +54,8 @@ function ExportButton({ patientId }) {
         Export
       </button>
       {saved && !open && (
-        <span role="status" className="text-sm text-green-700">
-          Export saved.
+        <span role="status" className={`text-sm ${saved === "Export saved." ? "text-green-700" : "text-amber-700"}`}>
+          {saved}
         </span>
       )}
       {open && (

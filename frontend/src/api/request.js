@@ -110,7 +110,13 @@ export async function apiRequest(
     throw new ApiError(response.status, text || `API error ${response.status}: ${response.statusText}`);
   }
   if (response.status === 204) return null;
-  if (file) return { blob: await response.blob(), name: fileNameOf(response.headers.get("Content-Disposition")) };
+  if (file) {
+    return {
+      blob: await response.blob(),
+      name: fileNameOf(response.headers.get("Content-Disposition")),
+      headers: response.headers,
+    };
+  }
   try {
     return await response.json();
   } catch {

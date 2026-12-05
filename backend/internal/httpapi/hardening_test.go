@@ -170,7 +170,7 @@ func TestBrowsersMayReadTheSessionEnd(t *testing.T) {
 	req.Header.Set("Origin", testOrigin)
 	rec := httptest.NewRecorder()
 	e.server.ServeHTTP(rec, req)
-	if got := rec.Header().Get("Access-Control-Expose-Headers"); got != sessionExpiresHeader {
+	if got := rec.Header().Get("Access-Control-Expose-Headers"); got != sessionExpiresHeader+", "+missingOriginalsHeader {
 		t.Errorf("exposed headers = %q", got)
 	}
 }

@@ -1,7 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { EXPORT_WARNING, chooseSaveTarget, exportFileName, saveFile } from "./download.js";
+import {
+  EXPORT_WARNING,
+  chooseSaveTarget,
+  exportFileName,
+  exportSavedMessage,
+  missingOriginalsOf,
+  saveFile,
+} from "./download.js";
+
+test("the count of missing originals is read from the export's header", () => {
+  assert.equal(missingOriginalsOf("2"), 2);
+  assert.equal(missingOriginalsOf("0"), 0);
+  assert.equal(missingOriginalsOf(null), 0);
+  assert.equal(missingOriginalsOf("x"), 0);
+  assert.equal(missingOriginalsOf("-1"), 0);
+});
+
+test("a saved export says when originals were missing", () => {
+  assert.equal(exportSavedMessage(0), "Export saved.");
+  assert.equal(exportSavedMessage(1), "Export saved, but 1 original file was missing.");
+  assert.equal(exportSavedMessage(3), "Export saved, but 3 original files were missing.");
+});
 
 test("the export is named by the local date, never the patient", () => {
   assert.equal(exportFileName(new Date(2026, 0, 5, 23, 59)), "med-sum-export-2026-01-05.zip");

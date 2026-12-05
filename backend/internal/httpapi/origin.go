@@ -33,7 +33,7 @@ func (s *Server) withOrigins(next http.Handler) http.Handler {
 			h.Set("Access-Control-Allow-Headers", "Content-Type, "+csrfHeader+", "+backgroundHeader)
 			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			h.Set("Access-Control-Max-Age", "600")
-			h.Set("Access-Control-Expose-Headers", sessionExpiresHeader)
+			h.Set("Access-Control-Expose-Headers", sessionExpiresHeader+", "+missingOriginalsHeader)
 		}
 		if r.Method == http.MethodOptions {
 			// A preflight from an origin not on the list gets no CORS
