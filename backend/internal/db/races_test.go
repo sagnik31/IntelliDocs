@@ -261,3 +261,50 @@ CREATE CONSTRAINT TRIGGER fail_commit AFTER INSERT ON documents DEFERRABLE INITI
 		t.Errorf("a failure before the commit: %v", err)
 	}
 }
+
+// An upload that starts while the patient is being deleted waits for the
+// delete and then finds no patient: no live document is left under a
+// deleted patient. See docs/adr/0015-patient-records-on-the-desktop.md.
+func TestAnUploadDuringAPatientDeleteAddsNothing(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "a@hospital.test")
+	p := mustPatient(t, s, me.OrgID, me.ID, "SYN-1")
+	nd := NewDocument{PatientID: p.ID, UploadedBy: me.ID, OriginalName: "a.pdf",
+		ContentType: "application/pdf", StoragePath: "/x/a.pdf", SHA256: strings.Repeat("a", 64)}
+
+	var doc *Document
+	var err error
+	during(t, s, func(tx pgx.Tx) error { // the delete, as SoftDeletePatient does it
+		if _, err := tx.Exec(ctx, `SELECT id FROM patients WHERE id = $1 FOR UPDATE`, p.ID); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE patients SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, p.ID, me.ID)
+		return err
+	}, 1, func(int) {
+		doc, err = s.CreateDocument(ctx, me.OrgID, nd, nil)
+	})
+
+	if err != nil || doc != nil {
+		t.Errorf("CreateDocument = %v, %v; want nil, nil", doc, err)
+	}
+	var n int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM documents WHERE patient_id = $1`, p.ID).Scan(&n); err != nil || n != 0 {
+		t.Errorf("%d documents written under the deleted patient (%v)", n, err)
+	}
+}
+
+// A document still marked live under a deleted patient is not found by id.
+func TestADocumentOfADeletedPatientIsNotFound(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "a@hospital.test")
+	p := mustPatient(t, s, me.OrgID, me.ID, "SYN-1")
+	d := mustDocument(t, s, p, me, "a.pdf")
+	if _, err := s.pool.Exec(ctx, `UPDATE patients SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, p.ID, me.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.GetDocument(ctx, me.OrgID, d.ID); err != nil || got != nil {
+		t.Errorf("GetDocument = %v, %v; want nil", got, err)
+	}
+}

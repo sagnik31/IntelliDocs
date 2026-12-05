@@ -116,8 +116,19 @@ func (s *Store) CreateDocument(ctx context.Context, orgID string, nd NewDocument
 	var doc *Document
 	committing := false
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		// Share-lock the live patient first. A delete holding the row waits
+		// this out, and one under way makes this wait and then read the
+		// deleted row, so no live document is left under a deleted patient.
+		// The INSERT's own read takes no lock: it would see the patient as
+		// it was and succeed once the delete commits.
 		var id string
 		err := tx.QueryRow(ctx, `
+SELECT id FROM patients WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR SHARE`,
+			nd.PatientID, orgID).Scan(&id)
+		if err != nil {
+			return err
+		}
+		err = tx.QueryRow(ctx, `
 INSERT INTO documents (patient_id, uploaded_by, original_name, content_type, storage_path, sha256)
 SELECT p.id, $3, $4, $5, $6, $7 FROM patients p WHERE p.id = $1 AND p.org_id = $2 AND p.deleted_at IS NULL
 RETURNING id`,
@@ -147,7 +158,8 @@ RETURNING id`,
 	return doc, nil
 }
 
-// GetDocument returns a live document of the organisation, or nil.
+// GetDocument returns a live document of a live patient of the
+// organisation, or nil.
 func (s *Store) GetDocument(ctx context.Context, orgID, docID string) (*Document, error) {
 	return getDocument(ctx, s.pool, orgID, docID)
 }
@@ -157,7 +169,7 @@ func getDocument(ctx context.Context, q interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }, orgID, docID string) (*Document, error) {
 	return scanDocument(q.QueryRow(ctx, `SELECT `+documentColumns+documentFrom+`
-WHERE d.id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL`, docID, orgID))
+WHERE d.id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL`, docID, orgID))
 }
 
 // ListPatientDocuments lists a patient's live documents, latest first,

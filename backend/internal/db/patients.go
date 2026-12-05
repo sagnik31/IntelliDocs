@@ -160,7 +160,8 @@ func (s *Store) SoftDeletePatient(ctx context.Context, orgID, patientID, deleted
 	var marked bool
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		// Lock the patient first, so an upload can't add a document between
-		// the two updates.
+		// the two updates: CreateDocument share-locks the live patient before
+		// it inserts, so it waits for this and then finds no patient.
 		var id string
 		err := tx.QueryRow(ctx, `
 SELECT id FROM patients WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR UPDATE`,
