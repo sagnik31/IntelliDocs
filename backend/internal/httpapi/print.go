@@ -52,6 +52,13 @@ func (s *Server) documentPrintHTML(ctx context.Context, doc *db.Document) (strin
 	if ins != nil {
 		status = ins.Status
 	}
+	return s.printDocumentFromRecord(ctx, rec, status)
+}
+
+// printDocumentFromRecord is a document's page in its print layout from a
+// record and status already read, so a caller that also uses the record
+// (the export) shows one revision of it everywhere.
+func (s *Server) printDocumentFromRecord(ctx context.Context, rec *db.DocumentRecord, status string) (string, error) {
 	var out printResponse
 	code, detail, err := s.callInsightsServiceJSON(ctx, "/internal/print-view/document", map[string]any{
 		"record": rec.Record, "status": status, "version": s.printVersion(), "printed_at": s.now(),

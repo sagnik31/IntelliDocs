@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -139,6 +140,55 @@ func TestAClinicianExportsAPatientsRecords(t *testing.T) {
 	}
 	if len(ev.Details) != len(want) {
 		t.Errorf("details = %v", ev.Details)
+	}
+}
+
+// A record saved again while the export is being made: the page and the
+// record.json of one document come from the same revision, read once.
+func TestAnExportUsesOneRevisionOfEachRecord(t *testing.T) {
+	e := newTestEnv(t)
+	me, auth := e.login("me@hospital.test")
+	p := e.store.addPatient("org-1", "SH-1")
+	doc := e.store.addDocument(p, me, filepath.Join(e.uploads, "a.pdf"))
+	e.store.records[doc] = &db.DocumentRecord{DocumentID: doc, SchemaVersion: 1, Record: []byte(`{"revision": 1}`)}
+	e.store.insights[doc] = &db.Insight{DocumentID: doc, Status: "needs_review"}
+	reads := 0
+	e.store.afterRecordRead = func(id string) {
+		reads++
+		e.store.records[id] = &db.DocumentRecord{DocumentID: id, SchemaVersion: 1, Record: []byte(`{"revision": 2}`)}
+		e.store.insights[id] = &db.Insight{DocumentID: id, Status: "verified"}
+	}
+	e.ai.respond = func(path string, raw []byte) (int, []byte) {
+		var req struct {
+			Record struct {
+				Revision int `json:"revision"`
+			} `json:"record"`
+			Status string `json:"status"`
+		}
+		_ = json.Unmarshal(raw, &req)
+		if path == "/internal/print-view/document" {
+			page, _ := json.Marshal(map[string]string{"html": fmt.Sprintf("revision %d, %s", req.Record.Revision, req.Status)})
+			return http.StatusOK, page
+		}
+		return 0, nil
+	}
+
+	rec := e.do(http.MethodGet, "/patients/"+p.ID+"/export", auth, nil, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("export: %d %s", rec.Code, rec.Body)
+	}
+	files := unzip(t, rec.Body.Bytes())
+	if got := files["documents/01/page.html"]; got != "revision 1, needs_review" {
+		t.Errorf("page = %q, want revision 1 with the listed status", got)
+	}
+	if got := files["documents/01/record.json"]; !strings.Contains(got, `"revision": 1`) {
+		t.Errorf("record.json = %s, want revision 1", got)
+	}
+	if !strings.Contains(files["documents.json"], `"status": "needs_review"`) {
+		t.Errorf("index = %s", files["documents.json"])
+	}
+	if reads != 1 {
+		t.Errorf("the record was read %d times, want once", reads)
 	}
 }
 

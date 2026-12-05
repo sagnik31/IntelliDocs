@@ -102,7 +102,10 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 		if rec == nil {
 			continue // not read yet, or could not be read: the original only
 		}
-		if d.page, err = s.documentPrintHTML(ctx, doc); err != nil {
+		// The record read once, and the listed status, for both the page and
+		// record.json: a review or reprocess saved meanwhile can't make the
+		// two disagree.
+		if d.page, err = s.printDocumentFromRecord(ctx, rec, doc.InsightStatus); err != nil {
 			exportFailed(w, id, err)
 			return
 		}

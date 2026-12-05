@@ -87,6 +87,9 @@ type fakeStore struct {
 	// beforeWrite runs just before a write that depends on what the
 	// handler read earlier, to change it in between.
 	beforeWrite func()
+	// afterRecordRead runs, with the lock held, after each GetDocumentRecord
+	// that found a record: a reprocess or review saved in between.
+	afterRecordRead func(docID string)
 	// chats: conversation ID -> the conversation and its turns
 	// (fake_chat_test.go); made on first use.
 	chats map[string]*fakeChat
@@ -893,6 +896,9 @@ func (f *fakeStore) GetDocumentRecord(_ context.Context, orgID, docID string) (*
 	}
 	if rec, ok := f.records[docID]; ok {
 		copied := *rec
+		if f.afterRecordRead != nil {
+			f.afterRecordRead(docID)
+		}
 		return &copied, nil
 	}
 	return nil, nil
