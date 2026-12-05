@@ -57,8 +57,17 @@ test("a chip says what changed since the answer", () => {
 });
 
 test("another document's chip is labelled with its type and date", () => {
-  const notes = chipNotes({ ...CHIP, other_document: true, review: "corrected" });
+  const notes = chipNotes({ ...CHIP, review: "corrected" }, OTHER);
   assert.deepEqual(notes, ["From another document: lab report, 12 Oct 2026", "corrected by a clinician"]);
+});
+
+test("whether a chip is from another document depends on the page it is shown on", () => {
+  // The stored flag was set for the page the question was asked on; a
+  // conversation reopened elsewhere must not trust it.
+  const stale = { ...CHIP, other_document: false };
+  assert.deepEqual(chipNotes(stale, DOC), ["awaiting review"]);
+  assert.deepEqual(chipNotes(stale, OTHER), ["From another document: lab report, 12 Oct 2026", "awaiting review"]);
+  assert.deepEqual(chipNotes({ ...CHIP, other_document: true }, null), ["awaiting review"]);
 });
 
 test("a chip's label and link point at the cited lines", () => {

@@ -104,11 +104,18 @@ export function chipLabel(chip) {
   return `${chip.text_layer ? "text layer, " : ""}p. ${chip.page}, ${lines}`;
 }
 
-// The words beside a chip: where it is from (another document's, on a
-// document page), its review state, and what changed since the answer.
-export function chipNotes(chip) {
+// The words beside a chip: where it is from, its review state, and what
+// changed since the answer. "From another document" is relative to the
+// document page the answer is shown on (openDocumentId; null on the patient
+// page), not the one it was asked on, so a conversation reopened on another
+// document's page still marks values that aren't this document's. Another
+// document's value is never read as this one's.
+// See docs/adr/0017-questions-on-a-patients-records.md.
+export function chipNotes(chip, openDocumentId = null) {
   const notes = [];
-  if (chip.other_document) notes.push(`From another document: ${chip.document}`);
+  if (openDocumentId != null && chip.document_id !== openDocumentId) {
+    notes.push(`From another document: ${chip.document}`);
+  }
   notes.push(reviewLabel(chip.review));
   if (chip.correctedSince) notes.push("corrected since this answer");
   if (chip.deletedSince) notes.push("document deleted since this answer");

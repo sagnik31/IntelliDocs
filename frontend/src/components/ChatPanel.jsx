@@ -211,7 +211,7 @@ function ChatPanel({ patientId, documentId = null }) {
           </button>
           <ol className="space-y-4">
             {conv.turns.map((t) => (
-              <Turn key={t.id} turn={t} onCancel={handleCancel} />
+              <Turn key={t.id} turn={t} documentId={documentId} onCancel={handleCancel} />
             ))}
           </ol>
         </div>
@@ -249,7 +249,7 @@ function ExperimentalTag() {
   );
 }
 
-function Turn({ turn, onCancel }) {
+function Turn({ turn, documentId, onCancel }) {
   return (
     <li>
       <p className="text-sm font-medium text-gray-800 whitespace-pre-wrap">{turn.question}</p>
@@ -264,7 +264,7 @@ function Turn({ turn, onCancel }) {
             )}
           </div>
         ) : turn.status === "answered" ? (
-          <Answer turn={turn} />
+          <Answer turn={turn} documentId={documentId} />
         ) : turn.status === "refused" ? (
           <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2">{OUTCOMES.refused}</div>
         ) : (
@@ -278,23 +278,23 @@ function Turn({ turn, onCancel }) {
   );
 }
 
-function Answer({ turn }) {
+function Answer({ turn, documentId }) {
   const parts = answerParts(turn.answer ?? "", turn.citations ?? [], {
     correctedSince: turn.corrected_since ?? [],
     deletedSince: turn.deleted_since ?? [],
   });
   return (
     <p className="whitespace-pre-wrap leading-relaxed">
-      {parts.map((p, i) => (p.chip ? <Chip key={i} chip={p.chip} /> : <React.Fragment key={i}>{p.text}</React.Fragment>))}
+      {parts.map((p, i) => (p.chip ? <Chip key={i} chip={p.chip} documentId={documentId} /> : <React.Fragment key={i}>{p.text}</React.Fragment>))}
     </p>
   );
 }
 
-function Chip({ chip }) {
+function Chip({ chip, documentId }) {
   const to = chipLink(chip);
   const warn = chip.correctedSince || chip.deletedSince;
   const label = chipLabel(chip);
-  const notes = chipNotes(chip).join(" · ");
+  const notes = chipNotes(chip, documentId).join(" · ");
   const cls = `inline-flex items-center gap-1 mx-0.5 px-1.5 py-0.5 rounded text-xs border ${
     warn ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-indigo-50 border-indigo-200 text-indigo-800"
   }`;
