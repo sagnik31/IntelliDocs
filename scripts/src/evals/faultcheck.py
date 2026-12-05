@@ -67,7 +67,8 @@ from evals.keys import (
     with_text_layers,
 )
 from evals.stats import wilson
-from pipeline import signals
+from domains.medical import signals
+from pipeline.signals import SignalHit, needs_review
 from record.common import Citation
 from domains.medical.record.document import PageTranscription
 from domains.medical.record.printed import (
@@ -113,11 +114,11 @@ class Mutant:
 @dataclass(frozen=True)
 class Outcome:
     findings: list[Finding]
-    hits: list[signals.SignalHit]
+    hits: list[SignalHit]
 
     @property
     def end_state(self) -> str:
-        return "needs_review" if signals.needs_review(self.hits) else "checks_passed"
+        return "needs_review" if needs_review(self.hits) else "checks_passed"
 
     def routing(self) -> set[tuple]:
         return {(h.signal, h.item_id, h.field) for h in self.hits if h.routes}

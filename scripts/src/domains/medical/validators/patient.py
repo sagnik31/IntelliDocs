@@ -141,7 +141,7 @@ def age_on(born: date, on: date) -> int:
 
 
 # The message of the finding for a document on which nothing that names
-# the patient was read (signal LC-22, pipeline.signals).
+# the patient was read (signal LC-22, domains.medical.signals).
 UNCONFIRMED = "no printed name, patient ID or date of birth was read"
 # The same signal for a patient with no MRN, on a document where a hospital
 # ID was the only thing naming them: there is nothing to compare it with.

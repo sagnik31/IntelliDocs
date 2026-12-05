@@ -1,8 +1,8 @@
 """
-The low-confidence signals (pipeline/signals.py): the catalogue, which
-finding raises which signal at which level, the signals read from the run
-itself, and how routing hits mark the record. One test (or test case) per
-signal.
+The low-confidence signals (pipeline/signals.py, and the medical pack's
+domains/medical/signals.py): the catalogue, which finding raises which
+signal at which level, the signals read from the run itself, and how
+routing hits mark the record. One test (or test case) per signal.
 """
 
 from datetime import date
@@ -11,8 +11,8 @@ import pytest
 
 from dataset_records import DOCS, PARSED_IDS, expected_patient, keyed_record
 from observability import stamp
-from pipeline import signals
-from pipeline.signals import SIGNALS, Kind, SignalHit
+from domains.medical import signals
+from pipeline.signals import SIGNALS, Kind, SignalHit, needs_review
 from record.common import ItemStatus, Provenance
 from domains.medical.record.document import DocumentDates
 from domains.medical.record.printed import DocumentType
@@ -64,7 +64,7 @@ def test_the_catalogue_is_the_documented_list():
 def test_info_operational_and_model_judged_signals_never_route(signal):
     hit = SignalHit(signal=signal)
     assert not hit.routes
-    assert not signals.needs_review([hit])
+    assert not needs_review([hit])
 
 
 def test_a_reason_names_its_signal_and_field():
@@ -170,7 +170,7 @@ def test_lc01_an_unreadable_line_no_item_cites_is_on_the_document():
     hits = [h for h in collect(record=record) if h.signal == "LC-01"]
 
     assert [(h.item_id, h.details) for h in hits] == [(None, {"page": 1, "line": free})]
-    assert signals.needs_review(hits)
+    assert needs_review(hits)
 
 
 def test_lc01_a_cited_unreadable_line_is_not_raised_twice():
@@ -192,7 +192,7 @@ def test_lc20_each_detail_the_parts_print_differently():
     assert [(h.item_id, h.field, h.details) for h in hits] == [
         (None, "patient.name", {"parts": "1, 3"})
     ]
-    assert signals.needs_review(hits)
+    assert needs_review(hits)
 
 
 def test_lc02_each_capped_page():

@@ -439,7 +439,7 @@ def _wrong_patient_record(acknowledged=False):
     from datetime import date
 
     from chat_fixtures import record
-    from pipeline import signals
+    from domains.medical import signals
     from pipeline.signals import SignalHit
     from record.common import ItemStatus, Provenance
 

@@ -6,7 +6,7 @@ import pytest
 from bs4 import BeautifulSoup, Doctype
 
 from dataset_records import DOCS, key
-from pipeline import signals
+from domains.medical import signals
 from pipeline.signals import SIGNALS, SignalHit
 from record.common import ItemStatus, Provenance
 from domains.medical.record.document import DateSource, DocumentRecord

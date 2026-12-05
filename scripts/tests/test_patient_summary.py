@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 import llm
 from dataset_records import key
-from pipeline import signals
+from domains.medical import signals
 from pipeline.signals import SIGNALS, SignalHit
 from record.common import Provenance
 from domains.medical.record.document import DateSource

@@ -10,7 +10,7 @@ import pytest
 from domains.medical.derive import build_record
 from domains.medical.derive.dates import document_dates
 from domains.medical.derive.numbers import parse_range
-from pipeline import signals
+from domains.medical import signals
 from record.common import Provenance
 from domains.medical.record.document import DateSource, PageTranscription
 from domains.medical.record.printed import (
