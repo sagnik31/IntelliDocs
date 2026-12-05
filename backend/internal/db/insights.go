@@ -17,17 +17,20 @@ type Insight struct {
 	UpdatedAt    *time.Time
 }
 
-// GetInsightByDocumentID returns the insight for a given document, or
-// (nil, nil) if not found. Callers load the document first (GetDocument),
-// which is where the organisation is checked.
-func (s *Store) GetInsightByDocumentID(ctx context.Context, docID string) (*Insight, error) {
+// GetInsightByDocumentID returns the insight of a live document of a live
+// patient of the organisation, or (nil, nil) if there is none. The
+// organisation is checked in the SQL, not only by the caller's earlier
+// GetDocument. See docs/adr/0008-patient-data-protection.md.
+func (s *Store) GetInsightByDocumentID(ctx context.Context, orgID, docID string) (*Insight, error) {
 	const q = `
-SELECT document_id, COALESCE(html_insights, ''), status, error_message, updated_at
-FROM insights
-WHERE document_id = $1;
+SELECT i.document_id, COALESCE(i.html_insights, ''), i.status, i.error_message, i.updated_at
+FROM insights i
+JOIN documents d ON d.id = i.document_id
+JOIN patients p ON p.id = d.patient_id
+WHERE i.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL;
 `
 	var ins Insight
-	err := s.pool.QueryRow(ctx, q, docID).Scan(
+	err := s.pool.QueryRow(ctx, q, docID, orgID).Scan(
 		&ins.DocumentID, &ins.HTMLInsights, &ins.Status, &ins.ErrorMessage, &ins.UpdatedAt,
 	)
 	if err == pgx.ErrNoRows {

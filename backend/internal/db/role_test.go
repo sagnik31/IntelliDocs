@@ -159,9 +159,9 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 	check("GetDocument", err)
 	_, err = s.ListPatientDocuments(ctx, org, p.ID)
 	check("ListPatientDocuments", err)
-	_, err = s.GetInsightByDocumentID(ctx, doc.ID)
+	_, err = s.GetInsightByDocumentID(ctx, docOrg(t, s, doc.ID), doc.ID)
 	check("GetInsightByDocumentID", err)
-	_, err = s.GetDocumentRecord(ctx, doc.ID)
+	_, err = s.GetDocumentRecord(ctx, docOrg(t, s, doc.ID), doc.ID)
 	check("GetDocumentRecord", err)
 	// A review: the AI service wrote the insight and the record (as the owner here).
 	if _, err := owner.pool.Exec(ctx, `INSERT INTO insights (document_id, status) VALUES ($1, 'needs_review')`, doc.ID); err != nil {

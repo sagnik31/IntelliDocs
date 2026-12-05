@@ -37,14 +37,14 @@ func (s *Server) printVersion() string {
 // its stored record as clinicians reviewed it; errNothingToPrint when it
 // has no record yet.
 func (s *Server) documentPrintHTML(ctx context.Context, doc *db.Document) (string, error) {
-	rec, err := s.db.GetDocumentRecord(ctx, doc.ID)
+	rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), doc.ID)
 	if err != nil {
 		return "", err
 	}
 	if rec == nil {
 		return "", errNothingToPrint
 	}
-	ins, err := s.db.GetInsightByDocumentID(ctx, doc.ID)
+	ins, err := s.db.GetInsightByDocumentID(ctx, callerOrg(ctx), doc.ID)
 	if err != nil {
 		return "", err
 	}

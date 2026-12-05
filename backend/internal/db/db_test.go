@@ -196,6 +196,17 @@ func fileHash(path string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// docOrg is the organisation of a document's patient.
+func docOrg(t *testing.T, s *Store, docID string) string {
+	t.Helper()
+	var org string
+	if err := s.pool.QueryRow(context.Background(), `
+SELECT p.org_id FROM documents d JOIN patients p ON p.id = d.patient_id WHERE d.id = $1`, docID).Scan(&org); err != nil {
+		t.Fatal(err)
+	}
+	return org
+}
+
 func setInsight(t *testing.T, s *Store, docID, status string, errMsg *string) {
 	t.Helper()
 	_, err := s.pool.Exec(context.Background(), `
@@ -572,8 +583,13 @@ func TestSoftDeleteDocument(t *testing.T) {
 	if !at.Equal(now) || by != me.ID {
 		t.Errorf("deleted_at %v, deleted_by %s", at, by)
 	}
-	if ins, _ := s.GetInsightByDocumentID(ctx, d.ID); ins == nil {
-		t.Error("the deleted document's insight is gone")
+	// The row stays, but the content read no longer returns it.
+	var insights int
+	if err := s.pool.QueryRow(ctx, "SELECT count(*) FROM insights WHERE document_id = $1", d.ID).Scan(&insights); err != nil || insights != 1 {
+		t.Errorf("the deleted document's insight is gone (%d, %v)", insights, err)
+	}
+	if ins, _ := s.GetInsightByDocumentID(ctx, me.OrgID, d.ID); ins != nil {
+		t.Error("a deleted document's insight is still read")
 	}
 	if ok, err := s.SoftDeleteDocument(ctx, me.OrgID, d.ID, me.ID, now, nil); err != nil || ok {
 		t.Errorf("second delete = %v, %v; want nothing", ok, err)
@@ -588,13 +604,13 @@ func TestGetInsightByDocumentID(t *testing.T) {
 	me := mustUser(t, s, "me@hospital.test")
 	d := mustDocument(t, s, mustPatient(t, s, me.OrgID, me.ID, "SH-1"), me, "a.pdf")
 
-	ins, err := s.GetInsightByDocumentID(ctx, d.ID)
+	ins, err := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID)
 	if err != nil || ins != nil {
 		t.Fatalf("before any job = %+v, %v; want nil, nil", ins, err)
 	}
 
 	setInsight(t, s, d.ID, "failed", strPtr("model down"))
-	ins, err = s.GetInsightByDocumentID(ctx, d.ID)
+	ins, err = s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -611,7 +627,7 @@ func TestGetDocumentRecord(t *testing.T) {
 	me := mustUser(t, s, "me@hospital.test")
 	d := mustDocument(t, s, mustPatient(t, s, me.OrgID, me.ID, "SH-1"), me, "a.pdf")
 
-	rec, err := s.GetDocumentRecord(ctx, d.ID)
+	rec, err := s.GetDocumentRecord(ctx, docOrg(t, s, d.ID), d.ID)
 	if err != nil || rec != nil {
 		t.Fatalf("before any record = %+v, %v; want nil, nil", rec, err)
 	}
@@ -622,7 +638,7 @@ VALUES ($1, 1, '{"schema_version": 1, "observations": [{"id": "obs-1"}]}')`, d.I
 	if err != nil {
 		t.Fatal(err)
 	}
-	rec, err = s.GetDocumentRecord(ctx, d.ID)
+	rec, err = s.GetDocumentRecord(ctx, docOrg(t, s, d.ID), d.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -632,6 +648,51 @@ VALUES ($1, 1, '{"schema_version": 1, "observations": [{"id": "obs-1"}]}')`, d.I
 	var got map[string]any
 	if err := json.Unmarshal(rec.Record, &got); err != nil || got["schema_version"] != float64(1) {
 		t.Errorf("record = %s (%v)", rec.Record, err)
+	}
+}
+
+// Record and insight content is read with the organisation in the SQL: a
+// document of another organisation, a deleted document and a document of a
+// deleted patient give nothing. See docs/adr/0008-patient-data-protection.md.
+func TestRecordAndInsightReadsAreScoped(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	otherOrg, _ := mustOtherOrg(t, s)
+	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
+	live, gone, ofGone := mustDocument(t, s, p, me, "a.pdf"), mustDocument(t, s, p, me, "b.pdf"),
+		mustDocument(t, s, mustPatient(t, s, me.OrgID, me.ID, "SH-2"), me, "c.pdf")
+	for _, d := range []*Document{live, gone, ofGone} {
+		setInsight(t, s, d.ID, "checks_passed", nil)
+		if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record)
+VALUES ($1, 1, '{}')`, d.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, gone.ID, me.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE patients SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, ofGone.PatientID, me.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	if rec, err := s.GetDocumentRecord(ctx, me.OrgID, live.ID); err != nil || rec == nil {
+		t.Errorf("own live record = %v, %v", rec, err)
+	}
+	if ins, err := s.GetInsightByDocumentID(ctx, me.OrgID, live.ID); err != nil || ins == nil {
+		t.Errorf("own live insight = %v, %v", ins, err)
+	}
+	for name, c := range map[string]struct{ org, doc string }{
+		"another organisation's": {otherOrg, live.ID},
+		"a deleted document's":   {me.OrgID, gone.ID},
+		"a deleted patient's":    {me.OrgID, ofGone.ID},
+	} {
+		if rec, err := s.GetDocumentRecord(ctx, c.org, c.doc); err != nil || rec != nil {
+			t.Errorf("%s record = %v, %v; want nil", name, rec, err)
+		}
+		if ins, err := s.GetInsightByDocumentID(ctx, c.org, c.doc); err != nil || ins != nil {
+			t.Errorf("%s insight = %v, %v; want nil", name, ins, err)
+		}
 	}
 }
 

@@ -105,7 +105,7 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 	if doc == nil {
 		return
 	}
-	rec, err := s.db.GetDocumentRecord(ctx, docID)
+	rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), docID)
 	if err != nil {
 		log.Printf("GetDocumentRecord error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -115,7 +115,7 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 		http.Error(w, "this document has no record yet", http.StatusNotFound)
 		return
 	}
-	ins, err := s.db.GetInsightByDocumentID(ctx, docID)
+	ins, err := s.db.GetInsightByDocumentID(ctx, callerOrg(ctx), docID)
 	if err != nil {
 		log.Printf("GetInsightByDocumentID error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)

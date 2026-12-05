@@ -136,8 +136,8 @@ func TestApplyReviewStoresTheRecordTheRowAndTheAuditEventTogether(t *testing.T) 
 	if !updated.Equal(reviewed) {
 		t.Errorf("updated_at = %v", updated)
 	}
-	rec, _ := s.GetDocumentRecord(ctx, d.ID)
-	ins, _ := s.GetInsightByDocumentID(ctx, d.ID)
+	rec, _ := s.GetDocumentRecord(ctx, docOrg(t, s, d.ID), d.ID)
+	ins, _ := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID)
 	if string(rec.Record) != `{"reviewed": true, "schema_version": 1}` || ins.Status != "needs_review" ||
 		ins.HTMLInsights != "<p>new</p>" {
 		t.Errorf("record = %s, insight = %+v", rec.Record, ins)
@@ -225,7 +225,7 @@ func TestAReviewedDocumentIsQueuedUntilSignedOff(t *testing.T) {
 	if err := signOff(reviewed); err != nil {
 		t.Fatal(err)
 	}
-	if ins, _ := s.GetInsightByDocumentID(ctx, d.ID); ins.Status != "verified" {
+	if ins, _ := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID); ins.Status != "verified" {
 		t.Errorf("status = %s", ins.Status)
 	}
 }
@@ -249,7 +249,7 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 		At: at.Add(time.Minute)}, ev(me.OrgID, me.ID, "field_confirmed")); err != nil {
 		t.Fatal(err)
 	}
-	if ins, _ := s.GetInsightByDocumentID(ctx, d.ID); ins.Status != "checks_passed" {
+	if ins, _ := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID); ins.Status != "checks_passed" {
 		t.Fatalf("status after a review = %s", ins.Status)
 	}
 
@@ -263,13 +263,13 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	if err := s.SignOff(ctx, me.OrgID, d.ID, at, done, ev(me.OrgID, me.ID, "document_signed_off")); !errors.Is(err, ErrReviewConflict) {
 		t.Errorf("a stale sign-off: err = %v", err)
 	}
-	if ins, _ := s.GetInsightByDocumentID(ctx, d.ID); ins.Status != "checks_passed" {
+	if ins, _ := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID); ins.Status != "checks_passed" {
 		t.Fatalf("status after a stale sign-off = %s", ins.Status)
 	}
 	if err := s.SignOff(ctx, me.OrgID, d.ID, at.Add(time.Minute), done, ev(me.OrgID, me.ID, "document_signed_off")); err != nil {
 		t.Fatal(err)
 	}
-	ins, _ := s.GetInsightByDocumentID(ctx, d.ID)
+	ins, _ := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID)
 	if ins.Status != "verified" || ins.UpdatedAt == nil || !ins.UpdatedAt.Equal(done) {
 		t.Errorf("insight = %+v", ins)
 	}

@@ -93,7 +93,7 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 		} else {
 			inc("missing_files")
 		}
-		rec, err := s.db.GetDocumentRecord(ctx, doc.ID)
+		rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), doc.ID)
 		if err != nil {
 			log.Printf("export of patient %s: record of %s: %v", id, doc.ID, err)
 			http.Error(w, "internal error", http.StatusInternalServerError)

@@ -860,11 +860,14 @@ func (f *fakeStore) SoftDeleteDocument(_ context.Context, orgID, docID, deletedB
 	return true, nil
 }
 
-func (f *fakeStore) GetInsightByDocumentID(_ context.Context, docID string) (*db.Insight, error) {
+func (f *fakeStore) GetInsightByDocumentID(_ context.Context, orgID, docID string) (*db.Insight, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
 		return nil, f.failWith
+	}
+	if f.documentIn(orgID, docID) == nil {
+		return nil, nil // the SQL joins the live document and patient of orgID
 	}
 	if ins, ok := f.insights[docID]; ok {
 		copied := *ins
@@ -873,11 +876,14 @@ func (f *fakeStore) GetInsightByDocumentID(_ context.Context, docID string) (*db
 	return nil, nil
 }
 
-func (f *fakeStore) GetDocumentRecord(_ context.Context, docID string) (*db.DocumentRecord, error) {
+func (f *fakeStore) GetDocumentRecord(_ context.Context, orgID, docID string) (*db.DocumentRecord, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
 		return nil, f.failWith
+	}
+	if f.documentIn(orgID, docID) == nil {
+		return nil, nil // the SQL joins the live document and patient of orgID
 	}
 	if rec, ok := f.records[docID]; ok {
 		copied := *rec

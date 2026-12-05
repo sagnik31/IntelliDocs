@@ -60,7 +60,7 @@ func TestAnAuditSampleIsQueuedReviewedAsAnAuditAndFinished(t *testing.T) {
 	}
 	// A review leaves it checks_passed, and it can't be signed off while
 	// its audit is open.
-	if ins, _ := s.GetInsightByDocumentID(ctx, d.ID); ins == nil || ins.Status != "checks_passed" {
+	if ins, _ := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID); ins == nil || ins.Status != "checks_passed" {
 		t.Errorf("insight after a review = %+v", ins)
 	}
 	if err := s.SignOff(ctx, me.OrgID, d.ID, sampled, sampled, ev(me.OrgID, me.ID, "document_signed_off")); !errors.Is(err, ErrAuditBeforeSignOff) {
@@ -112,7 +112,7 @@ VALUES ($1, $2, $3, 'confirm', true, $4, $5)`, d.ID, run, item, me.ID, sampled.A
 	if queue, _ = s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true}); len(queue) != 0 {
 		t.Errorf("a finished audit is still queued: %+v", queue)
 	}
-	if ins, _ := s.GetInsightByDocumentID(ctx, d.ID); ins == nil || ins.Status != "verified" {
+	if ins, _ := s.GetInsightByDocumentID(ctx, docOrg(t, s, d.ID), d.ID); ins == nil || ins.Status != "verified" {
 		t.Errorf("a finished audit did not verify the document: %+v", ins)
 	}
 	var finished, escaped bool

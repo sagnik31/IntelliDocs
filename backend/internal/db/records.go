@@ -18,17 +18,21 @@ type DocumentRecord struct {
 	UpdatedAt     time.Time
 }
 
-// GetDocumentRecord returns the record of a document, or (nil, nil) when
-// the document has none yet. Callers check ownership first.
-func (s *Store) GetDocumentRecord(ctx context.Context, docID string) (*DocumentRecord, error) {
+// GetDocumentRecord returns the record of a live document of a live patient
+// of the organisation, or (nil, nil) when there is no such document or it
+// has no record yet. The organisation is checked in the SQL, not only by the
+// caller's earlier GetDocument. See docs/adr/0008-patient-data-protection.md.
+func (s *Store) GetDocumentRecord(ctx context.Context, orgID, docID string) (*DocumentRecord, error) {
 	const q = `
-SELECT document_id, schema_version, record, run_id::text, updated_at
-FROM document_records
-WHERE document_id = $1;
+SELECT r.document_id, r.schema_version, r.record, r.run_id::text, r.updated_at
+FROM document_records r
+JOIN documents d ON d.id = r.document_id
+JOIN patients p ON p.id = d.patient_id
+WHERE r.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL;
 `
 	var r DocumentRecord
 	var raw []byte
-	err := s.pool.QueryRow(ctx, q, docID).Scan(
+	err := s.pool.QueryRow(ctx, q, docID, orgID).Scan(
 		&r.DocumentID, &r.SchemaVersion, &raw, &r.RunID, &r.UpdatedAt,
 	)
 	if err == pgx.ErrNoRows {

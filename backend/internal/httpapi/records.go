@@ -63,7 +63,7 @@ func (s *Server) handleGetDocumentRecord(w http.ResponseWriter, r *http.Request,
 		return
 	}
 
-	rec, err := s.db.GetDocumentRecord(ctx, docID)
+	rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), docID)
 	if err != nil {
 		log.Printf("GetDocumentRecord error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -74,7 +74,7 @@ func (s *Server) handleGetDocumentRecord(w http.ResponseWriter, r *http.Request,
 		return
 	}
 
-	ins, err := s.db.GetInsightByDocumentID(ctx, docID)
+	ins, err := s.db.GetInsightByDocumentID(ctx, callerOrg(ctx), docID)
 	if err != nil {
 		log.Printf("GetInsightByDocumentID error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)

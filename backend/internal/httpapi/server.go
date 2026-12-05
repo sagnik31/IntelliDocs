@@ -72,8 +72,8 @@ type Store interface {
 	GetDocument(ctx context.Context, orgID, docID string) (*db.Document, error)
 	ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]db.Document, error)
 	SoftDeleteDocument(ctx context.Context, orgID, docID, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
-	GetInsightByDocumentID(ctx context.Context, docID string) (*db.Insight, error)
-	GetDocumentRecord(ctx context.Context, docID string) (*db.DocumentRecord, error)
+	GetInsightByDocumentID(ctx context.Context, orgID, docID string) (*db.Insight, error)
+	GetDocumentRecord(ctx context.Context, orgID, docID string) (*db.DocumentRecord, error)
 	GetOpenAudit(ctx context.Context, docID string) (*db.OpenAudit, error)
 
 	GetProcessing(ctx context.Context, docID string) (*db.ProcessingRun, error)
@@ -678,6 +678,15 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// callerOrg is the signed-in caller's organisation, or "" (which no query
+// matches) when there is none.
+func callerOrg(ctx context.Context) string {
+	if p, ok := principalFromContext(ctx); ok && p != nil {
+		return p.OrgID
+	}
+	return ""
+}
+
 // loadDocument returns a live document of the caller's organisation, or
 // answers 404 (or 500) and returns nil. Every document route starts here,
 // so a document of another organisation is never found.
@@ -748,7 +757,7 @@ func (s *Server) handleGetDocumentInsight(w http.ResponseWriter, r *http.Request
 	}
 
 	// 2) Try to fetch insight for this document
-	ins, err := s.db.GetInsightByDocumentID(ctx, docID)
+	ins, err := s.db.GetInsightByDocumentID(ctx, callerOrg(ctx), docID)
 	if err != nil {
 		log.Printf("GetInsightByDocumentID error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
