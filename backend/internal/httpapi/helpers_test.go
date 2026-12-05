@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -1021,18 +1022,29 @@ func (f *fakeStore) StepOfDocument(_ context.Context, docID, stepID string) (boo
 	return false, false, nil
 }
 
-// ListOrgRuns answers from orgRuns, before `before` when set.
-func (f *fakeStore) ListOrgRuns(_ context.Context, orgID string, before *time.Time) ([]db.OrgRun, error) {
+// ListOrgRuns answers from orgRuns, newest first, after before when set.
+func (f *fakeStore) ListOrgRuns(_ context.Context, orgID string, before *db.RunCursor) ([]db.OrgRun, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
 		return nil, f.failWith
 	}
+	runs := slices.Clone(f.orgRuns[orgID])
+	slices.SortFunc(runs, func(a, b db.OrgRun) int {
+		if c := b.StartedAt.Compare(a.StartedAt); c != 0 {
+			return c
+		}
+		return strings.Compare(b.RunID, a.RunID)
+	})
 	out := []db.OrgRun{}
-	for _, r := range f.orgRuns[orgID] {
-		if before == nil || r.StartedAt.Before(*before) {
+	for _, r := range runs {
+		if before == nil || r.StartedAt.Before(before.StartedAt) ||
+			(before.RunID != "" && r.StartedAt.Equal(before.StartedAt) && r.RunID < before.RunID) {
 			out = append(out, r)
 		}
+	}
+	if len(out) > db.MaxRunsPage {
+		out = out[:db.MaxRunsPage]
 	}
 	return out, nil
 }

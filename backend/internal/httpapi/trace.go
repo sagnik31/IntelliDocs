@@ -97,24 +97,35 @@ func (s *Server) handleGetTrace(w http.ResponseWriter, r *http.Request, docID st
 	})
 }
 
-// ----- GET /admin/runs[?before=<RFC 3339 time>] -----
+// ----- GET /admin/runs[?before=<RFC 3339 time>[&before_run=<run id>]] -----
 
 type runsPage struct {
-	Runs       []db.OrgRun `json:"runs"`
-	NextBefore *time.Time  `json:"next_before"` // pass as ?before= for older runs
+	Runs []db.OrgRun `json:"runs"`
+	// For older runs, pass as ?before= and ?before_run=: the last run's
+	// start and id, so runs that started together aren't skipped.
+	NextBefore    *time.Time `json:"next_before"`
+	NextBeforeRun *string    `json:"next_before_run"`
 }
 
 // handleListRuns lists the organisation's runs, newest first, without
 // any document, patient or content.
 func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request) {
-	var before *time.Time
-	if v := r.URL.Query().Get("before"); v != "" {
+	var before *db.RunCursor
+	q := r.URL.Query()
+	if v := q.Get("before"); v != "" {
 		t, err := time.Parse(time.RFC3339Nano, v)
 		if err != nil {
 			http.Error(w, "before must be a time (RFC 3339)", http.StatusBadRequest)
 			return
 		}
-		before = &t
+		before = &db.RunCursor{StartedAt: t}
+	}
+	if v := q.Get("before_run"); v != "" {
+		if before == nil || !validUUID(v) {
+			http.Error(w, "before_run must be a run id, with before", http.StatusBadRequest)
+			return
+		}
+		before.RunID = v
 	}
 	p, _ := principalFromContext(r.Context())
 	runs, err := s.db.ListOrgRuns(r.Context(), p.OrgID, before)
@@ -132,8 +143,8 @@ func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request) {
 		page.Runs = []db.OrgRun{}
 	}
 	if len(runs) == db.MaxRunsPage {
-		last := runs[len(runs)-1].StartedAt
-		page.NextBefore = &last
+		last := runs[len(runs)-1]
+		page.NextBefore, page.NextBeforeRun = &last.StartedAt, &last.RunID
 	}
 	writeJSON(w, http.StatusOK, page)
 }

@@ -11,17 +11,17 @@ import { codeLine, runLine } from "../record/trace.js";
 
 function RunsPage() {
   const [runs, setRuns] = useState([]);
-  const [nextBefore, setNextBefore] = useState(null);
+  const [next, setNext] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const load = useCallback(async (before) => {
+  const load = useCallback(async (cursor) => {
     setLoading(true);
     setError(null);
     try {
-      const page = await fetchRuns(before);
-      setRuns((prev) => (before ? [...prev, ...page.runs] : page.runs));
-      setNextBefore(page.next_before);
+      const page = await fetchRuns(cursor);
+      setRuns((prev) => (cursor ? [...prev, ...page.runs] : page.runs));
+      setNext(page.next_before ? { before: page.next_before, beforeRun: page.next_before_run } : null);
     } catch (err) {
       setError(err);
     } finally {
@@ -73,8 +73,8 @@ function RunsPage() {
 
       {loading && <p className="text-sm text-slate-600 mt-3">Loading...</p>}
       {!loading && runs.length === 0 && !error && <p className="text-sm text-slate-500 mt-3">No runs yet.</p>}
-      {!loading && nextBefore && (
-        <button type="button" onClick={() => load(nextBefore)} className="mt-4 text-sm text-blue-600 hover:underline">
+      {!loading && next && (
+        <button type="button" onClick={() => load(next)} className="mt-4 text-sm text-blue-600 hover:underline">
           Older runs
         </button>
       )}

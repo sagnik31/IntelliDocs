@@ -123,7 +123,7 @@ func TestAdminsSeeTheOrganisationsRunsWithoutContent(t *testing.T) {
 	if err != nil || len(runs) != 1 || runs[0].RunID != run || runs[0].Steps != 5 {
 		t.Fatalf("runs = %+v %v", runs, err)
 	}
-	if later, err := s.ListOrgRuns(ctx, me.OrgID, &t0); err != nil || len(later) != 0 {
+	if later, err := s.ListOrgRuns(ctx, me.OrgID, &RunCursor{StartedAt: t0}); err != nil || len(later) != 0 {
 		t.Errorf("before the first run: %+v %v", later, err)
 	}
 	r, steps, err := s.GetOrgRun(ctx, me.OrgID, run)
@@ -170,5 +170,55 @@ func TestADeletedDocumentsRunsLeaveBothViews(t *testing.T) {
 	}
 	if tr, _, err := s.GetDocumentTrace(ctx, d.ID, ""); err != nil || len(tr.Runs) != 0 {
 		t.Errorf("trace = %+v %v", tr, err)
+	}
+}
+
+// Walking the pages returns every run once, even when the page boundary
+// falls among runs that started at the same moment.
+func TestRunPagesSplitRunsThatStartedTogether(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	d := mustDocument(t, s, mustPatient(t, s, me.OrgID, me.ID, "SH-1"), me, "a.pdf")
+	t0 := time.Date(2026, 11, 16, 9, 0, 0, 0, time.UTC)
+	// The newest MaxRunsPage-5 runs start a second apart; the 6 oldest share
+	// one moment, so the first page ends inside that group.
+	if _, err := s.pool.Exec(ctx, `
+INSERT INTO pipeline_runs (document_id, graph_version, started_at)
+SELECT $1, 'document-graph-4',
+       CASE WHEN i <= 6 THEN $2::timestamptz ELSE $2::timestamptz + (i * interval '1 second') END
+FROM generate_series(1, $3::int) AS i`, d.ID, t0, MaxRunsPage+1); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]int{}
+	var before *RunCursor
+	for pages := 0; ; pages++ {
+		if pages > 3 {
+			t.Fatal("the pages never end")
+		}
+		runs, err := s.ListOrgRuns(ctx, me.OrgID, before)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range runs {
+			seen[r.RunID]++
+		}
+		if len(runs) < MaxRunsPage {
+			break
+		}
+		last := runs[len(runs)-1]
+		before = &RunCursor{StartedAt: last.StartedAt, RunID: last.RunID}
+	}
+	if len(seen) != MaxRunsPage+1 {
+		t.Errorf("saw %d runs of %d", len(seen), MaxRunsPage+1)
+	}
+	for id, n := range seen {
+		if n != 1 {
+			t.Errorf("run %s listed %d times", id, n)
+		}
+	}
+	// A time alone still pages as before.
+	if runs, err := s.ListOrgRuns(ctx, me.OrgID, &RunCursor{StartedAt: t0.Add(time.Second)}); err != nil || len(runs) != 6 {
+		t.Errorf("before a time: %d runs, %v", len(runs), err)
 	}
 }

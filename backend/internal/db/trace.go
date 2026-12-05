@@ -219,14 +219,32 @@ func scanOrgRun(row interface{ Scan(...any) error }) (OrgRun, error) {
 	return r, err
 }
 
-// ListOrgRuns returns an organisation's runs, newest first, started before
-// `before` when it is set, at most MaxRunsPage.
-func (s *Store) ListOrgRuns(ctx context.Context, orgID string, before *time.Time) ([]OrgRun, error) {
+// RunCursor is where a page of runs ends: the last run's start and id.
+// Without the id, a page starts before the time, as it once did.
+type RunCursor struct {
+	StartedAt time.Time
+	RunID     string
+}
+
+// ListOrgRuns returns an organisation's runs, newest first, after before in
+// that order when it is set, at most MaxRunsPage. The order and the cursor
+// both take the run id after the start, so runs that started at the same
+// moment are split across pages without any being skipped.
+func (s *Store) ListOrgRuns(ctx context.Context, orgID string, before *RunCursor) ([]OrgRun, error) {
+	var at *time.Time
+	var run *string
+	if before != nil {
+		at = &before.StartedAt
+		if before.RunID != "" {
+			run = &before.RunID
+		}
+	}
 	rows, err := s.pool.Query(ctx, `SELECT `+orgRunColumns+`
 FROM org_pipeline_runs
-WHERE org_id = $1 AND ($2::timestamptz IS NULL OR started_at < $2)
+WHERE org_id = $1 AND ($2::timestamptz IS NULL OR started_at < $2
+                       OR ($3::uuid IS NOT NULL AND started_at = $2 AND run_id < $3))
 ORDER BY started_at DESC, run_id DESC
-LIMIT $3`, orgID, before, MaxRunsPage)
+LIMIT $4`, orgID, at, run, MaxRunsPage)
 	if err != nil {
 		return nil, err
 	}

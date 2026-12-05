@@ -164,9 +164,17 @@ export function fetchAuditEvents(filters = {}) {
 }
 
 // The organisation's pipeline runs, newest first, with no content:
-// { runs, next_before }. Pass next_before as before for older runs.
-export function fetchRuns(before) {
-  return apiRequest(`/admin/runs${before ? `?before=${encodeURIComponent(before)}` : ""}`);
+// { runs, next_before, next_before_run }. For older runs pass the cursor
+// { before: next_before, beforeRun: next_before_run }: both, so runs that
+// started at the same moment are not skipped.
+export function fetchRuns(cursor) {
+  const params = new URLSearchParams();
+  if (cursor?.before) {
+    params.set("before", cursor.before);
+    if (cursor.beforeRun) params.set("before_run", cursor.beforeRun);
+  }
+  const query = params.toString();
+  return apiRequest(`/admin/runs${query ? `?${query}` : ""}`);
 }
 
 // One of the organisation's runs and how each step went: { run, steps }.

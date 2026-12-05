@@ -79,7 +79,7 @@ type Store interface {
 	GetProcessing(ctx context.Context, docID string) (*db.ProcessingRun, error)
 	GetDocumentTrace(ctx context.Context, docID, runID string) (*db.DocumentTrace, bool, error)
 	StepOfDocument(ctx context.Context, docID, stepID string) (found, replayable bool, err error)
-	ListOrgRuns(ctx context.Context, orgID string, before *time.Time) ([]db.OrgRun, error)
+	ListOrgRuns(ctx context.Context, orgID string, before *db.RunCursor) ([]db.OrgRun, error)
 	GetOrgRun(ctx context.Context, orgID, runID string) (*db.OrgRun, []db.OrgStep, error)
 
 	// Clinician review (review.go)

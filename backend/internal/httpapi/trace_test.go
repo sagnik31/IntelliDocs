@@ -2,7 +2,9 @@ package httpapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/url"
 	"sort"
 	"strings"
 	"testing"
@@ -233,6 +235,39 @@ func TestRunsAreTheOrganisationsAndOnlyForAdmins(t *testing.T) {
 	for _, path := range []string{"/admin/runs", "/admin/runs/" + run2} {
 		if rec := e.do(http.MethodGet, path, admin, nil, ""); rec.Code != http.StatusInternalServerError {
 			t.Errorf("audit failure %s: %d", path, rec.Code)
+		}
+	}
+}
+
+// A full page names its last run's start and id; passing both back lists
+// the runs after it, including those that started at the same moment.
+func TestTheRunsCursorCarriesTheLastRunsId(t *testing.T) {
+	e := newTestEnv(t)
+	_, admin := e.loginWith("admin@hospital.test", db.RoleAdmin)
+	t0 := time.Date(2026, 11, 16, 9, 0, 0, 0, time.UTC)
+	var runs []db.OrgRun
+	for i := 0; i < db.MaxRunsPage+3; i++ {
+		runs = append(runs, db.OrgRun{RunID: fmt.Sprintf("00000000-0000-4000-8000-%012d", i), StartedAt: t0})
+	}
+	e.store.orgRuns["org-1"] = runs
+	type page struct {
+		Runs          []db.OrgRun `json:"runs"`
+		NextBefore    *time.Time  `json:"next_before"`
+		NextBeforeRun *string     `json:"next_before_run"`
+	}
+	first := decodeJSON[page](t, e.do(http.MethodGet, "/admin/runs", admin, nil, ""))
+	if len(first.Runs) != db.MaxRunsPage || first.NextBefore == nil || first.NextBeforeRun == nil ||
+		*first.NextBeforeRun != first.Runs[len(first.Runs)-1].RunID {
+		t.Fatalf("first page: %d runs, cursor %v %v", len(first.Runs), first.NextBefore, first.NextBeforeRun)
+	}
+	q := "/admin/runs?before=" + url.QueryEscape(first.NextBefore.Format(time.RFC3339Nano)) + "&before_run=" + *first.NextBeforeRun
+	second := decodeJSON[page](t, e.do(http.MethodGet, q, admin, nil, ""))
+	if len(second.Runs) != 3 || second.NextBefore != nil || second.NextBeforeRun != nil {
+		t.Errorf("second page: %d runs, cursor %v %v", len(second.Runs), second.NextBefore, second.NextBeforeRun)
+	}
+	for _, bad := range []string{"/admin/runs?before_run=" + runs[0].RunID, "/admin/runs?before=2026-11-16T09:00:00Z&before_run=nope"} {
+		if rec := e.do(http.MethodGet, bad, admin, nil, ""); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: %d", bad, rec.Code)
 		}
 	}
 }
