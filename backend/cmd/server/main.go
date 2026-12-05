@@ -30,7 +30,7 @@ func main() {
 	}
 	defer store.Close()
 
-	if err := os.MkdirAll(cfg.uploadsDir, 0o755); err != nil {
+	if err := httpapi.PrepareUploadsDir(cfg.uploadsDir); err != nil {
 		log.Fatalf("failed to create uploads directory: %v", err)
 	}
 

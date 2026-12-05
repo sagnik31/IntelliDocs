@@ -375,7 +375,7 @@ func (s *Server) handleUploadDocument(w http.ResponseWriter, r *http.Request, pa
 		return
 	}
 
-	dst, err := os.OpenFile(storagePath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	dst, err := os.OpenFile(storagePath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		http.Error(w, "failed to save file", http.StatusInternalServerError)
 		return

@@ -4,7 +4,7 @@ This page maps every place a document's content enters, is stored and is deleted
 
 ## Where content enters
 
-1. **Upload** (Go backend, `POST /patients/{id}/documents`). The file is written under `UPLOADS_DIR` with a random name, and a `documents` row records its path, its original name and its SHA-256. The path and the hash are never sent to clients.
+1. **Upload** (Go backend, `POST /patients/{id}/documents`). The file is written under `UPLOADS_DIR` with a random name, and a `documents` row records its path, its original name and its SHA-256. The path and the hash are never sent to clients. On Linux and macOS the directory is mode 0700 and each file 0600 (a wider directory left by an earlier version is narrowed at start), so the API and the AI service must run as the same account; on Windows the user profile's permissions do this.
 2. **Processing** (AI service, a document job). Pages are rendered in memory and sent to the configured models with the prompts: local Ollama models by default, when nothing leaves the machine. A model configured off this machine is sent a document only when it is known to be synthetic, and the service won't start with one outside a declared synthetic development deployment (see [0005](adr/0005-local-models-with-fallback.md)).
 
 ## Where content is stored
