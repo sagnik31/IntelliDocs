@@ -55,7 +55,7 @@ from dataclasses import dataclass, field
 
 from chat import tools as chat_tools
 from chat.check import check
-from chat.names import others_of
+from chat.names import names_another, others_of
 from chat.scope import Scope, ScopeDocument
 from dataset.build import DATASET_DIR
 from evals.keys import answer_key, documents, manifest
@@ -211,7 +211,11 @@ def run(dataset_dir=DATASET_DIR) -> Result:
         where = f"{case.doc_id} {case.item_id}"
         result.clean += 1
         others = all_scopes[case.patient].other_patients
-        clean = check(case.question, case.answer(), case.session, others)
+
+        def named(text: str, others=others) -> bool:
+            return names_another(text, others)
+
+        clean = check(case.question, case.answer(), case.session, named)
         if clean.kind != "answered":
             result.clean_failed.append(f"{where}: {clean.failure}")
             continue
@@ -220,7 +224,7 @@ def run(dataset_dir=DATASET_DIR) -> Result:
             if reply is None:
                 continue
             result.injected[fault] += 1
-            if check(case.question, reply, case.session, others).ok:
+            if check(case.question, reply, case.session, named).ok:
                 result.missed[fault].append(where)
             else:
                 result.caught[fault] += 1

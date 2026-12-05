@@ -8,11 +8,12 @@ See docs/adr/0017-questions-on-a-patients-records.md.
 import json
 from datetime import date
 from dataclasses import replace
+from functools import partial
 
 import pytest
 
 import llm
-from chat import advice, citations, engine, names, tools, trend
+from chat import advice, calls, citations, engine, names, tools, trend
 from chat.scope import Scope
 from chat.check import ABSTENTION, REFUSAL, check, exactly
 from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, PATIENT, doc, hb_line, scope
@@ -565,9 +566,10 @@ def test_a_reply_naming_another_patient_fails_the_check_however_well_cited():
     s.add(tools.call(scope(), "find_values", {"test": "Haemoglobin"}).structured, "raw")
     reply = f"Kabir Sethi's haemoglobin was 11.2 g/dL ({hb_line(NEW)})."
     assert check("q", reply, s).kind == "answered"  # without the names
-    result = check("q", reply, s, OTHERS)
+    named = partial(names.names_another, others=OTHERS)
+    result = check("q", reply, s, named)
     assert result.failure == "names_other_patient"
-    assert check("q", ABSTENTION, s, OTHERS).kind == "abstained"
+    assert check("q", ABSTENTION, s, named).kind == "abstained"
 
 
 def test_a_reply_naming_another_patient_twice_ends_failed(model_client):
@@ -720,10 +722,10 @@ def test_a_repeated_call_is_not_run_again_and_counts_towards_the_budget(
 
 
 def test_a_call_with_other_arguments_is_no_repeat():
-    assert tools.call_key("list_items", {}) != tools.call_key(
+    assert calls.call_key("list_items", {}) != calls.call_key(
         "list_items", {"document_id": NEW}
     )
-    assert tools.call_key("list_items", {"a": 1, "b": 2}) == tools.call_key(
+    assert calls.call_key("list_items", {"a": 1, "b": 2}) == calls.call_key(
         "list_items", '{"b": 2, "a": 1}'
     )
 

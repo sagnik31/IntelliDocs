@@ -26,10 +26,9 @@ values. See docs/adr/0017-questions-on-a-patients-records.md.
 
 import re
 from dataclasses import dataclass, field
-from collections.abc import Sequence
+from collections.abc import Callable
 from typing import Literal
 
-from chat.names import names_another
 from tools.answers import Session, citations_in, unknown_numbers
 
 ABSTENTION = "The records hold no answer."
@@ -76,15 +75,16 @@ def check(
     question: str,
     reply: str,
     session: Session,
-    others: Sequence[str] = (),
+    names_another: Callable[[str], bool] = lambda text: False,
     *,
     refusal: str = REFUSAL,
 ) -> CheckResult:
-    """`others`: the organisation's other patients' full names (Scope).
+    """`names_another`: the pack's rule that a text names someone outside
+    the scope (chat/kit.py), bound to the scope.
     `refusal`: the pack's refusal sentence (chat/kit.py)."""
     if not reply.strip():
         return CheckResult(None, "empty")
-    if names_another(reply, others):
+    if names_another(reply):
         return CheckResult(None, "names_other_patient")
     if exactly(reply, ABSTENTION):
         if not session.reads:

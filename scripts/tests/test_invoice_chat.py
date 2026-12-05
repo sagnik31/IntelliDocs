@@ -49,7 +49,8 @@ def test_the_scope_is_the_folders_finished_invoices_once_each():
     scope = folder()
     assert [d.document_id for d in scope.documents] == [A, B]
     assert scope.left_out == 1
-    assert scope.domain == "invoices" and scope.other_patients == ()
+    assert scope.domain == "invoices"
+    assert not invoice_chat.CHAT.names_another("Kabir Sethi's invoice", scope)
     assert scope.documents[0].describe().startswith("tax invoice, ")
 
 

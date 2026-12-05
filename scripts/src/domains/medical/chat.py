@@ -72,5 +72,10 @@ class MedicalChat:
 
         return asks_advice(question)
 
+    def names_another(self, text, scope) -> bool:
+        from chat.names import names_another
+
+        return names_another(text, scope.other_patients)
+
 
 CHAT = MedicalChat()

@@ -18,19 +18,16 @@ for the audit row. See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
 import json
-from dataclasses import dataclass, field
 from typing import Any
 
 from pydantic import Field, ValidationError, create_model
 
 import tools as shared
+from chat.calls import UUID_PATTERN, Called, parse_arguments, tool_error
 from chat.scope import TYPE_WORDS, Scope
 from tools.answers import document_answer
 from tools.base import ToolInput, _describe
 
-UUID_PATTERN = (
-    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-)
 LIST_DOCUMENTS = "list_documents"
 FIND_VALUES = "find_values"
 DOCUMENT_TOOLS = tuple(shared.TOOLS)
@@ -98,44 +95,10 @@ def specs() -> list[dict]:
     return out
 
 
-@dataclass
-class Called:
-    """One call's outcome: the answer (or error) for the model, and for code."""
-
-    tool: str  # the tool's name, or "unknown"
-    ok: bool
-    structured: dict | None  # {"citations", "result"} when ok
-    for_model: str
-    progress: str
-    documents_read: list[str] = field(default_factory=list)
-
-
-def _error(tool: str, kind: str, message: str, progress: str) -> Called:
-    text = json.dumps({"error": kind, "message": message})
-    return Called(tool, False, None, text, progress)
-
-
-def _arguments(arguments: Any) -> dict | None:
-    if isinstance(arguments, str):  # some models send JSON text
-        try:
-            arguments = json.loads(arguments)
-        except json.JSONDecodeError:
-            return None
-    return dict(arguments) if isinstance(arguments, dict) else None
-
-
-def call_key(name: str, arguments: Any) -> str:
-    """What makes two calls the same call: the tool and its arguments (as
-    parsed, key order aside; as sent, when they don't parse)."""
-    args = _arguments(arguments)
-    shown = repr(arguments) if args is None else json.dumps(args, sort_keys=True)
-    return f"{name} {shown}"
-
-
 def repeated(name: str) -> Called:
     """The answer to a call already made in this question: not run again.
     It is no read, so it grounds nothing (tools/answers.py)."""
-    return _error(
+    return tool_error(
         name if name in INPUTS else "unknown",
         "repeated_call",
         "this call was already made for this question; its result is above."
@@ -147,18 +110,18 @@ def repeated(name: str) -> Called:
 def call(scope: Scope, name: str, arguments: Any) -> Called:
     """Check a model's call against the tool's schema and run it on `scope`."""
     if name not in INPUTS:
-        return _error(
+        return tool_error(
             "unknown", "unknown_tool", "tools: " + ", ".join(NAMES), "Choosing a tool"
         )
-    args = _arguments(arguments)
+    args = parse_arguments(arguments)
     if args is None:
-        return _error(
+        return tool_error(
             name, "malformed_arguments", "arguments are not a JSON object", "Reading"
         )
     try:
         parsed = INPUTS[name].model_validate(args)
     except ValidationError as e:
-        return _error(name, "malformed_arguments", _describe(e), "Reading")
+        return tool_error(name, "malformed_arguments", _describe(e), "Reading")
     if name == LIST_DOCUMENTS:
         return _list_documents(scope)
     if name == FIND_VALUES:
@@ -199,7 +162,9 @@ def _find_values(scope: Scope, parsed) -> Called:
     )
     progress = f"Looking up one test across {len(documents)} documents"
     if not outcome.ok:
-        return _error(FIND_VALUES, outcome.error.kind, outcome.error.message, progress)
+        return tool_error(
+            FIND_VALUES, outcome.error.kind, outcome.error.message, progress
+        )
     result = outcome.output.model_dump(mode="json")
     structured = {"citations": [v["cite"] for v in result["values"]], "result": result}
     return Called(
@@ -223,7 +188,7 @@ def reading(doc) -> str:
 def _document_tool(scope: Scope, name: str, parsed) -> Called:
     wanted = parsed.document_id or scope.open_document_id
     if wanted is None:
-        return _error(
+        return tool_error(
             name,
             "malformed_arguments",
             "document_id: required here; list_documents lists them",
@@ -231,7 +196,7 @@ def _document_tool(scope: Scope, name: str, parsed) -> Called:
         )
     doc = scope.document(wanted)
     if doc is None:
-        return _error(
+        return tool_error(
             name,
             "not_found",
             "no readable document with that id; list_documents lists them",
@@ -241,7 +206,7 @@ def _document_tool(scope: Scope, name: str, parsed) -> Called:
     rest = parsed.model_dump(exclude={"document_id"}, exclude_unset=True)
     outcome = shared.invoke(shared.TOOLS, name, rest, doc.source())
     if not outcome.ok:
-        return _error(name, outcome.error.kind, outcome.error.message, progress)
+        return tool_error(name, outcome.error.kind, outcome.error.message, progress)
     structured = document_answer(
         name, doc.document_id, outcome.output.model_dump(mode="json")
     )

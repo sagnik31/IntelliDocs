@@ -29,7 +29,7 @@ from pydantic import Field, ValidationError, create_model
 
 import config
 import tools as shared
-from chat.tools import UUID_PATTERN, Called, _arguments, _error
+from chat.calls import UUID_PATTERN, Called, parse_arguments, tool_error
 from domains.invoices.record import InvoiceRecord, InvoiceType
 from tools import ToolSource
 from tools.answers import citations_in, document_answer
@@ -111,8 +111,6 @@ class InvoiceScope:
     left_out: int
     open_document_id: str | None = None
     domain: str = "invoices"
-    # No other people's names to look for: a folder is not a person.
-    other_patients: tuple[str, ...] = ()
 
     def document(self, document_id: str | None) -> InvoiceDocument | None:
         if document_id is None:
@@ -263,7 +261,7 @@ def specs() -> list[dict]:
 
 
 def repeated(name: str) -> Called:
-    return _error(
+    return tool_error(
         name if name in INPUTS else "unknown",
         "repeated_call",
         "this call was already made for this question; its result is above."
@@ -274,18 +272,18 @@ def repeated(name: str) -> Called:
 
 def call(scope: InvoiceScope, name: str, arguments: Any) -> Called:
     if name not in INPUTS:
-        return _error(
+        return tool_error(
             "unknown", "unknown_tool", "tools: " + ", ".join(NAMES), "Choosing a tool"
         )
-    args = _arguments(arguments)
+    args = parse_arguments(arguments)
     if args is None:
-        return _error(
+        return tool_error(
             name, "malformed_arguments", "arguments are not a JSON object", "Reading"
         )
     try:
         parsed = INPUTS[name].model_validate(args)
     except ValidationError as e:
-        return _error(name, "malformed_arguments", _describe(e), "Reading")
+        return tool_error(name, "malformed_arguments", _describe(e), "Reading")
     if name == LIST_INVOICES:
         return _list_invoices(scope)
     if name == FIND_INVOICE_VALUES:
@@ -406,7 +404,7 @@ def reading(doc: InvoiceDocument) -> str:
 def _document_tool(scope: InvoiceScope, name: str, parsed) -> Called:
     wanted = parsed.document_id or scope.open_document_id
     if wanted is None:
-        return _error(
+        return tool_error(
             name,
             "malformed_arguments",
             "document_id: required here; list_invoices lists them",
@@ -414,7 +412,7 @@ def _document_tool(scope: InvoiceScope, name: str, parsed) -> Called:
         )
     doc = scope.document(wanted)
     if doc is None:
-        return _error(
+        return tool_error(
             name,
             "not_found",
             "no readable invoice with that id; list_invoices lists them",
@@ -424,7 +422,7 @@ def _document_tool(scope: InvoiceScope, name: str, parsed) -> Called:
     rest = parsed.model_dump(exclude={"document_id"}, exclude_unset=True)
     outcome = shared.invoke(shared.TOOLS, name, rest, doc.source())
     if not outcome.ok:
-        return _error(name, outcome.error.kind, outcome.error.message, progress)
+        return tool_error(name, outcome.error.kind, outcome.error.message, progress)
     structured = document_answer(
         name, doc.document_id, outcome.output.model_dump(mode="json")
     )
@@ -564,6 +562,11 @@ class InvoiceChat:
 
     def asks_advice(self, question) -> bool:
         return asks_advice(question)
+
+    def names_another(self, text, scope) -> bool:
+        # A folder is not a person: no one's records are kept out of it by
+        # name, so no name is looked for.
+        return False
 
 
 CHAT = InvoiceChat()

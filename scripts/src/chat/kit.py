@@ -4,7 +4,8 @@ store.py) runs the tool loop, the budgets, the answer check and the
 outcome for any pack; the pack says what is in reach (its scope, one case
 fixed by code), which tools the model is offered, the system prompt, the
 refusal sentence and the rule that refuses advice before any model is
-asked, and how a cited answer's chips and notes are built.
+asked, the rule that a text names someone outside the scope, and how a
+cited answer's chips and notes are built.
 
 A scope names its pack by `domain`; a scope that names none is the
 medical pack's (a patient's), as before packs.
@@ -42,6 +43,14 @@ class ChatKit(Protocol):
         """Lines code adds beneath a checked answer (worked out by code)."""
 
     def asks_advice(self, question: str) -> bool: ...
+
+    def names_another(self, text: str, scope) -> bool:
+        """
+        Whether `text` names someone whose records are out of the scope (for
+        the medical pack, another patient of the organisation): a question
+        that does is abstained before any model is asked, and a reply that
+        does is never shown.
+        """
 
 
 def kit_of(scope) -> ChatKit:

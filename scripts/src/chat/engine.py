@@ -40,10 +40,9 @@ from pathlib import Path
 
 import config
 import llm
-from chat import tools
+from chat.calls import call_key
 from chat.check import ABSTENTION, REFUSAL, check, retry_message
 from chat.kit import ChatKit, kit_of
-from chat.names import names_another
 from observability.context import ModelCall, model_call_sink
 from tools.answers import Session
 
@@ -180,9 +179,10 @@ def answer(
     chat = chat or llm.chat_with_tools
     kit = kit_of(scope)
     started = clock()
-    if names_another(question, scope.other_patients):
-        # Another patient's records are never in the scope: code abstains,
-        # and no model is asked (chat/names.py).
+    if kit.names_another(question, scope):
+        # The records of anyone the question names outside the scope (for
+        # the medical pack, another patient) are never in it: code
+        # abstains, and no model is asked (chat/kit.py).
         return Outcome(status="abstained", session=Session(), kit=kit)
     if kit.asks_advice(question):
         # The chat never advises: a plain request for advice (for the
@@ -195,7 +195,7 @@ def answer(
     session = outcome.session = Session()
     counts: Counter[str] = Counter()
     read: dict[str, None] = {}
-    made: set[str] = set()  # the calls made so far (tools.call_key)
+    made: set[str] = set()  # the calls made so far (calls.call_key)
     retries = RETRIES
 
     def keep(call: ModelCall) -> None:
@@ -248,7 +248,7 @@ def answer(
                         guard()
                         if sum(counts.values()) >= MAX_TOOL_CALLS:
                             raise _Stop("timed_out", "too_many_tool_calls")
-                        key = tools.call_key(c.name, c.arguments)
+                        key = call_key(c.name, c.arguments)
                         # A call made again is not run again (a model may
                         # repeat one until the budget ends); it still
                         # counts towards the budget.
@@ -274,7 +274,7 @@ def answer(
                     question,
                     turn.content,
                     session,
-                    scope.other_patients,
+                    lambda text: kit.names_another(text, scope),
                     refusal=kit.refusal,
                 )
                 if result.ok:
