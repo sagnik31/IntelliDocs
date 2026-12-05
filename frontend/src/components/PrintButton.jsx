@@ -5,14 +5,20 @@
 // each document's state), loads it in a hidden frame that runs no script,
 // and opens the print dialog on it, which can also save it as a PDF.
 // See docs/adr/0015-patient-records-on-the-desktop.md.
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { PRINT_SANDBOX, framedDocument } from "../record/print.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 
-function PrintButton({ load, title }) {
+function PrintButton({ load, title, onBusyChange }) {
   const [html, setHtml] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+
+  // Tells the page while a print is being prepared, so it can hold back
+  // anything that would change it meanwhile.
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
 
   async function start() {
     setBusy(true);

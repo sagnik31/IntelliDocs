@@ -1,5 +1,5 @@
 // src/pages/PatientSummaryPage.jsx
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
   fetchPatient,
@@ -9,6 +9,7 @@ import {
   pollDelay,
   triggerPatientSummary,
 } from "../api/client.js";
+import { shouldReload } from "../api/reload.js";
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
@@ -27,6 +28,14 @@ function PatientSummaryPage() {
   const [error, setError] = useState(null); // starting a build failed
   const [loadError, setLoadError] = useState(null); // the summary couldn't be read
   const [starting, setStarting] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  // The patient the page shows now: a read made for another (the page moved
+  // to another patient while it was out) is dropped.
+  const shown = useRef(id);
+  shown.current = id;
+  // When the summary was last read, and whether a read is out.
+  const lastLoad = useRef(null);
+  const reading = useRef(false);
 
   const showSummary = useCallback((data) => {
     setSummary(data);
@@ -34,12 +43,17 @@ function PatientSummaryPage() {
   }, []);
 
   const loadSummary = useCallback(async () => {
+    const asked = id;
+    lastLoad.current = Date.now();
+    reading.current = true;
     try {
-      showSummary(await fetchPatientSummary(id));
+      const data = await fetchPatientSummary(asked);
+      if (shown.current === asked) showSummary(data);
     } catch (err) {
-      setLoadError(err);
+      if (shown.current === asked) setLoadError(err);
     } finally {
-      setLoading(false);
+      reading.current = false;
+      if (shown.current === asked) setLoading(false);
     }
   }, [id, showSummary]);
 
@@ -75,6 +89,39 @@ function PatientSummaryPage() {
       clearTimeout(timer);
     };
   }, [id, checking, polls, showSummary]);
+
+  // Read the summary again, quietly, when the page comes back into view: a
+  // document may have been deleted or added meanwhile (another tab, another
+  // person, the desktop). The summary shown stays until the new one is
+  // read, and nothing is read while the page is loading, polling, starting
+  // a build or preparing a print (shouldReload).
+  const busy = loading || checking || starting || printing;
+  useEffect(() => {
+    const check = async () => {
+      const visible = document.visibilityState === "visible";
+      if (!shouldReload({ visible, busy: busy || reading.current, lastLoad: lastLoad.current, now: Date.now() })) {
+        return;
+      }
+      const asked = id;
+      lastLoad.current = Date.now();
+      reading.current = true;
+      try {
+        const data = await fetchPatientSummary(asked, { background: true });
+        if (shown.current === asked) showSummary(data);
+      } catch (err) {
+        // A passing failure keeps the summary shown; a refusal is reported.
+        if (shown.current === asked && !isTransient(err)) setLoadError(err);
+      } finally {
+        reading.current = false;
+      }
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [id, busy, showSummary]);
 
   async function handleGenerate() {
     setStarting(true);
@@ -121,7 +168,11 @@ function PatientSummaryPage() {
             </p>
             <span className="flex items-start gap-2">
               {summary?.insights_html && (
-                <PrintButton load={() => fetchSummaryPrint(id)} title="Patient summary" />
+                <PrintButton
+                  load={() => fetchSummaryPrint(id)}
+                  title="Patient summary"
+                  onBusyChange={setPrinting}
+                />
               )}
               <button
                 onClick={handleGenerate}
