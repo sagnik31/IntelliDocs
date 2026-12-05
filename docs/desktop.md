@@ -74,7 +74,7 @@ Nothing is encrypted at rest beyond what Windows does for your profile; use BitL
 1. downloads `SHA256SUMS`, `SHA256SUMS.sig` and the installer into the data folder's `updates\`. A download that sends nothing for a minute, or takes more than 30 minutes in all, is given up and its partial file deleted, so a stalled connection never holds up a backup or restore,
 2. checks the signature with the project's public key, which Med-Sum carries, and then checks the installer against the signed checksum. Anything that fails a check is deleted and never run.
 3. backs up everything, as **Back up now** does. The backup is listed as "made before an update".
-4. closes Med-Sum and runs the installer silently. The installer replaces the program and starts Med-Sum again, which upgrades the database as below.
+4. closes Med-Sum, checks the installer against the signed checksum once more (one that changed since is not run), and runs it silently. The installer replaces the program and starts Med-Sum again, which upgrades the database as below.
 
 A development build, or a build made without the public key, doesn't offer updates. An update can't be undone from the app: the backup made first holds your data, and an older installer can still be run by hand ([ADR 0016](adr/0016-updates-from-the-app.md)).
 

@@ -189,12 +189,18 @@ func main() {
 		}
 		os.Exit(selftest(layout, f))
 	}
-	if installer := run(layout, f); installer != "" {
+	if installer := run(layout, f); installer.Path != "" {
 		// run has returned, so every mutex is released and the installer
-		// finds Med-Sum gone (docs/adr/0016-updates-from-the-app.md).
-		if err := desktop.StartInstaller(installer, layout.Log("update-setup.log")); err != nil {
+		// finds Med-Sum gone (docs/adr/0016-updates-from-the-app.md). It is
+		// checked against its signed checksum again first: stopping took
+		// a while since the first check.
+		err := installer.Unchanged()
+		if err == nil {
+			err = desktop.StartInstaller(installer.Path, layout.Log("update-setup.log"))
+		}
+		if err != nil {
 			desktop.Alert("Med-Sum", "Med-Sum closed to install an update, but the installer didn't start ("+err.Error()+
-				"). Start Med-Sum again from the Start menu; the update is in "+installer+".")
+				"). Start Med-Sum again from the Start menu and check for updates again.")
 		}
 	}
 }
@@ -290,8 +296,8 @@ func instanceName(dataDir string) string {
 
 // run is Med-Sum until Quit. It returns an update's checked installer
 // when the person chose to install one, for main to start once run's
-// mutexes are released; "" otherwise.
-func run(layout desktop.Layout, f flags) (installer string) {
+// mutexes are released; none otherwise.
+func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
 	desktop.AttachHiddenConsole()
 	// The window's engine reads these from the environment; the user's
 	// own variables never change the app (ADR 0014).
@@ -317,7 +323,7 @@ func run(layout desktop.Layout, f flags) (installer string) {
 		// Already running: bring its window forward rather than start again.
 		log.Printf("already running; showing its window")
 		showRunning(layout, f.open)
-		return ""
+		return desktop.Installer{}
 	}
 	if release != nil {
 		defer release()
@@ -330,9 +336,9 @@ func run(layout desktop.Layout, f flags) (installer string) {
 	var installerMu sync.Mutex
 	l := desktop.New(desktop.Options{Layout: layout, Version: version, OllamaExe: f.ollamaExe,
 		Log: log.New(log.Writer(), "", log.LstdFlags),
-		OnUpdate: func(path string) {
+		OnUpdate: func(i desktop.Installer) {
 			installerMu.Lock()
-			installer = path
+			installer = i
 			installerMu.Unlock()
 			go quit()
 		}})

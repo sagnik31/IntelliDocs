@@ -157,7 +157,7 @@ func (rs *releaseServer) serve(w http.ResponseWriter, r *http.Request) {
 
 // updateLauncher is a backup-ready launcher at 2026.12.1 that reads
 // releases from rs, and records the installer it is handed.
-func updateLauncher(t *testing.T, rs *releaseServer, pub ed25519.PublicKey) (*Launcher, *string) {
+func updateLauncher(t *testing.T, rs *releaseServer, pub ed25519.PublicKey) (*Launcher, *Installer) {
 	t.Helper()
 	r := &fakeRunner{}
 	pgTools(r, nil)
@@ -166,8 +166,8 @@ func updateLauncher(t *testing.T, rs *releaseServer, pub ed25519.PublicKey) (*La
 	l.o.UpdateURL = rs.srv.URL + "/latest"
 	l.o.UpdateKey = pub
 	l.o.UpdateClient = rs.srv.Client()
-	handed := new(string)
-	l.o.OnUpdate = func(path string) { *handed = path }
+	handed := new(Installer)
+	l.o.OnUpdate = func(i Installer) { *handed = i }
 	return l, handed
 }
 
@@ -242,8 +242,11 @@ func TestInstallUpdateChecksBacksUpAndHandsOverTheInstaller(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := filepath.Join(l.o.Layout.Updates(), "Med-Sum-Setup-2026.12.7.exe")
-	if *handed != want || readFile(t, want) != string(rs.installer) {
-		t.Fatalf("handed %q", *handed)
+	if handed.Path != want || readFile(t, want) != string(rs.installer) {
+		t.Fatalf("handed %+v", *handed)
+	}
+	if err := handed.Unchanged(); err != nil {
+		t.Fatalf("the installer just checked: %v", err)
 	}
 	backups := ListBackups(l.o.Layout)
 	if len(backups) != 1 || backups[0].Reason != "before_update" {
@@ -277,8 +280,8 @@ func TestAStalledUpdateDownloadGivesUp(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("a stalled download kept the launcher busy")
 	}
-	if *handed != "" {
-		t.Errorf("handed over %q", *handed)
+	if handed.Path != "" {
+		t.Errorf("handed over %+v", *handed)
 	}
 	entries, _ := os.ReadDir(l.o.Layout.Updates())
 	if len(entries) != 0 {
@@ -344,7 +347,7 @@ func TestAnUpdateThatFailsACheckIsNeverRun(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), c.want) {
 				t.Fatalf("%v", err)
 			}
-			if *handed != "" {
+			if handed.Path != "" {
 				t.Fatal("the installer was handed over")
 			}
 			if n := len(ListBackups(l.o.Layout)); n != 0 {
@@ -445,4 +448,35 @@ func postJSON(t *testing.T, c *http.Client, url, body string, header bool) int {
 	}
 	resp.Body.Close()
 	return resp.StatusCode
+}
+
+// The launcher stops everything and backs up between checking the
+// installer and starting it, which can take minutes: the installer is
+// checked again just before it starts, so one changed in the meantime is
+// never run.
+func TestAnInstallerChangedAfterItsCheckIsNotRun(t *testing.T) {
+	rs, pub := newReleaseServer(t)
+	l, handed := updateLauncher(t, rs, pub)
+	ctx := context.Background()
+	if err := l.CheckUpdate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.InstallUpdate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(handed.Path, []byte("not the release's installer"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := handed.Unchanged(); err == nil {
+		t.Fatal("a changed installer passed its second check")
+	}
+	if err := os.Remove(handed.Path); err != nil {
+		t.Fatal(err)
+	}
+	if err := handed.Unchanged(); err == nil {
+		t.Fatal("a missing installer passed its second check")
+	}
+	if err := (Installer{}).Unchanged(); err == nil {
+		t.Fatal("no installer passed")
+	}
 }

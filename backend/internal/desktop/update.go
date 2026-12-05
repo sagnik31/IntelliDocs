@@ -224,6 +224,37 @@ func (l *Launcher) checkUpdate(ctx context.Context) (*release, error) {
 
 func installerName(plain string) string { return "Med-Sum-Setup-" + plain + ".exe" }
 
+// Installer is an update's installer as it was checked: its path and the
+// SHA-256 the signed checksum file gave for it.
+type Installer struct {
+	Path   string
+	SHA256 string
+}
+
+// Unchanged checks the installer against its signed checksum again.
+// Between the first check and the installer's start the launcher backs
+// up and stops everything, which can take minutes; checking again just
+// before the start leaves an installer changed in that time unrun. See
+// docs/adr/0016-updates-from-the-app.md.
+func (i Installer) Unchanged() error {
+	if i.Path == "" || i.SHA256 == "" {
+		return errors.New("no checked installer")
+	}
+	f, err := os.Open(i.Path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return err
+	}
+	if hex.EncodeToString(h.Sum(nil)) != i.SHA256 {
+		return errors.New("the installer changed after it was checked, so it wasn't run")
+	}
+	return nil
+}
+
 // InstallUpdate downloads and checks the release CheckUpdate found, backs
 // up, and hands the installer to Options.OnUpdate. On any failure nothing
 // is run and Med-Sum carries on as it was.
@@ -254,7 +285,7 @@ func (l *Launcher) InstallUpdate(ctx context.Context) error {
 	// so a connection that trickles can't hold the launcher's one operation
 	// (and so every backup and restore) for ever.
 	dctx, cancel := context.WithTimeout(ctx, l.o.UpdateTimeout)
-	path, err := l.downloadUpdate(dctx, *rel)
+	path, sum, err := l.downloadUpdate(dctx, *rel)
 	timedOut := errors.Is(dctx.Err(), context.DeadlineExceeded) && ctx.Err() == nil
 	cancel()
 	if err != nil {
@@ -272,15 +303,16 @@ func (l *Launcher) InstallUpdate(ctx context.Context) error {
 	l.setUpdate(Update{State: "installing", Version: plain, Page: rel.Page,
 		Message: "Backed up to " + info.Name + ". Med-Sum closes, installs " + plain + " and starts again by itself."})
 	l.endOp("")
-	l.o.OnUpdate(path)
+	l.o.OnUpdate(Installer{Path: path, SHA256: sum})
 	return nil
 }
 
 // downloadUpdate fetches SHA256SUMS and its signature, checks the
 // signature, then fetches the installer into the data folder's updates
 // folder and checks it against the signed checksum. It returns the
-// installer's path; anything that fails a check is deleted.
-func (l *Launcher) downloadUpdate(ctx context.Context, rel release) (string, error) {
+// installer's path and that checksum; anything that fails a check is
+// deleted.
+func (l *Launcher) downloadUpdate(ctx context.Context, rel release) (path, sum string, err error) {
 	plain := strings.TrimPrefix(rel.Tag, "v")
 	name := installerName(plain)
 	sumsAsset, _ := rel.asset(sumsName)
@@ -289,17 +321,17 @@ func (l *Launcher) downloadUpdate(ctx context.Context, rel release) (string, err
 
 	var sums, sig strings.Builder
 	if err := l.fetch(ctx, sumsAsset.URL, 64<<10, &sums, nil); err != nil {
-		return "", fmt.Errorf("downloading %s: %w", sumsName, err)
+		return "", "", fmt.Errorf("downloading %s: %w", sumsName, err)
 	}
 	if err := l.fetch(ctx, sigAsset.URL, 4<<10, &sig, nil); err != nil {
-		return "", fmt.Errorf("downloading %s: %w", sigName, err)
+		return "", "", fmt.Errorf("downloading %s: %w", sigName, err)
 	}
 	if err := VerifyRelease(l.updateKey(), []byte(sums.String()), sig.String()); err != nil {
-		return "", fmt.Errorf("the release isn't signed by this project (%v), so it wasn't run", err)
+		return "", "", fmt.Errorf("the release isn't signed by this project (%v), so it wasn't run", err)
 	}
 	want, err := SumFor(sums.String(), name)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	dir := l.o.Layout.Updates()
@@ -307,12 +339,12 @@ func (l *Launcher) downloadUpdate(ctx context.Context, rel release) (string, err
 	// been installed or given up on.
 	_ = os.RemoveAll(dir)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return "", err
+		return "", "", err
 	}
 	part := filepath.Join(dir, name+".part")
 	f, err := os.OpenFile(part, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	h := sha256.New()
 	limit := int64(maxInstallerBytes)
@@ -331,18 +363,18 @@ func (l *Launcher) downloadUpdate(ctx context.Context, rel release) (string, err
 	}
 	if err != nil {
 		_ = os.Remove(part)
-		return "", fmt.Errorf("downloading the installer: %w", err)
+		return "", "", fmt.Errorf("downloading the installer: %w", err)
 	}
 	if got := hex.EncodeToString(h.Sum(nil)); got != want {
 		_ = os.Remove(part)
-		return "", errors.New("the downloaded installer doesn't match the signed checksum, so it wasn't run")
+		return "", "", errors.New("the downloaded installer doesn't match the signed checksum, so it wasn't run")
 	}
-	path := filepath.Join(dir, name)
+	path = filepath.Join(dir, name)
 	if err := os.Rename(part, path); err != nil {
 		_ = os.Remove(part)
-		return "", err
+		return "", "", err
 	}
-	return path, nil
+	return path, want, nil
 }
 
 // errStalled is why fetch gives up on a download that has stopped sending.

@@ -53,7 +53,7 @@ type Options struct {
 	// OnUpdate is handed a checked installer after the backup made before
 	// an update: it stops Med-Sum and runs the installer
 	// (docs/adr/0016-updates-from-the-app.md). nil: no updates from here.
-	OnUpdate func(installer string)
+	OnUpdate func(installer Installer)
 	// UpdateURL, UpdateKey and UpdateClient replace the latest-release
 	// address, the release key and the HTTP client: for the tests only.
 	UpdateURL    string
