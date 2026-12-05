@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1649,
     "eval_count": 14,
-    "total_duration": 34207876600,
-    "load_duration": 8889620700,
-    "prompt_eval_duration": 24112066000,
-    "eval_duration": 1146169000
+    "total_duration": 13947205600,
+    "load_duration": 19241000,
+    "prompt_eval_duration": 12728677000,
+    "eval_duration": 1188270000
    },
    "tool_calls": [
     {
@@ -38,10 +38,10 @@
    "done": {
     "prompt_eval_count": 2626,
     "eval_count": 69,
-    "total_duration": 21957012400,
-    "load_duration": 14741000,
-    "prompt_eval_duration": 15630017000,
-    "eval_duration": 6273126000
+    "total_duration": 23452948700,
+    "load_duration": 14839000,
+    "prompt_eval_duration": 16451971000,
+    "eval_duration": 6971811000
    },
    "tool_calls": [
     {
@@ -61,15 +61,15 @@
    "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
    "input": "3518face30ce0fc213476d0e66a94f126a2d1a9ed1a22a39730e5fced3774975",
    "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The Total Cholesterol result in d13_lab_report.pdf was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21).",
+   "reply": "Arjun Menon's Total Cholesterol result in d13_lab_report.pdf was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21).",
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 2906,
-    "eval_count": 61,
-    "total_duration": 10656444100,
-    "load_duration": 23368100,
-    "prompt_eval_duration": 4994006000,
-    "eval_duration": 5604824000
+    "eval_count": 65,
+    "total_duration": 12259779200,
+    "load_duration": 446771200,
+    "prompt_eval_duration": 5551163000,
+    "eval_duration": 6117476000
    },
    "tool_calls": [],
    "seed": 0

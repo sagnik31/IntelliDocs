@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1652,
     "eval_count": 14,
-    "total_duration": 15505036200,
-    "load_duration": 12648800,
-    "prompt_eval_duration": 14274919000,
-    "eval_duration": 1200579000
+    "total_duration": 19527770900,
+    "load_duration": 13328400,
+    "prompt_eval_duration": 18289406000,
+    "eval_duration": 1205669000
    },
    "tool_calls": [
     {
@@ -38,10 +38,10 @@
    "done": {
     "prompt_eval_count": 2185,
     "eval_count": 70,
-    "total_duration": 15101922700,
-    "load_duration": 9547100,
-    "prompt_eval_duration": 8497995000,
-    "eval_duration": 6579042000
+    "total_duration": 17387218200,
+    "load_duration": 9662400,
+    "prompt_eval_duration": 10348179000,
+    "eval_duration": 7018027000
    },
    "tool_calls": [
     {
@@ -66,10 +66,10 @@
    "done": {
     "prompt_eval_count": 3365,
     "eval_count": 71,
-    "total_duration": 25799116300,
-    "load_duration": 15266400,
-    "prompt_eval_duration": 18861296000,
-    "eval_duration": 6893147000
+    "total_duration": 31860060500,
+    "load_duration": 12080000,
+    "prompt_eval_duration": 24068576000,
+    "eval_duration": 7751286000
    },
    "tool_calls": [
     {
@@ -94,10 +94,10 @@
    "done": {
     "prompt_eval_count": 3823,
     "eval_count": 69,
-    "total_duration": 14810289100,
-    "load_duration": 14835200,
-    "prompt_eval_duration": 7902688000,
-    "eval_duration": 6872861000
+    "total_duration": 17281343700,
+    "load_duration": 8030600,
+    "prompt_eval_duration": 9721804000,
+    "eval_duration": 7532241000
    },
    "tool_calls": [],
    "seed": 0

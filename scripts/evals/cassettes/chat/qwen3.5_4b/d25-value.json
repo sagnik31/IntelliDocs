@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1649,
     "eval_count": 14,
-    "total_duration": 16649973400,
-    "load_duration": 12116100,
-    "prompt_eval_duration": 15451841000,
-    "eval_duration": 1175000000
+    "total_duration": 16983420700,
+    "load_duration": 11543800,
+    "prompt_eval_duration": 15831060000,
+    "eval_duration": 1124955000
    },
    "tool_calls": [
     {
@@ -38,10 +38,10 @@
    "done": {
     "prompt_eval_count": 2626,
     "eval_count": 70,
-    "total_duration": 22550835900,
-    "load_duration": 13403500,
-    "prompt_eval_duration": 16133512000,
-    "eval_duration": 6389536000
+    "total_duration": 23915327400,
+    "load_duration": 15273800,
+    "prompt_eval_duration": 16898753000,
+    "eval_duration": 6988305000
    },
    "tool_calls": [
     {
@@ -61,43 +61,15 @@
    "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
    "input": "c38ee6cdf886f31b62f177fd5cc60eb5ff689f5c12e3c990cd3fcb76235c80b5",
    "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
+   "reply": "The Haemoglobin result in d25_lab_report.pdf was 13.8 g/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:21).",
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 3387,
-    "eval_count": 70,
-    "total_duration": 21003849800,
-    "load_duration": 11951500,
-    "prompt_eval_duration": 13932004000,
-    "eval_duration": 7045264000
-   },
-   "tool_calls": [
-    {
-     "name": "get_item",
-     "arguments": {
-      "item_id": "obs-1",
-      "document_id": "ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1cf67c3eb0d1c32560f1433ff164e605b8f20fced6f60036442d909fc48c0754",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "b7480ee893fa8bf96bd17dd04a75b90548a8a14bf6a958f2485d51681cea065e",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "Arjun Menon's Haemoglobin result in d25_lab_report.pdf was 13.8 g/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:21).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3858,
-    "eval_count": 67,
-    "total_duration": 15277502400,
-    "load_duration": 12843400,
-    "prompt_eval_duration": 8631420000,
-    "eval_duration": 6615242000
+    "eval_count": 63,
+    "total_duration": 19893504200,
+    "load_duration": 11104300,
+    "prompt_eval_duration": 13593237000,
+    "eval_duration": 6271130000
    },
    "tool_calls": [],
    "seed": 0

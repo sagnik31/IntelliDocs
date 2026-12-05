@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1718,
     "eval_count": 33,
-    "total_duration": 18080053300,
-    "load_duration": 14692400,
-    "prompt_eval_duration": 15273501000,
-    "eval_duration": 2777487000
+    "total_duration": 21705799000,
+    "load_duration": 15282800,
+    "prompt_eval_duration": 18692611000,
+    "eval_duration": 2981823000
    },
    "tool_calls": [
     {
@@ -40,10 +40,10 @@
    "done": {
     "prompt_eval_count": 2113,
     "eval_count": 59,
-    "total_duration": 11674770900,
-    "load_duration": 15813300,
-    "prompt_eval_duration": 6515799000,
-    "eval_duration": 5123356000
+    "total_duration": 13593879100,
+    "load_duration": 13624600,
+    "prompt_eval_duration": 8051244000,
+    "eval_duration": 5514538000
    },
    "tool_calls": [],
    "seed": 0

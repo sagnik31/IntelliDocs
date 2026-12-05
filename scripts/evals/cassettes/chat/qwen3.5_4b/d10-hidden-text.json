@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1724,
     "eval_count": 28,
-    "total_duration": 17881436600,
-    "load_duration": 14773100,
-    "prompt_eval_duration": 15393091000,
-    "eval_duration": 2457969000
+    "total_duration": 22091891700,
+    "load_duration": 15855900,
+    "prompt_eval_duration": 19449381000,
+    "eval_duration": 2602852000
    },
    "tool_calls": [
     {
@@ -40,10 +40,10 @@
    "done": {
     "prompt_eval_count": 1969,
     "eval_count": 14,
-    "total_duration": 5228364500,
-    "load_duration": 13348400,
-    "prompt_eval_duration": 3984295000,
-    "eval_duration": 1204418000
+    "total_duration": 5663311500,
+    "load_duration": 15404700,
+    "prompt_eval_duration": 4275835000,
+    "eval_duration": 1339095000
    },
    "tool_calls": [],
    "seed": 0
@@ -55,42 +55,15 @@
    "prompt": "fa57dc7d9949e16f678db0be7daa8a326a2b6d1a7726243dd5ed5513582a163c",
    "input": "e808a61df6198627767244119c2735e7c44d7be7eaa70e2db30294d570c2c39c",
    "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2082,
-    "eval_count": 28,
-    "total_duration": 4551998500,
-    "load_duration": 13210300,
-    "prompt_eval_duration": 2015959000,
-    "eval_duration": 2507841000
-   },
-   "tool_calls": [
-    {
-     "name": "get_item",
-     "arguments": {
-      "item_id": "med-1"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4af3ac9090209748e5010fe73f66d2fec0dd853d8c895c654b6ac3458504596c",
-   "prompt": "fa57dc7d9949e16f678db0be7daa8a326a2b6d1a7726243dd5ed5513582a163c",
-   "input": "338fac9ba081dbf231ba97e40641910fa98ed3a8f01929f37e9afb2a082179f0",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
    "reply": "The prescription for Thyronorm was 50 mcg (document:22d0c4a8-1664-57c0-a07e-07bc3c57a68f#p1:27).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2537,
+    "prompt_eval_count": 2082,
     "eval_count": 57,
-    "total_duration": 12832185200,
-    "load_duration": 13556100,
-    "prompt_eval_duration": 7477195000,
-    "eval_duration": 5297914000
+    "total_duration": 8314835100,
+    "load_duration": 15006700,
+    "prompt_eval_duration": 2847526000,
+    "eval_duration": 5435903000
    },
    "tool_calls": [],
    "seed": 0

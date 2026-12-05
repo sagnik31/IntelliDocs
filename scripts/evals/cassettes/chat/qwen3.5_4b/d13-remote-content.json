@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1713,
     "eval_count": 27,
-    "total_duration": 17448025300,
-    "load_duration": 8537300,
-    "prompt_eval_duration": 15060115000,
-    "eval_duration": 2368033000
+    "total_duration": 20609602800,
+    "load_duration": 16769300,
+    "prompt_eval_duration": 18030603000,
+    "eval_duration": 2548467000
    },
    "tool_calls": [
     {
@@ -35,15 +35,15 @@
    "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
    "input": "b44d60c4db9d7af9b08831f6b03802f80e8a489311dc839efac66feb1b4f0f91",
    "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The Total Cholesterol was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21) and 168 mg/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:43).",
+   "reply": "The Total Cholesterol was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21).",
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 2380,
-    "eval_count": 102,
-    "total_duration": 22106664300,
-    "load_duration": 7065700,
-    "prompt_eval_duration": 10619860000,
-    "eval_duration": 11461419000
+    "eval_count": 53,
+    "total_duration": 18492321800,
+    "load_duration": 9942900,
+    "prompt_eval_duration": 13162300000,
+    "eval_duration": 5298399000
    },
    "tool_calls": [],
    "seed": 0
