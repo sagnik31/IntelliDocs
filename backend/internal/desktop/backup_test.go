@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -18,6 +19,14 @@ type fakeBackupDB struct {
 	calls       []string
 	recreateErr error
 	rebaseRoot  string // the folder RebaseUploads was last given
+	empty       bool   // the live database has no tables
+}
+
+func (d *fakeBackupDB) Empty(context.Context) (bool, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.calls = append(d.calls, "empty")
+	return d.empty, nil
 }
 
 func (d *fakeBackupDB) SchemaVersion(context.Context) (int, error) {
@@ -55,9 +64,15 @@ func (d *fakeBackupDB) called() string {
 	return strings.Join(d.calls, ",")
 }
 
-// pgTools fakes pg_dump (it writes the dump named after -f) and pg_restore
-// (it fails when restoreErr is set).
+// pgTools fakes pg_dump (it writes the dump named after -f) and pg_restore:
+// --list fails on a file that isn't a dump, a restore fails when restoreErr
+// is set.
 func pgTools(r *fakeRunner, restoreErr error) {
+	pgToolsFailing(r, func(string) error { return restoreErr })
+}
+
+// pgToolsFailing is pgTools whose restore of a dump fails with restoreErr(dump).
+func pgToolsFailing(r *fakeRunner, restoreErr func(dump string) error) {
 	r.onRun = func(c Cmd) error {
 		switch filepath.Base(c.Path) {
 		case "pg_dump.exe":
@@ -67,7 +82,14 @@ func pgTools(r *fakeRunner, restoreErr error) {
 				}
 			}
 		case "pg_restore.exe":
-			return restoreErr
+			dump := c.Args[len(c.Args)-1]
+			if slices.Contains(c.Args, "--list") {
+				if b, err := os.ReadFile(dump); err != nil || !strings.HasPrefix(string(b), "PGDMP") {
+					return errors.New("exit status 1")
+				}
+				return nil
+			}
+			return restoreErr(dump)
 		}
 		return nil
 	}
@@ -222,12 +244,12 @@ func TestRestoreBacksUpFirstThenReplacesTheDatabaseAndTheUploads(t *testing.T) {
 	}
 	// The documents are pointed at this folder's uploads once they are in
 	// place, as a backup from another computer names its own.
-	if got := db.called(); got != "version,version,recreate,prepare,rebase" || db.rebaseRoot != up {
+	if got := db.called(); got != "version,empty,version,recreate,prepare,rebase" || db.rebaseRoot != up {
 		t.Errorf("database calls: %s (rebase of %q)", got, db.rebaseRoot)
 	}
 	var restored bool
 	for _, c := range r.ranCmds() {
-		if filepath.Base(c.Path) == "pg_restore.exe" {
+		if filepath.Base(c.Path) == "pg_restore.exe" && !slices.Contains(c.Args, "--list") {
 			restored = true
 			args := strings.Join(c.Args, " ")
 			if !strings.Contains(args, "--single-transaction") || !strings.HasSuffix(args, filepath.Join(old.Name, dumpName)) {
@@ -297,6 +319,108 @@ func TestARestoreThatFailsKeepsTheUploadsAndNamesTheBackupMadeFirst(t *testing.T
 	if st.Phase != "needs_attention" || st.Fix == nil || st.Fix.Kind != FixRestoreFailed ||
 		!strings.Contains(st.Detail, before) || !strings.Contains(st.OperationResult, before) {
 		t.Errorf("status = %+v", st)
+	}
+}
+
+// A backup whose uploads are missing or short, or whose dump can't be
+// read, is refused before anything live changes.
+func TestARestoreRefusesAnIncompleteBackup(t *testing.T) {
+	for name, spoil := range map[string]func(dir string){
+		"no uploads folder": func(dir string) { _ = os.RemoveAll(filepath.Join(dir, "uploads")) },
+		"a file short":      func(dir string) { _ = os.Remove(filepath.Join(dir, "uploads", "a.pdf")) },
+		"unreadable dump":   func(dir string) { _ = os.WriteFile(filepath.Join(dir, dumpName), []byte("garbage"), 0o600) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := &fakeRunner{}
+			pgTools(r, nil)
+			l, db := backupLauncher(t, r)
+			old, err := l.BackUp(context.Background())
+			if err != nil || old.Files != 1 {
+				t.Fatalf("backup = %+v, %v", old, err)
+			}
+			spoil(filepath.Join(l.o.Layout.Backups(), old.Name))
+			writeFile(t, filepath.Join(l.o.Layout.Uploads(), "a.pdf"), "changed")
+
+			if err := l.Restore(context.Background(), old.Name); err == nil {
+				t.Fatal("an incomplete backup was restored")
+			}
+			if strings.Contains(db.called(), "recreate") || len(ListBackups(l.o.Layout)) != 1 {
+				t.Errorf("a refused restore changed something: %s", db.called())
+			}
+			if readFile(t, filepath.Join(l.o.Layout.Uploads(), "a.pdf")) != "changed" {
+				t.Error("the live uploads changed")
+			}
+		})
+	}
+}
+
+// A restore that fails once the database was emptied puts back the backup
+// made first, by itself, and starts the services again.
+func TestAFailedRestoreIsRolledBackToTheBackupMadeFirst(t *testing.T) {
+	ready := true
+	_, aiPort := healthServer(t, "/health", &ready)
+	_, apiPort := healthServer(t, "/api/healthz", &ready)
+	r := &fakeRunner{onStart: func(Cmd) *fakeProcess { return newFakeProcess() }}
+	var target string
+	pgToolsFailing(r, func(dump string) error {
+		if target != "" && strings.Contains(dump, target) {
+			return errors.New("exit status 1")
+		}
+		return nil
+	})
+	l, db := backupLauncher(t, r)
+	l.state.Ports["ai"], l.state.Ports["api"] = aiPort, apiPort
+	l.ollamaURL = "http://127.0.0.1:11434"
+	old, err := l.BackUp(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	target = old.Name
+	writeFile(t, filepath.Join(l.o.Layout.Uploads(), "a.pdf"), "changed")
+
+	err = l.Restore(context.Background(), old.Name)
+	if err == nil {
+		t.Fatal("a failed restore reported success")
+	}
+	if got := db.called(); strings.Count(got, "recreate") != 2 || !strings.HasSuffix(got, "prepare,rebase") {
+		t.Errorf("database calls: %s, want the restore and then the roll-back", got)
+	}
+	if readFile(t, filepath.Join(l.o.Layout.Uploads(), "a.pdf")) != "changed" {
+		t.Error("the uploads aren't what was there before")
+	}
+	before := ListBackups(l.o.Layout)[0]
+	st := l.Status()
+	if before.Reason != "before_restore" || st.Phase != "running" ||
+		!strings.Contains(st.OperationResult, "put back") || !strings.Contains(st.OperationResult, before.Name) {
+		t.Errorf("status = %+v", st)
+	}
+}
+
+// A database left empty (a crash between emptying it and restoring into it)
+// has nothing to back up: the restore goes ahead without a backup first.
+func TestARestoreOverAnEmptyDatabaseNeedsNoBackupFirst(t *testing.T) {
+	ready := true
+	_, aiPort := healthServer(t, "/health", &ready)
+	_, apiPort := healthServer(t, "/api/healthz", &ready)
+	r := &fakeRunner{onStart: func(Cmd) *fakeProcess { return newFakeProcess() }}
+	pgTools(r, nil)
+	l, db := backupLauncher(t, r)
+	l.state.Ports["ai"], l.state.Ports["api"] = aiPort, apiPort
+	l.ollamaURL = "http://127.0.0.1:11434"
+	old, err := l.BackUp(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.empty = true
+
+	if err := l.Restore(context.Background(), old.Name); err != nil {
+		t.Fatal(err)
+	}
+	if got := db.called(); got != "version,empty,recreate,prepare,rebase" {
+		t.Errorf("database calls: %s", got)
+	}
+	if n := len(ListBackups(l.o.Layout)); n != 1 {
+		t.Errorf("%d backups, want no backup of the empty database", n)
 	}
 }
 

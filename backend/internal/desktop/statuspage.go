@@ -185,7 +185,7 @@ func (s *StatusServer) Handler() http.Handler {
 		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1024)).Decode(&req); err != nil {
 			return nil, err
 		}
-		if _, err := s.L.CheckRestore(req.Name); err != nil {
+		if _, err := s.L.CheckRestore(r.Context(), req.Name); err != nil {
 			return nil, err
 		}
 		if op := s.L.Status().Operation; op != "" {

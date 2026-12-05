@@ -65,6 +65,9 @@ type backupDB interface {
 	// RebaseUploads points documents stored under another folder at the
 	// file of the same name in root, when it is there (db.RebaseUploads).
 	RebaseUploads(ctx context.Context, root string) (int, error)
+	// Empty reports whether med_sum has no tables at all: left so by a
+	// crash between emptying it and restoring into it.
+	Empty(ctx context.Context) (bool, error)
 }
 
 // liveDB is backupDB on the launcher's cluster.
@@ -76,6 +79,13 @@ func (d liveDB) SchemaVersion(ctx context.Context) (int, error) {
 		return 0, err
 	}
 	defer conn.Close(context.Background())
+	var meta *string
+	if err := conn.QueryRow(ctx, `SELECT to_regclass('`+migrate.MetaSchema+`.schema_migrations')::text`).Scan(&meta); err != nil {
+		return 0, err
+	}
+	if meta == nil {
+		return 0, migrate.ErrNotMigrated
+	}
 	applied, err := migrate.History(ctx, conn)
 	if err != nil {
 		return 0, err
@@ -117,6 +127,18 @@ func (d liveDB) Prepare(ctx context.Context) error {
 	}
 	_, err = EnsureOwner(ctx, d.l.pg, d.l.secrets, OwnerName(), d.l.o.Now())
 	return err
+}
+
+func (d liveDB) Empty(ctx context.Context) (bool, error) {
+	conn, err := pgx.Connect(ctx, d.l.pg.SuperURL(DatabaseName))
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close(context.Background())
+	var tables int
+	err = conn.QueryRow(ctx, `SELECT count(*) FROM pg_catalog.pg_tables
+WHERE schemaname NOT IN ('pg_catalog', 'information_schema')`).Scan(&tables)
+	return tables == 0, err
 }
 
 func (d liveDB) RebaseUploads(ctx context.Context, root string) (int, error) {
@@ -293,8 +315,10 @@ func (l *Launcher) backupDB() backupDB {
 	return liveDB{l}
 }
 
-// CheckRestore says why a backup can't be restored, or nil.
-func (l *Launcher) CheckRestore(name string) (BackupInfo, error) {
+// CheckRestore says why a backup can't be restored, or nil. Nothing live
+// is touched: the uploads are counted against the manifest, and the dump is
+// read through (pg_restore --list) without loading it.
+func (l *Launcher) CheckRestore(ctx context.Context, name string) (BackupInfo, error) {
 	if !validBackupName(name) {
 		return BackupInfo{}, errors.New("no such backup")
 	}
@@ -305,8 +329,24 @@ func (l *Launcher) CheckRestore(name string) (BackupInfo, error) {
 	if info.Format != BackupFormat {
 		return info, fmt.Errorf("that backup was made in a format this release doesn't read (%d)", info.Format)
 	}
-	if !fileExists(filepath.Join(l.o.Layout.Backups(), name, dumpName)) {
+	dir := filepath.Join(l.o.Layout.Backups(), name)
+	if !fileExists(filepath.Join(dir, dumpName)) {
 		return info, errors.New("that backup has no database dump")
+	}
+	if info.Files > 0 {
+		n, err := countFiles(filepath.Join(dir, "uploads"))
+		if err != nil {
+			return info, errors.New("that backup's uploads folder is missing or unreadable")
+		}
+		if n != info.Files {
+			return info, fmt.Errorf("that backup's uploads folder has %d files, and it was made with %d", n, info.Files)
+		}
+	}
+	if l.pg == nil {
+		return info, errors.New("the database isn't running")
+	}
+	if err := l.pg.CheckDump(ctx, filepath.Join(dir, dumpName)); err != nil {
+		return info, errors.New("that backup's database dump is unreadable")
 	}
 	latest, err := LatestMigration(l.o.Layout)
 	if err != nil {
@@ -319,10 +359,12 @@ func (l *Launcher) CheckRestore(name string) (BackupInfo, error) {
 }
 
 // Restore replaces the database and the uploads with a backup's. It stops
-// the API and the AI service, backs up the current state, and on a failure
-// after that says which backup holds what was there.
+// the API and the AI service and backs up the current state (unless the
+// database is empty, with nothing to back up). If the restore fails after
+// the database was emptied, it puts that backup back by itself; the
+// operation message and the log say how each step ended.
 func (l *Launcher) Restore(ctx context.Context, name string) error {
-	if _, err := l.CheckRestore(name); err != nil {
+	if _, err := l.CheckRestore(ctx, name); err != nil {
 		return err
 	}
 	if err := l.beginOp("restore"); err != nil {
@@ -330,72 +372,132 @@ func (l *Launcher) Restore(ctx context.Context, name string) error {
 	}
 	// Stopped first, so nothing is written between the backup and the restore.
 	l.stopServices()
-	before, err := l.backUp(ctx, "before_restore")
-	if err != nil {
-		l.logf("restore of %s: the backup first failed: %v", name, err)
+	notRestored := func(err error, why string) error {
+		l.logf("restore of %s: %s: %v", name, why, err)
+		msg := "Nothing was restored: " + why + " (" + detailOf(err) + ")."
 		if serr := l.startServices(); serr != nil {
-			l.endOp("Nothing was restored: backing up the current records first failed (" + detailOf(err) + ").")
+			l.endOp(msg)
 			return l.fail(serr)
 		}
-		l.endOp("Nothing was restored: backing up the current records first failed (" + detailOf(err) + ").")
+		l.endOp(msg)
 		return err
 	}
-	l.logf("restore of %s: backed up the current state to %s", name, before.Name)
+	empty, err := l.backupDB().Empty(ctx)
+	if err != nil {
+		return notRestored(err, "reading the current database failed")
+	}
+	var before BackupInfo
+	if empty {
+		l.logf("restore of %s: the database is empty, so there is nothing to back up first", name)
+	} else {
+		if before, err = l.backUp(ctx, "before_restore"); err != nil {
+			return notRestored(err, "backing up the current records first failed")
+		}
+		l.logf("restore of %s: backed up the current state to %s", name, before.Name)
+	}
 
-	if err := l.restoreFrom(ctx, name); err != nil {
+	if touched, err := l.restoreFrom(ctx, name); err != nil {
 		l.logf("restore of %s failed: %v", name, err)
-		err = Failuref(FixRestoreFailed, "restoring %s failed (%v); what was there before is in %s", name, err, before.Name)
-		l.endOp("The restore failed. What was there before is in the backup " + before.Name + ".")
-		return l.fail(err)
+		if !touched {
+			return notRestored(err, "restoring it failed before anything was changed")
+		}
+		if before.Name == "" {
+			l.endOp("The restore failed, and the database was empty before it.")
+			return l.fail(Failuref(FixRestoreFailed, "restoring %s failed (%v); the database was empty before", name, err))
+		}
+		l.logf("restore of %s: putting back %s", name, before.Name)
+		if _, rerr := l.restoreFrom(ctx, before.Name); rerr != nil {
+			l.logf("restore of %s: putting back %s failed: %v", name, before.Name, rerr)
+			l.endOp("The restore failed, and putting back what was there before failed too. What was there before is in the backup " + before.Name + ".")
+			return l.fail(Failuref(FixRestoreFailed, "restoring %s failed (%v), and putting back %s failed too (%v); what was there before is in %s",
+				name, err, before.Name, rerr, before.Name))
+		}
+		l.logf("restore of %s: put back %s", name, before.Name)
+		msg := "The restore failed (" + detailOf(err) + "). What was there before was put back from the backup " + before.Name + "."
+		if serr := l.startServices(); serr != nil {
+			l.endOp(msg)
+			return l.fail(serr)
+		}
+		l.endOp(msg)
+		return fmt.Errorf("restoring %s failed (%w); what was there before was put back from %s", name, err, before.Name)
 	}
 	l.logf("restored %s", name)
 	if err := l.startServices(); err != nil {
 		l.endOp("The backup was restored, but Med-Sum didn't start again: see above.")
 		return l.fail(err)
 	}
-	l.endOp("Restored " + name + ". What was there before is in the backup " + before.Name + ".")
+	if before.Name == "" {
+		l.endOp("Restored " + name + ".")
+	} else {
+		l.endOp("Restored " + name + ". What was there before is in the backup " + before.Name + ".")
+	}
 	return nil
 }
 
-func (l *Launcher) restoreFrom(ctx context.Context, name string) error {
+// restoreFrom replaces the database and the uploads with a backup's. It
+// reports whether anything live changed: the uploads are copied beside
+// the live folder first, so a bad copy fails before the database is
+// emptied.
+func (l *Launcher) restoreFrom(ctx context.Context, name string) (touched bool, err error) {
 	L := l.o.Layout
 	src := filepath.Join(L.Backups(), name)
 	db := l.backupDB()
-	if err := db.Recreate(ctx); err != nil {
-		return fmt.Errorf("emptying the database: %w", err)
-	}
-	if err := l.pg.RestoreDump(ctx, filepath.Join(src, dumpName)); err != nil {
-		return err
-	}
-	if err := db.Prepare(ctx); err != nil {
-		return fmt.Errorf("upgrading the restored database: %w", err)
-	}
-	// The uploads: the new copy is made beside the folder and swapped in,
-	// so a failed copy leaves the current files where they were.
+	// The uploads: the new copy is made beside the folder and swapped in
+	// at the end, so a failed copy leaves the current files where they were.
 	next := L.Uploads() + ".restoring"
 	_ = os.RemoveAll(next)
 	if _, _, err := copyTree(filepath.Join(src, "uploads"), next); err != nil {
 		_ = os.RemoveAll(next)
-		return fmt.Errorf("copying the uploads: %w", err)
+		return false, fmt.Errorf("copying the uploads: %w", err)
+	}
+	swapped := false
+	defer func() {
+		if !swapped {
+			_ = os.RemoveAll(next)
+		}
+	}()
+	if err := db.Recreate(ctx); err != nil {
+		return true, fmt.Errorf("emptying the database: %w", err)
+	}
+	if err := l.pg.RestoreDump(ctx, filepath.Join(src, dumpName)); err != nil {
+		return true, err
+	}
+	if err := db.Prepare(ctx); err != nil {
+		return true, fmt.Errorf("upgrading the restored database: %w", err)
 	}
 	old := L.Uploads() + ".replaced"
 	_ = os.RemoveAll(old)
 	if err := os.Rename(L.Uploads(), old); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		_ = os.RemoveAll(next)
-		return fmt.Errorf("moving the current uploads aside: %w", err)
+		return true, fmt.Errorf("moving the current uploads aside: %w", err)
 	}
 	if err := os.Rename(next, L.Uploads()); err != nil {
 		_ = os.Rename(old, L.Uploads())
-		return fmt.Errorf("putting the restored uploads in place: %w", err)
+		return true, fmt.Errorf("putting the restored uploads in place: %w", err)
 	}
+	swapped = true
 	// Already in the backup made first.
 	if err := os.RemoveAll(old); err != nil {
 		l.logf("restore: couldn't remove %s: %v", old, err)
 	}
 	if err := l.rebaseUploads(ctx); err != nil {
-		return fmt.Errorf("pointing the documents at the restored uploads: %w", err)
+		return true, fmt.Errorf("pointing the documents at the restored uploads: %w", err)
 	}
-	return nil
+	return true, nil
+}
+
+// countFiles counts the regular files under dir, which must exist.
+func countFiles(dir string) (int, error) {
+	n := 0
+	err := filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.Type().IsRegular() {
+			n++
+		}
+		return nil
+	})
+	return n, err
 }
 
 // stopServices stops the API and the AI service, leaving the database up.

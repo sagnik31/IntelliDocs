@@ -201,6 +201,16 @@ func (p *Postgres) Dump(ctx context.Context, out string) error {
 	return nil
 }
 
+// CheckDump reads a custom-format dump's table of contents through, without
+// a connection: a truncated or corrupt file fails here, before a restore
+// empties the database.
+func (p *Postgres) CheckDump(ctx context.Context, dump string) error {
+	if err := p.tool(ctx, "pg_restore", "--list", "-f", os.DevNull, dump); err != nil {
+		return fmt.Errorf("pg_restore --list: %w", err)
+	}
+	return nil
+}
+
 // RestoreDump loads a custom-format dump into the (empty) med_sum in one
 // transaction: all of it, or nothing.
 func (p *Postgres) RestoreDump(ctx context.Context, dump string) error {
