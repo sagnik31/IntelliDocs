@@ -1,6 +1,8 @@
 Med-Sum is a research demo. It is not a medical device and has not been
-evaluated for clinical use. Every document it reads needs a person to check
-it and sign it off before anything it shows is relied on.
+evaluated for clinical use. A document its checks flag waits for a person
+to review it and sign it off. A document that passes every check is shown
+as done but read by no person: the checks can miss a wrong value, so check
+anything you rely on against the original document.
 
 What it needs on this computer:
 
