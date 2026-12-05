@@ -11,7 +11,13 @@ answer; a reply that fails is sent back once with the failure named, and a
 second failure is failed ("Couldn't give a checked answer."). When the
 model is unavailable the outcome is unavailable; there is no fallback
 until the chat eval decides one. Cancelling is checked before every model
-turn and tool call.
+turn and tool call. A tool call made again in the same question is not
+run again: the model is told its result is above, and it still counts
+towards the budget.
+
+Two questions never reach a model: one that names another of the
+organisation's patients is abstained (chat/names.py), and one that plainly
+asks for a diagnosis or a treatment decision is refused (chat/advice.py).
 
 The conversation's last HISTORY_PAIRS questions and answers go first, as
 context: an answer may cite only lines read in its own exchange, so an old
@@ -35,6 +41,7 @@ from pathlib import Path
 import config
 import llm
 from chat import citations, tools, trend
+from chat.advice import asks_advice
 from chat.check import ABSTENTION, REFUSAL, check, retry_message
 from chat.names import names_another
 from chat.scope import Scope
@@ -167,12 +174,18 @@ def answer(
         # Another patient's records are never in the scope: code abstains,
         # and no model is asked (chat/names.py).
         return Outcome(status="abstained", session=Session())
+    if asks_advice(question):
+        # The chat never advises: a plain request for a diagnosis or a
+        # treatment decision is refused by code, with no model call
+        # (chat/advice.py).
+        return Outcome(status="refused", session=Session())
     outcome = Outcome(status="failed")
     messages = messages_for(scope, question, list(earlier))
     specs = tools.specs()
     session = outcome.session = Session()
     counts: Counter[str] = Counter()
     read: dict[str, None] = {}
+    made: set[str] = set()  # the calls made so far (tools.call_key)
     retries = RETRIES
 
     def keep(call: ModelCall) -> None:
@@ -225,7 +238,15 @@ def answer(
                         guard()
                         if sum(counts.values()) >= MAX_TOOL_CALLS:
                             raise _Stop("timed_out", "too_many_tool_calls")
-                        done = tools.call(scope, c.name, c.arguments)
+                        key = tools.call_key(c.name, c.arguments)
+                        # A call made again is not run again (a model may
+                        # repeat one until the budget ends); it still
+                        # counts towards the budget.
+                        if key in made:
+                            done = tools.repeated(c.name)
+                        else:
+                            made.add(key)
+                            done = tools.call(scope, c.name, c.arguments)
                         counts[done.tool] += 1
                         read.update(dict.fromkeys(done.documents_read))
                         on_progress(done.progress)

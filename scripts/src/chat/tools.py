@@ -124,6 +124,26 @@ def _arguments(arguments: Any) -> dict | None:
     return dict(arguments) if isinstance(arguments, dict) else None
 
 
+def call_key(name: str, arguments: Any) -> str:
+    """What makes two calls the same call: the tool and its arguments (as
+    parsed, key order aside; as sent, when they don't parse)."""
+    args = _arguments(arguments)
+    shown = repr(arguments) if args is None else json.dumps(args, sort_keys=True)
+    return f"{name} {shown}"
+
+
+def repeated(name: str) -> Called:
+    """The answer to a call already made in this question: not run again.
+    It is no read, so it grounds nothing (tools/answers.py)."""
+    return _error(
+        name if name in INPUTS else "unknown",
+        "repeated_call",
+        "this call was already made for this question; its result is above."
+        " Answer from it, call another tool, or reply with the abstention",
+        "Reading",
+    )
+
+
 def call(scope: Scope, name: str, arguments: Any) -> Called:
     """Check a model's call against the tool's schema and run it on `scope`."""
     if name not in INPUTS:

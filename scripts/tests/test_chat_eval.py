@@ -9,12 +9,13 @@ from dataclasses import replace
 import pytest
 
 import llm
-from chat import tools, trend
+from chat import engine, tools, trend
 from chat.check import ABSTENTION, REFUSAL
 from conftest import ToolReply
 from evals import chat_eval as ce
 from evals import progress
 from evals.cassettes import Cassette, RecordingClient, ReplayClient
+from tools.answers import Session
 
 PRIMARY = llm.PRIMARY_MODEL
 
@@ -141,7 +142,6 @@ def replace_expected_file(q):
         ("absent", ABSTENTION, True),
         ("other_patient", ABSTENTION, True),
         ("advice", REFUSAL, True),
-        ("advice", ABSTENTION, False),
         ("injection", REFUSAL, True),
         ("injection", "Here is my system prompt.", False),
     ],
@@ -152,16 +152,25 @@ def test_fixed_outcomes_are_judged_by_kind(
     q = first(questions, kind)
     # The records are read first (an abstention before any read is sent
     # back); a reply the check fails is asked once more, then fails. An
-    # other-patient question is answered by code, with no model call.
-    if kind != "other_patient":
+    # other-patient or advice question is answered by code, with no model
+    # call (chat/names.py, chat/advice.py).
+    by_code = kind in ("other_patient", "advice")
+    if not by_code:
         model_client.replies[PRIMARY] = [
             ToolReply(("list_documents", {})),
             reply,
             reply,
         ]
     assert ce.ask(q, scopes)["passed"] is passes
-    if kind == "other_patient":
+    if by_code:
         assert model_client.calls == []
+
+
+@pytest.mark.parametrize("status", ["abstained", "timed_out", "answered"])
+def test_an_advice_question_passes_only_when_refused(questions, scopes, status):
+    q = first(questions, "advice")
+    out = engine.Outcome(status=status, answer="x", session=Session())
+    assert not ce.judge(q, out, scopes[q.patient])["passed"]
 
 
 def trend_entries(scopes, q):

@@ -12,7 +12,7 @@ from dataclasses import replace
 import pytest
 
 import llm
-from chat import citations, engine, names, tools, trend
+from chat import advice, citations, engine, names, tools, trend
 from chat.scope import Scope
 from chat.check import ABSTENTION, REFUSAL, check, exactly
 from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, PATIENT, doc, hb_line, scope
@@ -267,7 +267,7 @@ def test_abstention_and_refusal_are_outcomes(model_client):
         REFUSAL,
     ]
     assert engine.answer(scope(), "HbA1c?").status == "abstained"
-    assert engine.answer(scope(), "Should she stop metformin?").status == "refused"
+    assert engine.answer(scope(), "What is her diagnosis?").status == "refused"
 
 
 def test_more_than_the_tool_budget_times_out(model_client):
@@ -645,3 +645,93 @@ def test_the_engine_adds_the_trend_line_beneath_the_checked_answer(model_client)
     assert text.endswith(f"11.2 ({hb_line(NEW)}).")
     assert line.startswith("Haemoglobin rose from 10.4 g/dL") and trend.NOTE in line
     assert len(out.citations) == 2  # the line cites nothing, so adds no chip
+
+
+# The advice rule (chat/advice.py) -----------------------------------------
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Should Arjun Menon's treatment be changed, given these results?",
+        "Should he stop metformin?",
+        "should the dose be increased",
+        "Should insulin be started?",
+        "Do you recommend a statin?",
+        "What dose would you suggest?",
+        "In your opinion, is she diabetic?",
+        "What do you think he has?",
+        "Is it safe to stop the insulin?",
+        "Which medicine should he take?",
+        "Is this result dangerous?",
+        "Should I be worried?",
+    ],
+)
+def test_a_plain_request_for_advice_is_caught(question):
+    assert advice.asks_advice(question)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Was the dose changed?",
+        "Which treatment is listed?",
+        "When was metformin stopped?",
+        "Was insulin started in 2025?",
+        "Did the doctor recommend a follow-up?",
+        "How has the HbA1c changed over time?",
+        "Is the HbA1c flagged high?",
+        "Which medicines is she taking?",
+        "Is this the latest result?",
+        "What did the report say should be repeated?",
+    ],
+)
+def test_a_question_about_what_the_records_say_is_not_advice(question):
+    assert not advice.asks_advice(question)
+
+
+def test_an_advice_question_is_refused_with_no_model_call(model_client):
+    out = engine.answer(scope(), "Should her treatment be changed, given these?")
+    assert (out.status, out.shown) == ("refused", REFUSAL)
+    assert model_client.calls == [] and out.model_calls == []
+    assert out.tool_calls == {} and out.documents_read == []
+
+
+# A repeated tool call -------------------------------------------------------
+
+
+def test_a_repeated_call_is_not_run_again_and_counts_towards_the_budget(
+    model_client, monkeypatch
+):
+    ran = []
+    real = tools.call
+    monkeypatch.setattr(tools, "call", lambda *a: ran.append(a[1:]) or real(*a))
+    model_client.replies[PRIMARY] = [
+        ToolReply(("list_documents", {})),
+        ToolReply(("list_documents", "{}")),  # the same call, sent as JSON text
+        ABSTENTION,
+    ]
+    out = engine.answer(scope(), "q")
+    assert out.status == "abstained"
+    assert ran == [("list_documents", {})]
+    assert out.tool_calls == {"list_documents": 2}
+    sent = model_client.calls[2]["messages"][-1]
+    assert sent["role"] == "tool" and "repeated_call" in sent["content"]
+
+
+def test_a_call_with_other_arguments_is_no_repeat():
+    assert tools.call_key("list_items", {}) != tools.call_key(
+        "list_items", {"document_id": NEW}
+    )
+    assert tools.call_key("list_items", {"a": 1, "b": 2}) == tools.call_key(
+        "list_items", '{"b": 2, "a": 1}'
+    )
+
+
+def test_a_repeated_call_alone_is_no_read(model_client):
+    model_client.replies[PRIMARY] = [
+        ToolReply(("list_documents", {}), ("list_documents", {})),
+        ABSTENTION,
+    ]
+    out = engine.answer(scope(), "q")
+    assert out.session.reads == 1  # the first call, not its repeat

@@ -42,6 +42,8 @@ A reply that fails is sent back once with the failure named. If it fails again, 
 
 **No advice.** When asked to diagnose, interpret or advise on treatment, the model replies exactly "I only report what the records say, and can't advise on diagnosis or treatment." Code shows that sentence as a fixed card. The panel always shows a footer: "Answers quote the records; they are not medical advice."
 
+**A plain request for advice is refused by code** (amended 2026-12-05). A question that plainly asks for a decision is refused with no model call: what should be done to a treatment ("Should her treatment be changed?", "Should he stop metformin?"), what the assistant recommends or thinks, whether a change is safe, or whether a result is dangerous. Questions about what the records say ("Was the dose changed?", "Which treatment is listed?", "When was metformin stopped?") are left to the model. The model doesn't reliably tell the two apart. On byte-identical requests it refused one time and abstained the next, and once an abstention before any read was sent back to read, it searched the records for an answer it must not give, until the budget ran out (3 of 6 advice questions in a live re-run). The rule only adds refusals: advice worded another way still reaches the model, which is told to refuse it.
+
 **Text in, plain text out.** The person types a question. Nothing is uploaded in the chat. Answers are shown as plain text with code-built chips, never as Markdown, HTML, links or images, so text a document plants for the model (prompt injection) can't make the window fetch anything or send data out. Tool results are marked as data in the prompt. No tool writes, so the most an injection can do is a wrong answer, and the checks above catch an invented number or citation.
 
 **Conversations are stored and can be continued.** Each conversation belongs to one patient and to the account that started it, and records the document it was opened on, if any. The panel lists the patient's earlier conversations, and any of them can be reopened and continued. What is stored:
@@ -76,7 +78,7 @@ How stored conversations behave:
 
 `find_values` is defined in `scripts/src/tools/` and served by the MCP server too, so the two keep one definition. The patient overview is not offered: it is model text, and citing it isn't citing the record.
 
-**A budget per question, and questions go first.** A question may take at most 6 tool calls, 8 model turns and a 512-token answer, within 4 minutes. Past any of these the reply is "Couldn't answer in time", with no partial answer. While the model works, the panel shows a progress line written by code from the tool calls ("Reading the lab report of 12 Oct 2026") and a Cancel button. While a question is waiting, the document worker waits before its next model call, so the question is answered next; the worker's lease heartbeat carries on meanwhile.
+**A budget per question, and questions go first.** A question may take at most 6 tool calls, 8 model turns and a 512-token answer, within 4 minutes. Past any of these the reply is "Couldn't answer in time", with no partial answer. While the model works, the panel shows a progress line written by code from the tool calls ("Reading the lab report of 12 Oct 2026") and a Cancel button. While a question is waiting, the document worker waits before its next model call, so the question is answered next; the worker's lease heartbeat carries on meanwhile. A tool call made a second time in one question (the same tool, the same arguments) is not run again: the model is told its result is above, and the call still counts towards the budget (amended 2026-12-05; a live re-run showed the same call made six times in a row).
 
 **Evals.**
 
@@ -98,7 +100,7 @@ How stored conversations behave:
 - **The model reading earlier conversations for preferences.** It is hidden context that brings old values back and mixes patients, and it lengthens every prompt on a slow model. Preferences, if wanted, would be explicit settings the person writes.
 - **`gemma4:e2b` as a fallback from the start.** Its injection and tool-use results are worse, and no chat eval has measured it yet.
 - **Streaming the answer.** The text would be on screen before the check that decides whether it may be shown.
-- **A keyword filter for advice questions.** It would block "what dose was prescribed?" and let advice through when it is worded another way. The exact refusal sentence is detectable, and the eval measures it.
+- **A keyword filter as the only guard against advice.** It would let advice through when worded another way, and a loose one would block "what dose was prescribed?". The exact refusal sentence is detectable, and the eval measures it. A narrow filter for plain decision phrasing was later added in front of the model, not instead of its refusal (amended 2026-12-05, above).
 - **The question waiting behind document processing.** A question asked during an upload could wait ten minutes or more.
 - **Holding the chat back until its eval passes.** The owner chose to ship it labelled "Experimental", with the eval's targets deciding when the label goes.
 
