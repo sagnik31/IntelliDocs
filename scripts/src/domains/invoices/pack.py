@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import config
+from domains.invoices.chat import CHAT
 from domains.invoices import classify as rules
 from domains.invoices import parts, schemas, signals, validators
 from domains.invoices.build import build_record
@@ -32,6 +33,7 @@ class InvoicePack:
     name = "invoices"
     # Changes when the pack's rules change; stored with every run.
     version = "invoices-1"
+    chat = CHAT
     document_types = InvoiceType
     other_type = InvoiceType.OTHER
     prompt_files = {

@@ -14,6 +14,7 @@ import {
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import ChatPanel from "../components/ChatPanel.jsx";
 import { deleteFolderDocumentQuestion, deleteFolderQuestion } from "../record/cases.js";
 import { statusLabel } from "../record/review.js";
 import { progressLine, splitFiles, uploadSummary } from "../record/uploads.js";
@@ -286,6 +287,8 @@ function FolderPage() {
           })}
         </ul>
       )}
+
+      {folder && can(user, PERM.documentRead) && <ChatPanel key={id} owner={{ caseId: id }} />}
 
       <div className="mt-6">
         <Link to="/folders" className="text-blue-600 hover:underline text-sm font-medium">

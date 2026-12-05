@@ -12,9 +12,9 @@ import {
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 import {
   CHECKED,
-  FOOTER,
   OUTCOMES,
   answerParts,
+  chatWords,
   chipLabel,
   chipLink,
   chipNotes,
@@ -29,11 +29,15 @@ import {
 const MAX_QUESTION = 1000;
 const POLL_MS = 2000;
 
-// Questions about a patient's records, answered from the records with a
-// citation for every value, or not at all. On a document page the open
-// document is searched first. Answers are plain text and code-built chips.
-// See docs/adr/0017-questions-on-a-patients-records.md.
-function ChatPanel({ patientId, documentId = null }) {
+// Questions about a patient's records, or a folder's invoices, answered
+// from them with a citation for every value, or not at all. owner is
+// { patientId } or { caseId }. On a document page the open document is
+// searched first. Answers are plain text and code-built chips.
+// See docs/adr/0017-questions-on-a-patients-records.md and
+// docs/adr/0018-domain-packs.md.
+function ChatPanel({ owner, documentId = null }) {
+  const words = chatWords(owner);
+  const { caseId, patientId } = owner;
   const [open, setOpen] = useState(false);
   const [conversations, setConversations] = useState(null);
   const [conv, setConv] = useState(null); // { id, turns }
@@ -51,11 +55,11 @@ function ChatPanel({ patientId, documentId = null }) {
 
   const loadList = useCallback(async () => {
     try {
-      setConversations(await fetchChats(patientId));
+      setConversations(await fetchChats({ caseId, patientId }));
     } catch (err) {
       setError(err);
     }
-  }, [patientId]);
+  }, [caseId, patientId]);
 
   useEffect(() => {
     if (open && conversations === null) loadList();
@@ -119,7 +123,7 @@ function ChatPanel({ patientId, documentId = null }) {
     const sentConvId = conv?.id ?? null;
     const mine = ++selection.current;
     try {
-      const res = await askChat(patientId, {
+      const res = await askChat(owner, {
         question: text,
         documentId: documentId ?? undefined,
         conversationId: sentConvId ?? undefined,
@@ -174,7 +178,7 @@ function ChatPanel({ patientId, documentId = null }) {
           onClick={() => setOpen(true)}
           className="w-full px-4 py-2 border border-indigo-300 text-indigo-700 rounded-md font-medium hover:bg-indigo-50"
         >
-          Ask about this patient&apos;s records
+          {words.open}
         </button>
       </div>
     );
@@ -219,7 +223,7 @@ function ChatPanel({ patientId, documentId = null }) {
           </button>
           <ol className="space-y-4">
             {conv.turns.map((t) => (
-              <Turn key={t.id} turn={t} documentId={documentId} onCancel={handleCancel} />
+              <Turn key={t.id} turn={t} documentId={documentId} refused={words.refused} onCancel={handleCancel} />
             ))}
           </ol>
         </div>
@@ -230,12 +234,12 @@ function ChatPanel({ patientId, documentId = null }) {
           value={question}
           onChange={(e) => setQuestion(e.target.value.slice(0, MAX_QUESTION))}
           rows={2}
-          placeholder={documentId ? "Ask about this document or the patient's other records" : "Ask about this patient's records"}
+          placeholder={documentId ? words.onDocument : words.placeholder}
           className="w-full border rounded-md px-3 py-2 text-sm"
           disabled={Boolean(pending)}
         />
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">{FOOTER}</span>
+          <span className="text-xs text-gray-500">{words.footer}</span>
           <button
             type="submit"
             disabled={!question.trim() || sending || Boolean(pending)}
@@ -249,7 +253,7 @@ function ChatPanel({ patientId, documentId = null }) {
   );
 }
 
-function Turn({ turn, documentId, onCancel }) {
+function Turn({ turn, documentId, refused, onCancel }) {
   return (
     <li>
       <p className="text-sm font-medium text-gray-800 whitespace-pre-wrap">{turn.question}</p>
@@ -266,7 +270,7 @@ function Turn({ turn, documentId, onCancel }) {
         ) : turn.status === "answered" ? (
           <Answer turn={turn} documentId={documentId} />
         ) : turn.status === "refused" ? (
-          <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2">{OUTCOMES.refused}</div>
+          <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2">{refused}</div>
         ) : (
           <p className="text-gray-600 italic">{OUTCOMES[turn.status] ?? OUTCOMES.failed}</p>
         )}

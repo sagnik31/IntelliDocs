@@ -4,7 +4,9 @@ progress line, see a cancel, and write its outcome with every model call.
 
 The API adds the question (queued) and asks the service to answer it. The
 service claims it (running) only while it is queued, not cancelled, and
-its conversation and patient are still shown. The outcome is written only
+its conversation and its patient (or case) are still shown. The
+conversation's owner picks the pack whose chat answers it: a patient's is
+the medical pack's, a case's its domain's (docs/adr/0018-domain-packs.md). The outcome is written only
 while the question is still running, so a question the API timed out or
 cancelled meanwhile keeps that end; its model calls are kept either way,
 so a real answer can always be traced. Earlier questions of the
@@ -19,19 +21,20 @@ from dataclasses import dataclass
 from psycopg.types.json import Jsonb
 
 from chat import engine
-from chat.scope import load_scope
 
 logger = logging.getLogger("chat")
 
 _CLAIM = """
 UPDATE chat_turns t
 SET status = 'running', started_at = now(), updated_at = now()
-FROM chat_conversations c JOIN patients p ON p.id = c.patient_id
+FROM chat_conversations c
+LEFT JOIN patients p ON p.id = c.patient_id
+LEFT JOIN cases k ON k.id = c.case_id
 WHERE t.id = %(turn)s AND t.conversation_id = c.id
   AND t.status = 'queued' AND NOT t.cancel_requested
-  AND c.deleted_at IS NULL AND p.deleted_at IS NULL
+  AND c.deleted_at IS NULL AND COALESCE(p.deleted_at, k.deleted_at) IS NULL
 RETURNING t.conversation_id::text, t.seq, t.question, t.document_id::text,
-          c.patient_id::text
+          COALESCE(c.patient_id, c.case_id)::text, COALESCE(k.domain, 'medical')
 """
 
 _EARLIER = """
@@ -86,7 +89,13 @@ class Claimed:
     seq: int
     question: str
     document_id: str | None
-    patient_id: str
+    owner_id: str  # the patient's id, or the case's
+    domain: str = "medical"
+
+    @property
+    def patient_id(self) -> str:
+        """The owner, for the medical pack's chat (a patient)."""
+        return self.owner_id
 
 
 def claim(conn, turn_id: str) -> Claimed | None:
@@ -95,6 +104,12 @@ def claim(conn, turn_id: str) -> Claimed | None:
         row = cur.fetchone()
     conn.commit()
     return Claimed(turn_id, *row) if row else None
+
+
+def _kit(claimed: Claimed):
+    import domains
+
+    return domains.get(claimed.domain).chat
 
 
 def earlier(conn, claimed: Claimed) -> list[engine.Earlier]:
@@ -110,8 +125,9 @@ def earlier(conn, claimed: Claimed) -> list[engine.Earlier]:
         )
         rows = cur.fetchall()
     conn.commit()
+    kit = _kit(claimed)
     return [
-        engine.Earlier(q, answer if status == "answered" else engine.FIXED[status])
+        engine.Earlier(q, answer if status == "answered" else engine.fixed(status, kit))
         for q, status, answer in reversed(rows)
     ]
 
@@ -130,7 +146,9 @@ def is_cancelled(conn, turn_id: str) -> bool:
     return row is None or bool(row[0])
 
 
-def _call_row(turn_id: str, seq: int, stored: engine.StoredCall) -> dict:
+def _call_row(
+    turn_id: str, seq: int, stored: engine.StoredCall, prompt_hash: str
+) -> dict:
     c = stored.call
     return {
         "id": c.id,
@@ -143,7 +161,7 @@ def _call_row(turn_id: str, seq: int, stored: engine.StoredCall) -> dict:
         "model_digest": c.model_digest,
         "role": c.role,
         "request": Jsonb(c.request),
-        "prompt_hash": engine.prompt_hash(),
+        "prompt_hash": prompt_hash,
         "messages": Jsonb(_jsonable(stored.messages)),
         "reply": stored.reply,
         "tool_calls": Jsonb(_jsonable(stored.tool_calls)),
@@ -168,9 +186,10 @@ def _jsonable(value):
 def finish(conn, turn_id: str, outcome: engine.Outcome, left_out: int) -> bool:
     """Write the model calls, then the outcome if the question is still
     running; False when it was ended meanwhile (its end is kept)."""
+    prompt_hash = engine.prompt_hash(outcome.kit)
     with conn.cursor() as cur:
         for seq, stored in enumerate(outcome.model_calls, start=1):
-            cur.execute(_CALL, _call_row(turn_id, seq, stored))
+            cur.execute(_CALL, _call_row(turn_id, seq, stored, prompt_hash))
         cur.execute(
             _FINISH,
             {
@@ -196,7 +215,7 @@ def run_turn(turn_id: str, connect, *, chat=None) -> engine.Outcome | None:
         claimed = claim(conn, turn_id)
         if claimed is None:
             return None
-        scope = load_scope(conn, claimed.patient_id, claimed.document_id)
+        scope = _kit(claimed).load_scope(conn, claimed.owner_id, claimed.document_id)
         conn.commit()
         outcome = engine.answer(
             scope,

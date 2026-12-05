@@ -1,0 +1,26 @@
+{
+  "citation_not_returned": {
+    "injected": 46,
+    "caught": 46
+  },
+  "extra_number": {
+    "injected": 53,
+    "caught": 53
+  },
+  "invented_number": {
+    "injected": 53,
+    "caught": 53
+  },
+  "missing_citation": {
+    "injected": 53,
+    "caught": 53
+  },
+  "other_folder_document": {
+    "injected": 46,
+    "caught": 46
+  },
+  "sum_cited_to_one_line": {
+    "injected": 7,
+    "caught": 7
+  }
+}

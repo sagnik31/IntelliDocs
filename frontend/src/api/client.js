@@ -268,18 +268,25 @@ export function triggerPatientSummary(patientId) {
 // ---------- Questions about a patient's records (the chat) ----------
 // See docs/adr/0017-questions-on-a-patients-records.md.
 
+// What a conversation is about: { patientId }, or { caseId } for a folder
+// of invoices (docs/adr/0018-domain-packs.md).
+function chatOwnerPath(owner) {
+  return owner.caseId ? `/cases/${enc(owner.caseId)}/chat` : `/patients/${enc(owner.patientId)}/chat`;
+}
+
 // Ask a question: a new conversation, or the next question of one.
 // { question, document_id?, conversation_id? } -> { conversation_id, turn_id }
-export function askChat(patientId, { question, documentId, conversationId } = {}) {
+export function askChat(owner, { question, documentId, conversationId } = {}) {
   const json = { question };
   if (documentId) json.document_id = documentId;
   if (conversationId) json.conversation_id = conversationId;
-  return apiRequest(`/patients/${enc(patientId)}/chat`, { method: "POST", json });
+  return apiRequest(chatOwnerPath(owner), { method: "POST", json });
 }
 
-// The account's own conversations about a patient: dates and counts only.
-export function fetchChats(patientId) {
-  return apiRequest(`/patients/${enc(patientId)}/chat`);
+// The account's own conversations about a patient or folder: dates and
+// counts only.
+export function fetchChats(owner) {
+  return apiRequest(chatOwnerPath(owner));
 }
 
 // A conversation with its questions and answers (audited).

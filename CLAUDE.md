@@ -24,8 +24,8 @@ Where to look in `scripts/src/`:
 | Medical values code computes (numbers, ranges, flags, units, dates) | `domains/medical/derive/` |
 | Medical deterministic checks, returning findings | `domains/medical/validators/` |
 | Medical pages built by code; patient summary and its overview check | `domains/medical/views/`, `domains/medical/summary/` |
-| Invoice pack: record, derived values, checks, signals, page (see `docs/invoices.md`) | `domains/invoices/` |
-| Questions about a patient's records: tool loop, answer check | `chat/` |
+| Invoice pack: record, derived values, checks, signals, page, chat tools (see `docs/invoices.md`) | `domains/invoices/` |
+| Questions about a case's records: tool loop, answer check, store (each pack's tools in `domains/<pack>/chat.py`) | `chat/` |
 | Job queue, leases, heartbeat | `document_jobs.py` |
 | Read-only tools and the MCP server | `tools/`, `medsum_mcp/` |
 | Runs, steps, provenance, JSON logs | `observability/` |
@@ -43,6 +43,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 (cd scripts/src && python -m evals.faultcheck)   # the validators against injected faults; must not drop below its baseline
 (cd scripts/src && python -m evals.faultcheck --pack invoices)   # the invoice pack's checks, against their own baseline
 (cd scripts/src && python -m evals.chat_faultcheck)   # the chat's answer check against injected faults; the same rule
+(cd scripts/src && python -m evals.chat_faultcheck --pack invoices)   # the invoice pack's chat, against its own baseline
 (cd frontend && npm run lint && npm test && npm run build)
 ```
 

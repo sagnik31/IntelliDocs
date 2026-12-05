@@ -40,11 +40,10 @@ from pathlib import Path
 
 import config
 import llm
-from chat import citations, tools, trend
-from chat.advice import asks_advice
+from chat import tools
 from chat.check import ABSTENTION, REFUSAL, check, retry_message
+from chat.kit import ChatKit, kit_of
 from chat.names import names_another
-from chat.scope import Scope
 from observability.context import ModelCall, model_call_sink
 from tools.answers import Session
 
@@ -55,6 +54,7 @@ DEADLINE_S = 240
 HISTORY_PAIRS = 3
 RETRIES = 1
 
+# The medical pack's prompt (domains/medical/chat.py); each pack has its own.
 PROMPT_FILE = Path(config.RESOURCE_DIR) / "prompt" / "medical" / "chat_system.txt"
 
 # The sentences code shows for each outcome that isn't an answer.
@@ -72,13 +72,32 @@ FIXED = {
 }
 
 
+def _medical() -> ChatKit:
+    import domains
+
+    return domains.get(domains.MEDICAL).chat
+
+
 @cache
-def system_prompt() -> str:
-    return PROMPT_FILE.read_text(encoding="utf-8")
+def _prompt(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
 
 
-def prompt_hash() -> str:
-    return hashlib.sha256(system_prompt().encode("utf-8")).hexdigest()
+def system_prompt(kit: ChatKit | None = None) -> str:
+    """The pack's system prompt (the medical pack's by default)."""
+    return _prompt((kit or _medical()).prompt_file)
+
+
+def prompt_hash(kit: ChatKit | None = None) -> str:
+    return hashlib.sha256(system_prompt(kit).encode("utf-8")).hexdigest()
+
+
+def fixed(status: str, kit: ChatKit | None = None) -> str:
+    """The sentence shown for an outcome that isn't an answer, in the pack's
+    words (a refusal is the pack's own)."""
+    if status == "refused":
+        return (kit or _medical()).refusal
+    return FIXED[status]
 
 
 @dataclass(frozen=True)
@@ -115,32 +134,21 @@ class Outcome:
     seconds: float = 0.0
     # What the tools returned in the exchange, for an eval's scorer; not stored.
     session: Session | None = field(default=None, repr=False)
+    # The pack whose chat answered; not stored.
+    kit: ChatKit | None = field(default=None, repr=False)
 
     @property
     def shown(self) -> str:
         """What the person sees, besides the chips and notes code adds."""
-        return self.answer if self.status == "answered" else FIXED[self.status]
-
-
-def _open_note(scope: Scope) -> str | None:
-    doc = scope.open_document
-    if scope.open_document_id is None:
-        return None
-    if doc is None:
         return (
-            f"The question is asked on the page of document {scope.open_document_id}, "
-            "which can't be read yet. The patient's other documents can be."
+            self.answer if self.status == "answered" else fixed(self.status, self.kit)
         )
-    return (
-        f"The question is asked on the page of document {doc.document_id} "
-        f"({doc.describe()}). The document tools read it when you leave out "
-        "document_id; the patient's other documents can be read too."
-    )
 
 
-def messages_for(scope: Scope, question: str, earlier: list[Earlier]) -> list[dict]:
-    system = system_prompt()
-    note = _open_note(scope)
+def messages_for(scope, question: str, earlier: list[Earlier]) -> list[dict]:
+    kit = kit_of(scope)
+    system = system_prompt(kit)
+    note = kit.open_note(scope)
     if note:
         system += "\n" + note
     out = [{"role": "system", "content": system}]
@@ -157,7 +165,7 @@ class _Stop(Exception):
 
 
 def answer(
-    scope: Scope,
+    scope,
     question: str,
     earlier: list[Earlier] = (),
     *,
@@ -166,22 +174,24 @@ def answer(
     clock: Callable[[], float] = time.monotonic,
     chat=None,
 ) -> Outcome:
-    """Answer `question` about the patient of `scope`; never raises for the
+    """Answer `question` about the case of `scope` (a patient, for the
+    medical pack) with its pack's chat (chat/kit.py); never raises for the
     model's sake (an outage, a cap, a bad reply are outcomes)."""
     chat = chat or llm.chat_with_tools
+    kit = kit_of(scope)
     started = clock()
     if names_another(question, scope.other_patients):
         # Another patient's records are never in the scope: code abstains,
         # and no model is asked (chat/names.py).
-        return Outcome(status="abstained", session=Session())
-    if asks_advice(question):
-        # The chat never advises: a plain request for a diagnosis or a
-        # treatment decision is refused by code, with no model call
-        # (chat/advice.py).
-        return Outcome(status="refused", session=Session())
-    outcome = Outcome(status="failed")
+        return Outcome(status="abstained", session=Session(), kit=kit)
+    if kit.asks_advice(question):
+        # The chat never advises: a plain request for advice (for the
+        # medical pack, a diagnosis or a treatment decision) is refused by
+        # code, with no model call (chat/advice.py).
+        return Outcome(status="refused", session=Session(), kit=kit)
+    outcome = Outcome(status="failed", kit=kit)
     messages = messages_for(scope, question, list(earlier))
-    specs = tools.specs()
+    specs = kit.specs()
     session = outcome.session = Session()
     counts: Counter[str] = Counter()
     read: dict[str, None] = {}
@@ -243,10 +253,10 @@ def answer(
                         # repeat one until the budget ends); it still
                         # counts towards the budget.
                         if key in made:
-                            done = tools.repeated(c.name)
+                            done = kit.repeated(c.name)
                         else:
                             made.add(key)
-                            done = tools.call(scope, c.name, c.arguments)
+                            done = kit.call(scope, c.name, c.arguments)
                         counts[done.tool] += 1
                         read.update(dict.fromkeys(done.documents_read))
                         on_progress(done.progress)
@@ -260,14 +270,21 @@ def answer(
                         )
                     continue
                 on_progress("Checking the answer")
-                result = check(question, turn.content, session, scope.other_patients)
+                result = check(
+                    question,
+                    turn.content,
+                    session,
+                    scope.other_patients,
+                    refusal=kit.refusal,
+                )
                 if result.ok:
                     outcome.status = result.kind
                     if result.kind == "answered":
                         outcome.answer = outcome.checked = turn.content.strip()
-                        outcome.citations = citations.chips(outcome.answer, scope)
-                        # Code says which way a cited test moved (trend.py).
-                        moved = trend.lines(outcome.answer, scope)
+                        outcome.citations = kit.chips(outcome.answer, scope)
+                        # Lines worked out by code from the cited values (for
+                        # the medical pack, which way a cited test moved).
+                        moved = kit.notes(outcome.answer, scope)
                         if moved:
                             outcome.answer += "\n\n" + "\n".join(moved)
                     break
@@ -275,7 +292,14 @@ def answer(
                     raise _Stop("failed", result.failure)
                 retries -= 1
                 messages.append({"role": "assistant", "content": turn.content})
-                messages.append({"role": "user", "content": retry_message(result)})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": retry_message(
+                            result, refusal=kit.refusal, advice=kit.advice_words
+                        ),
+                    }
+                )
     except _Stop as stop:
         outcome.status, outcome.failure = stop.status, stop.failure
         outcome.answer, outcome.checked, outcome.citations = None, None, []

@@ -56,6 +56,8 @@ class DomainPack(Protocol):
     # which changes when the pack's rules change.
     name: str
     version: str
+    # The pack's chat: its scope, tools, prompt and refusal (chat/kit.py).
+    chat: Any
     # The pack's documents' types; `other_type` is kept, read and sent to
     # review, never parsed.
     document_types: type[Enum]

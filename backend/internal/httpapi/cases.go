@@ -25,6 +25,8 @@ import (
 //	DELETE /cases/{id}              delete it and its documents (softly)
 //	GET    /cases/{id}/documents    the case's documents
 //	POST   /cases/{id}/documents    upload one (multipart, field "file")
+//	GET    /cases/{id}/chat         questions about the case (chat.go)
+//	POST   /cases/{id}/chat
 
 // maxCaseName is the longest name a case can have, in characters
 // (db/schema.sql checks the same).
@@ -53,6 +55,8 @@ func (s *Server) handleCaseByID(w http.ResponseWriter, r *http.Request) {
 			http.MethodGet:  {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleListCaseDocuments(w, r, id) }},
 			http.MethodPost: {authz.DocumentUpload, func(w http.ResponseWriter, r *http.Request) { s.handleUploadCaseDocument(w, r, id) }},
 		}
+	case len(parts) == 2 && parts[1] == "chat":
+		routes = s.chatRoutes(db.ChatOwner{CaseID: id})
 	default:
 		w.WriteHeader(http.StatusNotFound)
 		return

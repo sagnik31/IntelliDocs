@@ -119,6 +119,10 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.chat_faultcheck
 
+      - name: Invoice chat fault check (the invoice pack's answers against injected faults, no model)
+        working-directory: scripts/src
+        run: python -m evals.chat_faultcheck --pack invoices
+
   frontend:
     runs-on: ubuntu-24.04
     defaults:

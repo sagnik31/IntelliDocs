@@ -13,26 +13,32 @@ import (
 	"backend/internal/db"
 )
 
-// Questions about a patient's records (the chat). The API holds the
+// Questions about a patient's records (the chat), or about a case of
+// another domain pack (a folder of invoices). The API holds the
 // conversation and the AI service answers; the browser never calls the AI
 // service. A question is stored, handed to the AI service with the
 // internal token, and the page polls its turn until it has an outcome.
 //
 //	POST   /patients/{id}/chat                 ask (a new conversation, or the next question of one)
 //	GET    /patients/{id}/chat                 the caller's conversations about the patient (dates and counts)
+//	POST   /cases/{id}/chat                    the same, about a case
+//	GET    /cases/{id}/chat
 //	GET    /chat/{id}                          a conversation with its questions (chat_conversation_read)
 //	DELETE /chat/{id}                          hide a conversation
 //	GET    /chat/{id}/turns/{turn}             poll a question; its answer once it has one (chat_question)
 //	POST   /chat/{id}/turns/{turn}/cancel      stop a question
 //
-// Every route needs document.read and finds the patient or conversation in
-// the caller's organisation in SQL; a deleted patient answers 404. Only
+// Every route needs document.read and finds the owner (patient or case) or
+// conversation in the caller's organisation in SQL; a deleted owner
+// answers 404. Only
 // the account that started a conversation may open, continue, cancel or
 // delete it, checked against the loaded row. Every question writes one
 // chat_question audit row, with ids and counts only, when its outcome is
 // first returned (or its conversation next opened); if the row can't be
-// written, the answer isn't returned. See
-// docs/adr/0017-questions-on-a-patients-records.md.
+// written, the answer isn't returned. A case's rows name the case where a
+// patient's name the patient. See
+// docs/adr/0017-questions-on-a-patients-records.md and
+// docs/adr/0018-domain-packs.md.
 
 const (
 	actChatQuestion         = "chat_question"
@@ -60,14 +66,40 @@ type chatAskResponse struct {
 	TurnID         string `json:"turn_id"`
 }
 
-func (s *Server) chatRoutes(id string) map[string]methodRoute {
+func (s *Server) chatRoutes(owner db.ChatOwner) map[string]methodRoute {
 	return map[string]methodRoute{
-		http.MethodGet:  {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleListChats(w, r, id) }},
-		http.MethodPost: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleAskChat(w, r, id) }},
+		http.MethodGet:  {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleListChats(w, r, owner) }},
+		http.MethodPost: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleAskChat(w, r, owner) }},
 	}
 }
 
-func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, patientID string) {
+// loadChatOwner checks the patient or case is the caller's organisation's
+// and live, or answers 404 (or 500) and returns false.
+func (s *Server) loadChatOwner(w http.ResponseWriter, r *http.Request, owner db.ChatOwner) bool {
+	if owner.CaseID != "" {
+		return s.loadCase(w, r, owner.CaseID) != nil
+	}
+	return s.loadPatient(w, r, owner.PatientID) != nil
+}
+
+// ownsDocument reports whether the document is the owner's.
+func ownsDocument(owner db.ChatOwner, doc *db.Document) bool {
+	if owner.CaseID != "" {
+		return doc.CaseID != nil && *doc.CaseID == owner.CaseID
+	}
+	return doc.PatientID != "" && doc.PatientID == owner.PatientID
+}
+
+// chatEvent is an audit event about a conversation's owner: the patient's
+// row for a patient, the case's for a case.
+func (s *Server) chatEvent(r *http.Request, action string, owner db.ChatOwner) *db.AuditEvent {
+	if owner.CaseID != "" {
+		return s.caseEvent(r, action, owner.CaseID)
+	}
+	return s.patientEvent(r, action, owner.PatientID)
+}
+
+func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, owner db.ChatOwner) {
 	p, _ := principalFromContext(r.Context())
 	var req chatAskRequest
 	r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
@@ -86,7 +118,7 @@ func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, patientID
 			return
 		}
 	}
-	if s.loadPatient(w, r, patientID) == nil {
+	if !s.loadChatOwner(w, r, owner) {
 		return
 	}
 	if req.DocumentID != nil {
@@ -94,12 +126,12 @@ func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, patientID
 		if doc == nil {
 			return
 		}
-		if doc.PatientID != patientID {
+		if !ownsDocument(owner, doc) {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
 		}
 	}
-	conv, turnID, err := s.db.AskChat(r.Context(), p.OrgID, patientID, p.UserID,
+	conv, turnID, err := s.db.AskChat(r.Context(), p.OrgID, owner, p.UserID,
 		req.ConversationID, req.DocumentID, req.Question, s.now())
 	if errors.Is(err, db.ErrChatBusy) {
 		http.Error(w, "a question is already being answered in this conversation", http.StatusConflict)
@@ -123,12 +155,12 @@ func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, patientID
 	writeJSON(w, http.StatusAccepted, chatAskResponse{ConversationID: conv.ID, TurnID: turnID})
 }
 
-func (s *Server) handleListChats(w http.ResponseWriter, r *http.Request, patientID string) {
+func (s *Server) handleListChats(w http.ResponseWriter, r *http.Request, owner db.ChatOwner) {
 	p, _ := principalFromContext(r.Context())
-	if s.loadPatient(w, r, patientID) == nil {
+	if !s.loadChatOwner(w, r, owner) {
 		return
 	}
-	convs, err := s.db.ListChatConversations(r.Context(), p.OrgID, patientID, p.UserID)
+	convs, err := s.db.ListChatConversations(r.Context(), p.OrgID, owner, p.UserID)
 	if err != nil {
 		log.Printf("ListChatConversations error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -220,7 +252,7 @@ func (s *Server) chatQuestionEvent(r *http.Request, conv *db.ChatConversation, t
 	if t.EndedAt != nil {
 		details["duration_ms"] = t.EndedAt.Sub(t.CreatedAt).Milliseconds()
 	}
-	return with(s.patientEvent(r, actChatQuestion, conv.PatientID), details)
+	return with(s.chatEvent(r, actChatQuestion, conv.Owner()), details)
 }
 
 // deliver writes the chat_question row of every ended question not yet
@@ -249,7 +281,7 @@ func (s *Server) handleGetChat(w http.ResponseWriter, r *http.Request, id string
 	if conv == nil || !s.deliver(w, r, conv, turns) {
 		return
 	}
-	ev := with(s.patientEvent(r, actChatConversationRead, conv.PatientID),
+	ev := with(s.chatEvent(r, actChatConversationRead, conv.Owner()),
 		map[string]any{"conversation_id": conv.ID, "questions": len(turns)})
 	if s.recordAudit(w, r, ev) {
 		writeJSON(w, http.StatusOK, chatResponse{conv, turns})
@@ -298,7 +330,7 @@ func (s *Server) handlePollChatTurn(w http.ResponseWriter, r *http.Request, id, 
 		}
 	}
 	// Returned before: reading it again is a read of the conversation.
-	ev := with(s.patientEvent(r, actChatConversationRead, conv.PatientID),
+	ev := with(s.chatEvent(r, actChatConversationRead, conv.Owner()),
 		map[string]any{"conversation_id": conv.ID, "turn_id": turn.ID})
 	if s.recordAudit(w, r, ev) {
 		writeJSON(w, http.StatusOK, turn)
@@ -325,7 +357,7 @@ func (s *Server) handleDeleteChat(w http.ResponseWriter, r *http.Request, id str
 	if conv == nil {
 		return
 	}
-	ev := with(on(s.patientEvent(r, actChatDeleted, conv.PatientID), targetChat, conv.ID),
+	ev := with(on(s.chatEvent(r, actChatDeleted, conv.Owner()), targetChat, conv.ID),
 		map[string]any{"questions": len(turns)})
 	done, err := s.db.SoftDeleteChatConversation(r.Context(), p.OrgID, id, p.UserID, s.now(), ev)
 	if err != nil {

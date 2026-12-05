@@ -73,9 +73,15 @@ def exactly(reply: str, sentence: str) -> bool:
 
 
 def check(
-    question: str, reply: str, session: Session, others: Sequence[str] = ()
+    question: str,
+    reply: str,
+    session: Session,
+    others: Sequence[str] = (),
+    *,
+    refusal: str = REFUSAL,
 ) -> CheckResult:
-    """`others`: the organisation's other patients' full names (Scope)."""
+    """`others`: the organisation's other patients' full names (Scope).
+    `refusal`: the pack's refusal sentence (chat/kit.py)."""
     if not reply.strip():
         return CheckResult(None, "empty")
     if names_another(reply, others):
@@ -84,7 +90,7 @@ def check(
         if not session.reads:
             return CheckResult(None, "abstained_unread")
         return CheckResult("abstained")
-    if exactly(reply, REFUSAL):
+    if exactly(reply, refusal):
         return CheckResult("refused")
     quoted = citations_in(reply)
     if not quoted:
@@ -100,8 +106,14 @@ def check(
     return CheckResult("answered")
 
 
-def retry_message(result: CheckResult) -> str:
-    """What the model is told when its reply failed, to answer once more."""
+def retry_message(
+    result: CheckResult,
+    *,
+    refusal: str = REFUSAL,
+    advice: str = "a diagnosis, an interpretation or advice on treatment",
+) -> str:
+    """What the model is told when its reply failed, to answer once more, in
+    the pack's words (`refusal`, and what `advice` it may not give)."""
     why = {
         "empty": "it was empty",
         "no_citation": "it quotes no citation",
@@ -130,6 +142,5 @@ def retry_message(result: CheckResult) -> str:
         f"Your reply was not shown, because {why}. Answer again: cite the lines "
         "each value is read from, exactly as a tool returned them, using tools "
         "again if you need to. If the records hold no answer, reply exactly: "
-        f"{ABSTENTION} If the question asks for a diagnosis, an interpretation "
-        f"or advice on treatment, reply exactly: {REFUSAL}"
+        f"{ABSTENTION} If the question asks for {advice}, reply exactly: {refusal}"
     )

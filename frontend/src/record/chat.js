@@ -23,6 +23,32 @@ export const OUTCOMES = {
   lost: "Lost track of this question. Open the conversation again to see whether it was answered.",
 };
 
+// The panel's words for what it is asked about: a patient's records, or a
+// folder of invoices (a case of the invoice pack). The refusal is the
+// pack's fixed sentence (scripts/src/domains/invoices/chat.py), shown for
+// a question code refused. See docs/adr/0018-domain-packs.md.
+const WORDS = {
+  patient: {
+    open: "Ask about this patient's records",
+    placeholder: "Ask about this patient's records",
+    onDocument: "Ask about this document or the patient's other records",
+    footer: FOOTER,
+    refused: OUTCOMES.refused,
+  },
+  folder: {
+    open: "Ask about this folder's invoices",
+    placeholder: "Ask about this folder's invoices",
+    onDocument: "Ask about this invoice or the folder's other invoices",
+    footer: "Answers quote the invoices; they are not tax, legal or financial advice.",
+    refused: "I only report what the invoices say, and can't give tax, legal or financial advice.",
+  },
+};
+
+// owner is { patientId } or { caseId }.
+export function chatWords(owner) {
+  return owner?.caseId ? WORDS.folder : WORDS.patient;
+}
+
 const REVIEW = {
   corrected: "corrected by a clinician",
   confirmed: "confirmed by a clinician",

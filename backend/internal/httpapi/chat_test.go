@@ -260,3 +260,63 @@ func TestCancelAndDelete(t *testing.T) {
 		t.Errorf("a deleted conversation: %d", rec.Code)
 	}
 }
+
+// A folder of invoices (a case of another domain pack) is asked about the
+// same way, under /cases/{id}/chat: scoped to its organisation, its own
+// documents only, and audited against the case with ids and counts, never
+// a patient. See docs/adr/0018-domain-packs.md.
+func TestAQuestionAboutACaseIsScopedAndAuditedAgainstTheCase(t *testing.T) {
+	e := newTestEnv(t)
+	userID, session := e.login("asker@hospital.test")
+	rec := e.postJSON("/cases", session, map[string]any{"domain": "invoices", "name": "Office"})
+	c := decodeJSON[db.Case](t, rec)
+	path := "/cases/" + c.ID + "/chat"
+
+	// A patient's document is not the case's.
+	p := e.store.addPatient("org-1", "SH-NOT-THE-CASE")
+	theirs := e.store.addDocument(p, userID, "/x/a.pdf")
+	if rec := e.postJSON(path, session, map[string]any{"question": "x", "document_id": theirs}); rec.Code != http.StatusNotFound {
+		t.Errorf("a patient's document on the case's chat: %d", rec.Code)
+	}
+	doc, _ := e.store.CreateDocument(t.Context(), "org-1", db.NewDocument{CaseID: c.ID, UploadedBy: userID,
+		OriginalName: "inv.pdf", ContentType: "application/pdf", StoragePath: "/x/inv.pdf"}, nil)
+
+	rec = e.postJSON(path, session, map[string]any{"question": "What do they total?", "document_id": doc.ID})
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("ask: %d %s", rec.Code, rec.Body.String())
+	}
+	got := decodeJSON[chatAskResponse](t, rec)
+	if calls := e.ai.received(); len(calls) != 1 || calls[0].Body["turn_id"] != got.TurnID {
+		t.Fatalf("AI calls = %+v", calls)
+	}
+	list := decodeJSON[[]map[string]any](t, e.do(http.MethodGet, path, session, nil, ""))
+	if len(list) != 1 || list[0]["case_id"] != c.ID || list[0]["patient_id"] != nil {
+		t.Fatalf("list = %v", list)
+	}
+	// The patient's chat doesn't list the case's conversation.
+	if mine := decodeJSON[[]any](t, e.do(http.MethodGet, "/patients/"+p.ID+"/chat", session, nil, "")); len(mine) != 0 {
+		t.Errorf("the patient lists %d conversations", len(mine))
+	}
+
+	answer := "They total 1180.00 (document:x#p1:9)."
+	e.store.answerChat(got.TurnID, "answered", &answer, []string{doc.ID})
+	done := decodeJSON[map[string]any](t, e.do(http.MethodGet, "/chat/"+got.ConversationID+"/turns/"+got.TurnID, session, nil, ""))
+	if done["answer"] != answer {
+		t.Fatalf("poll = %v", done)
+	}
+	ev := e.store.audit[len(e.store.audit)-1]
+	if ev.Action != actChatQuestion || ev.PatientID != nil || ev.TargetType == nil || *ev.TargetType != targetCase ||
+		ev.TargetID == nil || *ev.TargetID != c.ID {
+		t.Errorf("chat_question = %+v", ev)
+	}
+
+	// Another organisation's case, and a deleted case, are not found.
+	elsewhere, _ := e.store.CreateCase(t.Context(), "org-2", "", "invoices", "Theirs", nil)
+	if rec := e.postJSON("/cases/"+elsewhere.ID+"/chat", session, map[string]any{"question": "x"}); rec.Code != http.StatusNotFound {
+		t.Errorf("another organisation's case: %d", rec.Code)
+	}
+	e.store.deletedCases = map[string]string{c.ID: userID}
+	if rec := e.do(http.MethodGet, "/chat/"+got.ConversationID, session, nil, ""); rec.Code != http.StatusNotFound {
+		t.Errorf("a deleted case's conversation: %d", rec.Code)
+	}
+}

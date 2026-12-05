@@ -10,8 +10,8 @@ import (
 )
 
 // The fake store's chat, following db/chat.go: conversations found through
-// their patient's organisation, deleted ones and deleted patients' left
-// out, one open question per conversation, a delivery written with its
+// their owner's (patient's or case's) organisation, deleted ones and
+// deleted owners' left out, one open question per conversation, a delivery written with its
 // audit row or not at all.
 
 type fakeChat struct {
@@ -23,13 +23,22 @@ type fakeChat struct {
 // chatIn returns the organisation's live conversation; call it holding f.mu.
 func (f *fakeStore) chatIn(orgID, id string) *fakeChat {
 	c, ok := f.chats[id]
-	if !ok || c.deleted || f.patientIn(orgID, c.conv.PatientID) == nil {
+	if !ok || c.deleted || !f.ownerIn(orgID, c.conv.Owner()) {
 		return nil
 	}
 	return c
 }
 
-func (f *fakeStore) AskChat(_ context.Context, orgID, patientID, userID string, conversationID, documentID *string, question string, now time.Time) (*db.ChatConversation, string, error) {
+// ownerIn reports whether the patient or case is the organisation's and
+// live; call it holding f.mu.
+func (f *fakeStore) ownerIn(orgID string, owner db.ChatOwner) bool {
+	if owner.CaseID != "" {
+		return f.caseIn(orgID, owner.CaseID) != nil
+	}
+	return f.patientIn(orgID, owner.PatientID) != nil
+}
+
+func (f *fakeStore) AskChat(_ context.Context, orgID string, owner db.ChatOwner, userID string, conversationID, documentID *string, question string, now time.Time) (*db.ChatConversation, string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
@@ -38,18 +47,18 @@ func (f *fakeStore) AskChat(_ context.Context, orgID, patientID, userID string, 
 	if f.chats == nil {
 		f.chats = map[string]*fakeChat{}
 	}
-	if f.patientIn(orgID, patientID) == nil {
+	if !f.ownerIn(orgID, owner) {
 		return nil, "", nil
 	}
 	var c *fakeChat
 	if conversationID == nil {
 		user := userID
-		c = &fakeChat{conv: db.ChatConversation{ID: f.newID(), PatientID: patientID,
+		c = &fakeChat{conv: db.ChatConversation{ID: f.newID(), PatientID: owner.PatientID, CaseID: owner.CaseID,
 			DocumentID: documentID, StartedBy: &user, CreatedAt: now, UpdatedAt: now}}
 		f.chats[c.conv.ID] = c
 	} else {
 		c = f.chatIn(orgID, *conversationID)
-		if c == nil || c.conv.PatientID != patientID || *c.conv.StartedBy != userID {
+		if c == nil || c.conv.Owner() != owner || *c.conv.StartedBy != userID {
 			return nil, "", nil
 		}
 		for _, t := range c.turns {
@@ -68,7 +77,7 @@ func (f *fakeStore) AskChat(_ context.Context, orgID, patientID, userID string, 
 	return &conv, t.ID, nil
 }
 
-func (f *fakeStore) ListChatConversations(_ context.Context, orgID, patientID, userID string) ([]db.ChatConversation, error) {
+func (f *fakeStore) ListChatConversations(_ context.Context, orgID string, owner db.ChatOwner, userID string) ([]db.ChatConversation, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failWith != nil {
@@ -77,7 +86,7 @@ func (f *fakeStore) ListChatConversations(_ context.Context, orgID, patientID, u
 	out := []db.ChatConversation{}
 	for id := range f.chats {
 		c := f.chatIn(orgID, id)
-		if c == nil || c.conv.PatientID != patientID || *c.conv.StartedBy != userID {
+		if c == nil || c.conv.Owner() != owner || *c.conv.StartedBy != userID {
 			continue
 		}
 		conv := c.conv

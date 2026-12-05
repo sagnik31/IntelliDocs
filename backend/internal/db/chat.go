@@ -11,20 +11,38 @@ import (
 )
 
 // Questions about a patient's records (the chat). A conversation is about
-// one patient and belongs to the account that started it; every query
-// here finds it through its patient's organisation, in SQL, and leaves out
-// deleted conversations and patients. The API stores questions and reads
-// answers; the AI service writes the answers. See
-// docs/adr/0017-questions-on-a-patients-records.md.
+// one owner, a patient or another domain pack's case, and belongs to the
+// account that started it; every query here finds it through its owner's
+// organisation, in SQL, and leaves out deleted conversations and owners.
+// The API stores questions and reads answers; the AI service writes the
+// answers. See docs/adr/0017-questions-on-a-patients-records.md and
+// docs/adr/0018-domain-packs.md.
 
 // ErrChatBusy is returned when the conversation already has a question
 // being answered.
 var ErrChatBusy = errors.New("a question is already being answered")
 
+// ChatOwner is what a conversation is about: a patient, or a case of
+// another domain pack. Exactly one of the two is set.
+type ChatOwner struct {
+	PatientID string
+	CaseID    string
+}
+
+// ownerColumn is the conversation column that holds the owner's id, and
+// ownerTable the table the owner is found in (constants, never input).
+func (o ChatOwner) ownerColumn() (column, table, id string) {
+	if o.CaseID != "" {
+		return "case_id", "cases", o.CaseID
+	}
+	return "patient_id", "patients", o.PatientID
+}
+
 // ChatConversation is a conversation's row, without its turns.
 type ChatConversation struct {
 	ID         string    `json:"id"`
-	PatientID  string    `json:"patient_id"`
+	PatientID  string    `json:"patient_id,omitempty"`
+	CaseID     string    `json:"case_id,omitempty"`
 	DocumentID *string   `json:"document_id"`
 	StartedBy  *string   `json:"-"`
 	CreatedAt  time.Time `json:"created_at"`
@@ -59,28 +77,35 @@ type ChatTurn struct {
 	DeletedSince   []string `json:"deleted_since"`
 }
 
+// Owner is the patient or case the conversation is about.
+func (c ChatConversation) Owner() ChatOwner {
+	return ChatOwner{PatientID: c.PatientID, CaseID: c.CaseID}
+}
+
 // Ended reports whether the question has its outcome.
 func (t ChatTurn) Ended() bool { return t.EndedAt != nil }
 
 // AskChat stores a question, in a new conversation when conversationID is
 // nil, or as the next question of the caller's own conversation of this
-// patient. It returns the conversation and the question's id. The patient
+// owner. It returns the conversation and the question's id. The owner
 // (and the document, if any) must already have been checked to be the
 // organisation's; a conversation that isn't the caller's, or is of
-// another patient, is not found (nil, "", nil).
-func (s *Store) AskChat(ctx context.Context, orgID, patientID, userID string, conversationID, documentID *string, question string, now time.Time) (*ChatConversation, string, error) {
+// another owner, is not found (nil, "", nil).
+func (s *Store) AskChat(ctx context.Context, orgID string, owner ChatOwner, userID string, conversationID, documentID *string, question string, now time.Time) (*ChatConversation, string, error) {
+	column, table, ownerID := owner.ownerColumn()
 	var conv *ChatConversation
 	var turnID string
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if conversationID == nil {
 			c := ChatConversation{}
 			err := tx.QueryRow(ctx, `
-INSERT INTO chat_conversations (patient_id, document_id, started_by, created_at, updated_at)
-SELECT p.id, $3, $4, $5, $5 FROM patients p
-WHERE p.id = $1 AND p.org_id = $2 AND p.deleted_at IS NULL
-RETURNING id, patient_id, document_id, started_by, created_at, updated_at`,
-				patientID, orgID, documentID, userID, now).
-				Scan(&c.ID, &c.PatientID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
+INSERT INTO chat_conversations (`+column+`, document_id, started_by, created_at, updated_at)
+SELECT o.id, $3, $4, $5, $5 FROM `+table+` o
+WHERE o.id = $1 AND o.org_id = $2 AND o.deleted_at IS NULL
+RETURNING id, coalesce(patient_id::text, ''), coalesce(case_id::text, ''),
+          document_id, started_by, created_at, updated_at`,
+				ownerID, orgID, documentID, userID, now).
+				Scan(&c.ID, &c.PatientID, &c.CaseID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return nil
 			}
@@ -90,7 +115,7 @@ RETURNING id, patient_id, document_id, started_by, created_at, updated_at`,
 			conv = &c
 		} else {
 			c, err := chatConversation(ctx, tx, orgID, *conversationID, true)
-			if err != nil || c == nil || c.PatientID != patientID || c.StartedBy == nil || *c.StartedBy != userID {
+			if err != nil || c == nil || c.Owner() != owner || c.StartedBy == nil || *c.StartedBy != userID {
 				return err
 			}
 			if _, err := tx.Exec(ctx, `UPDATE chat_conversations SET updated_at = $2 WHERE id = $1`, c.ID, now); err != nil {
@@ -118,8 +143,19 @@ RETURNING id`, conv.ID, documentID, userID, question, now).Scan(&turnID)
 	return conv, turnID, nil
 }
 
+// chatOwners joins a conversation to its owner, a patient or a case: o is
+// the owner's organisation and deletion.
+const chatOwners = `chat_conversations c
+LEFT JOIN patients p ON p.id = c.patient_id
+LEFT JOIN cases k ON k.id = c.case_id
+CROSS JOIN LATERAL (SELECT coalesce(p.org_id, k.org_id) AS org_id,
+                           coalesce(p.deleted_at, k.deleted_at) AS deleted_at) o`
+
+const chatConversationColumns = `c.id, coalesce(c.patient_id::text, ''), coalesce(c.case_id::text, ''),
+       c.document_id, c.started_by, c.created_at, c.updated_at`
+
 // chatConversation loads a conversation of the organisation that neither
-// it nor its patient is deleted, or nil. forUpdate locks it.
+// it nor its owner is deleted, or nil. forUpdate locks it.
 func chatConversation(ctx context.Context, q pgx.Tx, orgID, id string, forUpdate bool) (*ChatConversation, error) {
 	lock := ""
 	if forUpdate {
@@ -127,10 +163,10 @@ func chatConversation(ctx context.Context, q pgx.Tx, orgID, id string, forUpdate
 	}
 	c := ChatConversation{}
 	err := q.QueryRow(ctx, `
-SELECT c.id, c.patient_id, c.document_id, c.started_by, c.created_at, c.updated_at
-FROM chat_conversations c JOIN patients p ON p.id = c.patient_id
-WHERE c.id = $1 AND p.org_id = $2 AND c.deleted_at IS NULL AND p.deleted_at IS NULL`+lock,
-		id, orgID).Scan(&c.ID, &c.PatientID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
+SELECT `+chatConversationColumns+`
+FROM `+chatOwners+`
+WHERE c.id = $1 AND o.org_id = $2 AND c.deleted_at IS NULL AND o.deleted_at IS NULL`+lock,
+		id, orgID).Scan(&c.ID, &c.PatientID, &c.CaseID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -140,16 +176,17 @@ WHERE c.id = $1 AND p.org_id = $2 AND c.deleted_at IS NULL AND p.deleted_at IS N
 	return &c, nil
 }
 
-// ListChatConversations lists the caller's conversations about a patient,
-// newest first: ids, dates and counts only, no question text.
-func (s *Store) ListChatConversations(ctx context.Context, orgID, patientID, userID string) ([]ChatConversation, error) {
+// ListChatConversations lists the caller's conversations about a patient
+// or case, newest first: ids, dates and counts only, no question text.
+func (s *Store) ListChatConversations(ctx context.Context, orgID string, owner ChatOwner, userID string) ([]ChatConversation, error) {
+	column, _, ownerID := owner.ownerColumn()
 	rows, err := s.pool.Query(ctx, `
-SELECT c.id, c.patient_id, c.document_id, c.started_by, c.created_at, c.updated_at,
+SELECT `+chatConversationColumns+`,
        (SELECT count(*) FROM chat_turns t WHERE t.conversation_id = c.id)
-FROM chat_conversations c JOIN patients p ON p.id = c.patient_id
-WHERE c.patient_id = $1 AND p.org_id = $2 AND c.started_by = $3
-  AND c.deleted_at IS NULL AND p.deleted_at IS NULL
-ORDER BY c.updated_at DESC, c.id`, patientID, orgID, userID)
+FROM `+chatOwners+`
+WHERE c.`+column+` = $1 AND o.org_id = $2 AND c.started_by = $3
+  AND c.deleted_at IS NULL AND o.deleted_at IS NULL
+ORDER BY c.updated_at DESC, c.id`, ownerID, orgID, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -157,7 +194,7 @@ ORDER BY c.updated_at DESC, c.id`, patientID, orgID, userID)
 	out := []ChatConversation{}
 	for rows.Next() {
 		var c ChatConversation
-		if err := rows.Scan(&c.ID, &c.PatientID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt, &c.Questions); err != nil {
+		if err := rows.Scan(&c.ID, &c.PatientID, &c.CaseID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt, &c.Questions); err != nil {
 			return nil, err
 		}
 		out = append(out, c)
@@ -298,8 +335,9 @@ func (s *Store) SoftDeleteChatConversation(ctx context.Context, orgID, id, delet
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
 UPDATE chat_conversations c SET deleted_at = $4, deleted_by = $3, updated_at = $4
-FROM patients p
-WHERE c.id = $1 AND p.id = c.patient_id AND p.org_id = $2 AND c.deleted_at IS NULL`,
+WHERE c.id = $1 AND c.deleted_at IS NULL
+  AND $2 IN (SELECT org_id FROM patients WHERE id = c.patient_id
+             UNION ALL SELECT org_id FROM cases WHERE id = c.case_id)`,
 			id, orgID, deletedBy, now)
 		if err != nil {
 			return err

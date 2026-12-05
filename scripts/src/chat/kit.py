@@ -1,0 +1,58 @@
+"""
+What a domain pack gives the chat: the core (engine.py, check.py,
+store.py) runs the tool loop, the budgets, the answer check and the
+outcome for any pack; the pack says what is in reach (its scope, one case
+fixed by code), which tools the model is offered, the system prompt, the
+refusal sentence and the rule that refuses advice before any model is
+asked, and how a cited answer's chips and notes are built.
+
+A scope names its pack by `domain`; a scope that names none is the
+medical pack's (a patient's), as before packs.
+See docs/adr/0018-domain-packs.md and
+docs/adr/0017-questions-on-a-patients-records.md.
+"""
+
+import hashlib
+from pathlib import Path
+from typing import Any, Protocol
+
+
+class ChatKit(Protocol):
+    prompt_file: Path
+    refusal: str  # the fixed sentence for a question asking for advice
+    advice_words: str  # what the retry message says may not be given
+
+    def load_scope(self, conn, owner_id: str, open_document_id: str | None): ...
+
+    def open_note(self, scope) -> str | None:
+        """What the system prompt adds about the page the question is asked on."""
+
+    def specs(self) -> list[dict]:
+        """The tools as function specs, in a fixed order."""
+
+    def call(self, scope, name: str, arguments: Any):
+        """Check a call against its tool's schema and run it (chat.tools.Called)."""
+
+    def repeated(self, name: str):
+        """The answer to a call already made in this question."""
+
+    def chips(self, answer: str, scope) -> list[dict]: ...
+
+    def notes(self, answer: str, scope) -> list[str]:
+        """Lines code adds beneath a checked answer (worked out by code)."""
+
+    def asks_advice(self, question: str) -> bool: ...
+
+
+def kit_of(scope) -> ChatKit:
+    import domains
+
+    return domains.get(getattr(scope, "domain", None)).chat
+
+
+def prompt_text(kit: ChatKit) -> str:
+    return kit.prompt_file.read_text(encoding="utf-8")
+
+
+def prompt_hash(kit: ChatKit) -> str:
+    return hashlib.sha256(prompt_text(kit).encode("utf-8")).hexdigest()

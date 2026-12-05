@@ -930,18 +930,25 @@ CREATE INDEX jobs_next_idx ON jobs (created_at) WHERE status IN ('queued', 'runn
 -- -------------------------------------------------------------------
 CREATE TABLE chat_conversations (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    patient_id  uuid NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
-    -- The document page it was opened on; null on the patient page.
+    -- What it is about: a patient, or another domain pack's case (a folder
+    -- of invoices; docs/adr/0018-domain-packs.md), exactly one of the two.
+    patient_id  uuid REFERENCES patients (id) ON DELETE CASCADE,
+    case_id     uuid REFERENCES cases (id) ON DELETE CASCADE,
+    -- The document page it was opened on; null on the patient's or case's page.
     document_id uuid REFERENCES documents (id) ON DELETE CASCADE,
     started_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
     created_at  timestamptz NOT NULL DEFAULT now(),
     updated_at  timestamptz NOT NULL DEFAULT now(),
     deleted_at  timestamptz,
     deleted_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
+    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL),
+    CONSTRAINT chat_conversations_one_owner CHECK (num_nonnulls(patient_id, case_id) = 1)
 );
 CREATE INDEX chat_conversations_patient_idx
     ON chat_conversations (patient_id, started_by, updated_at)
+    WHERE deleted_at IS NULL;
+CREATE INDEX chat_conversations_case_idx
+    ON chat_conversations (case_id, started_by, updated_at)
     WHERE deleted_at IS NULL;
 
 -- One question and its answer. The API adds the row (queued) and hands it
@@ -1049,3 +1056,24 @@ CREATE TRIGGER patients_deleted_hide_chats
     AFTER UPDATE OF deleted_at ON patients
     FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
     EXECUTE FUNCTION hide_chats_of_deleted_patient();
+
+-- Deleting a case does the same for the case's conversations.
+-- See docs/adr/0018-domain-packs.md.
+CREATE FUNCTION hide_chats_of_deleted_case() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+    UPDATE public.chat_turns t
+    SET cancel_requested = true, updated_at = clock_timestamp()
+    FROM public.chat_conversations c
+    WHERE t.conversation_id = c.id AND c.case_id = NEW.id
+      AND t.status IN ('queued', 'running');
+    UPDATE public.chat_conversations
+    SET deleted_at = NEW.deleted_at, deleted_by = NEW.deleted_by
+    WHERE case_id = NEW.id AND deleted_at IS NULL;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER cases_deleted_hide_chats
+    AFTER UPDATE OF deleted_at ON cases
+    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
+    EXECUTE FUNCTION hide_chats_of_deleted_case();

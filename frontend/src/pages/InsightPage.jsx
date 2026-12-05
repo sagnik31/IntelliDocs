@@ -34,7 +34,7 @@ import ChatPanel from "../components/ChatPanel.jsx";
 import HtmlFrame from "../components/HtmlFrame.jsx";
 import PrintButton from "../components/PrintButton.jsx";
 import RecordView from "../components/RecordView.jsx";
-import { chatShown, ownerLink, signOffOffered, valueListShown } from "../record/cases.js";
+import { chatOwner, chatShown, ownerLink, signOffOffered, valueListShown } from "../record/cases.js";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 
 // How often to check a document that is still being processed.
@@ -543,7 +543,7 @@ function InsightPage() {
       )}
 
       {doc && chatShown(doc) && can(user, PERM.documentRead) && (
-        <ChatPanel key={id} patientId={doc.patient_id} documentId={id} />
+        <ChatPanel key={id} owner={chatOwner(doc)} documentId={id} />
       )}
 
       <div className="mt-4">

@@ -56,7 +56,7 @@ func (s *Server) handlePatientByID(w http.ResponseWriter, r *http.Request) {
 			http.MethodPost: {authz.DocumentUpload, func(w http.ResponseWriter, r *http.Request) { s.handleUploadDocument(w, r, id) }},
 		}
 	case len(parts) == 2 && parts[1] == "chat":
-		routes = s.chatRoutes(id)
+		routes = s.chatRoutes(db.ChatOwner{PatientID: id})
 	case len(parts) == 2 && parts[1] == "export":
 		routes = map[string]methodRoute{
 			http.MethodGet: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleExportPatient(w, r, id) }},

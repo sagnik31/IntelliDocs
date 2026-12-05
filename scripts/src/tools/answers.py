@@ -136,28 +136,29 @@ def _numbered_lines(value: dict) -> list[dict] | None:
     return None
 
 
-def cited_entries(value: Any) -> list[tuple[Cite, str]]:
-    """Each result entry with its own `cite`, and the text of that entry's
+def cited_entries(value: Any) -> list[tuple[Cite, str, tuple[Cite, ...]]]:
+    """Each result entry with its own `cite`, the text of that entry's
     clinical fields alone (entries nested in it, with cites of their own,
-    left out). A result of numbered lines is one entry per line, cited by
-    its own line, so a citation narrower than what was returned holds only
-    the lines it names."""
-    out: list[tuple[Cite, str]] = []
+    left out), and every citation the entry needs together. A result of
+    numbered lines is one entry per line, cited by its own line, so a
+    citation narrower than what was returned holds only the lines it names.
+    An entry worked out from several lines (a sum, cited to each line it
+    added) needs them all: citing one of them doesn't show it."""
+    out: list[tuple[Cite, str, tuple[Cite, ...]]] = []
     if isinstance(value, dict):
         if isinstance(value.get("cite"), str):
             lines = _numbered_lines(value)
-            for c in citations_in(value["cite"]):
+            cites = citations_in(value["cite"])
+            for c in cites:
                 if lines is not None and c.page is not None:
-                    out.extend(
-                        (
-                            Cite(c.kind, c.target, c.layer, c.page, n, n),
-                            json.dumps({"text": x["text"]}, ensure_ascii=False),
-                        )
-                        for x in lines
-                        if isinstance(n := x["number"], int) and c.first <= n <= c.last
-                    )
+                    for x in lines:
+                        n = x["number"]
+                        if isinstance(n, int) and c.first <= n <= c.last:
+                            line = Cite(c.kind, c.target, c.layer, c.page, n, n)
+                            text = json.dumps({"text": x["text"]}, ensure_ascii=False)
+                            out.append((line, text, (line,)))
                 else:
-                    out.append((c, _evidence(value)))
+                    out.append((c, _evidence(value), tuple(cites)))
         for k, v in value.items():
             if k != "cite":
                 out.extend(cited_entries(v))
@@ -175,7 +176,8 @@ class Session:
     cites: list[Cite] = field(default_factory=list)
     text: list[str] = field(default_factory=list)
     names: dict[str, str] = field(default_factory=dict)  # document id -> file name
-    entries: list[tuple[Cite, str]] = field(default_factory=list)
+    # (citation, text, every citation the entry needs together)
+    entries: list[tuple[Cite, str, tuple[Cite, ...]]] = field(default_factory=list)
     reads: int = 0  # tool calls that returned a result (an error is none)
 
     def add(self, structured: dict | None, raw: str) -> None:
@@ -219,7 +221,8 @@ def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
     The numbers an answer may give: those of the entries it cites, never the
     question's (a number asked about is not shown by being asked) nor a
     line number, page or count. A number read elsewhere in the session is
-    not shown by the lines cited for it. An answer that cites nothing is
+    not shown by the lines cited for it, and a number worked out from
+    several lines only by citing them all. An answer that cites nothing is
     held to what the tools returned; only an abstention can pass so.
     """
     if not quoted:
@@ -227,8 +230,8 @@ def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
     else:
         texts = [
             text
-            for cite, text in session.entries
-            if any(q == cite or overlaps(q, cite) for q in quoted)
+            for _, text, together in session.entries
+            if all(any(q == c or overlaps(q, c) for q in quoted) for c in together)
         ]
     return set().union(*(numbers(t) for t in texts))
 

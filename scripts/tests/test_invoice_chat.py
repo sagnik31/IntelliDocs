@@ -1,0 +1,272 @@
+"""
+The invoice pack's chat (domains/invoices/chat.py) on the chat core: one
+folder in reach, its tools, sums worked out by code and cited to every
+line used, the answer check holding an answer to them, the pack's refusal,
+and a question about a folder answered end to end through the store.
+See docs/adr/0018-domain-packs.md.
+"""
+
+import json
+from decimal import Decimal
+
+import psycopg
+import pytest
+
+import domains
+import llm
+from chat import engine, store
+from chat.check import ABSTENTION, check
+from conftest import ToolReply
+from domains.invoices import chat as invoice_chat
+from domains.invoices.chat import REFUSAL, InvoiceScope, scope_of
+from test_invoice_pack import key
+from tools.answers import Session
+
+PRIMARY = llm.PRIMARY_MODEL
+A = "00000000-0000-4000-8000-00000000000a"
+B = "00000000-0000-4000-8000-00000000000b"
+C = "00000000-0000-4000-8000-00000000000c"
+
+
+def record(source: str, document_id: str) -> dict:
+    data = key(source).model_dump(mode="json")
+    data["document"]["document_id"] = document_id
+    return data
+
+
+def folder(open_document_id=None) -> InvoiceScope:
+    rows = [
+        (A, "a.pdf", "checks_passed", record("i01", A), "1" * 64),
+        (B, "b.pdf", "needs_review", record("i02", B), "2" * 64),
+        (C, "c.pdf", "processing", None, "3" * 64),  # not finished: left out
+        ("00000000-0000-4000-8000-00000000000d", "a-again.pdf", "checks_passed",
+         record("i01", A), "1" * 64),  # a copy: not read twice
+    ]  # fmt: skip
+    return scope_of(rows, "case-1", open_document_id)
+
+
+def test_the_scope_is_the_folders_finished_invoices_once_each():
+    scope = folder()
+    assert [d.document_id for d in scope.documents] == [A, B]
+    assert scope.left_out == 1
+    assert scope.domain == "invoices" and scope.other_patients == ()
+    assert scope.documents[0].describe().startswith("tax invoice, ")
+
+
+def test_the_chat_core_picks_the_scopes_pack():
+    from chat.kit import kit_of
+
+    assert kit_of(folder()) is domains.get("invoices").chat
+    assert engine.system_prompt(kit_of(folder())).startswith(
+        "You answer questions about one folder of invoices"
+    )
+    # A scope that names no pack is a patient's.
+    assert kit_of(object()) is domains.get("medical").chat
+
+
+def test_listing_gives_each_invoices_total_with_its_line():
+    done = invoice_chat.call(folder(), "list_invoices", {})
+    assert done.ok and done.documents_read == [A, B]
+    first = done.structured["result"]["documents"][0]
+    assert first["vendor"] == key("i01").vendor.printed.name.text
+    assert first["total"]["amount"] == f"{key('i01').totals.derived.total:.2f}"
+    assert first["total"]["cite"].startswith(f"document:{A}#p")
+    assert first["total"]["cite"] in done.structured["citations"]
+
+
+def test_a_sum_is_worked_out_by_code_and_cited_to_every_line_used():
+    done = invoice_chat.call(folder(), "find_invoice_values", {"amount": "total"})
+    result = done.structured["result"]
+    totals = [key(s).totals.derived.total for s in ("i01", "i02")]
+    assert [v["amount"] for v in result["values"]] == [f"{t:.2f}" for t in totals]
+    assert result["sum"]["sum"] == f"{sum(totals, Decimal(0)):.2f}"
+    assert result["sum"]["count"] == 2
+    assert result["sum"]["cite"].split() == [v["cite"] for v in result["values"]]
+
+    # An answer giving the sum, cited to the lines it was worked out from,
+    # passes the check; a sum the tool didn't give doesn't.
+    session = Session()
+    session.add(done.structured, done.for_model)
+    cites = " ".join(f"({v['cite']})" for v in result["values"])
+    good = f"The two invoices total {result['sum']['sum']} {cites}."
+    assert check("What do they total?", good, session).kind == "answered"
+    wrong = f"The two invoices total {sum(totals) + 1:.2f} {cites}."
+    assert check("What do they total?", wrong, session).failure == "unknown_number"
+
+
+def test_values_are_filtered_by_vendor_and_date():
+    scope = folder()
+    vendor = key("i02").vendor.printed.name.text
+    done = invoice_chat.call(
+        scope, "find_invoice_values", {"amount": "total", "vendor": vendor[:5]}
+    )
+    assert [v["document_id"] for v in done.structured["result"]["values"]] == [B]
+    day = key("i01").details.derived.invoice_date.isoformat()
+    done = invoice_chat.call(
+        scope,
+        "find_invoice_values",
+        {"amount": "total", "date_from": day, "date_to": day},
+    )
+    assert [v["document_id"] for v in done.structured["result"]["values"]] == [A]
+    nothing = invoice_chat.call(
+        scope, "find_invoice_values", {"amount": "total", "vendor": "no such vendor"}
+    )
+    assert nothing.structured["result"]["values"] == []
+    assert "sum" not in nothing.structured["result"]
+
+
+def test_a_document_tool_reads_one_invoice_and_cites_it():
+    done = invoice_chat.call(folder(A), "list_items", {"kind": "line_item"})
+    assert done.ok and done.documents_read == [A]
+    assert all(c.startswith(f"document:{A}#") for c in done.structured["citations"])
+    missing = invoice_chat.call(folder(), "list_items", {"kind": "line_item"})
+    assert not missing.ok and "list_invoices" in missing.for_model
+
+
+def test_bad_calls_are_errors_for_the_model():
+    assert not invoice_chat.call(folder(), "list_documents", {}).ok  # medical tool
+    bad = invoice_chat.call(folder(), "find_invoice_values", {"amount": "tip"})
+    assert not bad.ok and json.loads(bad.for_model)["error"] == "malformed_arguments"
+
+
+def test_advice_is_refused_by_code_in_the_packs_words():
+    def chat(*a, **kw):
+        raise AssertionError("no model is asked")
+
+    for q in ("Should I pay this invoice?", "Can I claim ITC on this?"):
+        out = engine.answer(folder(), q, chat=chat)
+        assert out.status == "refused" and out.shown == REFUSAL
+    assert not invoice_chat.asks_advice("Was IGST charged on the Sharma invoice?")
+    # The model's own refusal, in the pack's words, passes the check.
+    assert check("q", REFUSAL, Session(), refusal=REFUSAL).kind == "refused"
+
+
+def test_an_answer_is_checked_and_chipped(model_client):
+    scope = folder()
+    done = invoice_chat.call(scope, "find_invoice_values", {"amount": "total"})
+    first = done.structured["result"]["values"][0]
+    answer = f"The first invoice's total is {first['amount']} ({first['cite']})."
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_invoice_values", {"amount": "total"})),
+        answer,
+    ]
+    out = engine.answer(scope, "What is the first invoice's total?")
+    assert out.status == "answered" and out.answer == answer
+    assert out.tool_calls == {"find_invoice_values": 1}
+    (chip,) = out.citations
+    assert chip["document_id"] == A and chip["review"] == "unread"
+    # The pack's prompt was the one sent.
+    assert model_client.calls[0]["messages"][0]["content"].startswith(
+        "You answer questions about one folder of invoices"
+    )
+
+
+# -------------------------------------------------------------------
+# Through the store, against the database
+# -------------------------------------------------------------------
+@pytest.fixture
+def connect(database_url):
+    return lambda: psycopg.connect(database_url)
+
+
+@pytest.mark.db
+def test_a_question_about_a_folder_is_answered_through_the_store(
+    db, connect, model_client
+):
+    from db_rows import add_case, add_case_document
+
+    case = add_case(db)
+    docs = []
+    with db.cursor() as cur:
+        for source in ("i01", "i02"):
+            doc = add_case_document(db, case, f"/x/{source}")
+            cur.execute(
+                "INSERT INTO insights (document_id, status) VALUES (%s, 'checks_passed')",
+                (doc,),
+            )
+            data = record(source, doc)
+            cur.execute(
+                "INSERT INTO document_records (document_id, schema_version, record)"
+                " VALUES (%s, %s, %s)",
+                (doc, data["schema_version"], json.dumps(data)),
+            )
+            docs.append(doc)
+        cur.execute(
+            "INSERT INTO chat_conversations (case_id) VALUES (%s) RETURNING id",
+            (case,),
+        )
+        (conversation,) = cur.fetchone()
+        cur.execute(
+            "INSERT INTO chat_turns (conversation_id, seq, question)"
+            " VALUES (%s, 1, 'What do the invoices total?') RETURNING id::text",
+            (conversation,),
+        )
+        (turn,) = cur.fetchone()
+
+    scope = domains.get("invoices").chat.load_scope(db, case, None)
+    done = invoice_chat.call(scope, "find_invoice_values", {"amount": "total"})
+    result = done.structured["result"]
+    cites = " ".join(f"({v['cite']})" for v in result["values"])
+    answer = f"They total {result['sum']['sum']} {cites}."
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_invoice_values", {"amount": "total"})),
+        answer,
+    ]
+    out = store.run_turn(turn, connect)
+    assert out.status == "answered"
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT status, answer, documents_read, jsonb_array_length(citations)"
+            " FROM chat_turns WHERE id = %s",
+            (turn,),
+        )
+        status, stored, read, chips = cur.fetchone()
+        cur.execute(
+            "SELECT bool_and(prompt_hash = %s) FROM chat_model_calls WHERE turn_id = %s",
+            (engine.prompt_hash(domains.get("invoices").chat), turn),
+        )
+        (hashed,) = cur.fetchone()
+    assert (status, stored, chips) == ("answered", answer, 2)
+    assert sorted(read) == sorted(docs) and hashed
+
+    # Deleting the folder hides its conversation: a new question isn't claimed.
+    with db.cursor() as cur:
+        cur.execute(
+            "INSERT INTO chat_turns (conversation_id, seq, question)"
+            " VALUES (%s, 2, 'Again?') RETURNING id::text",
+            (conversation,),
+        )
+        (again,) = cur.fetchone()
+        cur.execute("UPDATE cases SET deleted_at = now() WHERE id = %s", (case,))
+    assert store.run_turn(again, connect) is None
+    assert ABSTENTION  # the core's sentence is the same for every pack
+
+
+# -------------------------------------------------------------------
+# The pack's chat fault check
+# -------------------------------------------------------------------
+def test_a_sum_cited_to_one_of_its_lines_fails_the_check():
+    done = invoice_chat.call(folder(), "find_invoice_values", {"amount": "total"})
+    result = done.structured["result"]
+    session = Session()
+    session.add(done.structured, done.for_model)
+    first = result["values"][0]["cite"]
+    one = f"They total {result['sum']['sum']} ({first})."
+    assert check("What do they total?", one, session).failure == "unknown_number"
+    # The one invoice's own amount, cited to its line, still passes.
+    own = f"The first is {result['values'][0]['amount']} ({first})."
+    assert check("What is the first?", own, session).kind == "answered"
+
+
+def test_the_invoice_chat_fault_check_passes_at_its_baseline():
+    from evals import chat_faultcheck, invoice_chat_faultcheck as icf
+
+    result = icf.run()
+    baseline = json.loads(icf.BASELINE.read_text(encoding="utf-8"))
+    assert result.clean > 0 and not result.clean_failed
+    assert chat_faultcheck.gate(result, baseline, icf.FAULTS) == []
+    # Every fault is caught on the synthetic folders: none is a blind spot.
+    assert all(result.caught[f] == result.injected[f] > 0 for f in icf.FAULTS)
+    # The medical pack's baseline is not this one.
+    assert icf.BASELINE != chat_faultcheck.BASELINE
+    assert chat_faultcheck.main(["--pack", "invoices"]) == 0

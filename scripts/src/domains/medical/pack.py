@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import config
+from domains.medical.chat import CHAT
 from domains.medical import classify as rules
 from domains.medical.derive import build_record
 from domains.medical.record.printed import (
@@ -32,6 +33,7 @@ class MedicalPack:
     name = "medical"
     # Changes when the pack's rules change; stored with every run.
     version = "medical-1"
+    chat = CHAT
     document_types = DocumentType
     other_type = DocumentType.OTHER
     prompt_files = {

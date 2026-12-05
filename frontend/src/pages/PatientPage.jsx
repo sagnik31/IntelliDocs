@@ -366,7 +366,7 @@ function PatientPage() {
         </div>
       )}
 
-      {patient && can(user, PERM.documentRead) && <ChatPanel patientId={id} />}
+      {patient && can(user, PERM.documentRead) && <ChatPanel owner={{ patientId: id }} />}
     </div>
   );
 }

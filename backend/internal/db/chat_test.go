@@ -20,15 +20,15 @@ func TestChatScopeOpenQuestionAndDelivery(t *testing.T) {
 	p := mustPatient(t, s, org, u.ID, "SH-CHAT")
 	now := time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
 
-	conv, turn, err := s.AskChat(ctx, org, p.ID, u.ID, nil, nil, "Hb?", now)
+	conv, turn, err := s.AskChat(ctx, org, ChatOwner{PatientID: p.ID}, u.ID, nil, nil, "Hb?", now)
 	if err != nil || conv == nil || turn == "" {
 		t.Fatalf("AskChat: %v %v %q", conv, err, turn)
 	}
-	if _, _, err := s.AskChat(ctx, org, p.ID, u.ID, &conv.ID, nil, "again?", now); !errors.Is(err, ErrChatBusy) {
+	if _, _, err := s.AskChat(ctx, org, ChatOwner{PatientID: p.ID}, u.ID, &conv.ID, nil, "again?", now); !errors.Is(err, ErrChatBusy) {
 		t.Fatalf("a second open question: %v", err)
 	}
 	other := mustUser(t, s, "other@hospital.test")
-	if c, _, err := s.AskChat(ctx, org, p.ID, other.ID, &conv.ID, nil, "x", now); c != nil || err != nil {
+	if c, _, err := s.AskChat(ctx, org, ChatOwner{PatientID: p.ID}, other.ID, &conv.ID, nil, "x", now); c != nil || err != nil {
 		t.Fatalf("another account continued it: %v %v", c, err)
 	}
 	if c, _, err := s.GetChatConversation(ctx, "00000000-0000-0000-0000-000000000000", conv.ID); c != nil || err != nil {
@@ -56,11 +56,11 @@ func TestChatScopeOpenQuestionAndDelivery(t *testing.T) {
 		t.Fatalf("chat_question rows = %d %v", rows, err)
 	}
 
-	list, err := s.ListChatConversations(ctx, org, p.ID, u.ID)
+	list, err := s.ListChatConversations(ctx, org, ChatOwner{PatientID: p.ID}, u.ID)
 	if err != nil || len(list) != 1 || list[0].Questions != 1 {
 		t.Fatalf("list = %+v %v", list, err)
 	}
-	if theirs, _ := s.ListChatConversations(ctx, org, p.ID, other.ID); len(theirs) != 0 {
+	if theirs, _ := s.ListChatConversations(ctx, org, ChatOwner{PatientID: p.ID}, other.ID); len(theirs) != 0 {
 		t.Errorf("another account lists %d", len(theirs))
 	}
 }
@@ -73,7 +73,7 @@ func TestAStoredChipIsCheckedAgainstTheRecordAsItIsNow(t *testing.T) {
 	p := mustPatient(t, s, org, u.ID, "SH-CHIPS")
 	doc := mustDocument(t, s, p, u, "a.pdf")
 	now := time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
-	conv, turn, err := s.AskChat(ctx, org, p.ID, u.ID, nil, nil, "Hb?", now)
+	conv, turn, err := s.AskChat(ctx, org, ChatOwner{PatientID: p.ID}, u.ID, nil, nil, "Hb?", now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,5 +99,51 @@ VALUES ($1, 'obs-1', 'value_text', 'correct', '10.4', '11.4', $2, $3)`, doc.ID, 
 	_, turns, _ = s.GetChatConversation(ctx, org, conv.ID)
 	if len(turns[0].DeletedSince) != 1 {
 		t.Errorf("deleted since = %v", turns[0].DeletedSince)
+	}
+}
+
+// A conversation about a case of another domain pack is scoped the same
+// way: its organisation in SQL, its account, and gone with its case. See
+// docs/adr/0018-domain-packs.md.
+func TestACaseConversationIsScopedToItsCase(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	org := mustOrg(t, s)
+	u := mustUser(t, s, "folder-chat@hospital.test")
+	c := mustCase(t, s, org, u.ID, "Office 2026")
+	p := mustPatient(t, s, org, u.ID, "SH-FOLDER")
+	now := time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)
+	owner := ChatOwner{CaseID: c.ID}
+
+	conv, _, err := s.AskChat(ctx, org, owner, u.ID, nil, nil, "What do they total?", now)
+	if err != nil || conv == nil || conv.CaseID != c.ID || conv.PatientID != "" {
+		t.Fatalf("AskChat: %+v %v", conv, err)
+	}
+	if got, _, err := s.AskChat(ctx, "00000000-0000-0000-0000-000000000000", owner, u.ID, nil, nil, "x", now); got != nil || err != nil {
+		t.Fatalf("another organisation asked about the case: %v %v", got, err)
+	}
+	// Not the patient's: continuing it as the patient's is not found.
+	if got, _, err := s.AskChat(ctx, org, ChatOwner{PatientID: p.ID}, u.ID, &conv.ID, nil, "x", now); got != nil || err != nil {
+		t.Fatalf("continued as another owner's: %v %v", got, err)
+	}
+	if list, err := s.ListChatConversations(ctx, org, owner, u.ID); err != nil || len(list) != 1 || list[0].ID != conv.ID {
+		t.Fatalf("list = %+v %v", list, err)
+	}
+	if list, _ := s.ListChatConversations(ctx, org, ChatOwner{PatientID: p.ID}, u.ID); len(list) != 0 {
+		t.Errorf("the patient lists the case's conversation: %+v", list)
+	}
+	if got, _, err := s.GetChatConversation(ctx, org, conv.ID); got == nil || err != nil || got.CaseID != c.ID {
+		t.Fatalf("get = %+v %v", got, err)
+	}
+	if ok, err := s.SoftDeleteChatConversation(ctx, "00000000-0000-0000-0000-000000000000", conv.ID, u.ID, now, ev(org, u.ID, "chat_conversation_deleted")); ok || err != nil {
+		t.Fatalf("another organisation deleted it: %v %v", ok, err)
+	}
+
+	// Deleting the case hides the conversation.
+	if _, _, err := s.SoftDeleteCase(ctx, org, c.ID, u.ID, now, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _, err := s.GetChatConversation(ctx, org, conv.ID); got != nil || err != nil {
+		t.Fatalf("a deleted case's conversation opened: %+v %v", got, err)
 	}
 }

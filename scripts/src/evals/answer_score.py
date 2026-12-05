@@ -123,7 +123,7 @@ def _located_and_correct(
     correct = _holds(expected.value, without_citations(answer)) and any(
         overlaps(q, cite) and _holds(expected.value, text)
         for q in locating
-        for cite, text in session.entries
+        for cite, text, _ in session.entries
     )
     return bool(locating), correct
 

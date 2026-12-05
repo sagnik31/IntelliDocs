@@ -24,15 +24,23 @@ export function ownerLink(doc) {
   return { to: `/patients/${doc.patient_id}`, label: "← Back to the patient" };
 }
 
-// The list of values with its review controls, and the questions about
-// the patient's records, are the medical pack's: an invoice shows its
-// code-built page, its print layout, its processing and its trace.
+// The list of values with its review controls is the medical pack's: an
+// invoice shows its code-built page, its print layout, its processing and
+// its trace.
 export function valueListShown(doc) {
   return domainOf(doc) === MEDICAL;
 }
 
+// What the questions on a document's page are about: its patient's
+// records, or its folder's invoices; null when it has neither.
+export function chatOwner(doc) {
+  if (doc?.case_id) return { caseId: doc.case_id };
+  if (doc?.patient_id && domainOf(doc) === MEDICAL) return { patientId: doc.patient_id };
+  return null;
+}
+
 export function chatShown(doc) {
-  return domainOf(doc) === MEDICAL && Boolean(doc?.patient_id);
+  return chatOwner(doc) !== null;
 }
 
 // The name a folder is saved with (spaces collapsed, as the API does), or

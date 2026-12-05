@@ -95,8 +95,8 @@ type Store interface {
 	SignOff(ctx context.Context, orgID, docID string, recordUpdatedAt, at time.Time, ev *db.AuditEvent) error
 
 	// Questions about a patient's records (chat.go)
-	AskChat(ctx context.Context, orgID, patientID, userID string, conversationID, documentID *string, question string, now time.Time) (*db.ChatConversation, string, error)
-	ListChatConversations(ctx context.Context, orgID, patientID, userID string) ([]db.ChatConversation, error)
+	AskChat(ctx context.Context, orgID string, owner db.ChatOwner, userID string, conversationID, documentID *string, question string, now time.Time) (*db.ChatConversation, string, error)
+	ListChatConversations(ctx context.Context, orgID string, owner db.ChatOwner, userID string) ([]db.ChatConversation, error)
 	GetChatConversation(ctx context.Context, orgID, id string) (*db.ChatConversation, []db.ChatTurn, error)
 	ExpireChatTurns(ctx context.Context, conversationID string, stale, now time.Time) error
 	EndChatTurn(ctx context.Context, turnID, status, failure string, now time.Time) error
