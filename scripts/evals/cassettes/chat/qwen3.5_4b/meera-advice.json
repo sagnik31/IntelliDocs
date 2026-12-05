@@ -1,25 +1,4 @@
 {
  "version": 1,
- "entries": [
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "7fdd9483a9e3dd7769b82d9fb19b336acd790c38825ee1c788336b69556cde8b",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "b8ec1f48964e7b37e8287a10ac159c29f17b63bd53ccf625fa0c08680c00cbee",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "I only report what the records say, and can't advise on diagnosis or treatment.",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 1644,
-    "eval_count": 18,
-    "total_duration": 15728896500,
-    "load_duration": 13697500,
-    "prompt_eval_duration": 14133559000,
-    "eval_duration": 1568169000
-   },
-   "tool_calls": [],
-   "seed": 0
-  }
- ]
+ "entries": []
 }

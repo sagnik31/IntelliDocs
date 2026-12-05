@@ -13,10 +13,10 @@
    "done": {
     "prompt_eval_count": 1718,
     "eval_count": 28,
-    "total_duration": 18586471400,
-    "load_duration": 15303800,
-    "prompt_eval_duration": 16210788000,
-    "eval_duration": 2346420000
+    "total_duration": 33560786300,
+    "load_duration": 7173344300,
+    "prompt_eval_duration": 24023689000,
+    "eval_duration": 2342498000
    },
    "tool_calls": [
     {
@@ -40,37 +40,10 @@
    "done": {
     "prompt_eval_count": 1812,
     "eval_count": 27,
-    "total_duration": 4117553200,
-    "load_duration": 7692400,
-    "prompt_eval_duration": 1695220000,
-    "eval_duration": 2398404000
-   },
-   "tool_calls": [
-    {
-     "name": "search_transcription",
-     "arguments": {
-      "text": "A/G"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6ce8056fceef14b43079cfff172c6da5816ec1eeeb3b1c29e5e08ebe179ad6dd",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
-   "input": "67111f45ba4415abdbba81a6248252f95a7505801eb93bab6f812829243d2428",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 1905,
-    "eval_count": 27,
-    "total_duration": 4182045700,
-    "load_duration": 12599700,
-    "prompt_eval_duration": 1782988000,
-    "eval_duration": 2376145000
+    "total_duration": 4123250500,
+    "load_duration": 16305800,
+    "prompt_eval_duration": 1695532000,
+    "eval_duration": 2401319000
    },
    "tool_calls": [
     {
@@ -85,25 +58,25 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2285e0d159c32c44a22562c1ec800222d4e246193d2442520f2a5d77866a17c4",
+   "request": "7cac6c13e2b04764e0054bbcf441c0a2bcff64aa7806bad775919e76c98c7535",
    "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
-   "input": "101072153ce24b23738b0ad5e35e7c380e3ee306bf0445ce2f6e7148619da98e",
+   "input": "94c28c3698781de828cbc182bd357e993cae4b4c74cd63a95d2a1c37b9843235",
    "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3016,
+    "prompt_eval_count": 2923,
     "eval_count": 27,
-    "total_duration": 20476714500,
-    "load_duration": 15656300,
-    "prompt_eval_duration": 18057738000,
-    "eval_duration": 2377078000
+    "total_duration": 19867406200,
+    "load_duration": 13616600,
+    "prompt_eval_duration": 17457477000,
+    "eval_duration": 2382451000
    },
    "tool_calls": [
     {
-     "name": "list_items",
+     "name": "find_values",
      "arguments": {
-      "kind": "lab_result"
+      "test": "A/G Ratio"
      }
     }
    ],
@@ -112,19 +85,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "51ef43a186e125afd869f2542204ff4185a1a3e8e4ec3ca3733158edc83ad034",
+   "request": "39f3d69b32a9f7198f240d72a0b4f44c31d657e50756a2905c1a993a5a5aef14",
    "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
-   "input": "c8ae0bd18ee6c920e7d5c959b2227bb6c7e5a3e525377ce223accf97c1601a0c",
+   "input": "a4ee07387728d8561e2a2ba201682fef01ccb9117168e56431154ae36aad3fc6",
    "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The records hold no answer.",
+   "reply": "The records show Arjun Menon's A/G Ratio result as 1.5 (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p2:17).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4127,
-    "eval_count": 7,
-    "total_duration": 19352648400,
-    "load_duration": 13926300,
-    "prompt_eval_duration": 18745157000,
-    "eval_duration": 579624000
+    "prompt_eval_count": 3245,
+    "eval_count": 59,
+    "total_duration": 10819871700,
+    "load_duration": 14466000,
+    "prompt_eval_duration": 5399712000,
+    "eval_duration": 5392082000
    },
    "tool_calls": [],
    "seed": 0
