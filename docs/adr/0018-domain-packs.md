@@ -1,6 +1,6 @@
 # 0018. One agentic core with domain packs: medicine is one pack, invoices the second
 
-- **Status:** Accepted, 2026-12-05, delegated by the owner; to be reviewed by the owner.
+- **Status:** Accepted, 2026-12-05, delegated by the owner; to be reviewed by the owner. Built 2026-12-05: the core and the medical pack (`46789f7`), the invoice pack in the pipeline (`ccee4c9`), cases in the database and the API (`04b7cd5`), the folder and invoice screens (`d6cf4d7`), and questions about a folder on the chat core (`861d89c`). The medical evals replay identically and its two fault checks keep their counts. Not built: review of an invoice's values in the app. Not measured: any live run of the invoice pack or its chat.
 
 ## Context
 
