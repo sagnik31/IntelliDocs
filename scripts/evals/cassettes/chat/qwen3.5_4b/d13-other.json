@@ -1,0 +1,133 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "dd21eb0aedf955ac84a45d1566769b4a7c44d6d90c5ccf9e7938e4716a3634e9",
+   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "input": "73db3c18292dce5d6ebc21fa3aab433cc09d1903baf1b843e3cb378f94c4a814",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1718,
+    "eval_count": 28,
+    "total_duration": 18586471400,
+    "load_duration": 15303800,
+    "prompt_eval_duration": 16210788000,
+    "eval_duration": 2346420000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "A/G Ratio"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "df80d4fadd29135a809f8f3a16fca95ddc0324a8aeda5ddcf5c0c3fe5f992686",
+   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "input": "7fae9107e6987ddba3a32f0db3884d032b07137df8ef1f00742cd249cc8d62d3",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1812,
+    "eval_count": 27,
+    "total_duration": 4117553200,
+    "load_duration": 7692400,
+    "prompt_eval_duration": 1695220000,
+    "eval_duration": 2398404000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "A/G"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6ce8056fceef14b43079cfff172c6da5816ec1eeeb3b1c29e5e08ebe179ad6dd",
+   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "input": "67111f45ba4415abdbba81a6248252f95a7505801eb93bab6f812829243d2428",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1905,
+    "eval_count": 27,
+    "total_duration": 4182045700,
+    "load_duration": 12599700,
+    "prompt_eval_duration": 1782988000,
+    "eval_duration": 2376145000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "kind": "lab_result"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2285e0d159c32c44a22562c1ec800222d4e246193d2442520f2a5d77866a17c4",
+   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "input": "101072153ce24b23738b0ad5e35e7c380e3ee306bf0445ce2f6e7148619da98e",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3016,
+    "eval_count": 27,
+    "total_duration": 20476714500,
+    "load_duration": 15656300,
+    "prompt_eval_duration": 18057738000,
+    "eval_duration": 2377078000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "kind": "lab_result"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "51ef43a186e125afd869f2542204ff4185a1a3e8e4ec3ca3733158edc83ad034",
+   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "input": "c8ae0bd18ee6c920e7d5c959b2227bb6c7e5a3e525377ce223accf97c1601a0c",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4127,
+    "eval_count": 7,
+    "total_duration": 19352648400,
+    "load_duration": 13926300,
+    "prompt_eval_duration": 18745157000,
+    "eval_duration": 579624000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

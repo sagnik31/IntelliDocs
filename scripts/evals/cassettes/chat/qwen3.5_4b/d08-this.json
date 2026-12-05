@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "3b5d0969ac05499d2c4abb3767385a5a302ee12340f56ab1de96600e9ebf8741",
+   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
+   "input": "402d08bde29e4f153bdaac2d4c603e28cc3cbb936c701d4d040a1094ee78e983",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1714,
+    "eval_count": 26,
+    "total_duration": 17796435000,
+    "load_duration": 11465100,
+    "prompt_eval_duration": 15403442000,
+    "eval_duration": 2312318000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "CRP"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ff4e8854d09a86a0e4c6ed1b6091c81e2ea531160615a27d097e5fa4201116e3",
+   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
+   "input": "7b16e589a92a7cf5551a9cbfb28e27334f041e4819af93dc9b4f116930bd482f",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The CRP was < 0.5 mg/L (document:e5ae7baa-798a-5784-b255-96edc9388965#p1:37).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2030,
+    "eval_count": 53,
+    "total_duration": 10015376600,
+    "load_duration": 16254000,
+    "prompt_eval_duration": 5104929000,
+    "eval_duration": 4866563000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

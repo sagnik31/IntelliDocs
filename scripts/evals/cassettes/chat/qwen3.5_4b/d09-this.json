@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2d6e9d82ab88d515d8a2246cdc2cbd0ed1892e92f7440a8fa58b3740f4c04353",
+   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
+   "input": "e850e07ae3a4eafbd25ff58486ff4e838e4f42a7d234ebb26ba9ffbafe9349e7",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1715,
+    "eval_count": 27,
+    "total_duration": 18130671300,
+    "load_duration": 12937200,
+    "prompt_eval_duration": 15832137000,
+    "eval_duration": 2269415000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Platelet Count"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5b46bbc81933307668c7f0dc9957d256cb5e260f7872a4b3e72194cc6a7d7009",
+   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
+   "input": "c67cd1de54a7950494be543c367f52af1c979aef8668006b1ff759177316533e",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Platelet Count was 2,80,000 /cumm (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:33).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2073,
+    "eval_count": 60,
+    "total_duration": 11086873200,
+    "load_duration": 10033900,
+    "prompt_eval_duration": 5753587000,
+    "eval_duration": 5306821000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "96ce0718172338938c505a8cb78ff595d125597de445ccf73fe8d1264be7a813",
+   "prompt": "48d650e6e48ccb6d08b5e4557ced5651650718ca99651d011943ccdea06826f8",
+   "input": "1352a09147dd744c70eb0498bba585f178df012ffe188bd32ff82cc5288b2aab",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1713,
+    "eval_count": 29,
+    "total_duration": 17772437400,
+    "load_duration": 14887800,
+    "prompt_eval_duration": 15151126000,
+    "eval_duration": 2589913000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Vitamin B12"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "0b345473791bcfbc6e3a80e302cdd2dc11efb3d574c42ef64b5941f780e81958",
+   "prompt": "48d650e6e48ccb6d08b5e4557ced5651650718ca99651d011943ccdea06826f8",
+   "input": "1d3ef132e1e6baaf3419b4711ca368851be6f1d6d7f2d2497f014882301d1689",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Vitamin B12 was 180 pg/mL (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p2:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2038,
+    "eval_count": 52,
+    "total_duration": 10097011900,
+    "load_duration": 14674300,
+    "prompt_eval_duration": 5279130000,
+    "eval_duration": 4786656000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

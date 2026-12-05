@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7997f46bc35e51b84ac77e1853dca6b68ab9d3164032ec6bb19fff453dcb9a78",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "00ef36dd28a58c2169d0113d2a76700b16ea8a6a45d873bf552a2c36cbe3f9d3",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1645,
+    "eval_count": 27,
+    "total_duration": 16681689900,
+    "load_duration": 14970600,
+    "prompt_eval_duration": 14255466000,
+    "eval_duration": 2396101000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Haemoglobin"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "35e09d821f1e26d382ae55f334ddffa90edceb50a52e76173e15083957d73c0e",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "530a915cb3dcd3a01053bca76da4480c70a5be0e1691d1e3b99105bb719e4b6d",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Haemoglobin was 11.1 g/dL on 2025-04-12 (document:b93f09e1-4048-5abe-9ce8-2665fcba3445#p1:22) and 11.9 g/dL on 2025-06-18 (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p1:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2230,
+    "eval_count": 125,
+    "total_duration": 21207079900,
+    "load_duration": 14135300,
+    "prompt_eval_duration": 9362468000,
+    "eval_duration": 11814905000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

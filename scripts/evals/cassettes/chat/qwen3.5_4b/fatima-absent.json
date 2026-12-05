@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "3a4e7f63687274c55e24a683e892fb8634886b965bbbfb00b5f248068c8e94da",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "de354a4ef0554bb318822a1aadcb000f596e0a256afcb590739c9dca40391083",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1644,
+    "eval_count": 29,
+    "total_duration": 16660272500,
+    "load_duration": 10425300,
+    "prompt_eval_duration": 13894292000,
+    "eval_duration": 2744435000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "HbA1c"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "933afb1dc8205ce17e885a68aee24fffb63879c8a1f5556ee9bf86ad44065ea7",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "7c778b3d732e79abdf3aeedcf377ecfe9074699df877e441340a660501144108",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1720,
+    "eval_count": 7,
+    "total_duration": 2201729700,
+    "load_duration": 7132700,
+    "prompt_eval_duration": 1539942000,
+    "eval_duration": 640508000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

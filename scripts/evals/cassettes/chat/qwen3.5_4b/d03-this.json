@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "01503e2940c62c542321885f4db5adbfc06c6d07dc25a5e33937bb3ce4e06aad",
+   "prompt": "5f7becf85abf0c19430d4dd25f006bbe5ecc226b124158abf3d205e8f2fcabc1",
+   "input": "229ebe2001759d004b223fa2ed680de875e9a1b557b426662f2c4bbce63f9c44",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1715,
+    "eval_count": 29,
+    "total_duration": 18601237100,
+    "load_duration": 10136900,
+    "prompt_eval_duration": 15961890000,
+    "eval_duration": 2563889000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Fasting Plasma Glucose"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "0ea3dbe6051ba57f26cc809dfd18224bf8e87805f52c3c67800ddf194db6be4a",
+   "prompt": "5f7becf85abf0c19430d4dd25f006bbe5ecc226b124158abf3d205e8f2fcabc1",
+   "input": "274201893e22d97b5c66bac969081d3fc0cff2a50ee4f31f68b98ef9fd95991b",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Fasting Plasma Glucose was 132 mg/dL (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p2:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2307,
+    "eval_count": 54,
+    "total_duration": 14398841200,
+    "load_duration": 7786900,
+    "prompt_eval_duration": 9390991000,
+    "eval_duration": 4981435000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

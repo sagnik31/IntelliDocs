@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "27432a888c92ebffd6358c870a83cf463d3c2a811da7572a30fc32f8aacd7f82",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "7a5b197edbe43501906d648e89a0de719a715834414cdb1bb851a4a1e69c4b1a",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1649,
+    "eval_count": 14,
+    "total_duration": 34207876600,
+    "load_duration": 8889620700,
+    "prompt_eval_duration": 24112066000,
+    "eval_duration": 1146169000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "924b5a7ac2a1643324277fb0f3043f5af39c0b3ec109aa321a3c624192d0ba47",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "662f32443f54da7c2c623f6749da894bf891c4d7b865192ac4a716ca93e59239",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2626,
+    "eval_count": 69,
+    "total_duration": 21957012400,
+    "load_duration": 14741000,
+    "prompt_eval_duration": 15630017000,
+    "eval_duration": 6273126000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "Total Cholesterol",
+      "document_id": "1b4701ae-f9b3-554b-804e-f597ade7b6ff"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6f3d8e65953dcc8de91103c0c727b61436747340a36ff8c1d1c1ac78f1fec150",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "3518face30ce0fc213476d0e66a94f126a2d1a9ed1a22a39730e5fced3774975",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Total Cholesterol result in d13_lab_report.pdf was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2906,
+    "eval_count": 61,
+    "total_duration": 10656444100,
+    "load_duration": 23368100,
+    "prompt_eval_duration": 4994006000,
+    "eval_duration": 5604824000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

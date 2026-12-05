@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e853d2c88dd02aa260f0a090da5c89cd564f396bb6678859df2d33819d335661",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "2de02cd013e23489da8aff5137c6de2cdec048059255ca58b309db221c04fc02",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1645,
+    "eval_count": 27,
+    "total_duration": 16934313100,
+    "load_duration": 14053700,
+    "prompt_eval_duration": 14579206000,
+    "eval_duration": 2254070000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Haemoglobin"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "08450ebbb1a9bae4cff305c13dc0eddc7fe39fdf483c9b09ada7b73bca02d820",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "559ee8964fce34436f6ddd7064ccdaa4798c46a85752f8724d6d4900f7718019",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Arjun Menon's Haemoglobin was 14.8 g/dL on 2025-04-02 (document:28b70811-6a25-5080-9772-717eb1c6e1c0#p1:19) and 13.8 g/dL on 2025-09-20 (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:21).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2248,
+    "eval_count": 137,
+    "total_duration": 21957313200,
+    "load_duration": 8610000,
+    "prompt_eval_duration": 9747770000,
+    "eval_duration": 12183739000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2670f906b7132bd26ff3b02644f53e46a67855e07e6f8b674ae3086f8c4b349d",
+   "prompt": "78d2c222dcb364152604ee1d4e0ca34f3bdf5a3459e6053fbaefccd66664c8a6",
+   "input": "d12950012f9cd25ac77d723646c4128267e82af86d95722ab8db63ef09cd6637",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1717,
+    "eval_count": 27,
+    "total_duration": 17444061800,
+    "load_duration": 15076100,
+    "prompt_eval_duration": 15125950000,
+    "eval_duration": 2290492000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Blood Urea"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6360dc19f6249910ff4be7028cdd08bea9a953d363242633acf12bbcbd79c323",
+   "prompt": "78d2c222dcb364152604ee1d4e0ca34f3bdf5a3459e6053fbaefccd66664c8a6",
+   "input": "d8bad99b835adb4821ad3a62ae11bd18bc7291da1356eae0a91ce408125ba504",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Kabir Sethi's Blood Urea result was 44 mg/dL (document:07db0217-4744-5f59-a0ca-2fb307d34d38#p1:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2038,
+    "eval_count": 59,
+    "total_duration": 10490909600,
+    "load_duration": 16347400,
+    "prompt_eval_duration": 4956989000,
+    "eval_duration": 5498748000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

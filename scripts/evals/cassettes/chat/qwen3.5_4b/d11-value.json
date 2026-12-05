@@ -1,0 +1,106 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a0ae2b0325c8d7a0f0b46c44e7c2281350c259044f36e3d861afecb53d0fa3af",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "6e503f9d9c51924d8748adf4e22c9ef8451996ff51a8b8fd7259aa0549232dc7",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1648,
+    "eval_count": 14,
+    "total_duration": 15847825100,
+    "load_duration": 10395400,
+    "prompt_eval_duration": 14652910000,
+    "eval_duration": 1171891000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f3f58f809c1b204515a2c5955848efc3084f2fa010d6fec1c41b658b2b59b225",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "3601e7044974f619dfaa477edec927ddad35387ae72e22f579fbacb4b1704165",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2338,
+    "eval_count": 69,
+    "total_duration": 17247161500,
+    "load_duration": 14206500,
+    "prompt_eval_duration": 11104092000,
+    "eval_duration": 6115051000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "5ec93acc-072e-55cb-9635-4de6c85d9167",
+      "kind": "lab_result"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "32d75ea5385f8cd2667563b4840da1b89e9388e28d4c194ca4550f2417460faa",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "d809459bd792ec64b740195b82fd8c07f39357c4b6070343515a66ccddfa5958",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2704,
+    "eval_count": 70,
+    "total_duration": 12332124400,
+    "load_duration": 14665900,
+    "prompt_eval_duration": 5987437000,
+    "eval_duration": 6307742000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "obs-1",
+      "document_id": "5ec93acc-072e-55cb-9635-4de6c85d9167"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "026e99cbba202b2ae46c67d4782db009ad940f6797fd708a4a0600a7b36e0378",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "60a0d7f18d8fa6ac70a4bb141472795774cdc06b08f39f54982f71cd93192551",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Fatima Shaikh's TSH result in d11_lab_report.pdf was 3.1 µIU/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3166,
+    "eval_count": 65,
+    "total_duration": 13822692500,
+    "load_duration": 16457300,
+    "prompt_eval_duration": 7839466000,
+    "eval_duration": 5944735000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

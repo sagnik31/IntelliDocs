@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "df733ef44c10c1b4c5d759212ed16673733af80e7bf1f672ddc23843adcd0d26",
+   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "input": "fe1bf9aadf91ae175a492d1b500dafc53c2007e1b4d190edb6f257f804e28fb3",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1713,
+    "eval_count": 27,
+    "total_duration": 19980569200,
+    "load_duration": 13110800,
+    "prompt_eval_duration": 17534134000,
+    "eval_duration": 2416805000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Urine Protein"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "24deb098a320eb6c28ba9b71cddf98f2037be7460c890bafc6aada859bc4049f",
+   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "input": "8594c2b54796b3239a716f8a247bc6a2821f9af16a4d70f32a128dd9e6319954",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Urine Protein was Trace (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p2:8).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2010,
+    "eval_count": 46,
+    "total_duration": 9220099400,
+    "load_duration": 19653800,
+    "prompt_eval_duration": 5176091000,
+    "eval_duration": 4009398000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

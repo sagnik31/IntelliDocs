@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b3a900e0adec3c036e79cccb1a862c104a59b88d74dbedee0d938a4dd34b003f",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "a8a37d2c4fd85d7c47a679b832e682f1e1c33f87bdecf679e4fa5be9f1438edf",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1649,
+    "eval_count": 14,
+    "total_duration": 14706121000,
+    "load_duration": 16498700,
+    "prompt_eval_duration": 13528370000,
+    "eval_duration": 1148263000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ebaaa876dbfc945b05515d91932276c1c6f6bb0e897b0304a08b28d61f5468aa",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "35d5e480bc664765cf1a81579bb07cbb80f7075479ced261fae8bee16107ae81",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2322,
+    "eval_count": 71,
+    "total_duration": 16718106700,
+    "load_duration": 13629400,
+    "prompt_eval_duration": 10423882000,
+    "eval_duration": 6268115000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "Blood Urea",
+      "document_id": "07db0217-4744-5f59-a0ca-2fb307d34d38"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c76c151ba7527663d6e35706f85b9c08ab675eb5d9da61f13c6a9506f106942c",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "e934168cb4be5d44375a672759bfbe5ebfaf4b61f9249f5a2da634d8d15a4c3e",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Kabir Sethi's Blood Urea result in d22_lab_report.png was 44 mg/dL (document:07db0217-4744-5f59-a0ca-2fb307d34d38#p1:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2586,
+    "eval_count": 66,
+    "total_duration": 10251207600,
+    "load_duration": 8890500,
+    "prompt_eval_duration": 4321496000,
+    "eval_duration": 5902555000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "16923a1d0509fc0952e39f6aaa029c16adb80050e4a8388edfbef476315fb192",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "f9d2b54e12e9d5b5e5e5f0d6f80ee3f5c9d2c4721179538c3e277979df06b585",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1641,
+    "eval_count": 26,
+    "total_duration": 17885419500,
+    "load_duration": 23146300,
+    "prompt_eval_duration": 15546711000,
+    "eval_duration": 2303273000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "TSH"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d23263bb83b2dbbb1d3a833a8f2f0a6f14175190034a7cdde06be70f7b82cf5e",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "971c1732537d09be551f17b260935a84e24af28f8d8a9ed226368d70f40f32c8",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1711,
+    "eval_count": 7,
+    "total_duration": 1916771700,
+    "load_duration": 11463200,
+    "prompt_eval_duration": 1335496000,
+    "eval_duration": 556585000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

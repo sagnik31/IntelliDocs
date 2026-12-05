@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5e24a283af342c5b59acfd10c101da12551940c8bfeb5ed775b0115583895784",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "0bfee2a2c93fe151df3ed60f0e1803155c7f1e9caad12ae1735767db1cd85a7c",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1649,
+    "eval_count": 14,
+    "total_duration": 15548007700,
+    "load_duration": 13126600,
+    "prompt_eval_duration": 14386954000,
+    "eval_duration": 1130114000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ce27090e865fe28f5c6f89f9806f15ef7cf2d5652f9b861d801e071710928891",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "2583094b78f8dfe1ec3c0bff992aae59c16ed2bfd8dc5a2070200d29627ae2fa",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2322,
+    "eval_count": 68,
+    "total_duration": 16754833000,
+    "load_duration": 14916200,
+    "prompt_eval_duration": 10728627000,
+    "eval_duration": 5987591000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "Total Cholesterol",
+      "document_id": "343db5cc-e64e-5f68-ab5b-5abd7c9d60f2"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2ee7fff6e164879cdea79b5a47fe94e5022b366b632024597f10df7bf50c3cef",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "744557b7619997c3c0da107688d7dafdaf3b78def90259eac998fb5c74ec9a11",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Kabir Sethi's Total Cholesterol result in d18_lab_report.pdf was 238 mg/dL (document:343db5cc-e64e-5f68-ab5b-5abd7c9d60f2#p1:13).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2596,
+    "eval_count": 64,
+    "total_duration": 10785007100,
+    "load_duration": 13731200,
+    "prompt_eval_duration": 4714117000,
+    "eval_duration": 6043664000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

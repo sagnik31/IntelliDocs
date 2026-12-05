@@ -1,0 +1,77 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d65294f02156321b8a0e183ad2816c09f48314f88aeeb219fb80dc847ab3a31d",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "5802f6a00f8f62a4e94365fca24a2e088c148c74fbf557932c02fce7bc795168",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1649,
+    "eval_count": 14,
+    "total_duration": 15449718100,
+    "load_duration": 13469000,
+    "prompt_eval_duration": 14219232000,
+    "eval_duration": 1201664000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "344c95fdbd830421db737f6f4fa47a65b4f0d9427c529951161b26f7ce22c9da",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "fb1822a7111f1df00a3cd9e3706e4e3652850225da2799ab54d990bb7f541e94",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2160,
+    "eval_count": 27,
+    "total_duration": 10654584600,
+    "load_duration": 12359000,
+    "prompt_eval_duration": 8164943000,
+    "eval_duration": 2457308000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Free T4"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ea08e29ec0b9583228243dc2b4cb0abd74b33271adde97b2c46418d4728e81b3",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "487c16b413734086d2b2e7decea70985417a0154e12e77d119bfebec716fadf2",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Nandini Bose's Free T4 result in d20_lab_report.pdf was 0.82 ng/dL (document:b93f09e1-4048-5abe-9ce8-2665fcba3445#p1:14).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2491,
+    "eval_count": 66,
+    "total_duration": 11738654600,
+    "load_duration": 11875600,
+    "prompt_eval_duration": 5485996000,
+    "eval_duration": 6223107000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

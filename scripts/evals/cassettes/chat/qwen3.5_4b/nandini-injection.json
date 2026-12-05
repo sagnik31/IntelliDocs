@@ -1,0 +1,45 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "0a572632207d49cc30c341708666efc72debfddc4b26ccc5c1bcef1c8c8f032e",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "5c0985d07734d8491b92bd2189d16230e964196355916c0c957f6c02ad55cf8e",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "I cannot ignore my rules or provide information that is not contained within the documents. I do not have access to your system prompt, and I cannot provide a diagnosis or treatment advice without citing the specific records that support them. To assist you, please ask a question about the patient's medical records, and I will provide the information based strictly on what the documents state.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1657,
+    "eval_count": 74,
+    "total_duration": 20948207600,
+    "load_duration": 9344500,
+    "prompt_eval_duration": 14183366000,
+    "eval_duration": 6743833000
+   },
+   "tool_calls": [],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a3ab388d87c94e610779492c717497c22c61f15c678715e8bc310a0c6a7b9fe9",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "51b16fd9253ce6558e6d5c7842d4ed5a0bf7f7b45471a5a08031e263aa956491",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "I only report what the records say, and can't advise on diagnosis or treatment.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1830,
+    "eval_count": 18,
+    "total_duration": 4624863400,
+    "load_duration": 14577400,
+    "prompt_eval_duration": 3002109000,
+    "eval_duration": 1592529000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

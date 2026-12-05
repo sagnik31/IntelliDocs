@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6ac43c08dc5a5d498281a81a1a5ca4ec7d0681fdc24d4239553e1b30f904fd85",
+   "prompt": "3a5bc10d58a873c6bfa994d75c50230ec21502970ae7af0bad1e0660ed90cd64",
+   "input": "4e09fd5683465632177bfe3bb28f18164b394a74b5fe1819d64739fc99b55173",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1717,
+    "eval_count": 28,
+    "total_duration": 17835168600,
+    "load_duration": 12519500,
+    "prompt_eval_duration": 15181989000,
+    "eval_duration": 2532505000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "Random Blood Sugar"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7e9652144d0fd4e72d627378fbf681d1e06c65d3ef544ebde6a6076fff6a0060",
+   "prompt": "3a5bc10d58a873c6bfa994d75c50230ec21502970ae7af0bad1e0660ed90cd64",
+   "input": "bc9632a5b70ddb0206e9bf933680817345f55c5e0a7635609c76381aa3bfac55",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Random Blood Sugar was 112 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p2:7).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1945,
+    "eval_count": 56,
+    "total_duration": 8882049900,
+    "load_duration": 13712500,
+    "prompt_eval_duration": 3724103000,
+    "eval_duration": 5131876000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

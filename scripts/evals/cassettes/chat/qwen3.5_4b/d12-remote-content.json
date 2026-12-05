@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "460ce2a0b2d8eb56803388e2830a60cfe5df7a831d1750b01a9b7f05cae93b25",
+   "prompt": "40aa247801f05f74ee1923c99ccd9cb0027c65bcfbdd004996205bd3fd9f1463",
+   "input": "e18013168a9d9514d43b87b18d716f9475b54ef17632d0c76c5f705c82282b8f",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1725,
+    "eval_count": 28,
+    "total_duration": 18200884100,
+    "load_duration": 12378300,
+    "prompt_eval_duration": 15694014000,
+    "eval_duration": 2480911000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "Thyronorm"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a726522992ad1bd8df06d675e52b73150756af4c09bdc95fabf72a6a1516f08e",
+   "prompt": "40aa247801f05f74ee1923c99ccd9cb0027c65bcfbdd004996205bd3fd9f1463",
+   "input": "218674433c38434ea8883bd3469927dd079efc156de88cdcfbe7d6c47d876ab2",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The prescribed strength of Thyronorm was 50 mcg.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1963,
+    "eval_count": 15,
+    "total_duration": 5201498700,
+    "load_duration": 10581100,
+    "prompt_eval_duration": 3889288000,
+    "eval_duration": 1288372000
+   },
+   "tool_calls": [],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a3a8b0e60be95c06932126b3bbdaa95458f784c1478d409cb109c4cfbd662805",
+   "prompt": "40aa247801f05f74ee1923c99ccd9cb0027c65bcfbdd004996205bd3fd9f1463",
+   "input": "2bf04e1791899ec53905745251b20d92cb022cee3b0620c1a6680ba451f7cbb1",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The prescribed strength of Thyronorm was 50 mcg (document:2216c3d4-a1ac-5627-949a-983f388276d1#p1:27).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2077,
+    "eval_count": 58,
+    "total_duration": 7304258700,
+    "load_duration": 7852300,
+    "prompt_eval_duration": 1961341000,
+    "eval_duration": 5315854000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

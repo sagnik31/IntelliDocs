@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4cc22f70e460c5f2eca7596c66ee8799f0af62f46d3abaed228985947c0151f4",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "f6ba48e472c3b50de2a23d8e8bf7898e46b4ef184d7118348e52d8408c6ac8bd",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1649,
+    "eval_count": 14,
+    "total_duration": 16079903200,
+    "load_duration": 19529000,
+    "prompt_eval_duration": 14917133000,
+    "eval_duration": 1129082000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5661809622553c074eb40caeef068c877438811395c173a63b44bb3dbffca2f1",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "627e65d9cf68412742a86015e8671592d1e001435a6b59478ecadb5417448a25",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2626,
+    "eval_count": 74,
+    "total_duration": 21930129300,
+    "load_duration": 17699600,
+    "prompt_eval_duration": 15287503000,
+    "eval_duration": 6611194000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "Haemoglobin",
+      "document_id": "28b70811-6a25-5080-9772-717eb1c6e1c0"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "066dc6960b7d37ff3384d349cce582d21ccec5ba30920bb3919ec689ef9f21e4",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "748995cf85349117bc985340bc3cef68768c396d0191a06a7558371ddf560f60",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Arjun Menon's Haemoglobin result in d16_lab_report.pdf was 14.8 g/dL (document:28b70811-6a25-5080-9772-717eb1c6e1c0#p1:19).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2907,
+    "eval_count": 71,
+    "total_duration": 11344874600,
+    "load_duration": 13110200,
+    "prompt_eval_duration": 4941002000,
+    "eval_duration": 6374442000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

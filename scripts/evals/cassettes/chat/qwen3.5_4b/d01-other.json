@@ -1,0 +1,111 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2f114dfe2dc6951022fc05e102f1871fd3a062d1acb4578b74f4f910d1fb8d97",
+   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
+   "input": "bb50c3fc63edb380f70bb8e6e2ee25e278782005b99af345d9c74ffe58f24e52",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1726,
+    "eval_count": 29,
+    "total_duration": 18623969400,
+    "load_duration": 12888500,
+    "prompt_eval_duration": 16028206000,
+    "eval_duration": 2570199000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Fasting Plasma Glucose"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "3c7f0ef594c321bc6fe91de464cf373d143a5541ca8da7a51b06cfb24db54a14",
+   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
+   "input": "5d60d599ee72480be3e3a93d98f41327d951c1658e080047bf541bb4512195d8",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The records show two Fasting Plasma Glucose results: 148 mg/dL on 14 Jun 2024 (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:15) and 132 mg/dL on 16 Dec 2024 (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p2:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2318,
+    "eval_count": 131,
+    "total_duration": 22930654300,
+    "load_duration": 14748000,
+    "prompt_eval_duration": 9637399000,
+    "eval_duration": 13261709000
+   },
+   "tool_calls": [],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f3d977fae8149d4176576a3c6f004e60afecd7cdfc8a28d84a4c781ef3968413",
+   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
+   "input": "679f788edccf79fa27e2dd08fab5f00b0e04055b13c93fcfaec82f587a078687",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2570,
+    "eval_count": 191,
+    "total_duration": 22862132500,
+    "load_duration": 9206800,
+    "prompt_eval_duration": 4376473000,
+    "eval_duration": 18456419000
+   },
+   "tool_calls": [
+    {
+     "name": "get_lines",
+     "arguments": {
+      "page": 2,
+      "first": 15,
+      "last": 15,
+      "document_id": "20b7aa1b-0042-56c7-8f95-3f59b9e274e2"
+     }
+    },
+    {
+     "name": "get_lines",
+     "arguments": {
+      "page": 2,
+      "first": 15,
+      "last": 15,
+      "document_id": "d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1de5fdd9e1a1e6292eaf46bf3fbda01f4bf7b4c77cc449226a083df331396836",
+   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
+   "input": "dc534c6fd7285290561a7715e274da20f79dfffa4fa4265fa274c5a92fb8fb22",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The records show two Fasting Plasma Glucose results: 148 mg/dL on 14 Jun 2024 (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:15) and 132 mg/dL on 16 Dec 2024 (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p2:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3192,
+    "eval_count": 131,
+    "total_duration": 23488631000,
+    "load_duration": 9931000,
+    "prompt_eval_duration": 10484689000,
+    "eval_duration": 12974612000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

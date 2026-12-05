@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1d95622a102406a17aa7133470e3919705221b0ecbdf3fb0a2a1a940078ef6af",
+   "prompt": "4b86cef4a6f73e02ead8e54d7080d3ef7dc5ce9fccb0dd649af6e4d144670011",
+   "input": "189b7076c2a45e2ed856629faa8e81717ddd9105cc84c27a46acaf665253c986",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1727,
+    "eval_count": 28,
+    "total_duration": 17849897000,
+    "load_duration": 9484600,
+    "prompt_eval_duration": 15326310000,
+    "eval_duration": 2493065000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "Amlong"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5fbaee5381dd865dc63d2e4c5048726e4dc04e823a894add27f9bc21ee9952ef",
+   "prompt": "4b86cef4a6f73e02ead8e54d7080d3ef7dc5ce9fccb0dd649af6e4d144670011",
+   "input": "4fd2d0aba11a65e3cc1263c531e9626bfb3037579781bf0ee57c49ae1982e60a",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Amlong was prescribed at a strength of 5 mg.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1962,
+    "eval_count": 14,
+    "total_duration": 5106771200,
+    "load_duration": 16070000,
+    "prompt_eval_duration": 3853910000,
+    "eval_duration": 1216638000
+   },
+   "tool_calls": [],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "cef1ef53a3f6aa7a8721f1d81fa49d19fcee5b4d8756711668c2433706e3f5a3",
+   "prompt": "4b86cef4a6f73e02ead8e54d7080d3ef7dc5ce9fccb0dd649af6e4d144670011",
+   "input": "486852e7d8d7bc41cc5d76934093fac331afb96b97d76064f1c1ad3d17da1a40",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Amlong was prescribed at a strength of 5 mg (document:8e88a382-bc23-554a-98db-4c99f8b291d9#p1:31).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2075,
+    "eval_count": 57,
+    "total_duration": 7320473400,
+    "load_duration": 9527100,
+    "prompt_eval_duration": 2033931000,
+    "eval_duration": 5264204000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "41cb5905e198c895c55fda2b804314bcd8b7c0bbc012b92d018d9c4a1f8eae37",
+   "prompt": "78d2c222dcb364152604ee1d4e0ca34f3bdf5a3459e6053fbaefccd66664c8a6",
+   "input": "e62a55aebd5e0fa77295028901c476ef351942c5577692c0e449f798b71e88b5",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1721,
+    "eval_count": 31,
+    "total_duration": 18378600900,
+    "load_duration": 13232600,
+    "prompt_eval_duration": 15718215000,
+    "eval_duration": 2634066000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Glycated Haemoglobin"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1f72e9bfd8f50868bee112de23fb07676208e46e7efc40793768fa69b0bc9599",
+   "prompt": "78d2c222dcb364152604ee1d4e0ca34f3bdf5a3459e6053fbaefccd66664c8a6",
+   "input": "78036a1209f3da2d47e780671311b2ed098acd91386fe81b046ef70d1d1ce831",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Glycated Haemoglobin (HbA1c) was 6.1% (document:343db5cc-e64e-5f68-ab5b-5abd7c9d60f2#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2106,
+    "eval_count": 60,
+    "total_duration": 11668571400,
+    "load_duration": 13959700,
+    "prompt_eval_duration": 6152922000,
+    "eval_duration": 5479065000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

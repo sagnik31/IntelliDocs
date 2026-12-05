@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "444823775c2de86b498ba4aa28fe613cf3ecd87105becaa2c008b29c0dc86dbf",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "6f6662ad33c647d116a277536370c85c0ba5956cee2eaa905e633c467b1760fe",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1643,
+    "eval_count": 28,
+    "total_duration": 17057798900,
+    "load_duration": 20509300,
+    "prompt_eval_duration": 14660055000,
+    "eval_duration": 2360940000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Troponin I"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ec5206559bc43882a3958f1dcf5a3dc002ea72d29a901b33ae060ae30fe1320b",
+   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "input": "9ec0be217871bed44fe04f6dd0a904ac39fe37056a79374d9eab3e11d2552174",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1717,
+    "eval_count": 7,
+    "total_duration": 1952138200,
+    "load_duration": 12977300,
+    "prompt_eval_duration": 1401343000,
+    "eval_duration": 525482000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

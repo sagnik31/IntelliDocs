@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "16d7c0fe606b6c69af47e9b5e5eaa19cb30e3879b87c8030dc1ee8521ea7a2fb",
+   "prompt": "bb4816d475caae8b890750467403b23b5cc650b34d0e7424b632fe137ee757e9",
+   "input": "5f071ee6437b696507916991cca844419dae9fad32dc593855fba60ddd353c2d",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1717,
+    "eval_count": 26,
+    "total_duration": 18150864200,
+    "load_duration": 23316800,
+    "prompt_eval_duration": 15928210000,
+    "eval_duration": 2188888000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Platelets"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2712786c251226450e68957e8319459750ecb92336d1cb2a6cde3955abdd396d",
+   "prompt": "bb4816d475caae8b890750467403b23b5cc650b34d0e7424b632fe137ee757e9",
+   "input": "a20c93791f3cca53eac76fb000199c773a8cdd82c64cd5fcad7ecde8742b9db3",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Platelets was 2.65 lakh/cumm (document:28b70811-6a25-5080-9772-717eb1c6e1c0#p1:21).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2340,
+    "eval_count": 58,
+    "total_duration": 16050968400,
+    "load_duration": 11273300,
+    "prompt_eval_duration": 10643433000,
+    "eval_duration": 5382782000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

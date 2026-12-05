@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "04da86b4db247d74bd8acd18d0a24890fc4a8ca73296a5c42f644bc0a4dbe6e1",
+   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
+   "input": "010dadcda3484af0fad64807e753fa988463dbfad6387ccd092fed858782528a",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1725,
+    "eval_count": 33,
+    "total_duration": 19202744600,
+    "load_duration": 15452800,
+    "prompt_eval_duration": 16271902000,
+    "eval_duration": 2901815000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Vitamin D (25-OH)"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6955bb65424231188e9d13df452497a09633982533900092bfda9aa041b565a8",
+   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
+   "input": "39d025392aad99e6aa2878be8ef4ada8c39776f5369f0aa764df0cb14ed35c1c",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "Fatima Shaikh's Vitamin D (25-OH) result was 18.4 ng/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:27).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2120,
+    "eval_count": 64,
+    "total_duration": 12360840500,
+    "load_duration": 13668600,
+    "prompt_eval_duration": 6640807000,
+    "eval_duration": 5692888000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}

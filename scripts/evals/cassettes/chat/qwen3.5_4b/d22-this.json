@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d50db4d57299b769435197e556b1efed5d02aa18a8f887570b97790175e76c3a",
+   "prompt": "766ec4cf74ead176829bf9ef8add66a8a16f4a7d7bac5a6bd4e980fa36da2a0f",
+   "input": "45d88ab85ed8c2f8227b8836275d781f5a78aa2fc58b7bf149e32cfb495d5c18",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1715,
+    "eval_count": 27,
+    "total_duration": 17413684200,
+    "load_duration": 13065800,
+    "prompt_eval_duration": 14999941000,
+    "eval_duration": 2384920000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Chloride"
+     }
+    }
+   ],
+   "seed": 0
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9da831f27ccfc63d80d2fcf32a258f2143bfe587ab25f8e8fbe01b0bb8dae2eb",
+   "prompt": "766ec4cf74ead176829bf9ef8add66a8a16f4a7d7bac5a6bd4e980fa36da2a0f",
+   "input": "20a2d542403e2c5a4b85db79be58796f921710e50d4e6f3cf604110faaf3eff3",
+   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "reply": "The Chloride was 101 mmol/L (document:07db0217-4744-5f59-a0ca-2fb307d34d38#p1:32).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2040,
+    "eval_count": 54,
+    "total_duration": 9941116600,
+    "load_duration": 9667300,
+    "prompt_eval_duration": 5141965000,
+    "eval_duration": 4770917000
+   },
+   "tool_calls": [],
+   "seed": 0
+  }
+ ]
+}
