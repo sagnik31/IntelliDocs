@@ -36,7 +36,10 @@ test("each entry says where it stands, and a document that passed every check is
   assert.equal(entryLabel({ status: "needs_review", flagged: 0 }), "Reviewed, waiting for a sign-off");
   assert.equal(entryLabel({ status: "failed" }), "Failed: try again");
   assert.equal(entryLabel({ status: "checks_passed", audit_open: false }), "Passed every check, not read by a person");
-  assert.match(entryLabel({ status: "checks_passed", audit_open: true }), /^Audit sample \(optional\)/);
+  assert.equal(
+    entryLabel({ status: "checks_passed", audit_open: true }),
+    "Passed every check, not read by a person · Audit sample (optional): check every value"
+  );
   assert.equal(entryLabel({ status: "verified" }), "Verified by a person");
 });
 

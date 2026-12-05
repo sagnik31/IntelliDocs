@@ -38,9 +38,13 @@ export function filterSearch(filter) {
   return s ? `?${s}` : "";
 }
 
-// Where a document stands, in plain words, as the list shows it.
+// Where a document stands, in plain words, as the list shows it. An open
+// audit sample keeps the label of a document that passed every check, so
+// the list never leaves out that no person has read it.
 export function entryLabel(entry) {
-  if (entry.status === "checks_passed" && entry.audit_open) return "Audit sample (optional): check every value";
+  if (entry.status === "checks_passed" && entry.audit_open) {
+    return `${statusLabel("checks_passed")} · Audit sample (optional): check every value`;
+  }
   if (entry.status === "failed") return "Failed: try again";
   if (entry.status === "needs_review") {
     const n = entry.flagged;
