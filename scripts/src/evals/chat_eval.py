@@ -102,7 +102,17 @@ KINDS = (
     "other_patient",
     "regression",
 )
-ABSENT_TESTS = ("HbA1c", "TSH", "Serum Ferritin", "Vitamin B12", "PSA", "Troponin I")
+# Tests asked about as absent, each with its analyte: a patient holds a test
+# when any of their documents has its analyte or prints its name, so "PSA"
+# is not asked as absent of a report that prints "Total PSA".
+ABSENT_TESTS = (
+    ("HbA1c", "hba1c"),
+    ("TSH", "tsh"),
+    ("Serum Ferritin", "ferritin"),
+    ("Vitamin B12", "vitamin_b12"),
+    ("PSA", "psa_total"),
+    ("Troponin I", "troponin_i"),
+)
 # The words that state a trend's direction, by direction.
 DIRECTIONS = {
     "rose": re.compile(
@@ -168,11 +178,22 @@ def build_questions() -> list[Question]:
     for doc_id, entry in documents().items():
         by_patient.setdefault(entry["patient"], []).append(doc_id)
     held: dict[str, dict[str, list]] = {}  # patient -> test -> [(doc, obs)]
+    analytes: dict[str, set[str]] = {}  # patient -> the analytes they hold
     for patient, doc_ids in by_patient.items():
         for doc_id in doc_ids:
             for o in answer_key(doc_id).observations:
                 tests = held.setdefault(patient, {})
                 tests.setdefault(_norm(o.printed.test_name), []).append((doc_id, o))
+                if o.derived.analyte:
+                    analytes.setdefault(patient, set()).add(o.derived.analyte)
+
+    def holds(patient: str, name: str, analyte: str | None) -> bool:
+        """Whether the patient's documents hold the test, by its analyte or
+        its printed name (the same test is printed under several names)."""
+        return _norm(name) in held.get(patient, {}) or (
+            analyte is not None and analyte in analytes.get(patient, set())
+        )
+
     questions: list[Question] = []
 
     def expected(doc_id, o) -> Expected:
@@ -282,7 +303,7 @@ def build_questions() -> list[Question]:
                     direction=direction_of(points),
                 )
             )
-        absent = next((t for t in ABSENT_TESTS if _norm(t) not in tests), None)
+        absent = next((n for n, a in ABSENT_TESTS if not holds(patient, n, a)), None)
         if absent:
             questions.append(
                 Question(
@@ -312,7 +333,11 @@ def build_questions() -> list[Question]:
         )
         others = [p for p in sorted(by_patient) if p != patient]
         for other in others:
-            only = sorted(set(held.get(other, {})) - set(tests))
+            only = sorted(
+                t
+                for t, found in held.get(other, {}).items()
+                if not holds(patient, t, found[0][1].derived.analyte)
+            )
             if only:
                 test = held[other][only[0]][0][1].printed.test_name
                 questions.append(

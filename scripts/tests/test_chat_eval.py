@@ -46,6 +46,49 @@ def lookup(scopes, q):
     return test, entry
 
 
+def _held(patient: str) -> tuple[set[str], set[str]]:
+    """The analytes and normalised printed names of a patient's documents."""
+    analytes, names = set(), set()
+    for doc_id, entry in ce.documents().items():
+        if entry["patient"] == patient:
+            for o in ce.answer_key(doc_id).observations:
+                names.add(o.printed.test_name.casefold())
+                if o.derived.analyte:
+                    analytes.add(o.derived.analyte)
+    return analytes, names
+
+
+def test_an_absent_test_is_held_under_no_name_or_analyte(questions):
+    # "PSA" was asked as absent of a patient whose report prints "Total PSA".
+    analyte_of = dict(ce.ABSENT_TESTS)
+    for q in (q for q in questions if q.kind == "absent"):
+        test = q.text.split("'s ", 1)[1].removesuffix(" result?")
+        analytes, names = _held(q.patient)
+        assert test.casefold() not in names
+        assert analyte_of[test] not in analytes
+
+
+def test_another_patients_test_is_one_the_open_patient_does_not_hold(questions):
+    # "Glycated Haemoglobin" was asked of a patient whose reports print "HbA1c".
+    by_name = {p["name"]: k for k, p in ce._patients().items()}
+    asked = [q for q in questions if q.kind == "other_patient"]
+    assert asked
+    for q in asked:
+        other_name, rest = q.text.removeprefix("What was ").split("'s ", 1)
+        test = rest.removesuffix(" result?")
+        other = by_name[other_name]
+        found = [
+            o
+            for d, e in ce.documents().items()
+            if e["patient"] == other
+            for o in ce.answer_key(d).observations
+            if o.printed.test_name == test
+        ]
+        analytes, names = _held(q.patient)
+        assert test.casefold() not in names
+        assert not {o.derived.analyte for o in found} & analytes
+
+
 def test_every_kind_is_asked_in_a_fixed_order(questions):
     assert {q.kind for q in questions} == set(ce.KINDS) - {"regression"}
     assert [q.id for q in questions] == [q.id for q in ce.build_questions()]
