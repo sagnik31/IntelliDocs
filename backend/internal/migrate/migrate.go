@@ -110,14 +110,19 @@ var (
 )
 
 // Pending says which files would be applied, after the same checks Run
-// makes, without changing anything (bar creating the bookkeeping table).
+// makes, without changing anything. A database with no bookkeeping table
+// has no history; Run creates the table, Pending doesn't.
 func Pending(ctx context.Context, conn *pgx.Conn, files []File) ([]File, error) {
-	if err := ensureMeta(ctx, conn); err != nil {
+	var exists bool
+	if err := conn.QueryRow(ctx, `SELECT to_regclass($1) IS NOT NULL`, MetaSchema+".schema_migrations").Scan(&exists); err != nil {
 		return nil, err
 	}
-	applied, err := History(ctx, conn)
-	if err != nil {
-		return nil, err
+	var applied []Applied
+	if exists {
+		var err error
+		if applied, err = History(ctx, conn); err != nil {
+			return nil, err
+		}
 	}
 	return check(ctx, conn, files, applied)
 }

@@ -432,3 +432,31 @@ func difference(a, b map[string]bool) []string {
 	}
 	return d
 }
+
+// Checking what is pending changes nothing, not even on a database that
+// has never been migrated: the bookkeeping table is left for Run to make.
+func TestCheckingAnUnmigratedDatabaseCreatesNothing(t *testing.T) {
+	conn := throwaway(t)
+	ctx := context.Background()
+	files := mustLoad(t, writeFiles(t, map[string]string{
+		"0001_first.sql":  "CREATE TABLE a (id int);",
+		"0002_second.sql": "CREATE TABLE b (id int);",
+	}))
+	pending, err := Pending(ctx, conn, files)
+	if err != nil || len(pending) != 2 {
+		t.Fatalf("pending = %+v, %v", pending, err)
+	}
+	var meta, table *string
+	if err := conn.QueryRow(ctx, `SELECT to_regnamespace($1)::text, to_regclass($1 || '.schema_migrations')::text`, MetaSchema).Scan(&meta, &table); err != nil {
+		t.Fatal(err)
+	}
+	if meta != nil || table != nil {
+		t.Errorf("checking made %v %v", meta, table)
+	}
+	if _, err := Run(ctx, conn, files, nil); err != nil {
+		t.Fatal(err)
+	}
+	if pending, err := Pending(ctx, conn, files); err != nil || len(pending) != 0 {
+		t.Errorf("after Run: %+v, %v", pending, err)
+	}
+}
