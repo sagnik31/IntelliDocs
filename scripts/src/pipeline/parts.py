@@ -37,6 +37,7 @@ from domains.medical.record.printed import (
 from domains.medical.validators.layout import medicine_line_numbers, results_table_rows
 from domains.medical.validators.patient import names_match, read_age, read_sex
 from domains.medical.validators.text import is_blank, is_heading
+from domains.invoices.record import InvoiceParse
 
 Parse = LabReportParse | PrescriptionParse
 
@@ -70,7 +71,7 @@ class PartResult(Strict):
     # The reply as the model wrote it (None if it was cut off), which a
     # repair shows the model again.
     reply: str | None = None
-    parse: LabReportParse | PrescriptionParse | None = None
+    parse: LabReportParse | PrescriptionParse | InvoiceParse | None = None
     # Why the reply was refused (not JSON, off the schema, cut off).
     error: str | None = None
     # What produced the parse: its items are stamped with it.

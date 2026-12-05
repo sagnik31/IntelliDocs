@@ -11,6 +11,7 @@ its case's pack.
 from domains.base import Case, DomainPack
 
 MEDICAL = "medical"
+INVOICES = "invoices"
 
 # Every case that existed before packs is a patient: the medical pack.
 DEFAULT = MEDICAL
@@ -22,9 +23,10 @@ def packs() -> dict[str, DomainPack]:
     """Every pack, by name. Imported on first use: packs import the core."""
     global _PACKS
     if _PACKS is None:
+        from domains.invoices.pack import PACK as invoices
         from domains.medical.pack import PACK as medical
 
-        _PACKS = {medical.name: medical}
+        _PACKS = {medical.name: medical, invoices.name: invoices}
     return _PACKS
 
 
@@ -37,9 +39,33 @@ def get(name: str | None) -> DomainPack:
     return packs()[name or DEFAULT]
 
 
+def of_record(data) -> DomainPack:
+    """
+    The pack of a stored record's JSON: its `domain`, which a medical
+    record (stored before packs) doesn't name.
+    """
+    return get(data.get("domain"))
+
+
+def load_record(data):
+    """A stored record from its JSON, through its pack, corrections applied."""
+    return of_record(data).load_record(data)
+
+
 def of_state(state) -> DomainPack:
     """The pack of a graph state's document (its case's)."""
     return get(state.get("domain"))
 
 
-__all__ = ["Case", "DomainPack", "MEDICAL", "get", "names", "of_state", "packs"]
+__all__ = [
+    "Case",
+    "DomainPack",
+    "INVOICES",
+    "MEDICAL",
+    "get",
+    "load_record",
+    "names",
+    "of_record",
+    "of_state",
+    "packs",
+]

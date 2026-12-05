@@ -1,0 +1,1223 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "description": "Where an item is printed: lines of one page's numbered transcription.",
+      "properties": {
+        "page": {
+          "description": "Page number, starting at 1.",
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "first_line": {
+          "description": "First line number of the item.",
+          "minimum": 1,
+          "title": "First Line",
+          "type": "integer"
+        },
+        "last_line": {
+          "description": "Last line number; the same as first_line for one line.",
+          "minimum": 1,
+          "title": "Last Line",
+          "type": "integer"
+        },
+        "quote": {
+          "description": "The text of those lines, copied exactly, without line numbers.",
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page",
+        "first_line",
+        "last_line",
+        "quote"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Correction": {
+      "additionalProperties": false,
+      "description": "A value a clinician entered. It sits next to the original extraction,\nwhich is never overwritten.",
+      "properties": {
+        "field": {
+          "description": "Field of the printed item, e.g. value_text.",
+          "title": "Field",
+          "type": "string"
+        },
+        "original": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original"
+        },
+        "corrected": {
+          "title": "Corrected",
+          "type": "string"
+        },
+        "clinician": {
+          "title": "Clinician",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "field",
+        "original",
+        "corrected",
+        "clinician",
+        "at"
+      ],
+      "title": "Correction",
+      "type": "object"
+    },
+    "Details": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "corrections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Correction"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "printed": {
+          "$ref": "#/$defs/PrintedInvoiceDetails"
+        },
+        "derived": {
+          "$ref": "#/$defs/DetailsDerived",
+          "default": {
+            "invoice_date": null,
+            "due_date": null,
+            "place_of_supply_code": null
+          }
+        }
+      },
+      "required": [
+        "printed"
+      ],
+      "title": "Details",
+      "type": "object"
+    },
+    "DetailsDerived": {
+      "additionalProperties": false,
+      "properties": {
+        "invoice_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invoice Date"
+        },
+        "due_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Due Date"
+        },
+        "place_of_supply_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Place Of Supply Code"
+        }
+      },
+      "title": "DetailsDerived",
+      "type": "object"
+    },
+    "InvoiceSource": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "corrections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Correction"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/InvoiceType"
+        },
+        "has_text_layer": {
+          "title": "Has Text Layer",
+          "type": "boolean"
+        },
+        "uploaded_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uploaded By"
+        }
+      },
+      "required": [
+        "document_id",
+        "type",
+        "has_text_layer"
+      ],
+      "title": "InvoiceSource",
+      "type": "object"
+    },
+    "InvoiceType": {
+      "enum": [
+        "tax_invoice",
+        "receipt",
+        "other"
+      ],
+      "title": "InvoiceType",
+      "type": "string"
+    },
+    "ItemStatus": {
+      "enum": [
+        "extracted",
+        "validated",
+        "low_confidence",
+        "clinician_confirmed",
+        "clinician_corrected"
+      ],
+      "title": "ItemStatus",
+      "type": "string"
+    },
+    "LineDerived": {
+      "additionalProperties": false,
+      "properties": {
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "unit_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Price"
+        },
+        "tax_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tax Rate"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        }
+      },
+      "title": "LineDerived",
+      "type": "object"
+    },
+    "LineItem": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "corrections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Correction"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "printed": {
+          "$ref": "#/$defs/PrintedLineItem"
+        },
+        "derived": {
+          "$ref": "#/$defs/LineDerived",
+          "default": {
+            "quantity": null,
+            "unit_price": null,
+            "tax_rate": null,
+            "amount": null
+          }
+        }
+      },
+      "required": [
+        "id",
+        "printed"
+      ],
+      "title": "LineItem",
+      "type": "object"
+    },
+    "PageTranscription": {
+      "additionalProperties": false,
+      "description": "One page as transcribed by the vision model, split into lines. Line n\nis lines[n - 1]; every citation points into these lines.",
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "text_layer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The PDF's own text for this page, when it has one.",
+          "title": "Text Layer"
+        }
+      },
+      "required": [
+        "page",
+        "lines"
+      ],
+      "title": "PageTranscription",
+      "type": "object"
+    },
+    "Party": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "corrections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Correction"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "printed": {
+          "$ref": "#/$defs/PrintedParty"
+        },
+        "derived": {
+          "$ref": "#/$defs/PartyDerived",
+          "default": {
+            "gstin": null,
+            "state_code": null
+          }
+        }
+      },
+      "required": [
+        "printed"
+      ],
+      "title": "Party",
+      "type": "object"
+    },
+    "PartyDerived": {
+      "additionalProperties": false,
+      "properties": {
+        "gstin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gstin"
+        },
+        "state_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State Code"
+        }
+      },
+      "title": "PartyDerived",
+      "type": "object"
+    },
+    "PrintedAmount": {
+      "additionalProperties": false,
+      "description": "One amount of the totals, as printed, with its printed rate if any.",
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "text": {
+          "description": "The amount exactly as printed.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The rate printed with it, e.g. 9%.",
+          "title": "Rate"
+        }
+      },
+      "required": [
+        "citation",
+        "text"
+      ],
+      "title": "PrintedAmount",
+      "type": "object"
+    },
+    "PrintedInvoiceDetails": {
+      "additionalProperties": false,
+      "description": "The invoice's own details, as printed.",
+      "properties": {
+        "invoice_number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The invoice, bill or receipt number."
+        },
+        "invoice_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The invoice's date."
+        },
+        "due_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The due date, if printed."
+        },
+        "place_of_supply": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The place of supply, if printed."
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The currency, if printed."
+        }
+      },
+      "required": [
+        "invoice_number",
+        "invoice_date",
+        "due_date",
+        "place_of_supply",
+        "currency"
+      ],
+      "title": "PrintedInvoiceDetails",
+      "type": "object"
+    },
+    "PrintedLineItem": {
+      "additionalProperties": false,
+      "description": "One line of the items table, each part copied as printed.",
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "description": {
+          "description": "What was sold, as printed.",
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "hsn_sac": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The HSN or SAC code, if printed.",
+          "title": "Hsn Sac"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The quantity, as printed.",
+          "title": "Quantity"
+        },
+        "unit_price": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The rate per unit, as printed.",
+          "title": "Unit Price"
+        },
+        "tax_rate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The line's tax rate, e.g. 18%.",
+          "title": "Tax Rate"
+        },
+        "amount": {
+          "description": "The line's amount, as printed.",
+          "minLength": 1,
+          "title": "Amount",
+          "type": "string"
+        }
+      },
+      "required": [
+        "citation",
+        "description",
+        "hsn_sac",
+        "quantity",
+        "unit_price",
+        "tax_rate",
+        "amount"
+      ],
+      "title": "PrintedLineItem",
+      "type": "object"
+    },
+    "PrintedParty": {
+      "additionalProperties": false,
+      "description": "The vendor or the buyer, as printed.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The business or person's name."
+        },
+        "gstin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The GSTIN exactly as printed."
+        },
+        "address": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The address as printed."
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The state, or state and code, as printed."
+        }
+      },
+      "required": [
+        "name",
+        "gstin",
+        "address",
+        "state"
+      ],
+      "title": "PrintedParty",
+      "type": "object"
+    },
+    "PrintedText": {
+      "additionalProperties": false,
+      "description": "One printed value, such as a name or a date, with where it is printed.",
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "text": {
+          "description": "The value exactly as printed.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "citation",
+        "text"
+      ],
+      "title": "PrintedText",
+      "type": "object"
+    },
+    "PrintedTotals": {
+      "additionalProperties": false,
+      "properties": {
+        "subtotal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedAmount"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The total before tax (taxable value)."
+        },
+        "cgst": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sgst": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "igst": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cess": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "round_off": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "total": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrintedAmount"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The amount payable."
+        }
+      },
+      "required": [
+        "subtotal",
+        "cgst",
+        "sgst",
+        "igst",
+        "cess",
+        "round_off",
+        "total"
+      ],
+      "title": "PrintedTotals",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "What produced an item, and where it stands in review.",
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "node": {
+          "description": "Pipeline node, e.g. parse or repair.",
+          "title": "Node",
+          "type": "string"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The pipeline step (span) that produced the item.",
+          "title": "Step Id"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "prompt_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Name"
+        },
+        "prompt_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Hash"
+        },
+        "status": {
+          "$ref": "#/$defs/ItemStatus",
+          "default": "extracted"
+        },
+        "low_confidence_reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Low Confidence Reasons",
+          "type": "array"
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed By"
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed At"
+        }
+      },
+      "required": [
+        "run_id",
+        "node"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Totals": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "corrections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Correction"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "printed": {
+          "$ref": "#/$defs/PrintedTotals"
+        },
+        "derived": {
+          "$ref": "#/$defs/TotalsDerived",
+          "default": {
+            "subtotal": null,
+            "cgst": null,
+            "sgst": null,
+            "igst": null,
+            "cess": null,
+            "round_off": null,
+            "total": null,
+            "cgst_rate": null,
+            "sgst_rate": null,
+            "igst_rate": null
+          }
+        }
+      },
+      "required": [
+        "printed"
+      ],
+      "title": "Totals",
+      "type": "object"
+    },
+    "TotalsDerived": {
+      "additionalProperties": false,
+      "properties": {
+        "subtotal": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtotal"
+        },
+        "cgst": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cgst"
+        },
+        "sgst": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sgst"
+        },
+        "igst": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Igst"
+        },
+        "cess": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cess"
+        },
+        "round_off": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Round Off"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total"
+        },
+        "cgst_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cgst Rate"
+        },
+        "sgst_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sgst Rate"
+        },
+        "igst_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Igst Rate"
+        }
+      },
+      "title": "TotalsDerived",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One invoice's or receipt's record, stored like every pack's.",
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "domain": {
+      "const": "invoices",
+      "default": "invoices",
+      "title": "Domain",
+      "type": "string"
+    },
+    "document": {
+      "$ref": "#/$defs/InvoiceSource"
+    },
+    "vendor": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Party"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "buyer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Party"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "details": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Details"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "totals": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Totals"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "line_items": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/LineItem"
+      },
+      "title": "Line Items",
+      "type": "array"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/PageTranscription"
+      },
+      "title": "Pages",
+      "type": "array"
+    }
+  },
+  "required": [
+    "document",
+    "pages"
+  ],
+  "title": "InvoiceRecord",
+  "type": "object"
+}

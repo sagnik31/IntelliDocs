@@ -60,6 +60,7 @@ def test_python_runs_ruff_pytest_and_the_fault_check(workflow):
         "ruff format --check src tests",
         "pytest",
         "python -m evals.faultcheck",
+        "python -m evals.faultcheck --pack invoices",
         "python -m evals.chat_faultcheck",
     ):
         assert command in runs

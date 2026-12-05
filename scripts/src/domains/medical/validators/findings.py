@@ -7,6 +7,7 @@ they are stored and never logged. See docs/adr/0004-deterministic-checks-decide-
 from enum import Enum
 
 from record.common import Strict
+from record.findings import Severity
 
 
 class Validator(str, Enum):
@@ -28,22 +29,6 @@ class Validator(str, Enum):
     HEADER_ROW = "header_row"  # 12: no result read from a table header
 
 
-class Severity(str, Enum):
-    """
-    How the pipeline acts on a finding:
-    - error: the parse output may be wrong, so a repair (re-parse with the
-      findings in the prompt) can fix it;
-    - flag: the document itself is in doubt (its printed flag disagrees,
-      its text layer reads differently, it names another patient), which
-      a re-parse can't change: the field goes to a clinician;
-    - info: shown in review, no action.
-    """
-
-    ERROR = "error"
-    FLAG = "flag"
-    INFO = "info"
-
-
 class Finding(Strict):
     validator: Validator
     severity: Severity
@@ -53,3 +38,6 @@ class Finding(Strict):
     page: int | None = None
     lines: list[int] = []
     details: dict[str, str] = {}
+
+
+__all__ = ["Finding", "Severity", "Validator"]

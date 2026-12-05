@@ -111,6 +111,10 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.faultcheck --out "$RUNNER_TEMP/faultcheck"
 
+      - name: Invoice fault check (the invoice pack's checks against injected faults, no model)
+        working-directory: scripts/src
+        run: python -m evals.faultcheck --pack invoices --out "$RUNNER_TEMP/faultcheck-invoices"
+
       - name: Chat fault check (the answer check against injected faults, no model)
         working-directory: scripts/src
         run: python -m evals.chat_faultcheck

@@ -26,7 +26,7 @@ clinician at once. See docs/adr/0002-two-model-steps.md and docs/adr/0004-determ
 """
 
 import domains
-from domains.medical.validators import Severity
+from record.findings import Severity
 from pipeline.state import GraphState
 
 # The first parse plus up to two repairs, per model.

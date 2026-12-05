@@ -547,7 +547,49 @@ def stopped(e: progress.RunStopped, label: str) -> int:
     return 3
 
 
+# The invoice pack's recordings, apart from the medical ones.
+INVOICE_CASSETTE_DIR = DATASET_DIR.parent / "invoices" / "cassettes"
+
+
+def invoice_run(argv: list[str]) -> int:
+    """
+    `--pack invoices`: the invoice dataset has no recorded replies yet, so a
+    replay has nothing to answer from and says so; recording them is a
+    live run, which waits for the owner (no live run is started here).
+    """
+    if "--live" in argv:
+        print(
+            "invoices: recording the invoice pack live is not built yet; "
+            "see docs/invoices.md",
+            file=sys.stderr,
+        )
+        return 2
+    recorded = sorted(INVOICE_CASSETTE_DIR.rglob("*.json"))
+    if not recorded:
+        print(
+            "invoices: no cassettes yet. The invoice dataset has no recorded "
+            f"model replies ({INVOICE_CASSETTE_DIR}); a live run records them."
+        )
+        return 0
+    print(
+        f"invoices: {len(recorded)} cassettes, but replaying the invoice pack "
+        "is not built yet; see docs/invoices.md",
+        file=sys.stderr,
+    )
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--pack" in argv:
+        i = argv.index("--pack")
+        pack = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+        if pack == "invoices":
+            return invoice_run(argv)
+        if pack != "medical":
+            print(f"unknown pack {pack!r}: medical or invoices", file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(prog="python -m evals.run")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true", help="call Ollama, record")

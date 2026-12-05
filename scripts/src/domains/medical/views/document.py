@@ -32,7 +32,7 @@ from domains.medical.record.document import (
     RecordItem,
 )
 from domains.medical.record.printed import DocumentType, PrintedText, RemarkScope
-from domains.medical.views.html import esc, num, page
+from views.html import esc, num, page
 from domains.medical.views.reasons import plain
 
 TEXT = {

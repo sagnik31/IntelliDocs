@@ -141,9 +141,22 @@ def test_the_allowlist_covers_nested_models_enums_and_dataclasses():
         ("record.common", "Provenance"),
         ("domains.medical.record.document", "DateSource"),
         ("domains.medical.record.printed", "DocumentType"),
-        ("domains.medical.validators.findings", "Severity"),
+        ("record.findings", "Severity"),
         # a dataclass, and the date inside it is a builtin type
         ("domains.medical.validators.patient", "ExpectedPatient"),
+    } <= types
+
+
+def test_the_allowlist_covers_every_packs_state():
+    types = set(checkpoint_types())
+
+    assert {
+        ("domains.invoices.record", "InvoiceParse"),
+        ("domains.invoices.record", "InvoiceRecord"),
+        ("domains.invoices.record", "InvoiceType"),
+        ("domains.invoices.record", "PrintedAmount"),
+        ("domains.invoices.validators", "InvoiceFinding"),
+        ("domains.invoices.validators", "InvoicePeer"),
     } <= types
 
 

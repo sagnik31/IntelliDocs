@@ -115,7 +115,16 @@ class DomainPack(Protocol):
     def render(self, record: BaseModel, *, parsed: bool) -> str:
         """The document's page, built by code from its record."""
 
+    def load_record(self, data: Mapping) -> BaseModel:
+        """A stored record from its JSON, with reviewers' corrections applied."""
+
+    def schema_files(self) -> dict[str, dict]:
+        """The pack's JSON schemas by file name, committed under scripts/schemas/."""
+
     # --- identifiers masked in what leaves the stores -----------------
     def expected_identifiers(self, state: Mapping) -> list: ...
 
     def printed_identifiers(self, holder: Any) -> list: ...
+
+    def holder_identifiers(self, holder: Any) -> list:
+        """The identifiers printed in a record or a parse of this pack."""

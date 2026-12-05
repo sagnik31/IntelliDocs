@@ -66,7 +66,7 @@ from pipeline.parts import ParsePart, PartResult
 from pipeline.state import GraphState, KeptParse
 from record.pages import PageTranscription
 from tools import ToolSource
-from domains.medical.validators import Severity
+from record.findings import Severity
 
 CLASSIFY_MAX_TOKENS = 64
 # Characters of transcription the classifier reads: the first page or two
@@ -896,7 +896,12 @@ def validate(state: GraphState) -> dict:
     )
     # Pages alone have nothing extracted to check.
     findings = (
-        pack.validate(record, expected=state.get("expected_patient"), today=today())
+        pack.validate(
+            record,
+            expected=state.get("expected_patient"),
+            today=today(),
+            peers=state.get("case_peers"),
+        )
         if parse_result is not None
         else []
     )

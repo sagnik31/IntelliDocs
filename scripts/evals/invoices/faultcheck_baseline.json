@@ -1,0 +1,42 @@
+{
+  "amount_misread": {
+    "injected": 49,
+    "flagged": 49
+  },
+  "cgst_sgst_unequal": {
+    "injected": 5,
+    "flagged": 5
+  },
+  "due_before_date": {
+    "injected": 3,
+    "flagged": 2
+  },
+  "duplicate_number": {
+    "injected": 14,
+    "flagged": 12
+  },
+  "gst_heads_swapped": {
+    "injected": 13,
+    "flagged": 13
+  },
+  "gstin_misread": {
+    "injected": 13,
+    "flagged": 12
+  },
+  "line_amount_off": {
+    "injected": 49,
+    "flagged": 49
+  },
+  "tax_amount_off": {
+    "injected": 18,
+    "flagged": 18
+  },
+  "unit_price_off": {
+    "injected": 49,
+    "flagged": 48
+  },
+  "vendor_unread": {
+    "injected": 14,
+    "flagged": 14
+  }
+}

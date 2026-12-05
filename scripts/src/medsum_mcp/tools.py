@@ -36,9 +36,8 @@ import httpx
 from pydantic import BaseModel, Field, ValidationError, create_model
 
 import tools as shared
+import domains
 from medsum_mcp.api import ApiClient, ApiError
-from domains.medical.record.document import DocumentRecord
-from domains.medical.record.review import reviewed_view
 from tools.answers import document_answer
 from tools.base import ToolInput, ToolOutput, ToolSource, _describe
 
@@ -279,7 +278,7 @@ def _document_tool(tool: shared.Tool) -> ServerTool:
 
     async def run(api: ApiClient, args) -> dict | ErrorAnswer:
         data = await api.get(f"/documents/{args.document_id}/record", tool=tool.name)
-        record = reviewed_view(DocumentRecord.model_validate(data["record"]))
+        record = domains.load_record(data["record"])
         source = ToolSource(pages=tuple(record.pages), record=record)
         rest = args.model_dump(exclude={"document_id"}, exclude_unset=True)
         outcome = shared.invoke({tool.name: tool}, tool.name, rest, source)
@@ -326,7 +325,7 @@ async def _find_values(api: ApiClient, args: FindValuesMcpInput) -> dict:
         if d.get("insight_status") not in FINISHED:
             continue
         data = await api.get(f"/documents/{d['id']}/record", tool="find_values")
-        record = reviewed_view(DocumentRecord.model_validate(data["record"]))
+        record = domains.load_record(data["record"])
         source = ToolSource(pages=tuple(record.pages), record=record)
         documents.append(shared.PatientDocument(d["id"], source))
     rest = args.model_dump(exclude={"patient_id"})

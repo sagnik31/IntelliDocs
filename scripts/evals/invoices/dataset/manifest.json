@@ -1,0 +1,322 @@
+{
+  "name": "med-sum synthetic invoices v1",
+  "description": "Fictional businesses, tax invoices and receipts for the invoice pack and its checks. See README.md.",
+  "domain": "invoices",
+  "folders": [
+    {
+      "key": "sharma",
+      "name": "Sharma Hardware Stores - purchases"
+    },
+    {
+      "key": "home",
+      "name": "Household receipts"
+    }
+  ],
+  "documents": [
+    {
+      "id": "i01",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i01_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-04-14",
+      "key": "keys/i01.json",
+      "transcription": "transcriptions/i01.md",
+      "cases": [
+        "intra_state",
+        "line_rates_mixed",
+        "due_date"
+      ],
+      "notes": "A tax invoice within Karnataka: CGST and SGST from each line's rate.",
+      "split": "dev",
+      "expected_end_state": "checks_passed",
+      "expected_signals": []
+    },
+    {
+      "id": "i02",
+      "folder": "home",
+      "type": "receipt",
+      "file": "documents/i02_receipt.png",
+      "content_type": "image/png",
+      "pages": 1,
+      "has_text_layer": false,
+      "invoice_date": "2026-05-02",
+      "key": "keys/i02.json",
+      "transcription": "transcriptions/i02.md",
+      "cases": [
+        "receipt_no_gst",
+        "month_name_date",
+        "image_only"
+      ],
+      "notes": "A grocery receipt photographed as an image: no GSTIN, no tax.",
+      "split": "dev",
+      "expected_end_state": "checks_passed",
+      "expected_signals": []
+    },
+    {
+      "id": "i03",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i03_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-06-01",
+      "key": "keys/i03.json",
+      "transcription": "transcriptions/i03.md",
+      "cases": [
+        "inter_state",
+        "igst",
+        "services_sac"
+      ],
+      "notes": "Services from Delhi to Karnataka: IGST.",
+      "split": "dev",
+      "expected_end_state": "checks_passed",
+      "expected_signals": []
+    },
+    {
+      "id": "i04",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i04_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 2,
+      "has_text_layer": true,
+      "invoice_date": "2026-06-18",
+      "key": "keys/i04.json",
+      "transcription": "transcriptions/i04.md",
+      "cases": [
+        "two_pages",
+        "round_off",
+        "inter_state",
+        "many_lines"
+      ],
+      "notes": "A two-page invoice from Maharashtra, its totals on page 2, rounded to the rupee.",
+      "split": "test",
+      "expected_end_state": "checks_passed",
+      "expected_signals": []
+    },
+    {
+      "id": "i05",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i05_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": false,
+      "invoice_date": "2026-07-07",
+      "key": "keys/i05.json",
+      "transcription": "transcriptions/i05.md",
+      "cases": [
+        "scan",
+        "rate_on_subtotal",
+        "fractional_amounts",
+        "round_off"
+      ],
+      "notes": "A scanned invoice; the rate is printed with the tax, not on the lines.",
+      "split": "test",
+      "expected_end_state": "checks_passed",
+      "expected_signals": []
+    },
+    {
+      "id": "i06",
+      "folder": "home",
+      "type": "receipt",
+      "file": "documents/i06_receipt.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-07-21",
+      "key": "keys/i06.json",
+      "transcription": "transcriptions/i06.md",
+      "cases": [
+        "receipt_with_gst",
+        "rate_on_subtotal"
+      ],
+      "notes": "A restaurant receipt with CGST and SGST at 2.5% each.",
+      "split": "test",
+      "expected_end_state": "checks_passed",
+      "expected_signals": []
+    },
+    {
+      "id": "i07",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i07_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-08-03",
+      "key": "keys/i07.json",
+      "transcription": "transcriptions/i07.md",
+      "cases": [
+        "built_to_fail",
+        "wrong_total"
+      ],
+      "notes": "The grand total is printed 100.00 too high.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-42"
+      ]
+    },
+    {
+      "id": "i08",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i08_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-08-11",
+      "key": "keys/i08.json",
+      "transcription": "transcriptions/i08.md",
+      "cases": [
+        "built_to_fail",
+        "line_total"
+      ],
+      "notes": "One line's amount is not its quantity times its price.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-40"
+      ]
+    },
+    {
+      "id": "i09",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i09_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-08-19",
+      "key": "keys/i09.json",
+      "transcription": "transcriptions/i09.md",
+      "cases": [
+        "built_to_fail",
+        "gstin_check_character"
+      ],
+      "notes": "The vendor's GSTIN has a wrong check character.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-44"
+      ]
+    },
+    {
+      "id": "i10",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i10_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-08-26",
+      "key": "keys/i10.json",
+      "transcription": "transcriptions/i10.md",
+      "cases": [
+        "built_to_fail",
+        "igst_within_state"
+      ],
+      "notes": "IGST charged on a sale within Karnataka.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-45"
+      ]
+    },
+    {
+      "id": "i11",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i11_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-09-01",
+      "key": "keys/i11.json",
+      "transcription": "transcriptions/i11.md",
+      "cases": [
+        "built_to_fail",
+        "due_before_invoice"
+      ],
+      "notes": "The due date is printed before the invoice date.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-46"
+      ]
+    },
+    {
+      "id": "i12",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i12_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-09-15",
+      "key": "keys/i12.json",
+      "transcription": "transcriptions/i12.md",
+      "cases": [
+        "built_to_fail",
+        "duplicate_number"
+      ],
+      "notes": "The same invoice as i13, uploaded twice.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-48"
+      ]
+    },
+    {
+      "id": "i13",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i13_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": false,
+      "invoice_date": "2026-09-15",
+      "key": "keys/i13.json",
+      "transcription": "transcriptions/i13.md",
+      "cases": [
+        "built_to_fail",
+        "duplicate_number",
+        "scan"
+      ],
+      "notes": "A scan of i12: the same vendor and number.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-48"
+      ]
+    },
+    {
+      "id": "i14",
+      "folder": "sharma",
+      "type": "tax_invoice",
+      "file": "documents/i14_tax_invoice.pdf",
+      "content_type": "application/pdf",
+      "pages": 1,
+      "has_text_layer": true,
+      "invoice_date": "2026-10-02",
+      "key": "keys/i14.json",
+      "transcription": "transcriptions/i14.md",
+      "cases": [
+        "built_to_fail",
+        "unequal_halves"
+      ],
+      "notes": "The SGST is printed wrong, so CGST and SGST are not equal halves.",
+      "split": "test",
+      "expected_end_state": "needs_review",
+      "expected_signals": [
+        "LC-43",
+        "LC-45"
+      ]
+    }
+  ]
+}

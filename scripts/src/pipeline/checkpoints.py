@@ -42,7 +42,10 @@ LEGACY_MODULES = {
     "validators.patient": "domains.medical.validators.patient",
 }
 # Classes that moved on into the core: (old module, class) -> new module.
-LEGACY_CORE = {("record.document", "PageTranscription"): "record.pages"}
+LEGACY_CORE = {
+    ("record.document", "PageTranscription"): "record.pages",
+    ("validators.findings", "Severity"): "record.findings",
+}
 
 
 def database_url() -> str:

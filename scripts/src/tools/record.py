@@ -24,12 +24,19 @@ GROUPS = {
     "encounters": "encounter",
     "imaging_findings": "imaging_finding",
 }
+# An invoice record's item group (domains/invoices/record.py). The tools'
+# descriptions keep the medical kinds, as the models were shown them.
+INVOICE_GROUPS = {"line_items": "line_item"}
 # The field that names an item, per kind, for the list.
-NAME_FIELDS = ("test_name", "name", "text", "finding", "kind")
+NAME_FIELDS = ("test_name", "name", "text", "finding", "kind", "description")
+
+
+def _groups(record) -> dict[str, str]:
+    return INVOICE_GROUPS if getattr(record, "domain", None) == "invoices" else GROUPS
 
 
 def _items(record: DocumentRecord):
-    for group, kind in GROUPS.items():
+    for group, kind in _groups(record).items():
         for item in getattr(record, group):
             yield kind, item
 
@@ -50,7 +57,7 @@ STATUS_DESCRIPTION = (
 )
 
 
-def wrong_patient(record: DocumentRecord | None) -> bool:
+def wrong_patient(record) -> bool:
     """
     Whether the document awaits review because it may be another
     patient's: printed for another patient (LC-13), or its pages print
@@ -155,10 +162,9 @@ def _list_items(
 ) -> ListItemsOutput | ToolError:
     if source.record is None:
         return _no_record()
-    if args.kind is not None and args.kind not in GROUPS.values():
-        return ToolError(
-            "malformed_arguments", "kind: not one of " + ", ".join(GROUPS.values())
-        )
+    kinds = _groups(source.record).values()
+    if args.kind is not None and args.kind not in kinds:
+        return ToolError("malformed_arguments", "kind: not one of " + ", ".join(kinds))
     items = []
     for kind, item in _items(source.record):
         if args.kind not in (None, kind):

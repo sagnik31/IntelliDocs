@@ -34,7 +34,7 @@ from domains.medical.summary.facts import (
     remark_target,
 )
 from domains.medical.summary.overview import Overview
-from domains.medical.views.html import esc, page
+from views.html import esc, page
 
 TEXT = {
     "title": "Patient summary",

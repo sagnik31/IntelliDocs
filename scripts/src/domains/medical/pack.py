@@ -20,7 +20,7 @@ from domains.medical.record.printed import (
     ClassifierOutput,
     DocumentType,
 )
-from domains.medical.record.schemas import classifier_schema, parse_output_schema
+from domains.medical.record import schemas
 from domains.medical.validators import validate as run_validators
 from domains.medical.views.document import document_html
 from pipeline import parts, signals
@@ -52,7 +52,7 @@ class MedicalPack:
 
     # --- classify ----------------------------------------------------
     def classifier_schema(self) -> dict:
-        return classifier_schema()
+        return schemas.classifier_schema()
 
     def classifier_label(self, reply: str) -> DocumentType:
         return DocumentType(ClassifierOutput.model_validate_json(reply).document_type)
@@ -68,7 +68,7 @@ class MedicalPack:
 
     # --- parse -------------------------------------------------------
     def parse_output_schema(self, doc_type) -> dict:
-        return parse_output_schema(doc_type)
+        return schemas.parse_output_schema(doc_type)
 
     def plan_parts(self, pages, doc_type):
         return parts.plan(pages, doc_type)
@@ -94,6 +94,15 @@ class MedicalPack:
 
     def render(self, record, *, parsed: bool) -> str:
         return document_html(record, parsed=parsed)
+
+    def load_record(self, data):
+        from domains.medical.record.document import DocumentRecord
+        from domains.medical.record.review import reviewed_view
+
+        return reviewed_view(DocumentRecord.model_validate(data))
+
+    def schema_files(self) -> dict[str, dict]:
+        return schemas.schema_files()
 
     # --- identifiers -------------------------------------------------
     def expected_identifiers(self, state) -> list:

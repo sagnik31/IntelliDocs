@@ -1,0 +1,18 @@
+{
+  "additionalProperties": false,
+  "description": "The classify step's reply: the document's type, nothing else.",
+  "properties": {
+    "document_type": {
+      "enum": [
+        "tax_invoice",
+        "receipt",
+        "other"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "document_type"
+  ],
+  "type": "object"
+}

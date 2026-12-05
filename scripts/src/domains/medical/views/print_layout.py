@@ -19,7 +19,7 @@ from datetime import datetime
 
 from domains.medical.record.document import DocumentRecord
 from domains.medical.views.document import document_body
-from domains.medical.views.html import esc, page
+from views.html import esc, page
 
 TEXT = {
     "printed": "Printed",
