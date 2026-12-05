@@ -241,5 +241,24 @@ def check_patient_match(
     return findings
 
 
+# Whitespace as Postgres's regex \s matches it: Python's \s without the ASCII
+# separators U+001C..U+001F, which Postgres doesn't count as space.
+_ID_SPACE = re.compile(r"[^\S\x1c-\x1f]+")
+
+
 def _id_key(text: str) -> str:
-    return re.sub(r"\s+", "", text).casefold()
+    """
+    The key the unique index on patients' MRNs uses (db/schema.sql,
+    patients_org_id_mrn_key_idx): whitespace removed, then lowercased one
+    character at a time with Unicode's simple mappings, as Postgres's lower()
+    does under the desktop cluster's builtin C.UTF-8 locale. Not casefold(),
+    which turns "ß" into "ss": two numbers the database registers as two
+    patients must never compare equal here. str.lower() differs from the
+    simple mapping only for U+0130 and, on a whole string, for a final sigma.
+    See docs/adr/0004-deterministic-checks-decide-routing.md.
+    """
+    text = _ID_SPACE.sub("", text)
+    return "".join(
+        "i" if ch == "\N{LATIN CAPITAL LETTER I WITH DOT ABOVE}" else ch.lower()
+        for ch in text
+    )
