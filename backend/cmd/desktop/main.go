@@ -463,7 +463,9 @@ func newWindow(f flags, layout desktop.Layout, l *desktop.Launcher, page *deskto
 func startUp(ctx context.Context, l *desktop.Launcher, shell *desktop.Shell, path string, n *desktop.Notifier) {
 	if err := l.Start(ctx); err != nil {
 		log.Printf("start: %v", err)
-		shell.OpenStatus()
+		if !errors.Is(err, desktop.ErrStopping) { // quitting: nothing to show
+			shell.OpenStatus()
+		}
 		return
 	}
 	go n.Run(ctx, desktop.NotifyEvery)

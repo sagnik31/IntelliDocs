@@ -310,16 +310,43 @@ func (l *Launcher) Start(ctx context.Context) error {
 	l.ollamaURL = ollamaURL
 
 	if err := l.startAI(ollamaURL); err != nil {
-		return l.fail(err)
+		return l.failUnlessStopping(err)
+	}
+	if l.stopping() {
+		return ErrStopping
 	}
 	if err := l.startAPI(); err != nil {
-		return l.fail(err)
+		return l.failUnlessStopping(err)
 	}
 	l.mu.Lock()
+	defer l.mu.Unlock()
+	if stoppingPhase(l.status.Phase) {
+		return ErrStopping
+	}
 	l.status.Phase = "running"
 	l.status.AppURL = l.AppURL()
-	l.mu.Unlock()
 	return nil
+}
+
+// ErrStopping ends a start that Stop overtook: not a failure to show.
+var ErrStopping = errors.New("quitting")
+
+func stoppingPhase(phase string) bool { return phase == "stopping" || phase == "stopped" }
+
+// stopping reports whether Stop has begun.
+func (l *Launcher) stopping() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return stoppingPhase(l.status.Phase)
+}
+
+// failUnlessStopping is fail, except while quitting, when a service that
+// didn't come up was stopped on purpose.
+func (l *Launcher) failUnlessStopping(err error) error {
+	if errors.Is(err, ErrStopping) || l.stopping() {
+		return ErrStopping
+	}
+	return l.fail(err)
 }
 
 func (l *Launcher) startAI(ollamaURL string) error {
@@ -330,11 +357,8 @@ func (l *Launcher) startAI(ollamaURL string) error {
 	}
 	port := l.state.Ports["ai"]
 	env := aiServiceEnv(L, l.o.Environ, l.pg, l.secrets, l.o.Version, ollamaURL, worker)
-	p, err := l.startChild("ai", Cmd{Path: L.AIExe(), Args: []string{"--host", "127.0.0.1", "--port", strconv.Itoa(port)},
-		Env: env, Dir: L.AIDir()}, fmt.Sprintf("http://127.0.0.1:%d/health", port))
-	l.mu.Lock()
-	l.ai = p
-	l.mu.Unlock()
+	_, err := l.startChild("ai", Cmd{Path: L.AIExe(), Args: []string{"--host", "127.0.0.1", "--port", strconv.Itoa(port)},
+		Env: env, Dir: L.AIDir()}, fmt.Sprintf("http://127.0.0.1:%d/health", port), func(p Process) { l.ai = p })
 	return err
 }
 
@@ -359,17 +383,18 @@ func (l *Launcher) startAPI() error {
 		"MEDSUM_DATA_DIR":      L.DataDir,
 		"MEDSUM_CODE_VERSION":  l.o.Version,
 	})
-	p, err := l.startChild("api", Cmd{Path: L.APIExe(), Env: env, Dir: L.DataDir},
-		fmt.Sprintf("http://127.0.0.1:%d/api/healthz", port))
-	l.mu.Lock()
-	l.api = p
-	l.mu.Unlock()
+	_, err := l.startChild("api", Cmd{Path: L.APIExe(), Env: env, Dir: L.DataDir},
+		fmt.Sprintf("http://127.0.0.1:%d/api/healthz", port), func(p Process) { l.api = p })
 	return err
 }
 
 // startChild starts a service, its output to logs\<part>.log, and waits
-// until health answers 200, or the process exits, or the timeout passes.
-func (l *Launcher) startChild(part string, c Cmd, health string) (Process, error) {
+// until health answers 200, or the process exits, or the timeout passes,
+// or Stop begins. publish stores the process where Stop finds it (under
+// l.mu) as soon as it is started, not once it answers, so a Quit during
+// the health wait stops it; one started after Stop took its list is
+// stopped here.
+func (l *Launcher) startChild(part string, c Cmd, health string, publish func(Process)) (Process, error) {
 	logf, err := openLog(l.o.Layout.Log(part + ".log"))
 	if err != nil {
 		return nil, Failure(FixDataFolder, err)
@@ -383,7 +408,22 @@ func (l *Launcher) startChild(part string, c Cmd, health string) (Process, error
 		l.setPart(part, "failed")
 		return nil, Failure(FixService, fmt.Errorf("start %s: %w", part, err))
 	}
-	l.watchers.Add(1)
+	l.mu.Lock()
+	late := stoppingPhase(l.status.Phase)
+	if !late {
+		publish(p)
+		l.watchers.Add(1)
+	}
+	l.mu.Unlock()
+	if late {
+		// Stop has already taken its list of processes: stop this one here.
+		if err := p.Stop(l.o.StopGrace); err != nil {
+			l.logf("%s: %v", part, err)
+		}
+		logf.Close()
+		l.setPart(part, "stopped")
+		return p, ErrStopping
+	}
 	go func() {
 		defer l.watchers.Done()
 		<-p.Done()
@@ -403,8 +443,14 @@ func (l *Launcher) startChild(part string, c Cmd, health string) (Process, error
 			l.setPart(part, "running")
 			return p, nil
 		}
+		if l.stopping() {
+			return p, ErrStopping // Stop stops it
+		}
 		select {
 		case <-p.Done():
+			if l.stopping() {
+				return p, ErrStopping
+			}
 			l.setPart(part, "failed")
 			return p, Failuref(FixService, "%s exited while starting (%v); its log is %s", part, p.Err(), l.o.Layout.Log(part+".log"))
 		case <-time.After(250 * time.Millisecond):

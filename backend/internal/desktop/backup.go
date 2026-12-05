@@ -527,12 +527,18 @@ func (l *Launcher) startServices() error {
 	if err := l.startAI(l.ollamaURL); err != nil {
 		return err
 	}
+	if l.stopping() {
+		return ErrStopping // Quit meanwhile: the API isn't started
+	}
 	if err := l.startAPI(); err != nil {
 		return err
 	}
 	l.mu.Lock()
+	defer l.mu.Unlock()
+	if stoppingPhase(l.status.Phase) {
+		return ErrStopping
+	}
 	l.status.Phase, l.status.Fix, l.status.Detail = "running", nil, ""
-	l.mu.Unlock()
 	return nil
 }
 
