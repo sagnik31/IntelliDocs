@@ -1,9 +1,16 @@
 """
-The medical pack's chat: questions about one patient's records. The tools,
-scope, chips, trend lines and advice rule are the chat package's medical
-modules (chat/scope.py, chat/tools.py, chat/citations.py, chat/trend.py,
-chat/advice.py); this is the medical pack's face for the chat core
-(chat/kit.py). See docs/adr/0018-domain-packs.md.
+The medical pack's chat: questions about one patient's records. This is
+the pack's face for the chat core (chat/kit.py); its modules are
+
+    scope.py      the patient's documents in reach, and how many are left out
+    tools.py      the tools the model is offered, scoped to the patient
+    citations.py  chips built by code: the document, the review state
+    trend.py      the line code adds when an answer cites one test twice
+    advice.py     the rule that refuses a request for advice
+    names.py      the rule against naming another patient
+
+See docs/adr/0018-domain-packs.md and
+docs/adr/0017-questions-on-a-patients-records.md.
 """
 
 from pathlib import Path
@@ -22,7 +29,7 @@ class MedicalChat:
         return REFUSAL
 
     def load_scope(self, conn, owner_id, open_document_id):
-        from chat.scope import load_scope
+        from domains.medical.chat.scope import load_scope
 
         return load_scope(conn, owner_id, open_document_id)
 
@@ -43,37 +50,37 @@ class MedicalChat:
         )
 
     def specs(self) -> list[dict]:
-        from chat import tools
+        from domains.medical.chat import tools
 
         return tools.specs()
 
     def call(self, scope, name, arguments):
-        from chat import tools
+        from domains.medical.chat import tools
 
         return tools.call(scope, name, arguments)
 
     def repeated(self, name):
-        from chat import tools
+        from domains.medical.chat import tools
 
         return tools.repeated(name)
 
     def chips(self, answer, scope) -> list[dict]:
-        from chat import citations
+        from domains.medical.chat import citations
 
         return citations.chips(answer, scope)
 
     def notes(self, answer, scope) -> list[str]:
-        from chat import trend
+        from domains.medical.chat import trend
 
         return trend.lines(answer, scope)
 
     def asks_advice(self, question) -> bool:
-        from chat.advice import asks_advice
+        from domains.medical.chat.advice import asks_advice
 
         return asks_advice(question)
 
     def names_another(self, text, scope) -> bool:
-        from chat.names import names_another
+        from domains.medical.chat.names import names_another
 
         return names_another(text, scope.other_patients)
 

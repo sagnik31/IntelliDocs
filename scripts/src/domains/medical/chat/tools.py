@@ -24,7 +24,7 @@ from pydantic import Field, ValidationError, create_model
 
 import tools as shared
 from chat.calls import UUID_PATTERN, Called, parse_arguments, tool_error
-from chat.scope import TYPE_WORDS, Scope
+from domains.medical.chat.scope import TYPE_WORDS, Scope
 from tools.answers import document_answer
 from tools.base import ToolInput, _describe
 

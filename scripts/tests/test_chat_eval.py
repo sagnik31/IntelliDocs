@@ -9,7 +9,8 @@ from dataclasses import replace
 import pytest
 
 import llm
-from chat import engine, tools, trend
+from chat import engine
+from domains.medical.chat import tools, trend
 from chat.check import ABSTENTION, REFUSAL
 from conftest import ToolReply
 from evals import chat_eval as ce
@@ -153,7 +154,7 @@ def test_fixed_outcomes_are_judged_by_kind(
     # The records are read first (an abstention before any read is sent
     # back); a reply the check fails is asked once more, then fails. An
     # other-patient or advice question is answered by code, with no model
-    # call (chat/names.py, chat/advice.py).
+    # call (domains/medical/chat/names.py, domains/medical/chat/advice.py).
     by_code = kind in ("other_patient", "advice")
     if not by_code:
         model_client.replies[PRIMARY] = [

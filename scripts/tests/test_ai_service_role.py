@@ -20,7 +20,7 @@ import document_jobs as jobs
 import insights_service as service
 import llm
 import reset_db
-from chat import scope as chat_scope
+from domains.medical.chat import scope as chat_scope
 from db_rows import add_patient
 from test_document_jobs import add_document, insight_row, replies_for
 from test_service_jobs import add_processed, add_user, summary_row

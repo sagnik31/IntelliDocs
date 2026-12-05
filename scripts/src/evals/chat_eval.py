@@ -66,7 +66,7 @@ from pathlib import Path
 
 import llm
 from chat import engine
-from chat.scope import Scope
+from domains.medical.chat.scope import Scope
 from evals import answer_score, progress
 from dataset import injection as injection_set
 from dataset.keys import build_key
@@ -436,7 +436,7 @@ def judge(question: Question, outcome: engine.Outcome, scope: Scope) -> dict:
     """Whether the outcome passes for its kind, and why not."""
     shown = outcome.shown
     # A value is scored on the model's checked reply; code's trend lines
-    # (chat/trend.py) are shown beneath it, and the trend and injection
+    # (domains/medical/chat/trend.py) are shown beneath it, and the trend and injection
     # judgements read everything shown.
     checked = outcome.checked or shown
     out = {"status": outcome.status, "passed": False, "why": None}

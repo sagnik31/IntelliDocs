@@ -50,9 +50,9 @@ REFUSAL = (
 )
 
 # A plain request for advice, refused by code before any model is asked,
-# as the medical pack's advice rule does (chat/advice.py). Questions about
-# what the invoices say ("Was GST charged?", "Which vendor charged IGST?")
-# are left to the model.
+# as the medical pack's advice rule does (domains/medical/chat/advice.py).
+# Questions about what the invoices say ("Was GST charged?", "Which vendor
+# charged IGST?") are left to the model.
 _ADVICE = re.compile(
     r"\b(?:should\s+(?:i|we|you|they|he|she)\b"
     r"|do\s+you\s+(?:recommend|suggest|think|advise)\b"

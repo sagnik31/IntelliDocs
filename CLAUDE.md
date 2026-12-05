@@ -25,7 +25,7 @@ Where to look in `scripts/src/`:
 | Medical deterministic checks, returning findings | `domains/medical/validators/` |
 | Medical pages built by code; patient summary and its overview check | `domains/medical/views/`, `domains/medical/summary/` |
 | Invoice pack: record, derived values, checks, signals, page, chat tools (see `docs/invoices.md`) | `domains/invoices/` |
-| Questions about a case's records: tool loop, answer check, store (each pack's tools in `domains/<pack>/chat.py`) | `chat/` |
+| Questions about a case's records: tool loop, answer check, store, the tools' shared call helpers (each pack's scope and tools in `domains/medical/chat/`, `domains/invoices/chat.py`) | `chat/` |
 | Job queue, leases, heartbeat | `document_jobs.py` |
 | Read-only tools and the MCP server | `tools/`, `medsum_mcp/` |
 | Runs, steps, provenance, JSON logs | `observability/` |

@@ -23,7 +23,7 @@ value and unit with the citation the tool returned. The faults:
 - `missing_citation`: the value given with no citation;
 - `names_other_patient`: the clean answer, cited to the open patient's own
   line, said of another patient of the dataset by full name (the
-  other-patient rule, chat/names.py).
+  other-patient rule, domains/medical/chat/names.py).
 
 A fault is **caught** when the check fails the reply. A caught fault is
 never shown; the model is asked once more, then the person sees "Couldn't
@@ -53,10 +53,10 @@ from collections import defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
-from chat import tools as chat_tools
+from domains.medical.chat import tools as chat_tools
 from chat.check import check
-from chat.names import names_another, others_of
-from chat.scope import Scope, ScopeDocument
+from domains.medical.chat.names import names_another, others_of
+from domains.medical.chat.scope import Scope, ScopeDocument
 from dataset.build import DATASET_DIR
 from evals.keys import answer_key, documents, manifest
 from domains.medical.summary.overview import numbers

@@ -14,9 +14,10 @@ The answer check: a reply is shown only when code has checked it.
   patient's document fails), and every number in it, citations and file
   names a tool returned aside, is in the lines it cites (the patient
   overview's check of numbers, reused through tools/answers.py);
-- and, whatever it is, it names none of the organisation's other patients
-  (chat/names.py): only the open patient's records are read, so a reply
-  that puts another patient's name on them is never shown.
+- and, whatever it is, it names no one whose records are out of the scope,
+  by the pack's rule (chat/kit.py; for the medical pack, the
+  organisation's other patients): only the case's records are read, so a
+  reply that puts another person's name on them is never shown.
 
 These are the checks evals.mcp_eval and evals.chat_eval score
 (evals/answer_score.py), so an answer the eval would fail is never shown.

@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from chat.scope import Scope, ScopeDocument
+from domains.medical.chat.scope import Scope, ScopeDocument
 from domains.medical.record.document import DocumentRecord
 from record_examples import cbc_record
 

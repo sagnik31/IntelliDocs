@@ -15,9 +15,11 @@ turn and tool call. A tool call made again in the same question is not
 run again: the model is told its result is above, and it still counts
 towards the budget.
 
-Two questions never reach a model: one that names another of the
-organisation's patients is abstained (chat/names.py), and one that plainly
-asks for a diagnosis or a treatment decision is refused (chat/advice.py).
+Two questions never reach a model: one that names someone whose records
+are out of the scope is abstained, and one that plainly asks for advice is
+refused, each by its pack's rule (chat/kit.py; for the medical pack,
+another of the organisation's patients, and a diagnosis or a treatment
+decision).
 
 The conversation's last HISTORY_PAIRS questions and answers go first, as
 context: an answer may cite only lines read in its own exchange, so an old
@@ -187,7 +189,7 @@ def answer(
     if kit.asks_advice(question):
         # The chat never advises: a plain request for advice (for the
         # medical pack, a diagnosis or a treatment decision) is refused by
-        # code, with no model call (chat/advice.py).
+        # code, with no model call (the pack's rule, chat/kit.py).
         return Outcome(status="refused", session=Session(), kit=kit)
     outcome = Outcome(status="failed", kit=kit)
     messages = messages_for(scope, question, list(earlier))

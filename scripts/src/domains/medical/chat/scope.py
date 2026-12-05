@@ -11,7 +11,7 @@ caller (the API passed the id after checking the organisation); nothing
 here finds a patient.
 
 The scope also holds the full names of the organisation's other patients
-(not deleted), for the other-patient rule (chat/names.py) and nothing else:
+(not deleted), for the other-patient rule (domains/medical/chat/names.py) and nothing else:
 they are compared in memory and never reach the model, a log or a row.
 See docs/adr/0017-questions-on-a-patients-records.md.
 """
@@ -19,7 +19,7 @@ See docs/adr/0017-questions-on-a-patients-records.md.
 from dataclasses import dataclass, field
 from datetime import date
 
-from chat.names import others_of
+from domains.medical.chat.names import others_of
 from domains.medical.record.document import DocumentRecord
 from domains.medical.record.printed import DocumentType
 from tools import PatientDocument, ToolSource
@@ -67,7 +67,7 @@ class Scope:
     documents: tuple[ScopeDocument, ...]
     left_out: int
     open_document_id: str | None = None
-    # Other patients' full names, for chat/names.py only; never sent anywhere.
+    # Other patients' full names, for domains/medical/chat/names.py only; never sent anywhere.
     other_patients: tuple[str, ...] = field(default=(), repr=False)
 
     def document(self, document_id: str | None) -> ScopeDocument | None:

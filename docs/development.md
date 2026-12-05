@@ -38,9 +38,10 @@ scripts/
     validators/              deterministic checks of a record against its transcription and PDF text
     views/                   HTML built by code from records: the document page and the patient summary
     summary/                 the patient summary: facts from the records, the overview and its check
+    chat/                    questions about a patient's records: the scope, the tools, chips, trend lines, and the advice and other-patient rules
   src/domains/invoices/      the invoice pack (docs/invoices.md): pack.py, its record, derived values, checks, signals, page and schemas
   src/pipeline/              the document graph: nodes, routing, low-confidence signals, checkpoints, step replay; the nodes ask the case's pack for everything domain-specific
-  src/chat/                  questions about a patient's records: scope, tools, the answer check, chips, the tool loop
+  src/chat/                  questions about a case's records, the same for every pack: the tool loop, the answer check, the store, what a pack's chat provides (kit.py) and its tools share (calls.py)
   src/tools/                 read-only tools over one document (lines, search, text layer, record items), typed and citing where each answer is from
   src/medsum_mcp/            the stdio MCP server over those tools, reading through the Go API
   src/model_health.py        the circuit breaker per model

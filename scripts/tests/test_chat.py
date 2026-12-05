@@ -13,8 +13,9 @@ from functools import partial
 import pytest
 
 import llm
-from chat import advice, calls, citations, engine, names, tools, trend
-from chat.scope import Scope
+from chat import calls, engine
+from domains.medical.chat import advice, citations, names, tools, trend
+from domains.medical.chat.scope import Scope
 from chat.check import ABSTENTION, REFUSAL, check, exactly
 from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, PATIENT, doc, hb_line, scope
 from conftest import ToolReply
@@ -427,7 +428,7 @@ def test_a_document_citation_beside_a_line_citation_is_allowed():
 # Review state: a document for another patient, and a chip over two items
 # -------------------------------------------------------------------
 def _scope_with(record_of_new):
-    from chat.scope import Scope, ScopeDocument
+    from domains.medical.chat.scope import Scope, ScopeDocument
     from chat_fixtures import PATIENT, doc
 
     new = ScopeDocument(NEW, "cbc.pdf", "needs_review", record_of_new)
@@ -526,7 +527,7 @@ def test_a_value_cited_from_the_text_layer_is_held_to_that_line():
     )
 
 
-# The other-patient rule (chat/names.py) --------------------------------
+# The other-patient rule (domains/medical/chat/names.py) --------------------------------
 
 OTHERS = ("Kabir Sethi", "Nandini Bose")
 
@@ -589,7 +590,7 @@ def test_a_reply_naming_another_patient_twice_ends_failed(model_client):
     assert "Kabir" not in retry  # the name is never sent back to the model
 
 
-# The trend line code adds (chat/trend.py) ------------------------------
+# The trend line code adds (domains/medical/chat/trend.py) ------------------------------
 
 
 def test_an_answer_citing_one_test_in_two_dated_documents_gets_a_trend_line():
@@ -649,7 +650,7 @@ def test_the_engine_adds_the_trend_line_beneath_the_checked_answer(model_client)
     assert len(out.citations) == 2  # the line cites nothing, so adds no chip
 
 
-# The advice rule (chat/advice.py) -----------------------------------------
+# The advice rule (domains/medical/chat/advice.py) -----------------------------------------
 
 
 @pytest.mark.parametrize(

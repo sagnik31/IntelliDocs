@@ -22,8 +22,8 @@ chip. See docs/adr/0017-questions-on-a-patients-records.md.
 import re
 from datetime import date
 
-from chat.citations import items_at
-from chat.scope import Scope
+from domains.medical.chat.citations import items_at
+from domains.medical.chat.scope import Scope
 from domains.medical.record.document import Observation
 from tools.answers import citations_in
 

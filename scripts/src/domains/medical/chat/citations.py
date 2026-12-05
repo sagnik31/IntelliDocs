@@ -24,7 +24,7 @@ is shown again (the API, by the review rows since the answer).
 See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
-from chat.scope import Scope, ScopeDocument
+from domains.medical.chat.scope import Scope, ScopeDocument
 from tools.answers import Cite, citations_in
 from tools.record import wrong_patient
 

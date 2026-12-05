@@ -32,7 +32,7 @@ class ChatKit(Protocol):
         """The tools as function specs, in a fixed order."""
 
     def call(self, scope, name: str, arguments: Any):
-        """Check a call against its tool's schema and run it (chat.tools.Called)."""
+        """Check a call against its tool's schema and run it (chat.calls.Called)."""
 
     def repeated(self, name: str):
         """The answer to a call already made in this question."""
