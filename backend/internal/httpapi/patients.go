@@ -107,9 +107,20 @@ func (s *Server) handleListPatients(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	// The search text can be a name, so only whether there was one is kept.
-	if !s.recordAudit(w, r, with(s.auditEvent(r, actPatientsListed),
-		map[string]any{"results": len(patients), "searched": q != ""})) {
+	// The search text can be a name, so only whether there was one is kept,
+	// and a searched list stays count-only. The unsearched list shows every
+	// patient's name, so it keeps their ids in details.patient_ids, which
+	// the log's patient filter matches, as the documents list does. See
+	// docs/adr/0010-staff-access-and-security.md.
+	details := map[string]any{"results": len(patients), "searched": q != ""}
+	if q == "" {
+		ids := make([]string, 0, len(patients))
+		for _, pt := range patients {
+			ids = append(ids, pt.ID)
+		}
+		details["patient_ids"] = ids
+	}
+	if !s.recordAudit(w, r, with(s.auditEvent(r, actPatientsListed), details)) {
 		return
 	}
 	writeJSON(w, http.StatusOK, patients)

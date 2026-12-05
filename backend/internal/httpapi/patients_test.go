@@ -106,6 +106,29 @@ func TestListPatientsSearchesTheOrganisationOnly(t *testing.T) {
 	}
 }
 
+// The unsearched list shows every patient's name, so its audit row keeps
+// their ids, which the log's patient filter matches; a searched list keeps
+// only the count, as the search text can be a name. See
+// docs/adr/0010-staff-access-and-security.md.
+func TestTheUnsearchedPatientListIsAuditedWithItsPatients(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	a, b := e.store.addPatient("org-1", "SH-1"), e.store.addPatient("org-1", "SH-2")
+
+	e.do(http.MethodGet, "/patients", auth, nil, "")
+	ev := e.store.audit[len(e.store.audit)-1]
+	ids, _ := ev.Details["patient_ids"].([]string)
+	if ev.Action != actPatientsListed || len(ids) != 2 || !listsPatient(ev.Details, a.ID) || !listsPatient(ev.Details, b.ID) {
+		t.Errorf("unsearched list: %s %v", ev.Action, ev.Details)
+	}
+
+	e.do(http.MethodGet, "/patients?q=sh-1", auth, nil, "")
+	ev = e.store.audit[len(e.store.audit)-1]
+	if _, ok := ev.Details["patient_ids"]; ok || ev.Details["searched"] != true {
+		t.Errorf("searched list: %v", ev.Details)
+	}
+}
+
 // Each listed patient carries how many of their documents need attention:
 // flagged or failed, not passed, verified or deleted ones.
 func TestThePatientListCountsWhatNeedsAttention(t *testing.T) {

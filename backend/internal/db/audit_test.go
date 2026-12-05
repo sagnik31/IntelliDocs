@@ -203,7 +203,13 @@ func TestAPatientFilterFindsTheListingsThatShowedThem(t *testing.T) {
 	if err := s.RecordAudit(ctx, *queue); err != nil {
 		t.Fatal(err)
 	}
-	for id, want := range map[string]int{p.ID: 1, q.ID: 0} {
+	// The unsearched patient list, as the API writes it.
+	list := event(org, a.ID, "patients_listed")
+	list.Details = map[string]any{"results": 2, "searched": false, "patient_ids": []string{p.ID, q.ID}}
+	if err := s.RecordAudit(ctx, *list); err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]int{p.ID: 2, q.ID: 1} {
 		got, err := s.ListAuditEvents(ctx, org, AuditFilter{PatientID: id})
 		if err != nil {
 			t.Fatal(err)
