@@ -11,7 +11,7 @@ import {
 } from "../api/client.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 import {
-  EXPERIMENTAL,
+  CHECKED,
   FOOTER,
   OUTCOMES,
   answerParts,
@@ -174,7 +174,7 @@ function ChatPanel({ patientId, documentId = null }) {
           onClick={() => setOpen(true)}
           className="w-full px-4 py-2 border border-indigo-300 text-indigo-700 rounded-md font-medium hover:bg-indigo-50"
         >
-          Ask about this patient&apos;s records <ExperimentalTag />
+          Ask about this patient&apos;s records
         </button>
       </div>
     );
@@ -184,13 +184,13 @@ function ChatPanel({ patientId, documentId = null }) {
     <section className="mt-8 pt-6 border-t" aria-label="Questions about the records">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-lg font-semibold text-gray-800">
-          Ask about the records <ExperimentalTag />
+          Ask about the records
         </h2>
         <button type="button" onClick={() => setOpen(false)} className="text-sm text-gray-500 hover:underline">
           Close
         </button>
       </div>
-      <p className="text-xs text-gray-500 mb-3">{EXPERIMENTAL}</p>
+      <p className="text-xs text-gray-500 mb-3">{CHECKED}</p>
 
       <ApiErrorNotice error={error} />
 
@@ -246,14 +246,6 @@ function ChatPanel({ patientId, documentId = null }) {
         </div>
       </form>
     </section>
-  );
-}
-
-function ExperimentalTag() {
-  return (
-    <span className="ml-1 align-middle text-xs font-medium uppercase tracking-wide bg-amber-100 text-amber-800 rounded px-1.5 py-0.5">
-      Experimental
-    </span>
   );
 }
 

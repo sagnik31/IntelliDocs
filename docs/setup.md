@@ -128,7 +128,7 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 3. Upload a lab report or prescription as a PDF, JPG or PNG to the patient. Processing starts straight away; the document list shows its status and updates itself. On a CPU each page takes a few minutes.
 4. Open the document once it shows **Passed every check, not read by a person** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and waits for a clinician to review them and sign it off. One that passed every check is done; read it against the upload before relying on it. **Processing details** and **Full trace** below show how it was produced.
 5. Open the patient's **Patient summary** and choose **Generate summary** to combine every processed document.
-6. On the patient or a document page, open **Ask about this patient's records** (Experimental) and ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
+6. On the patient or a document page, open **Ask about this patient's records** and ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
 
 ## Configuration
 

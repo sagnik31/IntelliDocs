@@ -8,8 +8,8 @@ import { isTransient } from "../api/request.js";
 import { citeLink } from "./recordView.js";
 
 export const FOOTER = "Answers quote the records; they are not medical advice.";
-export const EXPERIMENTAL =
-  "Experimental: answers are checked by code, but how often they are right hasn't been measured yet.";
+export const CHECKED =
+  "Each answer is checked by code before it is shown: every value links to the lines it was read from.";
 
 // What the person sees for each outcome that isn't an answer.
 export const OUTCOMES = {

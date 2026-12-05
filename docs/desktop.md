@@ -111,7 +111,7 @@ The desktop app has every [limitation](limitations.md) of Med-Sum, and these of 
 - **Notifications need the installed app.** Windows shows them only for the Start menu shortcut's app id, so a development run logs them instead; a click opens the page through the `medsum:` link the installer registers.
 - **The models are yours, so they may differ from the evaluated ones.** Ollama can update a model under the same name. The Settings page compares each model's digest with the one the evals measured, and says which differ.
 - **Slow on a CPU.** A document takes minutes without a GPU. A question to **Ask about the records** waits for the model too, and goes before the next document's model call ([ADR 0017](adr/0017-questions-on-a-patients-records.md)).
-- **The chat is Experimental.** It answers only from the records, with a citation for every value, but it hasn't been measured with a model yet ([Limitations](limitations.md)).
+- **The chat has been measured on synthetic records only.** It answers only from the records, with a citation for every value, and met its eval's targets on 67 questions about synthetic patients ([Limitations](limitations.md)).
 
 ## Building the installer
 

@@ -29,7 +29,7 @@ By default, all model inference runs on the hospital's own machine through [Olla
 - **Durable, traceable runs**: every step, prompt, model and reply stored, resumable after a crash, replayable step by step ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
 - **Pages built by code**, so no model can add a diagnosis or an injected link ([ADR 0007](docs/adr/0007-pages-built-by-code.md)).
 - **One read-only tool layer**, used by the repair step and served to MCP clients through the API, with a citation on every answer ([ADR 0012](docs/adr/0012-shared-tool-layer.md)).
-- **Questions about a patient's records** (Experimental): answers quote the records only, each value cited, and code checks every answer before it is shown; advice is refused ([ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
+- **Questions about a patient's records**: answers quote the records only, each value cited, and code checks every answer before it is shown; advice is refused ([ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
 
 ```mermaid
 flowchart LR
@@ -134,7 +134,7 @@ For one person on one Windows computer there is an installer (on the [releases p
 ## Roadmap
 
 - A full live eval run under the current checks (so far measured by a replay, with the 13 changed recordings re-recorded), the reasoning stage and the overview included; then, if the checks still aren't enough, a larger model for parsing, of a size a hospital could run locally, measured first at a free hosted tier
-- The MCP client eval, and the first live run of the chat eval (which decides whether the chat's "Experimental" label goes)
+- The MCP client eval
 - A recorded walk-through of the app
 - A clinical pilot on a hospital's own documents, after the deployment work it needs (encryption at rest, TLS, single sign-on, integration with hospital systems)
 
