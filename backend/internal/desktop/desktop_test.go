@@ -370,6 +370,24 @@ func TestConfigureListensOnLoopbackOnly(t *testing.T) {
 	}
 }
 
+// A unique-violation's DETAIL prints the index key (an MRN), and the launcher
+// keeps Postgres's output in logs\postgres.log, so the cluster logs errors
+// tersely: no DETAIL, HINT, CONTEXT or QUERY.
+func TestConfigureKeepsKeyValuesOutOfTheServerLog(t *testing.T) {
+	dir := t.TempDir()
+	L := Layout{DataDir: dir}
+	_ = os.MkdirAll(L.PGData(), 0o700)
+	_ = os.WriteFile(filepath.Join(L.PGData(), "postgresql.conf"), []byte(""), 0o600)
+	pg := &Postgres{L: L, Port: 61000}
+	if err := pg.configure(); err != nil {
+		t.Fatal(err)
+	}
+	own, _ := os.ReadFile(filepath.Join(L.PGData(), "medsum.conf"))
+	if !strings.Contains(string(own), "log_error_verbosity = terse") {
+		t.Errorf("medsum.conf lacks terse error logging: %s", own)
+	}
+}
+
 func TestEveryFixHasAPage(t *testing.T) {
 	L := Layout{AppDir: `C:\app`, DataDir: `C:\data`}
 	kinds := []FixKind{FixBrokenInstall, FixDataFolder, FixLowDisk, FixPort, FixDatabase, FixMigrationRefused,

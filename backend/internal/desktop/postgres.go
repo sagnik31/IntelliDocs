@@ -78,7 +78,11 @@ func (p *Postgres) Init(ctx context.Context) error {
 }
 
 // configure writes the settings the launcher owns into medsum.conf, which
-// postgresql.conf includes: the loopback address and this run's port.
+// postgresql.conf includes: the loopback address and this run's port. Errors
+// are logged tersely because postgres.log is kept: a unique violation's DETAIL
+// line prints the key it collided on, which for patients is an MRN. Statement
+// text is parameterised, so the statement logged with an error holds no values.
+// See docs/adr/0008-patient-data-protection.md.
 func (p *Postgres) configure() error {
 	conf := filepath.Join(p.L.PGData(), "postgresql.conf")
 	data, err := os.ReadFile(conf)
@@ -92,7 +96,7 @@ func (p *Postgres) configure() error {
 			return Failure(FixDatabase, err)
 		}
 	}
-	own := fmt.Sprintf("listen_addresses = '127.0.0.1'\nport = %d\nmax_connections = 40\npassword_encryption = 'scram-sha-256'\n", p.Port)
+	own := fmt.Sprintf("listen_addresses = '127.0.0.1'\nport = %d\nmax_connections = 40\npassword_encryption = 'scram-sha-256'\nlog_error_verbosity = terse\n", p.Port)
 	return os.WriteFile(filepath.Join(p.L.PGData(), "medsum.conf"), []byte(own), 0o600)
 }
 
