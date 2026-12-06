@@ -69,10 +69,13 @@ def test_the_key_is_the_desktop_indexs_key(db):
 def test_ascii_and_spacing_agree_under_the_databases_own_locale(db):
     """
     A development cluster may use a libc locale, whose case mapping of
-    non-ASCII letters varies by platform; ASCII case and the common spaces
-    must still agree.
+    non-ASCII letters, and whose idea of a non-ASCII space, vary by platform:
+    a no-break space (U+00A0) is whitespace to some (a Windows cluster's)
+    and not to others (CI's Linux image). ASCII case and ASCII whitespace
+    must still agree; the non-ASCII cases are held to the desktop's
+    collation by the test above.
     """
-    plain = ["Mr 12", "MR12", "MR\t12", "MR 12", "MR-SS", "mr-ss", "ID-1"]
+    plain = ["Mr 12", "MR12", "MR\t12", "MR\n12", "MR-SS", "mr-ss", "ID-1"]
     rows = db.execute(
         r"SELECT x, lower(regexp_replace(x, '\s', '', 'g')) FROM unnest(%s::text[]) x",
         [plain],
