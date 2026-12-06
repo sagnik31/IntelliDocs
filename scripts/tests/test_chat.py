@@ -574,7 +574,7 @@ def test_a_reply_naming_another_patient_fails_the_check_however_well_cited():
     assert check("q", reply, s).kind == "answered"  # without the names
     named = partial(names.names_another, others=OTHERS)
     result = check("q", reply, s, named)
-    assert result.failure == "names_other_patient"
+    assert result.failure == "names_outside_scope"
     assert check("q", ABSTENTION, s, named).kind == "abstained"
 
 
@@ -587,7 +587,7 @@ def test_a_reply_naming_another_patient_twice_ends_failed(model_client):
     out = engine.answer(replace(scope(), other_patients=OTHERS), "What was the Hb?")
     assert (out.status, out.failure, out.answer) == (
         "failed",
-        "names_other_patient",
+        "names_outside_scope",
         None,
     )
     retry = model_client.calls[2]["messages"][-1]["content"]

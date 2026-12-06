@@ -42,7 +42,7 @@ Failure = Literal[
     "no_line_citation",
     "citation_not_returned",
     "unknown_number",
-    "names_other_patient",
+    "names_outside_scope",
     "abstained_unread",
 ]
 
@@ -84,7 +84,7 @@ def check(
     if not reply.strip():
         return CheckResult(None, "empty")
     if names_another(reply):
-        return CheckResult(None, "names_other_patient")
+        return CheckResult(None, "names_outside_scope")
     if exactly(reply, ABSTENTION):
         if not session.reads:
             return CheckResult(None, "abstained_unread")
@@ -123,7 +123,7 @@ def retry_message(result: CheckResult, kit: ChatKit) -> str:
             "it says the records hold no answer before any tool read them: "
             "read the records with the tools first"
         ),
-        "names_other_patient": (
+        "names_outside_scope": (
             f"it names {kit.outside_words}, so a question about anyone else is "
             f"answered exactly: {ABSTENTION}"
         ),
