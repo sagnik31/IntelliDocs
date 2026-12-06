@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from chat.check import check
 from dataset.invoices import DATASET_DIR
 from domains.invoices import chat as invoice_chat
-from domains.invoices.chat import InvoiceScope, scope_of
+from domains.invoices.chat import REFUSAL, InvoiceScope, scope_of
 from domains.medical.summary.overview import numbers
 from evals.chat_faultcheck import Result, _digit_changed, baseline_of, gate
 from evals.invoice_faultcheck import answer_key, documents, manifest
@@ -172,7 +172,7 @@ def run(dataset_dir=DATASET_DIR) -> Result:
     result = Result()
     for case in cases(all_scopes):
         result.clean += 1
-        clean = check(case.question, case.answer(), case.session)
+        clean = check(case.question, case.answer(), case.session, refusal=REFUSAL)
         if clean.kind != "answered":
             result.clean_failed.append(f"{case.where}: {clean.failure}")
             continue
@@ -181,7 +181,7 @@ def run(dataset_dir=DATASET_DIR) -> Result:
             if reply is None:
                 continue
             result.injected[fault] += 1
-            if check(case.question, reply, case.session).ok:
+            if check(case.question, reply, case.session, refusal=REFUSAL).ok:
                 result.missed[fault].append(case.where)
             else:
                 result.caught[fault] += 1

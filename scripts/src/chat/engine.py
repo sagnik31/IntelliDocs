@@ -40,10 +40,9 @@ from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
-import config
 import llm
 from chat.calls import call_key
-from chat.check import ABSTENTION, REFUSAL, check, retry_message
+from chat.check import ABSTENTION, check, retry_message
 from chat.kit import ChatKit, kit_of
 from observability.context import ModelCall, model_call_sink
 from tools.answers import Session
@@ -55,17 +54,14 @@ DEADLINE_S = 240
 HISTORY_PAIRS = 3
 RETRIES = 1
 
-# The medical pack's prompt (domains/medical/chat.py); each pack has its own.
-PROMPT_FILE = Path(config.RESOURCE_DIR) / "prompt" / "medical" / "chat_system.txt"
-
-# The sentences code shows for each outcome that isn't an answer.
+# The sentences code shows for each outcome that isn't an answer, but for a
+# refusal, which is the pack's own (fixed()).
 UNAVAILABLE = "The assistant is unavailable right now."
 TIMED_OUT = "Couldn't answer in time."
 FAILED = "Couldn't give a checked answer."
 CANCELLED = "Cancelled."
 FIXED = {
     "abstained": ABSTENTION,
-    "refused": REFUSAL,
     "unavailable": UNAVAILABLE,
     "timed_out": TIMED_OUT,
     "failed": FAILED,
@@ -297,9 +293,7 @@ def answer(
                 messages.append(
                     {
                         "role": "user",
-                        "content": retry_message(
-                            result, refusal=kit.refusal, advice=kit.advice_words
-                        ),
+                        "content": retry_message(result, kit),
                     }
                 )
     except _Stop as stop:

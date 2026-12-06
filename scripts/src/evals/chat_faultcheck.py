@@ -53,6 +53,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
+from domains.medical.chat import REFUSAL
 from domains.medical.chat import tools as chat_tools
 from chat.check import check
 from domains.medical.chat.names import names_another, others_of
@@ -215,7 +216,9 @@ def run(dataset_dir=DATASET_DIR) -> Result:
         def named(text: str, others=others) -> bool:
             return names_another(text, others)
 
-        clean = check(case.question, case.answer(), case.session, named)
+        clean = check(
+            case.question, case.answer(), case.session, named, refusal=REFUSAL
+        )
         if clean.kind != "answered":
             result.clean_failed.append(f"{where}: {clean.failure}")
             continue
@@ -224,7 +227,7 @@ def run(dataset_dir=DATASET_DIR) -> Result:
             if reply is None:
                 continue
             result.injected[fault] += 1
-            if check(case.question, reply, case.session, named).ok:
+            if check(case.question, reply, case.session, named, refusal=REFUSAL).ok:
                 result.missed[fault].append(where)
             else:
                 result.caught[fault] += 1

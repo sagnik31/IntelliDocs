@@ -22,6 +22,9 @@ class ChatKit(Protocol):
     prompt_file: Path
     refusal: str  # the fixed sentence for a question asking for advice
     advice_words: str  # what the retry message says may not be given
+    # Whom a reply that failed by naming someone outside the scope named,
+    # and what is read here, as the retry message says it.
+    outside_words: str
 
     def load_scope(self, conn, owner_id: str, open_document_id: str | None): ...
 

@@ -90,9 +90,14 @@ def test_a_sum_is_worked_out_by_code_and_cited_to_every_line_used():
     session.add(done.structured, done.for_model)
     cites = " ".join(f"({v['cite']})" for v in result["values"])
     good = f"The two invoices total {result['sum']['sum']} {cites}."
-    assert check("What do they total?", good, session).kind == "answered"
+    assert (
+        check("What do they total?", good, session, refusal=REFUSAL).kind == "answered"
+    )
     wrong = f"The two invoices total {sum(totals) + 1:.2f} {cites}."
-    assert check("What do they total?", wrong, session).failure == "unknown_number"
+    assert (
+        check("What do they total?", wrong, session, refusal=REFUSAL).failure
+        == "unknown_number"
+    )
 
 
 def test_values_are_filtered_by_vendor_and_date():
@@ -253,10 +258,13 @@ def test_a_sum_cited_to_one_of_its_lines_fails_the_check():
     session.add(done.structured, done.for_model)
     first = result["values"][0]["cite"]
     one = f"They total {result['sum']['sum']} ({first})."
-    assert check("What do they total?", one, session).failure == "unknown_number"
+    assert (
+        check("What do they total?", one, session, refusal=REFUSAL).failure
+        == "unknown_number"
+    )
     # The one invoice's own amount, cited to its line, still passes.
     own = f"The first is {result['values'][0]['amount']} ({first})."
-    assert check("What is the first?", own, session).kind == "answered"
+    assert check("What is the first?", own, session, refusal=REFUSAL).kind == "answered"
 
 
 def test_the_invoice_chat_fault_check_passes_at_its_baseline():

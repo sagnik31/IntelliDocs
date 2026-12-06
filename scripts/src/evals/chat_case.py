@@ -28,7 +28,7 @@ import json
 import sys
 from pathlib import Path
 
-from chat.engine import FIXED
+from chat.engine import fixed
 from dataset.build import DATASET_DIR
 from evals.chat_faultcheck import document_uuid
 from evals.keys import documents, manifest
@@ -128,7 +128,7 @@ def case_of(
 
 def shown_of(turn: dict) -> str:
     """What was shown for an earlier question, as the engine keeps it."""
-    return turn["answer"] if turn["status"] == "answered" else FIXED[turn["status"]]
+    return turn["answer"] if turn["status"] == "answered" else fixed(turn["status"])
 
 
 def add_case(case: dict, path: Path = CASES) -> None:

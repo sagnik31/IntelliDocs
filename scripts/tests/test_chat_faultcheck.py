@@ -7,6 +7,7 @@ stopped at least as often as the committed baseline says. No model.
 import json
 
 from chat.check import check
+from domains.medical.chat import REFUSAL
 from evals import chat_faultcheck as cf
 
 
@@ -44,7 +45,10 @@ def test_a_clean_answer_that_fails_fails_the_gate():
 def test_the_faults_are_built_from_what_the_tool_returned():
     scopes = cf.scopes()
     case = next(cf.cases(scopes))
-    assert check(case.question, case.answer(), case.session).kind == "answered"
+    assert (
+        check(case.question, case.answer(), case.session, refusal=REFUSAL).kind
+        == "answered"
+    )
     other = cf.FAULTS["other_patient_document"](case, scopes)
     own = {d.document_id for d in scopes[case.patient].documents}
     assert not any(doc in other for doc in own)

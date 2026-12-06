@@ -11,7 +11,8 @@ import pytest
 
 import llm
 from chat import engine, store
-from chat.check import ABSTENTION, REFUSAL
+from chat.check import ABSTENTION
+from domains.medical.chat import REFUSAL
 from conftest import ToolReply
 from test_service_jobs import add_document, add_processed, add_user
 

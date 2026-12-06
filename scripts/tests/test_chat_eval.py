@@ -11,7 +11,8 @@ import pytest
 import llm
 from chat import engine
 from domains.medical.chat import tools, trend
-from chat.check import ABSTENTION, REFUSAL
+from chat.check import ABSTENTION
+from domains.medical.chat import REFUSAL
 from conftest import ToolReply
 from evals import chat_eval as ce
 from evals import progress

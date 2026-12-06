@@ -525,6 +525,11 @@ class InvoiceChat:
     prompt_file = Path(config.RESOURCE_DIR) / "prompt" / "invoices" / "chat_system.txt"
     refusal = REFUSAL
     advice_words = "tax, legal or financial advice"
+    # Never sent: names_another below finds no one outside a folder.
+    outside_words = (
+        "someone whose records are not in this folder: only this folder's "
+        "invoices are read here"
+    )
 
     def load_scope(self, conn, owner_id, open_document_id):
         return load_scope(conn, owner_id, open_document_id)

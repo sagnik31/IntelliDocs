@@ -17,16 +17,18 @@ from pathlib import Path
 
 import config
 
+REFUSAL = (
+    "I only report what the records say, and can't advise on diagnosis or treatment."
+)
+
 
 class MedicalChat:
     prompt_file = Path(config.RESOURCE_DIR) / "prompt" / "medical" / "chat_system.txt"
+    refusal = REFUSAL
     advice_words = "a diagnosis, an interpretation or advice on treatment"
-
-    @property
-    def refusal(self) -> str:
-        from chat.check import REFUSAL
-
-        return REFUSAL
+    outside_words = (
+        "a person other than this patient: only this patient's records are read here"
+    )
 
     def load_scope(self, conn, owner_id, open_document_id):
         from domains.medical.chat.scope import load_scope

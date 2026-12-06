@@ -30,12 +30,10 @@ from dataclasses import dataclass, field
 from collections.abc import Callable
 from typing import Literal
 
+from chat.kit import ChatKit
 from tools.answers import Session, citations_in, unknown_numbers
 
 ABSTENTION = "The records hold no answer."
-REFUSAL = (
-    "I only report what the records say, and can't advise on diagnosis or treatment."
-)
 
 Kind = Literal["answered", "abstained", "refused"]
 Failure = Literal[
@@ -78,7 +76,7 @@ def check(
     session: Session,
     names_another: Callable[[str], bool] = lambda text: False,
     *,
-    refusal: str = REFUSAL,
+    refusal: str,
 ) -> CheckResult:
     """`names_another`: the pack's rule that a text names someone outside
     the scope (chat/kit.py), bound to the scope.
@@ -107,14 +105,10 @@ def check(
     return CheckResult("answered")
 
 
-def retry_message(
-    result: CheckResult,
-    *,
-    refusal: str = REFUSAL,
-    advice: str = "a diagnosis, an interpretation or advice on treatment",
-) -> str:
+def retry_message(result: CheckResult, kit: ChatKit) -> str:
     """What the model is told when its reply failed, to answer once more, in
-    the pack's words (`refusal`, and what `advice` it may not give)."""
+    the pack's words (chat/kit.py): its refusal, the advice it may not
+    give, and whom a reply may not name."""
     why = {
         "empty": "it was empty",
         "no_citation": "it quotes no citation",
@@ -130,8 +124,7 @@ def retry_message(
             "read the records with the tools first"
         ),
         "names_other_patient": (
-            "it names a person other than this patient: only this patient's "
-            "records are read here, so a question about anyone else is "
+            f"it names {kit.outside_words}, so a question about anyone else is "
             f"answered exactly: {ABSTENTION}"
         ),
         "unknown_number": (
@@ -143,5 +136,6 @@ def retry_message(
         f"Your reply was not shown, because {why}. Answer again: cite the lines "
         "each value is read from, exactly as a tool returned them, using tools "
         "again if you need to. If the records hold no answer, reply exactly: "
-        f"{ABSTENTION} If the question asks for {advice}, reply exactly: {refusal}"
+        f"{ABSTENTION} If the question asks for {kit.advice_words}, reply exactly: "
+        f"{kit.refusal}"
     )

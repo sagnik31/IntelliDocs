@@ -16,10 +16,15 @@ import llm
 from chat import calls, engine
 from domains.medical.chat import advice, citations, names, tools, trend
 from domains.medical.chat.scope import Scope
-from chat.check import ABSTENTION, REFUSAL, check, exactly
+from chat.check import ABSTENTION, exactly
+from chat.check import check as core_check
+from domains.medical.chat import REFUSAL
 from chat_fixtures import NEW, OLD, OTHER_PATIENTS_DOC, PATIENT, doc, hb_line, scope
 from conftest import ToolReply
 from tools.answers import Session
+
+# The answer check as the medical pack's chat runs it, with its refusal.
+check = partial(core_check, refusal=REFUSAL)
 
 PRIMARY, FALLBACK = llm.PRIMARY_MODEL, llm.FALLBACK_MODEL
 
