@@ -54,6 +54,12 @@ function AuthProvider({ children }) {
   const changes = useRef(0);
   const channel = useRef(null);
 
+  // The status as a 401 finds it (the handler outlives each render).
+  const status = useRef(state.status);
+  useEffect(() => {
+    status.current = state.status;
+  }, [state.status]);
+
   // `background`: a check the app makes on its own, which is not activity.
   // `keepOnError`: an unreachable API leaves things as they are.
   const refresh = useCallback(async ({ background = false, keepOnError = false } = {}) => {
@@ -67,6 +73,10 @@ function AuthProvider({ children }) {
       if (keepOnError) return;
     }
     if (asked !== changes.current) return;
+    // A check that found no session is known to the 401 handler at once, not
+    // after the next render, so a 401 that came during it starts no second
+    // check (a logout under way is left alone either way: both are ignored).
+    if (!user) status.current = "out";
     setState((prev) => {
       if (!user) return SIGNED_OUT;
       // A logout that is not finished is not undone by its session still
@@ -99,12 +109,6 @@ function AuthProvider({ children }) {
     changes.current += 1;
     setState(SIGNED_OUT);
   }, []);
-
-  // The status as a 401 finds it (the handler outlives each render).
-  const status = useRef(state.status);
-  useEffect(() => {
-    status.current = state.status;
-  }, [state.status]);
 
   // A 401 means the session a request carried is gone (expired, logged out
   // elsewhere, account disabled), but that request may have been sent
