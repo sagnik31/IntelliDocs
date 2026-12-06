@@ -12,6 +12,7 @@ import pytest
 from dataset_records import DOCS, PARSED_IDS, expected_patient, keyed_record
 from observability import stamp
 from domains.medical import signals
+from pipeline import signals as core
 from pipeline.signals import SIGNALS, Kind, SignalHit, needs_review
 from record.common import ItemStatus, Provenance
 from domains.medical.record.document import DocumentDates
@@ -344,3 +345,73 @@ def test_a_marked_record_still_validates():
 def test_a_page_read_short_at_a_printed_end_marker_routes():
     (hit,) = [h for h in collect(marker_pages=[2]) if h.signal == "LC-21"]
     assert hit.routes and hit.item_id is None and hit.details == {"page": 2}
+
+
+# What every pack's collection shares (pipeline/signals.py) ------------------
+def test_page_hits_come_in_a_fixed_order():
+    hits = core.page_hits(
+        capped_pages=[3],
+        empty_pages=[4],
+        truncated_pages=[5],
+        parse_truncated=True,
+        marker_pages=[6],
+    )
+    assert [(h.signal, h.details) for h in hits] == [
+        ("LC-02", {"page": 3}),
+        ("LC-02", {"page": 4, "reason": "no lines read"}),
+        ("LC-18", {"page": 5}),
+        ("LC-18", {"step": "parse"}),
+        ("LC-21", {"page": 6}),
+    ]
+    assert core.page_hits() == []
+
+
+def test_run_hits_come_in_a_fixed_order():
+    switch = {"event": "open", "model": "m", "model_role": "primary"}
+    hits = core.run_hits(
+        classify_disagree=True,
+        text_layer=False,
+        parsed=True,
+        record_model_role="fallback",
+        repairs=2,
+        breaker_switches=[switch],
+    )
+    assert ids(hits) == ["LC-15", "LC-I1", "OP-1", "OP-2", "OP-3"]
+    assert hits[3].details == {"repairs": 2} and hits[4].details == switch
+    # No record (text_layer None) raises no LC-I1; an unparsed record no OP-1.
+    assert core.run_hits(text_layer=None, record_model_role="fallback") == []
+
+
+def test_finding_hits_put_document_level_signals_on_the_document():
+    findings = [
+        finding(Validator.SOURCE_TEXT, Severity.ERROR, "obs-1", "value"),
+        finding(Validator.DATES, Severity.FLAG, "obs-2"),
+        finding(Validator.SOURCE_TEXT, Severity.ERROR, "document", "date"),
+    ]
+    signal_of = {Validator.SOURCE_TEXT: "LC-04", Validator.DATES: "LC-11"}.get
+    hits = core.finding_hits(findings, lambda f: signal_of(f.validator), {"LC-11"})
+    assert [(h.signal, h.item_id, h.field, h.finding) for h in hits] == [
+        ("LC-04", "obs-1", "value", 0),
+        ("LC-11", None, None, 1),
+        ("LC-04", None, "date", 2),
+    ]
+
+
+def test_mark_refuses_an_unstamped_holder():
+    with pytest.raises(ValueError, match="stamp"):
+        core.mark({None: None}, [])
+
+
+def test_mark_puts_a_hit_on_an_unknown_item_on_the_document():
+    document, item = Provenance(run_id="r", node="n"), Provenance(run_id="r", node="n")
+    core.mark(
+        {None: document, "obs-1": item},
+        [
+            SignalHit(signal="LC-04", item_id="obs-9"),
+            SignalHit(signal="LC-04", item_id="obs-9"),  # one reason, not two
+            SignalHit(signal="LC-I1"),  # info: marks nothing
+        ],
+    )
+    assert document.status is ItemStatus.LOW_CONFIDENCE
+    assert document.low_confidence_reasons == [SignalHit(signal="LC-04").reason]
+    assert (item.status, item.low_confidence_reasons) == (ItemStatus.VALIDATED, [])

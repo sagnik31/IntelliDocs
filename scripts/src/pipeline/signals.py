@@ -27,12 +27,13 @@ fallback model: by the time the graph collects signals, an error finding
 is one that every parse attempt left in place.
 """
 
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from enum import Enum
 
 from pydantic import Field
 
-from record.common import Strict
+from record.common import ItemStatus, Provenance, Strict
 
 UNREADABLE = "[unreadable]"
 
@@ -145,3 +146,114 @@ class SignalHit(Strict):
 
 def needs_review(hits: list[SignalHit]) -> bool:
     return any(h.routes for h in hits)
+
+
+# -------------------------------------------------------------------
+# What every pack's signal collection shares (each pack's signals.py)
+# -------------------------------------------------------------------
+def page_hits(
+    *,
+    capped_pages: Iterable[int] = (),
+    empty_pages: Iterable[int] = (),
+    truncated_pages: Iterable[int] = (),
+    parse_truncated: bool = False,
+    marker_pages: Iterable[int] = (),
+) -> list[SignalHit]:
+    """
+    The hits on how fully the pages were read, in this order: LC-02 for a
+    page whose transcription hit the token cap, then for one with no line
+    read (an empty reply is never taken as a page read in full); LC-18 for
+    a page's transcription prompt, then the parse's, that may have been cut
+    to fit the context window; LC-21 for a page whose reading may have
+    stopped at the printed end marker.
+    """
+    hits = [SignalHit(signal="LC-02", details={"page": p}) for p in capped_pages]
+    hits += [
+        SignalHit(signal="LC-02", details={"page": p, "reason": "no lines read"})
+        for p in empty_pages
+    ]
+    hits += [SignalHit(signal="LC-18", details={"page": p}) for p in truncated_pages]
+    if parse_truncated:
+        hits.append(SignalHit(signal="LC-18", details={"step": "parse"}))
+    hits += [SignalHit(signal="LC-21", details={"page": p}) for p in marker_pages]
+    return hits
+
+
+def finding_hits(
+    findings: Sequence,
+    signal_of: Callable[[object], str | None],
+    document_level: set[str],
+) -> list[SignalHit]:
+    """
+    One hit for each finding that raises a signal (`signal_of`, the pack's
+    rule), naming the finding by its index. A signal in `document_level`,
+    and a finding on the document, go on the document; any other goes on
+    the finding's item.
+    """
+    hits = []
+    for n, f in enumerate(findings):
+        signal = signal_of(f)
+        if signal is None:
+            continue
+        item = (
+            None if signal in document_level or f.item_id == "document" else f.item_id
+        )
+        hits.append(SignalHit(signal=signal, item_id=item, field=f.field, finding=n))
+    return hits
+
+
+def run_hits(
+    *,
+    classify_disagree: bool = False,
+    text_layer: bool | None = None,
+    parsed: bool = False,
+    record_model_role: str | None = None,
+    repairs: int = 0,
+    breaker_switches: Iterable[dict] = (),
+) -> list[SignalHit]:
+    """
+    The hits on how the run went, in this order: LC-15 when the model's
+    type and the keyword check disagreed; LC-I1 for a record (`text_layer`
+    not None) whose file has no text layer; OP-1 for a parsed record the
+    fallback model produced; OP-2 with the number of repairs; one OP-3 for
+    each circuit breaker switch ({event, model, model_role}).
+    """
+    hits: list[SignalHit] = []
+    if classify_disagree:
+        hits.append(SignalHit(signal="LC-15"))
+    if text_layer is False:
+        hits.append(SignalHit(signal="LC-I1"))
+    if parsed and record_model_role == "fallback":
+        hits.append(SignalHit(signal="OP-1"))
+    if repairs:
+        hits.append(SignalHit(signal="OP-2", details={"repairs": repairs}))
+    hits += [SignalHit(signal="OP-3", details=dict(s)) for s in breaker_switches]
+    return hits
+
+
+def mark(holders: dict[str | None, Provenance | None], hits: list[SignalHit]) -> None:
+    """
+    Mark each holder's provenance from the routing hits: a holder with a hit
+    is low confidence with its reasons, in the order they came, every other
+    one validated. `holders` maps an item id (None for the document) to its
+    provenance; a hit on an id no holder has goes on the document. Info,
+    operational and model-judged hits mark nothing. Every holder must
+    already have a provenance (observability.stamp).
+    """
+    if any(p is None for p in holders.values()):
+        raise ValueError("stamp the record's provenance before applying signals")
+    reasons: dict[str | None, list[str]] = {}
+    for h in hits:
+        if not h.routes:
+            continue
+        key = h.item_id if h.item_id in holders else None
+        reasons.setdefault(key, [])
+        if h.reason not in reasons[key]:
+            reasons[key].append(h.reason)
+    for key, provenance in holders.items():
+        if key in reasons:
+            provenance.low_confidence_reasons = reasons[key]
+            provenance.status = ItemStatus.LOW_CONFIDENCE
+        else:
+            provenance.low_confidence_reasons = []
+            provenance.status = ItemStatus.VALIDATED

@@ -14,8 +14,15 @@ from domains.medical.record.printed import PARSE_MODELS, DocumentType
 from domains.medical.validators import Finding, Severity, Validator
 from domains.medical.validators.fields import item_citations
 from domains.medical.validators.text import cited_lines, cited_numbers
-from pipeline.signals import UNREADABLE, SignalHit
-from record.common import ItemStatus, Provenance
+from pipeline.signals import (
+    UNREADABLE,
+    SignalHit,
+    finding_hits,
+    mark,
+    page_hits,
+    run_hits,
+)
+from record.common import Provenance
 
 # The signal of each kind of finding. Medicine coverage depends on whether
 # the finding is on an item (a medicine with no medicine line) or not (a
@@ -58,16 +65,7 @@ def finding_signal(finding: Finding) -> str | None:
 
 
 def from_findings(findings: list[Finding]) -> list[SignalHit]:
-    hits = []
-    for n, f in enumerate(findings):
-        signal = finding_signal(f)
-        if signal is None:
-            continue
-        item = (
-            None if signal in _DOCUMENT_LEVEL or f.item_id == "document" else f.item_id
-        )
-        hits.append(SignalHit(signal=signal, item_id=item, field=f.field, finding=n))
-    return hits
+    return finding_hits(findings, finding_signal, _DOCUMENT_LEVEL)
 
 
 def unreadable(record: DocumentRecord) -> list[SignalHit]:
@@ -130,17 +128,13 @@ def collect(
     hits: list[SignalHit] = []
     if record is not None:
         hits += unreadable(record)
-    hits += [SignalHit(signal="LC-02", details={"page": page}) for page in capped_pages]
-    hits += [
-        SignalHit(signal="LC-02", details={"page": page, "reason": "no lines read"})
-        for page in empty_pages
-    ]
-    hits += [
-        SignalHit(signal="LC-18", details={"page": page}) for page in truncated_pages
-    ]
-    if parse_truncated:
-        hits.append(SignalHit(signal="LC-18", details={"step": "parse"}))
-    hits += [SignalHit(signal="LC-21", details={"page": page}) for page in marker_pages]
+    hits += page_hits(
+        capped_pages=capped_pages,
+        empty_pages=empty_pages,
+        truncated_pages=truncated_pages,
+        parse_truncated=parse_truncated,
+        marker_pages=marker_pages,
+    )
     hits += [
         SignalHit(
             signal="LC-20",
@@ -160,15 +154,14 @@ def collect(
         hits.append(SignalHit(signal="LC-12"))
     if doc_type is DocumentType.OTHER:
         hits.append(SignalHit(signal="LC-14"))
-    if classify_disagree:
-        hits.append(SignalHit(signal="LC-15"))
-    if record is not None and not record.document.has_text_layer:
-        hits.append(SignalHit(signal="LC-I1"))
-    if parsed and record_model_role == "fallback":
-        hits.append(SignalHit(signal="OP-1"))
-    if repairs:
-        hits.append(SignalHit(signal="OP-2", details={"repairs": repairs}))
-    hits += [SignalHit(signal="OP-3", details=dict(s)) for s in breaker_switches]
+    hits += run_hits(
+        classify_disagree=classify_disagree,
+        text_layer=None if record is None else record.document.has_text_layer,
+        parsed=parsed,
+        record_model_role=record_model_role,
+        repairs=repairs,
+        breaker_switches=breaker_switches,
+    )
     return hits
 
 
@@ -186,21 +179,4 @@ def apply(record: DocumentRecord, hits: list[SignalHit]) -> None:
         holders["patient"] = record.patient.provenance
     for item in record.items():
         holders[item.id] = item.provenance
-    if any(p is None for p in holders.values()):
-        raise ValueError("stamp the record's provenance before applying signals")
-
-    reasons: dict[str | None, list[str]] = {}
-    for h in hits:
-        if not h.routes:
-            continue
-        key = h.item_id if h.item_id in holders else None
-        reasons.setdefault(key, [])
-        if h.reason not in reasons[key]:
-            reasons[key].append(h.reason)
-    for key, provenance in holders.items():
-        if key in reasons:
-            provenance.low_confidence_reasons = reasons[key]
-            provenance.status = ItemStatus.LOW_CONFIDENCE
-        else:
-            provenance.low_confidence_reasons = []
-            provenance.status = ItemStatus.VALIDATED
+    mark(holders, hits)

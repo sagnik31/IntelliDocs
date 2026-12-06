@@ -9,8 +9,15 @@ checks'. See docs/adr/0004-deterministic-checks-decide-routing.md.
 
 from domains.invoices.record import InvoiceRecord, InvoiceType, PARSE_MODELS
 from domains.invoices.validators import InvoiceCheck, InvoiceFinding
-from pipeline.signals import UNREADABLE, SignalHit
-from record.common import ItemStatus, Provenance
+from pipeline.signals import (
+    UNREADABLE,
+    SignalHit,
+    finding_hits,
+    mark,
+    page_hits,
+    run_hits,
+)
+from record.common import Provenance
 from record.findings import Severity
 
 _BY_FINDING = {
@@ -32,16 +39,9 @@ _DOCUMENT_LEVEL = {"LC-45", "LC-47", "LC-48"}
 
 
 def from_findings(findings: list[InvoiceFinding]) -> list[SignalHit]:
-    hits = []
-    for n, f in enumerate(findings):
-        signal = _BY_FINDING.get((f.validator, f.severity))
-        if signal is None:
-            continue
-        item = (
-            None if signal in _DOCUMENT_LEVEL or f.item_id == "document" else f.item_id
-        )
-        hits.append(SignalHit(signal=signal, item_id=item, field=f.field, finding=n))
-    return hits
+    return finding_hits(
+        findings, lambda f: _BY_FINDING.get((f.validator, f.severity)), _DOCUMENT_LEVEL
+    )
 
 
 def unreadable(record: InvoiceRecord) -> list[SignalHit]:
@@ -85,29 +85,26 @@ def collect(
     hits: list[SignalHit] = []
     if record is not None:
         hits += unreadable(record)
-    hits += [SignalHit(signal="LC-02", details={"page": p}) for p in capped_pages]
-    hits += [
-        SignalHit(signal="LC-02", details={"page": p, "reason": "no lines read"})
-        for p in empty_pages
-    ]
-    hits += [SignalHit(signal="LC-18", details={"page": p}) for p in truncated_pages]
-    if parse_truncated:
-        hits.append(SignalHit(signal="LC-18", details={"step": "parse"}))
-    hits += [SignalHit(signal="LC-21", details={"page": p}) for p in marker_pages]
+    hits += page_hits(
+        capped_pages=capped_pages,
+        empty_pages=empty_pages,
+        truncated_pages=truncated_pages,
+        parse_truncated=parse_truncated,
+        marker_pages=marker_pages,
+    )
     hits += from_findings(findings)
     if doc_type in PARSE_MODELS and not parsed:
         hits.append(SignalHit(signal="LC-08"))
     if doc_type is InvoiceType.OTHER:
         hits.append(SignalHit(signal="LC-14"))
-    if classify_disagree:
-        hits.append(SignalHit(signal="LC-15"))
-    if record is not None and not record.document.has_text_layer:
-        hits.append(SignalHit(signal="LC-I1"))
-    if parsed and record_model_role == "fallback":
-        hits.append(SignalHit(signal="OP-1"))
-    if repairs:
-        hits.append(SignalHit(signal="OP-2", details={"repairs": repairs}))
-    hits += [SignalHit(signal="OP-3", details=dict(s)) for s in breaker_switches]
+    hits += run_hits(
+        classify_disagree=classify_disagree,
+        text_layer=None if record is None else record.document.has_text_layer,
+        parsed=parsed,
+        record_model_role=record_model_role,
+        repairs=repairs,
+        breaker_switches=breaker_switches,
+    )
     return hits
 
 
@@ -119,20 +116,4 @@ def apply(record: InvoiceRecord, hits: list[SignalHit]) -> None:
     holders: dict[str | None, Provenance] = {}
     for key, holder in record.holders():
         holders[None if key == "document" else key] = holder.provenance
-    if any(p is None for p in holders.values()):
-        raise ValueError("stamp the record's provenance before applying signals")
-    reasons: dict[str | None, list[str]] = {}
-    for h in hits:
-        if not h.routes:
-            continue
-        key = h.item_id if h.item_id in holders else None
-        reasons.setdefault(key, [])
-        if h.reason not in reasons[key]:
-            reasons[key].append(h.reason)
-    for key, provenance in holders.items():
-        if key in reasons:
-            provenance.low_confidence_reasons = reasons[key]
-            provenance.status = ItemStatus.LOW_CONFIDENCE
-        else:
-            provenance.low_confidence_reasons = []
-            provenance.status = ItemStatus.VALIDATED
+    mark(holders, hits)

@@ -16,7 +16,7 @@ Where to look in `scripts/src/`:
 | Area | Path |
 |---|---|
 | Domain packs: the `DomainPack` protocol and the static registry | `domains/` (`base.py`, `__init__.py`) |
-| Graph, nodes, routing, the one table of low-confidence signals, parse parts, replay | `pipeline/` |
+| Graph, nodes, routing, the one table of low-confidence signals and the hits every pack raises alike, parse parts, replay | `pipeline/` |
 | Every model call: fallback, circuit breaker, token caps, providers | `llm.py`, `model_health.py`, `providers.py` |
 | Core record parts: citations, provenance, page transcriptions, findings | `record/` |
 | Medical pack: its interface to the core, classify rule, parse parts and their merge, signals a run raises | `domains/medical/` (`pack.py`, `classify.py`, `parts.py`, `signals.py`) |
