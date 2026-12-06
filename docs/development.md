@@ -63,7 +63,7 @@ scripts/
   evals/invoices/chat_faultcheck_baseline.json   the same for the invoice pack's chat
   evals/chat_cases.json     chat regression cases kept from development conversations (`python -m evals.chat_case`; none yet)
   evals/repair_cases.json    the repair eval's cases: one injected fault each (`python -m evals.repair_cases`)
-  evals/stale_recordings.json  recordings known not to replay, which `--known-stale` leaves out (empty today)
+  evals/stale_recordings.json  recordings known not to replay, which `--known-stale` leaves out (today gemma's d25)
   evals/history/             one small JSON per live eval run (counts only), compared between runs
   evals/reports/             the full report of every live eval run, under the same name as its history entry, and the first suite's progress notes (SUITE-PROGRESS.md)
   evals/cassettes/           recorded model replies, so an eval can be replayed without Ollama
