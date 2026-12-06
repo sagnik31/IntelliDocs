@@ -33,22 +33,17 @@ from pipeline.parts import PartResult
 from pipeline.signals import SignalHit
 from pipeline.tool_repair import RepairRecord
 from record.common import Provenance, Strict
-from domains.medical.record.document import DocumentRecord
 from record.pages import PageTranscription
-from domains.medical.record.printed import (
-    DocumentType,
-    LabReportParse,
-    PrescriptionParse,
-)
-from domains.medical.validators import Finding
-from domains.medical.validators.patient import ExpectedPatient
-from domains.invoices.record import InvoiceParse, InvoiceRecord, InvoiceType
-from domains.invoices.validators import InvoiceFinding, InvoicePeer
 
-# What each pack's run holds; the annotations below name every pack's.
-Parse = LabReportParse | PrescriptionParse | InvoiceParse
-Record = DocumentRecord | InvoiceRecord
-AnyFinding = Finding | InvoiceFinding
+# What each pack's run holds, every pack's as one type (domains/state_types.py).
+from domains.state_types import (
+    AnyDocType,
+    AnyFinding,
+    AnyParse,
+    AnyRecord,
+    Expected,
+    Peer,
+)
 
 ModelRole = Literal["primary", "fallback"]
 # No run ends verified: see finish() in pipeline/nodes.py.
@@ -85,9 +80,9 @@ class KeptParse(Strict):
     """
 
     errors: int = Field(ge=0)
-    record: Record
+    record: AnyRecord
     findings: list[AnyFinding]
-    parse: Parse
+    parse: AnyParse
     part_results: list[PartResult]
     parse_provenance: Provenance | None = None
     part_provenance: list[Provenance | None] = []
@@ -109,13 +104,13 @@ class GraphState(TypedDict):
     uploaded_by: NotRequired[str | None]
     # Who the document was uploaded for, for validator 9 (patient match).
     # Until patients are records of their own, only the uploader's name.
-    expected_patient: NotRequired[ExpectedPatient | None]
+    expected_patient: NotRequired[Expected | None]
     # The case's other invoices, for the invoice pack's duplicate check;
     # read when the run starts (document_jobs.py).
-    case_peers: NotRequired[list[InvoicePeer]]
+    case_peers: NotRequired[list[Peer]]
 
     # classify ------------------------------------------------------------
-    doc_type: NotRequired[DocumentType | InvoiceType | None]
+    doc_type: NotRequired[AnyDocType | None]
     # The model's label and the keyword check named different types (LC-15).
     classify_disagree: NotRequired[bool]
 
@@ -144,7 +139,7 @@ class GraphState(TypedDict):
     part_results: NotRequired[list[PartResult]]
     # The parts' parses merged, once every part has one that fit; None
     # while parts are pending or when one was refused.
-    parse: NotRequired[Parse | None]
+    parse: NotRequired[AnyParse | None]
     # Why parts' replies were refused (not JSON, not the schema, cut off),
     # one line each; None after a merged parse.
     parse_error: NotRequired[str | None]
@@ -174,7 +169,7 @@ class GraphState(TypedDict):
 
     # validate ------------------------------------------------------------
     # The last record validated. A later parse that fails leaves it.
-    record: NotRequired[Record | None]
+    record: NotRequired[AnyRecord | None]
     findings: NotRequired[list[AnyFinding]]
     # Whether `record` was built from a parse (False: its pages alone).
     record_parsed: NotRequired[bool]
@@ -203,9 +198,9 @@ def initial_state(
     *,
     file_path: str | None = None,
     uploaded_by: str | None = None,
-    expected_patient: ExpectedPatient | None = None,
+    expected_patient: Expected | None = None,
     domain: str | None = None,
-    case_peers: list[InvoicePeer] | None = None,
+    case_peers: list[Peer] | None = None,
 ) -> GraphState:
     """
     The state a run starts from. `domain` is the case's pack; none is the

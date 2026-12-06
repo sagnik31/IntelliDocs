@@ -18,7 +18,7 @@ import math
 
 from pydantic import Field
 
-from domains.parses import AnyParse
+from domains.state_types import AnyParse
 from record.common import Provenance, Strict
 from record.pages import PageTranscription
 
@@ -45,7 +45,7 @@ class PartResult(Strict):
     # The reply as the model wrote it (None if it was cut off), which a
     # repair shows the model again.
     reply: str | None = None
-    # Any pack's parse model (domains/parses.py).
+    # Any pack's parse model (domains/state_types.py).
     parse: AnyParse | None = None
     # Why the reply was refused (not JSON, off the schema, cut off).
     error: str | None = None

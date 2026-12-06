@@ -31,7 +31,7 @@ scripts/
   src/insights_service.py    FastAPI service; starts the document worker
   src/document_jobs.py       the document job queue: claims, leases, the worker
   src/settings.py            database settings, checked at start-up (no default outside dev)
-  src/domains/               the domain packs (docs/adr/0018-domain-packs.md): the DomainPack protocol (base.py) and the static registry (__init__.py)
+  src/domains/               the domain packs (docs/adr/0018-domain-packs.md): the DomainPack protocol (base.py), the static registry (__init__.py), and every pack's types the graph state holds, as one type each (state_types.py)
   src/domains/medical/       the medical pack: its interface to the core (pack.py), its classify rule (classify.py), and where its pages are cut into parse parts and how their parses merge (parts.py), and which signals a run raises (signals.py)
     record/                  the structured record of a medical document and the schemas the model fills in
     derive/                  values computed from the printed text: numbers, ranges, flags, unit table, dose schedules, dates

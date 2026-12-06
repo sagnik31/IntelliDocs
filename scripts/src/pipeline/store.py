@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 import settings
 
 from observability import check_provenance
-from domains.medical.record.document import DocumentRecord
+from domains.state_types import AnyRecord
 
 
 class ProvenanceGapError(RuntimeError):
@@ -22,9 +22,7 @@ def connect() -> psycopg.Connection:
     return psycopg.connect(settings.database_url(), autocommit=True)
 
 
-def save_record(
-    record: DocumentRecord, *, run_id: str, claim=None, connect=connect
-) -> None:
+def save_record(record: AnyRecord, *, run_id: str, claim=None, connect=connect) -> None:
     """
     `claim` is the run's job claim (Run.claim), checked in the transaction
     of the write: a worker that lost its job never replaces the record of
