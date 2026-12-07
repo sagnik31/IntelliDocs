@@ -165,7 +165,8 @@ func (s *Server) reviewedRecord(ctx context.Context, raw json.RawMessage) (json.
 }
 
 // hasCorrections says whether any holder of a record (the document, the
-// patient, an item of any group) carries a clinician's correction.
+// patient or an invoice's parties, details and totals, an item of any
+// group or an invoice's line) carries a reviewer's correction.
 func hasCorrections(raw json.RawMessage) (bool, error) {
 	type holder struct {
 		Corrections []json.RawMessage `json:"corrections"`
@@ -176,7 +177,7 @@ func hasCorrections(raw json.RawMessage) (bool, error) {
 	}
 	for key, part := range rec {
 		switch key {
-		case "document", "patient":
+		case "document", "patient", "vendor", "buyer", "details", "totals":
 			var h *holder
 			if err := json.Unmarshal(part, &h); err != nil {
 				return false, err

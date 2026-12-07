@@ -116,6 +116,11 @@ func TestHasCorrectionsLooksAtEveryHolder(t *testing.T) {
 		`{"patient": {"corrections": [{}]}}`:                       true,
 		`{"patient": null, "document": {"corrections": []}}`:       false,
 		`{"imaging_findings": [{"id": "i", "corrections": [{}]}]}`: true,
+		// An invoice's parts and lines.
+		`{"domain": "finance", "vendor": {"corrections": [{}]}}`:  true,
+		`{"domain": "finance", "totals": {"corrections": [{}]}}`:  true,
+		`{"domain": "finance", "details": {"corrections": []}}`:   false,
+		`{"line_items": [{"id": "line-1", "corrections": [{}]}]}`: true,
 	}
 	for raw, want := range cases {
 		got, err := hasCorrections(json.RawMessage(raw))
