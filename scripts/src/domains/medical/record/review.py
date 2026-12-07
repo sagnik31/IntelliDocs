@@ -28,8 +28,7 @@ Rules:
 """
 
 import re
-from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from enum import Enum
 
 from domains.medical.derive.build import allergy, medication, observation, remark, vital
@@ -40,11 +39,22 @@ from record.common import (
     ItemStatus,
     PrintedText,
     Provenance,
-    Strict,
+)
+from record.review import (
+    MAX_NOTE_CHARS,
+    MAX_VALUE_CHARS,
+    ReviewAction,
+    ReviewError,
+    ReviewRequest,
+    ReviewResult,
+    check_acknowledged,
+    checked_note,
+    checked_value,
+    latest_correction,
+    signal_ids,
 )
 from domains.medical.record.document import DocumentRecord
 from domains.medical.record.printed import DocumentType
-from domains.medical.validators.findings import Finding
 from domains.medical.validators.values import (
     check_dates,
     check_flag_agreement,
@@ -73,42 +83,26 @@ DATE_FIELDS = ("report_date", "collection_date", "prescription_date")
 # See docs/adr/0011-clinician-review.md.
 ACKNOWLEDGED_BY_NAME = ("LC-13", "LC-17")
 
-MAX_VALUE_CHARS = 500
-MAX_NOTE_CHARS = 1000
+# The request, its errors and result, and the limits on a value and a
+# note are every pack's (record/review.py); they are named here too.
+__all__ = [
+    "MAX_NOTE_CHARS",
+    "MAX_VALUE_CHARS",
+    "ReviewAction",
+    "ReviewError",
+    "ReviewRequest",
+    "ReviewResult",
+    "apply_review",
+    "flagged",
+    "is_reviewed",
+    "latest_correction",
+    "read_field",
+    "reviewed_view",
+    "signal_ids",
+]
 
 # "reference_ranges[1]" -> ("reference_ranges", 1)
 _PATH = re.compile(r"^([a-z_]+)(?:\[(\d+)\])?$")
-_SIGNAL = re.compile(r"^(LC-(?:I)?\d+)\b")
-
-
-class ReviewError(ValueError):
-    """The review can't be applied. The message names ids and fields only."""
-
-
-class ReviewAction(str, Enum):
-    CONFIRM = "confirm"  # the reading is right as it is
-    CORRECT = "correct"  # one field's right value is entered
-
-
-class ReviewRequest(Strict):
-    action: ReviewAction
-    item_id: str  # an item id, "patient" or "document"
-    field: str | None = None  # for a correction: e.g. value_text, clinicians[0]
-    value: str | None = None  # for a correction: the right value
-    note: str | None = None
-    # Signal ids the clinician acknowledges by name (ACKNOWLEDGED_BY_NAME).
-    acknowledge: list[str] = []
-    reviewer: str  # the clinician's name, as the summary shows it
-    at: datetime
-
-
-@dataclass(frozen=True)
-class ReviewResult:
-    record: DocumentRecord  # the stored record with the review added
-    findings: list[Finding]  # the checks on a corrected value, for this item
-    signals: list[str]  # the item's low-confidence signal ids before review
-    original: str | None  # the model's reading of the corrected field
-    flagged: int  # holders still low confidence after this review
 
 
 # -------------------------------------------------------------------
@@ -137,16 +131,6 @@ def flagged(record: DocumentRecord) -> int:
         for _, h in _holders(record)
         if h.provenance is not None and h.provenance.status is ItemStatus.LOW_CONFIDENCE
     )
-
-
-def signal_ids(reasons: list[str]) -> list[str]:
-    """The distinct signal ids ("LC-04", ...) of a list of reasons, in order."""
-    out = []
-    for reason in reasons:
-        m = _SIGNAL.match(reason)
-        if m and m[1] not in out:
-            out.append(m[1])
-    return out
 
 
 # -------------------------------------------------------------------
@@ -304,14 +288,6 @@ def reviewed_view(record: DocumentRecord) -> DocumentRecord:
     return DocumentRecord.model_validate(view.model_dump(mode="json"))
 
 
-def latest_correction(holder, field: str | None = None) -> Correction | None:
-    """The holder's latest correction (of one field, when given)."""
-    for c in reversed(getattr(holder, "corrections", [])):
-        if field is None or c.field == field:
-            return c
-    return None
-
-
 # -------------------------------------------------------------------
 # Applying a review
 # -------------------------------------------------------------------
@@ -332,9 +308,7 @@ def apply_review(
     provenance: Provenance | None = holder.provenance
     if provenance is None:
         raise ReviewError(f"{request.item_id!r} has no provenance to review")
-    note = (request.note or "").strip() or None
-    if note is not None and len(note) > MAX_NOTE_CHARS:
-        raise ReviewError(f"the note is longer than {MAX_NOTE_CHARS} characters")
+    note = checked_note(request)
     signals = signal_ids(provenance.low_confidence_reasons)
     _check_acknowledged(request, signals, provenance)
     update: dict = {}
@@ -355,11 +329,7 @@ def apply_review(
             raise ReviewError("a correction names the field it corrects")
         if not hasattr(holder, "corrections"):
             raise ReviewError(f"{request.item_id!r} can't be corrected")
-        value = (request.value or "").strip()
-        if not value:
-            raise ReviewError("a correction needs the right value")
-        if len(value) > MAX_VALUE_CHARS:
-            raise ReviewError(f"the value is longer than {MAX_VALUE_CHARS} characters")
+        value = checked_value(request)
         if (
             request.item_id == DOCUMENT
             and request.field in DATE_FIELDS
@@ -424,24 +394,8 @@ def apply_review(
 def _check_acknowledged(
     request: ReviewRequest, signals: list[str], provenance: Provenance
 ) -> None:
-    """
-    Raise ReviewError unless the review acknowledges each signal of the
-    item that must be acknowledged by name, while the item still awaits
-    review, and acknowledges nothing else.
-    """
-    stray = [s for s in request.acknowledge if s not in signals]
-    if stray:
-        raise ReviewError(f"{', '.join(stray)} is not a reason on {request.item_id!r}")
-    if provenance.status is not ItemStatus.LOW_CONFIDENCE:
-        return  # acknowledged when it was first reviewed
-    missing = [
-        s for s in signals if s in ACKNOWLEDGED_BY_NAME and s not in request.acknowledge
-    ]
-    if missing:
-        raise ReviewError(
-            f"{', '.join(missing)} must be acknowledged before {request.item_id!r} "
-            "is reviewed"
-        )
+    """The core rule (record/review.py) with this pack's named signals."""
+    check_acknowledged(request, signals, provenance, ACKNOWLEDGED_BY_NAME)
 
 
 def _replace(record: DocumentRecord, item_id: str, holder) -> DocumentRecord:

@@ -279,3 +279,38 @@ def test_the_invoice_chat_fault_check_passes_at_its_baseline():
     # The medical pack's baseline is not this one.
     assert icf.BASELINE != chat_faultcheck.BASELINE
     assert chat_faultcheck.main(["--pack", "finance"]) == 0
+
+
+def test_a_chip_names_the_part_a_review_names_and_its_review():
+    from datetime import datetime, timezone
+
+    from domains.finance import review
+    from record.common import ItemStatus, Provenance
+    from record.review import ReviewRequest
+
+    data = record("i01", A)
+    data["totals"]["provenance"] = Provenance(
+        run_id="r", node="finish", status=ItemStatus.VALIDATED
+    ).model_dump(mode="json")
+    corrected = review.apply_review(
+        domains.get("finance").load_record(data),
+        ReviewRequest(
+            action="correct",
+            item_id="totals",
+            field="total",
+            value="Rs. 10,470.00",
+            reviewer="Asha Rao",
+            at=datetime(2026, 12, 6, tzinfo=timezone.utc),
+        ),  # fmt: skip
+    ).record.model_dump(mode="json")
+    scope = scope_of([(A, "a.pdf", "needs_review", corrected, None)], "case-1", None)
+    done = invoice_chat.call(scope, "find_invoice_values", {"amount": "total"})
+    (value,) = done.structured["result"]["values"]
+    assert value["amount"] == "10470.00"  # the reviewed view is what is read
+    (chip,) = invoice_chat.chips(f"It is {value['amount']} ({value['cite']}).", scope)
+    # The store marks a chip "corrected since" by this id (backend chat.go).
+    assert chip["item_id"] == "totals" and chip["review"] == "corrected"
+    vendor = key("i01").vendor.printed.name.citation
+    cite = f"document:{A}#p{vendor.page}:{vendor.first_line}"
+    (chip,) = invoice_chat.chips(f"From ({cite}).", scope)
+    assert chip["item_id"] == "vendor" and chip["review"] == "unread"

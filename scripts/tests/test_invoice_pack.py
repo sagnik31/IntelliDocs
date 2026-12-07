@@ -431,7 +431,9 @@ def test_the_record_routes_read_an_invoice_with_its_pack(monkeypatch):
     r = client.post("/internal/print-view/document", json=bad, headers=h)
     assert r.status_code == 422
 
-    # Invoice values aren't reviewed yet: the route says so, naming no value.
+    # Invoice values are reviewed through the pack (tests/test_finance_review.py):
+    # a part with no provenance has nothing to review, and the route says so
+    # naming only the part.
     review = {
         "item_id": "line-1",
         "action": "confirm",
@@ -441,4 +443,4 @@ def test_the_record_routes_read_an_invoice_with_its_pack(monkeypatch):
     r = client.post(
         "/internal/review-apply", json={"record": data, "review": review}, headers=h
     )
-    assert r.status_code == 422 and "can't be reviewed" in r.json()["detail"]
+    assert r.status_code == 422 and "'line-1' has no provenance" in r.json()["detail"]

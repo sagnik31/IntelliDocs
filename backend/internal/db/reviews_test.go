@@ -395,3 +395,62 @@ INSERT INTO insights (document_id, status) SELECT id, 'needs_review' FROM d`,
 		}
 	}
 }
+
+// An invoice's record counts its flagged parts as a medical record does:
+// the header parts and each line item. A flagged invoice is refused a
+// sign-off until its parts are reviewed, and a stale review conflicts.
+// See docs/adr/0011-clinician-review.md and docs/adr/0018-domain-packs.md.
+func TestAFlaggedInvoiceIsReviewedThenSignedOff(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	at := time.Date(2026, 12, 6, 9, 0, 0, 0, time.UTC)
+	me := mustUser(t, s, "me@hospital.test")
+	d := mustCaseDocument(t, s, mustCase(t, s, me.OrgID, me.ID, "Sharma purchases"), me, "/i01.pdf")
+	invoice := `{"schema_version": 1, "domain": "finance",
+  "document": {"provenance": {"status": "validated"}, "type": "tax_invoice"},
+  "details": {"provenance": {"status": "validated"}, "derived": {"invoice_date": "2026-04-14"}},
+  "totals": {"provenance": {"status": "low_confidence"}},
+  "line_items": [{"id": "line-1", "provenance": {"status": "low_confidence"}},
+                 {"id": "line-2", "provenance": {"status": "validated"}}],
+  "pages": [{"page": 1, "lines": ["x"]}]}`
+	if _, err := s.pool.Exec(ctx, `INSERT INTO insights (document_id, status, updated_at) VALUES ($1, 'needs_review', $2)`,
+		d.ID, at); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record, updated_at)
+VALUES ($1, 1, $2, $3)`, d.ID, invoice, at); err != nil {
+		t.Fatal(err)
+	}
+	queue, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true})
+	if len(queue) != 1 || queue[0].Flagged != 2 || queue[0].Domain != "finance" {
+		t.Fatalf("queue = %+v", queue)
+	}
+	signOff := func(read time.Time) error {
+		return s.SignOff(ctx, me.OrgID, d.ID, read, at.Add(time.Hour), ev(me.OrgID, me.ID, "document_signed_off"))
+	}
+	if err := signOff(at); !errors.Is(err, ErrFlaggedBeforeSignOff) {
+		t.Fatalf("with parts flagged: err = %v", err)
+	}
+	reviewed := at.Add(time.Minute)
+	total, original, corrected := "total", "Rs. 10,470.74", "Rs. 10,470.00"
+	after := `{"schema_version": 1, "domain": "finance",
+  "document": {"provenance": {"status": "validated"}, "type": "tax_invoice"},
+  "totals": {"provenance": {"status": "clinician_corrected"}},
+  "line_items": [{"id": "line-1", "provenance": {"status": "clinician_confirmed"}}],
+  "pages": [{"page": 1, "lines": ["x"]}]}`
+	if _, err := s.ApplyReview(ctx, me.OrgID, d.ID, at, RecordReview{Record: []byte(after), HTML: "<p></p>",
+		ItemID: "totals", Field: &total, Action: "correct", Original: &original, Corrected: &corrected,
+		ReviewerID: me.ID, At: reviewed}, ev(me.OrgID, me.ID, "field_corrected")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ApplyReview(ctx, me.OrgID, d.ID, at, RecordReview{Record: []byte(after), ItemID: "line-1",
+		Action: "confirm", ReviewerID: me.ID, At: reviewed}, ev(me.OrgID, me.ID, "field_confirmed")); !errors.Is(err, ErrReviewConflict) {
+		t.Errorf("a stale review: err = %v", err)
+	}
+	if err := signOff(reviewed); err != nil {
+		t.Fatal(err)
+	}
+	if ins, _ := s.GetInsightByDocumentID(ctx, me.OrgID, d.ID); ins.Status != "verified" {
+		t.Errorf("status = %s", ins.Status)
+	}
+}

@@ -120,6 +120,18 @@ class DomainPack(Protocol):
     def load_record(self, data: Mapping) -> BaseModel:
         """A stored record from its JSON, with reviewers' corrections applied."""
 
+    def apply_review(
+        self, data: Mapping, review: Any, *, today: date | None = None
+    ) -> Any:
+        """
+        One person's review (record/review.py's ReviewRequest) applied to a
+        stored record's JSON: a ReviewOutcome with the new record, the
+        checks on a corrected value, the part's signal ids, the reading it
+        replaced, the parts left to review, the page built again from the
+        reviewed view and that view's date. Raises ReviewError for a review
+        the record refuses. See docs/adr/0011-clinician-review.md.
+        """
+
     def print_page(
         self, record: BaseModel, *, status: str, version: str, printed_at: datetime
     ) -> str:

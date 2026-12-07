@@ -15,7 +15,7 @@ from pathlib import Path
 import config
 from domains.finance.chat import CHAT
 from domains.finance import classify as rules
-from domains.finance import parts, schemas, signals, validators
+from domains.finance import parts, review, schemas, signals, validators
 from domains.finance.build import build_record
 from domains.finance.record import (
     PARSE_MODELS,
@@ -25,8 +25,15 @@ from domains.finance.record import (
 )
 from domains.finance.validators import validate as run_validators
 from domains.finance.views import document_html, document_print_html
+from record.review import ReviewOutcome, finding_dicts
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "finance"
+
+
+def _parsed(record: InvoiceRecord) -> bool:
+    """Whether the record holds parsed values (else its page shows the
+    transcription)."""
+    return bool(record.vendor or record.details or record.line_items)
 
 
 class InvoicePack:
@@ -100,14 +107,30 @@ class InvoicePack:
         return document_html(record, parsed=parsed)
 
     def load_record(self, data):
-        # An invoice record holds no corrections until invoices are reviewed.
-        return InvoiceRecord.model_validate(data)
+        return review.reviewed_view(InvoiceRecord.model_validate(data))
+
+    def apply_review(self, data, request, *, today=None):
+        result = review.apply_review(
+            InvoiceRecord.model_validate(data), request, today=today
+        )
+        view = review.reviewed_view(result.record)
+        on = view.details.derived.invoice_date if view.details else None
+        details = result.record.details
+        return ReviewOutcome(
+            record=result.record.model_dump(mode="json"),
+            html=document_html(view, parsed=_parsed(view)),
+            findings=finding_dicts(result.findings),
+            signals=result.signals,
+            original=result.original,
+            flagged=result.flagged,
+            document_date=on.isoformat() if on else None,
+            document_date_reviewed=bool(details and details.corrections),
+        )
 
     def print_page(self, record, *, status, version, printed_at) -> str:
-        parsed = bool(record.vendor or record.details or record.line_items)
         return document_print_html(
             record,
-            parsed=parsed,
+            parsed=_parsed(record),
             status=status,
             version=version,
             printed_at=printed_at,

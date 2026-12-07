@@ -44,6 +44,20 @@ def party(printed: PrintedParty) -> Party:
     )
 
 
+def details(printed, added_date: str | None = None) -> Details:
+    """The invoice's details; `added_date` is a date a reviewer entered where
+    none was printed (domains/finance/review.py)."""
+    date_text = _text(printed.invoice_date) or added_date
+    return Details(
+        printed=printed,
+        derived=DetailsDerived(
+            invoice_date=parse_date(date_text),
+            due_date=parse_date(_text(printed.due_date)),
+            place_of_supply_code=state_code(_text(printed.place_of_supply)),
+        ),
+    )
+
+
 def line_item(n: int, printed) -> LineItem:
     return LineItem(
         id=f"line-{n}",
@@ -93,19 +107,11 @@ def build_record(
     )
     if parse is None:
         return InvoiceRecord(document=source, pages=pages)
-    details = parse.details
     return InvoiceRecord(
         document=source,
         vendor=party(parse.vendor),
         buyer=party(parse.buyer),
-        details=Details(
-            printed=details,
-            derived=DetailsDerived(
-                invoice_date=parse_date(_text(details.invoice_date)),
-                due_date=parse_date(_text(details.due_date)),
-                place_of_supply_code=state_code(_text(details.place_of_supply)),
-            ),
-        ),
+        details=details(parse.details),
         totals=totals(parse.totals),
         line_items=[line_item(n, p) for n, p in enumerate(parse.line_items, start=1)],
         pages=pages,

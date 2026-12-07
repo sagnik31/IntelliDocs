@@ -8,7 +8,7 @@ Insights Generation Service (FastAPI)
     POST /internal/generate-insights        (queue a document's job)
     POST /internal/reprocess-document       (queue it again, as a new run)
     POST /internal/generate-patient-summary (background, per patient)
-    POST /internal/review-apply             (a clinician's review of a record)
+    POST /internal/review-apply             (a person's review of a record)
 
 - Patient summaries: built on request, and rebuilt by the worker after a
   document job ends when its patient already has one and has no other
@@ -32,6 +32,7 @@ Insights Generation Service (FastAPI)
   and sizes, never document content or exception messages.
 """
 
+import dataclasses
 import hmac
 import json
 import threading
@@ -58,14 +59,7 @@ from observability import configure_logging
 from observability.redact import redact
 from pipeline import checkpoints
 from pydantic import ValidationError
-from domains.medical.record.document import DocumentRecord
-from domains.medical.record.review import (
-    ReviewError,
-    ReviewRequest,
-    apply_review,
-    reviewed_view,
-)
-from domains.medical.views.document import document_html
+from record.review import ReviewError, ReviewRequest
 from domains.medical.views.print_layout import summary_print_html
 
 
@@ -211,31 +205,26 @@ class SummaryPrintRequest(BaseModel):
 @app.post("/internal/review-apply", dependencies=[Depends(require_internal_token)])
 def review_apply_endpoint(req: ReviewApplyRequest):
     """
-    Apply one clinician review (a confirmation, or a correction of one
+    Apply one person's review (a confirmation, or a correction of one
     field) to a document's record and return the new record, the checks
     on a corrected value, the item's signal ids, the model's reading of
     the corrected field, how many values still await review, and the
-    document page built again from the reviewed record.
+    document page built again from the reviewed record. The record's own
+    pack applies it (docs/adr/0018-domain-packs.md).
 
     It reads and writes nothing: the Go backend loaded the record (having
     checked the organisation and the permission) and stores the result with
     its audit row in one transaction. See docs/adr/0011-clinician-review.md.
     Nothing here is logged but ids: the record and the values are patient
-    data.
+    or case data.
     """
-    # Only the medical pack's values can be reviewed so far; another
-    # pack's document goes to a person on its page and its print layout.
-    if req.record.get("domain", domains.MEDICAL) != domains.MEDICAL:
-        raise HTTPException(
-            status_code=422, detail="this document's values can't be reviewed yet"
-        )
     try:
-        record = DocumentRecord.model_validate(req.record)
-        result = apply_review(record, req.review)
+        pack = domains.of_record(req.record)
+        outcome = pack.apply_review(req.record, req.review)
     except ReviewError as exc:
         # The message names ids and fields only (ReviewError's promise).
         raise HTTPException(status_code=422, detail=str(exc)) from None
-    except ValidationError:
+    except (ValidationError, KeyError):
         raise HTTPException(
             status_code=422, detail="the record or the review is not valid"
         ) from None
@@ -243,37 +232,15 @@ def review_apply_endpoint(req: ReviewApplyRequest):
         "review applied",
         extra=_obs(
             "review_applied",
-            document_id=record.document.document_id,
+            document_id=outcome.record["document"]["document_id"],
+            domain=pack.name,
             item_id=req.review.item_id,
             action=req.review.action.value,
-            findings=len(result.findings),
-            flagged=result.flagged,
+            findings=len(outcome.findings),
+            flagged=outcome.flagged,
         ),
     )
-    view = reviewed_view(result.record)
-    # The date the documents list shows once the document's own details
-    # carry corrections: computed here, as only code computes dates, and
-    # stored by the API beside the record. See
-    # docs/adr/0003-printed-and-derived-values.md.
-    reviewed_date = view.document.derived.document_date
-    return {
-        "record": result.record.model_dump(mode="json"),
-        "document_date": reviewed_date.isoformat() if reviewed_date else None,
-        "document_date_reviewed": bool(result.record.document.corrections),
-        "html": document_html(view, parsed=view.patient is not None),
-        "findings": [
-            {
-                "validator": f.validator.value,
-                "severity": f.severity.value,
-                "field": f.field,
-                "message": f.message,
-            }
-            for f in result.findings
-        ],
-        "signals": result.signals,
-        "original": result.original,
-        "flagged": result.flagged,
-    }
+    return dataclasses.asdict(outcome)
 
 
 @app.post(

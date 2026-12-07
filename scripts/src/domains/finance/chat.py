@@ -31,6 +31,7 @@ import config
 import tools as shared
 from chat.calls import UUID_PATTERN, Called, parse_arguments, tool_error
 from domains.finance.record import InvoiceRecord, InvoiceType
+from domains.finance.review import reviewed_view
 from tools import ToolSource
 from tools.answers import citations_in, document_answer
 from tools.base import ToolInput, _describe
@@ -146,7 +147,10 @@ def scope_of(rows, case_id: str, open_document_id: str | None) -> InvoiceScope:
                 seen.add(sha)
             documents.append(
                 InvoiceDocument(
-                    doc_id.lower(), name, status, InvoiceRecord.model_validate(record)
+                    doc_id.lower(),
+                    name,
+                    status,
+                    reviewed_view(InvoiceRecord.model_validate(record)),
                 )
             )
         else:
@@ -439,32 +443,41 @@ def _document_tool(scope: InvoiceScope, name: str, parsed) -> Called:
 # -------------------------------------------------------------------
 # Chips
 # -------------------------------------------------------------------
-def _items_at(doc: InvoiceDocument, cite) -> list:
+def _citations(printed) -> list:
+    """Where a part's values were read: a line item's one citation, or each
+    sourced value's of a party, the details or the totals."""
+    if printed is None:
+        return []
+    if getattr(printed, "citation", None) is not None:
+        return [printed.citation]
+    values = (getattr(printed, name) for name in type(printed).model_fields)
+    return [v.citation for v in values if getattr(v, "citation", None) is not None]
+
+
+def _items_at(doc: InvoiceDocument, cite) -> list[tuple[str, object]]:
+    """(part id, part) for each part with a value on the cited lines; the
+    id is the one a review names (a line's id, "vendor", "totals", ...)."""
     if cite.page is None or cite.layer:
         return []
-    out = []
-    for _, holder in doc.record.holders():
-        printed = getattr(holder, "printed", None)
-        citations = [getattr(printed, "citation", None)] if printed else []
-        if printed is not None and hasattr(printed, "total"):  # the totals
-            citations = [
-                a.citation for a in (getattr(printed, k) for k in AMOUNTS) if a
-            ]
+    return [
+        (key, holder)
+        for key, holder in doc.record.holders()
         if any(
-            c is not None
-            and c.page == cite.page
+            c.page == cite.page
             and c.first_line <= cite.last
             and cite.first <= c.last_line
-            for c in citations
-        ):
-            out.append(holder)
-    return out
+            for c in _citations(getattr(holder, "printed", None))
+        )
+    ]
 
 
 def review_state(doc: InvoiceDocument, holder) -> str:
-    """As the medical chips say it; an invoice's values can't be confirmed
-    or corrected in the app yet, so they are awaiting, signed off or unread."""
+    """As the medical chips say it (domains/medical/chat/citations.py)."""
     status = holder.provenance.status.value if holder and holder.provenance else None
+    if status == "clinician_corrected" or (holder and holder.corrections):
+        return "corrected"
+    if status == "clinician_confirmed":
+        return "confirmed"
     if status == "low_confidence":
         return "awaiting"
     if doc.status == "verified":
@@ -472,7 +485,7 @@ def review_state(doc: InvoiceDocument, holder) -> str:
     return "unread"
 
 
-REVIEW_ORDER = ("awaiting", "unread", "signed_off")
+REVIEW_ORDER = ("awaiting", "unread", "signed_off", "confirmed", "corrected")
 
 
 def chips(answer: str, scope: InvoiceScope) -> list[dict]:
@@ -486,15 +499,11 @@ def chips(answer: str, scope: InvoiceScope) -> list[dict]:
         doc = scope.document(cite.target) if cite.kind == "document" else None
         if doc is None:
             continue
-        holders = _items_at(doc, cite)
-        states = [review_state(doc, h) for h in holders] or [review_state(doc, None)]
+        parts = _items_at(doc, cite)
+        states = [review_state(doc, h) for _, h in parts] or [review_state(doc, None)]
         review = min(states, key=REVIEW_ORDER.index)
-        item = next(
-            (
-                h
-                for h, s in zip(holders, states, strict=False)
-                if s == review and hasattr(h, "id")
-            ),
+        item_id = next(
+            (key for (key, _), s in zip(parts, states, strict=False) if s == review),
             None,
         )
         other = (
@@ -509,7 +518,7 @@ def chips(answer: str, scope: InvoiceScope) -> list[dict]:
                 "first_line": cite.first,
                 "last_line": cite.last,
                 "text_layer": cite.layer,
-                "item_id": item.id if item is not None else None,
+                "item_id": item_id,
                 "review": review,
                 "document": doc.describe(),
                 "other_document": other,

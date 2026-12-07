@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -442,5 +443,50 @@ func TestTheDocumentsListFailsClosedWhenItCantBeAudited(t *testing.T) {
 	re.store.failAudit = errTest
 	if rec := re.do(http.MethodGet, "/documents?attention=1", re.auth, nil, ""); rec.Code != http.StatusInternalServerError {
 		t.Fatalf("status = %d", rec.Code)
+	}
+}
+
+// A folder's invoice is reviewed through the same route: the AI service
+// applies it with the record's pack, the audit row names the case, and no
+// patient summary is asked for. See docs/adr/0018-domain-packs.md.
+func TestAnInvoiceIsReviewedThroughTheSameRoute(t *testing.T) {
+	re := newReviewEnv(t)
+	c, err := re.store.CreateCase(context.Background(), re.patient.OrgID, re.userID, "finance", "Sharma purchases", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inv, err := re.store.CreateDocument(context.Background(), re.patient.OrgID, db.NewDocument{CaseID: c.ID,
+		UploadedBy: re.userID, OriginalName: "i01.pdf", ContentType: "application/pdf", StoragePath: "/x"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	addRecord(re.store, inv.ID, `{"schema_version": 1, "domain": "finance"}`)
+	queued := recordTime
+	re.store.insights[inv.ID] = &db.Insight{DocumentID: inv.ID, Status: "needs_review", UpdatedAt: &queued}
+	re.applied["flagged"] = 0
+	re.applied["signals"] = []string{"LC-42"}
+	re.doc = inv.ID
+
+	rec := re.review(map[string]any{"action": "correct", "item_id": "totals", "field": "total", "value": "Rs. 10,470.00"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
+	}
+	calls := re.ai.received()
+	if !strings.Contains(string(calls[0].Raw), `"domain":"finance"`) {
+		t.Errorf("the AI service didn't get the invoice's record: %s", calls[0].Raw)
+	}
+	for _, c := range calls {
+		if c.Path == "/internal/generate-patient-summary" {
+			t.Error("a patient summary was asked for after an invoice's review")
+		}
+	}
+	ev := re.store.audit[len(re.store.audit)-1]
+	if ev.Action != actFieldCorrected || ev.PatientID != nil || ev.Details["case_id"] != c.ID ||
+		ev.Details["item_id"] != "totals" {
+		t.Errorf("audit = %+v", ev)
+	}
+	raw, _ := json.Marshal(ev.Details)
+	if strings.Contains(string(raw), "10,470") {
+		t.Errorf("audit details hold a value: %s", raw)
 	}
 }

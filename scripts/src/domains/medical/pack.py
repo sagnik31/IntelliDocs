@@ -103,6 +103,28 @@ class MedicalPack:
 
         return reviewed_view(DocumentRecord.model_validate(data))
 
+    def apply_review(self, data, review, *, today=None):
+        from domains.medical.record.document import DocumentRecord
+        from domains.medical.record.review import apply_review, reviewed_view
+        from record.review import ReviewOutcome, finding_dicts
+
+        result = apply_review(DocumentRecord.model_validate(data), review, today=today)
+        view = reviewed_view(result.record)
+        # The date the documents list shows once the document's own details
+        # carry corrections: computed here, as only code computes dates. See
+        # docs/adr/0003-printed-and-derived-values.md.
+        on = view.document.derived.document_date
+        return ReviewOutcome(
+            record=result.record.model_dump(mode="json"),
+            html=document_html(view, parsed=view.patient is not None),
+            findings=finding_dicts(result.findings),
+            signals=result.signals,
+            original=result.original,
+            flagged=result.flagged,
+            document_date=on.isoformat() if on else None,
+            document_date_reviewed=bool(result.record.document.corrections),
+        )
+
     def print_page(self, record, *, status, version, printed_at) -> str:
         from domains.medical.views.print_layout import document_print_html
 
