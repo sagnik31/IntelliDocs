@@ -12,14 +12,14 @@ import (
 )
 
 // Cases are what the documents of a domain pack other than the medical
-// one are uploaded to: a folder of invoices for the invoice pack. A case's
+// one are uploaded to: a folder of invoices for the finance pack. A case's
 // domain is chosen when it is created and picks the pack that reads its
 // documents. Like a patient, a case of another organisation answers 404,
 // the store filters on the caller's organisation in SQL, and every read is
 // audited with ids and counts only: a case's name is the owner's words
 // and stays out of the log. See docs/adr/0018-domain-packs.md.
 //
-//	GET    /cases?domain=invoices   the domain's cases, newest first
+//	GET    /cases?domain=finance    the domain's cases, newest first
 //	POST   /cases                   create {"domain", "name"}
 //	GET    /cases/{id}              details
 //	DELETE /cases/{id}              delete it and its documents (softly)

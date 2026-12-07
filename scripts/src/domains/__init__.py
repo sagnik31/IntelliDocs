@@ -11,10 +11,14 @@ its case's pack.
 from domains.base import Case, DomainPack
 
 MEDICAL = "medical"
-INVOICES = "invoices"
+FINANCE = "finance"
 
 # Every case that existed before packs is a patient: the medical pack.
 DEFAULT = MEDICAL
+# A pack's earlier names: the finance pack was released as invoices. Only a
+# run saved under the old name, resumed after the upgrade, still names it;
+# stored data is renamed by the database migration.
+LEGACY_NAMES = {"invoices": FINANCE}
 
 _PACKS: dict[str, DomainPack] | None = None
 
@@ -23,10 +27,10 @@ def packs() -> dict[str, DomainPack]:
     """Every pack, by name. Imported on first use: packs import the core."""
     global _PACKS
     if _PACKS is None:
-        from domains.invoices.pack import PACK as invoices
+        from domains.finance.pack import PACK as finance
         from domains.medical.pack import PACK as medical
 
-        _PACKS = {medical.name: medical, invoices.name: invoices}
+        _PACKS = {medical.name: medical, finance.name: finance}
     return _PACKS
 
 
@@ -54,13 +58,15 @@ def load_record(data):
 
 def of_state(state) -> DomainPack:
     """The pack of a graph state's document (its case's)."""
-    return get(state.get("domain"))
+    name = state.get("domain")
+    return get(LEGACY_NAMES.get(name, name))
 
 
 __all__ = [
     "Case",
     "DomainPack",
-    "INVOICES",
+    "FINANCE",
+    "LEGACY_NAMES",
     "MEDICAL",
     "get",
     "load_record",

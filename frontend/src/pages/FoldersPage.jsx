@@ -5,10 +5,10 @@ import { createCase, fetchCases } from "../api/client.js";
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
-import { INVOICES, MAX_CASE_NAME, checkCaseName, folderCounts } from "../record/cases.js";
+import { FINANCE, MAX_CASE_NAME, checkCaseName, folderCounts } from "../record/cases.js";
 
 // The organisation's folders of invoices and receipts: open one, or add
-// one. A folder is a case of the invoice pack (docs/adr/0018-domain-packs.md).
+// one. A folder is a case of the finance pack (docs/adr/0018-domain-packs.md).
 function FoldersPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ function FoldersPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchCases(INVOICES)
+    fetchCases(FINANCE)
       .then((data) => !cancelled && setFolders(Array.isArray(data) ? data : []))
       .catch((err) => !cancelled && setError(err));
     return () => {
@@ -37,7 +37,7 @@ function FoldersPage() {
     setSaving(true);
     setError(null);
     try {
-      const folder = await createCase(INVOICES, checked.name);
+      const folder = await createCase(FINANCE, checked.name);
       navigate(`/folders/${folder.id}`);
     } catch (err) {
       setError(err);

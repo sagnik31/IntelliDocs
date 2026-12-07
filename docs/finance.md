@@ -1,0 +1,82 @@
+# Finance
+
+The finance pack (`scripts/src/domains/finance/`) is the second domain pack on the agentic core ([ADR 0018](adr/0018-domain-packs.md)). It reads Indian GST tax invoices and receipts into a record with a citation on every value, checks the arithmetic and the GST rules in code, and sends anything that doesn't hold to a person. The core's rules hold as they do for the medical pack: the models transcribe and parse, code decides; every value cites its page and lines; nothing about a document's content goes to logs.
+
+## What it reads
+
+The page transcription is the core's. Classify and parse are the pack's, with its own prompts in `scripts/prompt/finance/`:
+
+- **Types:** `tax_invoice`, `receipt`, and `other` (a quotation, a purchase order, a delivery challan, anything else), which isn't parsed and goes to review. The model's label is checked against keywords by the same rule as the medical pack's ([ADR 0002](adr/0002-two-model-steps.md)).
+- **Parse** (`InvoiceParse`, schema `scripts/schemas/parse_invoice.v1.json`): the vendor and the buyer (name, GSTIN, address, state), the invoice's number, date, due date, place of supply and currency, the line items (description, HSN/SAC, quantity, unit price, tax rate, amount) and the totals (subtotal, CGST, SGST, IGST, cess, round-off, total, each with the rate printed beside it). Every value is text exactly as printed, with its citation. The schema has no field for a number, a date, a state code or a sum.
+- A document is parsed one page per call, and the parts are merged by code: the parties and details from the first page that prints each, the totals from the last, the line items from every page in order.
+
+## What code derives
+
+`derive.py` and `build.py`, never a model ([ADR 0003](adr/0003-printed-and-derived-values.md)):
+
+- **Amounts** in Indian digit grouping (`1,18,000.00`) or the international one, with or without `Rs.`, `₹` or `INR`, a sign, or a trailing `/-`. An amount in words is not read. Anything else is not a number.
+- **Rates** such as `18%` or `@ 9%`; **dates** day first (`14/04/2026`, `18-06-2026`, `02 May 2026`); a **GSTIN** without spaces in capitals; a **state code** from the GSTIN's first two digits, else from the printed state or place of supply (`Karnataka (29)`, `29-Karnataka`, `Karnataka`).
+
+## The checks
+
+`validators.py` returns findings with ids and field names, routed as every pack's are ([ADR 0004](adr/0004-deterministic-checks-decide-routing.md)): an error goes to repair and, if it survives, to review; a flag goes to review at once.
+
+| Check | Severity | Signal |
+| --- | --- | --- |
+| Every value is on the lines it cites, as whole tokens | error | LC-04 |
+| Each amount is in the PDF's own text of its page, when there is one | flag | LC-03 |
+| A line's quantity × unit price is its amount | error | LC-40 |
+| The line amounts add up to the subtotal | error | LC-41 |
+| Subtotal + CGST + SGST + IGST + cess + round-off is the total | error | LC-42 |
+| Each tax is its rate × its taxable amount: line by line from each line's rate (half the rate for CGST and SGST), else from the rate printed with the tax and the subtotal | error | LC-43 |
+| A GSTIN has the format, a known state code and the scheme's check character | error | LC-44 |
+| CGST and SGST come together in equal halves; never with IGST; CGST and SGST within a state, IGST between states (the vendor's state against the place of supply, else the buyer's state) | flag | LC-45 |
+| Dates can be read, and the invoice date is not in the future | flag | LC-11 |
+| The due date is not before the invoice date | flag | LC-46 |
+| A tax invoice prints its number, date, vendor name and GSTIN, buyer name and total; a receipt its date, vendor name and total | error | LC-47 |
+| No other invoice in the folder has the same vendor (by GSTIN, else by name) and number | flag | LC-48 |
+
+**Rounding.** Amounts are compared to the paisa: a computed amount is rounded half up to two places and differs from a printed one when they are more than ₹0.01 apart. A tax computed line by line rounds once per line, so its tolerance is ₹0.01 per line. A total rounded to the rupee must print its round-off: a missing round-off is a mismatch, never assumed.
+
+The rules about the run itself (an unreadable line, a page not fully read, a prompt cut short, a parse that never fit, type `other`, a classifier disagreement, the fallback model, repairs) are the core's signals, raised for invoices as for every pack.
+
+## The page
+
+`views.py` builds the invoice page from the record: the vendor, buyer and invoice details, the line items and the totals, each value exactly as printed with its source beside it (`p1:12`), and what code derived marked "derived": each date, the state codes, each amount as a number, quantity × unit price per line, the lines' sum and the computed total, beside the printed ones and never in their place. A part that awaits review shows the reasons in plain words. The print layout is the same page under a header with the app's version, the date printed and the document's state ([ADR 0007](adr/0007-pages-built-by-code.md)).
+
+## The dataset
+
+`python -m dataset.invoices` (from `scripts/src`) writes `scripts/evals/finance/dataset/`: 14 fictional documents in two folders, each with its file, an answer key in the stored record format (schema `scripts/schemas/invoice_record.v1.json`) and its expected transcription. A test rebuilds it and fails on any difference. The keys' derived values are worked out by the generator from the quantities, prices and rates, apart from the pack's code, and a test checks that the pack derives the same. Six are clean (an intra-state and an inter-state tax invoice, a two-page one with a round-off, a scan with the rate printed on the subtotal, a grocery receipt photographed as an image, a restaurant receipt with CGST and SGST); eight are printed wrong on purpose, each to fail one check (a wrong total, a wrong line amount, a bad GSTIN check character, IGST within a state, a due date before the invoice date, the same invoice uploaded twice as a PDF and a scan, unequal CGST and SGST). The GSTINs are made up, with the right format and check character. `split` is `dev` for i01 to i03, `test` for the rest.
+
+## The fault check
+
+`python -m evals.faultcheck --pack finance` injects one fault at a time into the answer keys and counts the faults that raise a new routing signal, as the medical fault check does ([Development](development.md#evals)). Most faults are a misreading the whole document agrees with (changed in the parse, on its line and in the text layer), so only the arithmetic and the GST rules can catch them: a total, a line amount, a unit price or a tax read wrong, SGST read unequal to CGST, the GST heads swapped, a GSTIN character misread, a due date read before the invoice date, the vendor's name unread. Two are not: an amount misread in the parse alone, and another invoice with the same vendor and number in the folder. It fails when a clean document ends anywhere but where the manifest expects, or a fault is caught less often than `scripts/evals/finance/faultcheck_baseline.json`. CI runs it.
+
+It caught 222 of 227 faults, and every clean document ends as expected. The five it misses are on documents built to fail that same check: the fault adds nothing the clean document didn't already raise.
+
+## Folders
+
+Invoices are uploaded to a folder, a *case* of the finance pack (the medical pack's cases are patients). A folder lives in the `cases` table with its domain, which picks the pack that reads its documents; its routes are under `/cases` ([api.md](api.md)). When a document of a folder is processed, the AI service reads the records of the folder's other live invoices for the duplicate check, and the run records the pack's name and version (`pipeline_runs.pack`, `pack_version`). The documents list (`GET /documents`) and its review queue stay the patients'.
+
+## Screens
+
+**Finance** in the menu lists the organisation's folders, with how many documents each holds and how many need attention, and makes new ones. A folder's page uploads invoices (PDF, JPEG or PNG; several at once or by dropping them), follows each one's progress, tries a failed one again, opens or deletes one, and deletes the folder with its documents (softly, as a patient is deleted). An invoice opens on the same document page as a medical report, which shows what fits every pack: the code-built page with a citation beside every value, the print layout, the original upload, processing and the trace. The list of values with its review controls and the patient summary stay the medical pack's. Both a folder's page and an invoice's page have the questions panel, about the folder's invoices (below). What a page shows for each pack is decided in `frontend/src/record/cases.js`, with its tests.
+
+## Questions about a folder
+
+The chat ([ADR 0017](adr/0017-questions-on-a-patients-records.md)) answers questions about one folder's invoices with the same core: the tool loop, its budgets, the answer check, the citation chips, the stored conversation and its audit rows. The finance pack gives it its tools, its scope and its fixed sentences (`scripts/src/domains/finance/chat.py`, prompt `scripts/prompt/finance/chat_system.txt`):
+
+- **Scope.** The folder's finished invoices (`checks_passed`, `needs_review`, `verified`), each file once; the scope is fixed by code from the conversation's folder, and an invoice's page searches that invoice first.
+- **Tools.** `list_invoices` lists the folder's invoices with their type, date, vendor, number and total, each total cited to its line. `find_invoice_values` finds one amount (total, subtotal, CGST, SGST, IGST or cess) across the folder, filtered by vendor (part of the name, any case) or a date range, and gives the **sum and count worked out by code**, cited to every line it added. The document tools (`list_items`, `get_item`, `get_page`, `search_document`) read one invoice.
+- **The answer check** is the medical one: every number in an answer must be in the lines it cites, and a number worked out from several lines (a sum) is shown only by citing them all; citing one of its lines is not enough.
+- **Refusal.** A question asking for tax, legal or financial advice ("should I pay", "can I claim ITC") is refused by code before any model is asked, with the pack's sentence: "I only report what the invoices say, and can't give tax, legal or financial advice."
+
+The API's routes are `/cases/{id}/chat` ([api.md](api.md)); a conversation names its `case_id` where a patient's names its `patient_id`, and its audit rows name the case. Deleting a folder hides its conversations.
+
+`python -m evals.chat_faultcheck --pack finance` measures the answer check on the synthetic folders with no model, as the medical one does: for each amount `find_invoice_values` returns, a correct answer must pass, and one mistake at a time is injected (a digit of the amount or the sum changed, a number the cited lines don't hold, a citation no tool returned, a citation into another folder's invoice, no citation, and a sum cited to one of its lines only). All 53 correct answers pass and every mistake is caught; the gate is `scripts/evals/finance/chat_faultcheck_baseline.json`. CI runs it.
+
+## Not built yet
+
+- **No recorded model replies.** The invoice prompts have not been run against a model, so there are no cassettes: `python -m evals.run --pack finance --replay` says so and exits cleanly, and recording them is a live run.
+- **A live run of the invoice chat.** Its questions have not been asked of a model, so it has no measured answer rate, and no live eval of it exists yet.
+- **Review in the app.** An invoice's values can't be confirmed or corrected in the app yet: the AI service's review route refuses another pack's record, and a flagged invoice is checked against its original by a person, reprocessed or deleted. It can be signed off only once it passed every check (the API refuses a sign-off while any value is flagged). The record holds no corrections, and the MCP tools read it as stored.

@@ -1,7 +1,7 @@
 """
 The synthetic invoice dataset: fictional vendors, buyers, tax invoices and
 receipts, printed by code with their answer keys and expected
-transcriptions, written to scripts/evals/invoices/dataset/. Run from
+transcriptions, written to scripts/evals/finance/dataset/. Run from
 scripts/src:
 
     python -m dataset.invoices
@@ -9,7 +9,7 @@ scripts/src:
 The output is committed; a test rebuilds it and fails on any difference.
 Every amount is worked out here from the quantities, prices and rates,
 with Decimal arithmetic rounded half up to the paisa, written out apart
-from the pack's own code (domains/invoices/derive.py), so the keys check
+from the pack's own code (domains/finance/derive.py), so the keys check
 that code rather than repeat it. A few documents are printed wrong on
 purpose, each to fail one check; `expected_signals` names it.
 
@@ -27,7 +27,7 @@ from pathlib import Path
 from dataset.layout import Line, Row, Table, Title, page_markdown
 from dataset.render import page_images, pdf_bytes, scanned_pdf
 
-DATASET_DIR = Path(__file__).resolve().parents[2] / "evals" / "invoices" / "dataset"
+DATASET_DIR = Path(__file__).resolve().parents[2] / "evals" / "finance" / "dataset"
 FOOTER = "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
 CONTENT_TYPES = {"pdf": "application/pdf", "scan_pdf": "application/pdf",
                  "png": "image/png"}  # fmt: skip
@@ -570,7 +570,7 @@ def build_key(doc: Doc) -> dict:
 
     record = {
         "schema_version": 1,
-        "domain": "invoices",
+        "domain": "finance",
         "document": {
             "document_id": doc.id,
             "type": doc.type,
@@ -653,7 +653,7 @@ def manifest() -> dict:
         "name": "med-sum synthetic invoices v1",
         "description": "Fictional businesses, tax invoices and receipts for the "
         "invoice pack and its checks. See README.md.",
-        "domain": "invoices",
+        "domain": "finance",
         "folders": FOLDERS,
         "documents": [
             {

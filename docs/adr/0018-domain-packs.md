@@ -1,6 +1,6 @@
-# 0018. One agentic core with domain packs: medicine is one pack, invoices the second
+# 0018. One agentic core with domain packs: medicine is one pack, finance the second
 
-- **Status:** Accepted, 2026-12-05, delegated by the owner; to be reviewed by the owner. Built 2026-12-05: the core and the medical pack (`46789f7`), the invoice pack in the pipeline (`ccee4c9`), cases in the database and the API (`04b7cd5`), the folder and invoice screens (`d6cf4d7`), and questions about a folder on the chat core (`861d89c`). The medical evals replay identically and its two fault checks keep their counts. Not built: review of an invoice's values in the app. Not measured: any live run of the invoice pack or its chat.
+- **Status:** Accepted, 2026-12-05, delegated by the owner; to be reviewed by the owner. Built 2026-12-05: the core and the medical pack (`46789f7`), the finance pack in the pipeline (`ccee4c9`), cases in the database and the API (`04b7cd5`), the folder and invoice screens (`d6cf4d7`), and questions about a folder on the chat core (`861d89c`). The medical evals replay identically and its two fault checks keep their counts. Not built: review of an invoice's values in the app. Not measured: any live run of the finance pack or its chat. Amended 2026-12-07 by the owner: Med-Sum covers two domains, both of transaction documents, medical and finance; the invoice pack is renamed the **finance pack** (invoices and receipts), its domain and run pack `finance` and its version `finance-1`.
 
 ## Context
 
@@ -12,7 +12,7 @@ A second domain proves the split. Invoices and receipts were chosen: their value
 
 ## Decision
 
-**One core, many domain packs.** The AI service (`scripts/src/`) is a domain-free core and a set of domain packs under `scripts/src/domains/`. Medicine is one pack (`domains/medical/`), invoices and receipts the second (`domains/invoices/`).
+**One core, many domain packs.** The AI service (`scripts/src/`) is a domain-free core and a set of domain packs under `scripts/src/domains/`. Medicine is one pack (`domains/medical/`), finance the second (`domains/finance/`: invoices and receipts). These two are the scope: no third pack and no other finance document types are added without the owner, though the core stays free of any pack's name, so a third could be added without changing it.
 
 **What the core owns:** the graph, its nodes and its routing (`pipeline/`); every model call (`llm.py`, `model_health.py`, `providers.py`); the job queue, leases and heartbeat (`document_jobs.py`); runs, steps and provenance (`observability/`); page transcription and its prompt; the citation model (page and lines) and the read-only tool layer's shell; the chat's tool loop, budgets, answer check, citations, store and audit; the MCP server's shell; the eval harness (cassettes, replay, resume, history, compare) and the fault-check framework.
 
@@ -24,7 +24,7 @@ A second domain proves the split. Invoices and receipts were chosen: their value
 
 **A case belongs to one pack, chosen when it is created.** The core speaks of a *case*: the documents a person groups together, and the unit the chat's scope is fixed to. A case is a `(domain, id)` pair. Every upload into a case uses its pack; no model ever chooses a pack, and nothing classifies a document across packs. Inside a pack, its classify step chooses among the pack's own types, and `other` behaves as it always has: kept, transcribed, sent to review, not parsed.
 
-**"Case" in the core, the pack's own word outside it.** Core code says `case`, `case_id` and `domain`. The medical pack and everything a person sees of it keep "patient": the `patients` table, its columns, its API routes, its JSON fields and its screens are unchanged. The invoice pack's case is a **folder**, free-named ("Acme Traders FY26 purchases"), since vendor and buyer are read from each invoice, so any grouping works.
+**"Case" in the core, the pack's own word outside it.** Core code says `case`, `case_id` and `domain`. The medical pack and everything a person sees of it keep "patient": the `patients` table, its columns, its API routes, its JSON fields and its screens are unchanged. The finance pack's case is a **folder**, free-named ("Acme Traders FY26 purchases"), since vendor and buyer are read from each invoice, so any grouping works.
 
 **Cases in the database.** A medical case is a row of `patients`, exactly as before: `("medical", patient_id)`. Every other pack's case is a row of a new table, `cases (id, org_id, domain, name, created_by, created_at, deleted_at, deleted_by)`, with `domain` checked against the known non-medical packs. A document belongs to exactly one of the two: `documents.case_id` sits beside `documents.patient_id`, both nullable, with `CHECK (num_nonnulls(patient_id, case_id) = 1)`. A case's soft delete, organisation scope in SQL, audit and grants follow the patient's ([0010](0010-staff-access-and-security.md)). The API routes for cases are `/cases`, and a case's documents and chat hang under it as a patient's do.
 
@@ -36,9 +36,9 @@ A second domain proves the split. Invoices and receipts were chosen: their value
 - *All model calls go through `llm.py`*, with the same two models and the same cloud rule ([0005](0005-local-models-with-fallback.md)). A pack has prompts, never a model of its own.
 - *Case data stays out of logs, telemetry and audit details.* Invoice values, names and GSTINs are treated as patient values are: ids, counts and field names only ([0008](0008-patient-data-protection.md)).
 - *Runs are durable and traceable*: the run record stores its pack's name and version beside the prompt hashes and models ([0006](0006-durable-traceable-runs.md)), and the JSON logs carry the pack name.
-- *The three services stay consistent.* The Go API and the React app learn about a pack only where a person uses it: the medical pack's patients, and the invoice pack's folders.
+- *The three services stay consistent.* The Go API and the React app learn about a pack only where a person uses it: the medical pack's patients, and the finance pack's folders.
 
-**The invoice pack, first version.** Code checks that each line's quantity times unit price is its line total; that the lines add up to the subtotal; that subtotal, taxes, cess and round-off add up to the total, within a rounding tolerance the pack states; that each tax amount is its rate times its taxable amount; that a GSTIN has the right format and checksum; that an intra-state invoice charges CGST and SGST in equal halves and an inter-state one IGST, as the vendor's state and the place of supply say; that the invoice date can be read and the due date is not before it; that the invoice number, vendor and buyer are present; and that no other invoice in the folder has the same number from the same vendor. Each failed check is a finding that routes the invoice to review, as a medical finding does ([0004](0004-deterministic-checks-decide-routing.md)). Questions about a folder's invoices are answered by the same chat core, with the pack's tools: sums and counts are computed by code and cited to every line they use.
+**The finance pack, first version.** Code checks that each line's quantity times unit price is its line total; that the lines add up to the subtotal; that subtotal, taxes, cess and round-off add up to the total, within a rounding tolerance the pack states; that each tax amount is its rate times its taxable amount; that a GSTIN has the right format and checksum; that an intra-state invoice charges CGST and SGST in equal halves and an inter-state one IGST, as the vendor's state and the place of supply say; that the invoice date can be read and the due date is not before it; that the invoice number, vendor and buyer are present; and that no other invoice in the folder has the same number from the same vendor. Each failed check is a finding that routes the invoice to review, as a medical finding does ([0004](0004-deterministic-checks-decide-routing.md)). Questions about a folder's invoices are answered by the same chat core, with the pack's tools: sums and counts are computed by code and cited to every line they use.
 
 ## Alternatives rejected
 
@@ -56,7 +56,8 @@ A second domain proves the split. Invoices and receipts were chosen: their value
 - The core can't use a medical word for a generic thing, and a reviewer can check that it doesn't.
 - Two kinds of case live in two tables. A query across every case of an organisation unions them; nothing needs that yet.
 - A run in flight when the service is upgraded across the split has a checkpoint naming the medical classes by their old module paths; the checkpoint reader maps those old names to the moved modules, so such a run still resumes.
-- The invoice pack is measured only without a model until a live run records its replies; until then its accuracy is unknown, and the [limitations page](../limitations.md) says so.
+- The rename from invoices to finance is a database migration: the cases' domain, the records' `domain` key and the runs' `pack` are rewritten, and a run's recorded `pack_version` stays as it was. Names that describe the document rather than the pack keep it: the types `tax_invoice` and `receipt`, the prompt and schema files, the chat tools `list_invoices` and `find_invoice_values`. A run in flight across the upgrade names the pack's old module paths and domain in its checkpoint; the reader maps both, as it does for the medical move.
+- The finance pack is measured only without a model until a live run records its replies; until then its accuracy is unknown, and the [limitations page](../limitations.md) says so.
 
 ## What would change it
 

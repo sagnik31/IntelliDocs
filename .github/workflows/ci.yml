@@ -111,17 +111,17 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.faultcheck --out "$RUNNER_TEMP/faultcheck"
 
-      - name: Invoice fault check (the invoice pack's checks against injected faults, no model)
+      - name: Finance fault check (the finance pack's checks against injected faults, no model)
         working-directory: scripts/src
-        run: python -m evals.faultcheck --pack invoices --out "$RUNNER_TEMP/faultcheck-invoices"
+        run: python -m evals.faultcheck --pack finance --out "$RUNNER_TEMP/faultcheck-finance"
 
       - name: Chat fault check (the answer check against injected faults, no model)
         working-directory: scripts/src
         run: python -m evals.chat_faultcheck
 
-      - name: Invoice chat fault check (the invoice pack's answers against injected faults, no model)
+      - name: Finance chat fault check (the finance pack's answers against injected faults, no model)
         working-directory: scripts/src
-        run: python -m evals.chat_faultcheck --pack invoices
+        run: python -m evals.chat_faultcheck --pack finance
 
   frontend:
     runs-on: ubuntu-24.04

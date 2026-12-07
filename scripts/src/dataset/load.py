@@ -6,10 +6,10 @@ patients in the manifest's upload order. Run from scripts/src:
 
     python -m dataset.load            # show what would be uploaded
     python -m dataset.load --yes      # upload
-    python -m dataset.load --pack invoices [--yes]
+    python -m dataset.load --pack finance [--yes]
 
-`--pack invoices` loads the synthetic invoices instead
-(scripts/evals/invoices/dataset/): each of its folders is created (or
+`--pack finance` loads the synthetic invoices instead
+(scripts/evals/finance/dataset/): each of its folders is created (or
 found by name, if an earlier load made it) and its invoices uploaded to
 it. See docs/adr/0018-domain-packs.md.
 
@@ -125,13 +125,13 @@ def invoice_plan(
 def folder_record(client: httpx.Client, headers: dict, folder: dict) -> str:
     """The backend id of a dataset folder: an existing invoice folder with
     the same name (an earlier load), or a new one."""
-    found = client.get("/cases", headers=headers, params={"domain": "invoices"})
+    found = client.get("/cases", headers=headers, params={"domain": "finance"})
     found.raise_for_status()
     for row in found.json():
         if row["name"] == folder["name"]:
             return row["id"]
     response = client.post(
-        "/cases", headers=headers, json={"domain": "invoices", "name": folder["name"]}
+        "/cases", headers=headers, json={"domain": "finance", "name": folder["name"]}
     )
     response.raise_for_status()
     return response.json()["id"]
@@ -144,7 +144,7 @@ def load(
     pack: str = "medical",
 ) -> dict[str, str]:
     """Upload everything; returns dataset id -> the backend's document id."""
-    invoices = pack == "invoices"
+    invoices = pack == "finance"
     if invoices:
         owners, uploads = invoice_plan(dataset_dir or invoice_dataset.DATASET_DIR)
     else:
@@ -176,10 +176,10 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base-url", default="http://localhost:8080")
     parser.add_argument("--yes", action="store_true", help="really upload")
-    parser.add_argument("--pack", choices=("medical", "invoices"), default="medical")
+    parser.add_argument("--pack", choices=("medical", "finance"), default="medical")
     args = parser.parse_args(argv)
 
-    owners, uploads = invoice_plan() if args.pack == "invoices" else plan()
+    owners, uploads = invoice_plan() if args.pack == "finance" else plan()
     for upload in uploads:
         name = owners[upload.patient]["name"]
         print(f"{upload.document}  {name:<15}  {upload.file.name}")

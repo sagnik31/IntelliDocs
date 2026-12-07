@@ -33,7 +33,7 @@ const isPending = (doc) => doc.insight_status === "processing" || doc.insight_st
 
 // One folder of invoices: upload several at once or by dropping them,
 // follow each one's progress, try a failed one again, open, delete; and
-// delete the folder. Each invoice is read by the invoice pack, which also
+// delete the folder. Each invoice is read by the finance pack, which also
 // compares it with the folder's other invoices for duplicates.
 function FolderPage() {
   const { id } = useParams();

@@ -8,8 +8,8 @@ The two fields only one pack's run fills are named by that pack's type.
 See docs/adr/0018-domain-packs.md.
 """
 
-from domains.invoices.record import InvoiceParse, InvoiceRecord, InvoiceType
-from domains.invoices.validators import InvoiceFinding, InvoicePeer
+from domains.finance.record import InvoiceParse, InvoiceRecord, InvoiceType
+from domains.finance.validators import InvoiceFinding, InvoicePeer
 from domains.medical.record.document import DocumentRecord
 from domains.medical.record.printed import (
     DocumentType,

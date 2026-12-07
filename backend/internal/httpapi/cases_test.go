@@ -17,16 +17,16 @@ func TestCasesAreCreatedListedReadAndAudited(t *testing.T) {
 	meID, auth := e.login("me@hospital.test")
 	before := e.store.eventCount()
 
-	rec := e.postJSON("/cases", auth, map[string]any{"domain": "invoices", "name": "  Sharma   household "})
+	rec := e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "  Sharma   household "})
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create = %d: %s", rec.Code, rec.Body)
 	}
 	c := decodeJSON[db.Case](t, rec)
-	if c.Domain != "invoices" || c.Name != "Sharma household" || c.CreatedBy == nil || *c.CreatedBy != meID {
+	if c.Domain != "finance" || c.Name != "Sharma household" || c.CreatedBy == nil || *c.CreatedBy != meID {
 		t.Errorf("case = %+v", c)
 	}
 
-	cases := decodeJSON[[]db.Case](t, e.do(http.MethodGet, "/cases?domain=invoices", auth, nil, ""))
+	cases := decodeJSON[[]db.Case](t, e.do(http.MethodGet, "/cases?domain=finance", auth, nil, ""))
 	if len(cases) != 1 || cases[0].ID != c.ID || cases[0].Documents == nil || *cases[0].Documents != 0 {
 		t.Errorf("cases = %+v", cases)
 	}
@@ -64,9 +64,9 @@ func TestACaseNeedsAKnownDomainAndAName(t *testing.T) {
 	for name, body := range map[string]map[string]any{
 		"medical is a patient": {"domain": "medical", "name": "X"},
 		"unknown domain":       {"domain": "recipes", "name": "X"},
-		"no name":              {"domain": "invoices", "name": "   "},
-		"long name":            {"domain": "invoices", "name": strings.Repeat("a", maxCaseName+1)},
-		"unknown field":        {"domain": "invoices", "name": "X", "owner": "Y"},
+		"no name":              {"domain": "finance", "name": "   "},
+		"long name":            {"domain": "finance", "name": strings.Repeat("a", maxCaseName+1)},
+		"unknown field":        {"domain": "finance", "name": "X", "owner": "Y"},
 	} {
 		if rec := e.postJSON("/cases", auth, body); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: %d", name, rec.Code)
@@ -77,7 +77,7 @@ func TestACaseNeedsAKnownDomainAndAName(t *testing.T) {
 			t.Errorf("GET /cases%s = %d", q, rec.Code)
 		}
 	}
-	if rec := e.postJSON("/cases", auth, map[string]any{"domain": "invoices", "name": strings.Repeat("a", maxCaseName)}); rec.Code != http.StatusCreated {
+	if rec := e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": strings.Repeat("a", maxCaseName)}); rec.Code != http.StatusCreated {
 		t.Errorf("longest name = %d", rec.Code)
 	}
 }
@@ -85,7 +85,7 @@ func TestACaseNeedsAKnownDomainAndAName(t *testing.T) {
 func TestAnotherOrganisationsCaseIsNotFound(t *testing.T) {
 	e := newTestEnv(t)
 	_, auth := e.login("me@hospital.test")
-	theirs, _ := e.store.CreateCase(t.Context(), "org-2", "", "invoices", "Theirs", nil)
+	theirs, _ := e.store.CreateCase(t.Context(), "org-2", "", "finance", "Theirs", nil)
 	for _, m := range []string{http.MethodGet, http.MethodDelete} {
 		if rec := e.do(m, "/cases/"+theirs.ID, auth, nil, ""); rec.Code != http.StatusNotFound {
 			t.Errorf("%s = %d", m, rec.Code)
@@ -98,7 +98,7 @@ func TestAnotherOrganisationsCaseIsNotFound(t *testing.T) {
 	if rec := e.do(http.MethodPost, "/cases/"+theirs.ID+"/documents", auth, body, contentType); rec.Code != http.StatusNotFound {
 		t.Errorf("upload = %d", rec.Code)
 	}
-	cases := decodeJSON[[]db.Case](t, e.do(http.MethodGet, "/cases?domain=invoices", auth, nil, ""))
+	cases := decodeJSON[[]db.Case](t, e.do(http.MethodGet, "/cases?domain=finance", auth, nil, ""))
 	if len(cases) != 0 {
 		t.Errorf("cases = %+v", cases)
 	}
@@ -110,7 +110,7 @@ func TestAnotherOrganisationsCaseIsNotFound(t *testing.T) {
 func TestACasesDocumentIsUploadedAndProcessed(t *testing.T) {
 	e := newTestEnv(t)
 	_, auth := e.login("me@hospital.test")
-	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "invoices", "name": "Home"}))
+	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "Home"}))
 	before := e.store.eventCount()
 
 	body, contentType := multipartFile(t, "file", "bill.pdf", pdfBytes)
@@ -119,7 +119,7 @@ func TestACasesDocumentIsUploadedAndProcessed(t *testing.T) {
 		t.Fatalf("upload = %d: %s", rec.Code, rec.Body)
 	}
 	doc := decodeJSON[db.Document](t, rec)
-	if doc.CaseID == nil || *doc.CaseID != c.ID || doc.PatientID != "" || doc.Domain != "invoices" {
+	if doc.CaseID == nil || *doc.CaseID != c.ID || doc.PatientID != "" || doc.Domain != "finance" {
 		t.Errorf("document = %+v", doc)
 	}
 	calls := e.ai.received()
@@ -139,7 +139,7 @@ func TestACasesDocumentIsUploadedAndProcessed(t *testing.T) {
 	if rec := e.do(http.MethodGet, "/documents/"+doc.ID, auth, nil, ""); rec.Code != http.StatusOK {
 		t.Errorf("GET document = %d", rec.Code)
 	}
-	cases := decodeJSON[[]db.Case](t, e.do(http.MethodGet, "/cases?domain=invoices", auth, nil, ""))
+	cases := decodeJSON[[]db.Case](t, e.do(http.MethodGet, "/cases?domain=finance", auth, nil, ""))
 	if len(cases) != 1 || *cases[0].Documents != 1 {
 		t.Errorf("cases = %+v", cases)
 	}
@@ -148,7 +148,7 @@ func TestACasesDocumentIsUploadedAndProcessed(t *testing.T) {
 func TestDeletingACaseHidesItAndItsDocuments(t *testing.T) {
 	e := newTestEnv(t)
 	meID, auth := e.login("me@hospital.test")
-	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "invoices", "name": "Home"}))
+	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "Home"}))
 	body, contentType := multipartFile(t, "file", "bill.pdf", pdfBytes)
 	doc := decodeJSON[db.Document](t, e.do(http.MethodPost, "/cases/"+c.ID+"/documents", auth, body, contentType))
 	before := e.store.eventCount()
@@ -176,10 +176,10 @@ func TestDeletingACaseHidesItAndItsDocuments(t *testing.T) {
 func TestCaseRoutesNeedTheirPermissions(t *testing.T) {
 	e := newTestEnv(t)
 	_, admin := e.loginWith(testAdmin, db.RoleAdmin)
-	if rec := e.do(http.MethodGet, "/cases?domain=invoices", admin, nil, ""); rec.Code != http.StatusForbidden {
+	if rec := e.do(http.MethodGet, "/cases?domain=finance", admin, nil, ""); rec.Code != http.StatusForbidden {
 		t.Errorf("admin list = %d", rec.Code)
 	}
-	if rec := e.postJSON("/cases", admin, map[string]any{"domain": "invoices", "name": "X"}); rec.Code != http.StatusForbidden {
+	if rec := e.postJSON("/cases", admin, map[string]any{"domain": "finance", "name": "X"}); rec.Code != http.StatusForbidden {
 		t.Errorf("admin create = %d", rec.Code)
 	}
 	if rec := e.do(http.MethodGet, "/cases/not-a-uuid", admin, nil, ""); rec.Code != http.StatusBadRequest {

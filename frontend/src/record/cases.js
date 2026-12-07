@@ -1,10 +1,10 @@
 // Cases of the domain packs other than the medical one, and what a page
 // shows for a document of each pack. Plain functions, so they are tested
 // without a browser. A patient is the medical pack's case; a folder of
-// invoices is the invoice pack's. See docs/adr/0018-domain-packs.md.
+// invoices and receipts is the finance pack's. See docs/adr/0018-domain-packs.md.
 
 export const MEDICAL = "medical";
-export const INVOICES = "invoices";
+export const FINANCE = "finance";
 
 // The longest case name the API takes (backend/internal/httpapi/cases.go).
 export const MAX_CASE_NAME = 200;

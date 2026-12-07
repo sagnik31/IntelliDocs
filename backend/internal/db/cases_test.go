@@ -11,7 +11,7 @@ import (
 
 func mustCase(t *testing.T, s *Store, orgID, createdBy, name string) *Case {
 	t.Helper()
-	c, err := s.CreateCase(context.Background(), orgID, createdBy, "invoices", name, nil)
+	c, err := s.CreateCase(context.Background(), orgID, createdBy, "finance", name, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,11 +38,11 @@ func TestCasesAndTheirDocumentsStayInTheOrganisation(t *testing.T) {
 	ctx := context.Background()
 	me := mustUser(t, s, "me@hospital.test")
 	c := mustCase(t, s, me.OrgID, me.ID, "Home")
-	if c.Domain != "invoices" || c.Name != "Home" || c.CreatedBy == nil || *c.CreatedBy != me.ID {
+	if c.Domain != "finance" || c.Name != "Home" || c.CreatedBy == nil || *c.CreatedBy != me.ID {
 		t.Errorf("case = %+v", c)
 	}
 	d := mustCaseDocument(t, s, c, me, "bill.pdf")
-	if d.CaseID == nil || *d.CaseID != c.ID || d.PatientID != "" || d.Domain != "invoices" {
+	if d.CaseID == nil || *d.CaseID != c.ID || d.PatientID != "" || d.Domain != "finance" {
 		t.Errorf("document = %+v", d)
 	}
 	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
@@ -51,7 +51,7 @@ func TestCasesAndTheirDocumentsStayInTheOrganisation(t *testing.T) {
 	}
 	setInsight(t, s, d.ID, "needs_review", nil)
 
-	list, err := s.ListCases(ctx, me.OrgID, "invoices")
+	list, err := s.ListCases(ctx, me.OrgID, "finance")
 	if err != nil || len(list) != 1 || *list[0].Documents != 1 || *list[0].Attention != 1 {
 		t.Fatalf("ListCases = %+v, %v", list, err)
 	}
@@ -59,7 +59,7 @@ func TestCasesAndTheirDocumentsStayInTheOrganisation(t *testing.T) {
 	if err != nil || len(docs) != 1 || docs[0].ID != d.ID || docs[0].InsightStatus != "needs_review" {
 		t.Errorf("ListCaseDocuments = %+v, %v", docs, err)
 	}
-	if got, err := s.GetDocument(ctx, me.OrgID, d.ID); err != nil || got == nil || got.Domain != "invoices" {
+	if got, err := s.GetDocument(ctx, me.OrgID, d.ID); err != nil || got == nil || got.Domain != "finance" {
 		t.Errorf("GetDocument = %+v, %v", got, err)
 	}
 
@@ -67,7 +67,7 @@ func TestCasesAndTheirDocumentsStayInTheOrganisation(t *testing.T) {
 	if got, _ := s.GetCase(ctx, otherOrg, c.ID); got != nil {
 		t.Error("another organisation read the case")
 	}
-	if list, _ := s.ListCases(ctx, otherOrg, "invoices"); len(list) != 0 {
+	if list, _ := s.ListCases(ctx, otherOrg, "finance"); len(list) != 0 {
 		t.Errorf("another organisation lists %+v", list)
 	}
 	if docs, _ := s.ListCaseDocuments(ctx, otherOrg, c.ID); len(docs) != 0 {
@@ -135,7 +135,7 @@ func TestSoftDeleteCaseHidesItAndItsDocuments(t *testing.T) {
 	if got, _ := s.GetDocument(ctx, me.OrgID, d.ID); got != nil {
 		t.Error("the deleted case's document is still found")
 	}
-	if list, _ := s.ListCases(ctx, me.OrgID, "invoices"); len(list) != 1 || list[0].ID != kept.ID {
+	if list, _ := s.ListCases(ctx, me.OrgID, "finance"); len(list) != 1 || list[0].ID != kept.ID {
 		t.Errorf("ListCases = %+v", list)
 	}
 	if got, _ := s.GetDocument(ctx, me.OrgID, other.ID); got == nil {
@@ -165,8 +165,8 @@ func TestTheSchemaChecksCasesAndOwners(t *testing.T) {
 VALUES ($1, $2, 'a', 'application/pdf', 'a')`, p.ID, c.ID},
 		"no owner":     {`INSERT INTO documents (original_name, content_type, storage_path) VALUES ('a', 'application/pdf', 'a')`},
 		"medical case": {`INSERT INTO cases (org_id, domain, name) VALUES ($1, 'medical', 'X')`, me.OrgID},
-		"padded name":  {`INSERT INTO cases (org_id, domain, name) VALUES ($1, 'invoices', ' X')`, me.OrgID},
-		"empty name":   {`INSERT INTO cases (org_id, domain, name) VALUES ($1, 'invoices', '')`, me.OrgID},
+		"padded name":  {`INSERT INTO cases (org_id, domain, name) VALUES ($1, 'finance', ' X')`, me.OrgID},
+		"empty name":   {`INSERT INTO cases (org_id, domain, name) VALUES ($1, 'finance', '')`, me.OrgID},
 	} {
 		_, err := s.pool.Exec(ctx, q[0].(string), q[1:]...)
 		var pgErr *pgconn.PgError
@@ -187,7 +187,7 @@ func TestAFlaggedInvoiceIsNotSignedOff(t *testing.T) {
 	setInsight(t, s, d.ID, "needs_review", nil)
 	at := time.Date(2026, 12, 5, 9, 0, 0, 0, time.UTC)
 	if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record, updated_at)
-VALUES ($1, 1, '{"schema_version": 1, "domain": "invoices", "vendor": {"provenance": {"status": "validated"}},
+VALUES ($1, 1, '{"schema_version": 1, "domain": "finance", "vendor": {"provenance": {"status": "validated"}},
   "line_items": [{"provenance": {"status": "validated"}}, {"provenance": {"status": "low_confidence"}}]}', $2)`,
 		d.ID, at); err != nil {
 		t.Fatal(err)

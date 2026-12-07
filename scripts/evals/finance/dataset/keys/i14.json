@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "i14",
+    "type": "tax_invoice",
+    "has_text_layer": true
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Kaveri Office Supplies Pvt. Ltd."
+        },
+        "text": "Kaveri Office Supplies Pvt. Ltd."
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "GSTIN: 29AAKCK4821M1Z0"
+        },
+        "text": "29AAKCK4821M1Z0"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "14 Residency Road, Bengaluru 560025"
+        },
+        "text": "14 Residency Road, Bengaluru 560025"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "State: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      }
+    },
+    "derived": {
+      "gstin": "29AAKCK4821M1Z0",
+      "state_code": "29"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "Sharma Hardware Stores"
+        },
+        "text": "Sharma Hardware Stores"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "GSTIN: 29AAXPS2213L1Z0"
+        },
+        "text": "29AAXPS2213L1Z0"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "5 Avenue Road, Bengaluru 560002"
+        },
+        "text": "5 Avenue Road, Bengaluru 560002"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 13,
+          "last_line": 13,
+          "quote": "State: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      }
+    },
+    "derived": {
+      "gstin": "29AAXPS2213L1Z0",
+      "state_code": "29"
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Invoice No: KOS/2026-27/0655"
+        },
+        "text": "KOS/2026-27/0655"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Invoice Date: 02/10/2026"
+        },
+        "text": "02/10/2026"
+      },
+      "due_date": null,
+      "place_of_supply": {
+        "citation": {
+          "page": 1,
+          "first_line": 8,
+          "last_line": 8,
+          "quote": "Place of Supply: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      },
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-10-02",
+      "due_date": null,
+      "place_of_supply_code": "29"
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 22,
+          "last_line": 22,
+          "quote": "| Sub Total | 3,135.00 |"
+        },
+        "text": "3,135.00",
+        "rate": null
+      },
+      "cgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 23,
+          "last_line": 23,
+          "quote": "| CGST | 282.15 |"
+        },
+        "text": "282.15",
+        "rate": null
+      },
+      "sgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 24,
+          "last_line": 24,
+          "quote": "| SGST | 207.00 |"
+        },
+        "text": "207.00",
+        "rate": null
+      },
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 25,
+          "last_line": 25,
+          "quote": "| Grand Total | Rs. 3,624.15 |"
+        },
+        "text": "Rs. 3,624.15",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "3135.00",
+      "cgst": "282.15",
+      "sgst": "207.00",
+      "igst": null,
+      "round_off": null,
+      "total": "3624.15",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |"
+        },
+        "description": "Ball pens, blue (box of 10)",
+        "hsn_sac": "9608",
+        "quantity": "15",
+        "unit_price": "95.00",
+        "tax_rate": "18%",
+        "amount": "1,425.00"
+      },
+      "derived": {
+        "quantity": "15",
+        "unit_price": "95.00",
+        "tax_rate": "18",
+        "amount": "1425.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |"
+        },
+        "description": "Box files, foolscap",
+        "hsn_sac": "4820",
+        "quantity": "12",
+        "unit_price": "142.50",
+        "tax_rate": "18%",
+        "amount": "1,710.00"
+      },
+      "derived": {
+        "quantity": "12",
+        "unit_price": "142.50",
+        "tax_rate": "18",
+        "amount": "1710.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# TAX INVOICE",
+        "Kaveri Office Supplies Pvt. Ltd.",
+        "14 Residency Road, Bengaluru 560025",
+        "GSTIN: 29AAKCK4821M1Z0",
+        "State: Karnataka (29)",
+        "Invoice No: KOS/2026-27/0655",
+        "Invoice Date: 02/10/2026",
+        "Place of Supply: Karnataka (29)",
+        "Bill To:",
+        "Sharma Hardware Stores",
+        "5 Avenue Road, Bengaluru 560002",
+        "GSTIN: 29AAXPS2213L1Z0",
+        "State: Karnataka (29)",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |",
+        "| 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 3,135.00 |",
+        "| CGST | 282.15 |",
+        "| SGST | 207.00 |",
+        "| Grand Total | Rs. 3,624.15 |",
+        "",
+        "Thank you for your business.",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

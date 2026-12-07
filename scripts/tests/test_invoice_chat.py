@@ -1,5 +1,5 @@
 """
-The invoice pack's chat (domains/invoices/chat.py) on the chat core: one
+The invoice pack's chat (domains/finance/chat.py) on the chat core: one
 folder in reach, its tools, sums worked out by code and cited to every
 line used, the answer check holding an answer to them, the pack's refusal,
 and a question about a folder answered end to end through the store.
@@ -17,8 +17,8 @@ import llm
 from chat import engine, store
 from chat.check import ABSTENTION, check
 from conftest import ToolReply
-from domains.invoices import chat as invoice_chat
-from domains.invoices.chat import REFUSAL, InvoiceScope, scope_of
+from domains.finance import chat as invoice_chat
+from domains.finance.chat import REFUSAL, InvoiceScope, scope_of
 from test_invoice_pack import key
 from tools.answers import Session
 
@@ -49,7 +49,7 @@ def test_the_scope_is_the_folders_finished_invoices_once_each():
     scope = folder()
     assert [d.document_id for d in scope.documents] == [A, B]
     assert scope.left_out == 1
-    assert scope.domain == "invoices"
+    assert scope.domain == "finance"
     assert not invoice_chat.CHAT.names_another("Kabir Sethi's invoice", scope)
     assert scope.documents[0].describe().startswith("tax invoice, ")
 
@@ -57,7 +57,7 @@ def test_the_scope_is_the_folders_finished_invoices_once_each():
 def test_the_chat_core_picks_the_scopes_pack():
     from chat.kit import kit_of
 
-    assert kit_of(folder()) is domains.get("invoices").chat
+    assert kit_of(folder()) is domains.get("finance").chat
     assert engine.system_prompt(kit_of(folder())).startswith(
         "You answer questions about one folder of invoices"
     )
@@ -209,7 +209,7 @@ def test_a_question_about_a_folder_is_answered_through_the_store(
         )
         (turn,) = cur.fetchone()
 
-    scope = domains.get("invoices").chat.load_scope(db, case, None)
+    scope = domains.get("finance").chat.load_scope(db, case, None)
     done = invoice_chat.call(scope, "find_invoice_values", {"amount": "total"})
     result = done.structured["result"]
     cites = " ".join(f"({v['cite']})" for v in result["values"])
@@ -229,7 +229,7 @@ def test_a_question_about_a_folder_is_answered_through_the_store(
         status, stored, read, chips = cur.fetchone()
         cur.execute(
             "SELECT bool_and(prompt_hash = %s) FROM chat_model_calls WHERE turn_id = %s",
-            (engine.prompt_hash(domains.get("invoices").chat), turn),
+            (engine.prompt_hash(domains.get("finance").chat), turn),
         )
         (hashed,) = cur.fetchone()
     assert (status, stored, chips) == ("answered", answer, 2)
@@ -268,7 +268,7 @@ def test_a_sum_cited_to_one_of_its_lines_fails_the_check():
 
 
 def test_the_invoice_chat_fault_check_passes_at_its_baseline():
-    from evals import chat_faultcheck, invoice_chat_faultcheck as icf
+    from evals import chat_faultcheck, finance_chat_faultcheck as icf
 
     result = icf.run()
     baseline = json.loads(icf.BASELINE.read_text(encoding="utf-8"))
@@ -278,4 +278,4 @@ def test_the_invoice_chat_fault_check_passes_at_its_baseline():
     assert all(result.caught[f] == result.injected[f] > 0 for f in icf.FAULTS)
     # The medical pack's baseline is not this one.
     assert icf.BASELINE != chat_faultcheck.BASELINE
-    assert chat_faultcheck.main(["--pack", "invoices"]) == 0
+    assert chat_faultcheck.main(["--pack", "finance"]) == 0

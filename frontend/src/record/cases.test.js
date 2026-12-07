@@ -14,12 +14,12 @@ import {
   valueListShown,
 } from "./cases.js";
 
-const invoice = { id: "d1", case_id: "c1", domain: "invoices", original_name: "bill.pdf" };
+const invoice = { id: "d1", case_id: "c1", domain: "finance", original_name: "bill.pdf" };
 const report = { id: "d2", patient_id: "p1", domain: "medical", original_name: "cbc.pdf" };
 
 test("a document from before packs is the medical pack's", () => {
   assert.equal(domainOf({ patient_id: "p1" }), "medical");
-  assert.equal(domainOf(invoice), "invoices");
+  assert.equal(domainOf(invoice), "finance");
   assert.equal(domainOf(null), "medical");
 });
 
@@ -64,7 +64,7 @@ test("deleting asks with the folder's name and how many documents go with it", (
 });
 
 test("an invoice is offered a sign-off only when it passed every check", () => {
-  const record = { domain: "invoices", line_items: [{ provenance: { status: "low_confidence" } }] };
+  const record = { domain: "finance", line_items: [{ provenance: { status: "low_confidence" } }] };
   assert.equal(signOffOffered(invoice, "checks_passed", record), true);
   assert.equal(signOffOffered(invoice, "needs_review", record), false);
   assert.equal(signOffOffered(invoice, "checks_passed", null), false);

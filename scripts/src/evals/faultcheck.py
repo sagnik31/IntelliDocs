@@ -4,10 +4,10 @@ validators and signals on each altered copy exactly as the graph's validate
 and finish nodes do, and count how many faults reach review. No model.
 
     python -m evals.faultcheck [--out DIR] [--write-baseline]
-    python -m evals.faultcheck --pack invoices [--out DIR] [--write-baseline]
+    python -m evals.faultcheck --pack finance [--out DIR] [--write-baseline]
 
 Each domain pack has its own fault check and baseline; this module is the
-medical pack's, and `--pack invoices` runs evals/invoice_faultcheck.py.
+medical pack's, and `--pack finance` runs evals/finance_faultcheck.py.
 
 A fault is the kind of mistake a model makes when it reads or parses a
 page: a digit swapped, a decimal point moved, a unit or a range bound taken
@@ -761,12 +761,12 @@ def main(argv: list[str] | None = None) -> int:
         i = argv.index("--pack")
         pack = argv[i + 1] if i + 1 < len(argv) else ""
         del argv[i : i + 2]
-        if pack == "invoices":
-            from evals import invoice_faultcheck
+        if pack == "finance":
+            from evals import finance_faultcheck
 
-            return invoice_faultcheck.main(argv)
+            return finance_faultcheck.main(argv)
         if pack != "medical":
-            print(f"unknown pack {pack!r}: medical or invoices")
+            print(f"unknown pack {pack!r}: medical or finance")
             return 2
     parser = argparse.ArgumentParser(prog="python -m evals.faultcheck")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR / "faultcheck")

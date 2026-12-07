@@ -159,11 +159,11 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 	check("GetDocument", err)
 	_, err = s.ListPatientDocuments(ctx, org, p.ID)
 	check("ListPatientDocuments", err)
-	c, err := s.CreateCase(ctx, org, u.ID, "invoices", "Home", ev(org, u.ID, "case_created"))
+	c, err := s.CreateCase(ctx, org, u.ID, "finance", "Home", ev(org, u.ID, "case_created"))
 	check("CreateCase", err)
 	_, err = s.GetCase(ctx, org, c.ID)
 	check("GetCase", err)
-	_, err = s.ListCases(ctx, org, "invoices")
+	_, err = s.ListCases(ctx, org, "finance")
 	check("ListCases", err)
 	caseDoc, err := s.CreateDocument(ctx, org, NewDocument{CaseID: c.ID, UploadedBy: u.ID, OriginalName: "bill.pdf",
 		ContentType: "application/pdf", StoragePath: "bill.pdf", SHA256: strings.Repeat("1", 64)}, ev(org, u.ID, "document_uploaded"))

@@ -268,7 +268,7 @@ func TestCancelAndDelete(t *testing.T) {
 func TestAQuestionAboutACaseIsScopedAndAuditedAgainstTheCase(t *testing.T) {
 	e := newTestEnv(t)
 	userID, session := e.login("asker@hospital.test")
-	rec := e.postJSON("/cases", session, map[string]any{"domain": "invoices", "name": "Office"})
+	rec := e.postJSON("/cases", session, map[string]any{"domain": "finance", "name": "Office"})
 	c := decodeJSON[db.Case](t, rec)
 	path := "/cases/" + c.ID + "/chat"
 
@@ -311,7 +311,7 @@ func TestAQuestionAboutACaseIsScopedAndAuditedAgainstTheCase(t *testing.T) {
 	}
 
 	// Another organisation's case, and a deleted case, are not found.
-	elsewhere, _ := e.store.CreateCase(t.Context(), "org-2", "", "invoices", "Theirs", nil)
+	elsewhere, _ := e.store.CreateCase(t.Context(), "org-2", "", "finance", "Theirs", nil)
 	if rec := e.postJSON("/cases/"+elsewhere.ID+"/chat", session, map[string]any{"question": "x"}); rec.Code != http.StatusNotFound {
 		t.Errorf("another organisation's case: %d", rec.Code)
 	}

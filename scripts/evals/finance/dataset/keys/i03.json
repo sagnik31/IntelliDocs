@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "i03",
+    "type": "tax_invoice",
+    "has_text_layer": true
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Nimbus Cloud Services LLP"
+        },
+        "text": "Nimbus Cloud Services LLP"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "GSTIN: 07AATFN9154H1ZN"
+        },
+        "text": "07AATFN9154H1ZN"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "Unit 402, Nehru Place, New Delhi 110019"
+        },
+        "text": "Unit 402, Nehru Place, New Delhi 110019"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "State: Delhi (07)"
+        },
+        "text": "Delhi (07)"
+      }
+    },
+    "derived": {
+      "gstin": "07AATFN9154H1ZN",
+      "state_code": "07"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "Sharma Hardware Stores"
+        },
+        "text": "Sharma Hardware Stores"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 13,
+          "last_line": 13,
+          "quote": "GSTIN: 29AAXPS2213L1Z0"
+        },
+        "text": "29AAXPS2213L1Z0"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "5 Avenue Road, Bengaluru 560002"
+        },
+        "text": "5 Avenue Road, Bengaluru 560002"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 14,
+          "last_line": 14,
+          "quote": "State: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      }
+    },
+    "derived": {
+      "gstin": "29AAXPS2213L1Z0",
+      "state_code": "29"
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Invoice No: NCS/INV/2026/1187"
+        },
+        "text": "NCS/INV/2026/1187"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Invoice Date: 01/06/2026"
+        },
+        "text": "01/06/2026"
+      },
+      "due_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 8,
+          "last_line": 8,
+          "quote": "Due Date: 15/06/2026"
+        },
+        "text": "15/06/2026"
+      },
+      "place_of_supply": {
+        "citation": {
+          "page": 1,
+          "first_line": 9,
+          "last_line": 9,
+          "quote": "Place of Supply: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      },
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-06-01",
+      "due_date": "2026-06-15",
+      "place_of_supply_code": "29"
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 23,
+          "last_line": 23,
+          "quote": "| Sub Total | 3,400.00 |"
+        },
+        "text": "3,400.00",
+        "rate": null
+      },
+      "cgst": null,
+      "sgst": null,
+      "igst": {
+        "citation": {
+          "page": 1,
+          "first_line": 24,
+          "last_line": 24,
+          "quote": "| IGST | 612.00 |"
+        },
+        "text": "612.00",
+        "rate": null
+      },
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 25,
+          "last_line": 25,
+          "quote": "| Grand Total | Rs. 4,012.00 |"
+        },
+        "text": "Rs. 4,012.00",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "3400.00",
+      "cgst": null,
+      "sgst": null,
+      "igst": "612.00",
+      "round_off": null,
+      "total": "4012.00",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| 1 | Cloud backup, 500 GB, June 2026 | 998315 | 1 | 2,400.00 | 18% | 2,400.00 |"
+        },
+        "description": "Cloud backup, 500 GB, June 2026",
+        "hsn_sac": "998315",
+        "quantity": "1",
+        "unit_price": "2,400.00",
+        "tax_rate": "18%",
+        "amount": "2,400.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "2400.00",
+        "tax_rate": "18",
+        "amount": "2400.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| 2 | Email accounts (per user per month) | 998315 | 8 | 125.00 | 18% | 1,000.00 |"
+        },
+        "description": "Email accounts (per user per month)",
+        "hsn_sac": "998315",
+        "quantity": "8",
+        "unit_price": "125.00",
+        "tax_rate": "18%",
+        "amount": "1,000.00"
+      },
+      "derived": {
+        "quantity": "8",
+        "unit_price": "125.00",
+        "tax_rate": "18",
+        "amount": "1000.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# TAX INVOICE",
+        "Nimbus Cloud Services LLP",
+        "Unit 402, Nehru Place, New Delhi 110019",
+        "GSTIN: 07AATFN9154H1ZN",
+        "State: Delhi (07)",
+        "Invoice No: NCS/INV/2026/1187",
+        "Invoice Date: 01/06/2026",
+        "Due Date: 15/06/2026",
+        "Place of Supply: Karnataka (29)",
+        "Bill To:",
+        "Sharma Hardware Stores",
+        "5 Avenue Road, Bengaluru 560002",
+        "GSTIN: 29AAXPS2213L1Z0",
+        "State: Karnataka (29)",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | Cloud backup, 500 GB, June 2026 | 998315 | 1 | 2,400.00 | 18% | 2,400.00 |",
+        "| 2 | Email accounts (per user per month) | 998315 | 8 | 125.00 | 18% | 1,000.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 3,400.00 |",
+        "| IGST | 612.00 |",
+        "| Grand Total | Rs. 4,012.00 |",
+        "",
+        "Thank you for your business.",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

@@ -51,7 +51,7 @@ function Nav() {
           )}
           {can(user, PERM.caseRead) && (
             <Link to="/folders" className="hover:underline">
-              Invoices
+              Finance
             </Link>
           )}
           {can(user, PERM.documentRead) && (

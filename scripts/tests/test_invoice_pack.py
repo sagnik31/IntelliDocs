@@ -1,5 +1,5 @@
 """
-The invoice pack (domains/invoices/): what code derives from printed
+The invoice pack (domains/finance/): what code derives from printed
 text, the checks, the signals, the page, the synthetic dataset and its
 fault check, and a whole run of the graph on an invoice with the fake
 model client.
@@ -14,11 +14,11 @@ import pytest
 import domains
 import llm
 from dataset import invoices as invoice_dataset
-from domains.invoices import classify, derive, signals
-from domains.invoices.build import build_record
-from domains.invoices.pack import PACK
-from domains.invoices.record import InvoiceParse, InvoiceRecord, InvoiceType
-from domains.invoices.validators import (
+from domains.finance import classify, derive, signals
+from domains.finance.build import build_record
+from domains.finance.pack import PACK
+from domains.finance.record import InvoiceParse, InvoiceRecord, InvoiceType
+from domains.finance.validators import (
     InvoiceCheck,
     InvoicePeer,
     computed_total,
@@ -26,8 +26,8 @@ from domains.invoices.validators import (
     peer_of,
     validate,
 )
-from domains.invoices.views import TEXT, citation_text, document_html
-from evals import invoice_faultcheck as faultcheck
+from domains.finance.views import TEXT, citation_text, document_html
+from evals import finance_faultcheck as faultcheck
 from record.common import ItemStatus, Provenance
 from tools import invoke
 from tools.base import ToolSource
@@ -236,7 +236,7 @@ def test_an_unparsed_document_shows_its_pages():
 # The pack, its schemas and prompts
 # -------------------------------------------------------------------
 def test_the_pack_is_registered_with_its_prompts():
-    assert domains.get("invoices") is PACK
+    assert domains.get("finance") is PACK
     for name, path in PACK.prompt_files.items():
         assert path.read_text(encoding="utf-8").strip(), name
     assert set(PACK.parse_prompts) == set(PACK.parse_models)
@@ -315,7 +315,7 @@ def test_an_invoice_runs_through_the_graph_with_its_pack(db, model_client, monke
         document_id,
         file_path=str(invoice_dataset.DATASET_DIR / DOCS["i01"]["file"]),
         uploaded_by="Dr Test",
-        domain="invoices",
+        domain="finance",
     )
     model_client.replies[llm.PRIMARY_MODEL] = [
         *("\n".join(p.lines) for p in record.pages),
@@ -342,7 +342,7 @@ def test_an_invoice_runs_through_the_graph_with_its_pack(db, model_client, monke
             "SELECT pack, pack_version FROM pipeline_runs WHERE document_id = %s",
             (document_id,),
         )
-        assert cur.fetchall() == [("invoices", PACK.version)]
+        assert cur.fetchall() == [("finance", PACK.version)]
 
 
 # -------------------------------------------------------------------
@@ -371,7 +371,7 @@ def test_a_case_document_is_read_by_its_case_pack_with_its_peers(db):
 
     assert jobs.enqueue(db, document_id) == "queued"
     state = jobs._document_state(db, document_id)
-    assert state["domain"] == "invoices"
+    assert state["domain"] == "finance"
     assert state["expected_patient"] is None
     # Only the same folder's live invoices are compared with it.
     assert [p.document_id for p in state["case_peers"]] == [earlier]

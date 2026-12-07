@@ -131,7 +131,7 @@ test("a poll that fails for good says whether the question is gone or lost", () 
   assert.match(OUTCOMES.lost, /^Lost track of this question\./);
 });
 
-test("a folder's panel speaks of its invoices, with the invoice pack's refusal", () => {
+test("a folder's panel speaks of its invoices, with the finance pack's refusal", () => {
   const folder = chatWords({ caseId: "c1" });
   assert.match(folder.open, /folder's invoices/);
   assert.equal(folder.refused, "I only report what the invoices say, and can't give tax, legal or financial advice.");

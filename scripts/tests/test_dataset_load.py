@@ -184,12 +184,12 @@ class FakeFolders(FakeBackend):
         if path == "/cases" and signed_in:
             self.requests.append(request)
             if request.method == "GET":
-                assert request.url.params["domain"] == "invoices"
+                assert request.url.params["domain"] == "finance"
                 return httpx.Response(
                     200, json=[{"id": i, "name": n} for n, i in self.cases.items()]
                 )
             body = json.loads(request.content)
-            assert body["domain"] == "invoices"
+            assert body["domain"] == "finance"
             self.cases[body["name"]] = f"case-{len(self.cases) + 1}"
             return httpx.Response(201, json={"id": self.cases[body["name"]]})
         if path.startswith("/cases/") and path.endswith("/documents") and signed_in:
@@ -203,7 +203,7 @@ class FakeFolders(FakeBackend):
 def test_the_invoices_go_to_their_folders_made_once():
     folders, uploads = load.invoice_plan()
     backend = FakeFolders(existing={folders["sharma"]["name"]: "case-old"})
-    created = load.load(client_for(backend), PASSWORD, pack="invoices")
+    created = load.load(client_for(backend), PASSWORD, pack="finance")
     assert list(created) == [u.document for u in uploads]
     assert set(backend.cases) == {f["name"] for f in folders.values()}
     assert len(backend.cases) == len(folders)  # the existing folder reused

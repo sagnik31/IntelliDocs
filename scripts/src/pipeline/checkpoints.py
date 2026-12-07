@@ -24,7 +24,9 @@ import psycopg
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from psycopg.rows import dict_row
+from pydantic import BaseModel
 
+import domains
 import settings
 
 from pipeline.state import checkpoint_types
@@ -40,6 +42,9 @@ LEGACY_MODULES = {
     "record.printed": "domains.medical.record.printed",
     "validators.findings": "domains.medical.validators.findings",
     "validators.patient": "domains.medical.validators.patient",
+    # The finance pack was named invoices before (docs/adr/0018-domain-packs.md).
+    "domains.invoices.record": "domains.finance.record",
+    "domains.invoices.validators": "domains.finance.validators",
 }
 # Classes that moved on into the core: (old module, class) -> new module.
 LEGACY_CORE = {
@@ -91,10 +96,41 @@ def legacy_types(current: list[tuple[str, str]]) -> list[tuple[str, str]]:
     return found
 
 
+class _Serializer(JsonPlusSerializer):
+    """
+    LangGraph's serializer, with a record saved under a pack's earlier
+    name (domains.LEGACY_NAMES) given the pack's name now, so a resumed
+    run stores what the pack reads.
+    """
+
+    def loads_typed(self, data):
+        return renamed(super().loads_typed(data))
+
+
+def renamed(value):
+    """
+    `value` with every model saved under a legacy `domain` built again
+    under the pack's name now. Such a model failed its own validation when
+    it was read (the old name is not its domain), so it came back
+    unvalidated, its nested models as plain data; building it again
+    validates them.
+    """
+    if isinstance(value, BaseModel):
+        old = getattr(value, "domain", None)
+        if isinstance(old, str) and old in domains.LEGACY_NAMES:
+            return type(value)(**{**dict(value), "domain": domains.LEGACY_NAMES[old]})
+        return value
+    if isinstance(value, dict):
+        return {k: renamed(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [renamed(v) for v in value]
+    return value
+
+
 def serializer() -> JsonPlusSerializer:
     """LangGraph's serializer, restoring only the state's own types."""
     current = checkpoint_types()
-    return JsonPlusSerializer(
+    return _Serializer(
         allowed_msgpack_modules=sorted({*current, *legacy_types(current)})
     )
 

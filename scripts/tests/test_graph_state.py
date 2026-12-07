@@ -151,12 +151,12 @@ def test_the_allowlist_covers_every_packs_state():
     types = set(checkpoint_types())
 
     assert {
-        ("domains.invoices.record", "InvoiceParse"),
-        ("domains.invoices.record", "InvoiceRecord"),
-        ("domains.invoices.record", "InvoiceType"),
-        ("domains.invoices.record", "PrintedAmount"),
-        ("domains.invoices.validators", "InvoiceFinding"),
-        ("domains.invoices.validators", "InvoicePeer"),
+        ("domains.finance.record", "InvoiceParse"),
+        ("domains.finance.record", "InvoiceRecord"),
+        ("domains.finance.record", "InvoiceType"),
+        ("domains.finance.record", "PrintedAmount"),
+        ("domains.finance.validators", "InvoiceFinding"),
+        ("domains.finance.validators", "InvoicePeer"),
     } <= types
 
 
@@ -183,6 +183,58 @@ def test_a_checkpoint_saved_before_the_medical_pack_still_restores():
     # Only the module names are mapped: the old packages can't be imported.
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("validators")
+
+
+def test_a_checkpoint_saved_under_the_invoice_pack_name_still_restores():
+    """
+    The finance pack was released as the invoice pack: a run saved then
+    names its classes under domains.invoices and its domain "invoices".
+    The reader resolves the old module names, gives the restored record
+    the pack's name now, and the state's old domain still picks the pack.
+    """
+    import domains
+    from evals import finance_faultcheck as finance
+
+    serde = checkpoints.serializer()
+    allowed = set(serde._allowed_msgpack_modules)
+    for old, name in [
+        ("domains.invoices.record", "InvoiceRecord"),
+        ("domains.invoices.record", "InvoiceParse"),
+        ("domains.invoices.validators", "InvoiceFinding"),
+        ("domains.invoices.validators", "InvoicePeer"),
+    ]:
+        assert (old, name) in allowed
+        assert hasattr(importlib.import_module(old), name), (old, name)
+
+    record = finance.answer_key(next(iter(finance.documents())))
+    # What an earlier build wrote: its classes under the old module, and
+    # the old domain.
+    module = importlib.import_module("domains.finance.record")
+    classes = [
+        c
+        for c in vars(module).values()
+        if isinstance(c, type) and c.__module__ == module.__name__
+    ]
+    try:
+        for c in classes:
+            c.__module__ = "domains.invoices.record"
+        kind, old = serde.dumps_typed(
+            {"record": record.model_copy(update={"domain": "invoices"})}
+        )
+    finally:
+        for c in classes:
+            c.__module__ = module.__name__
+    assert b"domains.invoices.record" in old and b"domains.finance" not in old
+
+    back = serde.loads_typed((kind, old))["record"]
+
+    assert type(back) is type(record)
+    assert back.domain == "finance"
+    assert type(back.pages[0]) is type(record.pages[0])
+    assert back.model_dump(mode="json") == record.model_dump(mode="json")
+    assert domains.of_state({"domain": "invoices"}) is domains.get("finance")
+    with pytest.raises(KeyError):
+        domains.get("invoices")
 
 
 def test_every_allowed_type_exists():

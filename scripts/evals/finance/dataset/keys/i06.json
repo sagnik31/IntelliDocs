@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "i06",
+    "type": "receipt",
+    "has_text_layer": true
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 1,
+          "last_line": 1,
+          "quote": "# Annapurna Caterers"
+        },
+        "text": "Annapurna Caterers"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "GSTIN: 29ACVPA7741F1ZA"
+        },
+        "text": "29ACVPA7741F1ZA"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004"
+        },
+        "text": "51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004"
+      },
+      "state": null
+    },
+    "derived": {
+      "gstin": "29ACVPA7741F1ZA",
+      "state_code": "29"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": null,
+      "gstin": null,
+      "address": null,
+      "state": null
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": null
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "Bill No: AC/5521"
+        },
+        "text": "AC/5521"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Date: 21/07/2026"
+        },
+        "text": "21/07/2026"
+      },
+      "due_date": null,
+      "place_of_supply": null,
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-07-21",
+      "due_date": null,
+      "place_of_supply_code": null
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 16,
+          "last_line": 16,
+          "quote": "| Sub Total | 1,120.00 |"
+        },
+        "text": "1,120.00",
+        "rate": null
+      },
+      "cgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| CGST @ 2.5% | 28.00 |"
+        },
+        "text": "28.00",
+        "rate": "2.5%"
+      },
+      "sgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| SGST @ 2.5% | 28.00 |"
+        },
+        "text": "28.00",
+        "rate": "2.5%"
+      },
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| Grand Total | Rs. 1,176.00 |"
+        },
+        "text": "Rs. 1,176.00",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "1120.00",
+      "cgst": "28.00",
+      "sgst": "28.00",
+      "igst": null,
+      "round_off": null,
+      "total": "1176.00",
+      "cess": null,
+      "cgst_rate": "2.5",
+      "sgst_rate": "2.5",
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "| 1 | Veg thali | 4 | 180.00 | 720.00 |"
+        },
+        "description": "Veg thali",
+        "hsn_sac": null,
+        "quantity": "4",
+        "unit_price": "180.00",
+        "tax_rate": null,
+        "amount": "720.00"
+      },
+      "derived": {
+        "quantity": "4",
+        "unit_price": "180.00",
+        "tax_rate": null,
+        "amount": "720.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "| 2 | Masala dosa | 2 | 95.00 | 190.00 |"
+        },
+        "description": "Masala dosa",
+        "hsn_sac": null,
+        "quantity": "2",
+        "unit_price": "95.00",
+        "tax_rate": null,
+        "amount": "190.00"
+      },
+      "derived": {
+        "quantity": "2",
+        "unit_price": "95.00",
+        "tax_rate": null,
+        "amount": "190.00"
+      }
+    },
+    {
+      "id": "line-3",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "| 3 | Filter coffee | 6 | 35.00 | 210.00 |"
+        },
+        "description": "Filter coffee",
+        "hsn_sac": null,
+        "quantity": "6",
+        "unit_price": "35.00",
+        "tax_rate": null,
+        "amount": "210.00"
+      },
+      "derived": {
+        "quantity": "6",
+        "unit_price": "35.00",
+        "tax_rate": null,
+        "amount": "210.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# Annapurna Caterers",
+        "51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004",
+        "GSTIN: 29ACVPA7741F1ZA",
+        "CASH RECEIPT",
+        "Bill No: AC/5521",
+        "Date: 21/07/2026",
+        "",
+        "| # | Description | Qty | Rate | Amount |",
+        "| --- | --- | --- | --- | --- |",
+        "| 1 | Veg thali | 4 | 180.00 | 720.00 |",
+        "| 2 | Masala dosa | 2 | 95.00 | 190.00 |",
+        "| 3 | Filter coffee | 6 | 35.00 | 210.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 1,120.00 |",
+        "| CGST @ 2.5% | 28.00 |",
+        "| SGST @ 2.5% | 28.00 |",
+        "| Grand Total | Rs. 1,176.00 |",
+        "",
+        "Paid by: UPI",
+        "",
+        "Thank you, visit again!",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

@@ -6,8 +6,8 @@ before anything is shown. No model.
 
     python -m evals.chat_faultcheck [--write-baseline]
 
-This is the medical pack's; `--pack invoices` runs the invoice pack's,
-evals/invoice_chat_faultcheck.py, against its own baseline.
+This is the medical pack's; `--pack finance` runs the invoice pack's,
+evals/finance_chat_faultcheck.py, against its own baseline.
 
 Each patient of the dataset is one scope, its documents as the chat would
 see them. For each result with a number, `find_values` is called for its
@@ -243,7 +243,7 @@ def baseline_of(result: Result) -> dict[str, dict]:
 
 def gate(result: Result, baseline: dict[str, dict], faults=FAULTS) -> list[str]:
     """Why the check fails, or nothing when it passes. faults are the
-    pack's own (evals/invoice_chat_faultcheck.py has the invoice pack's)."""
+    pack's own (evals/finance_chat_faultcheck.py has the invoice pack's)."""
     failures = [f"clean answer failed: {w}" for w in result.clean_failed]
     if not result.clean:
         failures.append("no clean answers were built")
@@ -270,13 +270,13 @@ def gate(result: Result, baseline: dict[str, dict], faults=FAULTS) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.chat_faultcheck")
-    parser.add_argument("--pack", choices=("medical", "invoices"), default="medical")
+    parser.add_argument("--pack", choices=("medical", "finance"), default="medical")
     parser.add_argument("--write-baseline", action="store_true")
     args = parser.parse_args(argv)
-    if args.pack == "invoices":
-        from evals import invoice_chat_faultcheck
+    if args.pack == "finance":
+        from evals import finance_chat_faultcheck
 
-        return invoice_chat_faultcheck.main(argv)
+        return finance_chat_faultcheck.main(argv)
     result = run()
     print(f"clean answers: {result.clean}, failed: {len(result.clean_failed)}")
     for fault in FAULTS:

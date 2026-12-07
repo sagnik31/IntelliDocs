@@ -1146,8 +1146,8 @@
       "type": "integer"
     },
     "domain": {
-      "const": "invoices",
-      "default": "invoices",
+      "const": "finance",
+      "default": "finance",
       "title": "Domain",
       "type": "string"
     },

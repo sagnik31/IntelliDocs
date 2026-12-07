@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "i10",
+    "type": "tax_invoice",
+    "has_text_layer": true
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Mysore Electricals & Hardware"
+        },
+        "text": "Mysore Electricals & Hardware"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "GSTIN: 29AAOPM1185C1ZL"
+        },
+        "text": "29AAOPM1185C1ZL"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "88 Sayyaji Rao Road, Mysuru 570001"
+        },
+        "text": "88 Sayyaji Rao Road, Mysuru 570001"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "State: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      }
+    },
+    "derived": {
+      "gstin": "29AAOPM1185C1ZL",
+      "state_code": "29"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "Sharma Hardware Stores"
+        },
+        "text": "Sharma Hardware Stores"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "GSTIN: 29AAXPS2213L1Z0"
+        },
+        "text": "29AAXPS2213L1Z0"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "5 Avenue Road, Bengaluru 560002"
+        },
+        "text": "5 Avenue Road, Bengaluru 560002"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 13,
+          "last_line": 13,
+          "quote": "State: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      }
+    },
+    "derived": {
+      "gstin": "29AAXPS2213L1Z0",
+      "state_code": "29"
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Invoice No: MEH/26/0802"
+        },
+        "text": "MEH/26/0802"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Invoice Date: 26/08/2026"
+        },
+        "text": "26/08/2026"
+      },
+      "due_date": null,
+      "place_of_supply": {
+        "citation": {
+          "page": 1,
+          "first_line": 8,
+          "last_line": 8,
+          "quote": "Place of Supply: Karnataka (29)"
+        },
+        "text": "Karnataka (29)"
+      },
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-08-26",
+      "due_date": null,
+      "place_of_supply_code": "29"
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 22,
+          "last_line": 22,
+          "quote": "| Sub Total | 5,140.00 |"
+        },
+        "text": "5,140.00",
+        "rate": null
+      },
+      "cgst": null,
+      "sgst": null,
+      "igst": {
+        "citation": {
+          "page": 1,
+          "first_line": 23,
+          "last_line": 23,
+          "quote": "| IGST | 925.20 |"
+        },
+        "text": "925.20",
+        "rate": null
+      },
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 24,
+          "last_line": 24,
+          "quote": "| Grand Total | Rs. 6,065.20 |"
+        },
+        "text": "Rs. 6,065.20",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "5140.00",
+      "cgst": null,
+      "sgst": null,
+      "igst": "925.20",
+      "round_off": null,
+      "total": "6065.20",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| 1 | PVC conduit pipe 20 mm (3 m) | 3917 | 50 | 72.00 | 18% | 3,600.00 |"
+        },
+        "description": "PVC conduit pipe 20 mm (3 m)",
+        "hsn_sac": "3917",
+        "quantity": "50",
+        "unit_price": "72.00",
+        "tax_rate": "18%",
+        "amount": "3,600.00"
+      },
+      "derived": {
+        "quantity": "50",
+        "unit_price": "72.00",
+        "tax_rate": "18",
+        "amount": "3600.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| 2 | Modular switch 6A | 8536 | 40 | 38.50 | 18% | 1,540.00 |"
+        },
+        "description": "Modular switch 6A",
+        "hsn_sac": "8536",
+        "quantity": "40",
+        "unit_price": "38.50",
+        "tax_rate": "18%",
+        "amount": "1,540.00"
+      },
+      "derived": {
+        "quantity": "40",
+        "unit_price": "38.50",
+        "tax_rate": "18",
+        "amount": "1540.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# TAX INVOICE",
+        "Mysore Electricals & Hardware",
+        "88 Sayyaji Rao Road, Mysuru 570001",
+        "GSTIN: 29AAOPM1185C1ZL",
+        "State: Karnataka (29)",
+        "Invoice No: MEH/26/0802",
+        "Invoice Date: 26/08/2026",
+        "Place of Supply: Karnataka (29)",
+        "Bill To:",
+        "Sharma Hardware Stores",
+        "5 Avenue Road, Bengaluru 560002",
+        "GSTIN: 29AAXPS2213L1Z0",
+        "State: Karnataka (29)",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | PVC conduit pipe 20 mm (3 m) | 3917 | 50 | 72.00 | 18% | 3,600.00 |",
+        "| 2 | Modular switch 6A | 8536 | 40 | 38.50 | 18% | 1,540.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 5,140.00 |",
+        "| IGST | 925.20 |",
+        "| Grand Total | Rs. 6,065.20 |",
+        "",
+        "Thank you for your business.",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

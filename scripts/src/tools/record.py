@@ -24,7 +24,7 @@ GROUPS = {
     "encounters": "encounter",
     "imaging_findings": "imaging_finding",
 }
-# An invoice record's item group (domains/invoices/record.py). The tools'
+# An invoice record's item group (domains/finance/record.py). The tools'
 # descriptions keep the medical kinds, as the models were shown them.
 INVOICE_GROUPS = {"line_items": "line_item"}
 # The field that names an item, per kind, for the list.
@@ -32,7 +32,7 @@ NAME_FIELDS = ("test_name", "name", "text", "finding", "kind", "description")
 
 
 def _groups(record) -> dict[str, str]:
-    return INVOICE_GROUPS if getattr(record, "domain", None) == "invoices" else GROUPS
+    return INVOICE_GROUPS if getattr(record, "domain", None) == "finance" else GROUPS
 
 
 def _items(record: DocumentRecord):

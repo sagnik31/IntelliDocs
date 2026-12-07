@@ -181,16 +181,16 @@ CREATE TABLE patient_summaries (
 -- Cases of the domain packs other than the medical one
 -- -------------------------------------------------------------------
 -- A case is what a pack's documents are uploaded to: a folder of invoices
--- for the invoice pack. A patient stays the medical pack's case, in its own
--- table. The case's domain chooses the pack that reads its documents, and
--- is fixed when it is created. Deleting a case is soft, as deleting a
--- patient is, and takes its documents with it. Its name is the owner's
+-- and receipts for the finance pack. A patient stays the medical pack's
+-- case, in its own table. The case's domain chooses the pack that reads
+-- its documents, and is fixed when it is created. Deleting a case is soft,
+-- as deleting a patient is, and takes its documents with it. Its name is the owner's
 -- words: like a patient's, it stays out of logs and audit details.
 -- See docs/adr/0018-domain-packs.md.
 CREATE TABLE cases (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id      uuid NOT NULL REFERENCES organizations (id),
-    domain      text NOT NULL CHECK (domain IN ('invoices')),
+    domain      text NOT NULL CHECK (domain IN ('finance')),
     name        text NOT NULL CHECK (name <> '' AND name = btrim(name) AND length(name) <= 200),
     created_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
     created_at  timestamptz NOT NULL DEFAULT now(),

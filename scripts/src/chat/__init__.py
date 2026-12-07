@@ -21,6 +21,6 @@ ever stored as an answer.
 
 Each pack's chat is its own module: the medical pack's (a patient's
 records) is domains/medical/chat/, the invoice pack's (a folder's) is
-domains/invoices/chat.py. See docs/adr/0018-domain-packs.md and
+domains/finance/chat.py. See docs/adr/0018-domain-packs.md and
 docs/adr/0017-questions-on-a-patients-records.md.
 """

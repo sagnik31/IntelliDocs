@@ -4,7 +4,7 @@
 
 Patients arrive with a folder of reports from different laboratories, in different layouts, often photographed on a phone. Before a consultation a doctor has minutes to find the latest haemoglobin, what was prescribed last time and what changed. Med-Sum reads those documents for them. A local vision-language model transcribes every page and fills in a schema for the document's type. Deterministic code then derives numbers, ranges, flags and dates, checks every value against the page it came from, and sends anything it can't confirm to a clinician's review. Each document's page and the patient's cumulative summary are built by code from those records, so every value shown is printed on a document and cites the page and lines where.
 
-Under the medical app is one domain-free agentic core: the graph, every model call, durable runs, the citation model, the checks' routing, the tool layer, the chat and the eval harness. What a kind of document means is a *domain pack* the core loads ([ADR 0018](docs/adr/0018-domain-packs.md)). Medicine is the first pack. The second reads Indian GST tax invoices and receipts into folders, checks their arithmetic and GST rules in code and answers questions about a folder with sums worked out by code ([Invoices](docs/invoices.md)). It shows that the core's rules are not medical ones.
+Under the medical app is one domain-free agentic core: the graph, every model call, durable runs, the citation model, the checks' routing, the tool layer, the chat and the eval harness. What a kind of document means is a *domain pack* the core loads ([ADR 0018](docs/adr/0018-domain-packs.md)). Medicine is the first pack. The second, finance, reads Indian GST tax invoices and receipts into folders, checks their arithmetic and GST rules in code and answers questions about a folder with sums worked out by code ([Finance](docs/finance.md)). It shows that the core's rules are not medical ones.
 
 By default, all model inference runs on the hospital's own machine through [Ollama](https://ollama.com), so documents never leave it. For synthetic documents only, such as the eval dataset, a model can also run on an OpenAI-compatible server or a free hosted tier (NVIDIA NIM, Mistral, Gemini), for testing on hardware too slow to run the evals; a real document is never sent to a cloud model.
 
@@ -126,7 +126,7 @@ For one person on one Windows computer there is an installer (on the [releases p
 | [Where patient data goes](docs/data-and-threats.md) | Data flow, what is protected, the threat model |
 | [Setup and configuration](docs/setup.md) | Installation, every setting, the least-privilege database roles |
 | [Windows desktop app](docs/desktop.md) | The installer: requirements, install, data folder, upgrades and backups, uninstall, building it |
-| [Invoices](docs/invoices.md) | The second domain pack: what it reads, derives and checks, its folders, screens, chat and fault checks |
+| [Finance](docs/finance.md) | The second domain pack: what it reads, derives and checks, its folders, screens, chat and fault checks |
 | [API and MCP server](docs/api.md) | REST routes, internal routes, the MCP server's tools and how to connect a client |
 | [Development](docs/development.md) | Repository layout, checks and tests, the synthetic dataset, the evals |
 | [Live eval results](docs/eval-results.md) | Every live eval on both models, side by side, and what they show |
@@ -139,7 +139,7 @@ For one person on one Windows computer there is an installer (on the [releases p
 
 - A full live eval run under the current checks (so far measured by a replay, with the 13 changed recordings re-recorded), the reasoning stage and the overview included; then, if the checks still aren't enough, a larger model for parsing, of a size a hospital could run locally, measured first at a free hosted tier
 - The MCP client eval
-- The invoice pack's first live run: recorded replies for its prompts and its chat, then review of an invoice's values in the app
+- The finance pack's first live run: recorded replies for its prompts and its chat, then review of an invoice's values in the app
 - A recorded walk-through of the app
 - A clinical pilot on a hospital's own documents, after the deployment work it needs (encryption at rest, TLS, single sign-on, integration with hospital systems)
 

@@ -10,7 +10,7 @@ import (
 
 // Case maps to the `cases` table: what a domain pack's documents are
 // uploaded to, other than the medical pack's patients (a folder of
-// invoices for the invoice pack). Its domain is chosen when it is created
+// invoices for the finance pack). Its domain is chosen when it is created
 // and picks the pack that reads its documents. Every method takes the
 // caller's organisation and filters on it in SQL, so another
 // organisation's case is not found. See docs/adr/0018-domain-packs.md.
@@ -30,7 +30,7 @@ type Case struct {
 
 // CaseDomains are the domains a case can have: every pack but the
 // medical one, whose cases are patients (db/schema.sql checks the same).
-var CaseDomains = []string{"invoices"}
+var CaseDomains = []string{"finance"}
 
 // KnownCaseDomain reports whether a case can have this domain.
 func KnownCaseDomain(domain string) bool {

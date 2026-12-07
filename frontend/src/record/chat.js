@@ -24,8 +24,8 @@ export const OUTCOMES = {
 };
 
 // The panel's words for what it is asked about: a patient's records, or a
-// folder of invoices (a case of the invoice pack). The refusal is the
-// pack's fixed sentence (scripts/src/domains/invoices/chat.py), shown for
+// folder of invoices (a case of the finance pack). The refusal is the
+// pack's fixed sentence (scripts/src/domains/finance/chat.py), shown for
 // a question code refused. See docs/adr/0018-domain-packs.md.
 const WORDS = {
   patient: {

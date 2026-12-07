@@ -52,7 +52,7 @@ def add_patient(
 
 
 def add_case(
-    db, email: str = "clinician@hospital.test", *, domain: str = "invoices"
+    db, email: str = "clinician@hospital.test", *, domain: str = "finance"
 ) -> str:
     """
     A case of another domain pack (a folder of invoices) in the test

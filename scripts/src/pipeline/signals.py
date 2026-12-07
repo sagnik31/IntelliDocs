@@ -12,7 +12,7 @@ each with an id, what kind it is, and the reason a reviewer reads.
 There is one table for every pack, so a signal's id names one reason
 everywhere. Which hits a run raises, and how a record is marked with
 them, is each pack's (its collect_signals and apply_signals:
-domains/medical/signals.py, domains/invoices/signals.py). A hit's level
+domains/medical/signals.py, domains/finance/signals.py). A hit's level
 follows what it is on: an item id is a field-level hit on that item, a
 part of the record (for the medical pack, "patient", the printed patient
 details) one on that part, and "document" or no item one on the document

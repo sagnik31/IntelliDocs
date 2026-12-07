@@ -27,7 +27,7 @@ def test_the_union_lists_every_packs_parse_models_in_registry_order():
 
 def _parses():
     from dataset_records import PARSED_IDS, key, parse_of
-    from evals import invoice_faultcheck as invoices
+    from evals import finance_faultcheck as invoices
 
     found = {}
     for doc_id in PARSED_IDS:

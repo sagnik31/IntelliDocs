@@ -225,7 +225,7 @@ export function uploadDocument(patientId, file) {
 }
 
 // Cases of the domain packs other than the medical one: a folder of
-// invoices is a case of the "invoices" domain (docs/adr/0018-domain-packs.md).
+// invoices is a case of the "finance" domain (docs/adr/0018-domain-packs.md).
 export function fetchCases(domain) {
   return apiRequest(`/cases?domain=${enc(domain)}`);
 }
