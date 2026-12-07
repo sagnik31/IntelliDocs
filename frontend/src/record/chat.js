@@ -23,10 +23,23 @@ export const OUTCOMES = {
   lost: "Lost track of this question. Open the conversation again to see whether it was answered.",
 };
 
+// What a cited value's review state says, by who reviews it: a clinician
+// for a patient's records, a reviewer for a folder's invoices.
+function reviewWords(who) {
+  return {
+    corrected: `corrected by ${who}`,
+    confirmed: `confirmed by ${who}`,
+    awaiting: "awaiting review",
+    signed_off: `signed off by ${who}`,
+    unread: "read by no person",
+  };
+}
+
 // The panel's words for what it is asked about: a patient's records, or a
 // folder of invoices (a case of the finance pack). The refusal is the
 // pack's fixed sentence (scripts/src/domains/finance/chat.py), shown for
-// a question code refused. See docs/adr/0018-domain-packs.md.
+// a question code refused. Medical screens keep the clinical words; an
+// invoice's say "reviewer". See docs/adr/0018-domain-packs.md.
 const WORDS = {
   patient: {
     open: "Ask about this patient's records",
@@ -34,6 +47,8 @@ const WORDS = {
     onDocument: "Ask about this document or the patient's other records",
     footer: FOOTER,
     refused: OUTCOMES.refused,
+    review: reviewWords("a clinician"),
+    documents: "of the patient's documents",
   },
   folder: {
     open: "Ask about this folder's invoices",
@@ -41,6 +56,8 @@ const WORDS = {
     onDocument: "Ask about this invoice or the folder's other invoices",
     footer: "Answers quote the invoices; they are not tax, legal or financial advice.",
     refused: "I only report what the invoices say, and can't give tax, legal or financial advice.",
+    review: reviewWords("a reviewer"),
+    documents: "of the folder's invoices",
   },
 };
 
@@ -49,16 +66,9 @@ export function chatWords(owner) {
   return owner?.caseId ? WORDS.folder : WORDS.patient;
 }
 
-const REVIEW = {
-  corrected: "corrected by a clinician",
-  confirmed: "confirmed by a clinician",
-  awaiting: "awaiting review",
-  signed_off: "signed off by a clinician",
-  unread: "read by no person",
-};
-
-export function reviewLabel(state) {
-  return REVIEW[state] ?? REVIEW.unread;
+// A review state in the panel's words (chatWords; a patient's by default).
+export function reviewLabel(state, words = WORDS.patient) {
+  return words.review[state] ?? words.review.unread;
 }
 
 // What to do when polling a question fails: "retry" a transient failure,
@@ -149,12 +159,12 @@ export function chipLabel(chip) {
 // document's page still marks values that aren't this document's. Another
 // document's value is never read as this one's.
 // See docs/adr/0017-questions-on-a-patients-records.md.
-export function chipNotes(chip, openDocumentId = null) {
+export function chipNotes(chip, openDocumentId = null, words = WORDS.patient) {
   const notes = [];
   if (openDocumentId != null && chip.document_id !== openDocumentId) {
     notes.push(`From another document: ${chip.document}`);
   }
-  notes.push(reviewLabel(chip.review));
+  notes.push(reviewLabel(chip.review, words));
   if (chip.correctedSince) notes.push("corrected since this answer");
   if (chip.deletedSince) notes.push("document deleted since this answer");
   return notes;
@@ -168,11 +178,11 @@ export function chipLink(chip) {
   return citeLink({ documentId: chip.document_id, page: String(chip.page), lines });
 }
 
-export function leftOutNote(n) {
+export function leftOutNote(n, words = WORDS.patient) {
   if (!n) return null;
   return n === 1
-    ? "1 of the patient's documents is still being read or failed, and wasn't searched."
-    : `${n} of the patient's documents are still being read or failed, and weren't searched.`;
+    ? `1 ${words.documents} is still being read or failed, and wasn't searched.`
+    : `${n} ${words.documents} are still being read or failed, and weren't searched.`;
 }
 
 // "4 Dec 2026 · 3 questions · opened on a document"

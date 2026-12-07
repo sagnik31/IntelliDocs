@@ -341,7 +341,7 @@ function InsightPage() {
 
       {!loading && !error && status === "needs_review" && (
         <div className="mb-4 text-sm bg-amber-50 border border-amber-100 rounded-md px-3 py-2 text-amber-800">
-          Some values in this document were flagged for review by a clinician.
+          Some values in this document were flagged for review by {medical ? "a clinician" : "a reviewer"}.
           Check them against the source document before relying on them.
           {record && medical && <> {flaggedCount(record)} still await review.</>}
           {medical && awaitsSignOff(status, record) && (

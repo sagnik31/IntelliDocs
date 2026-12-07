@@ -12,6 +12,7 @@ import {
   conversationLabel,
   isOpen,
   leftOutNote,
+  reviewLabel,
   patchTurn,
   pollFailure,
   withAskedTurn,
@@ -139,4 +140,18 @@ test("a folder's panel speaks of its invoices, with the finance pack's refusal",
   const patient = chatWords({ patientId: "p1" });
   assert.equal(patient.refused, OUTCOMES.refused);
   assert.equal(patient.footer, "Answers quote the records; they are not medical advice.");
+});
+
+test("a folder's chips and notes say reviewer and invoices, a patient's keep theirs", () => {
+  const folder = chatWords({ caseId: "c1" });
+  const patient = chatWords({ patientId: "p1" });
+  for (const state of ["corrected", "confirmed", "signed_off", "awaiting", "unread"]) {
+    assert.doesNotMatch(reviewLabel(state, folder), /clinician|patient/, state);
+  }
+  assert.equal(reviewLabel("signed_off", folder), "signed off by a reviewer");
+  assert.equal(reviewLabel("signed_off", patient), "signed off by a clinician");
+  assert.equal(reviewLabel("nonsense", folder), "read by no person");
+  assert.deepEqual(chipNotes({ ...CHIP, review: "corrected" }, null, folder), ["corrected by a reviewer"]);
+  assert.equal(leftOutNote(1, folder), "1 of the folder's invoices is still being read or failed, and wasn't searched.");
+  assert.equal(leftOutNote(2, patient), leftOutNote(2));
 });
