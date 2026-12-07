@@ -128,4 +128,4 @@ The API's routes are `/cases/{id}/chat` ([api.md](api.md)); a conversation names
 
 - **No recorded model replies.** The finance prompts have not been run against a model, so the end-to-end, repair and injection evals have no cassettes: their replays say so and exit cleanly, and recording them is a live run (`--live`).
 - **A live run of the folder overview.** No model has written one, so how often an overview is shown is unknown.
-- **A live run of the finance chat.** Its eval's questions have not been asked of a model, so it has no recordings and no measured answer rate yet.
+- **A live run of the finance chat.** Its eval's questions have not been asked of a model, so it has no recordings and no measured answer rate yet.- **A live run of an MCP client on the folders.** `evals.mcp_eval --pack finance` needs a model and the synthetic invoices loaded and processed; it has not been run.
