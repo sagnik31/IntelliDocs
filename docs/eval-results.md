@@ -26,6 +26,22 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 
 The MCP client eval was not run. It needs the API, the AI service and the dataset loaded first.
 
+## Pending live runs
+
+These evals are built and tested with a fake model, and their replays pass in CI with nothing recorded, but no model has run them yet. They are deferred to a later session; until they run, how well a model reads an invoice, answers about a folder or serves an MCP client is unknown ([Limitations](limitations.md)). Each is resumable with `--resume`, and nothing should be committed while one runs, since a run's fingerprint includes the code. The times are estimates for this laptop's CPU, from the medical suite's per-document times; invoices are one page, so the ranges are wide.
+
+| Eval | Command (from `scripts/src`) | Estimate |
+|---|---|---|
+| Finance end to end (14 documents, both models) | `python -m evals.run --pack finance --live` | 2.5-4.5 h |
+| Finance prompt injection (6 documents, both models) | `python -m evals.injection --pack finance --live` | 1-2 h |
+| Finance repair (10 core cases, both models, both variants) | `python -m evals.repair --pack finance --live --subset core` | 1-1.5 h |
+| Finance chat (47 questions, primary) | `python -m evals.chat_eval --pack finance --live` | 1-1.5 h |
+| Folder overview (2 folders, both models) | `python -m evals.overview --pack finance --live` | 10-20 min |
+| MCP client, patients | `python -m evals.mcp_eval --live` | not estimated |
+| MCP client, folders of invoices (25 questions, primary) | `python -m evals.mcp_eval --pack finance --live` | 45 min-1.5 h |
+
+The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+
 ## Headlines (2026-11-22)
 
 The end-to-end, injection and repair rows have current numbers in [Under the current code](#under-the-current-code).
