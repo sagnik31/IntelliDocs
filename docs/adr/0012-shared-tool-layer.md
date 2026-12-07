@@ -1,6 +1,6 @@
 # 0012. One read-only tool layer, used in-process and served over MCP through the API
 
-- **Status:** Accepted, 2026-11-15. Built; the client eval (`evals/mcp_eval.py`) is built but not run yet. Amended 2026-12-05 by [0018](0018-domain-packs.md): the tool layer, its citation format and the MCP server's shell are the core's; the tools over a record's items read through the document's domain pack, and `find_patients` and `find_values` are the medical pack's.
+- **Status:** Accepted, 2026-11-15. Built; the client eval (`evals/mcp_eval.py`) is built but not run yet. Amended 2026-12-05 by [0018](0018-domain-packs.md): the tool layer, its citation format and the MCP server's shell are the core's; the tools over a record's items read through the document's domain pack, and `find_patients` and `find_values` are the medical pack's. Amended 2026-12-08: the server also serves a folder of invoices, with `find_folders` (cited `folder:<id>`) and the finance pack's folder tools (`list_invoices`, `find_invoice_values`, `spend_over_time`), each the folder chat's own tool given a `folder_id`, so an MCP client gets the answers the app's chat gets; like `find_values`, each reads the folder's list and then every finished document in it, one audit row per request. `evals.mcp_eval --pack finance` measures a client on the synthetic folders; it has not been run.
 
 ## Context
 

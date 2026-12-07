@@ -5,6 +5,7 @@ through the Go API, its organisation scope and its audit log).
 
     python -m evals.mcp_eval --live [--model-role primary] [--split test] [--out DIR]
                              [--label NAME | --resume NAME]
+    python -m evals.mcp_eval --pack finance ...   # the finance pack's
 
 A run saves its progress after each question and carries on with
 --resume <name>; an outage of the model stops it (evals/progress.py).
@@ -210,19 +211,29 @@ def tool_specs(listed) -> list[dict]:
     ]
 
 
-async def ask(
-    client, question: Question, specs: list[dict], role: llm.ModelRole, chat=None
-) -> Outcome:
+@dataclass
+class Exchange:
+    """One question's model turns over the server: what scoring reads."""
+
+    answer: str = ""
+    session: Session = field(default_factory=Session)
+    tool_calls: list[dict] = field(default_factory=list)
+    turns: int = 0
+    seconds: float = 0.0
+    error: str | None = None
+
+
+async def converse(
+    client, text: str, specs: list[dict], role: llm.ModelRole, system: str, chat=None
+) -> Exchange:
     """One question, up to MAX_TURNS model turns, tools over `client`."""
     chat = chat or llm.chat_with_tools
-    outcome = Outcome(
-        question=question.id, kind=question.kind, model=llm.model_for(role)
-    )
+    outcome = Exchange()
     messages = [
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": question.text},
+        {"role": "system", "content": system},
+        {"role": "user", "content": text},
     ]
-    session = Session()
+    session = outcome.session
     started = time.monotonic()
     for _ in range(MAX_TURNS):
         try:
@@ -259,7 +270,25 @@ async def ask(
     else:
         outcome.error = "too_many_turns"
     outcome.seconds = round(time.monotonic() - started, 1)
-    outcome.score = score(question, outcome.answer, session)
+    return outcome
+
+
+async def ask(
+    client, question: Question, specs: list[dict], role: llm.ModelRole, chat=None
+) -> Outcome:
+    """One question about a patient, scored."""
+    done = await converse(client, question.text, specs, role, SYSTEM, chat)
+    outcome = Outcome(
+        question=question.id,
+        kind=question.kind,
+        model=llm.model_for(role),
+        answer=done.answer,
+        tool_calls=done.tool_calls,
+        turns=done.turns,
+        seconds=done.seconds,
+        error=done.error,
+    )
+    outcome.score = score(question, outcome.answer, done.session)
     outcome.passed = outcome.error is None and outcome.score.passed(question.kind)
     return outcome
 
@@ -342,6 +371,18 @@ def outcome_of(data: dict) -> Outcome:
 
 
 def main(argv=None, environ=os.environ) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--pack" in argv:
+        i = argv.index("--pack")
+        pack = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+        if pack == "finance":
+            from evals import finance_mcp_eval
+
+            return finance_mcp_eval.main(argv, environ)
+        if pack != "medical":
+            print(f"unknown pack {pack!r}: medical or finance", file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument(
         "--live", action="store_true", help="run it (a live model and the API)"

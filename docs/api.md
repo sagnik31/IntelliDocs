@@ -108,8 +108,14 @@ A local [MCP](https://modelcontextprotocol.io) server lets an MCP client (a desk
 | `get_lines` | `GET /documents/{id}/record` | lines of one page of the transcription (at most 40) |
 | `get_text_layer` | `GET /documents/{id}/record` | the PDF's own text of one page, which the transcription is checked against |
 | `find_values` | `GET /patients/{id}/documents`, then `GET /documents/{id}/record` for each finished one | one test's (or vital's) values across the patient's finished documents (`checks_passed`, `needs_review`, `verified`), oldest first: each value as printed, its unit, ranges, flag, review status, the cited lines, and the document's type and date (at most 40). The test is matched by code: by analyte when the unit table knows the name, else by the printed name. The in-app chat offers the same tool |
+| `find_folders` | `GET /cases?domain=finance` | the organisation's folders of invoices, newest first, with their document counts |
+| `list_invoices` | `GET /cases/{id}/documents`, then `GET /documents/{id}/record` for each finished one | a folder's finished invoices and receipts, oldest first: each one's type, date, vendor, number and total (cited to its line), file name and review status |
+| `find_invoice_values` | as `list_invoices` | one amount (total, subtotal, CGST, SGST, IGST or cess) of each invoice, filtered by vendor or dates, each cited to its line, with the sum and count worked out by code and cited to every line added |
+| `spend_over_time` | as `list_invoices` | one amount grouped by month or by vendor, each group's sum and count worked out by code and cited to every line in the group |
 
-Every answer is `{"citations": [...], "result": {...}}`, and every entry of the result carries its own `cite`: `patient:<id>`, `document:<id>`, `document:<id>#p2:7-9` (transcription lines) or `document:<id>#text-layer:p3:1-40`. No value comes without the place it was read from. Each tool call is one API request, so one audit row (`find_values`: one for the list and one per document it reads), and the row's details name the tool (the server sends `X-Medsum-Tool`). Admins see the rows on the Audit log page, under the server's account. A call whose arguments don't fit the tool's schema is answered before any request is made and reads nothing. When the API can't be reached or its answer can't be read, the answer is the error `unavailable`, and the server logs the error's type only.
+The three folder tools are the folder chat's own (`domains/finance/chat.py`), given a `folder_id`, so the MCP client gets the same answers as the app's chat: they read the reviewed view, and an exact copy of an earlier upload is read once.
+
+Every answer is `{"citations": [...], "result": {...}}`, and every entry of the result carries its own `cite`: `patient:<id>`, `folder:<id>`, `document:<id>`, `document:<id>#p2:7-9` (transcription lines) or `document:<id>#text-layer:p3:1-40`. No value comes without the place it was read from. Each tool call is one API request, so one audit row (`find_values` and the folder tools: one for the list and one per document they read), and the row's details name the tool (the server sends `X-Medsum-Tool`). Admins see the rows on the Audit log page, under the server's account. A call whose arguments don't fit the tool's schema is answered before any request is made and reads nothing. When the API can't be reached or its answer can't be read, the answer is the error `unavailable`, and the server logs the error's type only.
 
 **Set it up.** Create an account for the server alone, so its reads are told apart from a person's, and set its password with the link `medsumctl` prints:
 
@@ -136,5 +142,5 @@ Then copy `scripts/mcp.env.example` to `scripts/mcp.env.local` (untracked) and f
 
 The API must be running. To try the server by hand, run `python -m medsum_mcp` from `scripts/src`, or point the MCP Inspector at that command. The server's log lines go to stderr and hold the tool, the outcome, the status and the time, never an argument or a value.
 
-**Measure a client.** `python -m evals.mcp_eval --live` asks a local model questions about the synthetic patients, answered through the server, and scores each answer (see [Evals](development.md#evals)). It has not been run yet.
+**Measure a client.** `python -m evals.mcp_eval --live` asks a local model questions about the synthetic patients, answered through the server, and scores each answer (see [Evals](development.md#evals)); `--pack finance` asks about the synthetic folders of invoices instead. Neither has been run yet.
 

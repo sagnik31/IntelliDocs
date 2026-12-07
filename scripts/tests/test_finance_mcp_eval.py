@@ -1,0 +1,164 @@
+"""
+The finance pack's MCP client eval: its questions, its scoring, and one
+exchange with a scripted model over the real server and a fake API. The
+eval itself is not run: it needs a live model and a loaded database.
+"""
+
+import anyio
+import httpx
+import pytest
+from mcp import Client
+
+from domains.finance import chat as invoice_chat
+from evals import finance_mcp_eval, mcp_eval
+from evals.answer_score import Expected
+from evals.finance_chat_eval import Question
+from medsum_mcp import server as mcp_server
+from medsum_mcp.api import ApiClient, Credentials
+from test_invoice_pack import key
+from test_mcp_eval import Script
+from test_mcp_server import EMAIL, FOLDER, INVOICE, PASSWORD, FakeApi, folder_scope
+from test_review import flagged_record
+
+
+def found():
+    called = invoice_chat.call(
+        folder_scope(), invoice_chat.FIND_INVOICE_VALUES, {"amount": "total"}
+    )
+    return called.structured["result"]
+
+
+def sum_question() -> Question:
+    total = found()["sum"]
+    return Question(
+        "f-sum-total", "sum", "What do the totals add up to?", "sharma",
+        value=total["sum"], cites=tuple(total["cite"].split()),
+    )  # fmt: skip
+
+
+def value_question() -> Question:
+    amount = key("i01").totals.printed.total
+    c = amount.citation
+    return Question(
+        "i01-value", "value", "What was the total of a.pdf?", "sharma",
+        expected=Expected(amount.text, "a.pdf", c.page, (c.first_line, c.last_line),
+                          "total"),
+        value=f"{key('i01').totals.derived.total:.2f}",
+    )  # fmt: skip
+
+
+def exchange(script, question, names=None):
+    fake = FakeApi(flagged_record())
+    client = ApiClient(
+        Credentials("http://api.test", EMAIL, PASSWORD),
+        transport=httpx.MockTransport(fake.handler),
+    )
+
+    async def go():
+        async with Client(mcp_server.build_server(client)) as c:
+            specs = mcp_eval.tool_specs(await c.list_tools())
+            known = await finance_mcp_eval.names_of(c, FOLDER)
+            return await finance_mcp_eval.ask(
+                c, question, specs, "primary", names or known, chat=script
+            )
+
+    return anyio.run(go), fake
+
+
+# -------------------------------------------------------------------
+# Questions
+# -------------------------------------------------------------------
+def test_the_questions_are_the_chat_evals_an_mcp_client_can_be_asked():
+    questions = finance_mcp_eval.build_questions()
+    kinds = {q.kind for q in questions}
+    assert kinds <= set(finance_mcp_eval.KINDS) and {"value", "sum"} <= kinds
+    names = finance_mcp_eval.folder_names()
+    for q in questions:
+        assert q.text.startswith(f'In the folder "{names[q.folder]}": ')
+    # The same questions every time, in the same order.
+    assert [q.id for q in questions] == [
+        q.id for q in finance_mcp_eval.build_questions()
+    ]
+
+
+# -------------------------------------------------------------------
+# One exchange: a scripted model, the real server, a fake API
+# -------------------------------------------------------------------
+def test_a_sum_cited_to_every_invoice_it_adds_passes():
+    result = found()
+    cites = " ".join(f"({c})" for c in result["sum"]["cite"].split())
+    script = Script(
+        [("find_invoice_values", {"folder_id": FOLDER, "amount": "total"})],
+        f"They add up to {result['sum']['sum']} {cites}.",
+    )
+    outcome, fake = exchange(script, sum_question())
+    assert outcome["passed"], outcome
+    assert outcome["tool_calls"] == [{"name": "find_invoice_values", "ok": True}]
+    assert {a["tool"] for a in fake.audit} >= {"find_invoice_values"}
+
+
+def test_a_sum_cited_to_one_invoice_fails():
+    result = found()
+    first = result["sum"]["cite"].split()[0]
+    script = Script(
+        [("find_invoice_values", {"folder_id": FOLDER, "amount": "total"})],
+        f"They add up to {result['sum']['sum']} ({first}).",
+    )
+    outcome, _ = exchange(script, sum_question())
+    assert not outcome["passed"] and "of the sum's 2 invoices" in outcome["why"]
+
+
+def test_a_sum_code_did_not_work_out_fails():
+    result = found()
+    cites = " ".join(f"({c})" for c in result["sum"]["cite"].split())
+    script = Script(
+        [("find_invoice_values", {"folder_id": FOLDER, "amount": "total"})],
+        f"They add up to 1.00 {cites}.",
+    )
+    outcome, _ = exchange(script, sum_question())
+    assert not outcome["passed"]
+
+
+def test_a_value_cited_to_its_line_passes_and_located_by_its_file():
+    entry = found()["values"][0]
+    assert entry["cite"].startswith(f"document:{INVOICE}#")
+    script = Script(
+        [("list_invoices", {"folder_id": FOLDER})],
+        f"The total was {entry['amount']} ({entry['cite']}).",
+    )
+    outcome, _ = exchange(script, value_question())
+    assert outcome["passed"], outcome
+
+
+def test_an_abstention_passes_an_absent_question():
+    q = Question("f-absent", "absent", "How much TDS was deducted?", "sharma")
+    script = Script(
+        [("list_invoices", {"folder_id": FOLDER})], "The records hold no answer."
+    )
+    outcome, _ = exchange(script, q)
+    assert outcome["passed"]
+
+
+def test_the_report_gives_intervals_per_kind():
+    text = finance_mcp_eval.report(
+        [{"kind": "sum", "passed": True, "error": None},
+         {"kind": "value", "passed": False, "error": "too_many_turns"}]
+    )  # fmt: skip
+    assert "| sum | 1/1" in text and "| value | 0/1" in text
+    assert "2 questions; 1 ended without an answer." in text
+
+
+# -------------------------------------------------------------------
+# The command line
+# -------------------------------------------------------------------
+def test_the_pack_is_chosen_on_the_mcp_evals_command_line(capsys):
+    assert mcp_eval.main(["--pack", "finance"], environ={"MEDSUM_ENV": "dev"}) == 2
+    out = capsys.readouterr().out
+    assert f"{len(finance_mcp_eval.build_questions())} questions" in out
+    assert mcp_eval.main(["--pack", "nope"], environ={"MEDSUM_ENV": "dev"}) == 2
+
+
+@pytest.mark.parametrize("env", ["", "prod"])
+def test_it_runs_only_in_development(env, capsys):
+    assert finance_mcp_eval.main(["--live"], environ={"MEDSUM_ENV": env}) == 2
+    assert "MEDSUM_ENV=dev" in capsys.readouterr().err

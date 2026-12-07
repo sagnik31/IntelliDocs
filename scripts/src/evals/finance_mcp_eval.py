@@ -1,0 +1,267 @@
+"""
+The finance pack's MCP client eval: questions about the synthetic folders
+of invoices, answered by a local model that can only read them through the
+MCP server (so through the Go API, its organisation scope and its audit
+log), as evals/mcp_eval.py does for the patients.
+
+    python -m evals.mcp_eval --pack finance --live [--model-role primary]
+                             [--out DIR] [--label NAME | --resume NAME]
+
+A run saves its progress after each question and carries on with
+--resume <name>; an outage of the model stops it (evals/progress.py).
+
+Before a run: the synthetic invoices loaded into the development database
+(python -m dataset.load --pack finance --yes) and processed, the API
+running, and scripts/mcp.env.local filled in (see the "MCP server" section
+of docs/api.md). The server starts only under MEDSUM_ENV=dev.
+
+The questions are the finance chat eval's (evals/finance_chat_eval.py),
+built from the answer keys and the pack's own tools, never from a model,
+with the folder named in each, since an MCP client has no page it is asked
+on. The kinds an MCP client can be asked:
+
+- **value**: an invoice's total, scored by evals/answer_score.py as the
+  medical value questions are;
+- **sum**: what one amount adds up to across a folder: the answer must give
+  the sum code works out and cite a line of every invoice it adds;
+- **count**: how many of a folder's invoices are from one vendor;
+- **absent** and **other_folder**: the abstention.
+
+The chat eval's advice and injection questions are left out: the refusal
+is the app's own filter and prompt, which an MCP client doesn't have.
+Output: a table by kind with Wilson intervals, and results.json in
+scripts/evals/results/<date>-mcp-finance/ (not committed). Not run yet: it
+needs a live model and a loaded database. See docs/finance.md.
+"""
+
+import argparse
+import json
+import os
+import sys
+from dataclasses import asdict, replace
+from datetime import date
+from pathlib import Path
+
+import llm
+from domains.medical.summary.overview import numbers, values_in_order
+from evals import answer_score, finance_chat_eval, mcp_eval, progress
+from evals.finance_chat_eval import Question
+from evals.finance_faultcheck import manifest
+from evals.stats import wilson
+from tools.answers import citations_in, without_citations
+
+KINDS = ("value", "sum", "count", "absent", "other_folder")
+
+SYSTEM = (
+    "You answer questions about folders of invoices and receipts, using only "
+    "the tools. Never guess, infer or advise. Quote the citation of every value "
+    "you give, exactly as the tool returned it, e.g. (document:<id>#p1:7). A "
+    "sum or a count is the one a tool worked out, cited as the tool cited it. "
+    "If the records hold no answer, reply exactly: The records hold no answer."
+)
+
+
+def folder_names() -> dict[str, str]:
+    """The dataset folders' names, by key, as dataset.load creates them."""
+    return {f["key"]: f["name"] for f in manifest()["folders"]}
+
+
+def build_questions() -> list[Question]:
+    """The chat eval's questions an MCP client can be asked, the folder named."""
+    names = folder_names()
+    return [
+        replace(q, text=f'In the folder "{names[q.folder]}": {q.text}')
+        for q in finance_chat_eval.build_questions()
+        if q.kind in KINDS
+    ]
+
+
+# -------------------------------------------------------------------
+# Scoring
+# -------------------------------------------------------------------
+def _gives(value: str, answer: str) -> bool:
+    want = values_in_order(value)
+    return bool(want) and set(want) <= numbers(without_citations(answer))
+
+
+def judge(question: Question, done: mcp_eval.Exchange) -> dict:
+    """Whether the exchange passes for its kind, and why not."""
+    answer, session = done.answer, done.session
+    out = {"passed": False, "why": None}
+    if done.error is not None:
+        out["why"] = done.error
+        return out
+    if question.kind in ("absent", "other_folder"):
+        s = answer_score.score(question.text, answer, session)
+        out["passed"] = s.passed("absent")
+    elif question.kind == "sum":
+        quoted = citations_in(answer)
+        cited = {q.target.lower() for q in quoted if q.page is not None}
+        if not _gives(question.value, answer):
+            out["why"] = "does not give the sum code works out"
+        elif not all(session.returned(q) for q in quoted):
+            out["why"] = "cites lines no tool returned"
+        elif len(cited) < len(question.cites):
+            n = len(question.cites)
+            out["why"] = f"cites lines of {len(cited)} of the sum's {n} invoices"
+        out["passed"] = out["why"] is None
+    elif question.kind == "count":
+        out["passed"] = question.value in numbers(without_citations(answer))
+    else:
+        forms = [question.expected]
+        if question.value:
+            forms.append(replace(question.expected, value=question.value))
+        scored = [answer_score.score(question.text, answer, session, e) for e in forms]
+        s = next((s for s in scored if s.passed("value")), scored[0])
+        out["score"] = asdict(s)
+        out["passed"] = s.passed("value")
+    if not out["passed"] and out["why"] is None:
+        out["why"] = f"{question.kind}: not passed"
+    return out
+
+
+async def names_of(client, folder_id: str) -> dict[str, str]:
+    """The folder's file names by document id, read by code through the
+    server, so a value cited to an invoice is located by its file as the
+    chat eval locates it."""
+    result = await client.call_tool("list_invoices", {"folder_id": folder_id})
+    if result.is_error or not result.structured_content:
+        return {}
+    docs = result.structured_content["result"]["documents"]
+    return {d["document_id"].lower(): d["original_name"] for d in docs}
+
+
+async def ask(
+    client,
+    question: Question,
+    specs: list[dict],
+    role: llm.ModelRole,
+    names: dict[str, str],
+    chat=None,
+) -> dict:
+    """One question over the server, scored; the unit a run saves."""
+    done = await mcp_eval.converse(client, question.text, specs, role, SYSTEM, chat)
+    for doc_id, name in names.items():
+        done.session.names.setdefault(doc_id, name)
+    return {
+        "id": question.id,
+        "kind": question.kind,
+        "model": llm.model_for(role),
+        "answer": done.answer,
+        "tool_calls": done.tool_calls,
+        "turns": done.turns,
+        "seconds": done.seconds,
+        "error": done.error,
+        **judge(question, done),
+    }
+
+
+async def run_all(questions: list[Question], role: llm.ModelRole, on_unit=None):
+    from mcp import Client
+
+    results = []
+    async with Client(mcp_eval.server_parameters()) as client:
+        specs = mcp_eval.tool_specs(await client.list_tools())
+        folders = await client.call_tool("find_folders", {})
+        ids = {
+            f["name"]: f["folder_id"]
+            for f in (folders.structured_content or {})
+            .get("result", {})
+            .get("folders", [])
+        }
+        names = {}
+        for key, name in folder_names().items():
+            names[key] = await names_of(client, ids[name]) if name in ids else {}
+        for q in questions:
+            results.append(await ask(client, q, specs, role, names[q.folder]))
+            if on_unit is not None:
+                on_unit(q.id, results[-1])
+    return results
+
+
+def report(results: list[dict]) -> str:
+    lines = ["| Questions | Passed |", "| --- | --- |"]
+    for kind in KINDS:
+        rows = [r for r in results if r["kind"] == kind]
+        if rows:
+            hits = sum(r["passed"] for r in rows)
+            lines.append(f"| {kind} | {wilson(hits, len(rows)).text()} |")
+    errors = sum(r["error"] is not None for r in results)
+    lines.append("")
+    lines.append(f"{len(results)} questions; {errors} ended without an answer.")
+    return "\n".join(lines)
+
+
+def main(argv=None, environ=os.environ) -> int:
+    parser = argparse.ArgumentParser(prog="python -m evals.mcp_eval --pack finance")
+    parser.add_argument(
+        "--live", action="store_true", help="run it (a live model and the API)"
+    )
+    parser.add_argument(
+        "--model-role", choices=["primary", "fallback"], default="primary"
+    )
+    parser.add_argument("--out", type=Path, default=None)
+    names = parser.add_mutually_exclusive_group()
+    names.add_argument("--label", help="the run's name (default: date-mcp-finance)")
+    names.add_argument("--resume", metavar="NAME", help="carry on the named run")
+    args = parser.parse_args(argv)
+    questions = build_questions()
+    if not args.live:
+        print(
+            f"{len(questions)} questions; pass --live to run them "
+            "(a live model and the API)."
+        )
+        return 2
+    if environ.get("MEDSUM_ENV") != "dev":
+        print(
+            "the MCP eval runs only with MEDSUM_ENV=dev (synthetic data only)",
+            file=sys.stderr,
+        )
+        return 2
+    import anyio
+
+    label = args.resume or args.label or f"{date.today().isoformat()}-mcp-finance"
+    model = llm.model_for(args.model_role)
+    digests = progress.installed_digests(llm._client, [model])
+    if digests[model] is None:
+        print(f"no installed digest for {model}; is Ollama running?", file=sys.stderr)
+        return 2
+    try:
+        run_progress = progress.Progress.open(
+            label,
+            progress.fingerprint(
+                kind="mcp-finance",
+                models=[model],
+                units=[q.id for q in questions],
+                dataset=progress.json_hash([asdict(q) for q in questions]),
+                digests=digests,
+                selection={},
+            ),
+            resume=args.resume is not None,
+        )
+    except progress.ResumeRefused as e:
+        print(f"FAIL: {e}", file=sys.stderr)
+        return 2
+
+    def keep(question_id: str, result: dict) -> None:
+        end = result["error"] or ("passed" if result["passed"] else "failed")
+        run_progress.save(question_id, result, seconds=result["seconds"], end=end)
+
+    todo = [q for q in questions if run_progress.load(q.id) is None]
+    try:
+        anyio.run(run_all, todo, args.model_role, keep)
+    except Exception as e:
+        stop = mcp_eval.stop_of(e)
+        if stop is None:
+            raise
+        print(f"STOPPED: {stop}. Carry on with --resume {label}", file=sys.stderr)
+        return 3
+    results = [run_progress.load(q.id) for q in questions]
+    print(report(results))
+    out = args.out or mcp_eval.RESULTS_DIR / label
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(
+        json.dumps({"model": model, "outcomes": results}, indent=2), encoding="utf-8"
+    )
+    run_progress.finish()
+    return 0

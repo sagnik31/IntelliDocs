@@ -24,12 +24,20 @@ from medsum_mcp import tools as mcp_tools
 from medsum_mcp.api import ApiClient, Credentials
 from observability.logs import LOG_FIELDS
 from domains.medical.record.review import apply_review
+from domains.finance import chat as invoice_chat
+from test_invoice_pack import key as invoice_key
 from test_review import flagged_record, req
 
 PATIENT = "11111111-1111-4111-8111-111111111111"
 THEIR_PATIENT = "22222222-2222-4222-8222-222222222222"
 DOC = "33333333-3333-4333-8333-333333333333"
 THEIR_DOC = "44444444-4444-4444-8444-444444444444"
+FOLDER = "55555555-5555-4555-8555-555555555555"
+THEIR_FOLDER = "66666666-6666-4666-8666-666666666666"
+INVOICE = "77777777-7777-4777-8777-777777777777"
+INVOICE2 = "88888888-8888-4888-8888-888888888888"
+COPY = "99999999-9999-4999-8999-999999999999"
+PENDING = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 EMAIL, PASSWORD = "mcp@hospital.test", "a-test-password-only"
 
 
@@ -43,6 +51,10 @@ class FakeApi:
         self.requests = []  # (path, tool label) of every request
         self.audit = []  # one per read answered, as the API writes them
         self.environment = "dev"  # the API's MEDSUM_ENV
+        self.invoices = {
+            INVOICE: invoice(INVOICE, "i01"),
+            INVOICE2: invoice(INVOICE2, "i02"),
+        }
 
     def expire(self):
         self.live.clear()
@@ -93,6 +105,35 @@ class FakeApi:
                 json=[{"id": DOC, "patient_id": PATIENT, "original_name": "cbc.pdf",
                        "uploaded_at": "2025-03-04T09:00:00Z", "insight_status": "needs_review"}],
             )  # fmt: skip
+        if path == "/cases" and params.get("domain") == "finance":
+            return httpx.Response(
+                200,
+                json=[{"id": FOLDER, "domain": "finance", "name": "Q1 bills",
+                       "created_by": None, "created_at": "2025-04-01T09:00:00Z",
+                       "documents": 4}],
+            )  # fmt: skip
+        if path == f"/cases/{FOLDER}/documents":
+            # Newest first, as the API lists them.
+            return httpx.Response(
+                200,
+                json=[
+                    {"id": PENDING, "case_id": FOLDER, "original_name": "d.pdf",
+                     "uploaded_at": "2025-04-04T09:00:00Z", "insight_status": "processing"},
+                    {"id": COPY, "case_id": FOLDER, "original_name": "a-again.pdf",
+                     "uploaded_at": "2025-04-03T09:00:00Z", "insight_status": "checks_passed",
+                     "duplicate_of": INVOICE},
+                    {"id": INVOICE2, "case_id": FOLDER, "original_name": "b.pdf",
+                     "uploaded_at": "2025-04-02T09:00:00Z", "insight_status": "needs_review"},
+                    {"id": INVOICE, "case_id": FOLDER, "original_name": "a.pdf",
+                     "uploaded_at": "2025-04-01T09:00:00Z", "insight_status": "checks_passed"},
+                ],
+            )  # fmt: skip
+        if path.startswith("/documents/") and path.endswith("/record"):
+            doc_id = path.split("/")[2]
+            if doc_id in self.invoices:
+                return httpx.Response(
+                    200, json={"document_id": doc_id, "record": self.invoices[doc_id]}
+                )
         if path == f"/documents/{DOC}/record":
             return httpx.Response(
                 200,
@@ -104,6 +145,22 @@ class FakeApi:
         # Another organisation's patient or document: not found, as the API
         # answers whether or not it exists.
         return httpx.Response(404, text="not found")
+
+
+def invoice(document_id: str, source: str) -> dict:
+    data = invoice_key(source).model_dump(mode="json")
+    data["document"]["document_id"] = document_id
+    return data
+
+
+def folder_scope():
+    """The fake folder as the app's chat reads it: oldest first, no copy."""
+    rows = [
+        (INVOICE, "a.pdf", "checks_passed", invoice(INVOICE, "i01"), None),
+        (INVOICE2, "b.pdf", "needs_review", invoice(INVOICE2, "i02"), None),
+        (PENDING, "d.pdf", "processing", None, None),
+    ]
+    return invoice_chat.scope_of(rows, FOLDER, None)
 
 
 def run(api: FakeApi, calls):
@@ -141,7 +198,14 @@ ONE_CALL_EACH = {
     "list_items": {"document_id": DOC},
     "get_item": {"document_id": DOC, "item_id": "obs-1"},
     "find_values": {"patient_id": PATIENT, "test": "Haemoglobin"},
+    "find_folders": {},
+    "list_invoices": {"folder_id": FOLDER},
+    "find_invoice_values": {"folder_id": FOLDER, "amount": "total"},
+    "spend_over_time": {"folder_id": FOLDER, "group_by": "month"},
 }
+# Tools that read a list and then each finished document in it.
+READS_EACH_DOCUMENT = ("find_values", "list_invoices", "find_invoice_values",
+                       "spend_over_time")  # fmt: skip
 
 
 def test_one_call_each_covers_every_tool():
@@ -251,7 +315,7 @@ def test_an_unknown_tool_is_an_error_answer(fake):
 # Citations: no bare values
 # -------------------------------------------------------------------
 CITE = re.compile(
-    r"^(patient|document):[0-9a-f-]{36}(#(text-layer:)?p(\d+):(\d+)(-(\d+))?)?$"
+    r"^(patient|folder|document):[0-9a-f-]{36}(#(text-layer:)?p(\d+):(\d+)(-(\d+))?)?$"
 )
 
 
@@ -271,7 +335,13 @@ def test_every_answer_carries_citations_that_point_into_the_record(fake):
         return {n: await c.call_tool(n, a) for n, a in ONE_CALL_EACH.items()}
 
     results, _ = run(fake, calls)
-    pages = fake.record.pages
+    records = {DOC: fake.record}
+    records.update(
+        {
+            i: invoice_chat.InvoiceRecord.model_validate(r)
+            for i, r in fake.invoices.items()
+        }
+    )
     for name, result in results.items():
         answer = structured(result)
         assert answer["citations"], name
@@ -279,6 +349,7 @@ def test_every_answer_carries_citations_that_point_into_the_record(fake):
             m = CITE.match(cite)
             assert m, (name, cite)
             if m.group(4):
+                pages = records[m.group(0).split(":")[1].split("#")[0]].pages
                 page, first = int(m.group(4)), int(m.group(5))
                 last = int(m.group(7) or first)
                 text = (
@@ -289,7 +360,7 @@ def test_every_answer_carries_citations_that_point_into_the_record(fake):
                 assert 1 <= first <= last <= len(text), (name, cite)
         # Every listed entry (a patient, a document, an item, a hit) cites
         # where it comes from.
-        for key in ("patients", "documents", "items", "hits"):
+        for key in ("patients", "folders", "documents", "items", "hits"):
             for entry in answer["result"].get(key, []):
                 assert entry["cite"] in answer["citations"], (name, entry)
 
@@ -423,9 +494,11 @@ def test_another_organisations_data_is_refused(fake, name, arguments):
 # One audited request per call; a new login when the session ends
 # -------------------------------------------------------------------
 def test_each_tool_call_is_one_api_request_and_one_audit_row_naming_it(fake):
-    """find_values aside: one request for the list and one per document read
-    (test_find_values_reads_the_patients_finished_documents_each_audited)."""
-    one_each = [n for n in ONE_CALL_EACH if n != "find_values"]
+    """find_values and the folder tools aside: one request for the list and
+    one per document read
+    (test_find_values_reads_the_patients_finished_documents_each_audited,
+    test_a_folder_tool_reads_the_folders_finished_invoices_each_audited)."""
+    one_each = [n for n in ONE_CALL_EACH if n not in READS_EACH_DOCUMENT]
 
     async def calls(c):
         for name in one_each:
@@ -597,3 +670,98 @@ def test_a_patient_without_an_mrn_is_listed_with_none():
         age_years=None, sex=None, cite="patient:p",
     )  # fmt: skip
     assert entry.model_dump()["mrn"] is None
+
+
+# -------------------------------------------------------------------
+# A folder of invoices
+# -------------------------------------------------------------------
+def test_find_folders_lists_the_organisations_folders_of_invoices(fake):
+    result, _ = run(fake, lambda c: c.call_tool("find_folders", {}))
+    answer = structured(result)
+    assert [f["folder_id"] for f in answer["result"]["folders"]] == [FOLDER]
+    assert answer["citations"] == [f"folder:{FOLDER}"]
+    assert fake.audit == [{"path": "/cases", "tool": "find_folders"}]
+
+
+@pytest.mark.parametrize(
+    "name", ["list_invoices", "find_invoice_values", "spend_over_time"]
+)
+def test_a_folder_tool_reads_the_folders_finished_invoices_each_audited(fake, name):
+    result, _ = run(fake, lambda c: c.call_tool(name, ONE_CALL_EACH[name]))
+    structured(result)
+    # The list, then each finished invoice once: not the copy, not the one
+    # still processing.
+    assert fake.audit == [
+        {"path": f"/cases/{FOLDER}/documents", "tool": name},
+        {"path": f"/documents/{INVOICE}/record", "tool": name},
+        {"path": f"/documents/{INVOICE2}/record", "tool": name},
+    ]
+
+
+@pytest.mark.parametrize(
+    "name", ["list_invoices", "find_invoice_values", "spend_over_time"]
+)
+def test_a_folder_tool_answers_as_the_apps_chat_does(fake, name):
+    arguments = ONE_CALL_EACH[name]
+    result, _ = run(fake, lambda c: c.call_tool(name, arguments))
+    answer = structured(result)
+    rest = {k: v for k, v in arguments.items() if k != "folder_id"}
+    chat = invoice_chat.call(folder_scope(), name, rest).structured
+    assert answer["citations"] == chat["citations"]
+    assert answer["result"] == {**chat["result"], "folder_id": FOLDER}
+
+
+def test_a_folder_tools_input_is_the_chats_with_its_folder():
+    for name in ("list_invoices", "find_invoice_values", "spend_over_time"):
+        ours = mcp_tools.TOOLS[name].input_schema()
+        theirs = invoice_chat.INPUTS[name].model_json_schema()
+        assert set(ours["properties"]) == set(theirs.get("properties", {})) | {
+            "folder_id"
+        }, name
+        assert "folder_id" in ours["required"], name
+
+
+def test_a_folder_sum_is_cited_to_every_line_it_adds(fake):
+    result, _ = run(
+        fake,
+        lambda c: c.call_tool(
+            "find_invoice_values", ONE_CALL_EACH["find_invoice_values"]
+        ),
+    )
+    found = structured(result)["result"]
+    assert found["sum"]["count"] == 2
+    assert found["sum"]["cite"].split() == [v["cite"] for v in found["values"]]
+
+
+def test_another_organisations_folder_is_refused(fake):
+    result, _ = run(
+        fake, lambda c: c.call_tool("list_invoices", {"folder_id": THEIR_FOLDER})
+    )
+    assert result.is_error
+    assert json.loads(result.content[0].text)["error"] == "not_found"
+    assert [a["tool"] for a in fake.audit] == ["list_invoices"]
+
+
+def test_a_bad_folder_call_is_an_error_answer_that_reads_nothing(fake):
+    result, _ = run(
+        fake,
+        lambda c: c.call_tool(
+            "spend_over_time", {"folder_id": FOLDER, "group_by": "week"}
+        ),
+    )
+    assert result.is_error
+    assert json.loads(result.content[0].text)["error"] == "malformed_arguments"
+    assert fake.audit == []
+
+
+def test_the_medical_tools_descriptions_are_unchanged_by_the_folder_tools():
+    from tools import PATIENT_TOOLS, TOOLS as SHARED
+
+    for name, tool in SHARED.items():
+        assert mcp_tools.TOOLS[name].description == (
+            tool.description + " Give the document's id as document_id."
+        )
+    assert mcp_tools.TOOLS["find_values"].description == (
+        PATIENT_TOOLS["find_values"].description
+        + " Give the patient's id as patient_id."
+    )

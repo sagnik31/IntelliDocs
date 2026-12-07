@@ -75,14 +75,18 @@ const toolHeader = "X-Medsum-Tool"
 // mcpTools are the tools the MCP server has; a test keeps the list in step
 // with it (scripts/tests/test_mcp_audit_names.py).
 var mcpTools = map[string]bool{
+	"find_folders":         true,
+	"find_invoice_values":  true,
 	"find_patients":        true,
 	"find_values":          true,
 	"get_item":             true,
 	"get_lines":            true,
 	"get_text_layer":       true,
 	"list_documents":       true,
+	"list_invoices":        true,
 	"list_items":           true,
 	"search_transcription": true,
+	"spend_over_time":      true,
 }
 
 // toolName is the request's tool label, or "" when it has none. A name that
