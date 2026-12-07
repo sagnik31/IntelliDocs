@@ -84,6 +84,26 @@ func (s *Store) GetCase(ctx context.Context, orgID, caseID string) (*Case, error
 		caseID, orgID))
 }
 
+// GetCaseSummary returns the summary of a live case of the organisation,
+// as GetPatientSummary does a patient's: all fields nil when none was ever
+// asked for, or the case is another organisation's or deleted. The
+// organisation is checked in the SQL. See docs/adr/0018-domain-packs.md.
+func (s *Store) GetCaseSummary(ctx context.Context, orgID, caseID string) (*PatientSummary, error) {
+	var p PatientSummary
+	err := s.pool.QueryRow(ctx, `
+SELECT cs.html, cs.status, cs.error, cs.updated_at
+FROM case_summaries cs JOIN cases c ON c.id = cs.case_id
+WHERE cs.case_id = $1 AND c.org_id = $2 AND c.deleted_at IS NULL`, caseID, orgID,
+	).Scan(&p.HTML, &p.Status, &p.Error, &p.UpdatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return &PatientSummary{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &p, nil
+}
+
 // maxCaseList caps the case list.
 const maxCaseList = 500
 

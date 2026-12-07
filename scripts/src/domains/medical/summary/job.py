@@ -1,0 +1,36 @@
+"""
+The medical pack's case summary for the core's summary job: the patient
+summary (build.py) as it always ran, behind the pack protocol's
+CaseSummary (domains/base.py).
+"""
+
+from datetime import datetime
+
+from domains.base import BuiltSummary
+from domains.medical.summary import build
+from domains.medical.views.print_layout import summary_print_html
+
+
+class PatientSummary:
+    prompt_file = build.OVERVIEW_PROMPT_FILE
+
+    def load_inputs(self, conn, owner_id: str) -> list:
+        return build.load_inputs(conn, owner_id)
+
+    def build(self, inputs, *, now: datetime) -> BuiltSummary:
+        result = build.build_summary(inputs, now=now)
+        return BuiltSummary(
+            html=result.html,
+            overview=result.overview,
+            documents=len(result.facts.documents),
+            not_included=result.facts.not_included,
+            awaiting=result.facts.awaiting,
+        )
+
+    def print_page(self, html: str, *, statuses, version, printed_at) -> str:
+        return summary_print_html(
+            html, statuses=statuses, version=version, printed_at=printed_at
+        )
+
+
+SUMMARY = PatientSummary()

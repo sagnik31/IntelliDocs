@@ -28,6 +28,9 @@ import (
 //	GET    /cases/{id}/chat         questions about the case (chat.go)
 //	POST   /cases/{id}/chat
 //	GET    /cases/{id}/export       its documents as a zip (export.go)
+//	GET    /cases/{id}/summary      the case's summary and its status
+//	POST   /cases/{id}/summary      (re)build it in the background
+//	GET    /cases/{id}/summary/print  the summary in its print layout
 
 // maxCaseName is the longest name a case can have, in characters
 // (db/schema.sql checks the same).
@@ -35,7 +38,7 @@ const maxCaseName = 200
 
 func (s *Server) handleCaseByID(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/cases/"), "/")
-	if parts[0] == "" || len(parts) > 2 {
+	if parts[0] == "" || len(parts) > 3 {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
@@ -58,6 +61,15 @@ func (s *Server) handleCaseByID(w http.ResponseWriter, r *http.Request) {
 		}
 	case len(parts) == 2 && parts[1] == "chat":
 		routes = s.chatRoutes(db.ChatOwner{CaseID: id})
+	case len(parts) == 3 && parts[1] == "summary" && parts[2] == "print":
+		routes = map[string]methodRoute{
+			http.MethodGet: {authz.SummaryRead, func(w http.ResponseWriter, r *http.Request) { s.handlePrintCaseSummary(w, r, id) }},
+		}
+	case len(parts) == 2 && parts[1] == "summary":
+		routes = map[string]methodRoute{
+			http.MethodGet:  {authz.SummaryRead, func(w http.ResponseWriter, r *http.Request) { s.handleGetCaseSummary(w, r, id) }},
+			http.MethodPost: {authz.SummaryGenerate, func(w http.ResponseWriter, r *http.Request) { s.handleGenerateCaseSummary(w, r, id) }},
+		}
 	case len(parts) == 2 && parts[1] == "export":
 		routes = map[string]methodRoute{
 			http.MethodGet: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleExportCase(w, r, id) }},

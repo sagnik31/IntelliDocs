@@ -65,6 +65,7 @@ type fakeStore struct {
 	insights        map[string]*db.Insight
 	records         map[string]*db.DocumentRecord
 	summaries       map[string]*db.PatientSummary
+	caseSummaries   map[string]*db.PatientSummary
 	flagged         map[string]int // document ID -> values awaiting review, for the queue
 	reviews         []db.RecordReview
 	processing      map[string]*db.ProcessingRun
@@ -116,6 +117,7 @@ func newFakeStore() *fakeStore {
 		insights:        map[string]*db.Insight{},
 		records:         map[string]*db.DocumentRecord{},
 		summaries:       map[string]*db.PatientSummary{},
+		caseSummaries:   map[string]*db.PatientSummary{},
 		flagged:         map[string]int{},
 		processing:      map[string]*db.ProcessingRun{},
 		traces:          map[string]*db.DocumentTrace{},

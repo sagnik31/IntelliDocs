@@ -70,6 +70,7 @@ type Store interface {
 	GetPatientSummary(ctx context.Context, orgID, patientID string) (*db.PatientSummary, error)
 	CreateCase(ctx context.Context, orgID, createdBy, domain, name string, ev *db.AuditEvent) (*db.Case, error)
 	GetCase(ctx context.Context, orgID, caseID string) (*db.Case, error)
+	GetCaseSummary(ctx context.Context, orgID, caseID string) (*db.PatientSummary, error)
 	ListCases(ctx context.Context, orgID, domain string) ([]db.Case, error)
 	SoftDeleteCase(ctx context.Context, orgID, caseID, deletedBy string, now time.Time, ev *db.AuditEvent) (int, bool, error)
 	ListCaseDocuments(ctx context.Context, orgID, caseID string) ([]db.Document, error)
@@ -749,12 +750,22 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 		http.Error(w, "not found", http.StatusNotFound) // deleted meanwhile
 		return
 	}
-	// The patient summary still shows the document's values: rebuild it
-	// if the patient has one. The deletion stands if that fails.
-	summary, err := s.db.GetPatientSummary(r.Context(), callerOrg(r.Context()), doc.PatientID)
-	if err == nil && summary.Status != nil {
-		if err := s.requestPatientSummary(r, doc.PatientID); err != nil {
-			log.Printf("could not rebuild the summary after deleting document %s: %v", docID, err)
+	// The patient's or the case's summary still shows the document's
+	// values: rebuild it if they have one. The deletion stands if that
+	// fails.
+	if doc.CaseID != nil {
+		summary, err := s.db.GetCaseSummary(r.Context(), callerOrg(r.Context()), *doc.CaseID)
+		if err == nil && summary.Status != nil {
+			if err := s.requestCaseSummary(r, *doc.CaseID); err != nil {
+				log.Printf("could not rebuild the summary after deleting document %s: %v", docID, err)
+			}
+		}
+	} else {
+		summary, err := s.db.GetPatientSummary(r.Context(), callerOrg(r.Context()), doc.PatientID)
+		if err == nil && summary.Status != nil {
+			if err := s.requestPatientSummary(r, doc.PatientID); err != nil {
+				log.Printf("could not rebuild the summary after deleting document %s: %v", docID, err)
+			}
 		}
 	}
 	w.WriteHeader(http.StatusNoContent)

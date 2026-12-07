@@ -64,6 +64,11 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(CLINICAL, "html"),
         **_cols(TELEMETRY, "error"),
     },
+    "case_summaries": {
+        **_cols(SAFE, "case_id status rerun_requested updated_at"),
+        **_cols(CLINICAL, "html"),
+        **_cols(TELEMETRY, "error"),
+    },
     "sessions": {
         **_cols(SECRET, "token_hash"),
         **_cols(SAFE, "id user_id created_at last_seen_at expires_at"),
@@ -190,7 +195,7 @@ SCHEMAS = {"langgraph": CLINICAL}
 
 LOG_FIELDS: dict[str, str] = {
     **_cols(SAFE, "event run_id trace_id document_id step_id span_id parent_span_id"
-                  " model_call_id job_id patient_id reused_from_step item_id"),
+                  " model_call_id job_id patient_id case_id reused_from_step item_id"),
     **_cols(TELEMETRY, "node seq attempt attempts page status end_state duration_ms"
                        " graph_version pack pack_version model model_role model_calls models_used"
                        " model_digest prompt_name prompt_hash prompt_tokens"

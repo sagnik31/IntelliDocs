@@ -25,6 +25,7 @@
 --                      its domain (which picks the pack) and whether it
 --                      was deleted; never a case's name, never writes
 --   patient_summaries  reads and writes (claims, results and failures)
+--   case_summaries     reads and writes, as patient_summaries
 --   staff_users        reads id and full_name (who uploaded a document, kept
 --                      on its record); nothing else of an account
 --   insights, jobs, document_records, pipeline_runs, pipeline_steps,
@@ -76,7 +77,7 @@ GRANT UPDATE (extracted_markdown, updated_at) ON documents TO medsum_ai;
 GRANT SELECT (id, org_id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO medsum_ai;
 GRANT SELECT (id, org_id, domain, deleted_at) ON cases TO medsum_ai;
 GRANT SELECT ON document_owners TO medsum_ai;
-GRANT SELECT, INSERT, UPDATE ON patient_summaries TO medsum_ai;
+GRANT SELECT, INSERT, UPDATE ON patient_summaries, case_summaries TO medsum_ai;
 GRANT SELECT (id, full_name) ON staff_users TO medsum_ai;
 
 GRANT SELECT, INSERT, UPDATE

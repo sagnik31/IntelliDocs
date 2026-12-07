@@ -316,7 +316,7 @@ func TestAFoldersDocumentsAreExported(t *testing.T) {
 	if len(events) != 1 || events[0].Action != actCaseExported || deref(events[0].TargetID) != c.ID || events[0].PatientID != nil {
 		t.Fatalf("audit = %+v", events)
 	}
-	want := map[string]any{"documents": 2, "originals": 1, "pages": 1, "records": 1, "missing_files": 1}
+	want := map[string]any{"documents": 2, "originals": 1, "pages": 1, "records": 1, "missing_files": 1, "summary": false}
 	for k, v := range want {
 		if events[0].Details[k] != v {
 			t.Errorf("details[%s] = %v, want %v", k, events[0].Details[k], v)

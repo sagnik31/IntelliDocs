@@ -101,7 +101,8 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 //
 // One case's documents (a folder's invoices and receipts) as a zip, by the
 // patient export's rules: each live document's original, its page in its
-// print layout and its reviewed record, an index, and the folder's details.
+// print layout and its reviewed record, an index, the folder's details and
+// its summary in its print layout, if it has one.
 // Audited as case_exported, with counts, before a byte is sent. See
 // docs/adr/0015-patient-records-on-the-desktop.md.
 func (s *Server) handleExportCase(w http.ResponseWriter, r *http.Request, id string) {
@@ -121,11 +122,17 @@ func (s *Server) handleExportCase(w http.ResponseWriter, r *http.Request, id str
 	if !ok {
 		return
 	}
+	summary, err := s.caseSummaryPrintHTML(r.Context(), c)
+	if err != nil && !errors.Is(err, errNothingToPrint) {
+		exportFailed(w, "case "+id, err)
+		return
+	}
+	counts["summary"] = summary != ""
 	if !s.recordAudit(w, r, with(s.caseEvent(r, actCaseExported, id), counts)) {
 		return
 	}
 	s.sendExport(w, "case "+id, counts, exportContents{
-		readme: caseReadme, ownerFile: "folder.json", owner: c, docs: prepared,
+		readme: caseReadme, ownerFile: "folder.json", owner: c, docs: prepared, summary: summary,
 	})
 }
 
@@ -263,6 +270,7 @@ and deleting the folder in the app does not delete it. Keep it where
 these records may be kept, and delete it when it is no longer needed.
 
   folder.json         the folder's name and kind
+  summary.html        the folder summary, if one was generated
   documents.json      every document: its folder, name, upload time and state
   documents/NN/       one folder per document:
     original.*          the file as it was uploaded

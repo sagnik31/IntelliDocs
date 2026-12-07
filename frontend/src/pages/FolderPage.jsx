@@ -292,6 +292,17 @@ function FolderPage() {
         </ul>
       )}
 
+      {can(user, PERM.summaryRead) && (
+        <div className="mt-8 pt-6 border-t">
+          <Link
+            to={`/folders/${id}/summary`}
+            className="block w-full text-center px-4 py-2 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors"
+          >
+            Folder summary
+          </Link>
+        </div>
+      )}
+
       {folder && can(user, PERM.documentRead) && <ChatPanel key={id} owner={{ caseId: id }} />}
 
       <div className="mt-6">

@@ -165,6 +165,8 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 	check("GetCase", err)
 	_, err = s.ListCases(ctx, org, "finance")
 	check("ListCases", err)
+	_, err = s.GetCaseSummary(ctx, org, c.ID)
+	check("GetCaseSummary", err)
 	caseDoc, err := s.CreateDocument(ctx, org, NewDocument{CaseID: c.ID, UploadedBy: u.ID, OriginalName: "bill.pdf",
 		ContentType: "application/pdf", StoragePath: "bill.pdf", SHA256: strings.Repeat("1", 64)}, ev(org, u.ID, "document_uploaded"))
 	check("CreateDocument (case)", err)

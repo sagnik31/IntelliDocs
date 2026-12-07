@@ -422,6 +422,15 @@ func (s *Server) requestPatientSummary(r *http.Request, patientID string) error 
 	return nil
 }
 
+// requestSummaryOf asks for the summary of a document's patient or case
+// to be rebuilt, as requestPatientSummary and requestCaseSummary do.
+func (s *Server) requestSummaryOf(r *http.Request, doc *db.Document) error {
+	if doc.CaseID != nil {
+		return s.requestCaseSummary(r, *doc.CaseID)
+	}
+	return s.requestPatientSummary(r, doc.PatientID)
+}
+
 // patientEvent is an audit event about one patient.
 func (s *Server) patientEvent(r *http.Request, action, patientID string) *db.AuditEvent {
 	return forPatient(on(s.auditEvent(r, action), targetPatient, patientID), patientID)

@@ -265,6 +265,20 @@ export function triggerPatientSummary(patientId) {
   return apiRequest(`/patients/${enc(patientId)}/summary`, { method: "POST" });
 }
 
+// A folder's summary, as a patient's: its status and page. See
+// docs/finance.md.
+export function fetchCaseSummary(caseId, { background = false } = {}) {
+  return apiRequest(`/cases/${enc(caseId)}/summary`, { background });
+}
+
+export function triggerCaseSummary(caseId) {
+  return apiRequest(`/cases/${enc(caseId)}/summary`, { method: "POST" });
+}
+
+export function fetchCaseSummaryPrint(caseId) {
+  return apiRequest(`/cases/${enc(caseId)}/summary/print`);
+}
+
 // ---------- Questions about a patient's records (the chat) ----------
 // See docs/adr/0017-questions-on-a-patients-records.md.
 
@@ -378,8 +392,8 @@ export function fetchPatientExport(patientId) {
   return apiRequest(`/patients/${enc(patientId)}/export`, { file: true });
 }
 
-// A folder's documents as a zip, as {blob, name}: originals, pages in print
-// layout, reviewed records. Audited.
+// A folder's documents as a zip, as {blob, name}: originals, pages and
+// summary in print layout, reviewed records. Audited.
 export function fetchCaseExport(caseId) {
   return apiRequest(`/cases/${enc(caseId)}/export`, { file: true });
 }

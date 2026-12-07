@@ -45,6 +45,21 @@ func (f *fakeStore) CreateCase(_ context.Context, orgID, createdBy, domain, name
 	return &copied, nil
 }
 
+// GetCaseSummary follows the real method: a live case of the
+// organisation, else an empty summary.
+func (f *fakeStore) GetCaseSummary(_ context.Context, orgID, caseID string) (*db.PatientSummary, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, f.failWith
+	}
+	if s, ok := f.caseSummaries[caseID]; ok && f.caseIn(orgID, caseID) != nil {
+		copied := *s
+		return &copied, nil
+	}
+	return &db.PatientSummary{}, nil
+}
+
 func (f *fakeStore) GetCase(_ context.Context, orgID, caseID string) (*db.Case, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

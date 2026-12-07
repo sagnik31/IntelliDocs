@@ -377,6 +377,39 @@ func TestGetPatientSummaryOfANewPatientIsEmpty(t *testing.T) {
 	}
 }
 
+// A case's summary is the organisation's live case's only; deleting the
+// case clears it (db/schema.sql's trigger).
+func TestGetCaseSummaryIsScopedAndClearedWithTheCase(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	c, err := s.CreateCase(ctx, me.OrgID, me.ID, "finance", "Home", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum, err := s.GetCaseSummary(ctx, me.OrgID, c.ID); err != nil || sum.Status != nil {
+		t.Fatalf("new case: %+v, %v", sum, err)
+	}
+	if _, err := s.pool.Exec(ctx,
+		`INSERT INTO case_summaries (case_id, html, status) VALUES ($1, '<p>s</p>', 'completed')`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	sum, err := s.GetCaseSummary(ctx, me.OrgID, c.ID)
+	if err != nil || sum.HTML == nil || *sum.HTML != "<p>s</p>" {
+		t.Fatalf("summary = %+v, %v", sum, err)
+	}
+	if sum, _ := s.GetCaseSummary(ctx, "00000000-0000-4000-8000-000000000000", c.ID); sum.HTML != nil {
+		t.Error("another organisation reads the summary")
+	}
+	if _, _, err := s.SoftDeleteCase(ctx, me.OrgID, c.ID, me.ID, time.Now(), nil); err != nil {
+		t.Fatal(err)
+	}
+	var html *string
+	if err := s.pool.QueryRow(ctx, `SELECT html FROM case_summaries WHERE case_id = $1`, c.ID).Scan(&html); err != nil || html != nil {
+		t.Errorf("after the delete: %v, %v", html, err)
+	}
+}
+
 // ----- Documents -----
 
 func TestCreateDocument(t *testing.T) {

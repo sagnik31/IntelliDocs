@@ -240,7 +240,8 @@ LIMIT $4`
 	return out, rows.Err()
 }
 
-// PatientSummary is a patient's cumulative summary and its job status.
+// PatientSummary is a patient's cumulative summary and its job status; a
+// case's summary (GetCaseSummary) has the same shape.
 type PatientSummary struct {
 	HTML      *string
 	Status    *string // "processing", "completed" or "failed"; nil if never requested

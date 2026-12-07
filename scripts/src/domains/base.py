@@ -48,6 +48,48 @@ class Decision(Protocol):
     rule: str
 
 
+@dataclass(frozen=True)
+class BuiltSummary:
+    """
+    A case summary built by a pack: its page, the overview's outcome (with
+    `.outcome`, `.check` and `.attempts`, logged as counts only) and the
+    counts the job logs. Never a value or a name.
+    """
+
+    html: str
+    overview: Any
+    documents: int
+    not_included: int
+    awaiting: int
+
+
+@runtime_checkable
+class CaseSummary(Protocol):
+    """
+    A pack's summary of one case (a patient, a folder): facts built by code
+    from the case's live records, each cited, a model-written overview its
+    check decides on, and the page. The core owns the job that runs it (its
+    claim, heartbeat and refresh), the store and the print endpoint. See
+    docs/adr/0018-domain-packs.md.
+    """
+
+    def load_inputs(self, conn, owner_id: str) -> list:
+        """The case's live documents, with their statuses and reviewed records."""
+
+    def build(self, inputs: list, *, now: datetime) -> BuiltSummary:
+        """The summary of those documents; raises when there is nothing to sum up."""
+
+    def print_page(
+        self,
+        html: str,
+        *,
+        statuses: Mapping[str, str],
+        version: str,
+        printed_at: datetime,
+    ) -> str:
+        """The stored page in its print layout; ValueError if it isn't one."""
+
+
 @runtime_checkable
 class DomainPack(Protocol):
     """Everything domain-specific the core asks a pack for."""
@@ -58,6 +100,8 @@ class DomainPack(Protocol):
     version: str
     # The pack's chat: its scope, tools, prompt and refusal (chat/kit.py).
     chat: Any
+    # The pack's case summary (CaseSummary).
+    summary: CaseSummary
     # The pack's documents' types; `other_type` is kept, read and sent to
     # review, never parsed.
     document_types: type[Enum]

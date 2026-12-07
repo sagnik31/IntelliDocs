@@ -14,6 +14,7 @@ from pathlib import Path
 
 import config
 from domains.finance.chat import CHAT
+from domains.finance.summary.build import SUMMARY
 from domains.finance import classify as rules
 from domains.finance import parts, review, schemas, signals, validators
 from domains.finance.build import build_record
@@ -41,12 +42,14 @@ class InvoicePack:
     # Changes when the pack's rules change; stored with every run.
     version = "finance-1"
     chat = CHAT
+    summary = SUMMARY
     document_types = InvoiceType
     other_type = InvoiceType.OTHER
     prompt_files = {
         "classify_invoice": PROMPT_DIR / "classify_invoice.txt",
         "parse_invoice": PROMPT_DIR / "parse_invoice.txt",
         "repair_invoice": PROMPT_DIR / "repair_invoice.txt",
+        "summary_folder_overview": PROMPT_DIR / "summary_overview.txt",
     }
     classify_prompt = "classify_invoice"
     repair_prompt = "repair_invoice"

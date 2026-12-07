@@ -8,6 +8,7 @@ Insights Generation Service (FastAPI)
     POST /internal/generate-insights        (queue a document's job)
     POST /internal/reprocess-document       (queue it again, as a new run)
     POST /internal/generate-patient-summary (background, per patient)
+    POST /internal/generate-case-summary    (background, per case of another pack)
     POST /internal/review-apply             (a person's review of a record)
 
 - Patient summaries: built on request, and rebuilt by the worker after a
@@ -60,7 +61,6 @@ from observability.redact import redact
 from pipeline import checkpoints
 from pydantic import ValidationError
 from record.review import ReviewError, ReviewRequest
-from domains.medical.views.print_layout import summary_print_html
 
 
 # -------------------------------------------------------------------
@@ -172,6 +172,10 @@ class GeneratePatientSummaryRequest(BaseModel):
     patient_id: str
 
 
+class GenerateCaseSummaryRequest(BaseModel):
+    case_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
+
+
 class ChatRequest(BaseModel):
     turn_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
 
@@ -194,6 +198,9 @@ class DocumentPrintRequest(BaseModel):
 
 class SummaryPrintRequest(BaseModel):
     html: str
+    # The pack whose summary page this is: a patient's (the default) or a
+    # case's (its domain).
+    domain: str | None = None
     statuses: dict[str, str]
     version: str
     printed_at: datetime
@@ -272,12 +279,16 @@ def document_print_endpoint(req: DocumentPrintRequest):
 )
 def summary_print_endpoint(req: SummaryPrintRequest):
     """
-    The stored patient summary in its print layout: its header gains the
-    version, the time printed and each listed document's state now.
-    Reads, writes and logs nothing.
+    A stored summary (a patient's, or a case's of the pack `domain`) in its
+    print layout: its header gains the version, the time printed and each
+    listed document's state now. Reads, writes and logs nothing.
     """
     try:
-        html = summary_print_html(
+        pack = domains.get(req.domain)
+    except KeyError:
+        raise HTTPException(status_code=422, detail="unknown domain") from None
+    try:
+        html = pack.summary.print_page(
             req.html,
             statuses=req.statuses,
             version=req.version,
@@ -514,39 +525,109 @@ def generate_patient_summary_endpoint(
     return {"status": "accepted" if claim is not None else "queued"}
 
 
+@app.post(
+    "/internal/generate-case-summary",
+    dependencies=[Depends(require_internal_token)],
+)
+def generate_case_summary_endpoint(
+    req: GenerateCaseSummaryRequest,
+    background_tasks: BackgroundTasks,
+):
+    """
+    Queue the summary of a case of another pack (a folder of invoices),
+    built by its pack, by the patient summary's rules. Called by the Go
+    backend (POST /cases/{id}/summary, and after a document of the case is
+    reviewed, signed off or deleted), which checks the organisation.
+    """
+    logger.info(
+        "case summary requested",
+        extra=_obs("summary_requested", case_id=req.case_id),
+    )
+    claim = claim_summary(CASES, req.case_id)
+    if claim is not None:
+        background_tasks.add_task(run_summary, CASES, req.case_id, claim)
+    return {"status": "accepted" if claim is not None else "queued"}
+
+
+# -------------------------------------------------------------------
+# Summary jobs: one per patient, or per case of another pack. The core
+# owns the claim, the heartbeat, the refresh and the store; the case's pack
+# builds the summary (domains/base.py's CaseSummary). See
+# docs/adr/0018-domain-packs.md.
+# -------------------------------------------------------------------
+@dataclasses.dataclass(frozen=True)
+class SummaryOwner:
+    """Whose summaries a table holds: patients, or the other packs' cases."""
+
+    table: str  # patient_summaries, case_summaries
+    key: str  # its owner's id column, also the documents' and the log's
+    owners: str  # patients, cases
+    label: str  # in log messages
+
+    def pack(self, conn, owner_id: str):
+        """The pack that builds this owner's summary."""
+        if self.owners == "patients":
+            return domains.get(None)  # a patient is the default pack's case
+        with conn.cursor() as cur:
+            cur.execute("SELECT domain FROM cases WHERE id = %s", (owner_id,))
+            row = cur.fetchone()
+        if row is None:
+            raise LookupError(f"no case {owner_id}")
+        return domains.get(row[0])
+
+    def identifiers(self, cur, owner_id: str) -> list[str]:
+        if self.owners == "patients":
+            return _summary_identifiers(cur, owner_id)
+        return _case_summary_identifiers(cur, owner_id)
+
+
+PATIENTS = SummaryOwner(
+    "patient_summaries", "patient_id", "patients", "patient summary"
+)
+CASES = SummaryOwner("case_summaries", "case_id", "cases", "case summary")
+
+
 # Whether a request may take the summary: no live run holds it, or the run
 # holding it has gone stale (STALE_PROCESSING_AFTER).
 _TAKEABLE = "(s.status <> 'processing' OR s.updated_at < NOW() - %(stale)s::interval)"
 
-# One statement, so a run ending at the same moment can't miss the request:
-# the row lock orders it before or after the run's own final write.
-#
-# A deleted patient's summary is never claimed, so never built again: it
-# was cleared when they were deleted (db/schema.sql). See
-# docs/adr/0015-patient-records-on-the-desktop.md.
-_CLAIM_SUMMARY = f"""
-INSERT INTO patient_summaries AS s (patient_id, status, updated_at)
-SELECT id, 'processing', NOW() FROM patients
-WHERE id = %(patient_id)s AND deleted_at IS NULL
-ON CONFLICT (patient_id) DO UPDATE
+
+def _claim_sql(o: SummaryOwner) -> str:
+    """
+    One statement, so a run ending at the same moment can't miss the
+    request: the row lock orders it before or after the run's own final
+    write.
+
+    A deleted owner's summary is never claimed, so never built again: it
+    was cleared when they were deleted (db/schema.sql). See
+    docs/adr/0015-patient-records-on-the-desktop.md.
+    """
+    return f"""
+INSERT INTO {o.table} AS s ({o.key}, status, updated_at)
+SELECT id, 'processing', NOW() FROM {o.owners}
+WHERE id = %({o.key})s AND deleted_at IS NULL
+ON CONFLICT ({o.key}) DO UPDATE
 SET status = 'processing',
     error = NULL,
     rerun_requested = NOT {_TAKEABLE},
     updated_at = CASE WHEN {_TAKEABLE} THEN NOW() ELSE s.updated_at END
-WHERE NOT EXISTS (SELECT 1 FROM patients p
-                  WHERE p.id = s.patient_id AND p.deleted_at IS NOT NULL)
+WHERE NOT EXISTS (SELECT 1 FROM {o.owners} p
+                  WHERE p.id = s.{o.key} AND p.deleted_at IS NOT NULL)
 RETURNING s.updated_at, s.rerun_requested
 """
 
 
-def claim_patient_summary(patient_id: str) -> datetime | None:
+_CLAIM_SUMMARY = _claim_sql(PATIENTS)
+
+
+def claim_summary(owner: SummaryOwner, owner_id: str) -> datetime | None:
     """
-    Mark the patient's summary processing (its patient_summaries row,
-    added on first request), unless a live run has it: one that has gone
-    stale (STALE_PROCESSING_AFTER) is taken over.
+    Mark the owner's summary processing (its row, added on first request),
+    unless a live run has it: one that has gone stale
+    (STALE_PROCESSING_AFTER) is taken over.
 
     Returns the claim (the updated_at it set), or None when a live run
-    holds it or there is no such patient. When a live run holds it, the
+    holds it or there is no such owner. When a live run holds it, the
     request is not dropped: it sets rerun_requested, and that run builds
     the summary once more when it ends, because it read its inputs before
     this request (a correction or a delete may have changed them).
@@ -559,79 +640,98 @@ def claim_patient_summary(patient_id: str) -> datetime | None:
     try:
         with conn.cursor() as cur:
             cur.execute(
-                _CLAIM_SUMMARY,
-                {"patient_id": patient_id, "stale": STALE_PROCESSING_AFTER},
+                _claim_sql(owner),
+                {owner.key: owner_id, "stale": STALE_PROCESSING_AFTER},
             )
             row = cur.fetchone()
         conn.commit()
     finally:
         conn.close()
-    if row is None or row[1]:  # no such patient, or queued behind a live run
+    if row is None or row[1]:  # no such owner, or queued behind a live run
         return None
     return row[0]
 
 
-# The patient of a document, if they have a patient summary (asked for at
-# least once) and no document job left open.
-_SUMMARY_TO_REFRESH = """
-SELECT s.patient_id FROM documents d
-JOIN patient_summaries s ON s.patient_id = d.patient_id
+def claim_patient_summary(patient_id: str) -> datetime | None:
+    """claim_summary for a patient."""
+    return claim_summary(PATIENTS, patient_id)
+
+
+def _to_refresh_sql(o: SummaryOwner) -> str:
+    """The owner of a document, if they have a summary (asked for at least
+    once) and no document job left open."""
+    return f"""
+SELECT s.{o.key} FROM documents d
+JOIN {o.table} s ON s.{o.key} = d.{o.key}
 WHERE d.id = %s
   AND NOT EXISTS (
       SELECT 1 FROM jobs j JOIN documents o ON o.id = j.document_id
-      WHERE o.patient_id = d.patient_id AND j.status IN ('queued', 'running'))
+      WHERE o.{o.key} = d.{o.key} AND j.status IN ('queued', 'running'))
 """
+
+
+_SUMMARY_TO_REFRESH = _to_refresh_sql(PATIENTS)
 
 
 def refresh_after_document(job) -> None:
     """
-    After a document job (the worker's after_job): rebuild the document's
-    patient's summary, in this thread, if they already have one and no
-    other document of theirs is queued or running. A summary someone else is
-    building is left to that run, which builds it once more when it ends.
+    After a document job (the worker's after_job): rebuild the summary of
+    the document's patient or case, in this thread, if it already has one
+    and no other document of theirs is queued or running. A summary
+    someone else is building is left to that run, which builds it once
+    more when it ends.
     """
     conn = get_db_connection()
     try:
+        found = None
         with conn.cursor() as cur:
-            cur.execute(_SUMMARY_TO_REFRESH, (job.document_id,))
-            row = cur.fetchone()
+            for owner in (PATIENTS, CASES):
+                cur.execute(_to_refresh_sql(owner), (job.document_id,))
+                row = cur.fetchone()
+                if row is not None:
+                    found = owner, str(row[0])
+                    break
     finally:
         conn.close()
-    if row is None:
+    if found is None:
         return
-    patient_id = str(row[0])
-    claim = claim_patient_summary(patient_id)
+    owner, owner_id = found
+    claim = claim_summary(owner, owner_id)
     if claim is None:
         logger.info(
-            "patient summary refresh queued behind the one being built",
-            extra=_obs("summary_refresh_queued", patient_id=patient_id,
+            f"{owner.label} refresh queued behind the one being built",
+            extra=_obs("summary_refresh_queued", **{owner.key: owner_id},
                        document_id=job.document_id),
         )  # fmt: skip
         return
     logger.info(
-        "patient summary refresh after a document",
+        f"{owner.label} refresh after a document",
         extra=_obs(
-            "summary_refresh", patient_id=patient_id, document_id=job.document_id
+            "summary_refresh", **{owner.key: owner_id}, document_id=job.document_id
         ),
     )
-    run_patient_summary(patient_id, claim)
+    run_summary(owner, owner_id, claim)
 
 
-# Patients whose summary is older than what it is built from: a document that
-# finished, was deleted, or had a value corrected after the summary was last
-# written, with no job left open and no live build. A correction counts once
-# its document is past review: until then the summary marks its values as
-# awaiting review. Its time is read from the record, since this service's
-# database role can't read record_reviews. The refresh after a job is not stored, so a
-# process that stopped (or lost its database) between the two would leave the
-# summary without the document for good. A deleted patient's summary is
-# left cleared (docs/adr/0015-patient-records-on-the-desktop.md).
-_STALE_SUMMARIES = """
-SELECT s.patient_id FROM patient_summaries s
-JOIN patients p ON p.id = s.patient_id AND p.deleted_at IS NULL
+def _stale_sql(o: SummaryOwner) -> str:
+    """
+    Owners whose summary is older than what it is built from: a document
+    that finished, was deleted, or had a value corrected after the summary
+    was last written, with no job left open and no live build. A
+    correction counts once its document is past review: until then the
+    summary marks its values as awaiting review. Its time is read from the
+    record, since this service's database role can't read record_reviews.
+    The refresh after a job is not stored, so a process that stopped (or
+    lost its database) between the two would leave the summary without
+    the document for good. A deleted owner's summary is left cleared
+    (docs/adr/0015-patient-records-on-the-desktop.md).
+    """
+    return f"""
+SELECT s.{o.key} FROM {o.table} s
+JOIN {o.owners} p ON p.id = s.{o.key} AND p.deleted_at IS NULL
 WHERE NOT EXISTS (
       SELECT 1 FROM jobs j JOIN documents o ON o.id = j.document_id
-      WHERE o.patient_id = s.patient_id AND j.status IN ('queued', 'running'))
+      WHERE o.{o.key} = s.{o.key} AND j.status IN ('queued', 'running'))
   AND (
   -- A build whose claim expired was interrupted: build again, whether or not
   -- an input changed (the claim moved updated_at past every input).
@@ -639,7 +739,7 @@ WHERE NOT EXISTS (
   OR (s.status <> 'processing' AND EXISTS (
       SELECT 1 FROM documents d LEFT JOIN insights i ON i.document_id = d.id
       LEFT JOIN document_records r ON r.document_id = d.id
-      WHERE d.patient_id = s.patient_id
+      WHERE d.{o.key} = s.{o.key}
         AND (d.deleted_at > s.updated_at
              OR (d.deleted_at IS NULL AND i.updated_at > s.updated_at)
              OR (d.deleted_at IS NULL AND i.status IN ('checks_passed', 'verified')
@@ -647,33 +747,38 @@ WHERE NOT EXISTS (
                  AND EXISTS (
                      SELECT 1 FROM jsonb_path_query(
                          r.record, 'lax $.*.corrections[*].at') AS c(at)
-                     WHERE (c.at #>> '{}')::timestamptz > s.updated_at))))))
+                     WHERE (c.at #>> '{{}}')::timestamptz > s.updated_at))))))
 ORDER BY s.updated_at LIMIT 1
 """
+
+
+_STALE_SUMMARIES = _stale_sql(PATIENTS)
 
 
 def refresh_stale_summary() -> bool:
     """
     Rebuild one summary left behind its documents, if there is one: the
-    worker's idle work. A build that fails moves updated_at on, so it is
-    not tried again until something changes.
+    worker's idle work. Patients' first, then cases'. A build that fails
+    moves updated_at on, so it is not tried again until something changes.
     """
-    conn = get_db_connection()
-    try:
-        with conn.cursor() as cur:
-            cur.execute(_STALE_SUMMARIES, {"stale": STALE_PROCESSING_AFTER})
-            row = cur.fetchone()
-    finally:
-        conn.close()
-    claim = claim_patient_summary(str(row[0])) if row is not None else None
-    if claim is None:
-        return False
-    logger.info(
-        "patient summary refresh of one left behind its documents",
-        extra=_obs("summary_refresh_stale", patient_id=str(row[0])),
-    )
-    run_patient_summary(str(row[0]), claim)
-    return True
+    for owner in (PATIENTS, CASES):
+        conn = get_db_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(_stale_sql(owner), {"stale": STALE_PROCESSING_AFTER})
+                row = cur.fetchone()
+        finally:
+            conn.close()
+        claim = claim_summary(owner, str(row[0])) if row is not None else None
+        if claim is None:
+            continue
+        logger.info(
+            f"{owner.label} refresh of one left behind its documents",
+            extra=_obs("summary_refresh_stale", **{owner.key: str(row[0])}),
+        )
+        run_summary(owner, str(row[0]), claim)
+        return True
+    return False
 
 
 # The summary's result and failure are written only while the run still holds
@@ -688,29 +793,36 @@ def refresh_stale_summary() -> bool:
 # during the run cleared the page (db/schema.sql): what this run read may
 # hold its values, so the page stays empty until the next build. RETURNING gives the row after
 # the write: status 'processing' means build again under that updated_at.
-_FINISH_SUMMARY = """
-UPDATE patient_summaries
+def _finish_sql(o: SummaryOwner) -> str:
+    return f"""
+UPDATE {o.table}
 SET html = CASE WHEN rerun_requested AND html IS NULL THEN NULL ELSE %(html)s END,
     status = CASE WHEN rerun_requested THEN 'processing' ELSE 'completed' END,
     rerun_requested = false,
     updated_at = clock_timestamp()
-WHERE patient_id = %(patient_id)s
+WHERE {o.key} = %({o.key})s
   AND status = 'processing'
   AND updated_at = %(claim)s
 RETURNING status, updated_at
 """
 
-_FAIL_SUMMARY = """
-UPDATE patient_summaries
+
+def _fail_sql(o: SummaryOwner) -> str:
+    return f"""
+UPDATE {o.table}
 SET status = CASE WHEN rerun_requested THEN 'processing' ELSE 'failed' END,
     error = CASE WHEN rerun_requested THEN NULL ELSE %(error)s END,
     rerun_requested = false,
     updated_at = clock_timestamp()
-WHERE patient_id = %(patient_id)s
+WHERE {o.key} = %({o.key})s
   AND status = 'processing'
   AND updated_at = %(claim)s
 RETURNING status, updated_at
 """
+
+
+_FINISH_SUMMARY = _finish_sql(PATIENTS)
+_FAIL_SUMMARY = _fail_sql(PATIENTS)
 
 
 # The patient's identifiers, as registered and as printed on their
@@ -751,14 +863,50 @@ def _summary_identifiers(cur, patient_id: str) -> list[str]:
     return known
 
 
-# A heartbeat: the claim's updated_at moved on, only while this run holds it.
-_RENEW_SUMMARY = """
-UPDATE patient_summaries SET updated_at = clock_timestamp()
-WHERE patient_id = %(patient_id)s
+_CASE_IDENTIFIERS = """
+SELECT c.domain, r.record FROM cases c
+JOIN documents d ON d.case_id = c.id
+JOIN document_records r ON r.document_id = d.id
+WHERE c.id = %(c)s
+"""
+
+
+def _case_summary_identifiers(cur, case_id: str) -> list[str]:
+    """
+    What a case summary's failure is masked with: the identifiers the
+    case's pack finds printed in each of its records (a vendor's and a
+    buyer's name, GSTIN and address). The case's own name is not read: this
+    service's role may not read it, and no record prints it. Empty if the
+    lookup fails.
+    """
+    try:
+        cur.execute(_CASE_IDENTIFIERS, {"c": case_id})
+        rows = cur.fetchall()
+    except psycopg.Error:
+        cur.connection.rollback()
+        return []
+    known: list[str] = []
+    for domain, record in rows:
+        try:
+            pack = domains.get(domain)
+            known += [v for v in pack.holder_identifiers(pack.load_record(record)) if v]
+        except (KeyError, ValidationError):
+            continue
+    return known
+
+
+def _renew_sql(o: SummaryOwner) -> str:
+    """A heartbeat: the claim's updated_at moved on, only while this run holds it."""
+    return f"""
+UPDATE {o.table} SET updated_at = clock_timestamp()
+WHERE {o.key} = %({o.key})s
   AND status = 'processing'
   AND updated_at = %(claim)s
 RETURNING updated_at
 """
+
+
+_RENEW_SUMMARY = _renew_sql(PATIENTS)
 
 
 class SummaryHeartbeat:
@@ -772,8 +920,15 @@ class SummaryHeartbeat:
     last one that worked.
     """
 
-    def __init__(self, patient_id: str, claim: datetime, *, every: float | None = None):
-        self.patient_id, self.claim = patient_id, claim
+    def __init__(
+        self,
+        owner_id: str,
+        claim: datetime,
+        *,
+        every: float | None = None,
+        owner: SummaryOwner = PATIENTS,
+    ):
+        self.owner, self.owner_id, self.claim = owner, owner_id, claim
         self.every = SUMMARY_HEARTBEAT_S if every is None else every
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._beat, daemon=True)
@@ -788,14 +943,15 @@ class SummaryHeartbeat:
         return False
 
     def _beat(self):
+        o = self.owner
         while not self._stop.wait(self.every):
             try:
                 conn = get_db_connection()
                 try:
                     with conn.cursor() as cur:
                         cur.execute(
-                            _RENEW_SUMMARY,
-                            {"patient_id": self.patient_id, "claim": self.claim},
+                            _renew_sql(o),
+                            {o.key: self.owner_id, "claim": self.claim},
                         )
                         row = cur.fetchone()
                     conn.commit()
@@ -803,8 +959,8 @@ class SummaryHeartbeat:
                     conn.close()
             except Exception:
                 logger.exception(
-                    "could not renew the patient summary claim",
-                    extra=_obs("summary_claim_not_renewed", patient_id=self.patient_id),
+                    f"could not renew the {o.label} claim",
+                    extra=_obs("summary_claim_not_renewed", **{o.key: self.owner_id}),
                 )
                 continue
             if row is None:
@@ -817,51 +973,56 @@ def _next_claim(row) -> datetime | None:
     return row[1] if row is not None and row[0] == "processing" else None
 
 
-def run_patient_summary(patient_id: str, claim: datetime) -> None:
+def run_summary(owner: SummaryOwner, owner_id: str, claim: datetime) -> None:
     """
-    Background job: the patient summary, built by code from the records of
-    every processed document of one patient (summary/). Only the overview is
+    Background job: the summary of one patient or case, built by its pack
+    from the records of its processed documents. Only the overview is
     model-written, and it is shown only if it passes its check.
 
-    `claim` is what claim_patient_summary returned. If another run has taken
-    the claim over by the time this one ends, it writes nothing and logs
+    `claim` is what claim_summary returned. If another run has taken the
+    claim over by the time this one ends, it writes nothing and logs
     summary_claim_lost. If a request came in while it ran, it builds the
     summary again (a request can't wait for it, so this run serves it).
     """
-    next_claim = _build_patient_summary(patient_id, claim)
+    next_claim = _build_summary(owner, owner_id, claim)
     while next_claim is not None:
         logger.info(
-            "patient summary built again: a request came in during the run",
-            extra=_obs("summary_rebuild", patient_id=patient_id),
+            f"{owner.label} built again: a request came in during the run",
+            extra=_obs("summary_rebuild", **{owner.key: owner_id}),
         )
-        next_claim = _build_patient_summary(patient_id, next_claim)
+        next_claim = _build_summary(owner, owner_id, next_claim)
 
 
-def _build_patient_summary(patient_id: str, claim: datetime) -> datetime | None:
+def run_patient_summary(patient_id: str, claim: datetime) -> None:
+    """run_summary for a patient."""
+    run_summary(PATIENTS, patient_id, claim)
+
+
+def _build_summary(
+    owner: SummaryOwner, owner_id: str, claim: datetime
+) -> datetime | None:
     """
     One build under `claim`. Returns the new claim when a request came in
     meanwhile and the summary is to be built again, else None.
     """
-    logger.info(
-        "patient summary started", extra=_obs("summary_started", patient_id=patient_id)
-    )
+    ids = {owner.key: owner_id}
+    logger.info(f"{owner.label} started", extra=_obs("summary_started", **ids))
     llm.forget_digests()  # a model may have been pulled again since the last run
     next_claim = None
-    beat = SummaryHeartbeat(patient_id, claim)
+    beat = SummaryHeartbeat(owner_id, claim, owner=owner)
     conn = get_db_connection()
     try:
-        from domains.medical.summary.build import build_summary, load_inputs
-
         with beat:  # renewed while the summary is built
-            inputs = load_inputs(conn, patient_id)
-            result = build_summary(inputs, now=datetime.now(timezone.utc))
+            summary = owner.pack(conn, owner_id).summary
+            inputs = summary.load_inputs(conn, owner_id)
+            result = summary.build(inputs, now=datetime.now(timezone.utc))
         if result.overview.outcome != "shown":
             check = result.overview.check
             logger.warning(
-                "patient summary overview left out",
+                f"{owner.label} overview left out",
                 extra=_obs(
                     "summary_overview_left_out",
-                    patient_id=patient_id,
+                    **ids,
                     overview=result.overview.outcome,
                     unknown_numbers=check.unknown_numbers if check else None,
                     unknown_words=check.unknown_words if check else None,
@@ -872,27 +1033,21 @@ def _build_patient_summary(patient_id: str, claim: datetime) -> datetime | None:
 
         with conn.cursor() as cur:
             cur.execute(
-                _FINISH_SUMMARY,
-                {
-                    "html": result.html,
-                    "patient_id": patient_id,
-                    "claim": beat.claim,
-                },  # fmt: skip
+                _finish_sql(owner),
+                {"html": result.html, owner.key: owner_id, "claim": beat.claim},
             )
             if cur.rowcount == 0:
-                raise LostClaim(
-                    f"patient summary claim for {patient_id} was taken over"
-                )
+                raise LostClaim(f"{owner.label} claim for {owner_id} was taken over")
             next_claim = _next_claim(cur.fetchone())
         conn.commit()
         logger.info(
-            "patient summary completed",
+            f"{owner.label} completed",
             extra=_obs(
                 "summary_completed",
-                patient_id=patient_id,
-                documents=len(result.facts.documents),
-                not_included=result.facts.not_included,
-                awaiting=result.facts.awaiting,
+                **ids,
+                documents=result.documents,
+                not_included=result.not_included,
+                awaiting=result.awaiting,
                 overview=result.overview.outcome,
                 html_chars=len(result.html),
             ),
@@ -901,22 +1056,19 @@ def _build_patient_summary(patient_id: str, claim: datetime) -> datetime | None:
     except LostClaim:
         conn.rollback()
         logger.warning(
-            "patient summary claim lost; result not written",
-            extra=_obs("summary_claim_lost", patient_id=patient_id),
+            f"{owner.label} claim lost; result not written",
+            extra=_obs("summary_claim_lost", **ids),
         )
     except Exception as e:
-        logger.exception(
-            "patient summary failed",
-            extra=_obs("summary_failed", patient_id=patient_id),
-        )
+        logger.exception(f"{owner.label} failed", extra=_obs("summary_failed", **ids))
         try:
             conn.rollback()
             with conn.cursor() as cur:
-                known = _summary_identifiers(cur, patient_id)
+                known = owner.identifiers(cur, owner_id)
                 cur.execute(
-                    _FAIL_SUMMARY,
+                    _fail_sql(owner),
                     {"error": redact(str(e) or type(e).__name__, known),
-                     "patient_id": patient_id, "claim": beat.claim},
+                     owner.key: owner_id, "claim": beat.claim},
                 )  # fmt: skip
                 row = cur.fetchone() if cur.rowcount else None
             conn.commit()
@@ -924,13 +1076,13 @@ def _build_patient_summary(patient_id: str, claim: datetime) -> datetime | None:
             next_claim = _next_claim(row)
             if lost:
                 logger.warning(
-                    "patient summary claim lost; failure not written",
-                    extra=_obs("summary_claim_lost", patient_id=patient_id),
+                    f"{owner.label} claim lost; failure not written",
+                    extra=_obs("summary_claim_lost", **ids),
                 )
         except Exception:
             logger.exception(
-                "could not record the failed patient summary",
-                extra=_obs("summary_failure_not_recorded", patient_id=patient_id),
+                f"could not record the failed {owner.label}",
+                extra=_obs("summary_failure_not_recorded", **ids),
             )
     finally:
         conn.close()

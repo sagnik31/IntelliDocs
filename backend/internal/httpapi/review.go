@@ -215,7 +215,7 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 	// finds a summary left behind a correction.
 	if (req.Action == "correct" && ins.Status != "needs_review") ||
 		(applied.Flagged == 0 && ins.Status == "needs_review") {
-		if err := s.requestPatientSummary(r, doc.PatientID); err != nil {
+		if err := s.requestSummaryOf(r, doc); err != nil {
 			log.Printf("could not rebuild the summary after reviewing document %s: %v", docID, err)
 		}
 	}
@@ -258,7 +258,7 @@ func (s *Server) handleCompleteAudit(w http.ResponseWriter, r *http.Request, doc
 	}
 	// As after a sign-off: the summary names each document's status, so
 	// rebuild it. The audit stands if that fails.
-	if err := s.requestPatientSummary(r, doc.PatientID); err != nil {
+	if err := s.requestSummaryOf(r, doc); err != nil {
 		log.Printf("could not rebuild the summary after the audit of document %s: %v", docID, err)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"document_id": docID, "completed_at": now})
@@ -318,7 +318,7 @@ func (s *Server) handleSignOff(w http.ResponseWriter, r *http.Request, docID str
 	}
 	// The summary names each document's status: rebuild it. The sign-off
 	// stands if that fails.
-	if err := s.requestPatientSummary(r, doc.PatientID); err != nil {
+	if err := s.requestSummaryOf(r, doc); err != nil {
 		log.Printf("could not rebuild the summary after signing off document %s: %v", docID, err)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"document_id": docID, "status": "verified", "signed_off_at": now})
