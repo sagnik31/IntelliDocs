@@ -8,6 +8,8 @@ parsing error never reaches them.
                                       [--out DIR] [--no-keep]
     python -m evals.overview --replay [same options]
     python -m evals.overview --verdicts FILE --report DIR
+    python -m evals.overview --pack finance ...   # a folder summary's overview
+                                                  # (evals/finance_overview.py)
 
 Each patient of the dataset is one unit per model: the patient's
 documents in upload order, each with its answer key as the record and the
@@ -533,6 +535,18 @@ def add_verdicts(verdicts_path: Path, report_dir: Path) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--pack" in argv:
+        i = argv.index("--pack")
+        pack = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+        if pack == "finance":
+            from evals import finance_overview
+
+            return finance_overview.main(argv)
+        if pack != "medical":
+            print(f"unknown pack {pack!r}: medical or finance", file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(prog="python -m evals.overview")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true", help="call Ollama, record")

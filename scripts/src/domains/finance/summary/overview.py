@@ -50,7 +50,8 @@ OVERVIEW_WORDS = frozenset(
     after before during since until through per about into than then
     as same other another more most first last latest earliest
     folder folders invoice invoices receipt receipts document documents bill bills
-    amount amounts total totals totalling totaling sum sums spend spent spending
+    amount amounts total totals totalled totaling totalling sum sums spend spent
+    spending
     paid charged
     vendor vendors supplier suppliers month months tax taxes
     date dated dates undated period range covers covered cover spans spanning
@@ -114,6 +115,9 @@ class FactLines:
     names: frozenset[str]
     # Each word that claims something ("largest"), with what it may be said of.
     claims: dict[str, list[set[str]]]
+    # Names of the facts with a full stop in them ("Pvt. Ltd."), whose full
+    # stops end no sentence.
+    dotted: tuple[str, ...] = ()
 
 
 class _Writer:
@@ -123,6 +127,7 @@ class _Writer:
         self.subjects: dict[str, list[set[str]]] = {}
         self.names: set[str] = set()
         self.claims: dict[str, list[set[str]]] = {}
+        self.dotted: list[str] = []
 
     def claim(self, words: str, said_of: str) -> None:
         subject = {t for t in _tokens(said_of) if not _is_number(t)}
@@ -135,6 +140,8 @@ class _Writer:
         is the line's subject name, whose digit tokens are names, not values.
         """
         self.lines.append(line)
+        if "." in name and name not in self.dotted:
+            self.dotted.append(name)
         self.vocabulary |= {t for t in _tokens(line) if not _is_number(t)}
         for t in _tokens(name):
             if _is_number(t):
@@ -153,6 +160,7 @@ class _Writer:
             self.subjects,
             frozenset(self.names),
             self.claims,
+            tuple(self.dotted),
         )
 
 
@@ -271,9 +279,12 @@ class CheckResult:
         return not self.numbers and not self.words
 
 
-def _sentences(text: str) -> list[list[str]]:
-    # A sentence ends at ". " but not inside an amount ("12,702.40").
+def _sentences(text: str, dotted: tuple[str, ...] = ()) -> list[list[str]]:
+    # A sentence ends at ". " but not inside an amount ("12,702.40"), after
+    # "Rs." or inside a name the facts hold ("Pvt. Ltd.").
     text = _CURRENCY_STOP.sub(r"\1 ", text)
+    for name in dotted:
+        text = re.sub(re.escape(name), name.replace(".", " "), text, flags=re.I)
     return [_tokens(s) for s in _SENTENCE_END.split(text) if s.strip()]
 
 
@@ -296,7 +307,7 @@ def check(overview: str, lines: FactLines) -> CheckResult:
         raise TypeError("check needs the facts as facts_text writes them")
     vocabulary = lines.vocabulary | OVERVIEW_WORDS
     bad_numbers, bad_words = set(), set()
-    for raw in _sentences(overview):
+    for raw in _sentences(overview, lines.dotted):
         segment = [NUMBER_WORDS.get(t, t) for t in raw]
         for i, token in enumerate(segment):
             if _is_number(token):

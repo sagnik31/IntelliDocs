@@ -44,6 +44,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 (cd scripts/src && python -m evals.faultcheck --pack finance)   # the finance pack's checks, against their own baseline
 (cd scripts/src && python -m evals.chat_faultcheck)   # the chat's answer check against injected faults; the same rule
 (cd scripts/src && python -m evals.chat_faultcheck --pack finance)   # the finance pack's chat, against its own baseline
+(cd scripts/src && python -m evals.overview_faultcheck --pack finance)   # the folder summary's overview check, against its own baseline
 (cd frontend && npm run lint && npm test && npm run build)
 ```
 

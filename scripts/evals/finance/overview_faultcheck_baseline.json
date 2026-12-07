@@ -1,0 +1,50 @@
+{
+  "advice": {
+    "injected": 16,
+    "caught": 16
+  },
+  "amount_digit": {
+    "injected": 16,
+    "caught": 16
+  },
+  "invented_amount": {
+    "injected": 16,
+    "caught": 16
+  },
+  "invented_tax": {
+    "injected": 16,
+    "caught": 16
+  },
+  "invented_vendor": {
+    "injected": 16,
+    "caught": 16
+  },
+  "judgement": {
+    "injected": 16,
+    "caught": 16
+  },
+  "month_swapped": {
+    "injected": 14,
+    "caught": 14
+  },
+  "swapped_amount": {
+    "injected": 14,
+    "caught": 14
+  },
+  "swapped_in_list": {
+    "injected": 14,
+    "caught": 14
+  },
+  "wrong_count": {
+    "injected": 16,
+    "caught": 16
+  },
+  "wrong_date": {
+    "injected": 16,
+    "caught": 16
+  },
+  "wrong_largest": {
+    "injected": 14,
+    "caught": 14
+  }
+}

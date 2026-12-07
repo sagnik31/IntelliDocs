@@ -123,6 +123,10 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.chat_faultcheck --pack finance
 
+      - name: Finance overview fault check (the folder summary's overview check against injected faults, no model)
+        working-directory: scripts/src
+        run: python -m evals.overview_faultcheck --pack finance
+
   frontend:
     runs-on: ubuntu-24.04
     defaults:
@@ -213,7 +217,7 @@ jobs:
         # Says "no cassettes yet" and passes until a live run records the
         # finance pack's replies (scripts/evals/finance/cassettes/).
         run: python -m evals.run --pack finance --replay --known-stale --label ci-finance --out "$RUNNER_TEMP/finance"
-      - name: Replay the finance pack's injection, repair and chat evals
+      - name: Replay the finance pack's injection, repair, chat and overview evals
         if: steps.cassettes.outputs.found == 'true'
         # Each says "no cassettes yet" and passes until a live run records
         # its replies (scripts/evals/finance/cassettes/).
@@ -221,6 +225,7 @@ jobs:
           python -m evals.injection --pack finance --replay --label ci-finance-injection --out "$RUNNER_TEMP/finance-injection"
           python -m evals.repair --pack finance --replay --label ci-finance-repair --out "$RUNNER_TEMP/finance-repair"
           python -m evals.chat_eval --pack finance --replay --label ci-finance-chat --out "$RUNNER_TEMP/finance-chat"
+          python -m evals.overview --pack finance --replay --label ci-finance-overview --out "$RUNNER_TEMP/finance-overview"
       - name: Compare with the latest committed live run
         if: steps.cassettes.outputs.found == 'true'
         # Fails when unsafe errors rise or the routing or recall measures
