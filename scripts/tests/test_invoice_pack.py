@@ -370,7 +370,7 @@ def test_a_case_document_is_read_by_its_case_pack_with_its_peers(db):
         cur.execute("UPDATE documents SET deleted_at = now() WHERE id = %s", (gone,))
 
     assert jobs.enqueue(db, document_id) == "queued"
-    state = jobs._document_state(db, document_id)
+    state = jobs.document_state(db, document_id)
     assert state["domain"] == "finance"
     assert state["expected_patient"] is None
     # Only the same folder's live invoices are compared with it.
@@ -391,7 +391,7 @@ def test_a_deleted_cases_document_is_not_queued(db):
         cur.execute("UPDATE cases SET deleted_at = now() WHERE id = %s", (case,))
     assert jobs.enqueue(db, document_id) == "no_such_document"
     with pytest.raises(LookupError):
-        jobs._document_state(db, document_id)
+        jobs.document_state(db, document_id)
 
 
 def test_the_medical_pack_compares_no_peers():

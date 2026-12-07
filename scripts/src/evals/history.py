@@ -146,7 +146,7 @@ def stage_of(entry: dict) -> str:
     return entry.get("stage") or "e2e"
 
 
-def _code() -> dict | None:
+def code() -> dict | None:
     """The commit, and whether the tree has changes outside the eval outputs.
     A run writes its own cassettes, reports and results before its entry, so
     counting those would call every live run's code dirty."""
@@ -179,7 +179,7 @@ def entry(
         "fresh": bool(report.get("fresh")),
         "calls": {n: m.get("calls") for n, m in report["models"].items()},
         "dataset": report["dataset"],
-        "code": _code(),
+        "code": code(),
         "prompts": prompt_hashes(),
         "digests": dict(sorted((digests or {}).items())),
         "generation_options": dict(llm.GENERATION_OPTIONS),

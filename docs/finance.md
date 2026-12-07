@@ -54,6 +54,12 @@ The rules about the run itself (an unreadable line, a page not fully read, a pro
 
 It caught 222 of 227 faults, and every clean document ends as expected. The five it misses are on documents built to fail that same check: the fault adds nothing the clean document didn't already raise.
 
+## The end-to-end eval
+
+`python -m evals.run --pack finance --live|--replay` (`evals/finance_run.py`) runs every synthetic invoice and receipt through the real graph with each model as the primary, as the medical `evals.run` does ([Development](development.md#evals)), and with its options: `--stage vision|reasoning|e2e`, `--model`, `--docs`, `--split`, `--label` and `--resume`, `--fresh`, `--no-history` and `--known-stale`. Each dataset folder is a folder of the throwaway eval database, and its documents are uploaded to it in id order; a document starts from the state the worker gives it, so the duplicate check compares it with the folder's documents read before it, as in the app (of the two invoices printed with the same vendor and number, only the later is expected to raise LC-48). A resumed run stores the finished documents' records again before carrying on, so the documents after them are checked as in an uninterrupted run.
+
+`evals/finance_score.py` scores each document against its key: its type; every printed value the key holds (each party's, the invoice's details, each total and its printed rate, each line item's parts), as read whitespace aside, with the values read that the key doesn't hold counted apart; the routing signals a document built to fail should raise; and where it ended against where it should. The transcription is scored as the medical one is, against the key's printed values. Its recordings, history and reports are the pack's own: `scripts/evals/finance/cassettes/`, `history/` (each entry names the pack) and `reports/`, and its stale list `scripts/evals/finance/stale_recordings.json`. With no cassettes recorded, a replay says so and exits cleanly; CI replays it after the medical one.
+
 ## Folders
 
 Invoices are uploaded to a folder, a *case* of the finance pack (the medical pack's cases are patients). A folder lives in the `cases` table with its domain, which picks the pack that reads its documents; its routes are under `/cases` ([api.md](api.md)). When a document of a folder is processed, the AI service reads the records of the folder's other live invoices for the duplicate check, and the run records the pack's name and version (`pipeline_runs.pack`, `pack_version`). The documents list (`GET /documents`) and its review queue stay the patients'.
@@ -77,6 +83,6 @@ The API's routes are `/cases/{id}/chat` ([api.md](api.md)); a conversation names
 
 ## Not built yet
 
-- **No recorded model replies.** The invoice prompts have not been run against a model, so there are no cassettes: `python -m evals.run --pack finance --replay` says so and exits cleanly, and recording them is a live run.
+- **No recorded model replies.** The finance prompts have not been run against a model, so the end-to-end eval has no cassettes: `python -m evals.run --pack finance --replay` says so and exits cleanly, and recording them is a live run (`--live`).
 - **A live run of the invoice chat.** Its questions have not been asked of a model, so it has no measured answer rate, and no live eval of it exists yet.
 - **Review in the app.** An invoice's values can't be confirmed or corrected in the app yet: the AI service's review route refuses another pack's record, and a flagged invoice is checked against its original by a person, reprocessed or deleted. It can be signed off only once it passed every check (the API refuses a sign-off while any value is flagged). The record holds no corrections, and the MCP tools read it as stored.

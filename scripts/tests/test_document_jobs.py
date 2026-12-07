@@ -613,7 +613,7 @@ def test_a_job_whose_document_is_deleted_mid_run_stops_without_writing(
 
 def test_the_expected_patient_is_the_patient_record(db):
     doc = add_document(db, "d02")
-    state = jobs._document_state(db, doc)
+    state = jobs.document_state(db, doc)
     # Everything the patient-match check compares, not just a name.
     assert state["expected_patient"] == expected_patient("d02")
     assert state["uploaded_by"] == "Dr Test"
@@ -636,7 +636,7 @@ def test_a_crashed_worker_s_run_is_resumed_by_the_next_and_its_late_write_refuse
         token = context.current_run.set(run)
         try:
             graph.invoke(
-                jobs._document_state(db, doc),
+                jobs.document_state(db, doc),
                 {"configurable": {"thread_id": run.id}, "recursion_limit": 100},
             )
         finally:
@@ -737,7 +737,7 @@ def crashed_run(db, doc: str):
         token = context.current_run.set(run)
         try:
             graph.invoke(
-                jobs._document_state(db, doc),
+                jobs.document_state(db, doc),
                 {"configurable": {"thread_id": run.id}, "recursion_limit": 100},
             )
         finally:

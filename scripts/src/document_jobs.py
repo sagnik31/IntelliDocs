@@ -452,7 +452,7 @@ class JobClaim:
         raise LostClaim(f"job {self.job.id} is no longer claimed by {self.worker}")
 
 
-def _document_state(conn, document_id: str) -> dict:
+def document_state(conn, document_id: str) -> dict:
     """
     The graph's first state for a document: its file, who uploaded it, and
     what it was uploaded to. A patient's document carries the patient
@@ -578,7 +578,7 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
     known: list[str] = []  # the patient's identifiers, once known
     with connect() as conn:
         try:
-            state = _document_state(conn, job.document_id)
+            state = document_state(conn, job.document_id)
             known = nodes.expected_identifiers(state)
             with (
                 checkpoints.open_checkpointer() as saver,

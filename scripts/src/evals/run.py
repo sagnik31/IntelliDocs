@@ -119,7 +119,7 @@ EVAL_DB_NAME = os.environ.get("MEDSUM_EVAL_DB_NAME", "med_sum_evals")
 UPLOADED_BY = "Eval runner"
 STAGES = ("e2e", "vision", "reasoning")
 # The graph each stage runs, and the version its pipeline runs carry.
-_GRAPHS = {
+GRAPHS = {
     "e2e": ({}, graph.GRAPH_VERSION),
     "vision": ({"only_transcribe": True}, graph.GRAPH_VERSION + "+vision-only"),
     "reasoning": (
@@ -196,7 +196,7 @@ def run_one(
     if stage == "reasoning":
         key = answer_key(doc_id, dataset_dir)
         state["transcriptions"] = with_text_layers(doc_id, key.pages, dataset_dir)
-    options, version = _GRAPHS[stage]
+    options, version = GRAPHS[stage]
     return graph.run_document(
         state,
         graph=graph.build(**options),
@@ -302,6 +302,8 @@ def run_model(
     on_unit: Callable[[str, dict | None, Outcome, float], None] | None = None,
     stage: str = "e2e",
     extra_seconds: Callable[[str], float] = lambda doc_id: 0.0,
+    run_doc: Callable | None = None,
+    scores: Callable | None = None,
 ) -> tuple[ModelRun, dict[str, Outcome]]:
     """
     Every document with `model` as the primary. `client_for(doc_id)` gives
@@ -314,8 +316,12 @@ def run_model(
     result. An infrastructure error (evals.progress) raises RunStopped
     before anything of the document is kept. `stage` picks the graph
     (STAGES); `extra_seconds(doc_id)` is model time spent outside this run
-    (reused page readings), added to the document's time.
+    (reused page readings), added to the document's time. `run_doc` and
+    `scores` run and score one document (run_one and scores_of, the
+    medical dataset's, by default); another pack's eval passes its own.
     """
+    run_doc = run_doc or run_one
+    scores = scores or scores_of
     other = llm.FALLBACK_MODEL if model != llm.FALLBACK_MODEL else llm.PRIMARY_MODEL
     saved_models, saved_client, saved_today = (
         dict(llm._MODELS),
@@ -332,13 +338,13 @@ def run_model(
             llm._digests.clear()
             start = time.monotonic()
             try:
-                final = run_one(doc_id, user_id, dataset_dir, stage)
+                final = run_doc(doc_id, user_id, dataset_dir, stage)
             except CassetteMiss:
                 raise
             except Exception as e:  # the run failed: everything is missed
                 progress.stop_if_infrastructure(e)
                 seconds = time.monotonic() - start + extra_seconds(doc_id)
-                rec, trans = scores_of(doc_id, None, None, stage, dataset_dir)
+                rec, trans = scores(doc_id, None, None, stage, dataset_dir)
                 run.documents.append(DocumentResult(doc_id, rec, trans, seconds))
                 outcomes[doc_id] = Outcome("failed", [], None, type(e).__name__)
                 on_final(doc_id, None)
@@ -348,7 +354,7 @@ def run_model(
                 continue
             seconds = time.monotonic() - start + extra_seconds(doc_id)
             record = final.get("record")
-            rec, trans = scores_of(doc_id, record, pages_of(final), stage, dataset_dir)
+            rec, trans = scores(doc_id, record, pages_of(final), stage, dataset_dir)
             run.documents.append(DocumentResult(doc_id, rec, trans, seconds))
             routing = sorted({h.signal for h in final.get("signals", []) if h.routes})
             role = final.get("parse_model_role") if final.get("record_parsed") else None
@@ -501,18 +507,21 @@ def live_digests(client, models: list[str], live: bool) -> dict | None:
     return digests
 
 
-def replay_digests(models: list[str], installed: dict) -> dict | None:
+def replay_digests(
+    models: list[str], installed: dict, directory: Path | None = None
+) -> dict | None:
     """
     The model build each cassette must have been recorded with: the digests
     of the latest committed live run (its history entry), checked against
     the installed build where Ollama answers. None, after saying why, when
     the installed build is not the recorded one: a replay would then only
     reproduce a model that is no longer the one in use. CI, with no Ollama,
-    checks the cassettes against the history entry alone. See
+    checks the cassettes against the history entry alone. `directory` is
+    the pack's history (the medical one by default). See
     docs/adr/0009-measured-evals.md.
     """
     recorded: dict[str, str] = {}
-    for entry in history.load(history.HISTORY_DIR):
+    for entry in history.load(directory or history.HISTORY_DIR):
         if entry.get("mode") == "live":
             recorded.update({m: d for m, d in entry.get("digests", {}).items() if d})
     expected = {}
@@ -547,38 +556,6 @@ def stopped(e: progress.RunStopped, label: str) -> int:
     return 3
 
 
-# The invoice pack's recordings, apart from the medical ones.
-INVOICE_CASSETTE_DIR = DATASET_DIR.parent / "finance" / "cassettes"
-
-
-def invoice_run(argv: list[str]) -> int:
-    """
-    `--pack finance`: the invoice dataset has no recorded replies yet, so a
-    replay has nothing to answer from and says so; recording them is a
-    live run, which waits for the owner (no live run is started here).
-    """
-    if "--live" in argv:
-        print(
-            "invoices: recording the invoice pack live is not built yet; "
-            "see docs/finance.md",
-            file=sys.stderr,
-        )
-        return 2
-    recorded = sorted(INVOICE_CASSETTE_DIR.rglob("*.json"))
-    if not recorded:
-        print(
-            "invoices: no cassettes yet. The invoice dataset has no recorded "
-            f"model replies ({INVOICE_CASSETTE_DIR}); a live run records them."
-        )
-        return 0
-    print(
-        f"invoices: {len(recorded)} cassettes, but replaying the invoice pack "
-        "is not built yet; see docs/finance.md",
-        file=sys.stderr,
-    )
-    return 2
-
-
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--pack" in argv:
@@ -586,7 +563,9 @@ def main(argv: list[str] | None = None) -> int:
         pack = argv[i + 1] if i + 1 < len(argv) else ""
         del argv[i : i + 2]
         if pack == "finance":
-            return invoice_run(argv)
+            from evals import finance_run
+
+            return finance_run.main(argv)
         if pack != "medical":
             print(f"unknown pack {pack!r}: medical or finance", file=sys.stderr)
             return 2

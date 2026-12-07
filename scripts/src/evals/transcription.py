@@ -36,7 +36,7 @@ from typing import Iterable
 
 from evals.score import Counts, Ratio
 from domains.medical.record.document import DocumentRecord, PageTranscription
-from domains.medical.validators.fields import Place, cited_fields
+from domains.medical.validators.fields import CitedField, Place, cited_fields
 from domains.medical.validators.text import contains
 
 UNREADABLE = "[unreadable]"
@@ -191,9 +191,16 @@ class TranscriptionScore:
 
 
 def score_transcription(
-    pred: list[PageTranscription] | None, key: DocumentRecord
+    pred: list[PageTranscription] | None,
+    key: DocumentRecord,
+    fields: Iterable[CitedField] | None = None,
 ) -> TranscriptionScore:
-    """Score transcribed pages (None when transcription failed) against the key."""
+    """
+    Score transcribed pages (None when transcription failed) against the
+    key. `fields` are the key's printed values with their citations, which
+    must be found in what was read: the medical record's by default
+    (cited_fields); another pack's eval passes its own.
+    """
     pred = pred or []
     got = {p.page: p.lines for p in pred}
     score = TranscriptionScore(
@@ -220,7 +227,7 @@ def score_transcription(
         score.unreadable += sum(UNREADABLE in line for line in got.get(n, []))
     page_text = {n: "\n".join(lines) for n, lines in got.items()}
     windows: dict[tuple, str] = {}
-    for f in cited_fields(key):
+    for f in cited_fields(key) if fields is None else fields:
         c = f.citation
         if f.place is Place.ON_OR_ABOVE:
             where = page_text.get(c.page, "")

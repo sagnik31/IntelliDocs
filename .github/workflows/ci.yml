@@ -208,6 +208,11 @@ jobs:
             echo "No injection cassettes yet."; exit 0
           fi
           python -m evals.injection --replay --known-stale --label ci-injection --out "$RUNNER_TEMP/injection"
+      - name: Replay the finance pack's end-to-end eval from its cassettes
+        if: steps.cassettes.outputs.found == 'true'
+        # Says "no cassettes yet" and passes until a live run records the
+        # finance pack's replies (scripts/evals/finance/cassettes/).
+        run: python -m evals.run --pack finance --replay --known-stale --label ci-finance --out "$RUNNER_TEMP/finance"
       - name: Compare with the latest committed live run
         if: steps.cassettes.outputs.found == 'true'
         # Fails when unsafe errors rise or the routing or recall measures
