@@ -5,6 +5,8 @@ faulted parses (evals/repair_cases.py), for each model.
     python -m evals.repair --live   [--model M ...] [--variant fixed|tools|both]
                                     [--subset core|extended|all] [--cases id,id]
     python -m evals.repair --replay [same options]
+    python -m evals.repair --pack finance ...   # the finance pack's
+                                                # (evals/finance_repair.py)
 
 Each case starts where the graph would be after a parse with that fault:
 the answer key's pages (with their text layers), the faulted parse in
@@ -45,6 +47,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import llm
 import model_health
@@ -134,16 +137,28 @@ def seeded_state(document_id: str, case) -> dict:
     return state
 
 
-def repair_case(rc, case, document_id: str, model: str, variant: str) -> CaseResult:
-    """One case through the graph's repair and validate nodes."""
+def repair_case(
+    rc, case, document_id: str, model: str, variant: str, *, seeded=None, unsafe=None
+) -> CaseResult:
+    """
+    One case through the graph's repair and validate nodes. Another pack
+    passes its `seeded` state (document_id, case) and its count of `unsafe`
+    errors in a record; the medical pack's are the defaults.
+    """
     result = CaseResult(rc.id, rc.fault, rc.split, model, variant)
-    key = answer_key(rc.doc_id)
+    seeded = seeded or seeded_state
+    if unsafe is None:
+        key = answer_key(rc.doc_id)
+
+        def unsafe(record):
+            return len(score_document(record, key).unsafe)
+
     start = time.monotonic()
     with start_run(document_id, GRAPH_VERSION) as run:
-        state = seeded_state(document_id, case)
+        state = seeded(document_id, case)
         state.update(nodes.validate(state))
         result.errors_before = _errors(state)
-        result.unsafe_before = len(score_document(state["record"], key).unsafe)
+        result.unsafe_before = unsafe(state["record"])
         step = routing.after_validate(state)
         try:
             while step in ("repair", "validate"):
@@ -166,7 +181,7 @@ def repair_case(rc, case, document_id: str, model: str, variant: str) -> CaseRes
         result.repairs = state.get("repairs", 0)
         result.errors_after = _errors(state)
         result.repaired = result.error is None and result.errors_after == 0
-        result.unsafe_after = len(score_document(state["record"], key).unsafe)
+        result.unsafe_after = unsafe(state["record"])
         result.log = [r.model_dump(mode="json") for r in state.get("repair_log", [])]
         run.finish("checks_passed" if result.repaired else "needs_review")
     result.seconds = round(time.monotonic() - start, 1)
@@ -212,18 +227,26 @@ def run_cases(
     client_for,
     after_case=lambda case_id: None,
     on_unit=lambda case_id, result: None,
+    case_parse=None,
+    insert=None,
+    repair=None,
 ) -> list[CaseResult]:
     """Each case with `model` and `variant`; `after_case` saves its cassette,
-    then `on_unit` keeps its result."""
+    then `on_unit` keeps its result. Another pack passes its `case_parse`
+    (case id), `insert` (user id, dataset document id) and `repair`
+    (repair_case's arguments); the medical pack's are the defaults."""
+    case_parse = case_parse or repair_cases.case_parse
+    insert = insert or insert_document
+    repair = repair or repair_case
     results = []
     with _as_primary(model, variant):
         for rc in cases:
-            case = repair_cases.case_parse(rc.id)
+            case = case_parse(rc.id)
             model_health.reset()
             llm._client = client_for(rc.id)
             llm._digests.clear()
-            document_id = insert_document(user_id, case.doc_id)
-            results.append(repair_case(rc, case, document_id, model, variant))
+            document_id = insert(user_id, case.doc_id)
+            results.append(repair(rc, case, document_id, model, variant))
             after_case(rc.id)
             on_unit(rc.id, results[-1])
     return results
@@ -426,42 +449,83 @@ def write_report(report: dict, out_dir: Path) -> tuple[Path, Path]:
 # -------------------------------------------------------------------
 # Command line
 # -------------------------------------------------------------------
-def select(subset: str, ids: str | None) -> list:
-    cases = repair_cases.load()
+def select(subset: str, ids: str | None, source=repair_cases) -> list:
+    """The cases of a subset, or those named; `source` is the pack's cases module."""
+    cases = source.load()
     if ids:
         wanted = [i.strip() for i in ids.split(",")]
         unknown = [i for i in wanted if i not in cases]
         if unknown:
             raise SystemExit(f"unknown cases: {', '.join(unknown)}")
         return [cases[i] for i in wanted]
-    return repair_cases.in_subset(cases, subset)
+    return source.in_subset(cases, subset)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m evals.repair")
+def parser_for(prog: str, subsets, cassettes: Path) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog=prog)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true", help="call Ollama, record")
     mode.add_argument("--replay", action="store_true", help="answer from cassettes")
     parser.add_argument("--model", action="append", dest="models")
     parser.add_argument("--variant", choices=[*VARIANTS, "both"], default="both")
-    parser.add_argument("--subset", choices=repair_cases.SUBSETS, default="core")
+    parser.add_argument("--subset", choices=subsets, default="core")
     parser.add_argument("--cases", help="comma-separated case ids")
     add_resume_arguments(parser)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
+    parser.add_argument("--cassettes", type=Path, default=cassettes)
     parser.add_argument("--no-history", action="store_true")
-    args = parser.parse_args(argv)
+    return parser
 
+
+@dataclass(frozen=True)
+class Runner:
+    """
+    What a pack's repair eval runs with: its progress kind (also the
+    default label's), where its history and reports are, and the case,
+    insert and repair callables run_cases takes. The defaults are the
+    medical pack's.
+    """
+
+    kind: str = "repair"
+    pack: str | None = None  # named in the report; None for the medical pack
+    history_dir: Path | None = None
+    reports_dir: Path | None = None
+    case_parse: Any = None
+    insert: Any = None
+    repair: Any = None
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--pack" in argv:
+        i = argv.index("--pack")
+        pack = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+        if pack == "finance":
+            from evals import finance_repair
+
+            return finance_repair.main(argv)
+        if pack != "medical":
+            print(f"unknown pack {pack!r}: medical or finance", file=sys.stderr)
+            return 2
+    args = parser_for("python -m evals.repair", repair_cases.SUBSETS,
+                      CASSETTE_DIR).parse_args(argv)  # fmt: skip
+    return execute(args, select(args.subset, args.cases), Runner())
+
+
+def execute(args, cases: list, runner: Runner) -> int:
+    """A parsed command line's run over `cases`, with a pack's `runner`."""
     models = args.models or [llm.PRIMARY_MODEL, llm.FALLBACK_MODEL]
     variants = list(VARIANTS) if args.variant == "both" else [args.variant]
-    cases = select(args.subset, args.cases)
     mode = "live" if args.live else "replay"
-    label = args.resume or args.label or f"{time.strftime('%Y-%m-%d')}-repair-{mode}"
+    label = (
+        args.resume or args.label or f"{time.strftime('%Y-%m-%d')}-{runner.kind}-{mode}"
+    )
     live_client = llm._client
     installed = live_digests(live_client, models, args.live)
     if installed is None:
         return 2
-    expect = {} if args.live else replay_digests(models, installed)
+    expect = {} if args.live else replay_digests(models, installed, runner.history_dir)
     if expect is None:
         return 2
 
@@ -469,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
         return progress.unit_id(model, variant, case_id)
 
     run_progress = open_progress(
-        "repair", label, args.resume is not None, models=models,
+        runner.kind, label, args.resume is not None, models=models,
         units=[unit(m, v, c.id) for m in models for v in variants for c in cases],
         dataset=progress.json_hash([asdict(c) for c in cases]), digests=installed,
         selection={"mode": mode, "variants": variants},
@@ -511,6 +575,8 @@ def main(argv: list[str] | None = None) -> int:
                     run_cases(
                         todo, model=model, variant=variant, user_id=db.user_id,
                         client_for=client_for, after_case=save, on_unit=keep,
+                        case_parse=runner.case_parse, insert=runner.insert,
+                        repair=runner.repair,
                     )  # fmt: skip
                 except CassetteMiss as e:
                     print(f"FAIL replay: {e}", file=sys.stderr)
@@ -532,9 +598,12 @@ def main(argv: list[str] | None = None) -> int:
         for c in cases
     ]
     report = build_report(label, results)
+    if runner.pack:
+        report["pack"] = runner.pack
     kept = args.live and not args.no_history
     name = history.run_name(label, report["generated_at"])
-    out_dir = args.out or (history.REPORTS_DIR / name if kept else RESULTS_DIR / label)
+    reports = runner.reports_dir or history.REPORTS_DIR
+    out_dir = args.out or (reports / name if kept else RESULTS_DIR / label)
     json_path, md_path = write_report(report, out_dir)
     print(f"wrote {json_path} and {md_path}")
     run_progress.finish()

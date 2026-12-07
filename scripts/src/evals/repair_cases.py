@@ -4,6 +4,8 @@ fault into an answer key's parse (evals/faultcheck.py), so both repair
 variants repair exactly the same parses.
 
     python -m evals.repair_cases [--write]
+    python -m evals.repair_cases --pack finance [--write]   # the finance pack's
+                                                  # (evals/finance_repair_cases.py)
 
 A clean dataset document rarely needs a repair, so a run over the dataset
 alone would compare the two repairs on one or two cases. Every fault the
@@ -165,6 +167,11 @@ def load(dataset_dir: Path = DATASET_DIR) -> dict[str, RepairCase]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:2] == ["--pack", "finance"]:
+        from evals import finance_repair_cases
+
+        return finance_repair_cases.main(argv[2:])
     parser = argparse.ArgumentParser(prog="python -m evals.repair_cases")
     parser.add_argument("--write", action="store_true", help=f"write {CASES_FILE.name}")
     args = parser.parse_args(argv)
