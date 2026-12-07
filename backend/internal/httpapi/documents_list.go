@@ -18,7 +18,7 @@ var documentStatuses = map[string]bool{
 	"verified": true, "needs_review": true, "failed": true,
 }
 
-// ----- GET /documents[?patient=&status=&attention=1|audit=1][&before=&before_id=] -----
+// ----- GET /documents[?patient=|case=][&domain=][&status=][&attention=1|audit=1][&before=&before_id=] -----
 
 type documentsPage struct {
 	Documents []db.DocumentEntry `json:"documents"`
@@ -30,7 +30,8 @@ type documentsPage struct {
 }
 
 // handleListDocuments lists every document of the organisation, newest
-// first, across patients, filtered by patient, by status, by "needs
+// first, across patients and cases (a folder of invoices, say), filtered
+// by patient, by case, by domain (the pack), by status, by "needs
 // attention" (flagged documents waiting for a review and a sign-off, and
 // failed ones), or by an open audit sample (optional work). See
 // docs/adr/0015-patient-records-on-the-desktop.md: one list of every
@@ -40,14 +41,27 @@ type documentsPage struct {
 func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 	p, _ := principalFromContext(r.Context())
 	q := r.URL.Query()
-	f := db.DocumentFilter{PatientID: q.Get("patient"), Status: q.Get("status"),
+	f := db.DocumentFilter{PatientID: q.Get("patient"), CaseID: q.Get("case"),
+		Domain: q.Get("domain"), Status: q.Get("status"),
 		Attention: q.Get("attention") == "1", Audit: q.Get("audit") == "1"}
-	if f.PatientID != "" {
+	for _, by := range [][2]string{{"patient", f.PatientID}, {"case", f.CaseID}} {
+		name, v := by[0], by[1]
+		if v == "" {
+			continue
+		}
 		var id pgtype.UUID
-		if err := id.Scan(f.PatientID); err != nil {
-			http.Error(w, "invalid patient id", http.StatusBadRequest)
+		if err := id.Scan(v); err != nil {
+			http.Error(w, "invalid "+name+" id", http.StatusBadRequest)
 			return
 		}
+	}
+	if f.PatientID != "" && f.CaseID != "" {
+		http.Error(w, "a document belongs to a patient or a case: filter by one", http.StatusBadRequest)
+		return
+	}
+	if f.Domain != "" && f.Domain != "medical" && !db.KnownCaseDomain(f.Domain) {
+		http.Error(w, "unknown domain", http.StatusBadRequest)
+		return
 	}
 	if v, id := q.Get("before"), q.Get("before_id"); v != "" || id != "" {
 		t, err := time.Parse(time.RFC3339Nano, v)
@@ -74,24 +88,34 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	// The list shows patients' names without a search, so the audit row
-	// keeps the patients it showed (ids only), for the audit log's patient
-	// filter. See docs/adr/0010-staff-access-and-security.md.
-	patients := []string{}
+	// The list shows patients' and cases' names without a search, so the
+	// audit row keeps the patients and cases it showed (ids only), for the
+	// audit log's filters. See docs/adr/0010-staff-access-and-security.md.
+	patients, cases := []string{}, []string{}
 	seen := map[string]bool{}
 	for _, e := range entries {
-		if !seen[e.PatientID] {
-			seen[e.PatientID] = true
-			patients = append(patients, e.PatientID)
+		switch {
+		case e.PatientID != nil && !seen[*e.PatientID]:
+			seen[*e.PatientID] = true
+			patients = append(patients, *e.PatientID)
+		case e.CaseID != nil && !seen[*e.CaseID]:
+			seen[*e.CaseID] = true
+			cases = append(cases, *e.CaseID)
 		}
 	}
 	details := map[string]any{"documents": len(entries), "patient_ids": patients,
-		"attention": f.Attention, "audit": f.Audit}
+		"case_ids": cases, "attention": f.Attention, "audit": f.Audit}
 	if f.Status != "" {
 		details["status"] = f.Status
 	}
 	if f.PatientID != "" {
 		details["patient_id"] = f.PatientID
+	}
+	if f.CaseID != "" {
+		details["case_id"] = f.CaseID
+	}
+	if f.Domain != "" {
+		details["domain"] = f.Domain
 	}
 	if !s.recordAudit(w, r, with(s.auditEvent(r, actAllDocumentsListed), details)) {
 		return

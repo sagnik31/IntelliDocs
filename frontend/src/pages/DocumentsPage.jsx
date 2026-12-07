@@ -1,22 +1,28 @@
 // src/pages/DocumentsPage.jsx
 //
-// Every document the person may see, across patients, newest first, with
-// its patient, status and date. It filters by patient, by status, by what
+// Every document the person may see, across patients and folders, newest
+// first, with its patient or folder, status and date. It filters by kind
+// (medical records or invoices), by patient or folder, by status, by what
 // needs attention (flagged documents to review and sign off, and failed
 // ones to try again) and by the optional audit samples. The filter lives in
 // the address, so a link (a notification's, say) opens it filtered. It
 // shows a page at a time, with older documents on request. See
-// docs/adr/0015-patient-records-on-the-desktop.md and
-// docs/adr/0011-clinician-review.md.
+// docs/adr/0015-patient-records-on-the-desktop.md,
+// docs/adr/0011-clinician-review.md and docs/adr/0018-domain-packs.md.
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { fetchDocuments, fetchPatients } from "../api/client.js";
+import { fetchCases, fetchDocuments, fetchPatients } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import { FINANCE, MEDICAL } from "../record/cases.js";
 import {
   DOCUMENT_STATUSES,
+  DOMAIN_LABELS,
   PATIENT_LIST_LIMIT,
   entryLabel,
   entryLink,
+  entryOwner,
+  entryType,
+  folderOptions,
   filterSearch,
   listCapped,
   nextPageSearch,
@@ -33,8 +39,6 @@ const LABEL_COLOURS = {
   verified: "text-emerald-800",
 };
 
-const TYPE_LABELS = { lab_report: "Lab report", prescription: "Prescription", other: "Other" };
-
 function chip(on) {
   return `px-3 py-1 rounded border ${on ? "border-blue-600 bg-blue-50" : "border-slate-300"}`;
 }
@@ -47,6 +51,7 @@ function DocumentsPage() {
   const [next, setNext] = useState(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [patients, setPatients] = useState([]);
+  const [folders, setFolders] = useState([]);
   const [error, setError] = useState(null);
   const shown = useRef(search);
   shown.current = search;
@@ -91,6 +96,9 @@ function DocumentsPage() {
     fetchPatients()
       .then((data) => !cancelled && setPatients(Array.isArray(data) ? data : []))
       .catch(() => {});
+    fetchCases(FINANCE)
+      .then((data) => !cancelled && setFolders(Array.isArray(data) ? data : []))
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -126,23 +134,57 @@ function DocumentsPage() {
           Audit samples (optional)
         </button>
         <label className="ml-2">
-          <span className="sr-only">Patient</span>
+          <span className="sr-only">Kind</span>
           <select
-            value={filter.patient}
-            onChange={(e) => update({ patient: e.target.value })}
+            value={filter.domain}
+            onChange={(e) => update({ domain: e.target.value, patient: "", folder: "" })}
             className="border rounded px-2 py-1"
           >
-            <option value="">Every patient</option>
-            {patientOptions(patients, filter.patient, entries).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
+            <option value="">Every kind</option>
+            {Object.entries(DOMAIN_LABELS).map(([d, label]) => (
+              <option key={d} value={d}>
+                {label}
               </option>
             ))}
           </select>
-          {listCapped(patients, PATIENT_LIST_LIMIT) && (
-            <span className="ml-1 text-xs text-slate-500">First {PATIENT_LIST_LIMIT} patients only</span>
-          )}
         </label>
+        {filter.domain !== FINANCE && (
+          <label>
+            <span className="sr-only">Patient</span>
+            <select
+              value={filter.patient}
+              onChange={(e) => update({ patient: e.target.value, folder: "" })}
+              className="border rounded px-2 py-1"
+            >
+              <option value="">Every patient</option>
+              {patientOptions(patients, filter.patient, entries).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            {listCapped(patients, PATIENT_LIST_LIMIT) && (
+              <span className="ml-1 text-xs text-slate-500">First {PATIENT_LIST_LIMIT} patients only</span>
+            )}
+          </label>
+        )}
+        {filter.domain !== MEDICAL && (folders.length > 0 || filter.folder) && (
+          <label>
+            <span className="sr-only">Folder</span>
+            <select
+              value={filter.folder}
+              onChange={(e) => update({ folder: e.target.value, patient: "" })}
+              className="border rounded px-2 py-1"
+            >
+              <option value="">Every folder</option>
+              {folderOptions(folders, filter.folder, entries).map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           <span className="sr-only">Status</span>
           <select
@@ -178,33 +220,38 @@ function DocumentsPage() {
           <thead>
             <tr className="text-left text-slate-500 border-b">
               <th className="py-1 pr-2">Uploaded</th>
-              <th className="py-1 pr-2">Patient</th>
+              <th className="py-1 pr-2">Patient or folder</th>
               <th className="py-1 pr-2">Document</th>
               <th className="py-1">Status</th>
             </tr>
           </thead>
           <tbody>
-            {entries.map((e) => (
-              <tr key={e.document_id} className="border-b border-slate-100 align-top">
-                <td className="py-2 pr-2 whitespace-nowrap">{uploadDay(e.uploaded_at)}</td>
-                <td className="py-2 pr-2">
-                  <Link to={`/patients/${e.patient_id}`} className="text-blue-600 hover:underline">
-                    {e.patient_name}
-                  </Link>
-                  {e.patient_mrn && <div className="text-xs text-slate-500 font-mono">{e.patient_mrn}</div>}
-                </td>
-                <td className="py-2 pr-2">
-                  <Link to={entryLink(e)} className="text-blue-600 hover:underline">
-                    {e.original_name}
-                  </Link>
-                  <div className="text-xs text-slate-500">
-                    {TYPE_LABELS[e.document_type] || "Not yet read"}
-                    {e.document_date ? ` · ${e.document_date}` : " · undated"}
-                  </div>
-                </td>
-                <td className={`py-2 ${LABEL_COLOURS[e.status] || "text-slate-700"}`}>{entryLabel(e)}</td>
-              </tr>
-            ))}
+            {entries.map((e) => {
+              const owner = entryOwner(e);
+              return (
+                <tr key={e.document_id} className="border-b border-slate-100 align-top">
+                  <td className="py-2 pr-2 whitespace-nowrap">{uploadDay(e.uploaded_at)}</td>
+                  <td className="py-2 pr-2">
+                    <Link to={owner.to} className="text-blue-600 hover:underline">
+                      {owner.name}
+                    </Link>
+                    {owner.detail && (
+                      <div className={`text-xs text-slate-500${e.case_id ? "" : " font-mono"}`}>{owner.detail}</div>
+                    )}
+                  </td>
+                  <td className="py-2 pr-2">
+                    <Link to={entryLink(e)} className="text-blue-600 hover:underline">
+                      {e.original_name}
+                    </Link>
+                    <div className="text-xs text-slate-500">
+                      {entryType(e)}
+                      {e.document_date ? ` · ${e.document_date}` : " · undated"}
+                    </div>
+                  </td>
+                  <td className={`py-2 ${LABEL_COLOURS[e.status] || "text-slate-700"}`}>{entryLabel(e)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}

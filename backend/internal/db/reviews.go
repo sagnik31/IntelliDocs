@@ -34,16 +34,21 @@ const MaxDocumentList = 500
 const flaggedCount = `(SELECT count(*) FROM jsonb_path_query(r.record,
     'lax $.*.provenance.status ? (@ == "low_confidence")'))`
 
-// DocumentEntry is one document in the documents list, with its patient
-// and where it stands.
+// DocumentEntry is one document in the documents list, with its owner
+// and where it stands. The owner is a patient (the medical pack) or a case
+// of another pack, never both; the other's fields are null. See
+// docs/adr/0018-domain-packs.md.
 type DocumentEntry struct {
 	DocumentID   string     `json:"document_id"`
-	PatientID    string     `json:"patient_id"`
-	PatientName  string     `json:"patient_name"`
+	Domain       string     `json:"domain"` // the pack that reads it
+	PatientID    *string    `json:"patient_id"`
+	PatientName  *string    `json:"patient_name"`
 	PatientMRN   *string    `json:"patient_mrn"`
+	CaseID       *string    `json:"case_id"`
+	CaseName     *string    `json:"case_name"`
 	OriginalName string     `json:"original_name"`
 	DocumentType *string    `json:"document_type"`
-	DocumentDate *string    `json:"document_date"` // as derived; null when undated
+	DocumentDate *string    `json:"document_date"` // as derived (an invoice's date for finance); null when undated
 	UploadedAt   time.Time  `json:"uploaded_at"`
 	StatusSince  *time.Time `json:"status_since"` // when its processing status last changed
 	Status       string     `json:"status"`       // the insight's status; not_started before any
@@ -54,6 +59,8 @@ type DocumentEntry struct {
 // DocumentFilter narrows the documents list. Empty fields don't filter.
 type DocumentFilter struct {
 	PatientID string
+	CaseID    string
+	Domain    string // "medical" or one of CaseDomains
 	Status    string
 	// Attention keeps the documents that need attention: needs_review,
 	// which wait for a review and a sign-off, and failed, which wait for
@@ -76,7 +83,7 @@ type DocumentCursor struct {
 }
 
 // ListDocuments lists the organisation's live documents, newest first,
-// across patients, with the filter's narrowing, a page of at most
+// across patients and cases, with the filter's narrowing, a page of at most
 // MaxDocumentList; f.Before gives the next page. See
 // docs/adr/0015-patient-records-on-the-desktop.md (one list of every
 // document) and docs/adr/0011-clinician-review.md (only flagged documents
@@ -88,25 +95,31 @@ func (s *Store) ListDocuments(ctx context.Context, orgID string, f DocumentFilte
 		beforeAt, beforeID = &f.Before.UploadedAt, &f.Before.DocumentID
 	}
 	rows, err := s.pool.Query(ctx, `
-SELECT d.id, d.patient_id, p.full_name, p.mrn, d.original_name,
+SELECT d.id, o.domain, d.patient_id, p.full_name, p.mrn, d.case_id, c.name, d.original_name,
        r.record -> 'document' ->> 'type',
        CASE WHEN r.document_date_reviewed THEN r.reviewed_document_date::text
+            WHEN o.domain = 'finance' THEN r.record -> 'details' -> 'derived' ->> 'invoice_date'
             ELSE r.record -> 'document' -> 'derived' ->> 'document_date' END,
        d.uploaded_at, i.updated_at, COALESCE(i.status, 'not_started'),
        COALESCE(`+flaggedCount+`, 0),
        COALESCE(i.status = 'checks_passed' AND `+openAuditOf+`, false)
 FROM documents d
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners o ON o.document_id = d.id
+LEFT JOIN patients p ON p.id = d.patient_id
+LEFT JOIN cases c ON c.id = d.case_id
 LEFT JOIN insights i ON i.document_id = d.id
 LEFT JOIN document_records r ON r.document_id = d.id
-WHERE p.org_id = $1 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
+WHERE o.org_id = $1 AND d.deleted_at IS NULL AND o.deleted_at IS NULL
   AND ($3 = '' OR d.patient_id::text = $3)
+  AND ($9 = '' OR d.case_id::text = $9)
+  AND ($10 = '' OR o.domain = $10)
   AND ($4 = '' OR COALESCE(i.status, 'not_started') = $4)
   AND (NOT $5 OR i.status IN ('needs_review', 'failed'))
   AND (NOT $6 OR (i.status = 'checks_passed' AND `+openAuditOf+`))
   AND ($7::timestamptz IS NULL OR d.uploaded_at < $7 OR (d.uploaded_at = $7 AND d.id > $8::uuid))
 ORDER BY d.uploaded_at DESC, d.id
-LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, beforeAt, beforeID)
+LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, beforeAt, beforeID,
+		f.CaseID, f.Domain)
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +127,8 @@ LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, 
 	out := []DocumentEntry{}
 	for rows.Next() {
 		var e DocumentEntry
-		if err := rows.Scan(&e.DocumentID, &e.PatientID, &e.PatientName, &e.PatientMRN, &e.OriginalName,
+		if err := rows.Scan(&e.DocumentID, &e.Domain, &e.PatientID, &e.PatientName, &e.PatientMRN,
+			&e.CaseID, &e.CaseName, &e.OriginalName,
 			&e.DocumentType, &e.DocumentDate, &e.UploadedAt, &e.StatusSince, &e.Status, &e.Flagged,
 			&e.AuditOpen); err != nil {
 			return nil, err

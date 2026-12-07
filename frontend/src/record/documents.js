@@ -1,25 +1,35 @@
 // src/record/documents.js
 //
 // The documents list's filters: read from the page's address, written back
-// to it, and turned into the API's query. One list of every document, with
-// a filter for what needs attention and one for the optional audit samples.
-// See docs/adr/0015-patient-records-on-the-desktop.md and
-// docs/adr/0011-clinician-review.md.
+// to it, and turned into the API's query. One list of every document,
+// patients' and folders' alike, with a filter for what needs attention and
+// one for the optional audit samples. See
+// docs/adr/0015-patient-records-on-the-desktop.md,
+// docs/adr/0011-clinician-review.md and docs/adr/0018-domain-packs.md.
+import { FINANCE, MEDICAL, domainOf, valueListShown } from "./cases.js";
 import { STATUS_LABELS, statusLabel } from "./review.js";
 
 export const DOCUMENT_STATUSES = Object.keys(STATUS_LABELS);
 
+// The kinds of document the list filters by: a pack, in plain words.
+export const DOMAIN_LABELS = { [MEDICAL]: "Medical records", [FINANCE]: "Invoices and receipts" };
+
 const ID = /^[0-9a-fA-F-]{36}$/;
 
 // The filter in a page address's search part (a URLSearchParams); anything
-// unknown is dropped, so a bad link shows every document.
+// unknown is dropped, so a bad link shows every document. A document is a
+// patient's or a folder's, so a patient chosen drops the folder.
 export function readFilter(params) {
-  const patient = params.get("patient") || "";
+  const patient = ID.test(params.get("patient") || "") ? params.get("patient") : "";
+  const folder = ID.test(params.get("case") || "") ? params.get("case") : "";
+  const domain = params.get("domain") || "";
   const status = params.get("status") || "";
   const attention = params.get("attention") === "1";
   const audit = !attention && params.get("audit") === "1";
   return {
-    patient: ID.test(patient) ? patient : "",
+    patient,
+    folder: patient ? "" : folder,
+    domain: domain in DOMAIN_LABELS ? domain : "",
     status: DOCUMENT_STATUSES.includes(status) ? status : "",
     attention,
     audit,
@@ -31,6 +41,8 @@ export function readFilter(params) {
 export function filterSearch(filter) {
   const q = new URLSearchParams();
   if (filter.patient) q.set("patient", filter.patient);
+  else if (filter.folder) q.set("case", filter.folder);
+  if (filter.domain) q.set("domain", filter.domain);
   if (filter.status) q.set("status", filter.status);
   if (filter.attention) q.set("attention", "1");
   else if (filter.audit) q.set("audit", "1");
@@ -55,11 +67,37 @@ export function entryLabel(entry) {
 }
 
 // Where an entry opens: in review mode when it has values to review or an
-// open audit, else its page (a failed one offers Try again there).
+// open audit, else its page (a failed one offers Try again there). Review
+// mode is the medical pack's list of values: another pack's document opens
+// on its page.
 export function entryLink(entry) {
   const page = `/insights/${encodeURIComponent(entry.document_id)}`;
   const review = entry.status === "needs_review" || (entry.status === "checks_passed" && entry.audit_open);
-  return review ? `${page}?review=1` : page;
+  return review && valueListShown(entry) ? `${page}?review=1` : page;
+}
+
+// Who or what a document belongs to, as the list shows it: its patient
+// (with the MRN) or its folder, and where that opens.
+export function entryOwner(entry) {
+  if (entry.case_id) {
+    return { to: `/folders/${encodeURIComponent(entry.case_id)}`, name: entry.case_name || "Folder", detail: "Folder" };
+  }
+  return {
+    to: `/patients/${encodeURIComponent(entry.patient_id)}`,
+    name: entry.patient_name || "Patient",
+    detail: entry.patient_mrn || "",
+  };
+}
+
+const TYPE_LABELS = {
+  [MEDICAL]: { lab_report: "Lab report", prescription: "Prescription", other: "Other" },
+  [FINANCE]: { tax_invoice: "Tax invoice", receipt: "Receipt", other: "Other" },
+};
+
+// A document's type in plain words, by its pack; "Not yet read" before a
+// record says.
+export function entryType(entry) {
+  return TYPE_LABELS[domainOf(entry)]?.[entry.document_type] || "Not yet read";
 }
 
 // The day a document was uploaded, as YYYY-MM-DD in timeZone (the
@@ -92,6 +130,16 @@ export function nextPageSearch(search, page) {
   q.set("before", page.next_before);
   q.set("before_id", page.next_before_id);
   return `?${q.toString()}`;
+}
+
+// The folder filter's options ({ id, label }), as patientOptions: a folder
+// chosen in the address but not loaded still gets an option, named from
+// the list's entries.
+export function folderOptions(folders, selected, entries) {
+  const options = folders.map((f) => ({ id: f.id, label: f.name }));
+  if (!selected || options.some((o) => o.id === selected)) return options;
+  const named = (entries || []).find((e) => e.case_id === selected)?.case_name;
+  return [{ id: selected, label: named || "Selected folder" }, ...options];
 }
 
 // The patient filter's options ({ id, label }). A patient chosen in the

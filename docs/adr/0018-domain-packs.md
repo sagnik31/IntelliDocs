@@ -56,6 +56,7 @@ A second domain proves the split. Invoices and receipts were chosen: their value
 - The core can't use a medical word for a generic thing, and a reviewer can check that it doesn't.
 - Two kinds of case live in two tables. A query across every case of an organisation unions them; nothing needs that yet.
 - A run in flight when the service is upgraded across the split has a checkpoint naming the medical classes by their old module paths; the checkpoint reader maps those old names to the moved modules, so such a run still resumes.
+- The organisation's documents list and its needs-attention filter hold every pack's documents (2026-12-07): each row names its domain and its owner, a patient or a case, and the list filters by domain and by case beside the patient. Its audit row lists the cases it showed by id, as it lists the patients.
 - The rename from invoices to finance is a database migration: the cases' domain, the records' `domain` key and the runs' `pack` are rewritten, and a run's recorded `pack_version` stays as it was. Names that describe the document rather than the pack keep it: the types `tax_invoice` and `receipt`, the prompt and schema files, the chat tools `list_invoices` and `find_invoice_values`. A run in flight across the upgrade names the pack's old module paths and domain in its checkpoint; the reader maps both, as it does for the medical move.
 - The finance pack is measured only without a model until a live run records its replies; until then its accuracy is unknown, and the [limitations page](../limitations.md) says so.
 

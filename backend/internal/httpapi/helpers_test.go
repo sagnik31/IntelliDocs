@@ -1116,23 +1116,38 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 	}
 	out := []db.DocumentEntry{}
 	for id, d := range f.documents {
-		p := f.patients[d.PatientID]
-		if _, gone := f.deleted[id]; gone || p == nil || p.OrgID != orgID {
+		if _, gone := f.deleted[id]; gone {
 			continue
 		}
-		status := "not_started"
-		var since *time.Time
+		e := db.DocumentEntry{DocumentID: id, Domain: "medical", OriginalName: d.OriginalName,
+			UploadedAt: d.UploadedAt, Flagged: f.flagged[id]}
+		if d.CaseID != nil {
+			c := f.caseIn(orgID, *d.CaseID)
+			if c == nil {
+				continue
+			}
+			e.Domain, e.CaseID, e.CaseName = c.Domain, &c.ID, &c.Name
+		} else {
+			p := f.patients[d.PatientID]
+			if _, gone := f.deletedPatients[d.PatientID]; gone || p == nil || p.OrgID != orgID {
+				continue
+			}
+			e.PatientID, e.PatientName, e.PatientMRN = &p.ID, &p.FullName, p.MRN
+		}
+		e.Status = "not_started"
 		if ins := f.insights[id]; ins != nil {
-			status, since = ins.Status, ins.UpdatedAt
+			e.Status, e.StatusSince = ins.Status, ins.UpdatedAt
 		}
-		audit := status == "checks_passed" && f.auditOpen[id]
-		if (filter.PatientID != "" && filter.PatientID != p.ID) || (filter.Status != "" && filter.Status != status) ||
-			(filter.Attention && status != "needs_review" && status != "failed") || (filter.Audit && !audit) {
+		e.AuditOpen = e.Status == "checks_passed" && f.auditOpen[id]
+		if (filter.PatientID != "" && deref(e.PatientID) != filter.PatientID) ||
+			(filter.CaseID != "" && deref(e.CaseID) != filter.CaseID) ||
+			(filter.Domain != "" && e.Domain != filter.Domain) ||
+			(filter.Status != "" && filter.Status != e.Status) ||
+			(filter.Attention && e.Status != "needs_review" && e.Status != "failed") ||
+			(filter.Audit && !e.AuditOpen) {
 			continue
 		}
-		out = append(out, db.DocumentEntry{DocumentID: id, PatientID: p.ID, PatientName: p.FullName,
-			PatientMRN: p.MRN, OriginalName: d.OriginalName, UploadedAt: d.UploadedAt, StatusSince: since,
-			Status: status, Flagged: f.flagged[id], AuditOpen: audit})
+		out = append(out, e)
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if !out[i].UploadedAt.Equal(out[j].UploadedAt) {

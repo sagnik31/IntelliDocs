@@ -72,7 +72,7 @@ It caught 235 of 241 faults, and every clean document ends as expected. The six 
 
 ## Folders
 
-Invoices are uploaded to a folder, a *case* of the finance pack (the medical pack's cases are patients). A folder lives in the `cases` table with its domain, which picks the pack that reads its documents; its routes are under `/cases` ([api.md](api.md)). When a document of a folder is processed, the AI service reads the records of the folder's other live invoices for the duplicate check, and the run records the pack's name and version (`pipeline_runs.pack`, `pack_version`). The documents list (`GET /documents`) and its review queue stay the patients'.
+Invoices are uploaded to a folder, a *case* of the finance pack (the medical pack's cases are patients). A folder lives in the `cases` table with its domain, which picks the pack that reads its documents; its routes are under `/cases` ([api.md](api.md)). When a document of a folder is processed, the AI service reads the records of the folder's other live invoices for the duplicate check, and the run records the pack's name and version (`pipeline_runs.pack`, `pack_version`). The documents list (`GET /documents`) holds a folder's documents beside the patients', with the folder's name, and filters by kind and by folder; its **Needs attention** filter, which a notification about several documents opens, includes a flagged or failed invoice. An invoice opens on its page, not in the medical review mode.
 
 ## Screens
 

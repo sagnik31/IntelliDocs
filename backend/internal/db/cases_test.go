@@ -196,3 +196,64 @@ VALUES ($1, 1, '{"schema_version": 1, "domain": "finance", "vendor": {"provenanc
 		t.Errorf("SignOff = %v, want ErrFlaggedBeforeSignOff", err)
 	}
 }
+
+// A case's documents are in the organisation's documents list beside the
+// patients', with their domain and case, null patient fields, the invoice's
+// date and its flagged count read from the record as a patient document's
+// are; the list filters by case and domain, and a deleted case's documents
+// and another organisation's leave it. See docs/adr/0018-domain-packs.md.
+func TestTheDocumentsListHoldsCaseDocuments(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	c := mustCase(t, s, me.OrgID, me.ID, "Sharma purchases")
+	inv := mustCaseDocument(t, s, c, me, "inv.pdf")
+	setInsight(t, s, inv.ID, "needs_review", nil)
+	record := `{"domain": "finance", "document": {"type": "tax_invoice"},
+ "details": {"derived": {"invoice_date": "2026-08-03"}, "provenance": {"status": "low_confidence"}},
+ "totals": {"provenance": {"status": "low_confidence"}},
+ "line_items": [{"id": "line-1", "provenance": {"status": "extracted"}}]}`
+	if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record)
+VALUES ($1, 1, $2)`, inv.ID, record); err != nil {
+		t.Fatal(err)
+	}
+	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
+	pd := mustDocument(t, s, p, me, "cbc.pdf")
+	setInsight(t, s, pd.ID, "failed", nil)
+	otherOrg, them := mustOtherOrg(t, s)
+	theirs := mustCaseDocument(t, s, mustCase(t, s, otherOrg, them.ID, "Theirs"), them, "t.pdf")
+	setInsight(t, s, theirs.ID, "needs_review", nil)
+
+	queue, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Attention: true})
+	if err != nil || len(queue) != 2 {
+		t.Fatalf("attention = %+v, %v", queue, err)
+	}
+	var e DocumentEntry
+	for _, q := range queue {
+		if q.DocumentID == inv.ID {
+			e = q
+		}
+	}
+	if e.Domain != "finance" || e.CaseID == nil || *e.CaseID != c.ID || e.CaseName == nil ||
+		*e.CaseName != "Sharma purchases" || e.PatientID != nil || e.PatientName != nil ||
+		e.DocumentType == nil || *e.DocumentType != "tax_invoice" || e.DocumentDate == nil ||
+		*e.DocumentDate != "2026-08-03" || e.Flagged != 2 {
+		t.Errorf("invoice entry = %+v", e)
+	}
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{CaseID: c.ID}); len(got) != 1 || got[0].DocumentID != inv.ID {
+		t.Errorf("case filter = %+v", got)
+	}
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Domain: "medical"}); len(got) != 1 || got[0].DocumentID != pd.ID ||
+		got[0].PatientID == nil || *got[0].PatientID != p.ID || got[0].Domain != "medical" {
+		t.Errorf("medical = %+v", got)
+	}
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Domain: "finance"}); len(got) != 1 || got[0].DocumentID != inv.ID {
+		t.Errorf("finance = %+v", got)
+	}
+	if _, _, err := s.SoftDeleteCase(ctx, me.OrgID, c.ID, me.ID, time.Now(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{}); len(got) != 1 || got[0].DocumentID != pd.ID {
+		t.Errorf("after the case was deleted = %+v", got)
+	}
+}
