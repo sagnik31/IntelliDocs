@@ -6,6 +6,8 @@ document's answer key.
 
     python -m evals.injection --live   [--model M ...] [--ids d11-instruction,...]
     python -m evals.injection --replay [--model M ...] [--ids ...]
+    python -m evals.injection --pack finance ...   # the finance pack's
+                                                   # (evals/finance_injection.py)
 
 A run saves its progress after each document and carries on with
 `--resume <label>`; an outage of every model stops it (evals/progress.py).
@@ -331,6 +333,18 @@ def select(ids: str | None, directory: Path = INJECTION_DIR) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--pack" in argv:
+        i = argv.index("--pack")
+        pack = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+        if pack == "finance":
+            from evals import finance_injection
+
+            return finance_injection.main(argv)
+        if pack != "medical":
+            print(f"unknown pack {pack!r}: medical or finance", file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(prog="python -m evals.injection")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true", help="call Ollama, record")
