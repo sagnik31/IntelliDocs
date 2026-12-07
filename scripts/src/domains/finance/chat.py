@@ -14,7 +14,9 @@ picks one amount (the total, the subtotal or a tax) across the folder by
 vendor and date and adds them up. Every sum and count is worked out by
 code from the derived amounts, never by the model, and is cited to every
 line it was worked out from, so an answer may give it only by citing those
-lines (tools/answers.py). See docs/adr/0018-domain-packs.md.
+lines (tools/answers.py). spend_over_time groups one amount by month or
+vendor over a date range, each group's sum worked out and cited the same
+way. See docs/adr/0018-domain-packs.md.
 """
 
 import json
@@ -175,8 +177,9 @@ def load_scope(conn, case_id: str, open_document_id: str | None) -> InvoiceScope
 # -------------------------------------------------------------------
 LIST_INVOICES = "list_invoices"
 FIND_INVOICE_VALUES = "find_invoice_values"
+SPEND_OVER_TIME = "spend_over_time"
 DOCUMENT_TOOLS = tuple(shared.TOOLS)
-NAMES = (LIST_INVOICES, *DOCUMENT_TOOLS, FIND_INVOICE_VALUES)
+NAMES = (LIST_INVOICES, *DOCUMENT_TOOLS, FIND_INVOICE_VALUES, SPEND_OVER_TIME)
 
 AMOUNTS = ("total", "subtotal", "cgst", "sgst", "igst", "cess")
 
@@ -189,6 +192,28 @@ class FindInvoiceValuesInput(ToolInput):
     amount: Literal["total", "subtotal", "cgst", "sgst", "igst", "cess"] = Field(
         description="Which amount of each invoice: the total payable, the "
         "subtotal before tax, or one tax (cgst, sgst, igst, cess)."
+    )
+    vendor: str | None = Field(
+        default=None,
+        max_length=100,
+        description="Only invoices whose vendor's name contains this text.",
+    )
+    date_from: date | None = Field(
+        default=None, description="Only invoices dated on or after this day."
+    )
+    date_to: date | None = Field(
+        default=None, description="Only invoices dated on or before this day."
+    )
+
+
+class SpendOverTimeInput(ToolInput):
+    amount: Literal["total", "subtotal", "cgst", "sgst", "igst", "cess"] = Field(
+        default="total",
+        description="Which amount of each invoice: the total payable (the "
+        "default), the subtotal before tax, or one tax (cgst, sgst, igst, cess).",
+    )
+    group_by: Literal["month", "vendor"] = Field(
+        description="Group the amounts by the month of the invoice date, or by vendor."
     )
     vendor: str | None = Field(
         default=None,
@@ -223,6 +248,7 @@ INPUTS = {
     LIST_INVOICES: ListInvoicesInput,
     **{name: _document_input(t) for name, t in shared.TOOLS.items()},
     FIND_INVOICE_VALUES: FindInvoiceValuesInput,
+    SPEND_OVER_TIME: SpendOverTimeInput,
 }
 DESCRIPTIONS = {
     LIST_INVOICES: (
@@ -240,6 +266,14 @@ DESCRIPTIONS = {
         "folder, optionally only a vendor's or a date range's, each cited to "
         "the line it is printed on, with their sum and count worked out by "
         "code. The sum is cited to every line it was worked out from."
+    ),
+    SPEND_OVER_TIME: (
+        "One amount (the total by default) of the folder's invoices, optionally "
+        "only a vendor's or a date range's, grouped by month of the invoice "
+        "date or by vendor, oldest month or largest vendor first. Each group's "
+        "sum and count are worked out by code and cited to every line they "
+        "were worked out from; an undated invoice is left out of the months "
+        "and counted."
     ),
 }
 
@@ -292,6 +326,8 @@ def call(scope: InvoiceScope, name: str, arguments: Any) -> Called:
         return _list_invoices(scope)
     if name == FIND_INVOICE_VALUES:
         return _find_values(scope, parsed)
+    if name == SPEND_OVER_TIME:
+        return _spend_over_time(scope, parsed)
     return _document_tool(scope, name, parsed)
 
 
@@ -394,6 +430,78 @@ def _find_values(scope: InvoiceScope, parsed: FindInvoiceValuesInput) -> Called:
         structured,
         json.dumps(structured, ensure_ascii=False),
         f"Adding up one amount across {len(scope.documents)} invoices",
+        documents_read=[d.document_id for d in scope.documents],
+    )
+
+
+def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
+    """
+    One amount grouped by month or vendor, each group's sum worked out by
+    code and cited to every line it used, as find_invoice_values's sum is.
+    """
+    vendor = parsed.vendor.casefold().strip() if parsed.vendor else None
+    groups: dict[str, dict] = {}
+    unread = undated = 0
+    for d in scope.documents:
+        if d.type is InvoiceType.OTHER:
+            continue
+        if vendor and vendor not in (d.vendor or "").casefold():
+            continue
+        if parsed.date_from and (d.date is None or d.date < parsed.date_from):
+            continue
+        if parsed.date_to and (d.date is None or d.date > parsed.date_to):
+            continue
+        entry = _amount_entry(d, parsed.amount)
+        if entry is None:
+            unread += 1
+            continue
+        if parsed.group_by == "month":
+            if d.date is None:
+                undated += 1
+                continue
+            key = f"{d.date:%Y-%m}"
+            label = {"month": key, "month_name": f"{d.date:%B %Y}"}
+        else:
+            name = " ".join((d.vendor or "").split())
+            key = name.casefold()
+            label = {"vendor": name or None}
+        group = groups.setdefault(key, {**label, "amounts": []})
+        group["amounts"].append((Decimal(entry["amount"]), entry["cite"]))
+    out = []
+    for key, g in groups.items():
+        amounts = g.pop("amounts")
+        out.append(
+            {
+                **g,
+                # Worked out by code, cited to every line it was worked out from.
+                "sum": _money(sum(a for a, _ in amounts)),
+                "count": len(amounts),
+                "cite": " ".join(c for _, c in amounts),
+            }
+        )
+    if parsed.group_by == "month":
+        out.sort(key=lambda g: g["month"])
+    else:
+        out.sort(key=lambda g: (-Decimal(g["sum"]), g["vendor"] or ""))
+    result: dict = {
+        "amount": parsed.amount,
+        "group_by": parsed.group_by,
+        "groups": out,
+        "not_read": unread,
+    }
+    if parsed.group_by == "month":
+        result["undated"] = undated
+    structured = {
+        "citations": [c for g in out for c in g["cite"].split(" ")],
+        "result": result,
+    }
+    return Called(
+        SPEND_OVER_TIME,
+        True,
+        structured,
+        json.dumps(structured, ensure_ascii=False),
+        f"Adding up one amount by {parsed.group_by} across "
+        f"{len(scope.documents)} invoices",
         documents_read=[d.document_id for d in scope.documents],
     )
 

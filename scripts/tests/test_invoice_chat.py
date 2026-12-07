@@ -121,6 +121,56 @@ def test_values_are_filtered_by_vendor_and_date():
     assert "sum" not in nothing.structured["result"]
 
 
+def test_spend_over_time_groups_by_month_with_each_sum_cited_to_its_lines():
+    scope = folder()
+    done = invoice_chat.call(scope, "spend_over_time", {"group_by": "month"})
+    assert done.ok
+    result = done.structured["result"]
+    listed = invoice_chat.call(scope, "find_invoice_values", {"amount": "total"})
+    values = listed.structured["result"]["values"]
+    months: dict[str, list[dict]] = {}
+    for v in values:
+        months.setdefault(v["date"][:7], []).append(v)
+    assert [g["month"] for g in result["groups"]] == sorted(months)
+    for g in result["groups"]:
+        rows = months[g["month"]]
+        total = sum((Decimal(v["amount"]) for v in rows), Decimal(0))
+        assert g["sum"] == f"{total:.2f}"
+        assert g["count"] == len(rows)
+        assert g["cite"].split() == [v["cite"] for v in rows]
+        assert all(c in done.structured["citations"] for c in g["cite"].split())
+    assert result["undated"] == 0
+
+
+def test_spend_over_time_groups_by_vendor_largest_first_and_filters():
+    scope = folder()
+    done = invoice_chat.call(scope, "spend_over_time", {"group_by": "vendor"})
+    groups = done.structured["result"]["groups"]
+    assert len(groups) == 2
+    assert [Decimal(g["sum"]) for g in groups] == sorted(
+        (Decimal(g["sum"]) for g in groups), reverse=True
+    )
+    vendor = key("i02").vendor.printed.name.text
+    assert vendor in [g["vendor"] for g in groups]
+    one = invoice_chat.call(
+        scope, "spend_over_time", {"group_by": "vendor", "vendor": vendor[:5]}
+    )
+    assert [g["vendor"] for g in one.structured["result"]["groups"]] == [vendor]
+    bad = invoice_chat.call(scope, "spend_over_time", {"group_by": "week"})
+    assert not bad.ok
+
+
+def test_a_group_sum_cited_to_another_groups_lines_fails_the_check():
+    done = invoice_chat.call(folder(), "spend_over_time", {"group_by": "vendor"})
+    first, second = done.structured["result"]["groups"]
+    session = Session()
+    session.add(done.structured, done.for_model)
+    right = f"{first['vendor']} came to {first['sum']} ({first['cite']})."
+    assert check("By vendor?", right, session, refusal=REFUSAL).kind == "answered"
+    wrong = f"{first['vendor']} came to {first['sum']} ({second['cite']})."
+    assert check("By vendor?", wrong, session, refusal=REFUSAL).kind != "answered"
+
+
 def test_a_document_tool_reads_one_invoice_and_cites_it():
     done = invoice_chat.call(folder(A), "list_items", {"kind": "line_item"})
     assert done.ok and done.documents_read == [A]

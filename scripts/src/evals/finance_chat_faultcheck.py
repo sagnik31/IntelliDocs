@@ -23,7 +23,14 @@ faults:
   in another folder;
 - `missing_citation`: the amount given with no citation;
 - `sum_cited_to_one_line`: the sum cited to the first line it was worked
-  out from only, as if one invoice held it.
+  out from only, as if one invoice held it;
+- `wrong_group`: a group's sum from `spend_over_time` (by month or by
+  vendor) cited to another group's lines, as if it were that month's or
+  vendor's.
+
+The clean answers also give each `spend_over_time` group of two or more
+invoices (the total by month and by vendor), cited to every line it adds,
+and the faults above that fit a sum are put into them too.
 
 A fault is caught, missed and gated as in evals/chat_faultcheck.py,
 against this pack's own baseline
@@ -84,6 +91,8 @@ class Case:
     value: str
     cites: tuple[str, ...]
     is_sum: bool
+    # A spend_over_time group's: another group's lines, for wrong_group.
+    other_group: tuple[str, ...] = ()
 
     def answer(self, value=None, cites=None, extra="") -> str:
         value = self.value if value is None else value
@@ -127,6 +136,35 @@ def cases(all_scopes: dict[str, InvoiceScope]) -> Iterator[Case]:
                     tuple(total["cite"].split()),
                     True,
                 )
+        for group_by in ("month", "vendor"):
+            yield from _group_cases(folder, scope, group_by)
+
+
+def _group_cases(folder: str, scope: InvoiceScope, group_by: str) -> Iterator[Case]:
+    """Each spend_over_time group of two or more invoices, as an answer."""
+    called = invoice_chat.call(
+        scope, invoice_chat.SPEND_OVER_TIME, {"group_by": group_by}
+    )
+    if not called.ok:
+        return
+    session = Session()
+    session.add(called.structured, called.for_model)
+    groups = called.structured["result"]["groups"]
+    for i, g in enumerate(groups):
+        if g["count"] < 2:
+            continue
+        others = [o for o in groups[i + 1 :] + groups[:i] if o["sum"] != g["sum"]]
+        name = g.get("month") or g.get("vendor")
+        yield Case(
+            folder,
+            f"{folder} {group_by} {name}",
+            f"How much was spent by {group_by}?",
+            session,
+            g["sum"],
+            tuple(g["cite"].split()),
+            True,
+            tuple(others[0]["cite"].split()) if others else (),
+        )
 
 
 def _unreturned_cite(case: Case) -> str:
@@ -163,6 +201,9 @@ FAULTS = {
     "missing_citation": lambda c, _: c.answer(cites=()),
     "sum_cited_to_one_line": lambda c, _: (
         c.answer(cites=c.cites[:1]) if c.is_sum else None
+    ),
+    "wrong_group": lambda c, _: (
+        c.answer(cites=c.other_group) if c.other_group else None
     ),
 }
 

@@ -4,23 +4,27 @@
     "caught": 46
   },
   "extra_number": {
-    "injected": 53,
-    "caught": 53
+    "injected": 61,
+    "caught": 61
   },
   "invented_number": {
-    "injected": 53,
-    "caught": 53
+    "injected": 61,
+    "caught": 61
   },
   "missing_citation": {
-    "injected": 53,
-    "caught": 53
+    "injected": 61,
+    "caught": 61
   },
   "other_folder_document": {
     "injected": 46,
     "caught": 46
   },
   "sum_cited_to_one_line": {
-    "injected": 7,
-    "caught": 7
+    "injected": 15,
+    "caught": 15
+  },
+  "wrong_group": {
+    "injected": 8,
+    "caught": 8
   }
 }
