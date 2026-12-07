@@ -380,6 +380,12 @@ func (l *Launcher) downloadUpdate(ctx context.Context, rel release) (path, sum s
 // errStalled is why fetch gives up on a download that has stopped sending.
 var errStalled = errors.New("stalled")
 
+// IdleTimer is a download's idle timer: a *time.Timer, or a test's.
+type IdleTimer interface {
+	Reset(d time.Duration) bool
+	Stop() bool
+}
+
 // fetch GETs an https address into w, refusing more than limit bytes, and
 // reports the bytes so far to progress. A download that sends nothing for
 // Options.UpdateIdleTimeout is given up.
@@ -389,7 +395,7 @@ func (l *Launcher) fetch(ctx context.Context, addr string, limit int64, w io.Wri
 	}
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
-	idle := time.AfterFunc(l.o.UpdateIdleTimeout, func() { cancel(errStalled) })
+	idle := l.o.UpdateIdleTimer(l.o.UpdateIdleTimeout, func() { cancel(errStalled) })
 	defer idle.Stop()
 	defer func() {
 		if err != nil && errors.Is(context.Cause(ctx), errStalled) {
@@ -428,6 +434,11 @@ func (l *Launcher) fetch(ctx context.Context, addr string, limit int64, w io.Wri
 			}
 		}
 		if rerr == io.EOF {
+			// A body cut off by the download's own cancel (stalled, or out
+			// of time) can still end in a clean EOF; it is not complete.
+			if cause := context.Cause(ctx); cause != nil {
+				return cause
+			}
 			return nil
 		}
 		if rerr != nil {

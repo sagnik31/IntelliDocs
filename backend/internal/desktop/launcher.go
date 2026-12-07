@@ -59,6 +59,10 @@ type Options struct {
 	UpdateURL    string
 	UpdateKey    ed25519.PublicKey
 	UpdateClient *http.Client
+	// UpdateIdleTimer starts the idle timer of one download, calling f once
+	// it runs out: time.AfterFunc, or a test's own timer so a stall is
+	// given up on when the test says, whatever the machine's load.
+	UpdateIdleTimer func(d time.Duration, f func()) IdleTimer
 	// BeforeMigrate runs once the database is up and before med_sum is
 	// created or migrated: the self-test's upgrade check loads an older
 	// release's database there (SeedFixture). nil: nothing.
@@ -147,6 +151,9 @@ func New(o Options) *Launcher {
 	}
 	if o.UpdateTimeout == 0 {
 		o.UpdateTimeout = 30 * time.Minute
+	}
+	if o.UpdateIdleTimer == nil {
+		o.UpdateIdleTimer = func(d time.Duration, f func()) IdleTimer { return time.AfterFunc(d, f) }
 	}
 	if o.Version == "" {
 		o.Version = "dev"

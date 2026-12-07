@@ -91,18 +91,25 @@ type releaseServer struct {
 	priv      ed25519.PrivateKey
 	gets      []string
 	// stall makes the installer's download send its headers and a few
-	// bytes, then nothing until the client gives up.
-	stall atomic.Bool
+	// bytes, then nothing until the client gives up; stalling is told
+	// each time it has sent them.
+	stall    atomic.Bool
+	stalling chan struct{}
 }
 
 func newReleaseServer(t *testing.T) (*releaseServer, ed25519.PublicKey) {
 	t.Helper()
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
-	rs := &releaseServer{tag: "v2026.12.7", installer: []byte("MZ the new installer"), priv: priv}
+	rs := &releaseServer{tag: "v2026.12.7", installer: []byte("MZ the new installer"), priv: priv,
+		stalling: make(chan struct{}, 1)}
 	rs.srv = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/dl/installer" && rs.stall.Load() {
 			_, _ = w.Write([]byte("MZ"))
 			w.(http.Flusher).Flush()
+			select {
+			case rs.stalling <- struct{}{}:
+			default:
+			}
 			<-r.Context().Done()
 			return
 		}
@@ -260,10 +267,38 @@ func TestInstallUpdateChecksBacksUpAndHandsOverTheInstaller(t *testing.T) {
 
 // A download that stalls ends with a clear message, leaves no partial file
 // and releases the launcher for a backup.
+// manualTimers are downloads' idle timers that run out only when the test
+// says, so whether a download stalls doesn't depend on the machine's load.
+type manualTimers struct {
+	mu    sync.Mutex
+	fires []func()
+}
+
+type manualTimer struct{}
+
+func (manualTimer) Reset(time.Duration) bool { return true }
+func (manualTimer) Stop() bool               { return true }
+
+func (m *manualTimers) start(_ time.Duration, f func()) IdleTimer {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.fires = append(m.fires, f)
+	return manualTimer{}
+}
+
+// runOutLast runs out the idle timer of the download started last.
+func (m *manualTimers) runOutLast() {
+	m.mu.Lock()
+	f := m.fires[len(m.fires)-1]
+	m.mu.Unlock()
+	f()
+}
+
 func TestAStalledUpdateDownloadGivesUp(t *testing.T) {
 	rs, pub := newReleaseServer(t)
 	l, handed := updateLauncher(t, rs, pub)
-	l.o.UpdateIdleTimeout = 300 * time.Millisecond
+	timers := &manualTimers{}
+	l.o.UpdateIdleTimer = timers.start
 	ctx := context.Background()
 	if err := l.CheckUpdate(ctx); err != nil {
 		t.Fatal(err)
@@ -272,12 +307,22 @@ func TestAStalledUpdateDownloadGivesUp(t *testing.T) {
 
 	done := make(chan error, 1)
 	go func() { done <- l.InstallUpdate(ctx) }()
+	// The installer's download has sent its first bytes and stopped: its
+	// idle timer runs out (the checksums' and signature's never do).
+	select {
+	case <-rs.stalling:
+		timers.runOutLast()
+	case err := <-done:
+		t.Fatalf("ended before the installer's download stalled: %v", err)
+	case <-time.After(30 * time.Second):
+		t.Fatal("the installer's download never started")
+	}
 	select {
 	case err := <-done:
-		if err == nil || !strings.Contains(err.Error(), "stalled") {
-			t.Errorf("err = %v, want a stalled download", err)
+		if err == nil || !strings.Contains(err.Error(), "downloading the installer: the download stalled") {
+			t.Errorf("err = %v, want the installer's download stalled", err)
 		}
-	case <-time.After(10 * time.Second):
+	case <-time.After(30 * time.Second):
 		t.Fatal("a stalled download kept the launcher busy")
 	}
 	if handed.Path != "" {
