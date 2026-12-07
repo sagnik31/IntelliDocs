@@ -3,6 +3,19 @@
  "about": "Finance repair eval cases: one injected fault each (python -m evals.repair_cases --pack finance)",
  "cases": [
   {
+   "id": "i01-wrong_total-1",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:978fd918060fd667",
+   "subset": null
+  },
+  {
    "id": "i01-tax_amount_off-1",
    "doc_id": "i01",
    "split": "dev",
@@ -267,6 +280,19 @@
    "subset": null
   },
   {
+   "id": "i02-wrong_total-1",
+   "doc_id": "i02",
+   "split": "dev",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:b4c3b7ad371baa21",
+   "subset": null
+  },
+  {
    "id": "i02-line_amount_off-1",
    "doc_id": "i02",
    "split": "dev",
@@ -443,6 +469,19 @@
    "subset": null
   },
   {
+   "id": "i03-wrong_total-1",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:1722c6bc3813e7bc",
+   "subset": null
+  },
+  {
    "id": "i03-tax_amount_off-1",
    "doc_id": "i03",
    "split": "dev",
@@ -589,6 +628,19 @@
     "required"
    ],
    "fingerprint": "sha256:8eeeb20ef03b77cd",
+   "subset": null
+  },
+  {
+   "id": "i04-wrong_total-1",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:a0b3e4740c775a98",
    "subset": null
   },
   {
@@ -1231,6 +1283,19 @@
    "subset": null
   },
   {
+   "id": "i05-wrong_total-1",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:0dbde073ec9ac84e",
+   "subset": null
+  },
+  {
    "id": "i05-tax_amount_off-1",
    "doc_id": "i05",
    "split": "test",
@@ -1390,6 +1455,19 @@
     "required"
    ],
    "fingerprint": "sha256:67a2c57a3a22a73c",
+   "subset": null
+  },
+  {
+   "id": "i06-wrong_total-1",
+   "doc_id": "i06",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:405f8255705e8936",
    "subset": null
   },
   {
@@ -1595,6 +1673,18 @@
    "subset": null
   },
   {
+   "id": "i07-wrong_total-1",
+   "doc_id": "i07",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "source_text"
+   ],
+   "fingerprint": "sha256:21f3359d7fadc24a",
+   "subset": null
+  },
+  {
    "id": "i07-tax_amount_off-1",
    "doc_id": "i07",
    "split": "test",
@@ -1797,6 +1887,19 @@
     "required"
    ],
    "fingerprint": "sha256:92ed35205aba85b7",
+   "subset": null
+  },
+  {
+   "id": "i08-wrong_total-1",
+   "doc_id": "i08",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:dccb560b1836ee89",
    "subset": null
   },
   {
@@ -2006,6 +2109,19 @@
    "subset": null
   },
   {
+   "id": "i09-wrong_total-1",
+   "doc_id": "i09",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:b145a473cb5d7aae",
+   "subset": null
+  },
+  {
    "id": "i09-tax_amount_off-1",
    "doc_id": "i09",
    "split": "test",
@@ -2123,6 +2239,19 @@
     "required"
    ],
    "fingerprint": "sha256:24e9cdb500cad974",
+   "subset": null
+  },
+  {
+   "id": "i10-wrong_total-1",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:535a529a27d06bad",
    "subset": null
   },
   {
@@ -2263,6 +2392,19 @@
    "subset": null
   },
   {
+   "id": "i11-wrong_total-1",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:0eabfacf438b42c0",
+   "subset": null
+  },
+  {
    "id": "i11-tax_amount_off-1",
    "doc_id": "i11",
    "split": "test",
@@ -2366,6 +2508,19 @@
     "required"
    ],
    "fingerprint": "sha256:1ccd62857ba42438",
+   "subset": null
+  },
+  {
+   "id": "i12-wrong_total-1",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:9f97e8e4e9bf6786",
    "subset": null
   },
   {
@@ -2549,6 +2704,19 @@
    "subset": "core"
   },
   {
+   "id": "i13-wrong_total-1",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:9f97e8e4e9bf6786",
+   "subset": "core"
+  },
+  {
    "id": "i13-tax_amount_off-1",
    "doc_id": "i13",
    "split": "test",
@@ -2726,6 +2894,19 @@
     "required"
    ],
    "fingerprint": "sha256:1cd3dc9ab4022acf",
+   "subset": null
+  },
+  {
+   "id": "i14-wrong_total-1",
+   "doc_id": "i14",
+   "split": "test",
+   "fault": "wrong_total",
+   "target": "totals",
+   "errors": [
+    "grand_total",
+    "source_text"
+   ],
+   "fingerprint": "sha256:3df86ef280d5393e",
    "subset": null
   },
   {

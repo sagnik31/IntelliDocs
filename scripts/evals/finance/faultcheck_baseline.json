@@ -38,5 +38,9 @@
   "vendor_unread": {
     "injected": 14,
     "flagged": 14
+  },
+  "wrong_total": {
+    "injected": 14,
+    "flagged": 13
   }
 }

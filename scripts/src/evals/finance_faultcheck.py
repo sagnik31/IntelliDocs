@@ -196,8 +196,9 @@ def _reprinted(
 
 
 def _digit_changed(text: str) -> str | None:
-    """The amount with its last whole-rupee digit one higher (9 becomes 8)."""
-    m = list(re.finditer(r"\d", text.split(".")[0]))
+    """The amount with its last whole-rupee digit one higher (9 becomes 8); the
+    paise after the decimal point aside, and a "Rs." before the amount."""
+    m = list(re.finditer(r"\d", re.sub(r"\.\d+\s*$", "", text)))
     if not m:
         return None
     i = m[-1].start()
