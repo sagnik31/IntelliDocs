@@ -364,8 +364,11 @@ def history_entry(report: dict, *, digests: dict, report_path: str | None) -> di
 # -------------------------------------------------------------------
 # Command line
 # -------------------------------------------------------------------
-def recorded(root: Path) -> list[Path]:
-    return sorted(root.rglob("*.json")) if root.exists() else []
+def recorded(root: Path, ids=None) -> list[Path]:
+    """The cassettes under `root`; with `ids`, only those of these documents
+    (the other finance evals record into folders under the same root)."""
+    found = sorted(root.rglob("*.json")) if root.exists() else []
+    return found if ids is None else [p for p in found if p.stem in ids]
 
 
 def select(docs: str | None, split: str | None, dataset_dir: Path = DATASET_DIR):
@@ -402,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--known-stale is for an end-to-end --replay")
     if args.fresh and not args.live:
         parser.error("--fresh is for a --live run")
-    if args.replay and not recorded(args.cassettes):
+    if args.replay and not recorded(args.cassettes, documents()):
         print(
             "finance: no cassettes yet. The finance dataset has no recorded "
             f"model replies ({args.cassettes}); a live run records them."

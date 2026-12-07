@@ -141,6 +141,16 @@ def test_a_replay_with_no_cassettes_says_so_and_passes(tmp_path, capsys):
     assert "no cassettes yet" in capsys.readouterr().out
 
 
+def test_the_other_evals_cassettes_are_not_the_end_to_end_ones(tmp_path, capsys):
+    # The injection, repair and chat evals record under the same root.
+    for rel in ("injection/m/i01-instruction.json", "repair/fixed/m/i04-x-1.json",
+                "chat/m/sharma-count.json"):  # fmt: skip
+        (tmp_path / "c" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "c" / rel).write_text("{}", encoding="utf-8")
+    assert finance_run.main(["--replay", "--cassettes", str(tmp_path / "c")]) == 0
+    assert "no cassettes yet" in capsys.readouterr().out
+
+
 def test_the_runner_dispatches_the_finance_pack(tmp_path, capsys):
     argv = ["--pack", "finance", "--replay", "--cassettes", str(tmp_path / "none")]
     assert runner.main(argv) == 0
@@ -160,7 +170,7 @@ def test_a_replay_with_a_missing_cassette_fails_with_re_record(
             pass
 
     monkeypatch.setattr(runner, "EvalDatabase", NoDatabase)
-    other = tmp_path / "c" / "elsewhere.json"
+    other = tmp_path / "c" / "m" / "i02.json"  # another document's
     other.parent.mkdir(parents=True)
     other.write_text("{}", encoding="utf-8")
 

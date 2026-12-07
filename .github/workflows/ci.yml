@@ -213,6 +213,14 @@ jobs:
         # Says "no cassettes yet" and passes until a live run records the
         # finance pack's replies (scripts/evals/finance/cassettes/).
         run: python -m evals.run --pack finance --replay --known-stale --label ci-finance --out "$RUNNER_TEMP/finance"
+      - name: Replay the finance pack's injection, repair and chat evals
+        if: steps.cassettes.outputs.found == 'true'
+        # Each says "no cassettes yet" and passes until a live run records
+        # its replies (scripts/evals/finance/cassettes/).
+        run: |
+          python -m evals.injection --pack finance --replay --label ci-finance-injection --out "$RUNNER_TEMP/finance-injection"
+          python -m evals.repair --pack finance --replay --label ci-finance-repair --out "$RUNNER_TEMP/finance-repair"
+          python -m evals.chat_eval --pack finance --replay --label ci-finance-chat --out "$RUNNER_TEMP/finance-chat"
       - name: Compare with the latest committed live run
         if: steps.cassettes.outputs.found == 'true'
         # Fails when unsafe errors rise or the routing or recall measures
