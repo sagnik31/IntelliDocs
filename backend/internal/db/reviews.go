@@ -332,8 +332,9 @@ func (e *AuditIncompleteError) Error() string {
 }
 
 // unreviewedInAudit is the SQL for how many holders of the record r (the
-// document, the patient and every item with a provenance) have no review
-// made during the open audit sample a.
+// document, the patient or an invoice's parties, details and totals, and
+// every item with a provenance) have no review made during the open audit
+// sample a.
 const unreviewedInAudit = `(SELECT count(*) FROM (` + holdersWithoutAuditReview + `) c)`
 
 // unreviewedHolders is the SQL for the ids of those holders, in order.
@@ -346,6 +347,9 @@ const holdersWithoutAuditReview = `SELECT h.id FROM (
     UNION ALL
     SELECT 'patient' WHERE jsonb_typeof(r.record #> '{patient,provenance}') = 'object'
     UNION ALL
+    SELECT k FROM unnest(ARRAY['vendor', 'buyer', 'details', 'totals']) k
+      WHERE jsonb_typeof(r.record -> k -> 'provenance') = 'object'
+    UNION ALL
     SELECT i #>> '{}' FROM jsonb_path_query(r.record,
         'lax $.*[*] ? (@.id.type() == "string" && @.provenance.type() == "object").id') i
   ) h
@@ -355,8 +359,8 @@ const holdersWithoutAuditReview = `SELECT h.id FROM (
 
 // OpenAudit is a document's open audit sample of the run its record is
 // from: when it was sampled, and the holders of the record (the document,
-// the patient and every item with a provenance) not yet confirmed or
-// corrected during it, by the rule CompleteAudit counts with.
+// the patient or an invoice's parts, and every item with a provenance) not yet
+// confirmed or corrected during it, by the rule CompleteAudit counts with.
 type OpenAudit struct {
 	SampledAt  time.Time
 	Unreviewed []string

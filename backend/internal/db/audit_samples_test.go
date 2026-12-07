@@ -127,6 +127,65 @@ VALUES ($1, $2, $3, 'confirm', true, $4, $5)`, d.ID, run, item, me.ID, sampled.A
 	}
 }
 
+// An invoice's audit names its parties, details and totals beside the
+// document and its lines: it is finished only when every one was checked.
+func TestAnInvoiceAuditChecksEveryPart(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	at := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC).Truncate(time.Microsecond)
+	me := mustUser(t, s, "me@hospital.test")
+	d := mustCaseDocument(t, s, mustCase(t, s, me.OrgID, me.ID, "Sharma purchases"), me, "/i01.pdf")
+	run := mustRun(t, s, d.ID)
+	invoice := `{"schema_version": 1, "domain": "finance",
+  "document": {"provenance": {"status": "validated"}, "type": "tax_invoice"},
+  "vendor": {"provenance": {"status": "validated"}},
+  "buyer": {"provenance": {"status": "validated"}},
+  "details": {"provenance": {"status": "validated"}},
+  "totals": {"provenance": {"status": "validated"}},
+  "line_items": [{"id": "line-1", "provenance": {"status": "validated"}}],
+  "pages": [{"page": 1, "lines": ["x"]}]}`
+	if _, err := s.pool.Exec(ctx, `INSERT INTO insights (document_id, status, updated_at) VALUES ($1, 'checks_passed', $2)`,
+		d.ID, at); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record, updated_at, run_id)
+VALUES ($1, 1, $2, $3, $4)`, d.ID, invoice, at, run); err != nil {
+		t.Fatal(err)
+	}
+	sampled := at.Add(time.Minute)
+	if _, err := s.pool.Exec(ctx, `INSERT INTO audit_samples (run_id, document_id, sampled_at) VALUES ($1, $2, $3)`,
+		run, d.ID, sampled); err != nil {
+		t.Fatal(err)
+	}
+	open, err := s.GetOpenAudit(ctx, me.OrgID, d.ID)
+	if err != nil || open == nil || strings.Join(open.Unreviewed, ",") != "buyer,details,document,line-1,totals,vendor" {
+		t.Fatalf("open audit = %+v (%v)", open, err)
+	}
+	review := func(item string) {
+		t.Helper()
+		if _, err := s.pool.Exec(ctx, `
+INSERT INTO record_reviews (document_id, run_id, item_id, action, audit, reviewer_id, reviewed_at)
+VALUES ($1, $2, $3, 'confirm', true, $4, $5)`, d.ID, run, item, me.ID, sampled.Add(time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, item := range []string{"document", "line-1"} {
+		review(item)
+	}
+	done := sampled.Add(time.Hour)
+	var incomplete *AuditIncompleteError
+	err = s.CompleteAudit(ctx, me.OrgID, d.ID, me.ID, done, ev(me.OrgID, me.ID, "audit_completed"))
+	if !errors.As(err, &incomplete) || incomplete.Unreviewed != 4 {
+		t.Fatalf("with the parties, details and totals unchecked: err = %v", err)
+	}
+	for _, item := range []string{"vendor", "buyer", "details", "totals"} {
+		review(item)
+	}
+	if err := s.CompleteAudit(ctx, me.OrgID, d.ID, me.ID, done, ev(me.OrgID, me.ID, "audit_completed")); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // A reprocessed document's old sample stays open but is dead: it isn't
 // queued, reviews of the new record aren't audit reviews, it can't be
 // finished, and a correction of the new record isn't counted as its escape.
