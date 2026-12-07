@@ -8,6 +8,8 @@ engine, so what is scored is what a person would be shown.
     python -m evals.chat_eval --live          # ask the primary model; record replies
     python -m evals.chat_eval --replay        # answer from the recorded replies
                               [--kinds value,trend] [--label NAME | --resume NAME]
+    python -m evals.chat_eval --pack finance ...   # the finance pack's
+                                                   # (evals/finance_chat_eval.py)
 
 A live run is slow on a CPU and is never part of the checks: ask before
 starting one. It records every reply as a cassette under
@@ -564,6 +566,18 @@ def report(results: list[dict]) -> str:
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--pack" in argv:
+        i = argv.index("--pack")
+        pack = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+        if pack == "finance":
+            from evals import finance_chat_eval
+
+            return finance_chat_eval.main(argv)
+        if pack != "medical":
+            print(f"unknown pack {pack!r}: medical or finance", file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(prog="python -m evals.chat_eval")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--live", action="store_true", help="ask the model; record")
