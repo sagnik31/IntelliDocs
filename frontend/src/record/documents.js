@@ -67,9 +67,8 @@ export function entryLabel(entry) {
 }
 
 // Where an entry opens: in review mode when it has values to review or an
-// open audit, else its page (a failed one offers Try again there). Review
-// mode is the medical pack's list of values: another pack's document opens
-// on its page.
+// open audit, else its page (a failed one offers Try again there). A pack
+// with no list of values to review opens on its page.
 export function entryLink(entry) {
   const page = `/insights/${encodeURIComponent(entry.document_id)}`;
   const review = entry.status === "needs_review" || (entry.status === "checks_passed" && entry.audit_open);

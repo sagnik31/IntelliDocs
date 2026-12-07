@@ -27,6 +27,22 @@
     "injected": 49,
     "flagged": 49
   },
+  "review_gstin_misread": {
+    "injected": 13,
+    "flagged": 12
+  },
+  "review_line_amount_off": {
+    "injected": 49,
+    "flagged": 49
+  },
+  "review_tax_amount_off": {
+    "injected": 18,
+    "flagged": 18
+  },
+  "review_total_off": {
+    "injected": 14,
+    "flagged": 13
+  },
   "tax_amount_off": {
     "injected": 18,
     "flagged": 18

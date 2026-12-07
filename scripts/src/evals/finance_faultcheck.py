@@ -19,6 +19,14 @@ the parse's: `duplicate_number` puts another invoice with the same vendor
 and number in the folder; `amount_misread` changes an amount in the parse
 alone, which the cited line or the text layer contradicts.
 
+The `review_` faults are a reviewer's correction typed wrong: on the clean
+record, a total, a tax amount, a line amount or the vendor's GSTIN is
+corrected to a value one character off, through the review
+(domains/finance/review.py), and the fault is flagged when the checks a
+correction goes through find something they did not find on the record
+before. A review never routes (the reviewer is shown the findings, and
+saves the value only by accepting them), so these are never routed.
+
 Flagged, routed and on target mean what they mean in evals/faultcheck.py,
 the clean documents are checked the same way, and the gate is the same:
 it fails when a clean document ends anywhere else, when a fault's flagged
@@ -32,14 +40,14 @@ import json
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from functools import cache
 from pathlib import Path
 
 import pymupdf
 
 from dataset.invoices import DATASET_DIR
-from domains.finance import signals
+from domains.finance import review, signals
 from domains.finance.build import build_record
 from domains.finance.record import InvoiceParse, InvoiceRecord, InvoiceType
 from domains.finance.validators import InvoicePeer, peer_of, validate
@@ -56,8 +64,9 @@ from evals.faultcheck import (
     render_markdown,
 )
 from evals.stats import wilson
-from record.common import Citation
+from record.common import Citation, ItemStatus, Provenance
 from record.pages import PageTranscription
+from record.review import ReviewRequest
 
 RESULTS_DIR = DATASET_DIR.parents[1] / "results"
 BASELINE = DATASET_DIR.parent / "faultcheck_baseline.json"
@@ -320,6 +329,81 @@ def mutants(case: Case) -> Iterator[Mutant]:
 
 
 # -------------------------------------------------------------------
+# A reviewer's correction typed wrong
+# -------------------------------------------------------------------
+@dataclass(frozen=True)
+class ReviewFault:
+    fault: str
+    doc_id: str
+    target: str  # the part corrected
+    field: str
+    value: str
+
+
+def stored_record(doc_id: str, dataset_dir: Path = DATASET_DIR) -> InvoiceRecord:
+    """The answer key as a run stores it: every part checked."""
+    key = answer_key(doc_id, dataset_dir)
+    checked = Provenance(
+        run_id="faultcheck", node="finish", status=ItemStatus.VALIDATED
+    )
+    update: dict = {
+        name: holder.model_copy(update={"provenance": checked})
+        for name, holder in key.holders()
+        if not name.startswith("line-")
+    }
+    update["line_items"] = [
+        i.model_copy(update={"provenance": checked}) for i in key.line_items
+    ]
+    return key.model_copy(update=update)
+
+
+def review_faults(record: InvoiceRecord) -> Iterator[ReviewFault]:
+    doc = record.document.document_id
+    t = record.totals.printed if record.totals is not None else None
+    if t is not None and t.total is not None and (new := _digit_changed(t.total.text)):
+        yield ReviewFault("review_total_off", doc, "totals", "total", new)
+    for name in ("cgst", "sgst", "igst"):
+        amount = getattr(t, name, None)
+        if amount is not None and (new := _digit_changed(amount.text)):
+            yield ReviewFault("review_tax_amount_off", doc, "totals", name, new)
+    for item in record.line_items:
+        if new := _digit_changed(item.printed.amount):
+            yield ReviewFault("review_line_amount_off", doc, item.id, "amount", new)
+    vendor = record.vendor
+    if vendor is not None and vendor.printed.gstin is not None:
+        new = _gstin_changed(vendor.printed.gstin.text)
+        yield ReviewFault("review_gstin_misread", doc, "vendor", "gstin", new)
+
+
+def _finding_key(f) -> tuple:
+    return (f.validator, f.item_id, f.field)
+
+
+def judge_review(fault: ReviewFault, record: InvoiceRecord) -> Result:
+    request = ReviewRequest(
+        action="correct",
+        item_id=fault.target,
+        field=fault.field,
+        value=fault.value,
+        reviewer="Fault check",
+        at=datetime.combine(TODAY, time(9), tzinfo=timezone.utc),
+    )
+    before = {_finding_key(f) for f in review.value_checks(record, TODAY)}
+    result = review.apply_review(record, request, today=TODAY)
+    new = [f for f in result.findings if _finding_key(f) not in before]
+    return Result(
+        fault=fault.fault,
+        doc_id=fault.doc_id,
+        target=fault.target,
+        flagged=bool(new),
+        routed=False,
+        on_target=any(f.item_id == fault.target for f in new),
+        signals=[],
+        validators=sorted({f.validator.value for f in new}),
+    )
+
+
+# -------------------------------------------------------------------
 # Running them
 # -------------------------------------------------------------------
 _DOCUMENT_PARTS = (None, "document")
@@ -372,6 +456,10 @@ def run(dataset_dir: Path = DATASET_DIR) -> FaultCheck:
         )
         for mutant in mutants(case):
             check.results.append(judge(mutant, clean))
+        if case.parse is not None:
+            record = stored_record(doc_id, dataset_dir)
+            for fault in review_faults(record):
+                check.results.append(judge_review(fault, record))
     return check
 
 

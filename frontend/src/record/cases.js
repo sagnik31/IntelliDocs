@@ -24,11 +24,23 @@ export function ownerLink(doc) {
   return { to: `/patients/${doc.patient_id}`, label: "← Back to the patient" };
 }
 
-// The list of values with its review controls is the medical pack's: an
-// invoice shows its code-built page, its print layout, its processing and
-// its trace.
+// Which list of values, with its review controls, a document's page shows:
+// a medical record's items ("medical") or an invoice's parts ("invoice");
+// null for a pack with none.
+export function valueList(doc) {
+  const domain = domainOf(doc);
+  if (domain === MEDICAL) return "medical";
+  if (domain === FINANCE) return "invoice";
+  return null;
+}
+
 export function valueListShown(doc) {
-  return domainOf(doc) === MEDICAL;
+  return valueList(doc) !== null;
+}
+
+// Who reviews a document's values, as its page says.
+export function reviewerWord(doc) {
+  return domainOf(doc) === MEDICAL ? "a clinician" : "a reviewer";
 }
 
 // What the questions on a document's page are about: its patient's
@@ -77,10 +89,11 @@ export function deleteFolderDocumentQuestion(doc) {
   return `Delete ${doc.original_name}? It will no longer appear in this folder. Nothing is erased from this computer.`;
 }
 
-// Whether the page offers to sign a document off as verified. A medical
-// document is signed off once nothing awaits review; another pack's values
-// can't be reviewed in the app yet, so only one that passed every check
-// is offered (the API refuses a sign-off while any value is flagged).
+// Whether the page offers to sign a document off as verified: once it
+// passed every check, or nothing in it awaits review, in every pack whose
+// values can be reviewed. A pack with no list of values offers it only
+// once it passed every check (the API refuses a sign-off while any value
+// is flagged).
 export function signOffOffered(doc, status, record) {
   if (valueListShown(doc)) return awaitsSignOff(status, record);
   return Boolean(record) && status === "checks_passed";

@@ -29,8 +29,8 @@ import {
 import ReviewControls, { CorrectionList } from "./ReviewControls.jsx";
 import SourcePanel from "./SourcePanel.jsx";
 
-function Status({ status, reasons }) {
-  const label = statusLabel(status);
+export function Status({ status, reasons, who }) {
+  const label = statusLabel(status, who);
   if (!label) return null;
   const flagged = status === "low_confidence";
   return (
@@ -54,7 +54,7 @@ function Status({ status, reasons }) {
 }
 
 // A value's place in an open audit: still to check, or checked during it.
-function AuditMark({ audit, id }) {
+export function AuditMark({ audit, id }) {
   const mark = auditMark(audit, id);
   if (!mark) return null;
   const toCheck = mark === "to check";
@@ -69,7 +69,7 @@ function AuditMark({ audit, id }) {
   );
 }
 
-function SourceButton({ citation, selected, onSelect }) {
+export function SourceButton({ citation, selected, onSelect }) {
   return (
     <button
       type="button"
@@ -85,7 +85,7 @@ function SourceButton({ citation, selected, onSelect }) {
   );
 }
 
-function Fields({ fields, derived }) {
+export function Fields({ fields, derived }) {
   if (fields.length === 0) return null;
   return (
     <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-xs">

@@ -270,3 +270,21 @@ def test_the_service_applies_an_invoice_review(monkeypatch):
         headers=h,
     )
     assert r.status_code == 422
+
+
+def test_a_correction_typed_wrong_is_caught_in_the_fault_check():
+    from evals import finance_faultcheck as faultcheck
+
+    record = faultcheck.stored_record("i01")
+    results = [
+        faultcheck.judge_review(f, record) for f in faultcheck.review_faults(record)
+    ]
+    assert {r.fault for r in results} == {
+        "review_total_off",
+        "review_tax_amount_off",
+        "review_line_amount_off",
+        "review_gstin_misread",
+    }
+    assert all(r.flagged and not r.routed for r in results)
+    on_totals = [r for r in results if r.target in ("totals", "vendor")]
+    assert all(r.on_target for r in on_totals)

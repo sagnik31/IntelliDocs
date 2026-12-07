@@ -40,14 +40,18 @@ const STATUS_LABELS = {
   extracted: "not yet checked",
   validated: "checked",
   low_confidence: "awaiting review",
-  clinician_confirmed: "confirmed by a clinician",
-  clinician_corrected: "corrected by a clinician",
+  clinician_confirmed: "confirmed by",
+  clinician_corrected: "corrected by",
 };
 
 // A plain-words label for an item's review status; null without one.
-export function statusLabel(status) {
+// `who` reviews it: a clinician a patient's document, a reviewer an
+// invoice (the stored status names a clinician for every pack).
+export function statusLabel(status, who = "a clinician") {
   if (!status) return null;
-  return STATUS_LABELS[status] || status.replaceAll("_", " ");
+  const label = STATUS_LABELS[status];
+  if (!label) return status.replaceAll("_", " ");
+  return label.endsWith(" by") ? `${label} ${who}` : label;
 }
 
 // A stable key for a citation, used to select it.

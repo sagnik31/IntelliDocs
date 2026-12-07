@@ -111,15 +111,16 @@ const ACKNOWLEDGED_BY_NAME = {
 };
 
 // What a review of this holder must acknowledge, while it awaits review:
-// [{ signal, text }], in the order of its reasons.
-export function acknowledgementsNeeded(holder) {
+// [{ signal, text }], in the order of its reasons. `statements` are the
+// pack's: an invoice's are in invoiceView.js.
+export function acknowledgementsNeeded(holder, statements = ACKNOWLEDGED_BY_NAME) {
   const p = holder?.provenance;
   if (!p || p.status !== "low_confidence") return [];
   const out = [];
   for (const reason of p.low_confidence_reasons || []) {
     const signal = /^(LC-\d{2})\b/.exec(reason)?.[1];
-    if (signal && ACKNOWLEDGED_BY_NAME[signal] && !out.some((a) => a.signal === signal)) {
-      out.push({ signal, text: ACKNOWLEDGED_BY_NAME[signal] });
+    if (signal && statements[signal] && !out.some((a) => a.signal === signal)) {
+      out.push({ signal, text: statements[signal] });
     }
   }
   return out;
@@ -168,11 +169,21 @@ export function reviewNote(holder) {
   return null;
 }
 
-// How many values of the record still await review.
-export function flaggedCount(record) {
+// Every part of a record reviewed on its own: a medical record's
+// document, patient and items; an invoice's document, parties, details,
+// totals and lines.
+export function holdersOf(record) {
+  if (record?.domain === "finance") {
+    return [record.document, record.vendor, record.buyer, record.details, record.totals, ...(record.line_items || [])];
+  }
   const holders = [record.document, record.patient];
   for (const group of Object.keys(CORRECTABLE)) holders.push(...(record[group] || []));
-  return holders.filter((h) => h?.provenance?.status === "low_confidence").length;
+  return holders;
+}
+
+// How many values of the record still await review.
+export function flaggedCount(record) {
+  return holdersOf(record).filter((h) => h?.provenance?.status === "low_confidence").length;
 }
 
 // A document's processing status in words, the same on every page and
@@ -233,9 +244,7 @@ export function statusAfterReview(result, status) {
 // (the document's and the patient's details count once each).
 export function reviewedCount(record) {
   if (!record) return 0;
-  const holders = [record.document, record.patient];
-  for (const group of Object.keys(CORRECTABLE)) holders.push(...(record[group] || []));
-  return holders.filter((h) => h?.provenance?.reviewed_by || h?.corrections?.length).length;
+  return holdersOf(record).filter((h) => h?.provenance?.reviewed_by || h?.corrections?.length).length;
 }
 
 // The Insight panel after a review, by the state of its HTML: "current",

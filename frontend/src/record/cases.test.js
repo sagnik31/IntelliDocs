@@ -10,7 +10,9 @@ import {
   folderCounts,
   MAX_CASE_NAME,
   ownerLink,
+  reviewerWord,
   signOffOffered,
+  valueList,
   valueListShown,
 } from "./cases.js";
 
@@ -29,9 +31,15 @@ test("the way back goes to the document's folder or patient", () => {
   assert.equal(ownerLink(null).to, "/patients");
 });
 
-test("the value list and the chat are the medical pack's", () => {
+test("each pack lists its own values, and the chat its own case's", () => {
   assert.equal(valueListShown(report), true);
-  assert.equal(valueListShown(invoice), false);
+  assert.equal(valueListShown(invoice), true);
+  assert.equal(valueList(report), "medical");
+  assert.equal(valueList({ patient_id: "p1" }), "medical"); // from before packs
+  assert.equal(valueList(invoice), "invoice");
+  assert.equal(valueList({ domain: "recipes" }), null);
+  assert.equal(reviewerWord(report), "a clinician");
+  assert.equal(reviewerWord(invoice), "a reviewer");
   assert.equal(chatShown(report), true);
   assert.equal(chatShown(invoice), true);
   assert.equal(chatShown({ domain: "medical" }), false); // no patient to ask about
@@ -63,11 +71,17 @@ test("deleting asks with the folder's name and how many documents go with it", (
   assert.match(deleteFolderDocumentQuestion(invoice), /^Delete bill\.pdf\? .*this folder/);
 });
 
-test("an invoice is offered a sign-off only when it passed every check", () => {
-  const record = { domain: "finance", line_items: [{ provenance: { status: "low_confidence" } }] };
-  assert.equal(signOffOffered(invoice, "checks_passed", record), true);
-  assert.equal(signOffOffered(invoice, "needs_review", record), false);
+test("an invoice is offered a sign-off once nothing in it awaits review", () => {
+  const flagged = { domain: "finance", totals: { provenance: { status: "low_confidence" } } };
+  const reviewed = { domain: "finance", totals: { provenance: { status: "clinician_corrected" } } };
+  assert.equal(signOffOffered(invoice, "checks_passed", flagged), true);
+  assert.equal(signOffOffered(invoice, "needs_review", flagged), false);
+  assert.equal(signOffOffered(invoice, "needs_review", reviewed), true);
   assert.equal(signOffOffered(invoice, "checks_passed", null), false);
+  // A pack with no list of values: only once it passed every check.
+  const other = { domain: "recipes" };
+  assert.equal(signOffOffered(other, "checks_passed", {}), true);
+  assert.equal(signOffOffered(other, "needs_review", {}), false);
   // A medical document keeps its own rule: nothing left to review.
   const medical = { document: {}, patient: {} };
   assert.equal(signOffOffered(report, "needs_review", medical), true);

@@ -33,8 +33,9 @@ import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import HtmlFrame from "../components/HtmlFrame.jsx";
 import PrintButton from "../components/PrintButton.jsx";
+import InvoiceRecordView from "../components/InvoiceRecordView.jsx";
 import RecordView from "../components/RecordView.jsx";
-import { chatOwner, chatShown, ownerLink, signOffOffered, valueListShown } from "../record/cases.js";
+import { chatOwner, chatShown, ownerLink, reviewerWord, signOffOffered, valueList } from "../record/cases.js";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 
 // How often to check a document that is still being processed.
@@ -306,9 +307,11 @@ function InsightPage() {
     }
   }
 
-  // The value list and its review are the medical pack's; an invoice shows
-  // its code-built page and the original (docs/adr/0018-domain-packs.md).
-  const medical = valueListShown(doc);
+  // Each pack lists its own values for review: a medical record's items,
+  // or an invoice's parts (docs/adr/0018-domain-packs.md).
+  const list = valueList(doc);
+  const reviewer = reviewerWord(doc);
+  const ValueList = list === "invoice" ? InvoiceRecordView : RecordView;
   const signOffButton = canReview && !auditing && signOffOffered(doc, status, record) && (
     <div className="mt-2">
       <button
@@ -341,13 +344,13 @@ function InsightPage() {
 
       {!loading && !error && status === "needs_review" && (
         <div className="mb-4 text-sm bg-amber-50 border border-amber-100 rounded-md px-3 py-2 text-amber-800">
-          Some values in this document were flagged for review by {medical ? "a clinician" : "a reviewer"}.
+          Some values in this document were flagged for review by {reviewer}.
           Check them against the source document before relying on them.
-          {record && medical && <> {flaggedCount(record)} still await review.</>}
-          {medical && awaitsSignOff(status, record) && (
+          {record && list && <> {flaggedCount(record)} still await review.</>}
+          {list && awaitsSignOff(status, record) && (
             <>
               {" "}
-              It is not verified until a clinician signs it off: the values nothing flagged may be wrong
+              It is not verified until {reviewer} signs it off: the values nothing flagged may be wrong
               too, so read all of it against the source document first.
             </>
           )}
@@ -366,7 +369,7 @@ function InsightPage() {
       )}
       <ApiErrorNotice error={signOffError} />
 
-      {!loading && !error && processed && canReview && record && medical && (
+      {!loading && !error && processed && canReview && record && list && (
         <div className="mb-4 flex items-center gap-3 text-sm">
           <button
             type="button"
@@ -451,7 +454,7 @@ function InsightPage() {
         </div>
       )}
 
-      {!loading && !error && processed && !medical && (
+      {!loading && !error && processed && !list && (
         <div className="mb-4">
           <button
             type="button"
@@ -465,7 +468,7 @@ function InsightPage() {
         </div>
       )}
 
-      {!loading && !error && processed && medical && (
+      {!loading && !error && processed && list && (
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-sm font-semibold text-slate-700">Values and where they are printed</h2>
@@ -497,7 +500,7 @@ function InsightPage() {
           {record && (
             // Keyed by the link, so following another source link to this
             // page selects its lines.
-            <RecordView
+            <ValueList
               key={searchParams.toString()}
               record={record}
               initialCitation={linkedCitation}

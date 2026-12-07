@@ -76,8 +76,9 @@ test("an entry with something to review opens in review mode", () => {
   assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: true }), "/insights/d1?review=1");
   assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: false }), "/insights/d1");
   assert.equal(entryLink({ document_id: "d/1", status: "failed" }), "/insights/d%2F1");
-  // Review mode is the medical pack's list of values: an invoice opens on its page.
-  assert.equal(entryLink({ document_id: "d1", domain: "finance", status: "needs_review" }), "/insights/d1");
+  // An invoice opens in review mode too, on its own list of values.
+  assert.equal(entryLink({ document_id: "d1", domain: "finance", status: "needs_review" }), "/insights/d1?review=1");
+  assert.equal(entryLink({ document_id: "d1", domain: "recipes", status: "needs_review" }), "/insights/d1");
 });
 
 test("the upload day is the day in the given time zone, not the UTC date", () => {
