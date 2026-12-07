@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 import {
   EXPORT_WARNING,
+  FOLDER_EXPORT_WARNING,
+  exportDialog,
   chooseSaveTarget,
   exportFileName,
   exportSavedMessage,
@@ -30,6 +32,17 @@ test("the export is named by the local date, never the patient", () => {
 
 test("the warning says the file leaves the app's protection", () => {
   assert.match(EXPORT_WARNING, /outside Med-Sum's protection/);
+  assert.match(FOLDER_EXPORT_WARNING, /outside Med-Sum's protection/);
+});
+
+test("a folder's export speaks of the folder, a patient's of the patient", () => {
+  assert.deepEqual(exportDialog({ caseId: "c1" }), {
+    title: "Export this folder's documents",
+    warning: FOLDER_EXPORT_WARNING,
+  });
+  assert.equal(exportDialog({ patientId: "p1" }).warning, EXPORT_WARNING);
+  assert.match(exportDialog({ patientId: "p1" }).title, /patient/);
+  assert.doesNotMatch(FOLDER_EXPORT_WARNING, /patient/);
 });
 
 test("the save dialog: a handle, null on cancel, undefined without one", async () => {

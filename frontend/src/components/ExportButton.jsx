@@ -1,12 +1,13 @@
 // src/components/ExportButton.jsx
 //
 // Export: says first that the file leaves the app's protection, then asks
-// where to save it and saves the patient's zip there. The API audits it.
+// where to save it and saves the zip of a patient's records or a folder's
+// documents there. The API audits it.
 // See docs/adr/0015-patient-records-on-the-desktop.md.
 import React, { useState } from "react";
-import { fetchPatientExport } from "../api/client.js";
+import { fetchCaseExport, fetchPatientExport } from "../api/client.js";
 import {
-  EXPORT_WARNING,
+  exportDialog,
   chooseSaveTarget,
   exportFileName,
   exportSavedMessage,
@@ -15,7 +16,9 @@ import {
 } from "../record/download.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 
-function ExportButton({ patientId }) {
+// `owner` is { patientId } or { caseId }.
+function ExportButton({ owner }) {
+  const dialog = exportDialog(owner);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -30,7 +33,7 @@ function ExportButton({ patientId }) {
       const handle = await chooseSaveTarget(window, name);
       if (handle === null) return; // cancelled in the save dialog
       setBusy(true);
-      const out = await fetchPatientExport(patientId);
+      const out = owner.caseId ? await fetchCaseExport(owner.caseId) : await fetchPatientExport(owner.patientId);
       await saveFile(handle, out.blob, handle ? name : out.name, document);
       setSaved(exportSavedMessage(missingOriginalsOf(out.headers?.get("X-Medsum-Missing-Originals"))));
       setOpen(false);
@@ -67,9 +70,9 @@ function ExportButton({ patientId }) {
         >
           <div className="bg-white rounded-xl shadow-lg max-w-lg w-full p-6">
             <h2 id="export-title" className="text-lg font-semibold mb-2">
-              Export this patient&apos;s records
+              {dialog.title}
             </h2>
-            <p className="text-sm text-slate-700 mb-4">{EXPORT_WARNING}</p>
+            <p className="text-sm text-slate-700 mb-4">{dialog.warning}</p>
             <ApiErrorNotice error={error} />
             <div className="flex justify-end gap-2">
               <button

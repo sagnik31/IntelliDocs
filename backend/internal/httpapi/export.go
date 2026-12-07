@@ -17,7 +17,10 @@ import (
 	"backend/internal/db"
 )
 
-const actPatientExported = "patient_exported"
+const (
+	actPatientExported = "patient_exported"
+	actCaseExported    = "case_exported"
+)
 
 // missingOriginalsHeader carries how many documents' originals couldn't be
 // read when the export was made: a count, never a name, so the app can say
@@ -74,17 +77,66 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	prepared, counts, ok := s.prepareExport(w, r, "patient "+id, docs)
+	defer closeExport(prepared)
+	if !ok {
+		return
+	}
+	summary, err := s.summaryPrintHTML(ctx, p.OrgID, id)
+	if err != nil && !errors.Is(err, errNothingToPrint) {
+		exportFailed(w, "patient "+id, err)
+		return
+	}
+	counts["summary"] = summary != ""
 
-	// Everything that can fail is gathered before the audit row and the
-	// first byte, so a refused export sends nothing and records nothing.
+	if !s.recordAudit(w, r, with(s.patientEvent(r, actPatientExported, id), counts)) {
+		return
+	}
+	s.sendExport(w, "patient "+id, counts, exportContents{
+		readme: patientReadme, ownerFile: "patient.json", owner: patient, docs: prepared, summary: summary,
+	})
+}
+
+// ----- GET /cases/{id}/export -----
+//
+// One case's documents (a folder's invoices and receipts) as a zip, by the
+// patient export's rules: each live document's original, its page in its
+// print layout and its reviewed record, an index, and the folder's details.
+// Audited as case_exported, with counts, before a byte is sent. See
+// docs/adr/0015-patient-records-on-the-desktop.md.
+func (s *Server) handleExportCase(w http.ResponseWriter, r *http.Request, id string) {
+	p, _ := principalFromContext(r.Context())
+	c := s.loadCase(w, r, id)
+	if c == nil {
+		return
+	}
+	docs, err := s.db.ListCaseDocuments(r.Context(), p.OrgID, id)
+	if err != nil {
+		log.Printf("export of case %s: %v", id, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	prepared, counts, ok := s.prepareExport(w, r, "case "+id, docs)
+	defer closeExport(prepared)
+	if !ok {
+		return
+	}
+	if !s.recordAudit(w, r, with(s.caseEvent(r, actCaseExported, id), counts)) {
+		return
+	}
+	s.sendExport(w, "case "+id, counts, exportContents{
+		readme: caseReadme, ownerFile: "folder.json", owner: c, docs: prepared,
+	})
+}
+
+// prepareExport opens each document's original and builds its page and
+// reviewed record, with the counts the audit row keeps. Everything that
+// can fail is gathered before the audit row and the first byte, so a
+// refused export sends nothing and records nothing: ok is false when it
+// answered with an error. The caller closes what it returns.
+func (s *Server) prepareExport(w http.ResponseWriter, r *http.Request, what string, docs []db.Document) ([]*exportDoc, map[string]any, bool) {
+	ctx := r.Context()
 	prepared := make([]*exportDoc, 0, len(docs))
-	defer func() {
-		for _, d := range prepared {
-			if d.file != nil {
-				d.file.Close()
-			}
-		}
-	}()
 	counts := map[string]any{"documents": len(docs), "originals": 0, "pages": 0, "records": 0, "missing_files": 0}
 	inc := func(k string) { counts[k] = counts[k].(int) + 1 }
 	for i := range docs {
@@ -104,9 +156,9 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 		}
 		rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), doc.ID)
 		if err != nil {
-			log.Printf("export of patient %s: record of %s: %v", id, doc.ID, err)
+			log.Printf("export of %s: record of %s: %v", what, doc.ID, err)
 			http.Error(w, "internal error", http.StatusInternalServerError)
-			return
+			return prepared, counts, false
 		}
 		if rec == nil {
 			continue // not read yet, or could not be read: the original only
@@ -115,36 +167,39 @@ func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id 
 		// record.json: a review or reprocess saved meanwhile can't make the
 		// two disagree.
 		if d.page, err = s.printDocumentFromRecord(ctx, rec, doc.InsightStatus); err != nil {
-			exportFailed(w, id, err)
-			return
+			exportFailed(w, what, err)
+			return prepared, counts, false
 		}
 		if d.record, err = s.reviewedRecord(ctx, rec.Record); err != nil {
-			exportFailed(w, id, err)
-			return
+			exportFailed(w, what, err)
+			return prepared, counts, false
 		}
 		d.entry.Page, d.entry.Record = "page.html", "record.json"
 		inc("pages")
 		inc("records")
 	}
-	summary, err := s.summaryPrintHTML(ctx, p.OrgID, id)
-	if err != nil && !errors.Is(err, errNothingToPrint) {
-		exportFailed(w, id, err)
-		return
-	}
-	counts["summary"] = summary != ""
+	return prepared, counts, true
+}
 
-	if !s.recordAudit(w, r, with(s.patientEvent(r, actPatientExported, id), counts)) {
-		return
+func closeExport(prepared []*exportDoc) {
+	for _, d := range prepared {
+		if d.file != nil {
+			d.file.Close()
+		}
 	}
+}
+
+// sendExport writes the response's headers and the zip.
+func (s *Server) sendExport(w http.ResponseWriter, what string, counts map[string]any, c exportContents) {
 	now := s.now()
 	h := w.Header()
 	h.Set("Content-Type", "application/zip")
-	// A generic name: the patient's name stays inside the file.
+	// A generic name: the patient's or the folder's name stays inside the file.
 	h.Set("Content-Disposition", `attachment; filename="med-sum-export-`+now.Format("2006-01-02")+`.zip"`)
 	h.Set(missingOriginalsHeader, fmt.Sprint(counts["missing_files"]))
-	if err := s.writeExport(w, now, patient, prepared, summary); err != nil {
+	if err := s.writeExport(w, now, c); err != nil {
 		// Too late for a status: the zip is cut short, and a cut zip doesn't open.
-		log.Printf("export of patient %s: writing: %v", id, err)
+		log.Printf("export of %s: writing: %v", what, err)
 	}
 }
 
@@ -166,13 +221,14 @@ func (s *Server) openUpload(doc *db.Document) *os.File {
 	return f
 }
 
-func exportFailed(w http.ResponseWriter, patientID string, err error) {
-	log.Printf("export of patient %s: %v", patientID, err)
+func exportFailed(w http.ResponseWriter, what string, err error) {
+	log.Printf("export of %s: %v", what, err)
 	http.Error(w, "the export can't be made right now; try again shortly", http.StatusServiceUnavailable)
 }
 
-// exportReadme opens every export: what it holds, and what it no longer has.
-const exportReadme = `Med-Sum export
+// patientReadme opens every patient export: what it holds, and what it no
+// longer has.
+const patientReadme = `Med-Sum export
 ==============
 
 This file holds one patient's records, saved from Med-Sum %s on %s.
@@ -196,8 +252,44 @@ no original.*. Values a model read and no person checked are marked so on
 each page. Med-Sum is not a medical device.
 `
 
+// caseReadme opens every folder export.
+const caseReadme = `Med-Sum export
+==============
+
+This file holds one folder's documents, saved from Med-Sum %s on %s.
+
+Once saved, it is outside Med-Sum: no audit log records who opens it,
+and deleting the folder in the app does not delete it. Keep it where
+these records may be kept, and delete it when it is no longer needed.
+
+  folder.json         the folder's name and kind
+  documents.json      every document: its folder, name, upload time and state
+  documents/NN/       one folder per document:
+    original.*          the file as it was uploaded
+    page.html           the document's page, every value with its page and lines
+    record.json         the record as read, with reviewers' corrections applied
+
+A document that has not been read, or could not be read, has only its
+original. A document marked "original_missing": true in documents.json
+had no readable original file when this was exported, so its folder has
+no original.*. Values a model read and no person checked are marked so on
+each page. Med-Sum gives no tax, legal or financial advice.
+`
+
+// exportContents is what one zip holds: its README (a format with the
+// version and the time), its owner's details as ownerFile, the documents
+// and the summary's print layout ("" for none).
+type exportContents struct {
+	readme    string
+	ownerFile string
+	owner     any
+	docs      []*exportDoc
+	summary   string
+}
+
 // writeExport writes the zip.
-func (s *Server) writeExport(w io.Writer, now time.Time, patient *db.Patient, docs []*exportDoc, summary string) error {
+func (s *Server) writeExport(w io.Writer, now time.Time, c exportContents) error {
+	docs := c.docs
 	z := zip.NewWriter(w)
 	add := func(name string, write func(io.Writer) error) error {
 		f, err := z.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Deflate, Modified: now})
@@ -217,14 +309,14 @@ func (s *Server) writeExport(w io.Writer, now time.Time, patient *db.Patient, do
 		})
 	}
 
-	if err := text("README.txt", fmt.Sprintf(exportReadme, s.printVersion(), now.UTC().Format("2006-01-02 15:04 UTC"))); err != nil {
+	if err := text("README.txt", fmt.Sprintf(c.readme, s.printVersion(), now.UTC().Format("2006-01-02 15:04 UTC"))); err != nil {
 		return err
 	}
-	if err := jsonFile("patient.json", patient); err != nil {
+	if err := jsonFile(c.ownerFile, c.owner); err != nil {
 		return err
 	}
-	if summary != "" {
-		if err := text("summary.html", summary); err != nil {
+	if c.summary != "" {
+		if err := text("summary.html", c.summary); err != nil {
 			return err
 		}
 	}

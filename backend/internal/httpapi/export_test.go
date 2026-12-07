@@ -235,3 +235,115 @@ func TestAnotherOrganisationsPatientDoesNotExportAndAnEmptyOneDoes(t *testing.T)
 		t.Error("the AI service was asked")
 	}
 }
+
+// A folder exports by the patient export's rules: each live document's
+// original, page and reviewed record, the folder's details, no deleted
+// document, a missing original marked, and one audit row with counts.
+func TestAFoldersDocumentsAreExported(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "Home"}))
+	upload := func(name string) db.Document {
+		t.Helper()
+		body, contentType := multipartFile(t, "file", name, pdfBytes)
+		rec := e.do(http.MethodPost, "/cases/"+c.ID+"/documents", auth, body, contentType)
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("upload %s = %d: %s", name, rec.Code, rec.Body)
+		}
+		return decodeJSON[db.Document](t, rec)
+	}
+	read, missing, deleted := upload("bill.pdf"), upload("lost.pdf"), upload("gone.pdf")
+	e.store.records[read.ID] = &db.DocumentRecord{DocumentID: read.ID, SchemaVersion: 1,
+		Record: []byte(`{"schema_version": 1, "domain": "finance", "totals": {"corrections": [{"field": "total"}]}}`)}
+	e.store.insights[read.ID] = &db.Insight{DocumentID: read.ID, Status: "needs_review"}
+	if err := os.Remove(e.store.documents[missing.ID].StoragePath); err != nil {
+		t.Fatal(err)
+	}
+	if rec := e.do(http.MethodDelete, "/documents/"+deleted.ID, auth, nil, ""); rec.Code != http.StatusNoContent {
+		t.Fatalf("delete: %d", rec.Code)
+	}
+	e.ai.respond = func(path string, raw []byte) (int, []byte) {
+		switch path {
+		case "/internal/print-view/document":
+			return http.StatusOK, []byte(`{"html": "<p>invoice page</p>"}`)
+		case "/internal/reviewed-view":
+			return http.StatusOK, []byte(`{"record": {"domain": "finance", "total": "10470.00", "reviewed": true}}`)
+		}
+		return 0, nil
+	}
+	before := e.store.eventCount()
+
+	rec := e.do(http.MethodGet, "/cases/"+c.ID+"/export", auth, nil, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("export: %d %s", rec.Code, rec.Body)
+	}
+	if rec.Header().Get("Content-Type") != "application/zip" ||
+		rec.Header().Get("Content-Disposition") != `attachment; filename="med-sum-export-2026-11-08.zip"` ||
+		rec.Header().Get(missingOriginalsHeader) != "1" {
+		t.Errorf("headers = %v", rec.Header())
+	}
+	files := unzip(t, rec.Body.Bytes())
+	var index []exportEntry
+	if err := json.Unmarshal([]byte(files["documents.json"]), &index); err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]exportEntry{}
+	for _, en := range index {
+		byID[en.DocumentID] = en
+	}
+	if len(index) != 2 || byID[deleted.ID].DocumentID != "" {
+		t.Fatalf("index = %+v", index)
+	}
+	r, m := byID[read.ID], byID[missing.ID]
+	if files[r.Folder+"/original.pdf"] != string(pdfBytes) || files[r.Folder+"/page.html"] != "<p>invoice page</p>" ||
+		!strings.Contains(files[r.Folder+"/record.json"], `"reviewed": true`) || r.Status != "needs_review" {
+		t.Errorf("read invoice: %+v", r)
+	}
+	if !m.OriginalMissing || m.Original != "" || m.Page != "" {
+		t.Errorf("missing invoice: %+v", m)
+	}
+	if !strings.Contains(files["folder.json"], `"name": "Home"`) || !strings.Contains(files["folder.json"], `"domain": "finance"`) ||
+		!strings.Contains(files["README.txt"], "one folder's documents") || !strings.Contains(files["README.txt"], "reviewers' corrections") {
+		t.Errorf("folder.json / README = %s / %s", files["folder.json"], files["README.txt"])
+	}
+	for _, name := range []string{"patient.json", "summary.html"} {
+		if _, ok := files[name]; ok {
+			t.Errorf("a folder export has %s", name)
+		}
+	}
+
+	events := e.store.newEvents(before)
+	if len(events) != 1 || events[0].Action != actCaseExported || deref(events[0].TargetID) != c.ID || events[0].PatientID != nil {
+		t.Fatalf("audit = %+v", events)
+	}
+	want := map[string]any{"documents": 2, "originals": 1, "pages": 1, "records": 1, "missing_files": 1}
+	for k, v := range want {
+		if events[0].Details[k] != v {
+			t.Errorf("details[%s] = %v, want %v", k, events[0].Details[k], v)
+		}
+	}
+	if len(events[0].Details) != len(want) {
+		t.Errorf("details = %v", events[0].Details)
+	}
+}
+
+// Another organisation's folder is not found, and a folder the AI service
+// can't build a page for sends and records nothing.
+func TestAFolderExportIsScopedAndAllOrNothing(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	other, _ := e.store.CreateCase(t.Context(), "org-2", "", "finance", "Theirs", nil)
+	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "Home"}))
+	if rec := e.do(http.MethodGet, "/cases/"+other.ID+"/export", auth, nil, ""); rec.Code != http.StatusNotFound {
+		t.Errorf("another organisation: %d", rec.Code)
+	}
+	body, contentType := multipartFile(t, "file", "bill.pdf", pdfBytes)
+	doc := decodeJSON[db.Document](t, e.do(http.MethodPost, "/cases/"+c.ID+"/documents", auth, body, contentType))
+	e.store.records[doc.ID] = &db.DocumentRecord{DocumentID: doc.ID, SchemaVersion: 1, Record: []byte(`{}`)}
+	e.ai.status = http.StatusInternalServerError
+	n := e.store.eventCount()
+	rec := e.do(http.MethodGet, "/cases/"+c.ID+"/export", auth, nil, "")
+	if rec.Code != http.StatusServiceUnavailable || e.store.eventCount() != n || rec.Header().Get("Content-Type") == "application/zip" {
+		t.Fatalf("export: %d, audit rows %d -> %d", rec.Code, n, e.store.eventCount())
+	}
+}

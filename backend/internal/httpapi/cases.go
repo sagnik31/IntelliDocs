@@ -27,6 +27,7 @@ import (
 //	POST   /cases/{id}/documents    upload one (multipart, field "file")
 //	GET    /cases/{id}/chat         questions about the case (chat.go)
 //	POST   /cases/{id}/chat
+//	GET    /cases/{id}/export       its documents as a zip (export.go)
 
 // maxCaseName is the longest name a case can have, in characters
 // (db/schema.sql checks the same).
@@ -57,6 +58,10 @@ func (s *Server) handleCaseByID(w http.ResponseWriter, r *http.Request) {
 		}
 	case len(parts) == 2 && parts[1] == "chat":
 		routes = s.chatRoutes(db.ChatOwner{CaseID: id})
+	case len(parts) == 2 && parts[1] == "export":
+		routes = map[string]methodRoute{
+			http.MethodGet: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleExportCase(w, r, id) }},
+		}
 	default:
 		w.WriteHeader(http.StatusNotFound)
 		return

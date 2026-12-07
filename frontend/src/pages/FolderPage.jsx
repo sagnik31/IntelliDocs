@@ -15,6 +15,7 @@ import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
+import ExportButton from "../components/ExportButton.jsx";
 import { deleteFolderDocumentQuestion, deleteFolderQuestion } from "../record/cases.js";
 import { statusLabel } from "../record/review.js";
 import { progressLine, splitFiles, uploadSummary } from "../record/uploads.js";
@@ -196,11 +197,14 @@ function FolderPage() {
           <h1 className="text-xl font-semibold">{folder.name}</h1>
           <p className="text-sm text-slate-500">Invoices and receipts</p>
         </div>
-        {can(user, PERM.caseDelete) && (
-          <button onClick={handleDeleteFolder} className="text-red-600 hover:underline text-sm font-medium">
-            Delete folder
-          </button>
-        )}
+        <div className="flex items-center gap-4">
+          {can(user, PERM.documentRead) && <ExportButton owner={{ caseId: id }} />}
+          {can(user, PERM.caseDelete) && (
+            <button onClick={handleDeleteFolder} className="text-red-600 hover:underline text-sm font-medium">
+              Delete folder
+            </button>
+          )}
+        </div>
       </div>
       <ApiErrorNotice error={error} />
 

@@ -5,7 +5,21 @@
 // (showSaveFilePicker); elsewhere the browser's own download is used.
 // See docs/adr/0015-patient-records-on-the-desktop.md.
 
-// What the export dialog says before anything is fetched.
+// What the export dialog says before anything is fetched: a patient's
+// export, and a folder's.
+export const FOLDER_EXPORT_WARNING =
+  "The export is one zip file with this folder's documents: each document's original file, its page as a " +
+  "printable page with every value's page and lines, and the records as JSON. Once saved, the file is outside " +
+  "Med-Sum's protection: nothing records who opens it, and deleting the folder here doesn't delete it. Save it " +
+  "only where these records may be kept.";
+
+// The dialog's title and warning for an export's owner ({ patientId } or
+// { caseId }).
+export function exportDialog(owner) {
+  if (owner?.caseId) return { title: "Export this folder's documents", warning: FOLDER_EXPORT_WARNING };
+  return { title: "Export this patient's records", warning: EXPORT_WARNING };
+}
+
 export const EXPORT_WARNING =
   "The export is one zip file with this patient's records: each document's original file, its page and the " +
   "summary as printable pages with every value's page and lines, and the records as JSON. Once saved, the file " +

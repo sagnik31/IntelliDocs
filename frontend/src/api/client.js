@@ -378,6 +378,12 @@ export function fetchPatientExport(patientId) {
   return apiRequest(`/patients/${enc(patientId)}/export`, { file: true });
 }
 
+// A folder's documents as a zip, as {blob, name}: originals, pages in print
+// layout, reviewed records. Audited.
+export function fetchCaseExport(caseId) {
+  return apiRequest(`/cases/${enc(caseId)}/export`, { file: true });
+}
+
 // Replay a step of the document's trace (the AI service runs it in the
 // worker's turn); poll fetchReplay for its state and, once done, the
 // comparison. See docs/adr/0006-durable-traceable-runs.md.
