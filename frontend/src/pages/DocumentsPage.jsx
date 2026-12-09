@@ -1,80 +1,177 @@
 // src/pages/DocumentsPage.jsx
 //
-// Every document the person may see, across patients and folders, newest
-// first, with its patient or folder, status and date. It filters by kind
-// (medical records or invoices), by patient or folder, by status, by what
-// needs attention (flagged documents to review and sign off, and failed
-// ones to try again) and by the optional audit samples. The filter lives in
-// the address, so a link (a notification's, say) opens it filtered. It
-// shows a page at a time, with older documents on request. See
-// docs/adr/0015-patient-records-on-the-desktop.md,
-// docs/adr/0011-clinician-review.md and docs/adr/0018-domain-packs.md.
-import React, { useEffect, useRef, useState } from "react";
+// Every document the person may see, newest first: patients', cases' and
+// those uploaded to the organisation, which the app routes and files
+// itself. Each row shows the document's type and domain, where it is
+// filed, its status and its upload day. Tabs: all of them, "Needs you"
+// (a domain to confirm or choose, values to review; with counts), what
+// needs attention (to review or try again) and the optional audit
+// samples. Filters: kind, patient or case, status, and part of the file
+// name. A row whose domain waits for a person offers Confirm or Choose
+// there. The filter lives in the address; the list polls while a document
+// is read and refreshes when an upload finishes. See
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md,
+// docs/adr/0015-patient-records-on-the-desktop.md and
+// docs/adr/0011-clinician-review.md.
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { fetchCases, fetchDocuments, fetchPatients } from "../api/client.js";
+import { chooseDomain, confirmDomain, fetchCases, fetchDocuments, fetchPatients } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import { useAuth } from "../auth/context.js";
+import { PERM, can } from "../auth/permissions.js";
 import { FINANCE, MEDICAL } from "../record/cases.js";
 import {
   DOCUMENT_STATUSES,
   DOMAIN_LABELS,
   PATIENT_LIST_LIMIT,
+  anyProcessing,
   entryLabel,
   entryLink,
   entryOwner,
   entryType,
-  folderOptions,
   filterSearch,
+  folderOptions,
   listCapped,
+  needsTabs,
   nextPageSearch,
   patientOptions,
   readFilter,
+  tabChange,
+  tabOf,
   uploadDay,
 } from "../record/documents.js";
 import { statusLabel } from "../record/review.js";
+import { CHOOSABLE_DOMAINS, domainWord, needOf } from "../record/routing.js";
+import { UPLOADED_EVENT } from "../shell/UploadDialog.jsx";
+import { DomainBadge, StatusPill } from "../ui/Badge.jsx";
+import Button from "../ui/Button.jsx";
+import { Card, PageHeader } from "../ui/Card.jsx";
+import { Input, Select } from "../ui/Field.jsx";
+import Menu from "../ui/Menu.jsx";
+import Table from "../ui/Table.jsx";
+import Tabs from "../ui/Tabs.jsx";
 
-const LABEL_COLOURS = {
-  needs_review: "text-warning",
-  failed: "text-danger",
-  checks_passed: "text-info",
-  verified: "text-success",
+const POLL_MS = 4000;
+
+const EXPLAIN = {
+  all: "Every document, newest first. A document that passed every check has not been read by a person.",
+  needs: "Documents waiting for a person: a domain the embedding model chose, to confirm; one nobody could decide, to choose; values to review.",
+  attention:
+    "Documents with values the checks could not confirm, to review and sign off, and runs that failed, to try again. A document that passed every check needs no sign-off and is not listed here.",
+  audit:
+    "Documents that passed every check, drawn at random for a person to read in full. Checking them is optional; it measures how often a wrong value passes the checks.",
 };
 
-function chip(on) {
-  return `px-3 py-1 rounded border ${on ? "border-primary bg-info-soft" : "border-line-strong"}`;
+const EMPTY = {
+  all: "No documents match. Upload some with the Upload button.",
+  needs: "Nothing waits for you here.",
+  attention: "Nothing needs attention.",
+  audit: "No audit sample is open.",
+};
+
+function RowActions({ entry, canDecide, onDone, onError }) {
+  const need = canDecide ? needOf(entry) : null;
+  const [busy, setBusy] = useState(false);
+  async function run(call) {
+    setBusy(true);
+    onError(null);
+    try {
+      await call();
+      onDone();
+    } catch (err) {
+      onError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const choices = CHOOSABLE_DOMAINS.filter((d) => need === "choose" || d !== entry.route_outcome).map((d) => ({
+    label: domainWord(d),
+    onSelect: () => run(() => chooseDomain(entry.document_id, d)),
+  }));
+  return (
+    <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+      {need === "confirm" && (
+        <Button size="sm" variant="primary" icon="check" loading={busy} onClick={() => run(() => confirmDomain(entry.document_id))}>
+          Confirm {domainWord(entry.route_outcome)}
+        </Button>
+      )}
+      {need && <Menu label={need === "choose" ? "Choose domain" : "Change"} items={choices} size="sm" variant={need === "choose" ? "primary" : "secondary"} />}
+      <Link to={entryLink(entry)} className="rounded-md px-2 py-1 text-sm text-link hover:bg-subtle">
+        Open
+      </Link>
+    </div>
+  );
 }
 
 function DocumentsPage() {
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const filter = readFilter(params);
   const search = filterSearch(filter);
+  const tab = tabOf(filter);
   const [entries, setEntries] = useState(null);
+  const [needs, setNeeds] = useState(null);
   const [next, setNext] = useState(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [patients, setPatients] = useState([]);
   const [folders, setFolders] = useState([]);
   const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const [query, setQuery] = useState(filter.q);
   const shown = useRef(search);
   shown.current = search;
 
+  // The first page for the filter now shown; `background` for a poll,
+  // which keeps the older pages already loaded only when nothing moved.
+  const load = useCallback(
+    async (background = false) => {
+      const forSearch = search;
+      try {
+        const data = await fetchDocuments(search, { background });
+        if (shown.current !== forSearch) return;
+        setEntries(data.documents);
+        setNeeds(data.needs || null);
+        setNext(nextPageSearch(search, data));
+        if (!background) setError(null);
+      } catch (err) {
+        if (!background && shown.current === forSearch) setError(err);
+      }
+    },
+    [search]
+  );
+
   useEffect(() => {
-    let cancelled = false;
     setEntries(null);
     setNext(null);
     setError(null);
-    fetchDocuments(search)
-      .then((data) => {
-        if (cancelled) return;
-        setEntries(data.documents);
-        setNext(nextPageSearch(search, data));
-      })
-      .catch((err) => !cancelled && setError(err));
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!anyProcessing(entries)) return undefined;
+    const t = setTimeout(() => load(true), POLL_MS);
+    return () => clearTimeout(t);
+  }, [entries, load]);
+
+  useEffect(() => {
+    const again = () => load(true);
+    window.addEventListener(UPLOADED_EVENT, again);
+    return () => window.removeEventListener(UPLOADED_EVENT, again);
+  }, [load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPatients()
+      .then((data) => !cancelled && setPatients(Array.isArray(data) ? data : []))
+      .catch(() => {});
+    fetchCases(FINANCE)
+      .then((data) => !cancelled && setFolders(Array.isArray(data) ? data : []))
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [search]);
+  }, []);
 
-  // The next page, for the filter now shown: a page that arrives after the
-  // filter changed is dropped.
   async function loadOlder() {
     const forSearch = search;
     setLoadingMore(true);
@@ -91,180 +188,163 @@ function DocumentsPage() {
     }
   }
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchPatients()
-      .then((data) => !cancelled && setPatients(Array.isArray(data) ? data : []))
-      .catch(() => {});
-    fetchCases(FINANCE)
-      .then((data) => !cancelled && setFolders(Array.isArray(data) ? data : []))
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   function update(change) {
     setParams(new URLSearchParams(filterSearch({ ...filter, ...change })), { replace: true });
   }
 
-  const all = !filter.attention && !filter.audit;
+  const counts = needsTabs(needs);
+  const canDecide = can(user, PERM.reviewWrite);
+  const tabs = [
+    { id: "all", label: "All" },
+    { id: "needs", label: "Needs you", count: needs ? counts.total : undefined },
+    { id: "attention", label: "Needs attention" },
+    { id: "audit", label: "Audit samples" },
+  ];
+
+  const columns = [
+    {
+      key: "name",
+      header: "Document",
+      render: (e) => (
+        <div className="min-w-0">
+          <Link to={entryLink(e)} className="font-medium text-link hover:underline">
+            {e.original_name}
+          </Link>
+          <div className="text-xs text-faint">
+            {entryType(e)}
+            {e.document_date ? ` · ${e.document_date}` : ""}
+          </div>
+        </div>
+      ),
+    },
+    { key: "domain", header: "Domain", render: (e) => <DomainBadge domain={e.domain || e.route_outcome} /> },
+    {
+      key: "owner",
+      header: "Filed in",
+      render: (e) => {
+        const owner = entryOwner(e);
+        return (
+          <div>
+            {owner.to ? (
+              <Link to={owner.to} className="text-link hover:underline">
+                {owner.name}
+              </Link>
+            ) : (
+              <span className={e.folder_id ? "" : "text-muted"}>{owner.name}</span>
+            )}
+            {owner.detail && <div className={`text-xs text-faint${e.case_id ? "" : " font-mono"}`}>{owner.detail}</div>}
+          </div>
+        );
+      },
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (e) => (
+        <div>
+          <StatusPill status={e.status} />
+          {e.status !== "processing" && e.status !== "not_started" && <div className="mt-0.5 text-xs text-muted">{entryLabel(e)}</div>}
+        </div>
+      ),
+    },
+    { key: "uploaded", header: "Uploaded", className: "whitespace-nowrap", render: (e) => uploadDay(e.uploaded_at) },
+    {
+      key: "actions",
+      header: <span className="sr-only">Actions</span>,
+      className: "text-right",
+      render: (e) => <RowActions entry={e} canDecide={canDecide} onDone={() => load(true)} onError={setActionError} />,
+    },
+  ];
 
   return (
-    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
-      <h1 className="text-xl font-semibold mb-3">Documents</h1>
-      <div className="flex flex-wrap items-center gap-2 text-sm mb-3">
-        <button type="button" className={chip(all)} aria-pressed={all} onClick={() => update({ attention: false, audit: false })}>
-          All
-        </button>
-        <button
-          type="button"
-          className={chip(filter.attention)}
-          aria-pressed={filter.attention}
-          onClick={() => update({ attention: true, audit: false })}
+    <div className="flex flex-col gap-4">
+      <PageHeader title="Documents" subtitle="Everything uploaded, wherever it was filed." />
+      <Card padded={false}>
+        <div className="px-4 pt-2">
+          <Tabs label="Documents" tabs={tabs} value={tab} onChange={(t) => update(tabChange(t, needs))} />
+        </div>
+        {tab === "needs" && (
+          <div className="flex flex-wrap gap-2 px-4 pt-3 text-sm" role="group" aria-label="What a person must do">
+            {counts.parts.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={filter.needs === p.id}
+                onClick={() => update({ needs: p.id })}
+                className={`rounded-full border px-3 py-1 ${filter.needs === p.id ? "border-primary bg-info-soft text-fg" : "border-line-strong text-muted hover:text-fg"}`}
+              >
+                {p.label} <span className="ml-1 text-xs">{p.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <form
+          className="flex flex-wrap items-center gap-2 px-4 py-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            update({ q: query.trim() });
+          }}
         >
-          Needs attention
-        </button>
-        <button
-          type="button"
-          className={chip(filter.audit)}
-          aria-pressed={filter.audit}
-          onClick={() => update({ attention: false, audit: true })}
-        >
-          Audit samples (optional)
-        </button>
-        <label className="ml-2">
-          <span className="sr-only">Kind</span>
-          <select
-            value={filter.domain}
-            onChange={(e) => update({ domain: e.target.value, patient: "", folder: "" })}
-            className="border rounded px-2 py-1"
-          >
+          <Input type="search" placeholder="Search file names" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search file names" className="w-56" />
+          <Select value={filter.domain} onChange={(e) => update({ domain: e.target.value, patient: "", folder: "" })} aria-label="Kind" className="w-auto">
             <option value="">Every kind</option>
             {Object.entries(DOMAIN_LABELS).map(([d, label]) => (
               <option key={d} value={d}>
                 {label}
               </option>
             ))}
-          </select>
-        </label>
-        {filter.domain !== FINANCE && (
-          <label>
-            <span className="sr-only">Patient</span>
-            <select
-              value={filter.patient}
-              onChange={(e) => update({ patient: e.target.value, folder: "" })}
-              className="border rounded px-2 py-1"
-            >
+          </Select>
+          {filter.domain !== FINANCE && filter.domain !== "other" && patients.length > 0 && (
+            <Select value={filter.patient} onChange={(e) => update({ patient: e.target.value, folder: "" })} aria-label="Patient" className="w-auto">
               <option value="">Every patient</option>
               {patientOptions(patients, filter.patient, entries).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label}
                 </option>
               ))}
-            </select>
-            {listCapped(patients, PATIENT_LIST_LIMIT) && (
-              <span className="ml-1 text-xs text-faint">First {PATIENT_LIST_LIMIT} patients only</span>
-            )}
-          </label>
-        )}
-        {filter.domain !== MEDICAL && (folders.length > 0 || filter.folder) && (
-          <label>
-            <span className="sr-only">Folder</span>
-            <select
-              value={filter.folder}
-              onChange={(e) => update({ folder: e.target.value, patient: "" })}
-              className="border rounded px-2 py-1"
-            >
-              <option value="">Every folder</option>
+            </Select>
+          )}
+          {filter.domain !== MEDICAL && filter.domain !== "other" && (folders.length > 0 || filter.folder) && (
+            <Select value={filter.folder} onChange={(e) => update({ folder: e.target.value, patient: "" })} aria-label="Folder" className="w-auto">
+              <option value="">Every invoice folder</option>
               {folderOptions(folders, filter.folder, entries).map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.label}
                 </option>
               ))}
-            </select>
-          </label>
-        )}
-        <label>
-          <span className="sr-only">Status</span>
-          <select
-            value={filter.status}
-            onChange={(e) => update({ status: e.target.value })}
-            className="border rounded px-2 py-1"
-          >
+            </Select>
+          )}
+          <Select value={filter.status} onChange={(e) => update({ status: e.target.value })} aria-label="Status" className="w-auto">
             <option value="">Any status</option>
             {DOCUMENT_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {statusLabel(s)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
-      <p className="text-sm text-muted mb-4">
-        {filter.audit
-          ? "Documents that passed every check, drawn at random for a person to read in full. Checking them is optional; it measures how often a wrong value passes the checks."
-          : filter.attention
-            ? "Documents with values the checks could not confirm, to review and sign off, and runs that failed, to try again. A document that passed every check needs no sign-off and is not listed here."
-            : "Every document, newest first. A document that passed every check has not been read by a person."}
-      </p>
-      <ApiErrorNotice error={error} />
-      {!entries && !error && <p className="text-sm text-muted">Loading…</p>}
-      {entries && entries.length === 0 && (
-        <p className="text-sm text-muted">
-          {filter.attention ? "Nothing needs attention." : filter.audit ? "No audit sample is open." : "No documents match."}
-        </p>
-      )}
-      {entries && entries.length > 0 && (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-faint border-b">
-              <th className="py-1 pr-2">Uploaded</th>
-              <th className="py-1 pr-2">Patient or folder</th>
-              <th className="py-1 pr-2">Document</th>
-              <th className="py-1">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.map((e) => {
-              const owner = entryOwner(e);
-              return (
-                <tr key={e.document_id} className="border-b border-line align-top">
-                  <td className="py-2 pr-2 whitespace-nowrap">{uploadDay(e.uploaded_at)}</td>
-                  <td className="py-2 pr-2">
-                    <Link to={owner.to} className="text-link hover:underline">
-                      {owner.name}
-                    </Link>
-                    {owner.detail && (
-                      <div className={`text-xs text-faint${e.case_id ? "" : " font-mono"}`}>{owner.detail}</div>
-                    )}
-                  </td>
-                  <td className="py-2 pr-2">
-                    <Link to={entryLink(e)} className="text-link hover:underline">
-                      {e.original_name}
-                    </Link>
-                    <div className="text-xs text-faint">
-                      {entryType(e)}
-                      {e.document_date ? ` · ${e.document_date}` : " · undated"}
-                    </div>
-                  </td>
-                  <td className={`py-2 ${LABEL_COLOURS[e.status] || "text-fg"}`}>{entryLabel(e)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-      {entries && next && (
-        <button
-          type="button"
-          onClick={loadOlder}
-          disabled={loadingMore}
-          className="mt-3 text-sm text-link hover:underline disabled:text-faint"
-        >
-          {loadingMore ? "Loading…" : "Older documents"}
-        </button>
-      )}
+          </Select>
+          {listCapped(patients, PATIENT_LIST_LIMIT) && <span className="text-xs text-faint">First {PATIENT_LIST_LIMIT} patients only</span>}
+        </form>
+        <p className="px-4 pb-3 text-sm text-muted">{EXPLAIN[tab]}</p>
+        <div className="flex flex-col gap-2 px-4">
+          <ApiErrorNotice error={error} />
+          <ApiErrorNotice error={actionError} />
+        </div>
+        <Table
+          caption="Documents"
+          columns={columns}
+          rows={entries || []}
+          rowKey={(e) => e.document_id}
+          loading={!entries && !error}
+          empty={filter.q ? `No file names contain "${filter.q}".` : EMPTY[tab]}
+        />
+        {entries && next && (
+          <div className="px-4 py-3">
+            <Button size="sm" onClick={loadOlder} loading={loadingMore}>
+              Older documents
+            </Button>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

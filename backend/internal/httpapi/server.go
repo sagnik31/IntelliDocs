@@ -284,6 +284,10 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.CaseWrite, s.handleCreateCase},
 	})))
 	s.mux.HandleFunc("/cases/", s.withSession(s.handleCaseByID))
+	// App-made folders (folders.go)
+	s.mux.HandleFunc("/folders", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodGet: {authz.DocumentRead, s.handleListFolders},
+	})))
 	// Every document, with filters (documents_list.go), and an upload to
 	// the organisation (domain.go); /documents/{id} (GET, DELETE) and its
 	// /insight, /record, /reprocess, /review, /decisions, /domain

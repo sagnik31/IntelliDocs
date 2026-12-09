@@ -30,6 +30,7 @@ import OriginalFile from "../components/OriginalFile.jsx";
 import ProcessingPanel from "../components/ProcessingPanel.jsx";
 import TracePanel from "../components/TracePanel.jsx";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import DomainBanner from "../components/DomainBanner.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import HtmlFrame from "../components/HtmlFrame.jsx";
 import PrintButton from "../components/PrintButton.jsx";
@@ -341,6 +342,10 @@ function InsightPage() {
       )}
 
       <ApiErrorNotice error={error} />
+
+      {doc && !doc.patient_id && !doc.case_id && (
+        <DomainBanner documentId={id} status={status === "generating" ? "processing" : status} onChanged={() => setAttempt((n) => n + 1)} />
+      )}
 
       {!loading && !error && status === "needs_review" && (
         <div className="mb-4 text-sm bg-warning-soft border border-warning-line rounded-md px-3 py-2 text-warning">

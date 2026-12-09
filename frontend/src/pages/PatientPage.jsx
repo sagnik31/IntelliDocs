@@ -10,7 +10,6 @@ import {
   pollDelay,
   reprocessDocument,
   updatePatient,
-  uploadDocument,
 } from "../api/client.js";
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
@@ -26,7 +25,7 @@ import {
   duplicateWarning,
 } from "../patients.js";
 import { statusLabel } from "../record/review.js";
-import { progressLine, splitFiles, uploadSummary } from "../record/uploads.js";
+import { progressLine } from "../record/uploads.js";
 
 const BADGE_CLASSES = {
   not_started: "bg-sunken text-muted",
@@ -62,11 +61,6 @@ function PatientPage() {
   const [loadError, setLoadError] = useState(null); // the patient couldn't be loaded
   const [error, setError] = useState(null); // an action failed
   const [editing, setEditing] = useState(false);
-  const [files, setFiles] = useState([]);
-  const [uploading, setUploading] = useState(""); // "" or "Uploading 2 of 3..."
-  const [uploadNote, setUploadNote] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const fileInput = useRef(null);
 
   const showDocuments = useCallback((list) => {
     setDocuments((list ?? []).filter((d) => !deleted.current.has(d.id)));
@@ -131,47 +125,6 @@ function PatientPage() {
     const changes = changedDetails(patient, details);
     if (Object.keys(changes).length > 0) setPatient(await updatePatient(id, changes));
     setEditing(false);
-  }
-
-  // One upload request per file, one after another, so each is stored or
-  // refused on its own; files of other types are never sent.
-  async function uploadFiles(picked) {
-    const { accepted, refused } = splitFiles(picked);
-    setError(null);
-    setUploadNote("");
-    let uploaded = 0;
-    const failed = [];
-    let lastError = null;
-    for (const [i, f] of accepted.entries()) {
-      setUploading(`Uploading ${i + 1} of ${accepted.length}...`);
-      try {
-        await uploadDocument(id, f);
-        uploaded++;
-      } catch (err) {
-        failed.push(f.name);
-        lastError = err;
-      }
-    }
-    setUploading("");
-    setFiles([]);
-    if (fileInput.current) fileInput.current.value = "";
-    setError(lastError);
-    setUploadNote(uploadSummary({ uploaded, failed, refused }));
-    if (uploaded > 0) {
-      setPolls(0); // new documents: poll often again
-      await loadDocuments();
-    }
-  }
-
-  function handleUpload(e) {
-    e.preventDefault();
-    if (files.length > 0) uploadFiles(files);
-  }
-
-  function handleDrop(e) {
-    e.preventDefault();
-    setDragging(false);
-    if (!uploading) uploadFiles(e.dataTransfer.files);
   }
 
   // Try again: the existing reprocess, a new run from the start.
@@ -272,43 +225,9 @@ function PatientPage() {
       )}
       <ApiErrorNotice error={error} />
 
-      {can(user, PERM.documentUpload) && (
-        <form
-          onSubmit={handleUpload}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-          className={`mb-2 flex flex-wrap items-center gap-3 rounded-md border-2 border-dashed px-3 py-3 ${
-            dragging ? "border-info-line bg-info-soft" : "border-line"
-          }`}
-        >
-          <input
-            ref={fileInput}
-            type="file"
-            multiple
-            accept=".pdf,.jpg,.jpeg,.png"
-            aria-label="Documents to upload"
-            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-            className="block text-sm text-fg file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-sunken file:text-fg hover:file:bg-sunken"
-          />
-          <button
-            type="submit"
-            disabled={uploading !== "" || files.length === 0}
-            className="px-4 py-1.5 text-sm rounded-md bg-primary text-on-primary disabled:opacity-60"
-          >
-            {uploading || (files.length > 1 ? `Upload ${files.length} files` : "Upload")}
-          </button>
-          <span className="text-xs text-faint">or drop PDF, JPEG or PNG files here</span>
-        </form>
-      )}
-      {uploadNote && (
-        <p role="status" className="mb-4 text-xs text-muted">
-          {uploadNote}
-        </p>
-      )}
+      <p className="mb-4 text-xs text-muted">
+        New documents are uploaded with the Upload button at the top, and filed by the name printed on them.
+      </p>
 
       <h2 className="text-sm font-semibold text-fg mb-2">Documents</h2>
       <ApiErrorNotice error={listError} />

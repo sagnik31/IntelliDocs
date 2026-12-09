@@ -224,6 +224,40 @@ export function uploadDocument(patientId, file) {
   return apiRequest(`/patients/${enc(patientId)}/documents`, { method: "POST", body: formData });
 }
 
+// A file uploaded to the organisation, with no patient or case: its run
+// routes and files it. `forFolder` is the patient folder it is uploaded
+// for, or "" (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
+export function uploadToOrganisation(file, forFolder = "") {
+  const formData = new FormData();
+  if (forFolder) formData.append("for_folder", forFolder);
+  formData.append("file", file);
+  return apiRequest("/documents", { method: "POST", body: formData });
+}
+
+// The organisation's app-made folders, by kind and domain ("" for any).
+export function fetchFolders({ kind = "", domain = "" } = {}) {
+  const q = new URLSearchParams();
+  if (kind) q.set("kind", kind);
+  if (domain) q.set("domain", domain);
+  const s = q.toString();
+  return apiRequest(`/folders${s ? `?${s}` : ""}`);
+}
+
+// A document's decision trail, oldest first: { decisions: [...] }.
+export function fetchDecisions(documentId) {
+  return apiRequest(`/documents/${enc(documentId)}/decisions`);
+}
+
+// Confirm the domain the embedding model chose.
+export function confirmDomain(documentId) {
+  return apiRequest(`/documents/${enc(documentId)}/domain`, { method: "POST", json: { action: "confirm" } });
+}
+
+// Choose a document's domain (medical, finance or other); it runs again.
+export function chooseDomain(documentId, domain) {
+  return apiRequest(`/documents/${enc(documentId)}/domain`, { method: "POST", json: { action: "choose", domain } });
+}
+
 // Cases of the domain packs other than the medical one: a folder of
 // invoices is a case of the "finance" domain (docs/adr/0018-domain-packs.md).
 export function fetchCases(domain) {
@@ -425,8 +459,9 @@ export function fetchTrace(documentId, runId) {
 // original_name, document_type, document_date, queued_at, flagged, reason }] }.
 // Every document of the organisation, newest first; search is the
 // filter's search string from record/documents.js.
-export function fetchDocuments(search = "") {
-  return apiRequest(`/documents${search}`);
+// `{ background: true }` for a poll the page makes on its own.
+export function fetchDocuments(search = "", { background = false } = {}) {
+  return apiRequest(`/documents${search}`, { background });
 }
 
 // Finish the audit of a document that passed its checks and was sampled

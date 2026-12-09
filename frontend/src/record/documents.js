@@ -11,17 +11,35 @@ import { STATUS_LABELS, statusLabel } from "./review.js";
 
 export const DOCUMENT_STATUSES = Object.keys(STATUS_LABELS);
 
-// The kinds of document the list filters by: a pack, in plain words.
-export const DOMAIN_LABELS = { [MEDICAL]: "Medical records", [FINANCE]: "Invoices and receipts" };
+// The kinds of document the list filters by: a pack, in plain words, and
+// documents no pack reads.
+export const DOMAIN_LABELS = {
+  [MEDICAL]: "Medical records",
+  [FINANCE]: "Invoices and receipts",
+  other: "Other documents",
+};
+
+// What a document may wait for from a person, as the "Needs you" tab's
+// parts name it (the API's needs filter;
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md).
+export const NEEDS_LABELS = { confirm: "Confirm the domain", choose: "Choose the domain", review: "Review" };
+
+// The longest file-name search the API takes.
+export const MAX_QUERY = 200;
 
 const ID = /^[0-9a-fA-F-]{36}$/;
 
 // The filter in a page address's search part (a URLSearchParams); anything
 // unknown is dropped, so a bad link shows every document. A document is a
-// patient's or a folder's, so a patient chosen drops the folder.
+// patient's or a case's (an invoice folder of the old kind), so a patient
+// chosen drops the case. `inFolder` is an app-made folder (the documents
+// it files), `needs` what a person must do, `q` part of the file name.
 export function readFilter(params) {
   const patient = ID.test(params.get("patient") || "") ? params.get("patient") : "";
   const folder = ID.test(params.get("case") || "") ? params.get("case") : "";
+  const inFolder = ID.test(params.get("folder") || "") ? params.get("folder") : "";
+  const needs = params.get("needs") || "";
+  const q = (params.get("q") || "").trim().slice(0, MAX_QUERY);
   const domain = params.get("domain") || "";
   const status = params.get("status") || "";
   const attention = params.get("attention") === "1";
@@ -33,6 +51,9 @@ export function readFilter(params) {
     status: DOCUMENT_STATUSES.includes(status) ? status : "",
     attention,
     audit,
+    inFolder,
+    needs: needs in NEEDS_LABELS ? needs : "",
+    q,
   };
 }
 
@@ -42,6 +63,9 @@ export function filterSearch(filter) {
   const q = new URLSearchParams();
   if (filter.patient) q.set("patient", filter.patient);
   else if (filter.folder) q.set("case", filter.folder);
+  if (filter.inFolder) q.set("folder", filter.inFolder);
+  if (filter.needs) q.set("needs", filter.needs);
+  if (filter.q) q.set("q", filter.q);
   if (filter.domain) q.set("domain", filter.domain);
   if (filter.status) q.set("status", filter.status);
   if (filter.attention) q.set("attention", "1");
@@ -75,9 +99,24 @@ export function entryLink(entry) {
   return review && valueListShown(entry) ? `${page}?review=1` : page;
 }
 
+// The "Needs you" tab's parts ({ id, label, count }) from the list's needs
+// counts, and how many in all.
+export function needsTabs(counts) {
+  const c = counts || {};
+  const parts = Object.entries(NEEDS_LABELS).map(([id, label]) => ({ id, label, count: Number(c[id]) || 0 }));
+  return { parts, total: parts.reduce((n, p) => n + p.count, 0) };
+}
+
 // Who or what a document belongs to, as the list shows it: its patient
-// (with the MRN) or its folder, and where that opens.
+// (with the MRN), its case, or the app-made folder it is filed in, and
+// where that opens (null where there is no page for it yet). A document
+// not filed yet says why.
 export function entryOwner(entry) {
+  if (!entry.patient_id && !entry.case_id) {
+    if (entry.folder_id) return { to: null, name: entry.folder_name || "Folder", detail: "" };
+    const waiting = entry.route_outcome === "undecided" || entry.route_outcome === "mixed";
+    return { to: null, name: waiting ? "Not filed: choose its domain" : "Not filed yet", detail: "" };
+  }
   if (entry.case_id) {
     return { to: `/folders/${encodeURIComponent(entry.case_id)}`, name: entry.case_name || "Folder", detail: "Folder" };
   }
@@ -94,8 +133,14 @@ const TYPE_LABELS = {
 };
 
 // A document's type in plain words, by its pack; "Not yet read" before a
-// record says.
+// record says. A type its pack doesn't read yet (LC-14) says so, and a
+// document of no pack, or whose domain isn't chosen, says that.
 export function entryType(entry) {
+  if (entry.domain === "other") return "Other document";
+  if (entry.domain === "" && !entry.patient_id && !entry.case_id) {
+    return entry.route_outcome ? "Kind not chosen" : "Not yet read";
+  }
+  if (entry.document_type === "other") return "Type not supported yet";
   return TYPE_LABELS[domainOf(entry)]?.[entry.document_type] || "Not yet read";
 }
 
@@ -150,4 +195,31 @@ export function patientOptions(patients, selected, entries) {
   if (!selected || options.some((o) => o.id === selected)) return options;
   const named = (entries || []).find((e) => e.patient_id === selected)?.patient_name;
   return [{ id: selected, label: named || "Selected patient" }, ...options];
+}
+
+// Which of the list's tabs a filter shows: "needs" (a part of Needs you),
+// "attention", "audit" or "all".
+export function tabOf(filter) {
+  if (filter.needs) return "needs";
+  if (filter.attention) return "attention";
+  if (filter.audit) return "audit";
+  return "all";
+}
+
+// The filter change a tab makes. Needs you opens on its first part that
+// has documents waiting, else on Review.
+export function tabChange(tab, counts) {
+  const none = { needs: "", attention: false, audit: false };
+  if (tab === "needs") {
+    const first = needsTabs(counts).parts.find((p) => p.count > 0);
+    return { ...none, needs: first ? first.id : "review" };
+  }
+  if (tab === "attention") return { ...none, attention: true };
+  if (tab === "audit") return { ...none, audit: true };
+  return none;
+}
+
+// Whether the list shows a document still being read, so the page polls.
+export function anyProcessing(entries) {
+  return (entries || []).some((e) => e.status === "processing" || e.status === "not_started");
 }

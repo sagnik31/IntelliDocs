@@ -7,6 +7,10 @@ import {
   entryLink,
   entryOwner,
   entryType,
+  needsTabs,
+  anyProcessing,
+  tabChange,
+  tabOf,
   filterSearch,
   folderOptions,
   listCapped,
@@ -18,7 +22,7 @@ import {
 
 const P = "11111111-2222-4333-8444-555555555555";
 const C = "99999999-2222-4333-8444-555555555555";
-const NONE = { patient: "", folder: "", domain: "", status: "", attention: false, audit: false };
+const NONE = { patient: "", folder: "", domain: "", status: "", attention: false, audit: false, inFolder: "", needs: "", q: "" };
 
 test("the filter is read from the address, and anything unknown is dropped", () => {
   assert.deepEqual(readFilter(new URLSearchParams(`?patient=${P}&status=failed&attention=1`)), {
@@ -148,4 +152,53 @@ test("the folder filter always shows the folder chosen in the address", () => {
   assert.deepEqual(folderOptions(folders, "", null), [{ id: "f1", label: "Home" }]);
   assert.deepEqual(folderOptions(folders, C, [{ case_id: C, case_name: "Old folder" }])[0], { id: C, label: "Old folder" });
   assert.deepEqual(folderOptions([], C, [])[0], { id: C, label: "Selected folder" });
+});
+
+test("the new filters: an app-made folder, what a person must do, and a search", () => {
+  const F = "77777777-2222-4333-8444-555555555555";
+  const f = readFilter(new URLSearchParams(`?folder=${F}&needs=confirm&q=%20scan%20`));
+  assert.deepEqual(f, { ...NONE, inFolder: F, needs: "confirm", q: "scan" });
+  assert.equal(filterSearch(f), `?folder=${F}&needs=confirm&q=scan`);
+  assert.deepEqual(readFilter(new URLSearchParams("?folder=x&needs=everything")), NONE);
+  assert.equal(readFilter(new URLSearchParams(`?q=${"a".repeat(300)}`)).q.length, 200);
+  assert.equal(readFilter(new URLSearchParams("?domain=other")).domain, "other");
+});
+
+test("the Needs you tab counts each part", () => {
+  const { parts, total } = needsTabs({ confirm: 2, choose: 1, review: 4 });
+  assert.deepEqual(
+    parts.map((p) => [p.id, p.count]),
+    [
+      ["confirm", 2],
+      ["choose", 1],
+      ["review", 4],
+    ]
+  );
+  assert.equal(total, 7);
+  assert.equal(needsTabs(undefined).total, 0);
+});
+
+test("a document uploaded to no case shows its folder, or why it has none, and its kind", () => {
+  const base = { patient_id: null, case_id: null, domain: "" };
+  assert.deepEqual(entryOwner({ ...base, folder_id: "f", folder_name: "Asha Rao" }), { to: null, name: "Asha Rao", detail: "" });
+  assert.equal(entryOwner({ ...base, route_outcome: "undecided" }).name, "Not filed: choose its domain");
+  assert.equal(entryOwner({ ...base }).name, "Not filed yet");
+  assert.equal(entryType({ ...base, route_outcome: "mixed" }), "Kind not chosen");
+  assert.equal(entryType({ ...base }), "Not yet read");
+  assert.equal(entryType({ ...base, domain: "other" }), "Other document");
+  assert.equal(entryType({ ...base, domain: "medical", document_type: "other" }), "Type not supported yet");
+  assert.equal(entryType({ ...base, domain: "finance", document_type: "receipt" }), "Receipt");
+});
+
+test("the list's tabs, and polling while a document is read", () => {
+  assert.equal(tabOf(NONE), "all");
+  assert.equal(tabOf({ ...NONE, needs: "choose", attention: true }), "needs");
+  assert.equal(tabOf({ ...NONE, audit: true }), "audit");
+  assert.deepEqual(tabChange("needs", { confirm: 0, choose: 3, review: 1 }), { needs: "choose", attention: false, audit: false });
+  assert.equal(tabChange("needs", {}).needs, "review");
+  assert.deepEqual(tabChange("attention"), { needs: "", attention: true, audit: false });
+  assert.deepEqual(tabChange("all"), { needs: "", attention: false, audit: false });
+  assert.equal(anyProcessing([{ status: "verified" }, { status: "processing" }]), true);
+  assert.equal(anyProcessing([{ status: "failed" }]), false);
+  assert.equal(anyProcessing(null), false);
 });

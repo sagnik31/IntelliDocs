@@ -6,6 +6,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/context.js";
+import { PERM, can } from "../auth/permissions.js";
+import Button from "../ui/Button.jsx";
+import UploadDialog from "./UploadDialog.jsx";
 import Icon from "../ui/Icon.jsx";
 import { activeItem, footerItems, navItems } from "./nav.js";
 import { THEME_CHOICES, THEME_LABELS, applyTheme, readTheme, saveTheme } from "../ui/theme.js";
@@ -94,6 +97,7 @@ export default function AppShell({ children, actions }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const signedIn = status === "in";
   const items = signedIn ? navItems(user, desktop) : [];
   const footer = signedIn ? footerItems(user, desktop) : [];
@@ -159,11 +163,19 @@ export default function AppShell({ children, actions }) {
             </button>
             <span className="font-semibold min-[900px]:hidden">IntelliDocs</span>
             <span className="hidden text-sm text-muted min-[900px]:inline">{section}</span>
-            <div className="ml-auto flex items-center gap-2">{actions}</div>
+            <div className="ml-auto flex items-center gap-2">
+              {actions}
+              {can(user, PERM.documentUpload) && (
+                <Button variant="primary" size="sm" icon="upload" onClick={() => setUploading(true)}>
+                  Upload
+                </Button>
+              )}
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 py-6 min-[900px]:px-6">{children}</main>
       </div>
+      <UploadDialog open={uploading} onClose={() => setUploading(false)} />
     </div>
   );
 }

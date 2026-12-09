@@ -10,6 +10,41 @@ function extensionOf(name) {
   return dot < 0 ? "" : String(name).slice(dot).toLowerCase();
 }
 
+// The largest file the API takes (backend/internal/httpapi/server.go,
+// maxUploadSize): 20 MB.
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+// Why a file can't be uploaded, in plain words, or "" when it can. Checked
+// before sending, so a file the API would refuse is never sent.
+export function fileProblem(file) {
+  if (!ACCEPTED_EXTENSIONS.includes(extensionOf(file?.name ?? ""))) return "Only PDF, JPEG and PNG files can be uploaded";
+  if (typeof file.size === "number" && file.size > MAX_UPLOAD_BYTES) return "Larger than 20 MB";
+  if (file.size === 0) return "The file is empty";
+  return "";
+}
+
+// The upload dialog's rows: every picked or dropped file, each "ready" or
+// "refused" with its reason. Files are sent one at a time; each row then
+// moves through "uploading" to "uploaded" or "failed".
+export function uploadRows(files, start = 0) {
+  return Array.from(files ?? []).map((file, i) => {
+    const problem = fileProblem(file);
+    return { key: `${start + i}:${file.name}`, file, name: file.name, state: problem ? "refused" : "ready", message: problem };
+  });
+}
+
+// What the dialog's footer says of its rows.
+export function rowsSummary(rows) {
+  const count = (s) => rows.filter((r) => r.state === s).length;
+  const uploaded = count("uploaded");
+  const parts = [];
+  if (uploaded) parts.push(`${uploaded} uploaded`);
+  if (count("uploading") || count("ready")) parts.push(`${count("uploading") + count("ready")} to go`);
+  if (count("failed")) parts.push(`${count("failed")} failed`);
+  if (count("refused")) parts.push(`${count("refused")} can't be uploaded`);
+  return parts.join(" · ");
+}
+
 // Splits picked or dropped files into those the API takes and the names of
 // the others, which are never sent.
 export function splitFiles(files) {
@@ -34,6 +69,7 @@ export function uploadSummary({ uploaded = 0, failed = [], refused = [] }) {
 
 const STEP_WORDS = {
   open: "Opening the file",
+  route: "Working out its domain",
   classify: "Working out what kind of document it is",
   parse: "Picking out the values",
   repair: "Picking out the values again",
