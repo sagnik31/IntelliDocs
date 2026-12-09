@@ -246,3 +246,23 @@ def test_a_reset_grants_the_api_role_again(db, database_url, monkeypatch, tmp_pa
         with db.cursor() as cur:
             cur.execute(f"DROP OWNED BY {name}")
             cur.execute(f"DROP ROLE {name}")
+
+
+def test_a_killed_run_s_leftover_role_is_dropped_at_the_next_start(db):
+    import conftest
+
+    name = f"intellidocs_ai_test_{uuid.uuid4().hex[:8]}"
+    with db.cursor() as cur:
+        cur.execute("SELECT rolsuper OR rolcreaterole FROM pg_roles"
+                    " WHERE rolname = current_user")  # fmt: skip
+        if not cur.fetchone()[0]:
+            pytest.skip("the test connection can't create roles")
+        cur.execute(sql.SQL("CREATE ROLE {}").format(sql.Identifier(name)))
+        conftest._drop_leftover_roles(db)
+        cur.execute("SELECT count(*) FROM pg_roles WHERE rolname = %s", (name,))
+        assert cur.fetchone() == (0,)
+        # A role of another name is never touched.
+        assert not conftest.LEFTOVER_ROLE.match("intellidocs_ai")
+        assert not conftest.LEFTOVER_ROLE.match("intellidocs_ai_test_x")
+        # Nor are the Go tests' roles, which may be in use by a run beside this.
+        assert not conftest.LEFTOVER_ROLE.match("intellidocs_api_test_0123456789ab")

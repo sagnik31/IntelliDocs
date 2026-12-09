@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
 	"strings"
@@ -50,6 +51,29 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
+// leftoverRole names the throwaway roles apiRoleStore makes (role_test.go).
+var leftoverRole = regexp.MustCompile(`^intellidocs_api_test_[0-9a-f]{12}$`)
+
+// dropLeftoverRoles drops the throwaway API roles a killed test run left
+// behind: a run stopped before its cleanup never drops its role, and roles
+// outlive the test database. It runs after that database is dropped, so
+// such a role owns nothing; one that still does (in use elsewhere) is left.
+func dropLeftoverRoles(ctx context.Context, admin *pgx.Conn) {
+	rows, err := admin.Query(ctx, `SELECT rolname FROM pg_roles WHERE rolname ~ '^intellidocs_api_test_'`)
+	if err != nil {
+		return
+	}
+	names, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return
+	}
+	for _, name := range names {
+		if leftoverRole.MatchString(name) {
+			_, _ = admin.Exec(ctx, "DROP ROLE "+name)
+		}
+	}
+}
+
 func setupTestDB() (func(), error) {
 	psql, err := exec.LookPath("psql")
 	if err != nil {
@@ -69,6 +93,7 @@ func setupTestDB() (func(), error) {
 		_, _ = admin.Exec(context.Background(), "DROP DATABASE IF EXISTS "+testDBName+" WITH (FORCE)")
 	}
 	drop()
+	dropLeftoverRoles(ctx, admin)
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+testDBName); err != nil {
 		admin.Close(context.Background())
 		return nil, fmt.Errorf("create %s: %w", testDBName, err)

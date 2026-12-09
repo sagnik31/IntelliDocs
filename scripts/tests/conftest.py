@@ -9,12 +9,14 @@ Shared fixtures for the AI service tests.
 """
 
 import io
+import re
 import logging
 import os
 from types import SimpleNamespace
 from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
+from psycopg import sql
 import pytest
 
 import llm
@@ -207,6 +209,31 @@ def _unavailable(reason: str):
     pytest.skip(reason)
 
 
+# The throwaway roles test_ai_service_role.py makes (an AI role, and an API
+# role for the reset test). The Go tests' API roles have 12 hex digits, so
+# two suites running at once never drop each other's.
+LEFTOVER_ROLE = re.compile(r"^intellidocs_(ai|api)_test_[0-9a-f]{8}$")
+
+
+def _drop_leftover_roles(admin) -> None:
+    """
+    Drop the throwaway roles a killed test run left behind: a run stopped
+    before its fixture's teardown never drops its role, and roles outlive
+    the test database. Called once that database is dropped, so such a role
+    owns nothing; one that still does (in use elsewhere) is left.
+    """
+    with admin.cursor() as cur:
+        cur.execute(
+            "SELECT rolname FROM pg_roles WHERE rolname ~ '^intellidocs_(ai|api)_test_'"
+        )
+        names = [r[0] for r in cur.fetchall() if LEFTOVER_ROLE.match(r[0])]
+        for name in names:
+            try:
+                cur.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(name)))
+            except psycopg.Error:
+                pass
+
+
 @pytest.fixture(scope="session")
 def database_url():
     try:
@@ -219,6 +246,7 @@ def database_url():
             cur.execute(f"DROP DATABASE IF EXISTS {TEST_DB_NAME} WITH (FORCE)")
 
     drop()
+    _drop_leftover_roles(admin)
     with admin.cursor() as cur:
         cur.execute(f"CREATE DATABASE {TEST_DB_NAME}")
     url = _url_with_database(ADMIN_URL, TEST_DB_NAME)
