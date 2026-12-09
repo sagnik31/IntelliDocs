@@ -61,8 +61,10 @@ def test_the_chat_core_picks_the_scopes_pack():
     assert engine.system_prompt(kit_of(folder())).startswith(
         "You answer questions about one folder of invoices"
     )
-    # A scope that names no pack is a patient's.
-    assert kit_of(object()) is domains.get("medical").chat
+    # A patient's scope names the medical pack.
+    from domains.medical.chat.scope import Scope
+
+    assert kit_of(Scope("p", (), 0)) is domains.get("medical").chat
 
 
 def test_listing_gives_each_invoices_total_with_its_line():

@@ -57,9 +57,10 @@ class ChatKit(Protocol):
 
 
 def kit_of(scope) -> ChatKit:
+    """The chat of the pack the scope names (every pack's scope has a domain)."""
     import domains
 
-    return domains.get(getattr(scope, "domain", None)).chat
+    return domains.get(scope.domain).chat
 
 
 def prompt_text(kit: ChatKit) -> str:

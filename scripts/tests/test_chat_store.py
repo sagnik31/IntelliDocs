@@ -9,6 +9,7 @@ See docs/adr/0017-questions-on-a-patients-records.md.
 import psycopg
 import pytest
 
+import domains
 import llm
 from chat import engine, store
 from chat.check import ABSTENTION
@@ -80,7 +81,7 @@ def test_a_question_is_answered_and_every_model_call_is_stored(
         "SELECT count(*), min(model), bool_and(prompt_hash = %s),"
         " bool_and(jsonb_array_length(messages) >= 2)"
         " FROM chat_model_calls WHERE turn_id = %s",
-        (engine.prompt_hash(), turn),
+        (engine.prompt_hash(domains.get("medical").chat), turn),
     )
     assert calls == (2, PRIMARY, True, True)
     assert doc  # the finished document was in reach
@@ -158,6 +159,7 @@ def test_a_cancel_asked_before_the_outcome_is_written_wins(db, connect):
             status="answered",
             answer="It was 12.1.",
             citations=[{"cite": "x"}],
+            kit=domains.get("medical").chat,
         )
         assert store.finish(conn, turn, answered, 0)
     status, answer, failure, *_rest, chips, _progress, ended = turn_row(db, turn)

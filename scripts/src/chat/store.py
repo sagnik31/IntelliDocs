@@ -4,9 +4,10 @@ progress line, see a cancel, and write its outcome with every model call.
 
 The API adds the question (queued) and asks the service to answer it. The
 service claims it (running) only while it is queued, not cancelled, and
-its conversation and its patient (or case) are still shown. The
-conversation's owner picks the pack whose chat answers it: a patient's is
-the medical pack's, a case's its domain's (docs/adr/0018-domain-packs.md). The outcome is written only
+its conversation and its case are still shown. The conversation's case
+picks the pack whose chat answers it: its domain, as the
+chat_conversation_owners view gives it (docs/adr/0018-domain-packs.md).
+The outcome is written only
 while the question is still running, so a question the API timed out or
 cancelled meanwhile keeps that end; its model calls are kept either way,
 so a real answer can always be traced. Earlier questions of the
@@ -27,14 +28,12 @@ logger = logging.getLogger("chat")
 _CLAIM = """
 UPDATE chat_turns t
 SET status = 'running', started_at = now(), updated_at = now()
-FROM chat_conversations c
-LEFT JOIN patients p ON p.id = c.patient_id
-LEFT JOIN cases k ON k.id = c.case_id
-WHERE t.id = %(turn)s AND t.conversation_id = c.id
+FROM chat_conversation_owners o
+WHERE t.id = %(turn)s AND t.conversation_id = o.conversation_id
   AND t.status = 'queued' AND NOT t.cancel_requested
-  AND c.deleted_at IS NULL AND COALESCE(p.deleted_at, k.deleted_at) IS NULL
+  AND o.conversation_deleted_at IS NULL AND o.owner_deleted_at IS NULL
 RETURNING t.conversation_id::text, t.seq, t.question, t.document_id::text,
-          COALESCE(c.patient_id, c.case_id)::text, COALESCE(k.domain, 'medical')
+          o.owner_id::text, o.domain
 """
 
 _EARLIER = """
@@ -89,13 +88,8 @@ class Claimed:
     seq: int
     question: str
     document_id: str | None
-    owner_id: str  # the patient's id, or the case's
-    domain: str = "medical"
-
-    @property
-    def patient_id(self) -> str:
-        """The owner, for the medical pack's chat (a patient)."""
-        return self.owner_id
+    owner_id: str  # the case's id, in its pack's own table
+    domain: str  # the pack whose chat answers
 
 
 def claim(conn, turn_id: str) -> Claimed | None:

@@ -26,6 +26,8 @@ import argparse
 import asyncio
 import json
 import sys
+
+import domains
 from pathlib import Path
 
 from chat.engine import fixed
@@ -128,7 +130,9 @@ def case_of(
 
 def shown_of(turn: dict) -> str:
     """What was shown for an earlier question, as the engine keeps it."""
-    return turn["answer"] if turn["status"] == "answered" else fixed(turn["status"])
+    if turn["status"] == "answered":
+        return turn["answer"]
+    return fixed(turn["status"], domains.get("medical").chat)
 
 
 def add_case(case: dict, path: Path = CASES) -> None:

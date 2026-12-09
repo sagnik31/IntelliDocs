@@ -16,6 +16,7 @@ they are compared in memory and never reach the model, a log or a row.
 See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
+from typing import ClassVar
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -64,6 +65,8 @@ class ScopeDocument:
 
 @dataclass(frozen=True)
 class Scope:
+    # The pack whose chat answers over this scope (chat/kit.py's kit_of).
+    domain: ClassVar[str] = "medical"
     patient_id: str
     documents: tuple[ScopeDocument, ...]
     left_out: int

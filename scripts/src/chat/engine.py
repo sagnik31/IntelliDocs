@@ -69,31 +69,25 @@ FIXED = {
 }
 
 
-def _medical() -> ChatKit:
-    import domains
-
-    return domains.get(domains.MEDICAL).chat
-
-
 @cache
 def _prompt(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def system_prompt(kit: ChatKit | None = None) -> str:
-    """The pack's system prompt (the medical pack's by default)."""
-    return _prompt((kit or _medical()).prompt_file)
+def system_prompt(kit: ChatKit) -> str:
+    """The pack's system prompt."""
+    return _prompt(kit.prompt_file)
 
 
-def prompt_hash(kit: ChatKit | None = None) -> str:
+def prompt_hash(kit: ChatKit) -> str:
     return hashlib.sha256(system_prompt(kit).encode("utf-8")).hexdigest()
 
 
-def fixed(status: str, kit: ChatKit | None = None) -> str:
+def fixed(status: str, kit: ChatKit) -> str:
     """The sentence shown for an outcome that isn't an answer, in the pack's
     words (a refusal is the pack's own)."""
     if status == "refused":
-        return (kit or _medical()).refusal
+        return kit.refusal
     return FIXED[status]
 
 

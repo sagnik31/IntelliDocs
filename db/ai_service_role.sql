@@ -39,7 +39,8 @@
 --   review_signal_precision, audit_sample_outcomes  reads (counts and
 --                      ids for the review report; record_reviews itself,
 --                      which holds clinical values, is not granted)
---   chat_conversations reads them (the API starts them)
+--   chat_conversations reads them (the API starts them), and
+--   chat_conversation_owners  each one's case and domain
 --   chat_turns         reads them; claims a question, writes its progress
 --                      line and its outcome (answer, citations, the ids and
 --                      counts its audit row needs); never adds one
@@ -87,7 +88,7 @@ GRANT SELECT, INSERT, UPDATE
 
 GRANT SELECT, INSERT ON prompts TO intellidocs_ai;
 
-GRANT SELECT ON chat_conversations TO intellidocs_ai;
+GRANT SELECT ON chat_conversations, chat_conversation_owners TO intellidocs_ai;
 GRANT SELECT ON chat_turns TO intellidocs_ai;
 GRANT UPDATE (status, answer, citations, progress, left_out, documents_read, tool_calls,
               failure, started_at, ended_at, updated_at)
