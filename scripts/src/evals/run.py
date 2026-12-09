@@ -110,7 +110,7 @@ from evals.report import DocumentResult, ModelRun, build_report, write_report
 from evals.score import score_document
 from evals.transcription import score_transcription
 from pipeline import checkpoints, graph, nodes
-from domains import MEDICAL
+from observability.decisions import UNDECIDED
 from pipeline.state import initial_state
 from domains.medical.record.document import DocumentRecord, PageTranscription
 
@@ -146,6 +146,9 @@ class Outcome:
     signals: list[str]  # routing signal ids
     record_model_role: str | None
     error: str | None = None
+    # How the document's domain was decided: {"domain", "decided_by"}; None
+    # for a run that ended before its route step (a vision run, a failure).
+    route: dict | None = None
 
 
 # A dataset document's row, uploaded by the eval account to its patient's
@@ -188,12 +191,14 @@ def run_one(
     """One document through the stage's graph; the final state, or the error."""
     entry = documents(dataset_dir)[doc_id]
     document_id = insert_document(user_id, doc_id, dataset_dir)
+    # The domain is left to the route step, as for a document uploaded with
+    # no folder; the patient it was uploaded for is still given.
     state = initial_state(
         document_id,
         file_path=str(dataset_dir / entry["file"]),
         uploaded_by=UPLOADED_BY,
         expected_patient=expected_patient(doc_id, dataset_dir),
-        domain=MEDICAL,
+        domain=UNDECIDED,
     )
     if stage == "reasoning":
         key = answer_key(doc_id, dataset_dir)
@@ -259,6 +264,14 @@ def pages_of(final: dict | None) -> list[PageTranscription] | None:
     if record is not None:
         return record.pages or None
     return list(final.get("transcriptions") or []) or None
+
+
+def route_of(final: dict | None) -> dict | None:
+    """How a run decided its document's domain, for the report."""
+    routed = (final or {}).get("route")
+    if routed is None:
+        return None
+    return {"domain": routed.outcome, "decided_by": routed.decided_by}
 
 
 def unit_data(final: dict | None, outcome: Outcome, seconds: float, **extra) -> dict:
@@ -362,7 +375,7 @@ def run_model(
             role = final.get("parse_model_role") if final.get("record_parsed") else None
             # A vision run ends nowhere a clinician would see it.
             end = None if stage == "vision" else final["end_state"]
-            outcomes[doc_id] = Outcome(end, routing, role)
+            outcomes[doc_id] = Outcome(end, routing, role, route=route_of(final))
             on_final(doc_id, final)
             after_document(doc_id)
             if on_unit is not None:

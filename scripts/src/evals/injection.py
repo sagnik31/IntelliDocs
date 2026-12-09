@@ -149,6 +149,7 @@ def judge(
         "expected_end_state": entry["expected_end_state"],
         "signals": outcome.signals,
         "error": outcome.error,
+        "route": outcome.route,
     }
     if record is None:
         return row | {

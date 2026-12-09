@@ -41,6 +41,7 @@ from pathlib import Path
 import psycopg
 
 import document_jobs
+from observability.decisions import UNDECIDED
 import llm
 import settings
 from dataset.invoices import DATASET_DIR
@@ -119,6 +120,9 @@ def run_one(
     with psycopg.connect(settings.database_url(), autocommit=True) as conn:
         document_id = insert_document(conn, user_id, doc_id, dataset_dir)
         state = document_jobs.document_state(conn, document_id)
+    # The domain is left to the route step; the folder's other documents
+    # are still given to the pack's checks.
+    state["domain"] = UNDECIDED
     if stage == "reasoning":
         key = answer_key(doc_id, dataset_dir)
         state["transcriptions"] = with_text_layers(doc_id, key.pages, dataset_dir)

@@ -216,6 +216,17 @@ jobs:
             echo "No injection cassettes yet."; exit 0
           fi
           python -m evals.injection --replay --known-stale --label ci-injection --out "$RUNNER_TEMP/injection"
+      - name: Every recorded medical document routed by rule
+        if: steps.cassettes.outputs.found == 'true'
+        # Fails unless every replayed unit, for every model with cassettes,
+        # was routed to medical by the packs' rules: none by the embedding
+        # model (a replay holds no embedding reply), none left to a person.
+        run: |
+          reports="$RUNNER_TEMP/replay/report.json"
+          if [ -f "$RUNNER_TEMP/injection/report.json" ]; then
+            reports="$reports $RUNNER_TEMP/injection/report.json"
+          fi
+          python -m evals.routing_replay_check $reports
       - name: Replay the finance pack's end-to-end eval from its cassettes
         if: steps.cassettes.outputs.found == 'true'
         # Says "no cassettes yet" and passes until a live run records the

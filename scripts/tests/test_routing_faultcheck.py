@@ -78,6 +78,13 @@ def test_the_gate_holds_at_the_committed_baseline():
     assert fc.main([]) == 0
 
 
+def test_the_recorded_gate_is_on():
+    """Every document behind the recorded replays is decided by rule."""
+    assert fc.RECORDED_GATE is True
+    summary = fc.run().summary()
+    assert summary["recorded"]["rule_right"] == summary["recorded"]["documents"]
+
+
 def test_the_baseline_is_this_run():
     baseline = json.loads(fc.BASELINE.read_text(encoding="utf-8"))
     assert fc.run().summary() == baseline
@@ -102,9 +109,11 @@ def test_a_drop_in_rule_coverage_fails_the_gate():
     docs = tuple(d for d in fc.load() if d.id == "d01")
     report = fc.run(docs, rules={})
     baseline = {"clean": {"medical/lab_report": {"documents": 1, "rule_right": 1}}}
-    assert fc.gate(report, baseline) == [
+    assert fc.gate(report, baseline, recorded_gate=False) == [
         "clean medical/lab_report: rule coverage 0/1 below the baseline 1/1"
     ]
+    # With the recorded gate on (the default), d01 is named as well.
+    assert "recorded d01: deferred, not decided by rule" in fc.gate(report, baseline)
 
 
 def test_the_recorded_gate_names_each_document_not_decided_by_rule():

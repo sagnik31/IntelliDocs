@@ -49,8 +49,8 @@ SET_DIR = EVALS_DIR / "routing"
 BASELINE = EVALS_DIR / "routing_faultcheck_baseline.json"
 
 # Every document behind the recorded replays must be decided by rule as its
-# domain. Off until the packs offer routing rules.
-RECORDED_GATE = False
+# domain.
+RECORDED_GATE = True
 
 TRUNCATE_AT = 300
 HEADER_LINES = 12  # at most this many lines are dropped as a page's header

@@ -44,13 +44,19 @@ def recorded(db, model_client):
     return cassette, user, run, outcomes
 
 
+ROUTED_BY_RULE = {"domain": "medical", "decided_by": "rule"}
+
+
 def test_a_live_run_scores_and_routes_each_document(recorded):
     cassette, _, run, outcomes = recorded
     (result,) = run.documents
     assert result.record.all_fields.f1 == 1.0
     assert result.transcription.values.value == 1.0
-    assert outcomes["d09"] == runner.Outcome("checks_passed", [], "primary")
-    # One page, classify, parse.
+    # The domain was left to the route step, which the rules decided.
+    assert outcomes["d09"] == runner.Outcome(
+        "checks_passed", [], "primary", route=ROUTED_BY_RULE
+    )
+    # One page, classify, parse: routing adds no model call.
     assert len(cassette.entries) == 3
 
 
@@ -460,7 +466,9 @@ def test_a_reasoning_run_parses_the_expected_transcription(db, model_client):
     (result,) = run.documents
     assert result.transcription is None
     assert result.record.all_fields.f1 == 1.0
-    assert outcomes["d09"] == runner.Outcome("checks_passed", [], "primary")
+    assert outcomes["d09"] == runner.Outcome(
+        "checks_passed", [], "primary", route=ROUTED_BY_RULE
+    )
     # Classify and parse; no page was read.
     assert len(cassette.entries) == 2
     assert not any(m.get("images") for c in model_client.calls for m in c["messages"])

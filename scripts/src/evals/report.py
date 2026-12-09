@@ -200,6 +200,7 @@ def _routing(run: ModelRun, entries: dict[str, dict], outcomes: dict | None):
             "signals_right": o["signals"] == expected_signals,
             "record_model_role": o.get("record_model_role"),
             "error": o.get("error"),
+            "route": o.get("route"),
         })  # fmt: skip
         if o["end_state"] == "checks_passed":
             verified.append(d)
