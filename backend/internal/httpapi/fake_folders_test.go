@@ -82,6 +82,10 @@ func (f *fakeStore) CreateFolder(_ context.Context, orgID, createdBy string, nf 
 		dom := nf.Domain
 		fo.Domain = &dom
 	}
+	if nf.Kind == db.FolderSystem {
+		key := nf.Key // a system folder's key is its system_key here
+		fo.SystemKey = &key
+	}
 	if createdBy != "" {
 		fo.CreatedBy = &createdBy
 	}
@@ -304,5 +308,227 @@ func (f *fakeStore) RemoveFolderDocument(_ context.Context, orgID, folderID, doc
 	}
 	delete(f.ff().members[folderID], docID)
 	f.auditFolder(ev, folderID)
+	return true, nil
+}
+
+func refusal(msg string) error { return &db.FolderRuleError{Msg: msg} }
+
+// fileByPerson records a person's filing decision and moves the document;
+// hold f.mu.
+func (f *fakeStore) fileByPerson(docID, target, actorID string) string {
+	var sup *string
+	trail := f.ff().decisions[docID]
+	for i := len(trail) - 1; i >= 0; i-- {
+		if trail[i].Kind == "file" {
+			s := trail[i].ID
+			sup = &s
+			break
+		}
+	}
+	actor, to := actorID, target
+	id := f.addDecision(docID, db.Decision{Kind: "file", Outcome: "folder", TargetID: &to, DecidedBy: "user",
+		Evidence: []byte(`{"source":"moved"}`), ActorID: &actor, Supersedes: sup})
+	d := f.documents[docID]
+	d.FolderID, d.Placed = &to, true
+	return id
+}
+
+func (f *fakeStore) MoveDocument(_ context.Context, orgID string, m db.MoveRequest, ev *db.AuditEvent) (*string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.fail(ev); err != nil {
+		return nil, err
+	}
+	d := f.documentIn(orgID, m.DocumentID)
+	if d == nil {
+		return nil, nil
+	}
+	ins := f.insights[d.ID]
+	switch {
+	case d.OrgID == nil:
+		return nil, refusal("old model")
+	case ins != nil && ins.Status == "processing":
+		return nil, refusal("processing")
+	case d.Domain == "" || d.Domain == "other":
+		return nil, refusal("choose its domain first")
+	}
+	to := f.folderIn(orgID, m.FolderID)
+	if to == nil {
+		return nil, nil
+	}
+	switch {
+	case to.Kind != db.FolderEntity:
+		return nil, refusal("not an entity folder")
+	case deref(to.Domain) != d.Domain:
+		return nil, refusal("another domain")
+	case deref(d.FolderID) == to.ID:
+		return nil, refusal("already there")
+	}
+	if r := m.Resolved; r != nil {
+		rec := f.records[d.ID]
+		if rec == nil || !rec.UpdatedAt.Equal(r.RecordUpdatedAt) {
+			return nil, db.ErrReviewConflict
+		}
+		updated := *rec
+		updated.Record, updated.UpdatedAt = r.Record, time.Now()
+		f.records[d.ID] = &updated
+		if ins != nil {
+			ins.Status, ins.HTMLInsights = r.EndState, r.HTML
+		}
+	}
+	from := deref(d.FolderID)
+	id := f.fileByPerson(d.ID, to.ID, m.ActorID)
+	if m.DecisionID != "" {
+		trail := f.ff().decisions[d.ID]
+		trail[len(trail)-1].ID = m.DecisionID
+		id = m.DecisionID
+	}
+	if ev != nil {
+		details := map[string]any{"decision_id": id, "to_folder": to.ID, "domain": d.Domain}
+		if from != "" {
+			details["from_folder"] = from
+		}
+		f.logAudit(with(ev, details))
+	}
+	return &id, nil
+}
+
+func (f *fakeStore) MergeFolders(_ context.Context, orgID, fromID, intoID, actorID string, _ time.Time, ev *db.AuditEvent) (*db.FolderEffect, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.fail(ev); err != nil {
+		return nil, err
+	}
+	if fromID == intoID {
+		return nil, refusal("itself")
+	}
+	from, into := f.folderIn(orgID, fromID), f.folderIn(orgID, intoID)
+	if from == nil || into == nil {
+		return nil, nil
+	}
+	switch {
+	case from.Kind == db.FolderSystem || into.Kind == db.FolderSystem:
+		return nil, refusal("system")
+	case from.Kind != into.Kind:
+		return nil, refusal("kind")
+	case deref(from.Domain) != deref(into.Domain):
+		return nil, refusal("domain")
+	}
+	effect := &db.FolderEffect{FolderID: into.ID}
+	d := f.ff()
+	if from.Kind == db.FolderCustom {
+		if d.members[into.ID] == nil {
+			d.members[into.ID] = map[string]struct{}{}
+		}
+		for doc := range d.members[from.ID] {
+			if _, ok := d.members[into.ID][doc]; !ok {
+				d.members[into.ID][doc] = struct{}{}
+				effect.Documents++
+			}
+		}
+		delete(d.members, from.ID)
+	} else {
+		for id, doc := range f.documents {
+			if deref(doc.FolderID) == from.ID {
+				f.fileByPerson(id, into.ID, actorID)
+				effect.Documents++
+			}
+		}
+		for k, n := range d.names {
+			if n.FolderID == from.ID {
+				n.FolderID = into.ID
+				d.names[k] = n
+				effect.Names++
+			}
+		}
+	}
+	d.deleted[from.ID] = true
+	if ev != nil {
+		f.auditFolder(with(ev, map[string]any{"into_folder": into.ID, "kind": from.Kind,
+			"documents": effect.Documents, "names": effect.Names}), from.ID)
+	}
+	return effect, nil
+}
+
+func (f *fakeStore) SplitFolder(_ context.Context, orgID string, sr db.SplitRequest, ev *db.AuditEvent) (*db.Folder, *db.FolderEffect, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.fail(ev); err != nil {
+		return nil, nil, err
+	}
+	from := f.folderIn(orgID, sr.FolderID)
+	if from == nil {
+		return nil, nil, nil
+	}
+	if from.Kind != db.FolderEntity {
+		return nil, nil, refusal("only an entity folder")
+	}
+	if len(sr.DocumentIDs) == 0 {
+		return nil, nil, refusal("no documents")
+	}
+	for _, id := range sr.DocumentIDs {
+		if doc := f.documents[id]; doc == nil || deref(doc.FolderID) != from.ID {
+			return nil, nil, refusal("not in the folder")
+		}
+	}
+	d := f.ff()
+	for _, k := range sr.Keys {
+		if n, ok := d.names[nameKey(orgID, deref(from.Domain), k)]; !ok || n.FolderID != from.ID {
+			return nil, nil, refusal("not its name")
+		}
+	}
+	created := &db.Folder{ID: f.newID(), OrgID: orgID, Kind: db.FolderEntity, Domain: from.Domain, Name: sr.Name,
+		CreatedAt: time.Now(), UpdatedAt: time.Now()}
+	d.folders[created.ID] = created
+	for _, id := range sr.DocumentIDs {
+		f.fileByPerson(id, created.ID, sr.ActorID)
+	}
+	for _, k := range sr.Keys {
+		key := nameKey(orgID, deref(from.Domain), k)
+		n := d.names[key]
+		n.FolderID = created.ID
+		d.names[key] = n
+	}
+	effect := &db.FolderEffect{FolderID: created.ID, Documents: len(sr.DocumentIDs), Names: len(sr.Keys)}
+	if ev != nil {
+		f.auditFolder(with(ev, map[string]any{"new_folder": created.ID, "documents": effect.Documents,
+			"names": effect.Names, "domain": deref(from.Domain)}), from.ID)
+	}
+	copied := *created
+	return &copied, effect, nil
+}
+
+func (f *fakeStore) DeleteFolder(_ context.Context, orgID, folderID, _ string, _ time.Time, ev *db.AuditEvent) (bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.fail(ev); err != nil {
+		return false, err
+	}
+	fo := f.folderIn(orgID, folderID)
+	if fo == nil {
+		return false, nil
+	}
+	d := f.ff()
+	switch fo.Kind {
+	case db.FolderSystem:
+		return true, refusal("system")
+	case db.FolderEntity:
+		for _, doc := range f.documents {
+			if deref(doc.FolderID) == fo.ID {
+				return true, refusal("the folder still holds documents")
+			}
+		}
+		for k, n := range d.names {
+			if n.FolderID == fo.ID {
+				delete(d.names, k)
+			}
+		}
+	case db.FolderCustom:
+		delete(d.members, fo.ID)
+	}
+	d.deleted[fo.ID] = true
+	if ev != nil {
+		f.auditFolder(with(ev, map[string]any{"kind": fo.Kind}), fo.ID)
+	}
 	return true, nil
 }

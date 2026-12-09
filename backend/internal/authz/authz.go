@@ -13,9 +13,15 @@ const (
 	PatientDelete Permission = "patient.delete"
 	// Cases are what other domain packs' documents are uploaded to (a
 	// folder of invoices); they mirror patients' permissions.
-	CaseRead          Permission = "case.read"
-	CaseWrite         Permission = "case.write"
-	CaseDelete        Permission = "case.delete"
+	CaseRead   Permission = "case.read"
+	CaseWrite  Permission = "case.write"
+	CaseDelete Permission = "case.delete"
+	// Folders are the new model of whose a document is: a patient's or a
+	// vendor's, a label, Unassigned or Other documents. See
+	// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+	FolderRead        Permission = "folder.read"
+	FolderWrite       Permission = "folder.write"
+	FolderDelete      Permission = "folder.delete"
 	DocumentUpload    Permission = "document.upload"
 	DocumentRead      Permission = "document.read"
 	DocumentDelete    Permission = "document.delete"
@@ -43,6 +49,7 @@ var rolePermissions = map[string][]Permission{
 	RoleClinician: {
 		PatientRead, PatientWrite, PatientDelete,
 		CaseRead, CaseWrite, CaseDelete,
+		FolderRead, FolderWrite, FolderDelete,
 		DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
 		ReviewWrite, SummaryRead, SummaryGenerate,
 	},

@@ -88,6 +88,10 @@ type Store interface {
 	RemoveFolderName(ctx context.Context, orgID, folderID, key string, ev *db.AuditEvent) (bool, error)
 	AddFolderDocuments(ctx context.Context, orgID, folderID string, docIDs []string, addedBy string, ev *db.AuditEvent) (bool, int, error)
 	RemoveFolderDocument(ctx context.Context, orgID, folderID, docID string, ev *db.AuditEvent) (bool, error)
+	MoveDocument(ctx context.Context, orgID string, m db.MoveRequest, ev *db.AuditEvent) (*string, error)
+	MergeFolders(ctx context.Context, orgID, fromID, intoID, actorID string, now time.Time, ev *db.AuditEvent) (*db.FolderEffect, error)
+	SplitFolder(ctx context.Context, orgID string, sr db.SplitRequest, ev *db.AuditEvent) (*db.Folder, *db.FolderEffect, error)
+	DeleteFolder(ctx context.Context, orgID, folderID, actorID string, now time.Time, ev *db.AuditEvent) (bool, error)
 	CreateDocument(ctx context.Context, orgID string, nd db.NewDocument, ev *db.AuditEvent) (*db.Document, error)
 	GetDocument(ctx context.Context, orgID, docID string) (*db.Document, error)
 	ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]db.Document, error)
@@ -284,10 +288,13 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.CaseWrite, s.handleCreateCase},
 	})))
 	s.mux.HandleFunc("/cases/", s.withSession(s.handleCaseByID))
-	// App-made folders (folders.go)
+	// App-made folders (folders.go, folder_actions.go): the list, a new
+	// folder, /folders/{id} and its /documents, /names, /merge, /split
 	s.mux.HandleFunc("/folders", s.withSession(s.byMethod(map[string]methodRoute{
-		http.MethodGet: {authz.DocumentRead, s.handleListFolders},
+		http.MethodGet:  {authz.FolderRead, s.handleListFolders},
+		http.MethodPost: {authz.FolderWrite, s.handleCreateFolder},
 	})))
+	s.mux.HandleFunc("/folders/", s.withSession(s.handleFolderByID))
 	// Every document, with filters (documents_list.go), and an upload to
 	// the organisation (domain.go); /documents/{id} (GET, DELETE) and its
 	// /insight, /record, /reprocess, /review, /decisions, /domain
@@ -620,6 +627,18 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		}
 		if s.permit(w, r, authz.ReviewWrite) {
 			s.handleDocumentDomain(w, r, docID)
+		}
+		return
+	}
+
+	// /documents/{id}/move: a person puts it into a folder (folder_actions.go)
+	if len(parts) == 2 && parts[1] == "move" {
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if s.permit(w, r, authz.FolderWrite) {
+			s.handleMoveDocument(w, r, docID)
 		}
 		return
 	}

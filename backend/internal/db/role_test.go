@@ -306,6 +306,21 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 	check("ConfirmDomain", err)
 	_, err = s.ChooseDomain(ctx, org, up.ID, "other", u.ID, ev(org, u.ID, "document_domain_changed"))
 	check("ChooseDomain", err)
+
+	// A person's folder actions.
+	second, err := s.CreateFolder(ctx, org, u.ID, NewFolder{Kind: FolderEntity, Domain: "finance", Name: "Acme Two",
+		Key: "acme two"}, ev(org, u.ID, "folder_created"))
+	check("CreateFolder second vendor", err)
+	_, err = s.MoveDocument(ctx, org, MoveRequest{DocumentID: newDoc, FolderID: second.ID, ActorID: u.ID},
+		ev(org, u.ID, "document_moved"))
+	check("MoveDocument", err)
+	split, _, err := s.SplitFolder(ctx, org, SplitRequest{FolderID: second.ID, Name: "Acme Three",
+		DocumentIDs: []string{newDoc}, Keys: []string{"acme two"}, ActorID: u.ID}, ev(org, u.ID, "folder_split"))
+	check("SplitFolder", err)
+	_, err = s.MergeFolders(ctx, org, split.ID, vendor.ID, u.ID, now, ev(org, u.ID, "folder_merged"))
+	check("MergeFolders", err)
+	_, err = s.DeleteFolder(ctx, org, second.ID, u.ID, now, ev(org, u.ID, "folder_deleted"))
+	check("DeleteFolder", err)
 }
 
 // What the role must not do: change the schema, hard-delete patient

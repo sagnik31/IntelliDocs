@@ -10,6 +10,7 @@ Insights Generation Service (FastAPI)
     POST /internal/generate-summary         (background, per case of any pack)
     POST /internal/review-apply             (a person's review of a record)
     POST /internal/resolve                  (a person's decision clears a signal)
+    POST /internal/match-key                (a name's filing key, for a folder)
 
 - Patient summaries: built on request, and rebuilt by the worker after a
   document job ends when its patient already has one and has no other
@@ -195,6 +196,11 @@ class ResolveRequest(BaseModel):
     decision_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
 
 
+class MatchKeyRequest(BaseModel):
+    domain: str = Field(pattern=r"^[a-z_]+$")
+    name: str = Field(min_length=1, max_length=200)
+
+
 class ReviewedViewRequest(BaseModel):
     record: dict
 
@@ -301,6 +307,25 @@ def resolve_endpoint(req: ResolveRequest):
         ),
     )
     return {"record": data, "end_state": state, "html": html}
+
+
+@app.post("/internal/match-key", dependencies=[Depends(require_internal_token)])
+def match_key_endpoint(req: MatchKeyRequest):
+    """
+    The key a name files documents by in a domain, by the pack's own rule
+    (the one filing uses), for a name a person gives an entity folder.
+    It reads and writes nothing. {"key": null} when the name can't file a
+    document (a suffix alone, say); an unknown domain, or one that files
+    nothing, is refused. See
+    docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    try:
+        filing = domains.get(req.domain).filing
+    except KeyError:
+        raise HTTPException(status_code=422, detail="unknown domain") from None
+    if filing is None:
+        raise HTTPException(status_code=422, detail="the domain files nothing")
+    return {"key": filing.match_key(req.name)}
 
 
 @app.post(

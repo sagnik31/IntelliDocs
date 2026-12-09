@@ -151,3 +151,33 @@ def test_a_job_is_queued_with_the_request_s_traceparent_if_valid(
     )
     assert response.status_code == 200
     assert scheduled_traces == [kept]
+
+
+@pytest.mark.parametrize(
+    "domain, name, key",
+    [
+        ("medical", "Mr. Arjun  Menon", "arjun menon"),
+        ("finance", "Lotus Print House Pvt. Ltd.", "lotus print house"),
+        ("finance", "Pvt Ltd", None),
+    ],
+)
+def test_a_name_s_filing_key_is_the_pack_s_own(client, domain, name, key):
+    response = client.post(
+        "/internal/match-key",
+        json={"domain": domain, "name": name},
+        headers={"X-Internal-Token": TOKEN},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"key": key}
+
+
+def test_a_filing_key_needs_a_known_domain_and_the_token(client):
+    body = {"domain": "astrology", "name": "X"}
+    headers = {"X-Internal-Token": TOKEN}
+    assert (
+        client.post("/internal/match-key", json=body, headers=headers).status_code
+        == 422
+    )
+    body["domain"] = "medical"
+    assert client.post("/internal/match-key", json=body).status_code == 401

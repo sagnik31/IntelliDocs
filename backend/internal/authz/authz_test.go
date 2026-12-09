@@ -6,7 +6,8 @@ import (
 )
 
 var all = []Permission{
-	PatientRead, PatientWrite, PatientDelete, CaseRead, CaseWrite, CaseDelete, DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
+	PatientRead, PatientWrite, PatientDelete, CaseRead, CaseWrite, CaseDelete, FolderRead, FolderWrite, FolderDelete,
+	DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
 	ReviewWrite, SummaryRead, SummaryGenerate, StaffManage, AuditRead, RunsRead,
 }
 
@@ -20,6 +21,9 @@ func TestPermissionMatrix(t *testing.T) {
 		CaseRead:          {true, false},
 		CaseWrite:         {true, false},
 		CaseDelete:        {true, false},
+		FolderRead:        {true, false},
+		FolderWrite:       {true, false},
+		FolderDelete:      {true, false},
 		DocumentUpload:    {true, false},
 		DocumentRead:      {true, false},
 		DocumentDelete:    {true, false},

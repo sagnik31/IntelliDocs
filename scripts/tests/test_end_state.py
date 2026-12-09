@@ -53,11 +53,14 @@ def test_a_reviewed_holder_keeps_the_document_in_review_until_sign_off():
     assert es.end_state(record) == "needs_review"
 
 
-def test_resolving_the_only_signal_passes_the_document():
+# LC-30: a person confirmed the embedding model's domain; LC-32: a person
+# moved a document no name could file into its folder.
+@pytest.mark.parametrize("signal", ["LC-30", "LC-32"])
+def test_resolving_the_only_signal_passes_the_document(signal):
     record = a_record()
-    apply(record, [SignalHit(signal="LC-30")])
-    assert es.signals_held(record) == {"LC-30"}
-    assert es.resolve(record, "LC-30") == 1
+    apply(record, [SignalHit(signal=signal)])
+    assert es.signals_held(record) == {signal}
+    assert es.resolve(record, signal) == 1
     assert es.end_state(record) == "checks_passed"
     assert record.document.provenance.status is ItemStatus.VALIDATED
     DocumentRecord.model_validate(record.model_dump(mode="json"))  # still valid
