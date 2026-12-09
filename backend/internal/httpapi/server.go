@@ -87,6 +87,7 @@ type Store interface {
 	UpdateFolder(ctx context.Context, orgID, folderID string, u db.FolderUpdate, ev *db.AuditEvent) (*db.Folder, error)
 	SoftDeleteFolder(ctx context.Context, orgID, folderID, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
 	ListFolderNames(ctx context.Context, orgID, folderID string) ([]db.FolderName, error)
+	DocumentFolders(ctx context.Context, orgID, docID string) (*db.FolderRef, []db.FolderRef, error)
 	AddFolderName(ctx context.Context, orgID, folderID, key, name, addedBy string, ev *db.AuditEvent) (bool, error)
 	RemoveFolderName(ctx context.Context, orgID, folderID, key string, ev *db.AuditEvent) (bool, error)
 	AddFolderDocuments(ctx context.Context, orgID, folderID string, docIDs []string, addedBy string, ev *db.AuditEvent) (bool, int, error)
@@ -787,10 +788,7 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
 		if s.permit(w, r, authz.DocumentRead) {
-			if doc := s.loadDocument(w, r, docID); doc != nil &&
-				s.recordAudit(w, r, s.documentEvent(r, actDocumentViewed, doc)) {
-				writeJSON(w, http.StatusOK, doc)
-			}
+			s.handleGetDocument(w, r, docID)
 		}
 	case http.MethodDelete:
 		if s.permit(w, r, authz.DocumentDelete) {
@@ -798,6 +796,32 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		}
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
+	}
+}
+
+// documentResponse is a document with the folder it is filed in and the
+// custom folders it is labelled with, for its page's header.
+type documentResponse struct {
+	*db.Document
+	Folder *db.FolderRef  `json:"folder"`
+	Labels []db.FolderRef `json:"labels"`
+}
+
+// handleGetDocument returns a document of the caller's organisation, its
+// folder and labels; audited (document_viewed).
+func (s *Server) handleGetDocument(w http.ResponseWriter, r *http.Request, docID string) {
+	doc := s.loadDocument(w, r, docID)
+	if doc == nil {
+		return
+	}
+	folder, labels, err := s.db.DocumentFolders(r.Context(), callerOrg(r.Context()), docID)
+	if err != nil {
+		log.Printf("DocumentFolders error: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if s.recordAudit(w, r, s.documentEvent(r, actDocumentViewed, doc)) {
+		writeJSON(w, http.StatusOK, documentResponse{Document: doc, Folder: folder, Labels: labels})
 	}
 }
 

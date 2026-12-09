@@ -494,3 +494,46 @@ WHERE d.folder_id = $1 AND f.org_id = $2 AND d.org_id = $2 AND d.deleted_at IS N
 	}
 	return out, rows.Err()
 }
+
+// FolderRef names a folder a document is in: its app-made folder, or a
+// custom folder it is labelled with.
+type FolderRef struct {
+	ID     string  `json:"id"`
+	Name   string  `json:"name"`
+	Kind   string  `json:"kind"`
+	Domain *string `json:"domain"`
+}
+
+// DocumentFolders returns the live folder a document is filed in (nil when
+// none) and the live custom folders it is labelled with, by name, all of
+// the organisation.
+func (s *Store) DocumentFolders(ctx context.Context, orgID, docID string) (*FolderRef, []FolderRef, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT f.id::text, f.name, f.kind, f.domain, f.id = d.folder_id
+FROM documents d
+JOIN folders f ON f.org_id = d.org_id AND f.deleted_at IS NULL
+ AND (f.id = d.folder_id
+      OR (f.kind = 'custom' AND EXISTS (
+          SELECT 1 FROM folder_documents m WHERE m.folder_id = f.id AND m.document_id = d.id)))
+WHERE d.id = $1 AND d.org_id = $2 AND d.deleted_at IS NULL
+ORDER BY f.name, f.id`, docID, orgID)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	var filed *FolderRef
+	labels := []FolderRef{}
+	for rows.Next() {
+		var ref FolderRef
+		var own bool
+		if err := rows.Scan(&ref.ID, &ref.Name, &ref.Kind, &ref.Domain, &own); err != nil {
+			return nil, nil, err
+		}
+		if own {
+			filed = &ref
+		} else {
+			labels = append(labels, ref)
+		}
+	}
+	return filed, labels, rows.Err()
+}

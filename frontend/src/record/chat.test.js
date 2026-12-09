@@ -79,7 +79,7 @@ test("whether a chip is from another document depends on the page it is shown on
 test("a chip's label and link point at the cited lines", () => {
   assert.equal(chipLabel(CHIP), "p. 1, line 4");
   assert.equal(chipLabel({ ...CHIP, last_line: 6 }), "p. 1, lines 4-6");
-  assert.equal(chipLink(CHIP), `/insights/${DOC}?page=1&lines=4`);
+  assert.equal(chipLink(CHIP), `/documents/${DOC}?page=1&lines=4`);
   assert.equal(chipLink({ ...CHIP, text_layer: true }), null);
   assert.equal(chipLink({ ...CHIP, document_id: "../x" }), null);
 });

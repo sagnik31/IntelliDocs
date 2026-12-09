@@ -613,3 +613,30 @@ func (f *fakeStore) FolderStatuses(_ context.Context, orgID, folderID string) (m
 	}
 	return out, nil
 }
+
+func (f *fakeStore) DocumentFolders(_ context.Context, orgID, docID string) (*db.FolderRef, []db.FolderRef, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	doc, ok := f.documents[docID]
+	labels := []db.FolderRef{}
+	if !ok {
+		return nil, labels, nil
+	}
+	ref := func(fo *db.Folder) db.FolderRef {
+		return db.FolderRef{ID: fo.ID, Name: fo.Name, Kind: fo.Kind, Domain: fo.Domain}
+	}
+	var filed *db.FolderRef
+	for _, fo := range f.ff().folders {
+		if fo.OrgID != orgID {
+			continue
+		}
+		if doc.FolderID != nil && *doc.FolderID == fo.ID {
+			r := ref(fo)
+			filed = &r
+		} else if _, in := f.ff().members[fo.ID][docID]; in && fo.Kind == db.FolderCustom {
+			labels = append(labels, ref(fo))
+		}
+	}
+	sort.Slice(labels, func(i, j int) bool { return labels[i].Name < labels[j].Name })
+	return filed, labels, nil
+}

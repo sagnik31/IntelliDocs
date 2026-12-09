@@ -26,7 +26,7 @@ import (
 const AppID = "IntelliDocs.Desktop"
 
 // URIScheme is the address a notification's click opens
-// (intellidocs:open?path=/insights/<id>); the installer registers it to start
+// (intellidocs:open?path=/documents/<id>); the installer registers it to start
 // intellidocs.exe, which passes the path to the running launcher as a second
 // start does.
 const URIScheme = "intellidocs"
@@ -204,7 +204,7 @@ func ToastFor(events []DocumentEvent) (Toast, bool) {
 	t := Toast{Title: "IntelliDocs: " + documents(len(events)) + " done", Text: strings.Join(lines, " ")}
 	switch {
 	case len(events) == 1:
-		t.Path = "/insights/" + url.PathEscape(events[0].DocumentID)
+		t.Path = "/documents/" + url.PathEscape(events[0].DocumentID)
 	case counts["checks_passed"] == 0:
 		t.Path = "/documents?attention=1"
 	default:

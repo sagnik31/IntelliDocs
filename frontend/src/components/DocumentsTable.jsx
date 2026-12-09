@@ -25,7 +25,7 @@ import Table from "../ui/Table.jsx";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 
 // Move one document into a patient's or vendor's folder of its domain.
-function MoveDialog({ entry, onClose, onDone }) {
+export function MoveDialog({ entry, onClose, onDone }) {
   const [folders, setFolders] = useState(null);
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,7 +94,7 @@ function MoveDialog({ entry, onClose, onDone }) {
 }
 
 // Label one document with custom folders.
-function LabelsDialog({ entry, onClose, onDone }) {
+export function LabelsDialog({ entry, onClose, onDone }) {
   const [folders, setFolders] = useState(null);
   const [chosen, setChosen] = useState([]);
   const [busy, setBusy] = useState(false);

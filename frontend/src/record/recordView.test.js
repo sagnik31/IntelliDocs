@@ -172,8 +172,8 @@ test("a malformed link selects nothing", () => {
 
 test("a summary source link leads to the document's lines, and only a well-formed one", () => {
   const id = "00000000-0000-4000-8000-000000000001";
-  assert.equal(citeLink({ documentId: id, page: "1", lines: "6" }), `/insights/${id}?page=1&lines=6`);
-  assert.equal(citeLink({ documentId: id, page: "2", lines: "1-3" }), `/insights/${id}?page=2&lines=1-3`);
+  assert.equal(citeLink({ documentId: id, page: "1", lines: "6" }), `/documents/${id}?page=1&lines=6`);
+  assert.equal(citeLink({ documentId: id, page: "2", lines: "1-3" }), `/documents/${id}?page=2&lines=1-3`);
   for (const bad of [
     {},
     { documentId: id, page: "1" },

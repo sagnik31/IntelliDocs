@@ -24,7 +24,7 @@ function DocumentLines({ row }) {
     <ul className="mt-2 flex flex-col gap-1 border-l border-line pl-3">
       {row.documents.map((d) => (
         <li key={d.document_id} className="flex flex-wrap items-center gap-2 text-sm">
-          <Link to={`/insights/${encodeURIComponent(d.document_id)}`} className="min-w-0 truncate text-link hover:underline">
+          <Link to={`/documents/${encodeURIComponent(d.document_id)}`} className="min-w-0 truncate text-link hover:underline">
             {d.name}
           </Link>
           {d.needs_review && (
@@ -184,7 +184,7 @@ export default function SpendPage() {
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {notes.map((n) => (
               <li key={n.document_id}>
-                <Link to={`/insights/${encodeURIComponent(n.document_id)}`} className="text-link hover:underline">
+                <Link to={`/documents/${encodeURIComponent(n.document_id)}`} className="text-link hover:underline">
                   {n.name}
                 </Link>{" "}
                 <span className="text-muted">{n.text}</span>
@@ -192,7 +192,7 @@ export default function SpendPage() {
                   <>
                     {" "}
                     (
-                    <Link to={`/insights/${encodeURIComponent(n.duplicate_of)}`} className="text-link hover:underline">
+                    <Link to={`/documents/${encodeURIComponent(n.duplicate_of)}`} className="text-link hover:underline">
                       the one counted
                     </Link>
                     )

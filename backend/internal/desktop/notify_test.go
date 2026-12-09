@@ -60,10 +60,10 @@ func TestTheNotifierAnnouncesEachEndedDocumentOnceAndNothingFromBeforeItStarted(
 	if len(f.shown) != 3 {
 		t.Fatalf("shown = %+v", f.shown)
 	}
-	if f.shown[0].Path != "/insights/a" || !strings.Contains(f.shown[0].Text, "passed every check, not read by a person") {
+	if f.shown[0].Path != "/documents/a" || !strings.Contains(f.shown[0].Text, "passed every check, not read by a person") {
 		t.Errorf("first = %+v", f.shown[0])
 	}
-	if f.shown[1].Path != "/insights/b" || !strings.Contains(f.shown[1].Text, "needs a review") {
+	if f.shown[1].Path != "/documents/b" || !strings.Contains(f.shown[1].Text, "needs a review") {
 		t.Errorf("second = %+v", f.shown[1])
 	}
 	if !strings.Contains(f.shown[2].Text, "couldn't be read") {

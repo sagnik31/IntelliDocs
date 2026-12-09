@@ -98,7 +98,7 @@ export function currencyTables(view) {
 
 // Where a document's cited total opens: its page, at the total's lines.
 export function amountLink(doc) {
-  const page = `/insights/${encodeURIComponent(doc.document_id)}`;
+  const page = `/documents/${encodeURIComponent(doc.document_id)}`;
   if (!doc.page || !doc.first_line) return page;
   return page + citationQuery({ page: doc.page, first_line: doc.first_line, last_line: doc.last_line || doc.first_line });
 }

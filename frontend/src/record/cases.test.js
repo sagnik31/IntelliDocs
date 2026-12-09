@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  chatOwner,
-  chatShown,
   checkCaseName,
   deleteFolderDocumentQuestion,
   deleteFolderQuestion,
@@ -40,12 +38,6 @@ test("each pack lists its own values, and the chat its own case's", () => {
   assert.equal(valueList({ domain: "recipes" }), null);
   assert.equal(reviewerWord(report), "a clinician");
   assert.equal(reviewerWord(invoice), "a reviewer");
-  assert.equal(chatShown(report), true);
-  assert.equal(chatShown(invoice), true);
-  assert.equal(chatShown({ domain: "medical" }), false); // no patient to ask about
-  // Questions on an invoice's page are about its folder.
-  assert.deepEqual(chatOwner(invoice), { caseId: "c1" });
-  assert.deepEqual(chatOwner(report), { patientId: report.patient_id });
 });
 
 test("a folder's name is collapsed and checked as the API does", () => {

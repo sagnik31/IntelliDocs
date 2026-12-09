@@ -132,7 +132,7 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 4. Open the document once it shows **Passed every check, not read by a person** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and waits for a clinician to review them and sign it off. One that passed every check is done; read it against the upload before relying on it. **Processing details** and **Full trace** below show how it was produced.
 5. Open the patient's **Patient summary** and choose **Generate summary** to combine every processed document.
 6. To load the synthetic datasets (the medical documents, then the invoices), run `python -m dataset.load --yes` from `scripts/src` (with `INTELLIDOCS_DEV_PASSWORD` set and the three services running; `--pack medical` or `--pack finance` for one); without `--yes` it only lists what it would upload. It uploads every file to the organisation with no patient named, so the app files each one itself. Uploading starts model runs, live unless the AI service runs with offline replies (below).
-6. On the patient or a document page, open **Ask about this patient's records** and ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
+6. On a patient's folder (its **Ask** tab) or a document page (its **Ask** tab), ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
 
 ## Configuration
 

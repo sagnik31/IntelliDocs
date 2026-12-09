@@ -4,7 +4,7 @@ import { Link, Routes, Route, Navigate, useParams } from "react-router";
 import LoginPage from "./pages/LoginPage.jsx";
 import SetPasswordPage from "./pages/SetPasswordPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
-import InsightPage from "./pages/InsightPage.jsx";
+import DocumentPage from "./pages/DocumentPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import StaffPage from "./pages/StaffPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
@@ -39,6 +39,13 @@ function FolderSummaryLink() {
   return <Navigate to={`/folders/${encodeURIComponent(id)}?tab=summary`} replace />;
 }
 
+// A document's page moved from /insights/:id; its links (and their
+// ?page=&lines= or ?review=1) still open it.
+function OldDocumentLink() {
+  const { id } = useParams();
+  return <Navigate to={`/documents/${encodeURIComponent(id)}${window.location.search}`} replace />;
+}
+
 function OldPatientNotice() {
   return (
     <div className="flex flex-col gap-4">
@@ -71,8 +78,9 @@ function AppRoutes() {
       <Route path="/folders/:id" element={<RequireAuth perm={PERM.folderRead}><FolderPage /></RequireAuth>} />
       <Route path="/folders/:id/summary" element={<RequireAuth perm={PERM.folderRead}><FolderSummaryLink /></RequireAuth>} />
       <Route path="/spend" element={<RequireAuth perm={PERM.summaryRead}><SpendPage /></RequireAuth>} />
-      <Route path="/insights/:id" element={<RequireAuth perm={PERM.documentRead}><InsightPage /></RequireAuth>} />
+      <Route path="/insights/:id" element={<OldDocumentLink />} />
       <Route path="/documents" element={<RequireAuth perm={PERM.documentRead}><DocumentsPage /></RequireAuth>} />
+      <Route path="/documents/:id" element={<RequireAuth perm={PERM.documentRead}><DocumentPage /></RequireAuth>} />
       {/* The review queue became the documents list's "needs attention" filter. */}
       <Route path="/review" element={<Navigate to="/documents?attention=1" replace />} />
       {!desktop && (

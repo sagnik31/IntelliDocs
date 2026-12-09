@@ -109,7 +109,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function citeLink({ documentId, page, lines } = {}) {
   if (!documentId || !UUID.test(documentId)) return null;
   const c = citationFromQuery(new URLSearchParams({ page: page ?? "", lines: lines ?? "" }));
-  return c ? `/insights/${documentId}${citationQuery(c)}` : null;
+  return c ? `/documents/${documentId}${citationQuery(c)}` : null;
 }
 
 function normalise(text) {

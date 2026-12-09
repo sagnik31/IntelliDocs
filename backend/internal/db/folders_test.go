@@ -376,3 +376,32 @@ func TestOrgDomainsAreThePacksOfItsLiveDocuments(t *testing.T) {
 		t.Errorf("another organisation = %v", got)
 	}
 }
+
+// A document's folder and labels are its organisation's live ones.
+func TestDocumentFoldersNamesTheFolderAndLabels(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	org := mustOrg(t, s)
+	u := mustUser(t, s, "f@hospital.test")
+	medical := "medical"
+	f := mustFolder(t, s, org, u.ID, NewFolder{Kind: FolderEntity, Domain: medical, Name: "Asha Rao", Key: "asha rao"})
+	doc := newModelDocument(t, s, org, u.ID, "/x/a", &medical, &f.ID)
+	tax := mustFolder(t, s, org, u.ID, NewFolder{Kind: FolderCustom, Name: "Tax"})
+	gone := mustFolder(t, s, org, u.ID, NewFolder{Kind: FolderCustom, Name: "Old"})
+	for _, l := range []*Folder{tax, gone} {
+		if ok, _, err := s.AddFolderDocuments(ctx, org, l.ID, []string{doc}, u.ID, nil); err != nil || !ok {
+			t.Fatalf("label %s: %v %v", l.Name, ok, err)
+		}
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE folders SET deleted_at = now() WHERE id = $1`, gone.ID); err != nil {
+		t.Fatal(err)
+	}
+	filed, labels, err := s.DocumentFolders(ctx, org, doc)
+	if err != nil || filed == nil || filed.ID != f.ID || filed.Kind != FolderEntity || len(labels) != 1 || labels[0].Name != "Tax" {
+		t.Fatalf("DocumentFolders = %+v %+v %v", filed, labels, err)
+	}
+	other, _ := mustOtherOrg(t, s)
+	if filed, labels, err := s.DocumentFolders(ctx, other, doc); err != nil || filed != nil || len(labels) != 0 {
+		t.Fatalf("another organisation: %+v %+v %v", filed, labels, err)
+	}
+}

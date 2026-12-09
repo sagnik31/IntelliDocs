@@ -97,7 +97,7 @@ export function entryLabel(entry) {
 // open audit, else its page (a failed one offers Try again there). A pack
 // with no list of values to review opens on its page.
 export function entryLink(entry) {
-  const page = `/insights/${encodeURIComponent(entry.document_id)}`;
+  const page = `/documents/${encodeURIComponent(entry.document_id)}`;
   const review = entry.status === "needs_review" || (entry.status === "checks_passed" && entry.audit_open);
   return review && valueListShown(entry) ? `${page}?review=1` : page;
 }

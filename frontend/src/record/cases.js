@@ -47,17 +47,6 @@ export function reviewerWord(doc) {
   return domainOf(doc) === MEDICAL ? "a clinician" : "a reviewer";
 }
 
-// What the questions on a document's page are about: its patient's
-// records, or its folder's invoices; null when it has neither.
-export function chatOwner(doc) {
-  if (doc?.case_id) return { caseId: doc.case_id };
-  if (doc?.patient_id && domainOf(doc) === MEDICAL) return { patientId: doc.patient_id };
-  return null;
-}
-
-export function chatShown(doc) {
-  return chatOwner(doc) !== null;
-}
 
 // The name a folder is saved with (spaces collapsed, as the API does), or
 // what is wrong with it.

@@ -76,13 +76,13 @@ test("each entry says where it stands, and a document that passed every check is
 });
 
 test("an entry with something to review opens in review mode", () => {
-  assert.equal(entryLink({ document_id: "d1", patient_id: "p1", status: "needs_review" }), "/insights/d1?review=1");
-  assert.equal(entryLink({ document_id: "d1", patient_id: "p1", status: "checks_passed", audit_open: true }), "/insights/d1?review=1");
-  assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: false }), "/insights/d1");
-  assert.equal(entryLink({ document_id: "d/1", status: "failed" }), "/insights/d%2F1");
+  assert.equal(entryLink({ document_id: "d1", patient_id: "p1", status: "needs_review" }), "/documents/d1?review=1");
+  assert.equal(entryLink({ document_id: "d1", patient_id: "p1", status: "checks_passed", audit_open: true }), "/documents/d1?review=1");
+  assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: false }), "/documents/d1");
+  assert.equal(entryLink({ document_id: "d/1", status: "failed" }), "/documents/d%2F1");
   // An invoice opens in review mode too, on its own list of values.
-  assert.equal(entryLink({ document_id: "d1", domain: "finance", status: "needs_review" }), "/insights/d1?review=1");
-  assert.equal(entryLink({ document_id: "d1", domain: "recipes", status: "needs_review" }), "/insights/d1");
+  assert.equal(entryLink({ document_id: "d1", domain: "finance", status: "needs_review" }), "/documents/d1?review=1");
+  assert.equal(entryLink({ document_id: "d1", domain: "recipes", status: "needs_review" }), "/documents/d1");
 });
 
 test("the upload day is the day in the given time zone, not the UTC date", () => {
@@ -205,8 +205,8 @@ test("the list's tabs, and polling while a document is read", () => {
 
 test("a document whose domain waits for a person opens on its page, not in review", () => {
   const e = { document_id: "d1", patient_id: null, case_id: null, domain: "", status: "needs_review" };
-  assert.equal(entryLink(e), "/insights/d1");
-  assert.equal(entryLink({ ...e, domain: "medical" }), "/insights/d1?review=1");
+  assert.equal(entryLink(e), "/documents/d1");
+  assert.equal(entryLink({ ...e, domain: "medical" }), "/documents/d1?review=1");
 });
 
 test("a document waiting for its domain says so in the list", () => {

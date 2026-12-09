@@ -67,8 +67,8 @@ test("each currency has its own rows and total, with bar widths", () => {
 });
 
 test("a cited total opens its document at its lines", () => {
-  assert.equal(amountLink({ document_id: "d 1", page: 2, first_line: 7, last_line: 8 }), "/insights/d%201?page=2&lines=7-8");
-  assert.equal(amountLink({ document_id: "d1" }), "/insights/d1");
+  assert.equal(amountLink({ document_id: "d 1", page: 2, first_line: 7, last_line: 8 }), "/documents/d%201?page=2&lines=7-8");
+  assert.equal(amountLink({ document_id: "d1" }), "/documents/d1");
 });
 
 test("the left-out notes name each document and the one it repeats", () => {

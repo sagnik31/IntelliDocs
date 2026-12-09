@@ -117,3 +117,24 @@ func TestASelectionPicksOneToManyOfTheOrganisationsDocuments(t *testing.T) {
 		}
 	}
 }
+
+// A document's page names the folder it is filed in and its custom labels.
+func TestADocumentNamesItsFolderAndLabels(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("asker@hospital.test")
+	e.ai.respond = folderAI
+	folder := e.patientFolder("org-1", "asha rao")
+	doc := e.uploadToOrg(auth, folder.ID, pdfBytes)
+	label := e.folderVia(auth, map[string]any{"name": "Tax 2026"})
+	if rec := e.postJSON("/folders/"+label.ID+"/documents", auth, map[string]any{"document_ids": []string{doc.ID}}); rec.Code >= 300 {
+		t.Fatalf("label: %d %s", rec.Code, rec.Body)
+	}
+	got := decodeJSON[map[string]any](t, e.do(http.MethodGet, "/documents/"+doc.ID, auth, nil, ""))
+	labels, _ := got["labels"].([]any)
+	if len(labels) != 1 || labels[0].(map[string]any)["name"] != "Tax 2026" {
+		t.Errorf("labels = %v", got["labels"])
+	}
+	if got["original_name"] == nil {
+		t.Errorf("the document's own fields are gone: %v", got)
+	}
+}

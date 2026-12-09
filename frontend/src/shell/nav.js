@@ -17,7 +17,7 @@ const ITEMS = [
     to: "/documents",
     icon: "files",
     perm: PERM.documentRead,
-    prefixes: ["/documents", "/insights/"],
+    prefixes: ["/documents"],
   },
   {
     id: "attention",
