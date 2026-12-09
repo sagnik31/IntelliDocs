@@ -418,3 +418,20 @@ def _replace(record: DocumentRecord, item_id: str, holder) -> DocumentRecord:
 
 def is_reviewed(provenance: Provenance | None) -> bool:
     return provenance is not None and provenance.status in REVIEWED
+
+
+def wrong_patient(record) -> bool:
+    """
+    Whether the document awaits review because it may be another
+    patient's: printed for another patient (LC-13), or its pages print
+    different patient details or dates (LC-20), not yet resolved by a
+    clinician. Every value in it then awaits review, whatever its own
+    checks found, as in the patient summary (summary.facts.IN_DOUBT).
+    See docs/adr/0007-pages-built-by-code.md.
+    """
+    p = record.document.provenance if record is not None else None
+    return (
+        p is not None
+        and p.status is ItemStatus.LOW_CONFIDENCE
+        and bool({"LC-13", "LC-20"} & set(signal_ids(p.low_confidence_reasons)))
+    )

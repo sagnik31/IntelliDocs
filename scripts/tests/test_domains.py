@@ -58,3 +58,16 @@ def test_a_medical_state_does_not_name_its_pack():
 
     assert "domain" not in initial_state("doc-1")
     assert "domain" not in initial_state("doc-1", domain="medical")
+
+
+def test_a_loaded_record_names_its_pack_and_a_medical_one_names_none():
+    from types import SimpleNamespace
+
+    assert domains.of_loaded(SimpleNamespace(domain="finance")).name == "finance"
+    assert domains.of_loaded(SimpleNamespace()).name == "medical"
+
+
+def test_each_pack_gives_the_tools_its_item_groups():
+    assert domains.get("finance").item_groups == {"line_items": "line_item"}
+    assert domains.get("medical").item_groups["observations"] == "lab_result"
+    assert domains.get("finance").in_doubt(object()) is False

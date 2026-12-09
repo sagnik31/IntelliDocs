@@ -54,7 +54,7 @@ from chat import engine
 from dataset.invoices import DATASET_DIR
 from domains.finance import chat as finance_chat
 from domains.finance.chat import InvoiceScope
-from domains.medical.summary.overview import numbers, values_in_order
+from record.numbers import numbers, values_in_order
 from evals import answer_score, progress
 from evals.answer_score import Expected
 from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient

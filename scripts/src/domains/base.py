@@ -105,6 +105,9 @@ class DomainPack(Protocol):
     # The signals that are the pack's own rules (pipeline.signals.Signal),
     # in the one table with the core's (pipeline.signals.SIGNALS).
     signal_rows: tuple
+    # The record's item groups (fields holding a list of items), with the
+    # kind each item is listed as by the read-only tools.
+    item_groups: Mapping[str, str]
     # The pack's documents' types; `other_type` is kept, read and sent to
     # review, never parsed.
     document_types: type[Enum]
@@ -160,6 +163,12 @@ class DomainPack(Protocol):
         """Every signal hit for a document at the end of its run."""
 
     def apply_signals(self, record: BaseModel, hits: list) -> None: ...
+
+    def in_doubt(self, record: BaseModel) -> bool:
+        """
+        Whether every value of the record awaits review, whatever its own
+        checks found (for instance, a document that may be someone else's).
+        """
 
     def render(self, record: BaseModel, *, parsed: bool) -> str:
         """The document's page, built by code from its record."""

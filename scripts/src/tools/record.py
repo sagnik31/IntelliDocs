@@ -3,39 +3,39 @@ Tools that read the record built from the parse: its items, what each
 says, and the lines its citation points at.
 """
 
+from collections.abc import Mapping
 from typing import Any
 
 from pydantic import Field
 
+import domains
 from record.common import ItemStatus
-from domains.medical.record.document import DocumentRecord
-from domains.medical.record.review import signal_ids
 from tools.base import Tool, ToolError, ToolInput, ToolOutput, ToolSource, cite
 
-# The record's item groups, with the kind each item is listed as.
-GROUPS = {
-    "observations": "lab_result",
-    "medications": "medicine",
-    "conditions": "condition",
-    "remarks": "remark",
-    "vitals": "vital",
-    "allergies": "allergy",
-    "procedures": "procedure",
-    "encounters": "encounter",
-    "imaging_findings": "imaging_finding",
-}
-# An invoice record's item group (domains/finance/record.py). The tools'
-# descriptions keep the medical kinds, as the models were shown them.
-INVOICE_GROUPS = {"line_items": "line_item"}
+# The kinds list_items' description names. The description is text the
+# models were shown, so it keeps these words as recorded; each record's own
+# kinds come from its pack (item_groups).
+DESCRIBED_KINDS = (
+    "lab_result",
+    "medicine",
+    "condition",
+    "remark",
+    "vital",
+    "allergy",
+    "procedure",
+    "encounter",
+    "imaging_finding",
+)
 # The field that names an item, per kind, for the list.
 NAME_FIELDS = ("test_name", "name", "text", "finding", "kind", "description")
 
 
-def _groups(record) -> dict[str, str]:
-    return INVOICE_GROUPS if getattr(record, "domain", None) == "finance" else GROUPS
+def _groups(record) -> Mapping[str, str]:
+    """The record's item groups, with the kind each item is listed as."""
+    return domains.of_loaded(record).item_groups
 
 
-def _items(record: DocumentRecord):
+def _items(record):
     for group, kind in _groups(record).items():
         for item in getattr(record, group):
             yield kind, item
@@ -57,25 +57,17 @@ STATUS_DESCRIPTION = (
 )
 
 
-def wrong_patient(record) -> bool:
+def in_doubt(record) -> bool:
     """
-    Whether the document awaits review because it may be another
-    patient's: printed for another patient (LC-13), or its pages print
-    different patient details or dates (LC-20), not yet resolved by a
-    clinician. Every value in it then awaits review, whatever its own
-    checks found, as in the patient summary (summary.facts.IN_DOUBT).
-    See docs/adr/0007-pages-built-by-code.md.
+    Whether every value of the record awaits review whatever its own checks
+    found, by its pack's rule (in_doubt): for instance a document that may
+    be about someone else. See docs/adr/0007-pages-built-by-code.md.
     """
-    p = record.document.provenance if record is not None else None
-    return (
-        p is not None
-        and p.status is ItemStatus.LOW_CONFIDENCE
-        and bool({"LC-13", "LC-20"} & set(signal_ids(p.low_confidence_reasons)))
-    )
+    return record is not None and domains.of_loaded(record).in_doubt(record)
 
 
-def _status(item, record: DocumentRecord | None = None) -> str:
-    if wrong_patient(record):
+def _status(item, record=None) -> str:
+    if in_doubt(record):
         return ItemStatus.LOW_CONFIDENCE.value
     p = item.provenance
     return p.status.value if p is not None else "extracted"
@@ -101,11 +93,11 @@ class ItemReview(ToolOutput):
     )
 
 
-def _review(item, record: DocumentRecord | None = None) -> ItemReview:
+def _review(item, record=None) -> ItemReview:
     p = item.provenance
     last = (getattr(item, "corrections", None) or [None])[-1]
     reasons = list(p.low_confidence_reasons) if p is not None else []
-    if wrong_patient(record):
+    if in_doubt(record):
         reasons += [
             r
             for r in record.document.provenance.low_confidence_reasons
@@ -138,7 +130,7 @@ def _no_record() -> ToolError:
 class ListItemsInput(ToolInput):
     kind: str | None = Field(
         default=None,
-        description="Only items of this kind: " + ", ".join(GROUPS.values()) + ".",
+        description="Only items of this kind: " + ", ".join(DESCRIBED_KINDS) + ".",
     )
 
 

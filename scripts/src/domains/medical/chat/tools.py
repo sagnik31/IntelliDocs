@@ -24,6 +24,7 @@ from pydantic import Field, ValidationError, create_model
 
 import tools as shared
 from chat.calls import UUID_PATTERN, Called, parse_arguments, tool_error
+from domains.medical.chat import values
 from domains.medical.chat.scope import TYPE_WORDS, Scope
 from tools.answers import document_answer
 from tools.base import ToolInput, _describe
@@ -57,7 +58,7 @@ def _document_input(tool: shared.Tool) -> type[ToolInput]:
 INPUTS = {
     LIST_DOCUMENTS: ListDocumentsInput,
     **{name: _document_input(t) for name, t in shared.TOOLS.items()},
-    FIND_VALUES: shared.FIND_VALUES.input_model,
+    FIND_VALUES: values.FIND_VALUES.input_model,
 }
 DESCRIPTIONS = {
     LIST_DOCUMENTS: (
@@ -70,7 +71,7 @@ DESCRIPTIONS = {
         "it out for the document the question is asked on."
         for name, t in shared.TOOLS.items()
     },
-    FIND_VALUES: shared.FIND_VALUES.description,
+    FIND_VALUES: values.FIND_VALUES.description,
 }
 
 
@@ -158,7 +159,7 @@ def _list_documents(scope: Scope) -> Called:
 def _find_values(scope: Scope, parsed) -> Called:
     documents = scope.patient_documents()
     outcome = shared.invoke(
-        shared.PATIENT_TOOLS, FIND_VALUES, parsed.model_dump(), documents
+        values.PATIENT_TOOLS, FIND_VALUES, parsed.model_dump(), documents
     )
     progress = f"Looking up one test across {len(documents)} documents"
     if not outcome.ok:

@@ -121,7 +121,7 @@ def test_the_value_must_be_the_one_asserted_at_its_citation(answer, passes):
     ],
 )
 def test_the_tokenizer_keeps_a_minus_sign_but_not_a_range_dash(text, expected):
-    from domains.medical.summary.overview import numbers
+    from record.numbers import numbers
 
     assert numbers(text) == expected
 
@@ -142,7 +142,7 @@ def test_the_tokenizer_keeps_a_minus_sign_but_not_a_range_dash(text, expected):
     ],
 )
 def test_a_comparator_in_words_is_part_of_its_number(text, expected):
-    from domains.medical.summary.overview import numbers
+    from record.numbers import numbers
 
     assert numbers(text) == expected
 

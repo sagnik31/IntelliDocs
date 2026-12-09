@@ -194,3 +194,8 @@ FIND_VALUES = Tool(
     output_model=FindValuesOutput,
     run=find_values,
 )
+
+
+# Tools whose source is the patient's documents (a sequence of
+# PatientDocument), not one document.
+PATIENT_TOOLS: dict[str, Tool] = {FIND_VALUES.name: FIND_VALUES}

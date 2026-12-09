@@ -51,6 +51,14 @@ def of_record(data) -> DomainPack:
     return get(data.get("domain"))
 
 
+def of_loaded(record) -> DomainPack:
+    """
+    The pack of a loaded record: its `domain`, which a medical record (whose
+    JSON has never carried one) doesn't name.
+    """
+    return get(getattr(record, "domain", None) or MEDICAL)
+
+
 def load_record(data):
     """A stored record from its JSON, through its pack, corrections applied."""
     return of_record(data).load_record(data)
@@ -71,6 +79,7 @@ __all__ = [
     "get",
     "load_record",
     "names",
+    "of_loaded",
     "of_record",
     "of_state",
     "packs",

@@ -252,7 +252,7 @@ def test_the_document_tools_keep_the_shared_tools_inputs():
 
 
 def test_find_values_keeps_the_shared_tools_input():
-    from tools import PATIENT_TOOLS
+    from domains.medical.chat.values import PATIENT_TOOLS
 
     ours = mcp_tools.TOOLS["find_values"].input_schema()["properties"]
     theirs = PATIENT_TOOLS["find_values"].input_model.model_json_schema()
@@ -759,7 +759,8 @@ def test_a_bad_folder_call_is_an_error_answer_that_reads_nothing(fake):
 
 
 def test_the_medical_tools_descriptions_are_unchanged_by_the_folder_tools():
-    from tools import PATIENT_TOOLS, TOOLS as SHARED
+    from domains.medical.chat.values import PATIENT_TOOLS
+    from tools import TOOLS as SHARED
 
     for name, tool in SHARED.items():
         assert mcp_tools.TOOLS[name].description == (

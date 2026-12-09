@@ -26,6 +26,7 @@ from domains.medical.record import schemas
 from domains.medical.validators import validate as run_validators
 from domains.medical.views.document import document_html
 from domains.medical import parts, signals
+from domains.medical.record.review import wrong_patient
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "medical"
 
@@ -37,6 +38,18 @@ class MedicalPack:
     chat = CHAT
     summary = SUMMARY
     signal_rows = signals.SIGNALS
+    # The record's item groups, with the kind each item is listed as.
+    item_groups = {
+        "observations": "lab_result",
+        "medications": "medicine",
+        "conditions": "condition",
+        "remarks": "remark",
+        "vitals": "vital",
+        "allergies": "allergy",
+        "procedures": "procedure",
+        "encounters": "encounter",
+        "imaging_findings": "imaging_finding",
+    }
     document_types = DocumentType
     other_type = DocumentType.OTHER
     prompt_files = {
@@ -90,6 +103,9 @@ class MedicalPack:
 
     def validate(self, record, *, expected, today: date, peers=None):
         return run_validators(record, expected_patient=expected, today=today)
+
+    def in_doubt(self, record) -> bool:
+        return wrong_patient(record)
 
     def collect_signals(self, **facts):
         return signals.collect(**facts)

@@ -1,5 +1,5 @@
 """
-find_values (tools/values.py): one test's values across a patient's
+find_values (domains/medical/chat/values.py): one test's values across a patient's
 documents, matched by code, oldest first, each citing its own document.
 """
 
@@ -7,8 +7,8 @@ from datetime import date
 
 from domains.medical.record.document import DocumentRecord
 from record_examples import cbc_record
-from tools import PATIENT_TOOLS, PatientDocument, ToolSource, invoke
-from tools.values import MAX_VALUES
+from domains.medical.chat.values import MAX_VALUES, PATIENT_TOOLS, PatientDocument
+from tools import ToolSource, invoke
 
 OLD = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 NEW = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"

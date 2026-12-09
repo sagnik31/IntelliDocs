@@ -2,7 +2,7 @@
 The MCP server's tools: two that find a patient's documents, the five
 read-only document tools of tools/ (the ones the repair step uses
 in-process), each with a `document_id` added to its input, and
-find_values (tools/values.py, which the in-app chat offers too), with a
+find_values (domains/medical/chat/values.py, which the in-app chat offers too), with a
 `patient_id` added to its input. For a folder of invoices: find_folders,
 and the invoice chat's folder tools (list_invoices, find_invoice_values,
 spend_over_time, from domains/finance/chat.py), each with a `folder_id`
@@ -44,6 +44,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 import tools as shared
 import domains
 from domains.finance import chat as invoice_chat
+from domains.medical.chat import values
 from intellidocs_mcp.api import ApiClient, ApiError
 from tools.answers import document_answer
 from tools.base import ToolInput, ToolOutput, ToolSource, _describe
@@ -317,13 +318,13 @@ def _document_tool(tool: shared.Tool) -> ServerTool:
 FINISHED = ("checks_passed", "needs_review", "verified")
 
 
-class FindValuesMcpInput(shared.FIND_VALUES.input_model):
+class FindValuesMcpInput(values.FIND_VALUES.input_model):
     patient_id: str = Field(
         pattern=UUID_PATTERN, description="A patient's id, from find_patients."
     )
 
 
-class FindValuesMcpResult(shared.FIND_VALUES.output_model):
+class FindValuesMcpResult(values.FIND_VALUES.output_model):
     patient_id: str
 
 
@@ -336,9 +337,9 @@ async def _find_values(api: ApiClient, args: FindValuesMcpInput) -> dict:
         data = await api.get(f"/documents/{d['id']}/record", tool="find_values")
         record = domains.load_record(data["record"])
         source = ToolSource(pages=tuple(record.pages), record=record)
-        documents.append(shared.PatientDocument(d["id"], source))
+        documents.append(values.PatientDocument(d["id"], source))
     rest = args.model_dump(exclude={"patient_id"})
-    outcome = shared.invoke(shared.PATIENT_TOOLS, "find_values", rest, documents)
+    outcome = shared.invoke(values.PATIENT_TOOLS, "find_values", rest, documents)
     if not outcome.ok:
         return ErrorAnswer(outcome.error.kind, outcome.error.message)
     result = outcome.output.model_dump(mode="json")
@@ -348,7 +349,7 @@ async def _find_values(api: ApiClient, args: FindValuesMcpInput) -> dict:
 
 FIND_VALUES = ServerTool(
     name="find_values",
-    description=shared.FIND_VALUES.description
+    description=values.FIND_VALUES.description
     + " Give the patient's id as patient_id.",
     input_model=FindValuesMcpInput,
     output_model=_answer_model("FindValuesAnswer", FindValuesMcpResult),

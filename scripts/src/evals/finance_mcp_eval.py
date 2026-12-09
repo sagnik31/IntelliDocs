@@ -43,7 +43,7 @@ from datetime import date
 from pathlib import Path
 
 import llm
-from domains.medical.summary.overview import numbers, values_in_order
+from record.numbers import numbers, values_in_order
 from evals import answer_score, finance_chat_eval, mcp_eval, progress
 from evals.finance_chat_eval import Question
 from evals.finance_faultcheck import manifest

@@ -22,7 +22,8 @@ from datetime import date
 from domains.medical.chat.names import others_of
 from domains.medical.record.document import DocumentRecord
 from domains.medical.record.printed import DocumentType
-from tools import PatientDocument, ToolSource
+from domains.medical.chat.values import PatientDocument
+from tools import ToolSource
 
 FINISHED = ("checks_passed", "needs_review", "verified")
 

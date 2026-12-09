@@ -44,6 +44,8 @@ class InvoicePack:
     chat = CHAT
     summary = SUMMARY
     signal_rows = signals.SIGNALS
+    # The record's item groups, with the kind each item is listed as.
+    item_groups = {"line_items": "line_item"}
     document_types = InvoiceType
     other_type = InvoiceType.OTHER
     prompt_files = {
@@ -100,6 +102,10 @@ class InvoicePack:
 
     def validate(self, record, *, expected, today: date, peers=None):
         return run_validators(record, today=today, peers=peers)
+
+    def in_doubt(self, record) -> bool:
+        # No finance check puts a whole invoice in doubt beyond its own items.
+        return False
 
     def collect_signals(self, **facts):
         return signals.collect(**facts)

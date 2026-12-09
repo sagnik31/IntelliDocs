@@ -50,7 +50,7 @@ from chat.check import check
 from dataset.invoices import DATASET_DIR
 from domains.finance import chat as invoice_chat
 from domains.finance.chat import REFUSAL, InvoiceScope, scope_of
-from domains.medical.summary.overview import numbers
+from record.numbers import numbers
 from evals.chat_faultcheck import Result, _digit_changed, baseline_of, gate
 from evals.finance_faultcheck import answer_key, documents, manifest
 from tools.answers import Session

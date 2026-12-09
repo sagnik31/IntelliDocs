@@ -21,7 +21,6 @@ from typing import Any, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from domains.medical.record.document import DocumentRecord
 from record.pages import PageTranscription
 
 
@@ -44,11 +43,11 @@ class ToolSource:
     """
     What the tools read: one document's transcribed pages, in order (each
     with the PDF's own text when it has one), and the record built from its
-    parse, when there is one.
+    parse, when there is one (the record of the document's pack).
     """
 
     pages: tuple[PageTranscription, ...]
-    record: DocumentRecord | None = None
+    record: BaseModel | None = None
 
     def page(self, number: int) -> PageTranscription | None:
         return next((p for p in self.pages if p.page == number), None)

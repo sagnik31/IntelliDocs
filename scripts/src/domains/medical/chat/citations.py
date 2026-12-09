@@ -26,7 +26,7 @@ See docs/adr/0017-questions-on-a-patients-records.md.
 
 from domains.medical.chat.scope import Scope, ScopeDocument
 from tools.answers import Cite, citations_in
-from tools.record import wrong_patient
+from domains.medical.record.review import wrong_patient
 
 ITEM_GROUPS = (
     "observations",

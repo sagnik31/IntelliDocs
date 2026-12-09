@@ -6,8 +6,8 @@ and the numbers the lines it cites support.
 The chat's answer check (chat/check.py) and the evals that score answers
 (evals/answer_score.py, for evals.mcp_eval and evals.chat_eval) share
 these, so an answer the eval would fail is never shown. A cited answer is
-held to the numbers of the entries it cites (the patient overview's check
-of numbers, reused), not to anything read elsewhere in the exchange.
+held to the numbers of the entries it cites (record/numbers.py, as the
+overview checks read them), not to anything read elsewhere in the exchange.
 See docs/adr/0012-shared-tool-layer.md and
 docs/adr/0017-questions-on-a-patients-records.md.
 
@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from domains.medical.summary.overview import numbers
+from record.numbers import numbers
 from tools.base import cite as lines_cite
 
 CITATION = re.compile(
