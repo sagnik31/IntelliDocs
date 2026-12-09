@@ -122,8 +122,8 @@ def test_the_patient_summary_runs_as_the_role(db, as_role, model_client):
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."]
 
-    claim = service.claim_patient_summary(user)
-    service.run_patient_summary(user, claim)
+    claim = service.claim_summary(service.owner_of("medical"), user)
+    service.run_summary(service.owner_of("medical"), user, claim)
 
     html, status, error = summary_row(db, user)
     assert (status, error) == ("completed", None)

@@ -161,7 +161,7 @@ func TestAConfirmationThatLeavesNothingFlaggedRebuildsTheSummaryAndAwaitsTheSign
 	}
 	var rebuilt bool
 	for _, c := range re.ai.received() {
-		if c.Path == "/internal/generate-patient-summary" && c.Body["patient_id"] == re.patient.ID {
+		if c.Path == "/internal/generate-summary" && c.Body["owner_id"] == re.patient.ID {
 			rebuilt = true
 		}
 	}
@@ -183,7 +183,7 @@ func TestACorrectionOfADocumentPastReviewRebuildsTheSummary(t *testing.T) {
 		}
 		rebuilt := false
 		for _, c := range re.ai.received() {
-			rebuilt = rebuilt || (c.Path == "/internal/generate-patient-summary" && c.Body["patient_id"] == re.patient.ID)
+			rebuilt = rebuilt || (c.Path == "/internal/generate-summary" && c.Body["owner_id"] == re.patient.ID)
 		}
 		if rebuilt != want {
 			t.Errorf("%s: rebuilt = %v, want %v", status, rebuilt, want)
@@ -476,7 +476,7 @@ func TestAnInvoiceIsReviewedThroughTheSameRoute(t *testing.T) {
 		t.Errorf("the AI service didn't get the invoice's record: %s", calls[0].Raw)
 	}
 	for _, c := range calls {
-		if c.Path == "/internal/generate-patient-summary" {
+		if c.Path == "/internal/generate-summary" && c.Body["domain"] == "medical" {
 			t.Error("a patient summary was asked for after an invoice's review")
 		}
 	}

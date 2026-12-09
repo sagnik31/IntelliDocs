@@ -416,8 +416,8 @@ func TestPatientSummaryIsRequestedForThatPatient(t *testing.T) {
 		t.Fatalf("status = %d, want 202", rec.Code)
 	}
 	calls := e.ai.received()
-	if len(calls) != 1 || calls[0].Path != "/internal/generate-patient-summary" ||
-		calls[0].Token != testInternalToken || calls[0].Body["patient_id"] != p.ID {
+	if len(calls) != 1 || calls[0].Path != "/internal/generate-summary" ||
+		calls[0].Token != testInternalToken || calls[0].Body["owner_id"] != p.ID || calls[0].Body["domain"] != "medical" {
 		t.Errorf("AI calls = %+v, want one for %s", calls, p.ID)
 	}
 }

@@ -460,7 +460,7 @@ def test_a_summary_failure_is_masked_with_the_patient_s_identifiers(db):
 
     patient = add_patient(db, name="Meera Iyer", mrn="UHID-4471")
     with db.cursor() as cur:
-        known = insights_service._summary_identifiers(cur, patient)
+        known = insights_service.owner_of("medical").identifiers(cur, patient)
     assert {"Meera Iyer", "UHID-4471"} <= set(known)
     assert redact("no record for Meera Iyer (UHID-4471)", known) == (
         f"no record for {PATIENT} ({PATIENT})"

@@ -10,6 +10,8 @@ from datetime import datetime
 from pathlib import Path
 
 import config
+import psycopg
+from pydantic import ValidationError
 from domains.base import BuiltSummary
 from domains.finance.record import InvoiceRecord
 from domains.finance.review import reviewed_view
@@ -106,6 +108,14 @@ class FolderSummary:
     """The finance pack's case summary, for the core's summary job."""
 
     prompt_file = OVERVIEW_PROMPT_FILE
+    # Where the summaries are kept: one row per case (a folder).
+    table = "case_summaries"
+    key = "case_id"
+    owners = "cases"
+    label = "case summary"
+
+    def identifiers(self, cur, owner_id: str) -> list[str]:
+        return _case_summary_identifiers(cur, owner_id)
 
     def load_inputs(self, conn, owner_id: str) -> list[SummaryInput]:
         return load_inputs(conn, owner_id)
@@ -124,6 +134,40 @@ class FolderSummary:
         return summary_print_html(
             html, statuses=statuses, version=version, printed_at=printed_at
         )
+
+
+_CASE_IDENTIFIERS = """
+SELECT c.domain, r.record FROM cases c
+JOIN documents d ON d.case_id = c.id
+JOIN document_records r ON r.document_id = d.id
+WHERE c.id = %(c)s
+"""
+
+
+def _case_summary_identifiers(cur, case_id: str) -> list[str]:
+    """
+    What a case summary's failure is masked with: the identifiers the
+    case's pack finds printed in each of its records (a vendor's and a
+    buyer's name, GSTIN and address). The case's own name is not read: this
+    service's role may not read it, and no record prints it. Empty if the
+    lookup fails.
+    """
+    try:
+        cur.execute(_CASE_IDENTIFIERS, {"c": case_id})
+        rows = cur.fetchall()
+    except psycopg.Error:
+        cur.connection.rollback()
+        return []
+    known: list[str] = []
+    for domain, record in rows:
+        try:
+            import domains
+
+            pack = domains.get(domain)
+            known += [v for v in pack.holder_identifiers(pack.load_record(record)) if v]
+        except (KeyError, ValidationError):
+            continue
+    return known
 
 
 SUMMARY = FolderSummary()

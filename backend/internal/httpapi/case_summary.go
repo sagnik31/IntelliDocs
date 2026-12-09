@@ -49,14 +49,15 @@ func (s *Server) handleGetCaseSummary(w http.ResponseWriter, r *http.Request, id
 }
 
 func (s *Server) handleGenerateCaseSummary(w http.ResponseWriter, r *http.Request, id string) {
-	if s.loadCase(w, r, id) == nil {
+	c := s.loadCase(w, r, id)
+	if c == nil {
 		return
 	}
 	// Recorded before the AI service is asked, as it writes no audit row.
 	if !s.recordAudit(w, r, s.caseEvent(r, actSummaryRequested, id)) {
 		return
 	}
-	if err := s.requestCaseSummary(r, id); err != nil {
+	if err := s.requestCaseSummary(r, c.Domain, id); err != nil {
 		log.Printf("insights service error: %v", err)
 		http.Error(w, "insights service unavailable", http.StatusBadGateway)
 		return
@@ -67,16 +68,8 @@ func (s *Server) handleGenerateCaseSummary(w http.ResponseWriter, r *http.Reques
 // requestCaseSummary asks the AI service to (re)build a case's summary,
 // by requestPatientSummary's rules: callers check the organisation first,
 // and a request made during a build makes that build run once more.
-func (s *Server) requestCaseSummary(r *http.Request, caseID string) error {
-	if caseID == "" {
-		return nil
-	}
-	err := s.callInsightsService(r.Context(), "/internal/generate-case-summary",
-		map[string]string{"case_id": caseID})
-	if err != nil {
-		return fmt.Errorf("case summary: %w", err)
-	}
-	return nil
+func (s *Server) requestCaseSummary(r *http.Request, domain, caseID string) error {
+	return s.requestSummary(r, domain, caseID)
 }
 
 // caseSummaryPrintHTML is the case's stored summary in its print layout,

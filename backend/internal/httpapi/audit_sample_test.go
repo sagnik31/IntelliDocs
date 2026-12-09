@@ -49,7 +49,7 @@ func TestAnAuditSampleIsListedUntilItsAuditIsFinished(t *testing.T) {
 	// It is the document's sign-off, so the summary is rebuilt as after one.
 	var rebuilt bool
 	for _, c := range re.ai.received() {
-		if c.Path == "/internal/generate-patient-summary" && c.Body["patient_id"] == re.patient.ID {
+		if c.Path == "/internal/generate-summary" && c.Body["owner_id"] == re.patient.ID {
 			rebuilt = true
 		}
 	}

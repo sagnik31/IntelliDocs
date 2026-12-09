@@ -95,22 +95,22 @@ def client(monkeypatch):
 def summary_jobs(monkeypatch):
     jobs = []
     monkeypatch.setattr(
-        service, "run_patient_summary", lambda user, claim: jobs.append(user)
+        service, "run_summary", lambda owner, user, claim: jobs.append(user)
     )
     return jobs
 
 
 def run_summary(user_id):
     """Claim the patient's summary, as the endpoint does, and build it."""
-    claim = service.claim_patient_summary(user_id)
+    claim = service.claim_summary(service.owner_of("medical"), user_id)
     assert claim is not None
-    service.run_patient_summary(user_id, claim)
+    service.run_summary(service.owner_of("medical"), user_id, claim)
 
 
 def request_summary(client, user_id):
     return client.post(
-        "/internal/generate-patient-summary",
-        json={"patient_id": user_id},
+        "/internal/generate-summary",
+        json={"domain": "medical", "owner_id": user_id},
         headers={"X-Internal-Token": TOKEN},
     )
 
@@ -302,7 +302,12 @@ def test_the_summary_covers_one_patient_only(db, model_client):
 
 
 def test_no_summary_is_claimed_for_an_unknown_patient(db):
-    assert service.claim_patient_summary("00000000-0000-4000-8000-000000000000") is None
+    assert (
+        service.claim_summary(
+            service.owner_of("medical"), "00000000-0000-4000-8000-000000000000"
+        )
+        is None
+    )
 
 
 def test_a_rejected_overview_leaves_the_summary_complete_without_it(
@@ -345,7 +350,7 @@ def take_over(db, user_id):
             " updated_at - interval '31 minutes' WHERE patient_id = %s",
             (user_id,),
         )
-    newer = service.claim_patient_summary(user_id)
+    newer = service.claim_summary(service.owner_of("medical"), user_id)
     assert newer is not None
     return newer
 
@@ -356,7 +361,7 @@ def test_a_run_that_lost_its_claim_does_not_write_its_summary(
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."]
-    old = service.claim_patient_summary(user)
+    old = service.claim_summary(service.owner_of("medical"), user)
     real_build = service_build()
 
     def slow_build(inputs, **kwargs):
@@ -365,7 +370,7 @@ def test_a_run_that_lost_its_claim_does_not_write_its_summary(
 
     monkeypatch.setattr("domains.medical.summary.build.build_summary", slow_build)
 
-    service.run_patient_summary(user, old)
+    service.run_summary(service.owner_of("medical"), user, old)
 
     assert summary_row(db, user) == (None, "processing", None)
     assert line_with(json_log, "summary_claim_lost")["patient_id"] == user
@@ -380,19 +385,19 @@ def test_a_live_run_s_heartbeat_keeps_its_claim_past_the_stale_time(
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."] * 2
     monkeypatch.setattr(service, "STALE_PROCESSING_AFTER", "300 milliseconds")
     monkeypatch.setattr(service, "SUMMARY_HEARTBEAT_S", 0.05)
-    claim = service.claim_patient_summary(user)
+    claim = service.claim_summary(service.owner_of("medical"), user)
     real_build = service_build()
     asked = []
 
     def slow_build(inputs, **kwargs):
         if not asked:
             time.sleep(0.8)  # longer than the stale time, heartbeat running
-            asked.append(service.claim_patient_summary(user))
+            asked.append(service.claim_summary(service.owner_of("medical"), user))
         return real_build(inputs, **kwargs)
 
     monkeypatch.setattr("domains.medical.summary.build.build_summary", slow_build)
 
-    service.run_patient_summary(user, claim)
+    service.run_summary(service.owner_of("medical"), user, claim)
 
     assert asked == [None]  # not taken over: queued behind the live run
     html, status, error = summary_row(db, user)
@@ -401,9 +406,11 @@ def test_a_live_run_s_heartbeat_keeps_its_claim_past_the_stale_time(
 
 def test_a_heartbeat_stops_once_the_claim_is_taken_over(db):
     user = add_user(db)
-    claim = service.claim_patient_summary(user)
+    claim = service.claim_summary(service.owner_of("medical"), user)
     newer = take_over(db, user)
-    with service.SummaryHeartbeat(user, claim, every=0.02) as beat:
+    with service.SummaryHeartbeat(
+        service.owner_of("medical"), user, claim, every=0.02
+    ) as beat:
         beat._thread.join(timeout=2)
         assert not beat._thread.is_alive()  # stopped by itself
     assert beat.claim == claim  # never moved the newer run's claim
@@ -418,10 +425,10 @@ def test_a_run_that_lost_its_claim_does_not_mark_the_newer_one_failed(
     db, model_client, json_log
 ):
     user = add_user(db)  # no processed documents: the run fails
-    old = service.claim_patient_summary(user)
+    old = service.claim_summary(service.owner_of("medical"), user)
     take_over(db, user)
 
-    service.run_patient_summary(user, old)
+    service.run_summary(service.owner_of("medical"), user, old)
 
     assert summary_row(db, user) == (None, "processing", None)
     assert line_with(json_log, "summary_claim_lost")["patient_id"] == user
@@ -433,11 +440,11 @@ def test_the_run_holding_the_claim_still_writes_after_a_late_one_gave_up(
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."] * 2
-    old = service.claim_patient_summary(user)
+    old = service.claim_summary(service.owner_of("medical"), user)
     newer = take_over(db, user)
-    service.run_patient_summary(user, old)  # refused
+    service.run_summary(service.owner_of("medical"), user, old)  # refused
 
-    service.run_patient_summary(user, newer)
+    service.run_summary(service.owner_of("medical"), user, newer)
 
     html, status, _ = summary_row(db, user)
     assert status == "completed" and "TSH" in html
@@ -464,7 +471,7 @@ def test_a_request_during_a_run_builds_the_summary_again_from_fresh_inputs(
             with db.cursor() as cur:
                 cur.execute("UPDATE documents SET deleted_at = NOW() WHERE id = %s",
                             (gone,))  # fmt: skip
-            assert service.claim_patient_summary(user) is None
+            assert service.claim_summary(service.owner_of("medical"), user) is None
         return real_build(inputs, **kwargs)
 
     monkeypatch.setattr(
@@ -495,7 +502,7 @@ def test_a_request_during_a_failing_run_builds_the_summary_again(
         loads.append(len(inputs))
         if len(loads) == 1:
             add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
-            assert service.claim_patient_summary(user) is None
+            assert service.claim_summary(service.owner_of("medical"), user) is None
         return inputs
 
     monkeypatch.setattr(
@@ -529,8 +536,10 @@ def test_a_finished_run_is_not_built_again(db, model_client, monkeypatch):
 
 def test_a_takeover_clears_a_request_queued_behind_the_stale_run(db):
     user = add_user(db)
-    service.claim_patient_summary(user)
-    assert service.claim_patient_summary(user) is None  # queued behind it
+    service.claim_summary(service.owner_of("medical"), user)
+    assert (
+        service.claim_summary(service.owner_of("medical"), user) is None
+    )  # queued behind it
 
     take_over(db, user)  # the new run reads fresh inputs
 
@@ -701,7 +710,7 @@ def test_a_document_deleted_during_a_build_is_not_shown_by_it(
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     doc = add_processed(db, user, "d11", "2024-10-06 10:00+05:30")
     set_summary(db, user, "completed")
-    claim = service.claim_patient_summary(user)
+    claim = service.claim_summary(service.owner_of("medical"), user)
     model_client.replies[llm.PRIMARY_MODEL] = ["", ""]
     import domains.medical.summary.build as build_module
 
@@ -717,7 +726,7 @@ def test_a_document_deleted_during_a_build_is_not_shown_by_it(
         return real(inputs, **kw)
 
     monkeypatch.setattr(build_module, "build_summary", slow)
-    service.run_patient_summary(user, claim)
+    service.run_summary(service.owner_of("medical"), user, claim)
 
     html, status, _ = summary_row(db, user)
     assert shown == [2, 1] and status == "completed"
@@ -746,7 +755,7 @@ def test_a_deleted_patient_s_summary_is_cleared_and_never_rebuilt(db, model_clie
     delete_patient(db, user)
 
     assert summary_row(db, user) == (None, "completed", None)
-    assert service.claim_patient_summary(user) is None
+    assert service.claim_summary(service.owner_of("medical"), user) is None
     with db.cursor() as cur:
         assert find_stale(cur) is False
     assert service.refresh_stale_summary() is False
@@ -758,7 +767,7 @@ def test_a_build_under_way_writes_nothing_once_its_patient_is_deleted(
 ):
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
-    claim = service.claim_patient_summary(user)
+    claim = service.claim_summary(service.owner_of("medical"), user)
     import domains.medical.summary.build as build_module
 
     real = build_module.build_summary
@@ -770,7 +779,7 @@ def test_a_build_under_way_writes_nothing_once_its_patient_is_deleted(
 
     monkeypatch.setattr(build_module, "build_summary", deleted_meanwhile)
     model_client.replies[llm.PRIMARY_MODEL] = [""]
-    service.run_patient_summary(user, claim)
+    service.run_summary(service.owner_of("medical"), user, claim)
 
     assert summary_row(db, user) == (None, "completed", None)
 
@@ -825,7 +834,10 @@ def test_a_summary_left_behind_a_correction_is_rebuilt(
 
 
 def find_stale(cur) -> bool:
-    cur.execute(service._STALE_SUMMARIES, {"stale": service.STALE_PROCESSING_AFTER})
+    cur.execute(
+        service._stale_sql(service.owner_of("medical")),
+        {"stale": service.STALE_PROCESSING_AFTER},
+    )
     return cur.fetchone() is not None
 
 
@@ -879,3 +891,16 @@ def test_the_worker_does_its_idle_work_and_survives_its_errors(db, monkeypatch):
     finally:
         worker.stop(timeout=5)
     assert len(seen) >= 2
+
+
+def test_a_summary_for_an_unknown_domain_is_refused(client, summary_jobs):
+    response = client.post(
+        "/internal/generate-summary",
+        json={
+            "domain": "no_such_pack",
+            "owner_id": "0" * 8 + "-0000-0000-0000-" + "0" * 12,
+        },
+        headers={"X-Internal-Token": TOKEN},
+    )
+    assert response.status_code == 422
+    assert summary_jobs == []

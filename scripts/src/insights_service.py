@@ -7,8 +7,7 @@ Insights Generation Service (FastAPI)
     GET  /health
     POST /internal/generate-insights        (queue a document's job)
     POST /internal/reprocess-document       (queue it again, as a new run)
-    POST /internal/generate-patient-summary (background, per patient)
-    POST /internal/generate-case-summary    (background, per case of another pack)
+    POST /internal/generate-summary         (background, per case of any pack)
     POST /internal/review-apply             (a person's review of a record)
 
 - Patient summaries: built on request, and rebuilt by the worker after a
@@ -168,12 +167,9 @@ class ReplayRequest(BaseModel):
     step_id: str
 
 
-class GeneratePatientSummaryRequest(BaseModel):
-    patient_id: str
-
-
-class GenerateCaseSummaryRequest(BaseModel):
-    case_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
+class GenerateSummaryRequest(BaseModel):
+    domain: str = Field(min_length=1, max_length=40)
+    owner_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
 
 
 class ChatRequest(BaseModel):
@@ -496,95 +492,71 @@ def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks):
 
 
 @app.post(
-    "/internal/generate-patient-summary",
+    "/internal/generate-summary",
     dependencies=[Depends(require_internal_token)],
 )
-def generate_patient_summary_endpoint(
-    req: GeneratePatientSummaryRequest,
+def generate_summary_endpoint(
+    req: GenerateSummaryRequest,
     background_tasks: BackgroundTasks,
 ):
     """
-    Queue the cumulative summary across all of a patient's processed
-    documents.
-
-    Called by the Go backend (POST /patients/{id}/summary, and after a
-    document of the patient is deleted), which checks the organisation.
-    Plain `def` (not `async def`) on purpose: the DB call blocks, so FastAPI
-    must run this in its threadpool or it freezes the event loop.
+    Queue the summary of one case (a patient, a folder) across its processed
+    documents, built by its pack. Called by the Go backend (a summary asked
+    for, and after a document of the case is reviewed, signed off or
+    deleted), which checks the organisation. Plain `def` (not `async def`)
+    on purpose: the DB call blocks, so FastAPI must run this in its
+    threadpool or it freezes the event loop.
     """
+    try:
+        owner = owner_of(req.domain)
+    except KeyError:
+        raise HTTPException(status_code=422, detail="unknown domain") from None
     logger.info(
-        "patient summary requested",
-        extra=_obs("summary_requested", patient_id=req.patient_id),
+        f"{owner.label} requested",
+        extra=_obs("summary_requested", **{owner.key: req.owner_id}),
     )
-
-    claim = claim_patient_summary(req.patient_id)
+    claim = claim_summary(owner, req.owner_id)
     if claim is not None:
-        background_tasks.add_task(run_patient_summary, req.patient_id, claim)
+        background_tasks.add_task(run_summary, owner, req.owner_id, claim)
     # "queued": a live run holds the summary and will build it once more
-    # when it ends (claim_patient_summary).
-    return {"status": "accepted" if claim is not None else "queued"}
-
-
-@app.post(
-    "/internal/generate-case-summary",
-    dependencies=[Depends(require_internal_token)],
-)
-def generate_case_summary_endpoint(
-    req: GenerateCaseSummaryRequest,
-    background_tasks: BackgroundTasks,
-):
-    """
-    Queue the summary of a case of another pack (a folder of invoices),
-    built by its pack, by the patient summary's rules. Called by the Go
-    backend (POST /cases/{id}/summary, and after a document of the case is
-    reviewed, signed off or deleted), which checks the organisation.
-    """
-    logger.info(
-        "case summary requested",
-        extra=_obs("summary_requested", case_id=req.case_id),
-    )
-    claim = claim_summary(CASES, req.case_id)
-    if claim is not None:
-        background_tasks.add_task(run_summary, CASES, req.case_id, claim)
+    # when it ends (claim_summary).
     return {"status": "accepted" if claim is not None else "queued"}
 
 
 # -------------------------------------------------------------------
-# Summary jobs: one per patient, or per case of another pack. The core
-# owns the claim, the heartbeat, the refresh and the store; the case's pack
-# builds the summary (domains/base.py's CaseSummary). See
-# docs/adr/0018-domain-packs.md.
+# Summary jobs: one per case of any pack. The core owns the claim, the
+# heartbeat, the refresh and the store, built from where the pack keeps its
+# summaries; the case's pack builds the summary (domains/base.py's
+# CaseSummary). See docs/adr/0018-domain-packs.md.
 # -------------------------------------------------------------------
 @dataclasses.dataclass(frozen=True)
 class SummaryOwner:
-    """Whose summaries a table holds: patients, or the other packs' cases."""
+    """Where a pack keeps its cases' summaries, as its CaseSummary says."""
 
-    table: str  # patient_summaries, case_summaries
+    domain: str
+    table: str  # the summaries' table
     key: str  # its owner's id column, also the documents' and the log's
-    owners: str  # patients, cases
+    owners: str  # the owners' table
     label: str  # in log messages
 
-    def pack(self, conn, owner_id: str):
+    def pack(self):
         """The pack that builds this owner's summary."""
-        if self.owners == "patients":
-            return domains.get(None)  # a patient is the default pack's case
-        with conn.cursor() as cur:
-            cur.execute("SELECT domain FROM cases WHERE id = %s", (owner_id,))
-            row = cur.fetchone()
-        if row is None:
-            raise LookupError(f"no case {owner_id}")
-        return domains.get(row[0])
+        return domains.get(self.domain)
 
     def identifiers(self, cur, owner_id: str) -> list[str]:
-        if self.owners == "patients":
-            return _summary_identifiers(cur, owner_id)
-        return _case_summary_identifiers(cur, owner_id)
+        """What a failure is masked with (the pack's CaseSummary.identifiers)."""
+        return self.pack().summary.identifiers(cur, owner_id)
 
 
-PATIENTS = SummaryOwner(
-    "patient_summaries", "patient_id", "patients", "patient summary"
-)
-CASES = SummaryOwner("case_summaries", "case_id", "cases", "case summary")
+def owner_of(domain: str) -> SummaryOwner:
+    """The summary owner of a pack; KeyError for an unknown one."""
+    s = domains.get(domain).summary
+    return SummaryOwner(domain, s.table, s.key, s.owners, s.label)
+
+
+def summary_owners() -> list[SummaryOwner]:
+    """Every pack's summary owner, in the registry's order."""
+    return [owner_of(name) for name in domains.names()]
 
 
 # Whether a request may take the summary: no live run holds it, or the run
@@ -615,9 +587,6 @@ WHERE NOT EXISTS (SELECT 1 FROM {o.owners} p
                   WHERE p.id = s.{o.key} AND p.deleted_at IS NOT NULL)
 RETURNING s.updated_at, s.rerun_requested
 """
-
-
-_CLAIM_SUMMARY = _claim_sql(PATIENTS)
 
 
 def claim_summary(owner: SummaryOwner, owner_id: str) -> datetime | None:
@@ -652,11 +621,6 @@ def claim_summary(owner: SummaryOwner, owner_id: str) -> datetime | None:
     return row[0]
 
 
-def claim_patient_summary(patient_id: str) -> datetime | None:
-    """claim_summary for a patient."""
-    return claim_summary(PATIENTS, patient_id)
-
-
 def _to_refresh_sql(o: SummaryOwner) -> str:
     """The owner of a document, if they have a summary (asked for at least
     once) and no document job left open."""
@@ -668,9 +632,6 @@ WHERE d.id = %s
       SELECT 1 FROM jobs j JOIN documents o ON o.id = j.document_id
       WHERE o.{o.key} = d.{o.key} AND j.status IN ('queued', 'running'))
 """
-
-
-_SUMMARY_TO_REFRESH = _to_refresh_sql(PATIENTS)
 
 
 def refresh_after_document(job) -> None:
@@ -685,7 +646,7 @@ def refresh_after_document(job) -> None:
     try:
         found = None
         with conn.cursor() as cur:
-            for owner in (PATIENTS, CASES):
+            for owner in summary_owners():
                 cur.execute(_to_refresh_sql(owner), (job.document_id,))
                 row = cur.fetchone()
                 if row is not None:
@@ -752,16 +713,13 @@ ORDER BY s.updated_at LIMIT 1
 """
 
 
-_STALE_SUMMARIES = _stale_sql(PATIENTS)
-
-
 def refresh_stale_summary() -> bool:
     """
     Rebuild one summary left behind its documents, if there is one: the
-    worker's idle work. Patients' first, then cases'. A build that fails
+    worker's idle work, in the registry's order of packs. A build that fails
     moves updated_at on, so it is not tried again until something changes.
     """
-    for owner in (PATIENTS, CASES):
+    for owner in summary_owners():
         conn = get_db_connection()
         try:
             with conn.cursor() as cur:
@@ -821,80 +779,6 @@ RETURNING status, updated_at
 """
 
 
-_FINISH_SUMMARY = _finish_sql(PATIENTS)
-_FAIL_SUMMARY = _fail_sql(PATIENTS)
-
-
-# The patient's identifiers, as registered and as printed on their
-# documents, to mask a failure's message with before it is stored.
-_SUMMARY_IDENTIFIERS = """
-SELECT p.full_name, p.mrn, p.date_of_birth FROM patients p WHERE p.id = %(p)s
-UNION ALL
-SELECT r.record #>> '{patient,printed,name,text}',
-       r.record #>> '{patient,printed,patient_id,text}',
-       NULL
-FROM document_records r JOIN documents d ON d.id = r.document_id
-WHERE d.patient_id = %(p)s
-"""
-
-
-def _summary_identifiers(cur, patient_id: str) -> list[str]:
-    """
-    The identifiers a summary failure is masked with: the patient's name,
-    MRN and date of birth (in the formats documents print), and the name
-    and ID printed on each of their documents. Empty if the lookup fails,
-    leaving the pattern masking. See docs/adr/0008-patient-data-protection.md.
-    """
-    try:
-        cur.execute(_SUMMARY_IDENTIFIERS, {"p": patient_id})
-        rows = cur.fetchall()
-    except psycopg.Error:
-        cur.connection.rollback()
-        return []
-    known: list[str] = []
-    for name, mrn, dob in rows:
-        known += [v for v in (name, mrn) if v]
-        if dob is not None:
-            known += [
-                dob.isoformat(),
-                dob.strftime("%d/%m/%Y"),
-                dob.strftime("%d-%m-%Y"),
-            ]
-    return known
-
-
-_CASE_IDENTIFIERS = """
-SELECT c.domain, r.record FROM cases c
-JOIN documents d ON d.case_id = c.id
-JOIN document_records r ON r.document_id = d.id
-WHERE c.id = %(c)s
-"""
-
-
-def _case_summary_identifiers(cur, case_id: str) -> list[str]:
-    """
-    What a case summary's failure is masked with: the identifiers the
-    case's pack finds printed in each of its records (a vendor's and a
-    buyer's name, GSTIN and address). The case's own name is not read: this
-    service's role may not read it, and no record prints it. Empty if the
-    lookup fails.
-    """
-    try:
-        cur.execute(_CASE_IDENTIFIERS, {"c": case_id})
-        rows = cur.fetchall()
-    except psycopg.Error:
-        cur.connection.rollback()
-        return []
-    known: list[str] = []
-    for domain, record in rows:
-        try:
-            pack = domains.get(domain)
-            known += [v for v in pack.holder_identifiers(pack.load_record(record)) if v]
-        except (KeyError, ValidationError):
-            continue
-    return known
-
-
 def _renew_sql(o: SummaryOwner) -> str:
     """A heartbeat: the claim's updated_at moved on, only while this run holds it."""
     return f"""
@@ -904,9 +788,6 @@ WHERE {o.key} = %({o.key})s
   AND updated_at = %(claim)s
 RETURNING updated_at
 """
-
-
-_RENEW_SUMMARY = _renew_sql(PATIENTS)
 
 
 class SummaryHeartbeat:
@@ -922,11 +803,11 @@ class SummaryHeartbeat:
 
     def __init__(
         self,
+        owner: SummaryOwner,
         owner_id: str,
         claim: datetime,
         *,
         every: float | None = None,
-        owner: SummaryOwner = PATIENTS,
     ):
         self.owner, self.owner_id, self.claim = owner, owner_id, claim
         self.every = SUMMARY_HEARTBEAT_S if every is None else every
@@ -975,7 +856,7 @@ def _next_claim(row) -> datetime | None:
 
 def run_summary(owner: SummaryOwner, owner_id: str, claim: datetime) -> None:
     """
-    Background job: the summary of one patient or case, built by its pack
+    Background job: the summary of one case, built by its pack
     from the records of its processed documents. Only the overview is
     model-written, and it is shown only if it passes its check.
 
@@ -993,11 +874,6 @@ def run_summary(owner: SummaryOwner, owner_id: str, claim: datetime) -> None:
         next_claim = _build_summary(owner, owner_id, next_claim)
 
 
-def run_patient_summary(patient_id: str, claim: datetime) -> None:
-    """run_summary for a patient."""
-    run_summary(PATIENTS, patient_id, claim)
-
-
 def _build_summary(
     owner: SummaryOwner, owner_id: str, claim: datetime
 ) -> datetime | None:
@@ -1009,11 +885,11 @@ def _build_summary(
     logger.info(f"{owner.label} started", extra=_obs("summary_started", **ids))
     llm.forget_digests()  # a model may have been pulled again since the last run
     next_claim = None
-    beat = SummaryHeartbeat(owner_id, claim, owner=owner)
+    beat = SummaryHeartbeat(owner, owner_id, claim)
     conn = get_db_connection()
     try:
         with beat:  # renewed while the summary is built
-            summary = owner.pack(conn, owner_id).summary
+            summary = owner.pack().summary
             inputs = summary.load_inputs(conn, owner_id)
             result = summary.build(inputs, now=datetime.now(timezone.utc))
         if result.overview.outcome != "shown":

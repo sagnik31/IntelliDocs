@@ -1124,7 +1124,7 @@
           }
         },
         {
-          "name": "Generate Patient Summary (Internal)",
+          "name": "Generate Summary (Internal)",
           "id": "b341ee57-fed9-4e3e-86bd-ede26bd273ad",
           "request": {
             "method": "POST",
@@ -1142,7 +1142,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patient_id\": \"\"\n}",
+              "raw": "{\n  \"domain\": \"medical\",\n  \"owner_id\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1150,13 +1150,13 @@
               }
             },
             "url": {
-              "raw": "{{ai_service_url}}/internal/generate-patient-summary",
+              "raw": "{{ai_service_url}}/internal/generate-summary",
               "host": [
                 "{{ai_service_url}}"
               ],
               "path": [
                 "internal",
-                "generate-patient-summary"
+                "generate-summary"
               ]
             }
           }

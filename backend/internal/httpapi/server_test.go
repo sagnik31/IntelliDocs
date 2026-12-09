@@ -224,7 +224,7 @@ func TestDeleteRebuildsThePatientsSummary(t *testing.T) {
 		t.Fatalf("status = %d, want 204", rec.Code)
 	}
 	calls := e.ai.received()
-	if len(calls) != 1 || calls[0].Path != "/internal/generate-patient-summary" || calls[0].Body["patient_id"] != p.ID {
+	if len(calls) != 1 || calls[0].Path != "/internal/generate-summary" || calls[0].Body["owner_id"] != p.ID {
 		t.Errorf("AI calls = %+v, want one summary rebuild for %s", calls, p.ID)
 	}
 }

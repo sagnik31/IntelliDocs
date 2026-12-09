@@ -411,13 +411,21 @@ func (s *Server) handleGeneratePatientSummary(w http.ResponseWriter, r *http.Req
 // A case's document has no patient, and its case no summary: nothing is
 // asked for then.
 func (s *Server) requestPatientSummary(r *http.Request, patientID string) error {
-	if patientID == "" {
+	return s.requestSummary(r, "medical", patientID)
+}
+
+// requestSummary asks the AI service to (re)build the summary of one case
+// of the pack `domain` (a patient is the medical pack's), by
+// requestPatientSummary's rules. The service serves every pack at one
+// route and finds where the pack keeps its summaries.
+func (s *Server) requestSummary(r *http.Request, domain, ownerID string) error {
+	if ownerID == "" {
 		return nil
 	}
-	err := s.callInsightsService(r.Context(), "/internal/generate-patient-summary",
-		map[string]string{"patient_id": patientID})
+	err := s.callInsightsService(r.Context(), "/internal/generate-summary",
+		map[string]string{"domain": domain, "owner_id": ownerID})
 	if err != nil {
-		return fmt.Errorf("patient summary: %w", err)
+		return fmt.Errorf("%s summary: %w", domain, err)
 	}
 	return nil
 }
@@ -426,7 +434,7 @@ func (s *Server) requestPatientSummary(r *http.Request, patientID string) error 
 // to be rebuilt, as requestPatientSummary and requestCaseSummary do.
 func (s *Server) requestSummaryOf(r *http.Request, doc *db.Document) error {
 	if doc.CaseID != nil {
-		return s.requestCaseSummary(r, *doc.CaseID)
+		return s.requestCaseSummary(r, doc.Domain, *doc.CaseID)
 	}
 	return s.requestPatientSummary(r, doc.PatientID)
 }

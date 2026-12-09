@@ -756,7 +756,7 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 	if doc.CaseID != nil {
 		summary, err := s.db.GetCaseSummary(r.Context(), callerOrg(r.Context()), *doc.CaseID)
 		if err == nil && summary.Status != nil {
-			if err := s.requestCaseSummary(r, *doc.CaseID); err != nil {
+			if err := s.requestCaseSummary(r, doc.Domain, *doc.CaseID); err != nil {
 				log.Printf("could not rebuild the summary after deleting document %s: %v", docID, err)
 			}
 		}

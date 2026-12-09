@@ -259,9 +259,9 @@ def case_summary(db, case_id):
 
 
 def build(case_id):
-    claim = service.claim_summary(service.CASES, case_id)
+    claim = service.claim_summary(service.owner_of("finance"), case_id)
     assert claim is not None
-    service.run_summary(service.CASES, case_id, claim)
+    service.run_summary(service.owner_of("finance"), case_id, claim)
 
 
 @pytest.mark.db
@@ -316,7 +316,7 @@ def test_deleting_a_document_or_the_folder_clears_its_summary(db, model_client):
     with db.cursor() as cur:
         cur.execute("UPDATE cases SET deleted_at = NOW() WHERE id = %s", (folder,))
     assert case_summary(db, folder)[:2] == (None, "completed")
-    assert service.claim_summary(service.CASES, folder) is None
+    assert service.claim_summary(service.owner_of("finance"), folder) is None
 
 
 @pytest.mark.db
@@ -328,10 +328,14 @@ def test_a_case_summary_request_is_queued_behind_a_live_run(db, monkeypatch):
     client = TestClient(service.app)
     headers = {"X-Internal-Token": TOKEN}
     first = client.post(
-        "/internal/generate-case-summary", json={"case_id": folder}, headers=headers
+        "/internal/generate-summary",
+        json={"domain": "finance", "owner_id": folder},
+        headers=headers,
     )
     second = client.post(
-        "/internal/generate-case-summary", json={"case_id": folder}, headers=headers
+        "/internal/generate-summary",
+        json={"domain": "finance", "owner_id": folder},
+        headers=headers,
     )
     assert first.json() == {"status": "accepted"}
     assert second.json() == {"status": "queued"}
@@ -345,5 +349,5 @@ def test_a_case_summary_failure_is_masked_with_the_printed_parties(db):
     add_invoice(db, folder, "i02")
     vendor = answer_key("i02").vendor.printed.name.text
     with db.cursor() as cur:
-        known = service._case_summary_identifiers(cur, folder)
+        known = service.owner_of("finance").identifiers(cur, folder)
     assert vendor in known

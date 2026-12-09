@@ -80,7 +80,7 @@ def test_a_document_gone_meanwhile_is_not_found(client, monkeypatch, path):
     [
         ("/internal/generate-insights", {"document_id": "doc-1"}),
         ("/internal/reprocess-document", {"document_id": "doc-1"}),
-        ("/internal/generate-patient-summary", {"patient_id": "patient-1"}),
+        ("/internal/generate-summary", {"domain": "medical", "owner_id": "patient-1"}),
     ],
 )
 @pytest.mark.parametrize(

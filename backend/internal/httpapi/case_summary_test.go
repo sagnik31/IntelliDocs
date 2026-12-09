@@ -31,7 +31,7 @@ func TestAFoldersSummaryIsReadAskedForAndPrinted(t *testing.T) {
 	}
 	calls := e.ai.received()
 	last := calls[len(calls)-1]
-	if last.Path != "/internal/generate-case-summary" || last.Body["case_id"] != c.ID {
+	if last.Path != "/internal/generate-summary" || last.Body["owner_id"] != c.ID || last.Body["domain"] != "finance" {
 		t.Errorf("AI call = %+v", last)
 	}
 	events := e.store.newEvents(before)
@@ -112,7 +112,7 @@ func TestDeletingAFoldersDocumentRebuildsItsSummary(t *testing.T) {
 		t.Fatalf("delete = %d", rec.Code)
 	}
 	calls := e.ai.received()[n:]
-	if len(calls) != 1 || calls[0].Path != "/internal/generate-case-summary" || calls[0].Body["case_id"] != c.ID {
+	if len(calls) != 1 || calls[0].Path != "/internal/generate-summary" || calls[0].Body["owner_id"] != c.ID || calls[0].Body["domain"] != "finance" {
 		t.Errorf("AI calls = %+v", calls)
 	}
 }
