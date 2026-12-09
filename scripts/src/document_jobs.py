@@ -597,9 +597,9 @@ def expectation(cur, document_id: str):
     What the pack's checks expect of a document uploaded to no case: a
     person's placement (a move by hand, or a hint applied) its folder's
     details, a hint not yet applied the hinted folder's, and nothing for a
-    document filed by its printed name. A medical document moved into a
-    patient's folder is so checked against that patient, as one uploaded
-    "for" them is.
+    document filed by its printed name. A document moved into a case's
+    folder is so checked against that folder's details, as one uploaded
+    "for" it is.
     See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
     """
     cur.execute(
