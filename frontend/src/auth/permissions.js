@@ -38,7 +38,7 @@ export function staffPageShown(user, desktop) {
 // Where a logged-in user starts: clinicians at the patient list, admins at
 // the staff page.
 export function homePath(user) {
-  if (can(user, PERM.patientRead)) return "/patients";
+  if (can(user, PERM.documentRead)) return "/documents";
   if (can(user, PERM.staffManage)) return "/admin/staff";
   return "/account";
 }

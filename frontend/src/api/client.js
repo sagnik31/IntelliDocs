@@ -243,6 +243,56 @@ export function fetchFolders({ kind = "", domain = "" } = {}) {
   return apiRequest(`/folders${s ? `?${s}` : ""}`);
 }
 
+// One folder with its details and the names it files by.
+export function fetchFolder(id) {
+  return apiRequest(`/folders/${enc(id)}`);
+}
+
+// A custom folder ({ name }) or a patient's or vendor's ({ domain, name,
+// details }).
+export function createFolder(folder) {
+  return apiRequest("/folders", { method: "POST", json: folder });
+}
+
+// { name } or { details }, one at a time.
+export function updateFolder(id, change) {
+  return apiRequest(`/folders/${enc(id)}`, { method: "PATCH", json: change });
+}
+
+export function deleteFolder(id) {
+  return apiRequest(`/folders/${enc(id)}`, { method: "DELETE" });
+}
+
+export function addFolderName(id, name) {
+  return apiRequest(`/folders/${enc(id)}/names`, { method: "POST", json: { name } });
+}
+
+export function removeFolderName(id, key) {
+  return apiRequest(`/folders/${enc(id)}/names/${enc(key)}`, { method: "DELETE" });
+}
+
+export function labelDocuments(folderId, documentIds) {
+  return apiRequest(`/folders/${enc(folderId)}/documents`, { method: "POST", json: { document_ids: documentIds } });
+}
+
+export function unlabelDocument(folderId, documentId) {
+  return apiRequest(`/folders/${enc(folderId)}/documents/${enc(documentId)}`, { method: "DELETE" });
+}
+
+export function mergeFolder(id, into) {
+  return apiRequest(`/folders/${enc(id)}/merge`, { method: "POST", json: { into } });
+}
+
+// { name, document_ids, keys }: a new folder with those documents and names.
+export function splitFolder(id, split) {
+  return apiRequest(`/folders/${enc(id)}/split`, { method: "POST", json: split });
+}
+
+// A person puts a document into a patient's or vendor's folder.
+export function moveDocument(documentId, folderId) {
+  return apiRequest(`/documents/${enc(documentId)}/move`, { method: "POST", json: { folder_id: folderId } });
+}
+
 // A document's decision trail, oldest first: { decisions: [...] }.
 export function fetchDecisions(documentId) {
   return apiRequest(`/documents/${enc(documentId)}/decisions`);

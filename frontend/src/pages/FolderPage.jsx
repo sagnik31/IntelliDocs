@@ -1,236 +1,316 @@
 // src/pages/FolderPage.jsx
+//
+// One folder: its name, kind and domain; an entity folder's details and the
+// names it files documents by, each editable; its documents (the documents
+// table, scoped); and what a person can do to it (rename, add a name,
+// merge, split, delete), each in a dialog that says what will happen. A
+// link to a patient's or invoice folder of the old kind finds no folder
+// here, and says where those records are. See
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import {
-  deleteCase,
-  deleteDocument,
-  fetchCase,
-  fetchCaseDocuments,
-  isTransient,
-  pollDelay,
-  reprocessDocument,
-} from "../api/client.js";
+import { fetchDocuments, fetchFolder, fetchFolders, removeFolderName } from "../api/client.js";
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
-import ChatPanel from "../components/ChatPanel.jsx";
-import ExportButton from "../components/ExportButton.jsx";
-import { deleteFolderDocumentQuestion, deleteFolderQuestion } from "../record/cases.js";
-import { statusLabel } from "../record/review.js";
-import { progressLine } from "../record/uploads.js";
+import DocumentsTable from "../components/DocumentsTable.jsx";
+import {
+  AddNameDialog,
+  DeleteDialog,
+  DetailsDialog,
+  MergeDialog,
+  RenameDialog,
+  SplitDialog,
+} from "../components/FolderDialogs.jsx";
+import { anyProcessing, nextPageSearch } from "../record/documents.js";
+import { CUSTOM, ENTITY, SYSTEM, entityWord, folderActions, folderLink, kindWord, shownDetails } from "../record/folders.js";
+import { UPLOADED_EVENT } from "../shell/UploadDialog.jsx";
+import { DomainBadge } from "../ui/Badge.jsx";
+import Button from "../ui/Button.jsx";
+import { Card, Notice, PageHeader, Skeleton } from "../ui/Card.jsx";
+import Menu from "../ui/Menu.jsx";
 
-const BADGE_CLASSES = {
-  not_started: "bg-sunken text-muted",
-  processing: "bg-warning-soft text-warning",
-  checks_passed: "bg-info-soft text-info",
-  verified: "bg-success-soft text-success",
-  needs_review: "bg-warning-soft text-warning",
-  failed: "bg-danger-soft text-danger",
-};
+const POLL_MS = 4000;
 
-// Processing starts at upload, so a new document may briefly have no job yet.
-const isPending = (doc) => doc.insight_status === "processing" || doc.insight_status === "not_started";
+function SideCard({ folder, canWrite, onEdit, onAddName, onRemoved, onError }) {
+  const details = shownDetails(folder);
+  const [removing, setRemoving] = useState("");
+  async function remove(key) {
+    setRemoving(key);
+    onError(null);
+    try {
+      await removeFolderName(folder.id, key);
+      onRemoved();
+    } catch (err) {
+      onError(err);
+    } finally {
+      setRemoving("");
+    }
+  }
+  return (
+    <Card className="flex flex-col gap-4 text-sm">
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-semibold text-fg">Details</h2>
+          {canWrite && (
+            <Button size="sm" onClick={onEdit}>
+              Edit
+            </Button>
+          )}
+        </div>
+        {details.length === 0 ? (
+          <p className="text-muted">
+            None recorded. {folder.domain === "medical" ? "With an MRN, the patient-match check compares the ID printed on each document." : ""}
+          </p>
+        ) : (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            {details.map((d) => (
+              <React.Fragment key={d.label}>
+                <dt className="text-muted">{d.label}</dt>
+                <dd className={`min-w-0 break-words text-fg${d.id ? " font-mono" : ""}`}>{d.value}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
+        )}
+      </div>
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-semibold text-fg">Files documents named</h2>
+          {canWrite && (
+            <Button size="sm" onClick={onAddName}>
+              Add a name
+            </Button>
+          )}
+        </div>
+        {folder.names.length === 0 ? (
+          <p className="text-muted">No name: only documents you move here are filed here.</p>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {folder.names.map((n) => (
+              <li key={n.key} className="flex items-center justify-between gap-2">
+                <span className="text-fg">{n.name}</span>
+                {canWrite && (
+                  <Button size="sm" variant="quiet" loading={removing === n.key} onClick={() => remove(n.key)} aria-label={`Stop filing documents named ${n.name}`}>
+                    Remove
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Card>
+  );
+}
 
-// One folder of invoices: upload several at once or by dropping them,
-// follow each one's progress, try a failed one again, open, delete; and
-// delete the folder. Each invoice is read by the finance pack, which also
-// compares it with the folder's other invoices for duplicates.
 function FolderPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [folder, setFolder] = useState(null);
-  const [documents, setDocuments] = useState(null); // null: not loaded yet
-  const [listError, setListError] = useState(null);
-  const deleted = useRef(new Set());
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(null);
+  const [missing, setMissing] = useState(false);
+  const [entries, setEntries] = useState(null);
+  const [next, setNext] = useState(null);
+  const [siblings, setSiblings] = useState([]);
   const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const [dialog, setDialog] = useState("");
+  const shown = useRef(id);
+  shown.current = id;
+  const search = `?folder=${encodeURIComponent(id)}`;
 
-  const showDocuments = useCallback((list) => {
-    setDocuments((list ?? []).filter((d) => !deleted.current.has(d.id)));
-    setListError(null);
-  }, []);
-
-  const loadDocuments = useCallback(async () => {
+  const loadFolder = useCallback(async () => {
     try {
-      showDocuments(await fetchCaseDocuments(id));
-    } catch (err) {
-      setListError(err);
-    }
-  }, [id, showDocuments]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setLoadError(null);
-    fetchCase(id)
-      .then(async (f) => {
-        if (cancelled) return;
-        setFolder(f);
-        await loadDocuments();
-      })
-      .catch((err) => !cancelled && setLoadError(err))
-      .finally(() => !cancelled && setLoading(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [id, loadDocuments]);
-
-  // Refresh quietly while any document is still being processed, as the
-  // patient page does.
-  const [polls, setPolls] = useState(0);
-  const pending = (documents ?? []).some(isPending) || (listError !== null && isTransient(listError));
-  useEffect(() => {
-    if (!pending) return;
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      try {
-        const data = await fetchCaseDocuments(id, { background: true });
-        if (!cancelled) showDocuments(data);
-      } catch (err) {
-        if (!isTransient(err)) {
-          if (!cancelled) setListError(err);
-          return;
-        }
+      const f = await fetchFolder(id);
+      if (shown.current !== id) return;
+      setFolder(f);
+      setMissing(false);
+      if (f.kind !== SYSTEM) {
+        fetchFolders({ kind: f.kind, domain: f.domain || "" })
+          .then((list) => shown.current === id && setSiblings(Array.isArray(list) ? list : []))
+          .catch(() => {});
       }
-      if (!cancelled) setPolls((n) => n + 1);
-    }, pollDelay(polls));
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [id, pending, polls, showDocuments]);
+    } catch (err) {
+      if (shown.current !== id) return;
+      if (err?.status === 404 || err?.status === 400) setMissing(true);
+      else setError(err);
+    }
+  }, [id]);
 
-  async function handleTryAgain(doc) {
+  const loadDocuments = useCallback(
+    async (background = false) => {
+      try {
+        const data = await fetchDocuments(search, { background });
+        if (shown.current !== id) return;
+        setEntries(data.documents);
+        setNext(nextPageSearch(search, data));
+      } catch (err) {
+        if (!background && shown.current === id && err?.status !== 400) setError(err);
+      }
+    },
+    [id, search]
+  );
+
+  useEffect(() => {
+    setFolder(null);
+    setEntries(null);
+    setMissing(false);
     setError(null);
+    setDialog("");
+    loadFolder();
+    loadDocuments();
+  }, [loadFolder, loadDocuments]);
+
+  useEffect(() => {
+    if (!anyProcessing(entries)) return undefined;
+    const t = setTimeout(() => loadDocuments(true), POLL_MS);
+    return () => clearTimeout(t);
+  }, [entries, loadDocuments]);
+
+  useEffect(() => {
+    const again = () => loadDocuments(true);
+    window.addEventListener(UPLOADED_EVENT, again);
+    return () => window.removeEventListener(UPLOADED_EVENT, again);
+  }, [loadDocuments]);
+
+  async function loadOlder() {
     try {
-      await reprocessDocument(doc.id);
-      setPolls(0);
-      await loadDocuments();
+      const data = await fetchDocuments(next);
+      setEntries((prev) => [...(prev || []), ...data.documents]);
+      setNext(nextPageSearch(search, data));
     } catch (err) {
       setError(err);
     }
   }
 
-  async function handleDelete(doc) {
-    if (!window.confirm(deleteFolderDocumentQuestion(doc))) return;
-    setError(null);
-    try {
-      await deleteDocument(doc.id);
-      deleted.current.add(doc.id);
-      setDocuments((docs) => docs.filter((d) => d.id !== doc.id));
-    } catch (err) {
-      setError(err);
-    }
-  }
-
-  async function handleDeleteFolder() {
-    if (!window.confirm(deleteFolderQuestion(folder, documents?.length ?? 0))) return;
-    setError(null);
-    try {
-      await deleteCase(id);
-      navigate("/folders", { replace: true });
-    } catch (err) {
-      setError(err);
-    }
-  }
-
-  if (loading) return <p className="text-sm text-muted">Loading folder...</p>;
-  if (loadError) {
+  if (missing) {
     return (
-      <div className="bg-surface rounded-lg border border-line shadow-card p-6">
-        <ApiErrorNotice error={loadError} backTo="/folders" backLabel="Back to folders" />
+      <div className="flex flex-col gap-4">
+        <PageHeader title="Folder not found" />
+        <Notice title="There is no such folder">
+          It may have been merged into another or deleted. A patient or invoice folder of the old kind isn&apos;t a folder here: its records stay where they
+          were until the database is reset.{" "}
+          <Link to="/folders" className="text-link underline">
+            All folders
+          </Link>
+        </Notice>
+      </div>
+    );
+  }
+  if (!folder) {
+    return (
+      <div className="flex flex-col gap-4">
+        <ApiErrorNotice error={error} />
+        {!error && (
+          <Card>
+            <Skeleton className="h-6 w-1/3" />
+            <Skeleton className="mt-3 h-4 w-1/2" />
+          </Card>
+        )}
       </div>
     );
   }
 
+  const counted = { ...folder, documents: entries ? entries.length : 0 };
+  const allowed = folderActions(counted);
+  const canWrite = can(user, PERM.folderWrite);
+  const canDelete = can(user, PERM.folderDelete);
+  const items = [];
+  if (canWrite && allowed.rename) items.push({ label: "Rename…", onSelect: () => setDialog("rename") });
+  if (canWrite && allowed.names) items.push({ label: "Add a name…", onSelect: () => setDialog("name") });
+  if (canWrite && allowed.merge) items.push({ label: "Merge into…", onSelect: () => setDialog("merge") });
+  if (canWrite && allowed.split) items.push({ label: "Split…", onSelect: () => setDialog("split") });
+  if (canDelete && (allowed.delete || allowed.deleteBlocked)) {
+    items.push({ label: allowed.delete ? "Delete…" : "Delete (empty it first)", danger: true, disabled: !allowed.delete, onSelect: () => setDialog("delete") });
+  }
+  const done = () => {
+    setDialog("");
+    loadFolder();
+    loadDocuments(true);
+  };
+  const subtitle =
+    folder.kind === ENTITY
+      ? `Documents whose printed ${entityWord(folder.domain)} has one of this folder's names are filed here.`
+      : folder.kind === CUSTOM
+        ? "A label: each document here is also filed in its own patient's or vendor's folder."
+        : folder.system_key === "unassigned"
+          ? "No name could be read to file these documents. Move each into its folder."
+          : "Documents no pack reads. They are kept with their pages.";
+
   return (
-    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <h1 className="text-xl font-semibold">{folder.name}</h1>
-          <p className="text-sm text-faint">Invoices and receipts</p>
+    <div className="flex flex-col gap-4">
+      <Link to="/folders" className="text-sm text-link hover:underline">
+        ← All folders
+      </Link>
+      <PageHeader title={folder.name} subtitle={subtitle} actions={items.length > 0 && <Menu label="Actions" items={items} />}>
+        <div className="mt-2 flex items-center gap-2 text-sm text-muted">
+          <span>{kindWord(folder)}</span>
+          {folder.domain && <DomainBadge domain={folder.domain} />}
         </div>
-        <div className="flex items-center gap-4">
-          {can(user, PERM.documentRead) && <ExportButton owner={{ caseId: id }} />}
-          {can(user, PERM.caseDelete) && (
-            <button onClick={handleDeleteFolder} className="text-danger hover:underline text-sm font-medium">
-              Delete folder
-            </button>
+      </PageHeader>
+      <div className="flex flex-col gap-2">
+        <ApiErrorNotice error={error} />
+        <ApiErrorNotice error={actionError} />
+      </div>
+      <div className={folder.kind === ENTITY ? "grid gap-4 lg:grid-cols-[1fr_18rem]" : ""}>
+        <Card padded={false} className="min-w-0">
+          <div className="border-b border-line px-4 py-3">
+            <h2 className="font-semibold text-fg">Documents</h2>
+          </div>
+          <DocumentsTable
+            caption={`Documents in ${folder.name}`}
+            entries={entries}
+            loading={!entries && !error}
+            empty={folder.kind === CUSTOM ? "No document has this label yet. Add one from a document's row: More, then Add to custom folders." : "No documents here."}
+            onChanged={() => {
+              loadDocuments(true);
+              loadFolder();
+            }}
+            onError={setActionError}
+            inCustom={folder.kind === CUSTOM ? folder.id : ""}
+            hideFolder={folder.kind !== CUSTOM}
+          />
+          {entries && next && (
+            <div className="px-4 py-3">
+              <Button size="sm" onClick={loadOlder}>
+                Older documents
+              </Button>
+            </div>
           )}
-        </div>
+        </Card>
+        {folder.kind === ENTITY && (
+          <SideCard
+            folder={folder}
+            canWrite={canWrite}
+            onEdit={() => setDialog("details")}
+            onAddName={() => setDialog("name")}
+            onRemoved={loadFolder}
+            onError={setActionError}
+          />
+        )}
       </div>
-      <ApiErrorNotice error={error} />
-
-      <p className="mb-4 text-xs text-muted">
-        New invoices are uploaded with the Upload button at the top, and filed by the vendor printed on them.
-      </p>
-
-      <h2 className="text-sm font-semibold text-fg mb-2">Documents</h2>
-      <ApiErrorNotice error={listError} />
-      {documents === null ? (
-        !listError && <p className="text-sm text-faint">Loading documents...</p>
-      ) : documents.length === 0 ? (
-        <p className="text-sm text-faint">No documents in this folder yet.</p>
-      ) : (
-        <ul className="space-y-2">
-          {documents.map((doc) => {
-            const status = doc.insight_status || "not_started";
-            const mine = doc.uploaded_by === user.id;
-            return (
-              <li key={doc.id} className="flex items-center justify-between text-sm border rounded-md px-3 py-2">
-                <div className="flex flex-col">
-                  <span className="font-medium text-fg">{doc.original_name}</span>
-                  <span className="text-xs text-faint">
-                    {new Date(doc.uploaded_at).toLocaleString()}
-                    {doc.uploaded_by_name && <> · uploaded by {mine ? "you" : doc.uploaded_by_name}</>}
-                    {doc.duplicate_of && <> · same file as an earlier upload</>}
-                  </span>
-                  {progressLine(doc) && <span className="text-xs text-warning">{progressLine(doc)}...</span>}
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${BADGE_CLASSES[status] || BADGE_CLASSES.not_started}`}>
-                    {statusLabel(status)}
-                  </span>
-                  {status === "failed" && can(user, PERM.documentReprocess) && (
-                    <button onClick={() => handleTryAgain(doc)} className="text-link hover:underline text-xs font-medium">
-                      Try again
-                    </button>
-                  )}
-                  <Link to={`/insights/${doc.id}`} className="text-link hover:underline text-xs font-medium">
-                    Open
-                  </Link>
-                  {can(user, PERM.documentDelete) && (
-                    <button onClick={() => handleDelete(doc)} className="text-danger hover:underline text-xs font-medium">
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+      {dialog === "rename" && <RenameDialog folder={folder} onClose={() => setDialog("")} onDone={done} />}
+      {dialog === "name" && <AddNameDialog folder={folder} onClose={() => setDialog("")} onDone={done} />}
+      {dialog === "details" && <DetailsDialog folder={folder} onClose={() => setDialog("")} onDone={done} />}
+      {dialog === "merge" && (
+        <MergeDialog
+          folder={counted}
+          folders={siblings}
+          names={folder.names.length}
+          onClose={() => setDialog("")}
+          onDone={(effect) => (effect?.folder_id ? navigate(folderLink(effect.folder_id)) : navigate("/folders"))}
+        />
       )}
-
-      {can(user, PERM.summaryRead) && (
-        <div className="mt-8 pt-6 border-t">
-          <Link
-            to={`/folders/${id}/summary`}
-            className="block w-full text-center px-4 py-2 bg-primary text-on-primary rounded-md font-medium hover:bg-primary-hover transition-colors"
-          >
-            Folder summary
-          </Link>
-        </div>
+      {dialog === "split" && (
+        <SplitDialog
+          folder={folder}
+          documents={entries}
+          names={folder.names}
+          onClose={() => setDialog("")}
+          onDone={(out) => (out?.folder?.id ? navigate(folderLink(out.folder.id)) : done())}
+        />
       )}
-
-      {folder && can(user, PERM.documentRead) && <ChatPanel key={id} owner={{ caseId: id }} />}
-
-      <div className="mt-6">
-        <Link to="/folders" className="text-link hover:underline text-sm font-medium">
-          ← Back to folders
-        </Link>
-      </div>
+      {dialog === "delete" && <DeleteDialog folder={counted} onClose={() => setDialog("")} onDone={() => navigate("/folders")} />}
     </div>
   );
 }

@@ -4,14 +4,14 @@ import { activeItem, footerItems, navItems } from "./nav.js";
 
 const reviewer = {
   full_name: "Dev Reviewer",
-  permissions: ["patient.read", "case.read", "document.read", "summary.read", "runs.read", "audit.read"],
+  permissions: ["folder.read", "document.read", "summary.read", "runs.read", "audit.read"],
 };
 const admin = { full_name: "Admin", permissions: ["staff.manage", "audit.read"] };
 
 test("items follow the permissions", () => {
   assert.deepEqual(
     navItems(reviewer, false).map((i) => i.id),
-    ["documents", "attention", "patients", "folders", "runs", "audit"]
+    ["documents", "attention", "folders", "runs", "audit"]
   );
   assert.deepEqual(
     navItems(admin, false).map((i) => i.id),
@@ -37,12 +37,12 @@ test("the active item covers nested pages", () => {
   const items = navItems(reviewer, false);
   assert.equal(activeItem(items, "/documents"), "documents");
   assert.equal(activeItem(items, "/insights/abc"), "documents");
-  assert.equal(activeItem(items, "/patients/1/summary"), "patients");
+  assert.equal(activeItem(items, "/patients/1/summary"), "folders");
   assert.equal(activeItem(items, "/folders/2"), "folders");
   assert.equal(activeItem(items, "/admin/runs/9"), "runs");
   assert.equal(activeItem(items, "/admin/audit"), "audit");
   assert.equal(activeItem(items, "/elsewhere"), "");
-  assert.equal(activeItem(items, "/patientsX"), "");
+  assert.equal(activeItem(items, "/foldersX"), "");
 });
 
 test("the attention filter is its own item", () => {

@@ -180,7 +180,7 @@ test("the Needs you tab counts each part", () => {
 
 test("a document uploaded to no case shows its folder, or why it has none, and its kind", () => {
   const base = { patient_id: null, case_id: null, domain: "" };
-  assert.deepEqual(entryOwner({ ...base, folder_id: "f", folder_name: "Asha Rao" }), { to: null, name: "Asha Rao", detail: "" });
+  assert.deepEqual(entryOwner({ ...base, folder_id: "f", folder_name: "Asha Rao" }), { to: "/folders/f", name: "Asha Rao", detail: "" });
   assert.equal(entryOwner({ ...base, route_outcome: "undecided" }).name, "Not filed: choose its domain");
   assert.equal(entryOwner({ ...base }).name, "Not filed yet");
   assert.equal(entryType({ ...base, route_outcome: "mixed" }), "Kind not chosen");

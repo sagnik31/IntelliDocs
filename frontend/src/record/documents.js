@@ -112,11 +112,11 @@ export function needsTabs(counts) {
 
 // Who or what a document belongs to, as the list shows it: its patient
 // (with the MRN), its case, or the app-made folder it is filed in, and
-// where that opens (null where there is no page for it yet). A document
-// not filed yet says why.
+// where that opens (null where there is no page for it). A document not
+// filed yet says why.
 export function entryOwner(entry) {
   if (!entry.patient_id && !entry.case_id) {
-    if (entry.folder_id) return { to: null, name: entry.folder_name || "Folder", detail: "" };
+    if (entry.folder_id) return { to: `/folders/${encodeURIComponent(entry.folder_id)}`, name: entry.folder_name || "Folder", detail: "" };
     const waiting = entry.route_outcome === "undecided" || entry.route_outcome === "mixed";
     return { to: null, name: waiting ? "Not filed: choose its domain" : "Not filed yet", detail: "" };
   }

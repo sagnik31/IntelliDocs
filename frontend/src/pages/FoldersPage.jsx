@@ -1,124 +1,143 @@
 // src/pages/FoldersPage.jsx
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { createCase, fetchCases } from "../api/client.js";
+//
+// The organisation's folders, in groups: patients and vendors (filed into
+// by their names), custom folders (labels), and Unassigned and Other
+// documents when they hold anything. Each shows how many documents it
+// holds and how many need attention. Search by name, and make a new
+// folder. See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { fetchFolders } from "../api/client.js";
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
-import { FINANCE, MAX_CASE_NAME, checkCaseName, folderCounts } from "../record/cases.js";
+import { NewFolderDialog } from "../components/FolderDialogs.jsx";
+import { folderLink, groupFolders, shownDetails } from "../record/folders.js";
+import { UPLOADED_EVENT } from "../shell/UploadDialog.jsx";
+import { Badge } from "../ui/Badge.jsx";
+import Button from "../ui/Button.jsx";
+import { Card, EmptyState, PageHeader, Skeleton } from "../ui/Card.jsx";
+import { Input } from "../ui/Field.jsx";
+import Icon from "../ui/Icon.jsx";
 
-// The organisation's folders of invoices and receipts: open one, or add
-// one. A folder is a case of the finance pack (docs/adr/0018-domain-packs.md).
+const GROUP_HINTS = {
+  patients: "Medical documents are filed by the patient's printed name.",
+  vendors: "Invoices are filed by the vendor's printed name.",
+  custom: "Labels you put on documents of any kind.",
+  system: "Documents no name could file, and documents no pack reads.",
+};
+
+function FolderRow({ folder }) {
+  const details = shownDetails(folder);
+  return (
+    <li>
+      <Link to={folderLink(folder.id)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-subtle">
+        <Icon name="folder" className="h-4 w-4 shrink-0 text-faint" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium text-fg">{folder.name}</span>
+          {details.length > 0 && <span className="block truncate text-xs text-faint">{details.map((d) => d.value).join(" · ")}</span>}
+        </span>
+        {folder.attention > 0 && (
+          <Badge tone="warning" icon="flag" title="Documents that need attention">
+            {folder.attention}
+          </Badge>
+        )}
+        <span className="w-24 text-right text-sm text-muted">
+          {folder.documents || 0} {folder.documents === 1 ? "document" : "documents"}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function FoldersPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [folders, setFolders] = useState(null); // null: not loaded yet
+  const [params, setParams] = useSearchParams();
+  const q = params.get("q") || "";
+  const [folders, setFolders] = useState(null);
   const [error, setError] = useState(null);
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState("");
-  const [nameError, setNameError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [making, setMaking] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchCases(FINANCE)
-      .then((data) => !cancelled && setFolders(Array.isArray(data) ? data : []))
-      .catch((err) => !cancelled && setError(err));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function handleCreate(e) {
-    e.preventDefault();
-    const checked = checkCaseName(name);
-    setNameError(checked.error);
-    if (checked.error) return;
-    setSaving(true);
-    setError(null);
+  const load = useCallback(async () => {
     try {
-      const folder = await createCase(FINANCE, checked.name);
-      navigate(`/folders/${folder.id}`);
+      const list = await fetchFolders();
+      setFolders(Array.isArray(list) ? list : []);
+      setError(null);
     } catch (err) {
       setError(err);
-      setSaving(false);
     }
-  }
+  }, []);
 
+  useEffect(() => {
+    load();
+    window.addEventListener(UPLOADED_EVENT, load);
+    return () => window.removeEventListener(UPLOADED_EVENT, load);
+  }, [load]);
+
+  const groups = groupFolders(folders, q);
+  const canWrite = can(user, PERM.folderWrite);
   return (
-    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-semibold">Invoice folders</h1>
-        {can(user, PERM.caseWrite) && !adding && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="px-4 py-1.5 text-sm rounded-md bg-primary text-on-primary"
-          >
-            New folder
-          </button>
-        )}
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Folders"
+        subtitle="Patients, vendors and your own folders. Documents are filed into them as they are read."
+        actions={
+          canWrite && (
+            <Button variant="primary" icon="folder" onClick={() => setMaking(true)}>
+              New folder
+            </Button>
+          )
+        }
+      />
+      <div className="flex items-center gap-2">
+        <Input
+          type="search"
+          placeholder="Search folders"
+          aria-label="Search folders"
+          className="w-64"
+          value={q}
+          onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
+        />
       </div>
-      <p className="text-sm text-muted mb-4">
-        GST invoices and receipts, read and checked: every amount is worked out again by code, and anything
-        that doesn&apos;t add up goes to a person.
-      </p>
-
-      {adding && (
-        <form onSubmit={handleCreate} className="mb-6 border rounded-md p-4 flex flex-wrap items-start gap-3">
-          <label className="flex-1 min-w-[12rem] text-sm">
-            <span className="block text-fg mb-1">Folder name</span>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={MAX_CASE_NAME * 2}
-              aria-invalid={nameError !== ""}
-              className="w-full border rounded-md px-3 py-1.5 text-sm"
-              autoFocus
-            />
-            {nameError && <span className="block mt-1 text-xs text-danger">{nameError}</span>}
-          </label>
-          <div className="flex gap-2 pt-6">
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-1.5 text-sm rounded-md bg-primary text-on-primary disabled:opacity-60"
-            >
-              Create folder
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAdding(false);
-                setName("");
-                setNameError("");
-              }}
-              className="px-4 py-1.5 text-sm rounded-md border"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-
       <ApiErrorNotice error={error} />
-
-      {folders === null ? (
-        !error && <p className="text-sm text-muted">Loading folders...</p>
-      ) : folders.length === 0 ? (
-        <p className="text-sm text-faint">No folders yet.</p>
-      ) : (
-        <ul className="divide-y border rounded-md">
-          {folders.map((f) => (
-            <li key={f.id}>
-              <Link to={`/folders/${f.id}`} className="flex items-center justify-between px-3 py-2 text-sm hover:bg-subtle">
-                <span className="font-medium text-fg">{f.name}</span>
-                <span className={f.attention > 0 ? "text-warning" : "text-faint"}>{folderCounts(f)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {!folders && !error && (
+        <Card>
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="mt-3 h-4 w-2/3" />
+        </Card>
+      )}
+      {folders && groups.length === 0 && (
+        <Card>
+          <EmptyState icon="folder" title={q ? `No folder is named like "${q}".` : "No folders yet"}>
+            {q ? "" : "Upload documents with the Upload button: they are filed into folders as they are read."}
+          </EmptyState>
+        </Card>
+      )}
+      {groups.map((g) => (
+        <Card key={g.id} padded={false}>
+          <div className="border-b border-line px-4 py-3">
+            <h2 className="font-semibold text-fg">
+              {g.label} <span className="ml-1 text-sm font-normal text-muted">{g.folders.length}</span>
+            </h2>
+            <p className="text-xs text-muted">{GROUP_HINTS[g.id]}</p>
+          </div>
+          <ul className="divide-y divide-line">
+            {g.folders.map((f) => (
+              <FolderRow key={f.id} folder={f} />
+            ))}
+          </ul>
+        </Card>
+      ))}
+      {making && (
+        <NewFolderDialog
+          onClose={() => setMaking(false)}
+          onDone={(f) => {
+            setMaking(false);
+            if (f?.id) navigate(folderLink(f.id));
+            else load();
+          }}
+        />
       )}
     </div>
   );
