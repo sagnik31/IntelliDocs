@@ -261,6 +261,22 @@ CREATE TABLE folders (
 CREATE UNIQUE INDEX folders_org_system_key_idx ON folders (org_id, system_key) WHERE system_key IS NOT NULL;
 CREATE INDEX folders_org_kind_idx ON folders (org_id, kind, domain) WHERE deleted_at IS NULL;
 
+-- A patient's or a vendor's folder summary, built by the AI service
+-- through the folder's pack by the patient summary's rules: no row until
+-- one is first asked for; status 'processing' while a run holds the
+-- claim, whose result and failure are written only while updated_at still
+-- equals the claim it set; rerun_requested when a request arrives during a
+-- run. Custom and system folders have none. See
+-- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+CREATE TABLE folder_summaries (
+    folder_id       uuid PRIMARY KEY REFERENCES folders (id) ON DELETE CASCADE,
+    html            text,            -- the summary page, kept while a new one is built
+    status          text NOT NULL CHECK (status IN ('processing', 'completed', 'failed')),
+    error           text,            -- masked; set when status is failed
+    rerun_requested boolean NOT NULL DEFAULT false,
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
 -- The names an entity folder files documents by. key is the pack's match
 -- key of a name (case, spacing, punctuation, titles or company suffixes
 -- left out), so one key files into one folder; name is the name as printed
@@ -489,6 +505,48 @@ CREATE TRIGGER cases_deleted_clear_summary
     AFTER UPDATE OF deleted_at ON cases
     FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
     EXECUTE FUNCTION clear_summary_of_deleted_case();
+
+-- Deleting a document clears its folder's summary page, and so does moving
+-- a document into or out of a folder (a person's move, a merge or split,
+-- or filing again after a correction), in the same transaction: the page
+-- shows the documents' values. A build under way read them, so it builds
+-- once more. Deleting a folder clears its summary and stops a build under
+-- way, as for a patient (above). The API may not write folder_summaries,
+-- so the owner's functions do. See
+-- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+CREATE FUNCTION clear_folder_summary_of_document() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+    UPDATE public.folder_summaries
+    SET html = NULL, rerun_requested = (status = 'processing')
+    WHERE folder_id IN (OLD.folder_id, NEW.folder_id);
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER documents_deleted_clear_folder_summary
+    AFTER UPDATE OF deleted_at ON documents
+    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
+                       AND NEW.folder_id IS NOT NULL)
+    EXECUTE FUNCTION clear_folder_summary_of_document();
+CREATE TRIGGER documents_moved_clear_folder_summary
+    AFTER UPDATE OF folder_id ON documents
+    FOR EACH ROW WHEN (OLD.folder_id IS DISTINCT FROM NEW.folder_id)
+    EXECUTE FUNCTION clear_folder_summary_of_document();
+
+CREATE FUNCTION clear_summary_of_deleted_folder() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+    UPDATE public.folder_summaries
+    SET html = NULL, status = 'completed', error = NULL,
+        rerun_requested = false, updated_at = clock_timestamp()
+    WHERE folder_id = NEW.id;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER folders_deleted_clear_summary
+    AFTER UPDATE OF deleted_at ON folders
+    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
+    EXECUTE FUNCTION clear_summary_of_deleted_folder();
 
 -- -------------------------------------------------------------------
 -- Pipeline runs and steps: what produced what. See docs/adr/0006-durable-traceable-runs.md.

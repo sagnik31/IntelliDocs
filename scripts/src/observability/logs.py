@@ -96,6 +96,7 @@ LOG_FIELDS = frozenset(
         # The service's job lines (insights_service): ids and sizes only.
         "patient_id",
         "case_id",
+        "folder_id",
         "documents",
         "markdown_chars",
         "html_chars",

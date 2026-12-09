@@ -647,7 +647,7 @@ def generate_summary_endpoint(
     threadpool or it freezes the event loop.
     """
     try:
-        owner = owner_of(req.domain)
+        owner = requested_owner(req.domain, req.owner_id)
     except KeyError:
         raise HTTPException(status_code=422, detail="unknown domain") from None
     logger.info(
@@ -679,25 +679,81 @@ class SummaryOwner:
     key: str  # its owner's id column, also the documents' and the log's
     owners: str  # the owners' table
     label: str  # in log messages
+    folder: bool = False  # an entity folder of the pack's domain
 
     def pack(self):
         """The pack that builds this owner's summary."""
         return domains.get(self.domain)
 
+    @property
+    def only(self) -> str:
+        """What else an owner must be, beyond live (an owner row `p`)."""
+        if not self.folder:
+            return ""
+        return f" AND p.kind = 'entity' AND p.domain = '{self.domain}'"
+
     def identifiers(self, cur, owner_id: str) -> list[str]:
         """What a failure is masked with (the pack's CaseSummary.identifiers)."""
-        return self.pack().summary.identifiers(cur, owner_id)
+        s = self.pack().summary
+        if self.folder:
+            return s.folder_identifiers(cur, owner_id)
+        return s.identifiers(cur, owner_id)
+
+    def load_inputs(self, conn, owner_id: str) -> list:
+        """The owner's documents, as the pack's summary reads them."""
+        s = self.pack().summary
+        if self.folder:
+            return s.load_folder_inputs(conn, owner_id)
+        return s.load_inputs(conn, owner_id)
 
 
 def owner_of(domain: str) -> SummaryOwner:
-    """The summary owner of a pack; KeyError for an unknown one."""
+    """
+    The old model's summary owner of a pack (a patient, a case); KeyError
+    for an unknown one. It goes when the old model does.
+    """
     s = domains.get(domain).summary
     return SummaryOwner(domain, s.table, s.key, s.owners, s.label)
 
 
+def folder_owner(domain: str) -> SummaryOwner:
+    """
+    The summary owner of a pack's entity folders (a patient's, a vendor's):
+    every pack stores them in folder_summaries, keyed by the folder. A pack
+    without a summary has none: KeyError, as for an unknown pack. See
+    docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    if domains.get(domain).summary is None:
+        raise KeyError(domain)
+    return SummaryOwner(
+        domain, "folder_summaries", "folder_id", "folders", "folder summary", True
+    )
+
+
 def summary_owners() -> list[SummaryOwner]:
-    """Every pack's summary owner, in the registry's order."""
-    return [owner_of(name) for name in domains.names()]
+    """
+    Every summary owner: each pack's folders, then each pack's old-model
+    owner, in the registry's order.
+    """
+    names = [n for n in domains.names() if domains.get(n).summary is not None]
+    return [folder_owner(n) for n in names] + [owner_of(n) for n in names]
+
+
+def requested_owner(domain: str, owner_id: str) -> SummaryOwner:
+    """
+    The owner a summary request names: an entity folder of the pack's
+    domain when the id is a folder's, else the pack's old-model owner.
+    KeyError for an unknown pack.
+    """
+    owner = folder_owner(domain)
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM folders WHERE id = %s", (owner_id,))
+            is_folder = cur.fetchone() is not None
+    finally:
+        conn.close()
+    return owner if is_folder else owner_of(domain)
 
 
 # Whether a request may take the summary: no live run holds it, or the run
@@ -717,8 +773,8 @@ def _claim_sql(o: SummaryOwner) -> str:
     """
     return f"""
 INSERT INTO {o.table} AS s ({o.key}, status, updated_at)
-SELECT id, 'processing', NOW() FROM {o.owners}
-WHERE id = %({o.key})s AND deleted_at IS NULL
+SELECT id, 'processing', NOW() FROM {o.owners} p
+WHERE id = %({o.key})s AND deleted_at IS NULL{o.only}
 ON CONFLICT ({o.key}) DO UPDATE
 SET status = 'processing',
     error = NULL,
@@ -830,7 +886,7 @@ def _stale_sql(o: SummaryOwner) -> str:
     """
     return f"""
 SELECT s.{o.key} FROM {o.table} s
-JOIN {o.owners} p ON p.id = s.{o.key} AND p.deleted_at IS NULL
+JOIN {o.owners} p ON p.id = s.{o.key} AND p.deleted_at IS NULL{o.only}
 WHERE NOT EXISTS (
       SELECT 1 FROM jobs j JOIN documents o ON o.id = j.document_id
       WHERE o.{o.key} = s.{o.key} AND j.status IN ('queued', 'running'))
@@ -838,6 +894,8 @@ WHERE NOT EXISTS (
   -- A build whose claim expired was interrupted: build again, whether or not
   -- an input changed (the claim moved updated_at past every input).
   (s.status = 'processing' AND s.updated_at < NOW() - %(stale)s::interval)
+  -- A page cleared by a document moved into or out of the folder.
+  OR (s.status = 'completed' AND s.html IS NULL)
   OR (s.status <> 'processing' AND EXISTS (
       SELECT 1 FROM documents d LEFT JOIN insights i ON i.document_id = d.id
       LEFT JOIN document_records r ON r.document_id = d.id
@@ -1055,7 +1113,7 @@ def _build_summary(
     try:
         with beat:  # renewed while the summary is built
             summary = owner.pack().summary
-            inputs = summary.load_inputs(conn, owner_id)
+            inputs = owner.load_inputs(conn, owner_id)
             result = summary.build(inputs, now=datetime.now(timezone.utc))
         if result.overview.outcome != "shown":
             check = result.overview.check

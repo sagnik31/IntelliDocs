@@ -27,6 +27,12 @@ class PatientSummary:
     def load_inputs(self, conn, owner_id: str) -> list:
         return build.load_inputs(conn, owner_id)
 
+    def folder_identifiers(self, cur, folder_id: str) -> list[str]:
+        return _summary_identifiers(cur, folder_id, _FOLDER_IDENTIFIERS)
+
+    def load_folder_inputs(self, conn, folder_id: str) -> list:
+        return build.load_inputs(conn, folder_id, by="folder_id")
+
     def build(self, inputs, *, now: datetime) -> BuiltSummary:
         result = build.build_summary(inputs, now=now)
         return BuiltSummary(
@@ -56,7 +62,22 @@ WHERE d.patient_id = %(p)s
 """
 
 
-def _summary_identifiers(cur, patient_id: str) -> list[str]:
+# The same for a patient's folder: its name and details, and what its
+# documents print.
+_FOLDER_IDENTIFIERS = """
+SELECT f.name, f.mrn, f.date_of_birth FROM folders f WHERE f.id = %(p)s
+UNION ALL
+SELECT r.record #>> '{patient,printed,name,text}',
+       r.record #>> '{patient,printed,patient_id,text}',
+       NULL
+FROM document_records r JOIN documents d ON d.id = r.document_id
+WHERE d.folder_id = %(p)s
+"""
+
+
+def _summary_identifiers(
+    cur, patient_id: str, sql: str = _SUMMARY_IDENTIFIERS
+) -> list[str]:
     """
     The identifiers a summary failure is masked with: the patient's name,
     MRN and date of birth (in the formats documents print), and the name
@@ -64,7 +85,7 @@ def _summary_identifiers(cur, patient_id: str) -> list[str]:
     leaving the pattern masking. See docs/adr/0008-patient-data-protection.md.
     """
     try:
-        cur.execute(_SUMMARY_IDENTIFIERS, {"p": patient_id})
+        cur.execute(sql, {"p": patient_id})
         rows = cur.fetchall()
     except psycopg.Error:
         cur.connection.rollback()

@@ -2,18 +2,20 @@
 //
 // One folder: its name, kind and domain; an entity folder's details and the
 // names it files documents by, each editable; its documents (the documents
-// table, scoped); and what a person can do to it (rename, add a name,
+// table, scoped); a patient's or vendor's folder summary, in its own tab;
+// and what a person can do to it (rename, add a name,
 // merge, split, delete), each in a dialog that says what will happen. A
 // link to a patient's or invoice folder of the old kind finds no folder
 // here, and says where those records are. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { fetchDocuments, fetchFolder, fetchFolders, removeFolderName } from "../api/client.js";
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import DocumentsTable from "../components/DocumentsTable.jsx";
+import SummaryView from "../components/SummaryView.jsx";
 import {
   AddNameDialog,
   DeleteDialog,
@@ -29,6 +31,7 @@ import { DomainBadge } from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import { Card, Notice, PageHeader, Skeleton } from "../ui/Card.jsx";
 import Menu from "../ui/Menu.jsx";
+import Tabs from "../ui/Tabs.jsx";
 
 const POLL_MS = 4000;
 
@@ -107,6 +110,7 @@ function FolderPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [folder, setFolder] = useState(null);
   const [missing, setMissing] = useState(false);
   const [entries, setEntries] = useState(null);
@@ -228,6 +232,9 @@ function FolderPage() {
     loadFolder();
     loadDocuments(true);
   };
+  // A patient's or vendor's folder has a summary, for those who may read it.
+  const summarised = folder.kind === ENTITY && can(user, PERM.summaryRead);
+  const tab = summarised && params.get("tab") === "summary" ? "summary" : "documents";
   const subtitle =
     folder.kind === ENTITY
       ? `Documents whose printed ${entityWord(folder.domain)} has one of this folder's names are filed here.`
@@ -254,28 +261,48 @@ function FolderPage() {
       </div>
       <div className={folder.kind === ENTITY ? "grid gap-4 lg:grid-cols-[1fr_18rem]" : ""}>
         <Card padded={false} className="min-w-0">
-          <div className="border-b border-line px-4 py-3">
-            <h2 className="font-semibold text-fg">Documents</h2>
-          </div>
-          <DocumentsTable
-            caption={`Documents in ${folder.name}`}
-            entries={entries}
-            loading={!entries && !error}
-            empty={folder.kind === CUSTOM ? "No document has this label yet. Add one from a document's row: More, then Add to custom folders." : "No documents here."}
-            onChanged={() => {
-              loadDocuments(true);
-              loadFolder();
-            }}
-            onError={setActionError}
-            inCustom={folder.kind === CUSTOM ? folder.id : ""}
-            hideFolder={folder.kind !== CUSTOM}
-          />
-          {entries && next && (
-            <div className="px-4 py-3">
-              <Button size="sm" onClick={loadOlder}>
-                Older documents
-              </Button>
+          {summarised ? (
+            <div className="px-2 pt-1">
+              <Tabs
+                label={`${folder.name}: documents and summary`}
+                tabs={[
+                  { id: "documents", label: "Documents", count: entries ? entries.length : undefined },
+                  { id: "summary", label: "Summary" },
+                ]}
+                value={tab}
+                onChange={(t) => setParams(t === "summary" ? { tab: "summary" } : {}, { replace: true })}
+              />
             </div>
+          ) : (
+            <div className="border-b border-line px-4 py-3">
+              <h2 className="font-semibold text-fg">Documents</h2>
+            </div>
+          )}
+          {tab === "summary" ? (
+            <SummaryView id={folder.id} title={`${folder.name}: summary`} />
+          ) : (
+            <>
+              <DocumentsTable
+                caption={`Documents in ${folder.name}`}
+                entries={entries}
+                loading={!entries && !error}
+                empty={folder.kind === CUSTOM ? "No document has this label yet. Add one from a document's row: More, then Add to custom folders." : "No documents here."}
+                onChanged={() => {
+                  loadDocuments(true);
+                  loadFolder();
+                }}
+                onError={setActionError}
+                inCustom={folder.kind === CUSTOM ? folder.id : ""}
+                hideFolder={folder.kind !== CUSTOM}
+              />
+              {entries && next && (
+                <div className="px-4 py-3">
+                  <Button size="sm" onClick={loadOlder}>
+                    Older documents
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </Card>
         {folder.kind === ENTITY && (

@@ -90,6 +90,12 @@ class CaseSummary(Protocol):
     def load_inputs(self, conn, owner_id: str) -> list:
         """The case's live documents, with their statuses and reviewed records."""
 
+    def folder_identifiers(self, cur, folder_id: str) -> list[str]:
+        """identifiers() for an entity folder: its name, details and records."""
+
+    def load_folder_inputs(self, conn, folder_id: str) -> list:
+        """load_inputs() for an entity folder: the documents filed in it."""
+
     def build(self, inputs: list, *, now: datetime) -> BuiltSummary:
         """The summary of those documents; raises when there is nothing to sum up."""
 

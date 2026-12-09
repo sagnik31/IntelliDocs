@@ -432,7 +432,14 @@ func (s *Server) requestSummary(r *http.Request, domain, ownerID string) error {
 
 // requestSummaryOf asks for the summary of a document's patient or case
 // to be rebuilt, as requestPatientSummary and requestCaseSummary do.
+//
+// A document of the new model has its folder's summary rebuilt, if it has
+// one (refreshFolderSummaries).
 func (s *Server) requestSummaryOf(r *http.Request, doc *db.Document) error {
+	if doc.OrgID != nil {
+		s.refreshFolderSummaries(r, *doc.OrgID, deref(doc.FolderID))
+		return nil
+	}
 	if doc.CaseID != nil {
 		return s.requestCaseSummary(r, doc.Domain, *doc.CaseID)
 	}

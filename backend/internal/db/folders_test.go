@@ -274,3 +274,80 @@ SELECT org_id::text, COALESCE(domain, ''), COALESCE(folder_id::text, '') FROM do
 		t.Errorf("a decision naming no folder: %v", err)
 	}
 }
+
+// A folder's summary page is cleared when a document moves into or out of
+// the folder, when one of its documents is deleted, and when the folder is
+// deleted (which also stops a build under way); GetFolderSummary reads an
+// entity folder of the organisation only.
+func TestAFolderSummaryIsClearedByWhatChangesIt(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	org := me.OrgID
+	a := mustFolder(t, s, org, me.ID, NewFolder{Kind: FolderEntity, Domain: "finance", Name: "Acme", Key: "acme"})
+	b := mustFolder(t, s, org, me.ID, NewFolder{Kind: FolderEntity, Domain: "finance", Name: "Lotus", Key: "lotus"})
+	doc := newModelDocument(t, s, org, me.ID, "a.pdf", strPtr("finance"), &a.ID)
+	built := func(id, status string) {
+		t.Helper()
+		if _, err := s.pool.Exec(ctx, `
+INSERT INTO folder_summaries (folder_id, html, status) VALUES ($1, 'page', $2)
+ON CONFLICT (folder_id) DO UPDATE SET html = 'page', status = $2, rerun_requested = false`, id, status); err != nil {
+			t.Fatal(err)
+		}
+	}
+	page := func(id string) (*string, string, bool) {
+		t.Helper()
+		var html *string
+		var status string
+		var rerun bool
+		if err := s.pool.QueryRow(ctx, `SELECT html, status, rerun_requested FROM folder_summaries WHERE folder_id = $1`,
+			id).Scan(&html, &status, &rerun); err != nil {
+			t.Fatal(err)
+		}
+		return html, status, rerun
+	}
+	built(a.ID, "completed")
+	built(b.ID, "processing")
+	if got, err := s.GetFolderSummary(ctx, org, a.ID); err != nil || got.HTML == nil || *got.HTML != "page" {
+		t.Fatalf("GetFolderSummary = %+v, %v", got, err)
+	}
+	other, err := s.CreateOrganization(ctx, "Another Hospital")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.GetFolderSummary(ctx, other.ID, a.ID); got.Status != nil {
+		t.Errorf("another organisation read it: %+v", got)
+	}
+
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET folder_id = $1 WHERE id = $2`, b.ID, doc); err != nil {
+		t.Fatal(err)
+	}
+	if html, _, _ := page(a.ID); html != nil {
+		t.Error("the folder moved out of kept its page")
+	}
+	if html, status, rerun := page(b.ID); html != nil || status != "processing" || !rerun {
+		t.Errorf("the folder moved into: %v %s %v", html, status, rerun)
+	}
+	if st, err := s.FolderStatuses(ctx, org, b.ID); err != nil || st[doc] != "not_started" || len(st) != 1 {
+		t.Errorf("FolderStatuses = %v, %v", st, err)
+	}
+
+	built(b.ID, "completed")
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = now() WHERE id = $1`, doc); err != nil {
+		t.Fatal(err)
+	}
+	if html, _, _ := page(b.ID); html != nil {
+		t.Error("a deleted document's folder kept its page")
+	}
+
+	built(b.ID, "processing")
+	if _, err := s.SoftDeleteFolder(ctx, org, b.ID, me.ID, time.Now(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if html, status, rerun := page(b.ID); html != nil || status != "completed" || rerun {
+		t.Errorf("a deleted folder: %v %s %v", html, status, rerun)
+	}
+	if got, _ := s.GetFolderSummary(ctx, org, b.ID); got.Status != nil {
+		t.Errorf("a deleted folder's summary was read: %+v", got)
+	}
+}

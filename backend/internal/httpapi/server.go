@@ -72,6 +72,8 @@ type Store interface {
 	CreateCase(ctx context.Context, orgID, createdBy, domain, name string, ev *db.AuditEvent) (*db.Case, error)
 	GetCase(ctx context.Context, orgID, caseID string) (*db.Case, error)
 	GetCaseSummary(ctx context.Context, orgID, caseID string) (*db.PatientSummary, error)
+	GetFolderSummary(ctx context.Context, orgID, folderID string) (*db.PatientSummary, error)
+	FolderStatuses(ctx context.Context, orgID, folderID string) (map[string]string, error)
 	ListCases(ctx context.Context, orgID, domain string) ([]db.Case, error)
 	SoftDeleteCase(ctx context.Context, orgID, caseID, deletedBy string, now time.Time, ev *db.AuditEvent) (int, bool, error)
 	ListCaseDocuments(ctx context.Context, orgID, caseID string) ([]db.Document, error)
@@ -844,7 +846,9 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 	// The patient's or the case's summary still shows the document's
 	// values: rebuild it if they have one. The deletion stands if that
 	// fails.
-	if doc.CaseID != nil {
+	if doc.OrgID != nil {
+		s.refreshFolderSummaries(r, *doc.OrgID, deref(doc.FolderID))
+	} else if doc.CaseID != nil {
 		summary, err := s.db.GetCaseSummary(r.Context(), callerOrg(r.Context()), *doc.CaseID)
 		if err == nil && summary.Status != nil {
 			if err := s.requestCaseSummary(r, doc.Domain, *doc.CaseID); err != nil {

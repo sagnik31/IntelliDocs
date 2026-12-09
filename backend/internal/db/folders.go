@@ -422,3 +422,52 @@ WHERE m.folder_id = $1 AND m.document_id = $3 AND f.id = m.folder_id AND f.org_i
 	})
 	return removed, err
 }
+
+// GetFolderSummary returns the summary of a live entity folder of the
+// organisation, as GetPatientSummary does a patient's: all fields nil when
+// none was ever asked for, or the folder is another organisation's,
+// deleted, or a custom or system folder (which have none). The
+// organisation is checked in the SQL. See
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+func (s *Store) GetFolderSummary(ctx context.Context, orgID, folderID string) (*PatientSummary, error) {
+	var p PatientSummary
+	err := s.pool.QueryRow(ctx, `
+SELECT fs.html, fs.status, fs.error, fs.updated_at
+FROM folder_summaries fs JOIN folders f ON f.id = fs.folder_id
+WHERE fs.folder_id = $1 AND f.org_id = $2 AND f.deleted_at IS NULL AND f.kind = 'entity'`,
+		folderID, orgID,
+	).Scan(&p.HTML, &p.Status, &p.Error, &p.UpdatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return &PatientSummary{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &p, nil
+}
+
+// FolderStatuses returns the processing status of each live document
+// filed in the organisation's folder ("not_started" when it has none),
+// for the summary's print layout.
+func (s *Store) FolderStatuses(ctx context.Context, orgID, folderID string) (map[string]string, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT d.id::text, COALESCE(i.status, 'not_started')
+FROM documents d
+JOIN folders f ON f.id = d.folder_id
+LEFT JOIN insights i ON i.document_id = d.id
+WHERE d.folder_id = $1 AND f.org_id = $2 AND d.org_id = $2 AND d.deleted_at IS NULL`,
+		folderID, orgID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, status string
+		if err := rows.Scan(&id, &status); err != nil {
+			return nil, err
+		}
+		out[id] = status
+	}
+	return out, rows.Err()
+}

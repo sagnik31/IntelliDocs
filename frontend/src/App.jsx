@@ -1,10 +1,9 @@
 // src/App.jsx
 import React from "react";
-import { Link, Routes, Route, Navigate } from "react-router";
+import { Link, Routes, Route, Navigate, useParams } from "react-router";
 import LoginPage from "./pages/LoginPage.jsx";
 import SetPasswordPage from "./pages/SetPasswordPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
-import PatientSummaryPage from "./pages/PatientSummaryPage.jsx";
 import InsightPage from "./pages/InsightPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import StaffPage from "./pages/StaffPage.jsx";
@@ -14,7 +13,6 @@ import RunPage from "./pages/RunPage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
 import FoldersPage from "./pages/FoldersPage.jsx";
 import FolderPage from "./pages/FolderPage.jsx";
-import FolderSummaryPage from "./pages/FolderSummaryPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import DesktopNotice from "./components/DesktopNotice.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
@@ -34,6 +32,12 @@ function Home() {
 // A link to a patient of the old kind: patients are folders now, and the
 // old records stay where they were until the database is reset. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+// A folder's summary is a tab of its page.
+function FolderSummaryLink() {
+  const { id } = useParams();
+  return <Navigate to={`/folders/${encodeURIComponent(id)}?tab=summary`} replace />;
+}
+
 function OldPatientNotice() {
   return (
     <div className="flex flex-col gap-4">
@@ -61,10 +65,10 @@ function AppRoutes() {
       )}
       <Route path="/patients" element={<Navigate to="/folders" replace />} />
       <Route path="/patients/:id" element={<RequireAuth perm={PERM.folderRead}><OldPatientNotice /></RequireAuth>} />
-      <Route path="/patients/:id/summary" element={<RequireAuth perm={PERM.summaryRead}><PatientSummaryPage /></RequireAuth>} />
+      <Route path="/patients/:id/summary" element={<RequireAuth perm={PERM.folderRead}><OldPatientNotice /></RequireAuth>} />
       <Route path="/folders" element={<RequireAuth perm={PERM.folderRead}><FoldersPage /></RequireAuth>} />
       <Route path="/folders/:id" element={<RequireAuth perm={PERM.folderRead}><FolderPage /></RequireAuth>} />
-      <Route path="/folders/:id/summary" element={<RequireAuth perm={PERM.summaryRead}><FolderSummaryPage /></RequireAuth>} />
+      <Route path="/folders/:id/summary" element={<RequireAuth perm={PERM.folderRead}><FolderSummaryLink /></RequireAuth>} />
       <Route path="/insights/:id" element={<RequireAuth perm={PERM.documentRead}><InsightPage /></RequireAuth>} />
       <Route path="/documents" element={<RequireAuth perm={PERM.documentRead}><DocumentsPage /></RequireAuth>} />
       {/* The review queue became the documents list's "needs attention" filter. */}

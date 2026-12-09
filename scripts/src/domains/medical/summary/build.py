@@ -24,6 +24,11 @@ OVERVIEW_PROMPT_FILE = (
 _CORRECTED = 'lax $.*.provenance.status ? (@ == "clinician_corrected")'
 
 
+# The documents' columns a summary's inputs are read by: the old model's
+# patient, or the new model's app-made folder.
+_OWNER_COLUMNS = {"patient_id": "patient_id", "folder_id": "folder_id"}
+
+
 class NoDocumentsError(ValueError):
     """The patient has no document with a finished record yet."""
 
@@ -35,9 +40,10 @@ class Summary:
     overview: Overview
 
 
-def load_inputs(conn, patient_id: str) -> list[SummaryInput]:
+def load_inputs(conn, patient_id: str, *, by: str = "patient_id") -> list[SummaryInput]:
     """
-    Every live document of the patient, with its processing status and
+    Every live document of the patient (by "patient_id"), or of the
+    patient's folder (by "folder_id"), with its processing status and
     record (if any). A deleted document is left out. A file uploaded again
     (the same SHA-256) is left out too, so its values don't count twice in
     trends: one copy stands for the file. A verified copy comes before one
@@ -49,7 +55,7 @@ def load_inputs(conn, patient_id: str) -> list[SummaryInput]:
     """
     with conn.cursor() as cur:
         cur.execute(
-            """
+            f"""
             SELECT id, original_name, uploaded_at, status, record FROM (
                 SELECT d.id::text AS id, d.original_name, d.uploaded_at,
                        i.status, r.record,
@@ -67,7 +73,7 @@ def load_inputs(conn, patient_id: str) -> list[SummaryInput]:
                 FROM documents d
                 LEFT JOIN insights i ON i.document_id = d.id
                 LEFT JOIN document_records r ON r.document_id = d.id
-                WHERE d.patient_id = %s AND d.deleted_at IS NULL
+                WHERE d.{_OWNER_COLUMNS[by]} = %s AND d.deleted_at IS NULL
             ) live
             WHERE copy = 1
             ORDER BY uploaded_at, id

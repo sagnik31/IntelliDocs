@@ -50,7 +50,7 @@
 --                      reads them: a document's runs in full, for clinicians
 --   org_pipeline_runs, org_pipeline_steps  reads them: the same runs with no
 --                      document content, for admins
---   patient_summaries, case_summaries  reads them (the AI service writes them)
+--   patient_summaries, case_summaries, folder_summaries  reads them (the AI service writes them)
 --   chat_conversations reads and starts conversations, and deletes softly
 --   chat_turns         adds questions and reads them; cancels one, ends one
 --                      the AI service stopped answering, and marks an answer
@@ -112,7 +112,8 @@ GRANT UPDATE (folder_id) ON folder_names TO intellidocs_api;
 GRANT SELECT, INSERT ON decisions TO intellidocs_api;
 GRANT SELECT ON document_owners TO intellidocs_api;
 
-GRANT SELECT ON insights, document_records, patient_summaries, case_summaries TO intellidocs_api;
+GRANT SELECT ON insights, document_records, patient_summaries, case_summaries,
+    folder_summaries TO intellidocs_api;
 GRANT UPDATE (html_insights, status, updated_at) ON insights TO intellidocs_api;
 GRANT UPDATE (record, updated_at, reviewed_document_date, document_date_reviewed) ON document_records TO intellidocs_api;
 

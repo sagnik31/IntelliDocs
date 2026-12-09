@@ -275,6 +275,14 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 	_, err = s.RemoveFolderName(ctx, org, vendor.ID, "acme traders", ev(org, u.ID, "folder_name_removed"))
 	check("RemoveFolderName", err)
 	newDoc := newModelDocument(t, owner, org, u.ID, "n.pdf", strPtr("finance"), &vendor.ID)
+	if _, err := owner.pool.Exec(ctx, `INSERT INTO folder_summaries (folder_id, html, status) VALUES ($1, 'x', 'completed')`,
+		vendor.ID); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.GetFolderSummary(ctx, org, vendor.ID)
+	check("GetFolderSummary", err)
+	_, err = s.FolderStatuses(ctx, org, vendor.ID)
+	check("FolderStatuses", err)
 	_, _, err = s.AddFolderDocuments(ctx, org, label.ID, []string{newDoc}, u.ID, ev(org, u.ID, "document_labelled"))
 	check("AddFolderDocuments", err)
 	_, err = s.RemoveFolderDocument(ctx, org, label.ID, newDoc, ev(org, u.ID, "document_unlabelled"))

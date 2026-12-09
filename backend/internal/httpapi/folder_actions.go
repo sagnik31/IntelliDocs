@@ -90,6 +90,13 @@ func (s *Server) handleFolderByID(w http.ResponseWriter, r *http.Request) {
 		routes = map[string]methodRoute{http.MethodDelete: {authz.FolderWrite, func(w http.ResponseWriter, r *http.Request) {
 			s.handleRemoveFolderName(w, r, id, key)
 		}}}
+	case len(parts) == 2 && parts[1] == "summary":
+		routes = map[string]methodRoute{
+			http.MethodGet:  {authz.SummaryRead, h(s.handleGetFolderSummary)},
+			http.MethodPost: {authz.SummaryGenerate, h(s.handleGenerateFolderSummary)},
+		}
+	case len(parts) == 3 && parts[1] == "summary" && parts[2] == "print":
+		routes = map[string]methodRoute{http.MethodGet: {authz.SummaryRead, h(s.handlePrintFolderSummary)}}
 	case len(parts) == 2 && parts[1] == "merge":
 		routes = map[string]methodRoute{http.MethodPost: {authz.FolderWrite, h(s.handleMergeFolder)}}
 	case len(parts) == 2 && parts[1] == "split":
@@ -591,6 +598,7 @@ func (s *Server) handleMergeFolder(w http.ResponseWriter, r *http.Request, id st
 		http.Error(w, "not found", http.StatusNotFound)
 	default:
 		s.recheckAll(r.Context(), effect.Moved, recheckFiled)
+		s.refreshFolderSummaries(r, p.OrgID, effect.FolderID)
 		writeJSON(w, http.StatusOK, effect)
 	}
 }
@@ -633,6 +641,7 @@ func (s *Server) handleSplitFolder(w http.ResponseWriter, r *http.Request, id st
 		http.Error(w, "not found", http.StatusNotFound)
 	default:
 		s.recheckAll(r.Context(), effect.Moved, recheckFiled)
+		s.refreshFolderSummaries(r, p.OrgID, id)
 		writeJSON(w, http.StatusCreated, map[string]any{"folder": f, "moved": effect})
 	}
 }
@@ -681,6 +690,7 @@ func (s *Server) handleMoveDocument(w http.ResponseWriter, r *http.Request, docI
 		http.Error(w, "not found", http.StatusNotFound)
 	default:
 		s.requestRecheck(ctx, doc.ID, recheckFiled)
+		s.refreshFolderSummaries(r, p.OrgID, deref(doc.FolderID), in.FolderID)
 		out := map[string]any{"document_id": doc.ID, "decision_id": *id, "folder_id": in.FolderID}
 		if resolved != nil {
 			out["status"] = resolved.EndState

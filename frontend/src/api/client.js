@@ -338,29 +338,23 @@ export function uploadCaseDocument(caseId, file) {
   return apiRequest(`/cases/${enc(caseId)}/documents`, { method: "POST", body: formData });
 }
 
-// `{ background: true }` for a poll the page makes on its own.
-export function fetchPatientSummary(patientId, { background = false } = {}) {
-  return apiRequest(`/patients/${enc(patientId)}/summary`, { background });
+// A patient's or vendor's folder summary: {status, insights_html,
+// error_message, updated_at}. `{ background: true }` for a poll the page
+// makes on its own. Each read is audited. See
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+export function fetchFolderSummary(folderId, { background = false } = {}) {
+  return apiRequest(`/folders/${enc(folderId)}/summary`, { background });
 }
 
-// Start (re)building the patient summary in the background; poll
-// fetchPatientSummary for the result.
-export function triggerPatientSummary(patientId) {
-  return apiRequest(`/patients/${enc(patientId)}/summary`, { method: "POST" });
+// Start (re)building the folder's summary in the background; poll
+// fetchFolderSummary for the result.
+export function triggerFolderSummary(folderId) {
+  return apiRequest(`/folders/${enc(folderId)}/summary`, { method: "POST" });
 }
 
-// A folder's summary, as a patient's: its status and page. See
-// docs/finance.md.
-export function fetchCaseSummary(caseId, { background = false } = {}) {
-  return apiRequest(`/cases/${enc(caseId)}/summary`, { background });
-}
-
-export function triggerCaseSummary(caseId) {
-  return apiRequest(`/cases/${enc(caseId)}/summary`, { method: "POST" });
-}
-
-export function fetchCaseSummaryPrint(caseId) {
-  return apiRequest(`/cases/${enc(caseId)}/summary/print`);
+// The folder's summary in print layout, as {html}. Audited.
+export function fetchFolderSummaryPrint(folderId) {
+  return apiRequest(`/folders/${enc(folderId)}/summary/print`);
 }
 
 // ---------- Questions about a patient's records (the chat) ----------
@@ -458,15 +452,11 @@ export function fetchProcessing(documentId) {
 // The document's full trace: { document_id, runs, run, steps, prompts }, for
 // the latest run or the one runId names. Each call is audited as a read of
 // patient data. See docs/adr/0006-durable-traceable-runs.md.
-// A page in its print layout, as {html}: the document's page or the
-// patient summary, with every value's page and lines. Each read is
+// A document's page in its print layout, as {html}, with every value's
+// page and lines. Each read is
 // audited. See docs/adr/0015-patient-records-on-the-desktop.md.
 export function fetchDocumentPrint(documentId) {
   return apiRequest(`/documents/${enc(documentId)}/print`);
-}
-
-export function fetchSummaryPrint(patientId) {
-  return apiRequest(`/patients/${enc(patientId)}/summary/print`);
 }
 
 // The patient's records as a zip, as {blob, name}: originals, pages and

@@ -18,6 +18,8 @@ type fakeFolders struct {
 	members map[string]map[string]struct{} // folder -> documents
 	// The decision trail, by document, oldest first (fake_decisions_test.go).
 	decisions map[string][]db.Decision
+	// Entity folders' summaries, by folder.
+	summaries map[string]*db.PatientSummary
 }
 
 func (f *fakeStore) ff() *fakeFolders {
@@ -28,6 +30,7 @@ func (f *fakeStore) ff() *fakeFolders {
 			names:     map[string]db.FolderName{},
 			members:   map[string]map[string]struct{}{},
 			decisions: map[string][]db.Decision{},
+			summaries: map[string]*db.PatientSummary{},
 		}
 	}
 	return f.folderData
@@ -549,4 +552,44 @@ func (f *fakeStore) PlacedDocuments(_ context.Context, orgID, folderID string) (
 	}
 	sort.Strings(ids)
 	return ids, nil
+}
+
+// GetFolderSummary follows the real method: a live entity folder of the
+// organisation, else an empty summary.
+func (f *fakeStore) GetFolderSummary(_ context.Context, orgID, folderID string) (*db.PatientSummary, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, f.failWith
+	}
+	fo := f.folderIn(orgID, folderID)
+	if s, ok := f.ff().summaries[folderID]; ok && fo != nil && fo.Kind == "entity" {
+		copied := *s
+		return &copied, nil
+	}
+	return &db.PatientSummary{}, nil
+}
+
+// FolderStatuses follows the real method: each live document filed in
+// the organisation's folder, with its status.
+func (f *fakeStore) FolderStatuses(_ context.Context, orgID, folderID string) (map[string]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, f.failWith
+	}
+	out := map[string]string{}
+	if f.folderIn(orgID, folderID) == nil {
+		return out, nil
+	}
+	for _, d := range f.documents {
+		if d.FolderID != nil && *d.FolderID == folderID && d.OrgID != nil && *d.OrgID == orgID && f.deleted[d.ID] == "" {
+			status := "not_started"
+			if ins, ok := f.insights[d.ID]; ok {
+				status = ins.Status
+			}
+			out[d.ID] = status
+		}
+	}
+	return out, nil
 }
