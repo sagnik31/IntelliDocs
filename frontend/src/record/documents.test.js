@@ -76,8 +76,8 @@ test("each entry says where it stands, and a document that passed every check is
 });
 
 test("an entry with something to review opens in review mode", () => {
-  assert.equal(entryLink({ document_id: "d1", status: "needs_review" }), "/insights/d1?review=1");
-  assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: true }), "/insights/d1?review=1");
+  assert.equal(entryLink({ document_id: "d1", patient_id: "p1", status: "needs_review" }), "/insights/d1?review=1");
+  assert.equal(entryLink({ document_id: "d1", patient_id: "p1", status: "checks_passed", audit_open: true }), "/insights/d1?review=1");
   assert.equal(entryLink({ document_id: "d1", status: "checks_passed", audit_open: false }), "/insights/d1");
   assert.equal(entryLink({ document_id: "d/1", status: "failed" }), "/insights/d%2F1");
   // An invoice opens in review mode too, on its own list of values.
@@ -141,7 +141,7 @@ test("an entry belongs to a patient or a folder, and its type is named by its pa
     name: "Sharma purchases",
     detail: "Folder",
   });
-  assert.equal(entryType({ document_type: "lab_report" }), "Lab report");
+  assert.equal(entryType({ patient_id: "p1", document_type: "lab_report" }), "Lab report");
   assert.equal(entryType({ domain: "finance", document_type: "tax_invoice" }), "Tax invoice");
   assert.equal(entryType({ domain: "finance", document_type: "lab_report" }), "Not yet read");
   assert.equal(entryType({ domain: "finance", document_type: null }), "Not yet read");
@@ -201,4 +201,16 @@ test("the list's tabs, and polling while a document is read", () => {
   assert.equal(anyProcessing([{ status: "verified" }, { status: "processing" }]), true);
   assert.equal(anyProcessing([{ status: "failed" }]), false);
   assert.equal(anyProcessing(null), false);
+});
+
+test("a document whose domain waits for a person opens on its page, not in review", () => {
+  const e = { document_id: "d1", patient_id: null, case_id: null, domain: "", status: "needs_review" };
+  assert.equal(entryLink(e), "/insights/d1");
+  assert.equal(entryLink({ ...e, domain: "medical" }), "/insights/d1?review=1");
+});
+
+test("a document waiting for its domain says so in the list", () => {
+  const e = { patient_id: null, case_id: null, domain: "", route_outcome: "undecided", status: "needs_review", flagged: 1 };
+  assert.equal(entryLabel(e), "Waiting for a person to choose its domain");
+  assert.equal(entryLabel({ ...e, domain: "medical" }), "Needs review: 1 value");
 });

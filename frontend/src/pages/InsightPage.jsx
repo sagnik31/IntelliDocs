@@ -36,7 +36,7 @@ import HtmlFrame from "../components/HtmlFrame.jsx";
 import PrintButton from "../components/PrintButton.jsx";
 import InvoiceRecordView from "../components/InvoiceRecordView.jsx";
 import RecordView from "../components/RecordView.jsx";
-import { chatOwner, chatShown, ownerLink, reviewerWord, signOffOffered, valueList } from "../record/cases.js";
+import { chatOwner, chatShown, ownerLink, reviewerWord, signOffOffered, valueList, valueListShown } from "../record/cases.js";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 
 // How often to check a document that is still being processed.
@@ -347,7 +347,7 @@ function InsightPage() {
         <DomainBanner documentId={id} status={status === "generating" ? "processing" : status} onChanged={() => setAttempt((n) => n + 1)} />
       )}
 
-      {!loading && !error && status === "needs_review" && (
+      {!loading && !error && status === "needs_review" && valueListShown(doc) && (
         <div className="mb-4 text-sm bg-warning-soft border border-warning-line rounded-md px-3 py-2 text-warning">
           Some values in this document were flagged for review by {reviewer}.
           Check them against the source document before relying on them.

@@ -82,6 +82,9 @@ export function entryLabel(entry) {
     return `${statusLabel("checks_passed")} · Audit sample (optional): check every value`;
   }
   if (entry.status === "failed") return "Failed: try again";
+  if (!entry.domain && !entry.patient_id && !entry.case_id && entry.route_outcome) {
+    return "Waiting for a person to choose its domain";
+  }
   if (entry.status === "needs_review") {
     const n = entry.flagged;
     if (n === 0) return "Reviewed, waiting for a sign-off";

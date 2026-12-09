@@ -524,14 +524,19 @@ def _new_model_state(cur, document_id: str, path: str, uploader) -> dict:
     cur.execute(
         "SELECT d.org_id, d.domain, d.folder_id, d.hint_folder_id, d.placed,"
         " f.domain,"
-        " (SELECT decided_by FROM decisions x WHERE x.document_id = d.id"
-        "  AND x.kind = 'route' ORDER BY x.created_at DESC, x.id DESC LIMIT 1)"
-        " FROM documents d LEFT JOIN folders f ON f.id = d.hint_folder_id"
+        " rt.decided_by, rt.evidence ->> 'source'"
+        " FROM documents d"
+        " LEFT JOIN LATERAL (SELECT decided_by, evidence FROM decisions x"
+        "  WHERE x.document_id = d.id AND x.kind = 'route'"
+        "  ORDER BY x.created_at DESC, x.id DESC LIMIT 1) rt ON true"
+        " LEFT JOIN folders f ON f.id = d.hint_folder_id"
         " AND f.org_id = d.org_id AND f.deleted_at IS NULL"
         " WHERE d.id = %s",
         (document_id,),
     )
-    org_id, chosen, folder_id, hint_id, placed, hint_domain, routed_by = cur.fetchone()
+    org_id, chosen, folder_id, hint_id, placed, hint_domain, routed_by, source = (
+        cur.fetchone()
+    )
     domain = chosen if chosen and routed_by == "user" else route.UNDECIDED
     if hint_domain is None:
         hint_id = None  # the hinted folder was deleted: no hint to apply
@@ -545,6 +550,11 @@ def _new_model_state(cur, document_id: str, path: str, uploader) -> dict:
         expected_patient=expected,
         domain=domain,
     )
+    if domain != route.UNDECIDED:
+        # A person chose or confirmed it: the run's route step says so.
+        state["domain_source"] = (
+            source if source in ("chosen", "confirmed") else "chosen"
+        )
     state["placed"] = placement(
         placed=placed, folder_id=folder_id, hint_folder_id=hint_id
     )

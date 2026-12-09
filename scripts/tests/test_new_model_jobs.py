@@ -115,12 +115,13 @@ def decisions(db, document_id) -> list[tuple]:
         return cur.fetchall()
 
 
-def user_route(db, document_id, domain):
+def user_route(db, document_id, domain, source=None):
+    evidence = psycopg.types.json.Jsonb({"source": source} if source else {})
     with db.cursor() as cur:
         cur.execute(
-            "INSERT INTO decisions (document_id, kind, outcome, decided_by)"
-            " VALUES (%s, 'route', %s, 'user')",
-            (document_id, domain),
+            "INSERT INTO decisions (document_id, kind, outcome, decided_by, evidence)"
+            " VALUES (%s, 'route', %s, 'user', %s)",
+            (document_id, domain, evidence),
         )
         cur.execute(
             "UPDATE documents SET domain = %s WHERE id = %s", (domain, document_id)
@@ -172,8 +173,11 @@ def test_only_a_person_s_choice_names_the_domain(db):
         (doc,),
     )
     assert jobs.document_state(db, doc)["domain"] == "undecided"
-    user_route(db, doc, "finance")
-    assert jobs.document_state(db, doc)["domain"] == "finance"
+    user_route(db, doc, "finance", source="confirmed")
+    state = jobs.document_state(db, doc)
+    assert state["domain"] == "finance"
+    # The run's route step names how the person decided, not an owner.
+    assert state["domain_source"] == "confirmed"
 
 
 def add_record(db, document_id, doc_id):

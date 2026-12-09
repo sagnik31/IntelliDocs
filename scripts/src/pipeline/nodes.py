@@ -328,7 +328,7 @@ def _given(state: GraphState, found: route.RouteDecision) -> route.Routed:
         outcome=state["domain"],
         decided_by="user",
         evidence=Evidence(
-            source="owner",
+            source=state.get("domain_source", "owner"),
             rules_outcome=found.outcome,
             rules=found.evidence.rules,
             scores=found.evidence.scores,

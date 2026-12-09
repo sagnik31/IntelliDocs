@@ -86,3 +86,13 @@ test("an invoice is offered a sign-off once nothing in it awaits review", () => 
   const medical = { document: {}, patient: {} };
   assert.equal(signOffOffered(report, "needs_review", medical), true);
 });
+
+test("a document uploaded to no patient or case shows no value list until it is routed", () => {
+  const routed = (domain) => ({ id: "d1", domain, patient_id: undefined, case_id: undefined });
+  assert.equal(domainOf(routed("")), "undecided");
+  assert.equal(valueList(routed("")), null);
+  assert.equal(valueList(routed("other")), null);
+  assert.equal(valueList(routed("medical")), "medical");
+  assert.equal(valueList(routed("finance")), "invoice");
+  assert.deepEqual(ownerLink(routed("finance")), { to: "/documents", label: "← Back to documents" });
+});

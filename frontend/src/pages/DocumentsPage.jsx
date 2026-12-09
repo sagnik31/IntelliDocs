@@ -242,12 +242,12 @@ function DocumentsPage() {
       header: "Status",
       render: (e) => (
         <div>
-          <StatusPill status={e.status} />
+          <StatusPill status={e.status} className="whitespace-nowrap" />
           {e.status !== "processing" && e.status !== "not_started" && <div className="mt-0.5 text-xs text-muted">{entryLabel(e)}</div>}
         </div>
       ),
     },
-    { key: "uploaded", header: "Uploaded", className: "whitespace-nowrap", render: (e) => uploadDay(e.uploaded_at) },
+    { key: "uploaded", header: "Uploaded", className: "hidden whitespace-nowrap sm:table-cell", render: (e) => uploadDay(e.uploaded_at) },
     {
       key: "actions",
       header: <span className="sr-only">Actions</span>,

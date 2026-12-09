@@ -114,6 +114,10 @@ class GraphState(TypedDict):
     # Absent means "owner": every document is uploaded into its case until
     # folders exist.
     placed: NotRequired[str | None]
+    # How a person named the domain of a document uploaded to no case
+    # ("chosen" or "confirmed"), for the route step's decision; absent for
+    # a case's document, whose domain is its case's ("owner").
+    domain_source: NotRequired[str]
     # What the pack's checks need of the case's other documents (a
     # duplicate check's, say); read when the run starts (document_jobs.py).
     case_peers: NotRequired[list[Peer]]

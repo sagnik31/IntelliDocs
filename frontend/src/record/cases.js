@@ -9,9 +9,12 @@ export const FINANCE = "finance";
 // The longest case name the API takes (backend/internal/httpapi/cases.go).
 export const MAX_CASE_NAME = 200;
 
-// A document's pack: a document from before packs names none.
+// A document's pack: a patient's document from before packs names none.
+// A document uploaded to no patient or case names its pack once routed;
+// until then it is "undecided" (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
 export function domainOf(doc) {
-  return doc?.domain || MEDICAL;
+  if (doc?.domain) return doc.domain;
+  return doc && !doc.patient_id && !doc.case_id ? "undecided" : MEDICAL;
 }
 
 import { awaitsSignOff } from "./review.js";
@@ -21,6 +24,7 @@ import { awaitsSignOff } from "./review.js";
 export function ownerLink(doc) {
   if (!doc) return { to: "/patients", label: "← Back to patients" };
   if (doc.case_id) return { to: `/folders/${doc.case_id}`, label: "← Back to the folder" };
+  if (!doc.patient_id) return { to: "/documents", label: "← Back to documents" };
   return { to: `/patients/${doc.patient_id}`, label: "← Back to the patient" };
 }
 

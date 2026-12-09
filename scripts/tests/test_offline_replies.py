@@ -165,3 +165,19 @@ def test_the_primary_models_recordings_answer_first(tmp_path):
     assert [e.reply for e in _cassette_entries([tmp_path])[key.request]] == [
         "primary's"
     ]
+
+
+def test_a_routing_set_letter_is_transcribed_and_nothing_more(client):
+    from evals.offline import EVALS_DIR, _md_pages
+
+    path = EVALS_DIR / "routing" / "documents" / "r11_letter.pdf"
+    md = (EVALS_DIR / "routing" / "transcriptions" / "r11.md").read_text(
+        encoding="utf-8"
+    )
+    text = _chat(client, transcription_messages(page_files.page_png(path, 1), "x"))
+    assert text.split("\n") == _md_pages(md)[0]
+    assert text.startswith("# Vidya Niketan")
+    # Chosen as medical, a letter reads as a type the pack doesn't parse.
+    label = _chat(client, [{"role": "user", "content": text}],
+                  format=domains.get("medical").classifier_schema())  # fmt: skip
+    assert json.loads(label) == {"document_type": "other"}

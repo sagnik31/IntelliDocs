@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -136,6 +137,40 @@ def _finance(dataset_dir: Path) -> list[tuple[KnownDocument, Path]]:
     return out
 
 
+def _md_pages(text: str) -> list[list[str]]:
+    """An expected transcription's pages: the lines after each page marker."""
+    pages: list[list[str]] = []
+    for line in text.splitlines():
+        if re.fullmatch(r"<!-- page \d+ -->", line.strip()):
+            pages.append([])
+        elif pages:
+            pages[-1].append(line)
+    return [_trim(p) for p in pages]
+
+
+def _trim(lines: list[str]) -> list[str]:
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+    return lines
+
+
+def _routing(evals_dir: Path = EVALS_DIR) -> list[tuple[KnownDocument, Path]]:
+    """The routing set's own documents (letters, contracts, bills and the
+    rest written for the router): their pages only, so a walk can upload a
+    document no pack reads and see it wait for a person's choice."""
+    manifest = json.loads((evals_dir / "routing" / "manifest.json").read_text("utf-8"))
+    out = []
+    for d in manifest["documents"]:
+        if d.get("source") != "routing" or not d.get("transcription"):
+            continue
+        md = (evals_dir / d["transcription"]).read_text(encoding="utf-8")
+        known = KnownDocument(d["domain"], d["id"], _md_pages(md), "other")
+        out.append((known, evals_dir / d["file"]))
+    return out
+
+
 def _page_hashes(path: Path) -> list[str]:
     from pipeline import pages as page_files
 
@@ -162,7 +197,7 @@ class SyntheticIndex:
         from dataset.build import DATASET_DIR
         from dataset.invoices import DATASET_DIR as FINANCE_DIR
 
-        return cls([*_medical(DATASET_DIR), *_finance(FINANCE_DIR)])
+        return cls([*_medical(DATASET_DIR), *_finance(FINANCE_DIR), *_routing()])
 
     def by_text(self, text: str) -> KnownDocument | None:
         """The document whose text begins with `text` (the classifier's input)."""
