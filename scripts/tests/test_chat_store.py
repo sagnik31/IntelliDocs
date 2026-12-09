@@ -95,6 +95,19 @@ def test_a_question_is_claimed_once(db, connect, model_client):
     assert store.run_turn(turn, connect) is None  # no second answer, no model call
 
 
+def test_a_question_keeps_the_traceparent_of_the_request_that_asked_it(
+    db, connect, model_client
+):
+    patient = add_user(db)
+    _, turn = ask(db, patient)
+    model_client.replies[PRIMARY] = [REFUSAL]
+    trace = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+    assert store.run_turn(turn, connect, traceparent=trace) is not None
+    assert one(db, "SELECT traceparent FROM chat_turns WHERE id = %s", (turn,)) == (
+        trace,
+    )
+
+
 def test_a_question_ended_elsewhere_keeps_its_end_and_its_calls(
     db, connect, model_client
 ):

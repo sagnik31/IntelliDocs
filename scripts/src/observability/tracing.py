@@ -113,6 +113,7 @@ def start_run(
     claim=None,
     pack: str,
     pack_version: str | None = None,
+    parent=None,
 ) -> "Run":
     """
     Insert a pipeline_runs row and return the run; use it as a context
@@ -120,6 +121,8 @@ def start_run(
     transaction and kept on the run, so no write of it goes unchecked.
     `pack` and `pack_version` name the domain pack that reads the document,
     stored on the run and in its log line (docs/adr/0018-domain-packs.md).
+    `parent` (a tracecontext.Parent) makes the run part of that trace, its
+    root a child of the parent span; without one the run is a new trace.
     """
     conn = _open(connect)
     commit, dirty = versions.run_code_version()
@@ -131,10 +134,13 @@ def start_run(
             cur.execute(
                 "INSERT INTO pipeline_runs (document_id, graph_version,"
                 " code_version, code_dirty, schema_hash, db_schema_hash,"
-                " pack, pack_version)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, trace_id",
+                " pack, pack_version, trace_id, parent_span_id)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s,"
+                " coalesce(%s, replace(gen_random_uuid()::text, '-', '')), %s)"
+                " RETURNING id, trace_id",
                 (document_id, graph_version, commit, dirty,
-                 versions.output_schema_hash(pack), db_schema, pack, pack_version),
+                 versions.output_schema_hash(pack), db_schema, pack, pack_version,
+                 parent and parent.trace_id, parent and parent.span_id),
             )  # fmt: skip
             run_id, trace_id = cur.fetchone()
     except BaseException:

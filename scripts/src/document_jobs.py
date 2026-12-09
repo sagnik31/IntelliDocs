@@ -52,6 +52,7 @@ import psycopg
 import domains
 import llm
 from observability import ClaimLost, resume_run, start_run
+from observability import tracecontext
 from observability.redact import redact
 from pipeline import checkpoints, nodes
 from pipeline import graph as document_graph
@@ -118,6 +119,9 @@ class Job:
     document_id: str
     attempts: int
     run_id: str | None
+    # The traceparent of the API request that queued it (observability/
+    # tracecontext.py); its run joins that trace.
+    traceparent: str | None = None
 
 
 def _obs(event: str, **fields) -> dict:
@@ -139,13 +143,16 @@ def worker_id() -> str:
 # -------------------------------------------------------------------
 # Queue
 # -------------------------------------------------------------------
-def enqueue(conn, document_id: str, *, reprocess: bool = False) -> str:
+def enqueue(
+    conn, document_id: str, *, reprocess: bool = False, traceparent: str | None = None
+) -> str:
     """
     Queue a job for the document. Returns what happened: "queued",
     "already_queued", "already_done" (an end state and not a reprocess),
     or "no_such_document" (none, or deleted, or its patient or case deleted). The
     document's row is locked while it is checked and the job inserted, so
     a delete in between waits: a deleted document never gets a job.
+    `traceparent`, the request's (already checked), is kept on the job.
     See docs/adr/0015-patient-records-on-the-desktop.md.
     """
     try:
@@ -164,10 +171,10 @@ def enqueue(conn, document_id: str, *, reprocess: bool = False) -> str:
             if row[1] in END_STATES and not reprocess:
                 return "already_done"
             cur.execute(
-                "INSERT INTO jobs (document_id) VALUES (%s)"
+                "INSERT INTO jobs (document_id, traceparent) VALUES (%s, %s)"
                 " ON CONFLICT (document_id) WHERE status IN ('queued', 'running')"
                 " DO NOTHING RETURNING id",
-                (document_id,),
+                (document_id, traceparent),
             )
             job = cur.fetchone()
             if job is None:
@@ -201,13 +208,13 @@ def claim_next(conn, worker: str) -> Job | None:
                 "   WHERE status = 'queued'"
                 "      OR (status = 'running' AND lease_until < now())"
                 "   ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)"
-                " RETURNING id, document_id, attempts, run_id",
+                " RETURNING id, document_id, attempts, run_id, traceparent",
                 {"w": worker, "lease": LEASE},
             )
             row = cur.fetchone()
         if row is None:
             return None
-        job = Job(str(row[0]), str(row[1]), row[2], row[3] and str(row[3]))
+        job = Job(str(row[0]), str(row[1]), row[2], row[3] and str(row[3]), row[4])
         if job.attempts <= MAX_ATTEMPTS:
             logger.info(
                 "document job claimed",
@@ -519,6 +526,7 @@ def _open_run(conn, job: Job, worker: str, claim: "JobClaim", state: dict):
         claim=claim,
         pack=pack.name,
         pack_version=pack.version,
+        parent=tracecontext.parse(job.traceparent),
     )
     try:
         set_run(conn, job, worker, run.id)

@@ -91,7 +91,7 @@ GRANT SELECT, INSERT ON prompts TO intellidocs_ai;
 GRANT SELECT ON chat_conversations, chat_conversation_owners TO intellidocs_ai;
 GRANT SELECT ON chat_turns TO intellidocs_ai;
 GRANT UPDATE (status, answer, citations, progress, left_out, documents_read, tool_calls,
-              failure, started_at, ended_at, updated_at)
+              failure, started_at, ended_at, updated_at, traceparent)
     ON chat_turns TO intellidocs_ai;
 GRANT SELECT, INSERT ON chat_model_calls TO intellidocs_ai;
 GRANT INSERT ON audit_samples TO intellidocs_ai;

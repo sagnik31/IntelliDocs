@@ -27,7 +27,8 @@ logger = logging.getLogger("chat")
 
 _CLAIM = """
 UPDATE chat_turns t
-SET status = 'running', started_at = now(), updated_at = now()
+SET status = 'running', started_at = now(), updated_at = now(),
+    traceparent = %(traceparent)s
 FROM chat_conversation_owners o
 WHERE t.id = %(turn)s AND t.conversation_id = o.conversation_id
   AND t.status = 'queued' AND NOT t.cancel_requested
@@ -92,9 +93,10 @@ class Claimed:
     domain: str  # the pack whose chat answers
 
 
-def claim(conn, turn_id: str) -> Claimed | None:
+def claim(conn, turn_id: str, traceparent: str | None = None) -> Claimed | None:
+    """The question, now running; `traceparent`, the request's, is kept on it."""
     with conn.cursor() as cur:
-        cur.execute(_CLAIM, {"turn": turn_id})
+        cur.execute(_CLAIM, {"turn": turn_id, "traceparent": traceparent})
         row = cur.fetchone()
     conn.commit()
     return Claimed(turn_id, *row) if row else None
@@ -202,11 +204,13 @@ def finish(conn, turn_id: str, outcome: engine.Outcome, left_out: int) -> bool:
     return written
 
 
-def run_turn(turn_id: str, connect, *, chat=None) -> engine.Outcome | None:
+def run_turn(
+    turn_id: str, connect, *, chat=None, traceparent: str | None = None
+) -> engine.Outcome | None:
     """Claim the question and answer it. None when it couldn't be claimed."""
     conn = connect()
     try:
-        claimed = claim(conn, turn_id)
+        claimed = claim(conn, turn_id, traceparent)
         if claimed is None:
             return None
         scope = _kit(claimed).load_scope(conn, claimed.owner_id, claimed.document_id)

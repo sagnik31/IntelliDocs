@@ -105,7 +105,7 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(
             SAFE,
             "id document_id status attempts claimed_by lease_until run_id"
-            " created_at updated_at",
+            " created_at updated_at traceparent",
         ),
         **_cols(TELEMETRY, "error"),
     },  # fmt: skip
@@ -138,7 +138,7 @@ COLUMNS: dict[str, dict[str, str]] = {
             SAFE,
             "id conversation_id seq document_id asked_by status left_out"
             " documents_read tool_calls failure cancel_requested created_at"
-            " started_at ended_at updated_at delivered_at",
+            " started_at ended_at updated_at delivered_at traceparent",
         ),
         **_cols(CLINICAL, "question answer citations progress"),
     },
@@ -154,7 +154,7 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(CLINICAL, "messages reply reply_tool_calls"),
     },
     "pipeline_runs": {
-        **_cols(SAFE, "id trace_id document_id"),
+        **_cols(SAFE, "id trace_id parent_span_id document_id"),
         **_cols(
             TELEMETRY,
             "graph_version started_at ended_at end_state models_used"

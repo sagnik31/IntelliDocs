@@ -256,7 +256,7 @@ func (s *Server) getInsights(ctx context.Context, path string, out any) error {
 		return err
 	}
 	req.Header.Set("X-Internal-Token", s.internalToken)
-	resp, err := s.httpClient.Do(req)
+	resp, err := s.doInsights(s.httpClient, req)
 	if err != nil {
 		return err
 	}

@@ -1210,6 +1210,8 @@ type aiCall struct {
 	Token string
 	Body  map[string]string // the body, when it is flat
 	Raw   []byte
+	// The traceparent header the API sent (internal/trace).
+	Traceparent string
 }
 
 // fakeAI stands in for the Python AI service.
@@ -1232,7 +1234,8 @@ func newFakeAI(t *testing.T) *fakeAI {
 		var body map[string]string
 		_ = json.Unmarshal(raw, &body)
 		ai.mu.Lock()
-		ai.calls = append(ai.calls, aiCall{Path: r.URL.Path, Token: r.Header.Get("X-Internal-Token"), Body: body, Raw: raw})
+		ai.calls = append(ai.calls, aiCall{Path: r.URL.Path, Token: r.Header.Get("X-Internal-Token"), Body: body, Raw: raw,
+			Traceparent: r.Header.Get("traceparent")})
 		status, respond := ai.status, ai.respond
 		ai.mu.Unlock()
 		if respond != nil {

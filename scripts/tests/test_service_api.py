@@ -8,14 +8,21 @@ import insights_service as service
 TOKEN = "test-internal-token"
 
 
+# The traceparent each recorded request was queued with.
+scheduled_traces: list = []
+
+
 @pytest.fixture
 def scheduled(monkeypatch):
     """Record document requests instead of queueing them."""
     requests = []
 
-    def request(document_id, reprocess=False):
+    def request(document_id, reprocess=False, traceparent=None):
         requests.append((document_id, reprocess) if reprocess else document_id)
+        scheduled_traces.append(traceparent)
         return "queued"
+
+    scheduled_traces.clear()
 
     monkeypatch.setattr(service, "request_document", request)
     return requests
@@ -67,7 +74,9 @@ def test_a_reprocess_is_requested_as_one(client, scheduled):
 )
 def test_a_document_gone_meanwhile_is_not_found(client, monkeypatch, path):
     monkeypatch.setattr(
-        service, "request_document", lambda d, reprocess=False: "no_such_document"
+        service,
+        "request_document",
+        lambda d, reprocess=False, traceparent=None: "no_such_document",
     )
     response = client.post(
         path, json={"document_id": "doc-1"}, headers={"X-Internal-Token": TOKEN}
@@ -117,3 +126,28 @@ def test_a_request_without_a_document_id_is_rejected(client, scheduled):
 
     assert response.status_code == 422
     assert scheduled == []
+
+
+GOOD_TRACE = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+
+
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        (GOOD_TRACE, GOOD_TRACE),
+        (None, None),
+        ("garbage", None),
+        ("00-00000000000000000000000000000000-00f067aa0ba902b7-01", None),
+    ],
+)
+def test_a_job_is_queued_with_the_request_s_traceparent_if_valid(
+    client, scheduled, sent, kept
+):
+    headers = {"X-Internal-Token": TOKEN}
+    if sent is not None:
+        headers["traceparent"] = sent
+    response = client.post(
+        "/internal/generate-insights", json={"document_id": "doc-1"}, headers=headers
+    )
+    assert response.status_code == 200
+    assert scheduled_traces == [kept]

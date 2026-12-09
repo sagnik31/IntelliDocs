@@ -426,7 +426,7 @@ func (s *Server) callInsightsWith(client *http.Client, ctx context.Context, path
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Internal-Token", s.internalToken)
-	resp, err := client.Do(req)
+	resp, err := s.doInsights(client, req)
 	if err != nil {
 		return 0, "", err
 	}

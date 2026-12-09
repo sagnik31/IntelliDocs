@@ -24,6 +24,7 @@ import (
 	"backend/internal/auth"
 	"backend/internal/authz"
 	"backend/internal/db"
+	"backend/internal/trace"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -145,6 +146,8 @@ type Config struct {
 	DesktopOwner string
 	DataDir      string
 	Version      string
+	// Where the API's spans go (internal/trace); nil discards them.
+	SpanExporter trace.Exporter
 }
 
 // DefaultReviewApplyTimeout is the review-apply call's timeout unless
@@ -173,6 +176,7 @@ type Server struct {
 	dataDir        string
 	version        string
 	launch         *launchTokens
+	tracer         *trace.Tracer
 }
 
 func NewServer(store Store, cfg Config) *Server {
@@ -197,6 +201,7 @@ func NewServer(store Store, cfg Config) *Server {
 		dataDir:        cfg.DataDir,
 		version:        cfg.Version,
 		launch:         newLaunchTokens(),
+		tracer:         trace.New(cfg.SpanExporter),
 	}
 	if s.now == nil {
 		s.now = time.Now
@@ -271,7 +276,7 @@ func NewServer(store Store, cfg Config) *Server {
 	// Questions about a patient's records (chat.go): /chat/{id} and its turns
 	s.mux.HandleFunc("/chat/", s.withSession(s.handleChatByID))
 
-	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.withDesktopRoutes(s.mux))))
+	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.withDesktopRoutes(trace.Route(s.mux)))))
 	if cfg.StaticDir != "" {
 		api = withApp(cfg.StaticDir, api)
 	}
@@ -279,7 +284,8 @@ func NewServer(store Store, cfg Config) *Server {
 	for _, h := range cfg.AllowedHosts {
 		hosts[strings.ToLower(h)] = true
 	}
-	s.handler = withHosts(hosts, api)
+	// Every request is a span, the root of its trace (internal/trace).
+	s.handler = trace.Middleware(s.tracer, withHosts(hosts, api))
 	return s
 }
 
@@ -908,6 +914,28 @@ func writeInsightsError(w http.ResponseWriter, err error) {
 	http.Error(w, "insights service unavailable", http.StatusBadGateway)
 }
 
+// doInsights sends a request to the AI service as a client span of the
+// request's trace, with the traceparent header that makes the service's
+// work (its job, run and model calls) part of the same trace. The span
+// keeps the method, the route and the status, never the body.
+// See docs/adr/0006-durable-traceable-runs.md.
+func (s *Server) doInsights(client *http.Client, req *http.Request) (*http.Response, error) {
+	ctx, span := s.tracer.Start(req.Context(), req.Method+" "+req.URL.Path, trace.KindClient)
+	span.Set("http.request.method", req.Method)
+	span.Set("http.route", req.URL.Path)
+	req = req.WithContext(ctx)
+	req.Header.Set(trace.Header, span.Traceparent())
+	defer s.tracer.End(span)
+	resp, err := client.Do(req)
+	if err != nil {
+		span.Error = true
+		return nil, err
+	}
+	span.Set("http.response.status_code", resp.StatusCode)
+	span.Error = resp.StatusCode >= 500
+	return resp, nil
+}
+
 // callInsightsService POSTs payload as JSON to an internal AI service route,
 // with the shared token. The AI service queues the work and replies at once.
 func (s *Server) callInsightsService(ctx context.Context, path string, payload any) error {
@@ -922,7 +950,7 @@ func (s *Server) callInsightsService(ctx context.Context, path string, payload a
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Internal-Token", s.internalToken)
 
-	resp, err := s.httpClient.Do(req)
+	resp, err := s.doInsights(s.httpClient, req)
 	if err != nil {
 		return err
 	}

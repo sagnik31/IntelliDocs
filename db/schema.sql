@@ -373,7 +373,10 @@ CREATE SCHEMA IF NOT EXISTS langgraph;
 
 CREATE TABLE pipeline_runs (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    trace_id      text NOT NULL UNIQUE DEFAULT replace(gen_random_uuid()::text, '-', ''),
+    -- The run's trace: the API request's that queued its job when the job
+    -- has a traceparent, so a trace can hold more than one run; else a new
+    -- one. See docs/adr/0006-durable-traceable-runs.md.
+    trace_id      text NOT NULL DEFAULT replace(gen_random_uuid()::text, '-', ''),
     document_id   uuid NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
     graph_version text NOT NULL,
     started_at    timestamptz NOT NULL DEFAULT now(),
@@ -397,9 +400,13 @@ CREATE TABLE pipeline_runs (
     pack           text NOT NULL DEFAULT 'medical',
     pack_version   text,
     CHECK ((end_state IS NULL) = (ended_at IS NULL)),
-    CHECK (ended_at IS NULL OR ended_at >= started_at)
+    CHECK (ended_at IS NULL OR ended_at >= started_at),
+    -- The span the run's root is a child of: the API's call that queued
+    -- its job (null when nothing sent a traceparent).
+    parent_span_id text CHECK (parent_span_id ~ '^[0-9a-f]{16}$')
 );
 CREATE INDEX pipeline_runs_document_id_idx ON pipeline_runs (document_id, started_at);
+CREATE INDEX pipeline_runs_trace_id_idx ON pipeline_runs (trace_id);
 
 -- A run's checkpoints (its LangGraph thread, named by the run's id) are
 -- needed only while the run can still resume, and they hold the graph's
@@ -959,7 +966,10 @@ CREATE TABLE jobs (
     error       text,
     created_at  timestamptz NOT NULL DEFAULT now(),
     updated_at  timestamptz NOT NULL DEFAULT now(),
-    CHECK ((status = 'running') = (claimed_by IS NOT NULL AND lease_until IS NOT NULL))
+    CHECK ((status = 'running') = (claimed_by IS NOT NULL AND lease_until IS NOT NULL)),
+    -- The W3C traceparent of the API request that queued the job; its run
+    -- joins that trace (docs/adr/0006-durable-traceable-runs.md).
+    traceparent text CHECK (traceparent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$')
 );
 -- At most one open job per document.
 CREATE UNIQUE INDEX jobs_open_document_idx ON jobs (document_id)
@@ -1055,7 +1065,10 @@ CREATE TABLE chat_turns (
     UNIQUE (conversation_id, seq),
     CHECK ((status = 'answered') = (answer IS NOT NULL)),
     CHECK ((status IN ('queued', 'running')) = (ended_at IS NULL)),
-    CHECK (delivered_at IS NULL OR ended_at IS NOT NULL)
+    CHECK (delivered_at IS NULL OR ended_at IS NOT NULL),
+    -- The W3C traceparent of the API request that asked the question, kept
+    -- when the AI service claims it (docs/adr/0006-durable-traceable-runs.md).
+    traceparent      text CHECK (traceparent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$')
 );
 -- At most one open question per conversation.
 CREATE UNIQUE INDEX chat_turns_open_idx ON chat_turns (conversation_id)

@@ -56,6 +56,7 @@ import replays
 import settings
 from document_jobs import LostClaim
 from observability import configure_logging
+from observability import tracecontext
 from observability.redact import redact
 from pipeline import checkpoints
 from pydantic import ValidationError
@@ -318,15 +319,29 @@ def reviewed_view_endpoint(req: ReviewedViewRequest):
 # -------------------------------------------------------------------
 
 
+def incoming_trace(traceparent: str = Header(default="")) -> str | None:
+    """
+    The request's W3C traceparent (observability/tracecontext.py), checked;
+    None when it is missing or malformed, and the work starts a new trace.
+    Passed on explicitly: the work it starts runs on other threads.
+    """
+    parent = tracecontext.parse(traceparent)
+    return parent.header() if parent else None
+
+
 def get_db_connection():
     """Postgres at DATABASE_URL (settings.database_url)."""
     return psycopg.connect(settings.database_url())
 
 
-def request_document(document_id: str, *, reprocess: bool = False) -> str:
+def request_document(
+    document_id: str, *, reprocess: bool = False, traceparent: str | None = None
+) -> str:
     """Queue the document's job and wake the worker; see document_jobs.enqueue."""
     with document_jobs.connect() as conn:
-        result = document_jobs.enqueue(conn, document_id, reprocess=reprocess)
+        result = document_jobs.enqueue(
+            conn, document_id, reprocess=reprocess, traceparent=traceparent
+        )
     worker = getattr(app.state, "worker", None)
     if worker is not None:
         worker.wake.set()
@@ -395,7 +410,9 @@ def models_endpoint():
 
 
 @app.post("/internal/generate-insights", dependencies=[Depends(require_internal_token)])
-def generate_insights_endpoint(req: GenerateInsightsRequest):
+def generate_insights_endpoint(
+    req: GenerateInsightsRequest, traceparent: str | None = Depends(incoming_trace)
+):
     """
     Queue processing for a document. Called by the Go backend after it has
     checked access to the document. A document that already reached an
@@ -406,7 +423,7 @@ def generate_insights_endpoint(req: GenerateInsightsRequest):
         "document job requested",
         extra=_obs("job_requested", document_id=req.document_id),
     )
-    result = request_document(req.document_id)
+    result = request_document(req.document_id, traceparent=traceparent)
     if result == "no_such_document":
         # Gone (or deleted) since the API checked it: nothing is queued.
         raise HTTPException(status_code=404, detail="no such document")
@@ -416,7 +433,9 @@ def generate_insights_endpoint(req: GenerateInsightsRequest):
 @app.post(
     "/internal/reprocess-document", dependencies=[Depends(require_internal_token)]
 )
-def reprocess_document_endpoint(req: GenerateInsightsRequest):
+def reprocess_document_endpoint(
+    req: GenerateInsightsRequest, traceparent: str | None = Depends(incoming_trace)
+):
     """
     Queue a document again even if it reached an end state, e.g. after the
     pipeline changed: a new run, whose record replaces the last one. A
@@ -426,7 +445,7 @@ def reprocess_document_endpoint(req: GenerateInsightsRequest):
         "document reprocess requested",
         extra=_obs("job_requested", document_id=req.document_id, reprocess=True),
     )
-    result = request_document(req.document_id, reprocess=True)
+    result = request_document(req.document_id, reprocess=True, traceparent=traceparent)
     if result == "no_such_document":
         raise HTTPException(status_code=404, detail="no such document")
     return {"status": "accepted", "document_id": req.document_id, "result": result}
@@ -474,7 +493,11 @@ def replay_result_endpoint(step_id: str, request: Request):
 
 
 @app.post("/internal/chat", dependencies=[Depends(require_internal_token)])
-def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks):
+def chat_endpoint(
+    req: ChatRequest,
+    background_tasks: BackgroundTasks,
+    traceparent: str | None = Depends(incoming_trace),
+):
     """
     Answer a question about a patient's records, in the background.
 
@@ -486,7 +509,9 @@ def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks):
     """
     from chat import store as chat_store
 
-    background_tasks.add_task(chat_store.run_turn, req.turn_id, get_db_connection)
+    background_tasks.add_task(
+        chat_store.run_turn, req.turn_id, get_db_connection, traceparent=traceparent
+    )
     return {"status": "accepted"}
 
 
