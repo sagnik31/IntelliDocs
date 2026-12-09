@@ -12,6 +12,7 @@ Insights Generation Service (FastAPI)
     POST /internal/resolve                  (a person's decision clears a signal)
     POST /internal/recheck                  (re-check a document's checks across documents)
     POST /internal/match-key                (a name's filing key, for a folder)
+    POST /internal/org-view                 (a pack's view over an organisation)
 
 - Patient summaries: built on request, and rebuilt by the worker after a
   document job ends when its patient already has one and has no other
@@ -207,6 +208,13 @@ class MatchKeyRequest(BaseModel):
     name: str = Field(min_length=1, max_length=200)
 
 
+class OrgViewRequest(BaseModel):
+    domain: str = Field(pattern=r"^[a-z_]+$")
+    view: str = Field(pattern=r"^[a-z_]+$")
+    org_id: uuid.UUID
+    params: dict[str, str] = {}
+
+
 class ReviewedViewRequest(BaseModel):
     record: dict
 
@@ -332,6 +340,33 @@ def match_key_endpoint(req: MatchKeyRequest):
     if filing is None:
         raise HTTPException(status_code=422, detail="the domain files nothing")
     return {"key": filing.match_key(req.name)}
+
+
+@app.post("/internal/org-view", dependencies=[Depends(require_internal_token)])
+def org_view_endpoint(req: OrgViewRequest):
+    """
+    One of a pack's views over the whole organisation's documents (a
+    total of its spend, say), built by code with no model from what the
+    database holds, scoped to the organisation in its SQL. It writes
+    nothing; the API audits the read. An unknown domain or view, or
+    parameters the view refuses, answer 422.
+    """
+    try:
+        view = domains.get(req.domain).org_views[req.view]
+    except KeyError:
+        raise HTTPException(status_code=422, detail="unknown view") from None
+    conn = get_db_connection()
+    try:
+        answer = view(conn, str(req.org_id), req.params)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="invalid parameters") from None
+    finally:
+        conn.close()
+    logger.info(
+        "organisation view built",
+        extra=_obs("org_view", pack=req.domain, rows=len(answer.get("rows", []))),
+    )
+    return answer
 
 
 @app.post(

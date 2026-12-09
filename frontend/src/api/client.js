@@ -234,6 +234,16 @@ export function uploadToOrganisation(file, forFolder = "") {
   return apiRequest("/documents", { method: "POST", body: formData });
 }
 
+// The organisation's spend, totalled by month, vendor or tax head, from
+// and to an invoice date (YYYY-MM-DD, either may be ""). See
+// docs/finance.md#spend.
+export function fetchSpend({ group = "month", from = "", to = "" } = {}) {
+  const q = new URLSearchParams({ group });
+  if (from) q.set("from", from);
+  if (to) q.set("to", to);
+  return apiRequest(`/spend?${q}`);
+}
+
 // The organisation's app-made folders, by kind and domain ("" for any).
 export function fetchFolders({ kind = "", domain = "" } = {}) {
   const q = new URLSearchParams();

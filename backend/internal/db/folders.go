@@ -196,6 +196,29 @@ const folderDocuments = `
 // ListFolders returns the organisation's live folders, filtered by kind
 // and domain when given (empty: any), by kind then name, each with its
 // count of documents and of those needing attention.
+// OrgDomains are the packs the organisation's live documents are read by,
+// in name order: the app shows a pack's organisation-wide pages (the spend
+// view) only where it has documents.
+func (s *Store) OrgDomains(ctx context.Context, orgID string) ([]string, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT DISTINCT domain FROM documents
+ WHERE org_id = $1 AND deleted_at IS NULL AND domain IS NOT NULL
+ ORDER BY domain`, orgID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []string{}
+	for rows.Next() {
+		var d string
+		if err := rows.Scan(&d); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) ListFolders(ctx context.Context, orgID, kind, domain string) ([]Folder, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT `+folderColumns+`,

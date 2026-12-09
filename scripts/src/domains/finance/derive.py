@@ -10,6 +10,8 @@ kind: a value it can't read is left for a person, never guessed.
   "123,456.50" are both 123456.50), with or without a currency mark
   ("Rs.", "Rs", "INR", "₹") and a sign ("-0.40", "(-) 0.40", "(0.40)").
   Amounts written in words are never read as numbers.
+- Currency: an invoice's amounts are in rupees unless it prints another
+  currency; amounts in different currencies are never added together.
 - Rates: one number followed by "%".
 - Dates: day first (DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY), or a day, a
   month's name and a four-digit year ("05 Dec 2026", "5-December-2026").
@@ -32,6 +34,22 @@ _GROUPED = re.compile(
 )
 _PLAIN = re.compile(r"^\d+(?:\.\d+)?$")
 CENT = Decimal("0.01")
+
+
+_RUPEES = re.compile(r"^(?:₹|rs\.?|inr|rupees?|indian\s+rupees?)$", re.IGNORECASE)
+
+
+def currency_code(text: str | None) -> str:
+    """
+    The currency an invoice's amounts are in: "INR" when none is printed
+    or the printed one is the rupee, else the printed text, upper-cased
+    with its spaces closed ("usd" and "U S D" are both "USD").
+    """
+    if text is None or not text.strip():
+        return "INR"
+    if _RUPEES.match(" ".join(text.split())):
+        return "INR"
+    return "".join(text.split()).upper()
 
 
 def parse_amount(text: str | None) -> Decimal | None:

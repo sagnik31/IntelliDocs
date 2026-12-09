@@ -223,7 +223,7 @@ func (s *Server) handleDesktopLaunch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.setSessionCookie(w, token)
-	writeJSON(w, http.StatusOK, meFromUser(user))
+	writeJSON(w, http.StatusOK, s.withDomains(r, meFromUser(user)))
 }
 
 // ----- GET /models -----

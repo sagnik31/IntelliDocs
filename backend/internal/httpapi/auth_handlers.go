@@ -46,6 +46,25 @@ type meResponse struct {
 	Roles       []string           `json:"roles"`
 	Permissions []authz.Permission `json:"permissions"`
 	Org         orgResponse        `json:"org"`
+	// Domains are the packs the organisation has live documents for; the
+	// app shows a pack's organisation-wide pages only where it has some.
+	Domains []string `json:"domains"`
+}
+
+// withDomains adds the organisation's packs to me. A failed read leaves
+// the list empty rather than refusing the sign-in.
+func (s *Server) withDomains(r *http.Request, me meResponse) meResponse {
+	me.Domains = []string{}
+	if me.Org.ID == "" {
+		return me
+	}
+	d, err := s.db.OrgDomains(r.Context(), me.Org.ID)
+	if err != nil {
+		log.Printf("OrgDomains error: %v", err)
+		return me
+	}
+	me.Domains = d
+	return me
 }
 
 func meFromUser(u *db.User) meResponse {
@@ -174,7 +193,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.setSessionCookie(w, token)
-	writeJSON(w, http.StatusOK, meFromUser(user))
+	writeJSON(w, http.StatusOK, s.withDomains(r, meFromUser(user)))
 }
 
 // ----- POST /auth/logout -----
@@ -205,8 +224,8 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, _ := principalFromContext(r.Context())
-	writeJSON(w, http.StatusOK, meResponse{ID: p.UserID, Email: p.Email, FullName: p.FullName,
-		Roles: p.Roles, Permissions: authz.Permissions(p.Roles), Org: orgResponse{ID: p.OrgID, Name: p.OrgName}})
+	writeJSON(w, http.StatusOK, s.withDomains(r, meResponse{ID: p.UserID, Email: p.Email, FullName: p.FullName,
+		Roles: p.Roles, Permissions: authz.Permissions(p.Roles), Org: orgResponse{ID: p.OrgID, Name: p.OrgName}}))
 }
 
 // ----- POST /auth/password -----

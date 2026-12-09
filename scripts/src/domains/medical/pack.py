@@ -57,6 +57,7 @@ class MedicalPack:
     routing_examples = ROUTING_DIR
     filing = FILING
     context_checks = signals.CONTEXT
+    org_views: dict = {}
     prompt_files = {
         "classify_document": PROMPT_DIR / "classify_document.txt",
         "parse_lab_report": PROMPT_DIR / "parse_lab_report.txt",

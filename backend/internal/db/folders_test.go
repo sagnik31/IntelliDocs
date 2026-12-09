@@ -351,3 +351,28 @@ ON CONFLICT (folder_id) DO UPDATE SET html = 'page', status = $2, rerun_requeste
 		t.Errorf("a deleted folder's summary was read: %+v", got)
 	}
 }
+
+func TestOrgDomainsAreThePacksOfItsLiveDocuments(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me := mustUser(t, s, "me@hospital.test")
+	if got, err := s.OrgDomains(ctx, me.OrgID); err != nil || len(got) != 0 {
+		t.Fatalf("none yet = %v, %v", got, err)
+	}
+	newModelDocument(t, s, me.OrgID, me.ID, "a.pdf", strPtr("finance"), nil)
+	newModelDocument(t, s, me.OrgID, me.ID, "c.pdf", nil, nil) // not yet routed
+	gone := newModelDocument(t, s, me.OrgID, me.ID, "b.pdf", strPtr("medical"), nil)
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = now() WHERE id = $1`, gone); err != nil {
+		t.Fatal(err)
+	}
+	other, err := s.CreateOrganization(ctx, "Another Hospital")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.OrgDomains(ctx, me.OrgID); len(got) != 1 || got[0] != "finance" {
+		t.Errorf("domains = %v", got)
+	}
+	if got, _ := s.OrgDomains(ctx, other.ID); len(got) != 0 {
+		t.Errorf("another organisation = %v", got)
+	}
+}

@@ -107,7 +107,7 @@ var auditedSegments = map[string]bool{
 	"reprocess": true, "file": true, "processing": true, "trace": true, "review": true,
 	"queue": true, "sign-off": true, "audit-complete": true, "print": true,
 	"export": true, "folders": true, "names": true, "merge": true, "split": true, "move": true,
-	"domain": true, "decisions": true,
+	"domain": true, "decisions": true, "spend": true,
 }
 
 // auditedPath is a refused request's path as the audit log keeps it: the

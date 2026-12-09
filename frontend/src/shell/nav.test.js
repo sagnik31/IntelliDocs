@@ -21,6 +21,14 @@ test("items follow the permissions", () => {
   assert.deepEqual(navItems(null, false), []);
 });
 
+test("Spend shows where the organisation has finance documents", () => {
+  assert.ok(!navItems(reviewer, false).some((i) => i.id === "spend"));
+  const ids = navItems({ ...reviewer, domains: ["finance", "medical"] }, false).map((i) => i.id);
+  assert.deepEqual(ids, ["documents", "attention", "folders", "spend", "runs", "audit"]);
+  assert.ok(!navItems({ ...reviewer, domains: ["medical"] }, false).some((i) => i.id === "spend"));
+  assert.equal(activeItem(navItems({ ...reviewer, domains: ["finance"] }, false), "/spend"), "spend");
+});
+
 test("desktop mode hides Staff, Account and Log out and shows Settings", () => {
   const ids = navItems({ ...reviewer, permissions: [...reviewer.permissions, "staff.manage"] }, true).map((i) => i.id);
   assert.ok(!ids.includes("staff"));

@@ -1,7 +1,9 @@
 // src/shell/nav.js
 //
 // What the navigation rail shows: the items a person's permissions allow,
-// in desktop mode without the multi-user ones, and which item the current
+// in desktop mode without the multi-user ones (a pack's organisation-wide
+// page only where the organisation has that pack's documents), and which
+// item the current
 // page belongs to. Plain functions, tested without a browser. The API
 // enforces every permission; this only shows or hides.
 import { PERM, can, multiUserScreensShown, staffPageShown } from "../auth/permissions.js";
@@ -33,13 +35,22 @@ const ITEMS = [
     perm: PERM.folderRead,
     prefixes: ["/folders", "/patients"],
   },
+  {
+    id: "spend",
+    label: "Spend",
+    to: "/spend",
+    icon: "receipt",
+    perm: PERM.summaryRead,
+    domain: "finance",
+    prefixes: ["/spend"],
+  },
   { id: "runs", label: "Runs", to: "/admin/runs", icon: "activity", perm: PERM.runsRead, prefixes: ["/admin/runs"] },
   { id: "audit", label: "Audit log", to: "/admin/audit", icon: "shield", perm: PERM.auditRead, prefixes: ["/admin/audit"] },
 ];
 
 // The rail's main items for this person.
 export function navItems(user, desktop) {
-  const items = ITEMS.filter((it) => can(user, it.perm));
+  const items = ITEMS.filter((it) => can(user, it.perm) && (!it.domain || (user?.domains || []).includes(it.domain)));
   if (staffPageShown(user, desktop)) {
     items.push({ id: "staff", label: "Staff", to: "/admin/staff", icon: "users", prefixes: ["/admin/staff"] });
   }

@@ -83,6 +83,7 @@ type Store interface {
 	CreateFolder(ctx context.Context, orgID, createdBy string, nf db.NewFolder, ev *db.AuditEvent) (*db.Folder, error)
 	GetFolder(ctx context.Context, orgID, folderID string) (*db.Folder, error)
 	ListFolders(ctx context.Context, orgID, kind, domain string) ([]db.Folder, error)
+	OrgDomains(ctx context.Context, orgID string) ([]string, error)
 	UpdateFolder(ctx context.Context, orgID, folderID string, u db.FolderUpdate, ev *db.AuditEvent) (*db.Folder, error)
 	SoftDeleteFolder(ctx context.Context, orgID, folderID, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
 	ListFolderNames(ctx context.Context, orgID, folderID string) ([]db.FolderName, error)
@@ -298,6 +299,10 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.FolderWrite, s.handleCreateFolder},
 	})))
 	s.mux.HandleFunc("/folders/", s.withSession(s.handleFolderByID))
+	// The finance pack's spend view over the organisation (spend.go).
+	s.mux.HandleFunc("/spend", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodGet: {authz.SummaryRead, s.handleSpend},
+	})))
 	// Every document, with filters (documents_list.go), and an upload to
 	// the organisation (domain.go); /documents/{id} (GET, DELETE) and its
 	// /insight, /record, /reprocess, /review, /decisions, /domain

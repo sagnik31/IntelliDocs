@@ -237,7 +237,7 @@ LOG_FIELDS: dict[str, str] = {
                        " first_token_ms wall_ms input_chars output_chars image_count"
                        " prompt_truncated fallback_calls capped_calls failed_calls"
                        " model_wall_ms model_total_ms steps_left_running"
-                       " steps_interrupted documents markdown_chars html_chars"
+                       " steps_interrupted documents rows markdown_chars html_chars"
                        " not_included awaiting overview unknown_numbers"
                        " unknown_words missing_facts reprocess result"
                        " action flagged"

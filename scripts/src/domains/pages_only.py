@@ -48,6 +48,7 @@ class PagesOnly:
     routing_examples = None
     filing = None
     context_checks = None
+    org_views: dict = {}
     classify_prompt = ""
     repair_prompt = ""
     parse_prompts: dict = {}

@@ -14,6 +14,7 @@ import DocumentsPage from "./pages/DocumentsPage.jsx";
 import FoldersPage from "./pages/FoldersPage.jsx";
 import FolderPage from "./pages/FolderPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
+import SpendPage from "./pages/SpendPage.jsx";
 import DesktopNotice from "./components/DesktopNotice.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
 import IdleWarning from "./components/IdleWarning.jsx";
@@ -69,6 +70,7 @@ function AppRoutes() {
       <Route path="/folders" element={<RequireAuth perm={PERM.folderRead}><FoldersPage /></RequireAuth>} />
       <Route path="/folders/:id" element={<RequireAuth perm={PERM.folderRead}><FolderPage /></RequireAuth>} />
       <Route path="/folders/:id/summary" element={<RequireAuth perm={PERM.folderRead}><FolderSummaryLink /></RequireAuth>} />
+      <Route path="/spend" element={<RequireAuth perm={PERM.summaryRead}><SpendPage /></RequireAuth>} />
       <Route path="/insights/:id" element={<RequireAuth perm={PERM.documentRead}><InsightPage /></RequireAuth>} />
       <Route path="/documents" element={<RequireAuth perm={PERM.documentRead}><DocumentsPage /></RequireAuth>} />
       {/* The review queue became the documents list's "needs attention" filter. */}

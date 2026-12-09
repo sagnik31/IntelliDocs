@@ -16,7 +16,7 @@ import config
 from domains.finance.chat import CHAT
 from domains.finance.summary.build import SUMMARY
 from domains.finance import classify as rules
-from domains.finance import parts, review, routing, schemas, signals, validators
+from domains.finance import parts, review, routing, schemas, signals, spend, validators
 from domains.finance.build import build_record
 from domains.finance.record import (
     PARSE_MODELS,
@@ -53,6 +53,7 @@ class InvoicePack:
     routing_examples = ROUTING_DIR
     filing = FILING
     context_checks = signals.CONTEXT
+    org_views = spend.ORG_VIEWS
     prompt_files = {
         "classify_invoice": PROMPT_DIR / "classify_invoice.txt",
         "parse_invoice": PROMPT_DIR / "parse_invoice.txt",

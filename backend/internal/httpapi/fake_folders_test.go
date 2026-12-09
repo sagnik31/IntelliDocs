@@ -138,6 +138,26 @@ func (f *fakeStore) folderDocCount(fo *db.Folder) int {
 	return n
 }
 
+func (f *fakeStore) OrgDomains(_ context.Context, orgID string) ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, f.failWith
+	}
+	seen := map[string]bool{}
+	for id, d := range f.documents {
+		if _, gone := f.deleted[id]; !gone && d.Domain != "" && d.OrgID != nil && *d.OrgID == orgID {
+			seen[d.Domain] = true
+		}
+	}
+	out := []string{}
+	for d := range seen {
+		out = append(out, d)
+	}
+	sort.Strings(out)
+	return out, nil
+}
+
 func (f *fakeStore) ListFolders(_ context.Context, orgID, kind, domain string) ([]db.Folder, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

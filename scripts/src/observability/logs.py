@@ -98,6 +98,7 @@ LOG_FIELDS = frozenset(
         "case_id",
         "folder_id",
         "documents",
+        "rows",  # an organisation view's row count
         "markdown_chars",
         "html_chars",
         # The patient summary (summary/): counts and outcomes only.

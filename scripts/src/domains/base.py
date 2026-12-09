@@ -13,7 +13,7 @@ A pack is a Python package listed in the static registry
 never by a model.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import Enum
@@ -166,6 +166,10 @@ class DomainPack(Protocol):
     # it is expected to be, the pack's other documents), re-run without a
     # model when those change; None when it has none (pipeline/recheck.py).
     context_checks: Any
+    # Views over the whole organisation's documents of the pack, built by
+    # code with no model: name to `(conn, org_id, params) -> dict` (a
+    # spend total, say). Empty when the pack has none.
+    org_views: Mapping[str, Callable[..., dict]]
     classify_prompt: str
     repair_prompt: str
     # The parse prompt and parse model of each type that is parsed.
