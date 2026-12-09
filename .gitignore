@@ -8,6 +8,8 @@ data/
 **/.venv
 
 scripts/logs/
+# The API's spans when it runs from backend/ (INTELLIDOCS_SPANS_FILE).
+backend/logs/
 
 # docs/ is committed (architecture decision records in docs/adr/).
 
