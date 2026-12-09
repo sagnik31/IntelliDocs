@@ -22,14 +22,24 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from functools import cache
 
+import domains
 from observability.decisions import MIXED, UNDECIDED, Evidence, PageOutcome
 
 RULE, MODEL = "rule", "model"
 
 # A domain is decided by rule when its score is at least RULE_THRESHOLD and
-# every other domain's is at most RULE_RATIO times it. Placeholders until
-# the packs offer rules; they are then set on the routing eval set.
-RULE_THRESHOLD = 1.0
+# every other domain's is at most RULE_RATIO times it. Measured on the
+# routing eval set (scripts/evals/routing/), clean and faulted: every
+# clean lab report, prescription, clinical document and bill scores 7 or
+# more for its own domain and 2 or less for the other, and so does every
+# transcription in the recorded replays (both models; the lowest is an
+# X-ray report at 8 against 0). The highest score a document reaches for a
+# domain not its own is 4: one "Total amount paid: Rs. ..." line added to a
+# letter or a lab report (a total and a currency, 3 + 1). A threshold of 5
+# leaves the letter to the embedding step or a person; a ratio of a half
+# keeps the lab report (10 or more for its own domain, 4 for the bill's)
+# decided by rule as its own.
+RULE_THRESHOLD = 5.0
 RULE_RATIO = 0.5
 
 
@@ -123,11 +133,8 @@ Embedder = Callable[[str], "RouteDecision | None"]
 
 
 def pack_rules() -> dict[str, RuleFn]:
-    """
-    Each pack's routing rules, by domain. No pack offers rules yet, so
-    every document is left to the embedding step or to a person.
-    """
-    return {}
+    """Each pack's routing rules, by domain (DomainPack.routing_rules)."""
+    return {name: pack.routing_rules for name, pack in domains.packs().items()}
 
 
 def _scores(text: str, rules: Mapping[str, RuleFn]) -> dict[str, RuleEvidence]:

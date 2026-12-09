@@ -16,7 +16,7 @@ import config
 from domains.finance.chat import CHAT
 from domains.finance.summary.build import SUMMARY
 from domains.finance import classify as rules
-from domains.finance import parts, review, schemas, signals, validators
+from domains.finance import parts, review, routing, schemas, signals, validators
 from domains.finance.build import build_record
 from domains.finance.record import (
     PARSE_MODELS,
@@ -79,6 +79,10 @@ class InvoicePack:
 
     def disagree(self, model, keywords) -> bool:
         return rules.disagree(model, keywords)
+
+    # --- route -------------------------------------------------------
+    def routing_rules(self, text: str):
+        return routing.routing_rules(text)
 
     # --- parse -------------------------------------------------------
     def parse_output_schema(self, doc_type) -> dict:

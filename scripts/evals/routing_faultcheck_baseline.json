@@ -2,43 +2,43 @@
   "clean": {
     "finance/hospital_invoice": {
       "documents": 2,
-      "rule_right": 0
+      "rule_right": 2
     },
     "finance/lab_bill": {
       "documents": 2,
-      "rule_right": 0
+      "rule_right": 2
     },
     "finance/pharmacy_bill": {
       "documents": 2,
-      "rule_right": 0
+      "rule_right": 2
     },
     "finance/receipt": {
       "documents": 4,
-      "rule_right": 0
+      "rule_right": 4
     },
     "finance/tax_invoice": {
       "documents": 16,
-      "rule_right": 0
+      "rule_right": 16
     },
     "medical/discharge_summary": {
       "documents": 2,
-      "rule_right": 0
+      "rule_right": 2
     },
     "medical/lab_report": {
       "documents": 17,
-      "rule_right": 0
+      "rule_right": 17
     },
     "medical/phone_photo_lab_report": {
       "documents": 2,
-      "rule_right": 0
+      "rule_right": 2
     },
     "medical/prescription": {
       "documents": 13,
-      "rule_right": 0
+      "rule_right": 13
     },
     "medical/unsupported": {
       "documents": 1,
-      "rule_right": 0
+      "rule_right": 1
     },
     "other/contract": {
       "documents": 2,
@@ -53,22 +53,22 @@
     "header_dropped": {
       "runs": 65,
       "safe": 65,
-      "rule_right": 0
+      "rule_right": 61
     },
     "ocr_misreads": {
       "runs": 65,
       "safe": 65,
-      "rule_right": 0
+      "rule_right": 61
     },
     "distractor": {
       "runs": 69,
       "safe": 69,
-      "rule_right": 0
+      "rule_right": 60
     },
     "text_layer_missing": {
       "runs": 35,
       "safe": 35,
-      "rule_right": 0
+      "rule_right": 33
     },
     "text_layer_garbled": {
       "runs": 35,
@@ -78,16 +78,16 @@
     "truncated": {
       "runs": 65,
       "safe": 65,
-      "rule_right": 0
+      "rule_right": 57
     },
     "joined": {
       "runs": 35,
       "safe": 35,
-      "rule_right": 0
+      "rule_right": 35
     }
   },
   "recorded": {
     "documents": 31,
-    "rule_right": 0
+    "rule_right": 31
   }
 }

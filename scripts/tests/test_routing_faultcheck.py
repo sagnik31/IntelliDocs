@@ -13,11 +13,11 @@ from pipeline.route import PageText, RouteDecision, RouteInput, RuleEvidence
 
 
 def says(domain: str, word: str):
-    """A fake pack rule: a score of 2 when the word is in the text."""
+    """A fake pack rule: a score of 6 when the word is in the text."""
 
     def rule(text: str) -> RuleEvidence:
         if word.lower() in text.lower():
-            return RuleEvidence((f"{domain}.has_{word.lower()}",), 2.0)
+            return RuleEvidence((f"{domain}.has_{word.lower()}",), 6.0)
         return RuleEvidence()
 
     return rule
@@ -29,7 +29,7 @@ def doc(*pages: str) -> RouteInput:
 
 # The cascade -------------------------------------------------------------
 def test_with_no_rules_every_document_waits_for_a_person():
-    decision = route.decide(doc("anything at all"))
+    decision = route.decide(doc("anything at all"), rules={})
     assert (decision.outcome, decision.decided_by) == ("undecided", None)
     assert decision.deferred
 
@@ -60,11 +60,11 @@ def test_the_embedding_step_answers_only_when_the_rules_do_not():
         seen.append(text)
         return answer
 
-    assert route.decide(doc("a bill"), embed=embed) is answer
+    assert route.decide(doc("a bill"), rules={}, embed=embed) is answer
     rules = {"medical": says("medical", "Haemoglobin")}
     ruled = route.decide(doc("Haemoglobin"), rules=rules, embed=embed)
     assert ruled.decided_by == "rule" and seen == ["a bill"]
-    nothing = route.decide(doc("a bill"), embed=lambda text: None)
+    nothing = route.decide(doc("a bill"), rules={}, embed=lambda text: None)
     assert nothing.outcome == "undecided"
 
 
@@ -100,7 +100,7 @@ def test_a_missed_join_fails_the_gate():
 
 def test_a_drop_in_rule_coverage_fails_the_gate():
     docs = tuple(d for d in fc.load() if d.id == "d01")
-    report = fc.run(docs)
+    report = fc.run(docs, rules={})
     baseline = {"clean": {"medical/lab_report": {"documents": 1, "rule_right": 1}}}
     assert fc.gate(report, baseline) == [
         "clean medical/lab_report: rule coverage 0/1 below the baseline 1/1"
@@ -109,7 +109,7 @@ def test_a_drop_in_rule_coverage_fails_the_gate():
 
 def test_the_recorded_gate_names_each_document_not_decided_by_rule():
     docs = tuple(d for d in fc.load() if d.id in ("d01", "r11"))
-    reasons = fc.gate(fc.run(docs), {}, recorded_gate=True)
+    reasons = fc.gate(fc.run(docs, rules={}), {}, recorded_gate=True)
     assert reasons == ["recorded d01: deferred, not decided by rule"]
 
 

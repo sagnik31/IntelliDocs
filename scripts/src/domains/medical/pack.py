@@ -25,7 +25,7 @@ from domains.medical.record.printed import (
 from domains.medical.record import schemas
 from domains.medical.validators import validate as run_validators
 from domains.medical.views.document import document_html
-from domains.medical import parts, signals
+from domains.medical import parts, routing, signals
 from domains.medical.record.review import wrong_patient
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "medical"
@@ -83,6 +83,10 @@ class MedicalPack:
 
     def disagree(self, model, keywords) -> bool:
         return rules.disagree(model, keywords)
+
+    # --- route -------------------------------------------------------
+    def routing_rules(self, text: str):
+        return routing.routing_rules(text)
 
     # --- parse -------------------------------------------------------
     def parse_output_schema(self, doc_type) -> dict:

@@ -146,6 +146,16 @@ class DomainPack(Protocol):
 
     def disagree(self, model: Enum | None, keywords: Enum | None) -> bool: ...
 
+    # --- route -------------------------------------------------------
+    def routing_rules(self, text: str) -> Any:
+        """
+        The pack's routing rules on a document's text: the rules found and
+        their score (pipeline.route.RuleEvidence). The router decides a
+        domain by rule only when one pack's score clears the threshold and
+        no other's comes near. See
+        docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+        """
+
     # --- parse -------------------------------------------------------
     def parse_output_schema(self, doc_type: Enum) -> dict: ...
 
