@@ -131,6 +131,10 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.routing_faultcheck
 
+      - name: Filing fault check (the filing decision against the datasets' names and injected faults, no model)
+        working-directory: scripts/src
+        run: python -m evals.filing_faultcheck
+
   frontend:
     runs-on: ubuntu-24.04
     defaults:

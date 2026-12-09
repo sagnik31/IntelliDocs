@@ -105,6 +105,27 @@ class CaseSummary(Protocol):
 
 
 @runtime_checkable
+class Filing(Protocol):
+    """
+    How a pack files its documents into app-made folders: the entity it
+    files by, the printed name a record carries, and that name's match key.
+    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+
+    # The entity a folder stands for ("patient", "vendor").
+    entity: str
+    # Whether the "for <entity> X" hint at upload places the document in
+    # that folder; otherwise the document is filed by its own printed name.
+    takes_hint: bool
+
+    def printed_name(self, record: Any) -> Any:
+        """The entity's printed name (a PrintedText, cited), or None."""
+
+    def match_key(self, name: str) -> str | None:
+        """The name's normalised key; None when it can't file a document."""
+
+
+@runtime_checkable
 class DomainPack(Protocol):
     """Everything domain-specific the core asks a pack for."""
 
@@ -132,6 +153,9 @@ class DomainPack(Protocol):
     # compares a document with (scripts/routing/<domain>/*.txt); None for
     # the stand-ins, whose examples (other's) the core owns.
     routing_examples: Path | None
+    # How the pack's documents are filed; None for the stand-ins, whose
+    # documents are filed nowhere.
+    filing: Filing | None
     classify_prompt: str
     repair_prompt: str
     # The parse prompt and parse model of each type that is parsed.

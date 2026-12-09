@@ -113,7 +113,7 @@ def decisions(db, document_id) -> list[tuple]:
         cur.execute(
             "SELECT d.outcome, d.decided_by, d.evidence, s.node FROM decisions d"
             " JOIN pipeline_steps s ON s.id = d.step_id"
-            " WHERE d.document_id = %s ORDER BY d.created_at",
+            " WHERE d.document_id = %s AND d.kind = 'route' ORDER BY d.created_at",
             (document_id,),
         )
         return cur.fetchall()

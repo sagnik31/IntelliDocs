@@ -108,6 +108,12 @@ class GraphState(TypedDict):
     # Who the document was uploaded for, for validator 9 (patient match).
     # Until patients are records of their own, only the uploader's name.
     expected_patient: NotRequired[Expected | None]
+    # Where a person placed the document, so it isn't filed by its printed
+    # name (pipeline/filing.py): "owner" (uploaded into its case), "hint"
+    # ("for <entity> X" at upload) or "moved"; None to file it by its name.
+    # Absent means "owner": every document is uploaded into its case until
+    # folders exist.
+    placed: NotRequired[str | None]
     # What the pack's checks need of the case's other documents (a
     # duplicate check's, say); read when the run starts (document_jobs.py).
     case_peers: NotRequired[list[Peer]]

@@ -27,6 +27,7 @@ from domains.medical.validators import validate as run_validators
 from domains.medical.views.document import document_html
 from domains.medical import parts, routing, signals
 from domains.medical.record.review import wrong_patient
+from domains.medical.filing import FILING
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "medical"
 ROUTING_DIR = Path(config.RESOURCE_DIR) / "routing" / "medical"
@@ -54,6 +55,7 @@ class MedicalPack:
     document_types = DocumentType
     other_type = DocumentType.OTHER
     routing_examples = ROUTING_DIR
+    filing = FILING
     prompt_files = {
         "classify_document": PROMPT_DIR / "classify_document.txt",
         "parse_lab_report": PROMPT_DIR / "parse_lab_report.txt",

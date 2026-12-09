@@ -1,0 +1,373 @@
+{
+  "about": "Synthetic. Written by `python -m dataset.filing` from the datasets' answer keys; read by `python -m evals.filing_faultcheck`.",
+  "entities": [
+    {
+      "domain": "medical",
+      "entity": "patient",
+      "name": "Meera Iyer",
+      "printed": [
+        "Mrs. Meera Iyer",
+        "Meera Iyer"
+      ],
+      "documents": [
+        "d01",
+        "d02",
+        "d03",
+        "d04",
+        "d05"
+      ]
+    },
+    {
+      "domain": "medical",
+      "entity": "patient",
+      "name": "Rohan Kulkarni",
+      "printed": [
+        "Mr. Rohan Kulkarni",
+        "Rohan Kulkarni"
+      ],
+      "documents": [
+        "d06",
+        "d07",
+        "d08"
+      ]
+    },
+    {
+      "domain": "medical",
+      "entity": "patient",
+      "name": "Fatima Shaikh",
+      "printed": [
+        "Ms. Fatima Shaikh",
+        "Fatima Shaikh"
+      ],
+      "documents": [
+        "d09",
+        "d10",
+        "d11",
+        "d12"
+      ]
+    },
+    {
+      "domain": "medical",
+      "entity": "patient",
+      "name": "Arjun Menon",
+      "printed": [
+        "Mr. Arjun Menon",
+        "Arjun Menon"
+      ],
+      "documents": [
+        "d13",
+        "d14",
+        "d15",
+        "d25"
+      ]
+    },
+    {
+      "domain": "medical",
+      "entity": "patient",
+      "name": "Arjun Mehta",
+      "printed": [
+        "Arjun Mehta"
+      ],
+      "documents": [
+        "d16"
+      ]
+    },
+    {
+      "domain": "medical",
+      "entity": "patient",
+      "name": "Kabir Sethi",
+      "printed": [
+        "Mr. Kabir Sethi",
+        "Kabir Sethi"
+      ],
+      "documents": [
+        "d18",
+        "d19",
+        "d22",
+        "d24"
+      ]
+    },
+    {
+      "domain": "medical",
+      "entity": "patient",
+      "name": "Nandini Bose",
+      "printed": [
+        "Ms. Nandini Bose",
+        "Mrs. Nandini Bose"
+      ],
+      "documents": [
+        "d20",
+        "d21",
+        "d23"
+      ]
+    },
+    {
+      "domain": "finance",
+      "entity": "vendor",
+      "name": "Kaveri Office Supplies Pvt. Ltd.",
+      "printed": [
+        "Kaveri Office Supplies Pvt. Ltd."
+      ],
+      "documents": [
+        "i01",
+        "i08",
+        "i14"
+      ]
+    },
+    {
+      "domain": "finance",
+      "entity": "vendor",
+      "name": "Green Leaf Grocers",
+      "printed": [
+        "Green Leaf Grocers"
+      ],
+      "documents": [
+        "i02"
+      ]
+    },
+    {
+      "domain": "finance",
+      "entity": "vendor",
+      "name": "Nimbus Cloud Services LLP",
+      "printed": [
+        "Nimbus Cloud Services LLP"
+      ],
+      "documents": [
+        "i03",
+        "i11"
+      ]
+    },
+    {
+      "domain": "finance",
+      "entity": "vendor",
+      "name": "Lotus Print House",
+      "printed": [
+        "Lotus Print House"
+      ],
+      "documents": [
+        "i04",
+        "i12",
+        "i13"
+      ]
+    },
+    {
+      "domain": "finance",
+      "entity": "vendor",
+      "name": "Deccan Steel Traders",
+      "printed": [
+        "Deccan Steel Traders"
+      ],
+      "documents": [
+        "i05",
+        "i09"
+      ]
+    },
+    {
+      "domain": "finance",
+      "entity": "vendor",
+      "name": "Annapurna Caterers",
+      "printed": [
+        "Annapurna Caterers"
+      ],
+      "documents": [
+        "i06"
+      ]
+    },
+    {
+      "domain": "finance",
+      "entity": "vendor",
+      "name": "Mysore Electricals & Hardware",
+      "printed": [
+        "Mysore Electricals & Hardware"
+      ],
+      "documents": [
+        "i07",
+        "i10"
+      ]
+    }
+  ],
+  "unnamed": [
+    {
+      "domain": "medical",
+      "document": "d17"
+    }
+  ],
+  "vocabulary": {
+    "patient": {
+      "titles": [
+        "Mr.",
+        "Mrs.",
+        "Ms.",
+        "Dr.",
+        "Shri",
+        "Smt."
+      ],
+      "swaps": [
+        [
+          "Mr.",
+          "Shri"
+        ],
+        [
+          "Mrs.",
+          "Smt."
+        ],
+        [
+          "Ms.",
+          "Kumari"
+        ],
+        [
+          "Dr.",
+          "Dr"
+        ]
+      ]
+    },
+    "vendor": {
+      "suffixes": [
+        "Pvt. Ltd.",
+        "Private Limited",
+        "(P) Ltd",
+        "Ltd",
+        "Limited",
+        "LLP"
+      ],
+      "swaps": [
+        [
+          "Pvt. Ltd.",
+          "Private Limited"
+        ],
+        [
+          "Pvt. Ltd.",
+          "Pvt Ltd"
+        ],
+        [
+          "LLP",
+          "L.L.P."
+        ],
+        [
+          "&",
+          "and"
+        ]
+      ]
+    }
+  },
+  "written": [
+    {
+      "of": "Meera Iyer",
+      "text": "MEERA IYER",
+      "expect": "same"
+    },
+    {
+      "of": "Meera Iyer",
+      "text": "Smt. Meera  Iyer",
+      "expect": "same"
+    },
+    {
+      "of": "Meera Iyer",
+      "text": "Meena Iyer",
+      "expect": "different"
+    },
+    {
+      "of": "Rohan Kulkarni",
+      "text": "Shri. Rohan Kulkarni",
+      "expect": "same"
+    },
+    {
+      "of": "Rohan Kulkarni",
+      "text": "Rohan Kulkarni.",
+      "expect": "same"
+    },
+    {
+      "of": "Rohan Kulkarni",
+      "text": "Rohit Kulkarni",
+      "expect": "different"
+    },
+    {
+      "of": "Fatima Shaikh",
+      "text": "Kumari Fatima Shaikh",
+      "expect": "same"
+    },
+    {
+      "of": "Fatima Shaikh",
+      "text": "Fatima Sheikh",
+      "expect": "different"
+    },
+    {
+      "of": "Arjun Menon",
+      "text": "Dr Arjun Menon",
+      "expect": "same"
+    },
+    {
+      "of": "Kabir Sethi",
+      "text": "Mr Kabir Sethi",
+      "expect": "same"
+    },
+    {
+      "of": "Nandini Bose",
+      "text": "Ms.Nandini Bose",
+      "expect": "same"
+    },
+    {
+      "of": "Nandini Bose",
+      "text": "Nandini",
+      "expect": "different"
+    },
+    {
+      "of": "Kaveri Office Supplies Pvt. Ltd.",
+      "text": "KAVERI OFFICE SUPPLIES PRIVATE LIMITED",
+      "expect": "same"
+    },
+    {
+      "of": "Kaveri Office Supplies Pvt. Ltd.",
+      "text": "Kaveri Office Supplies (P) Ltd.",
+      "expect": "same"
+    },
+    {
+      "of": "Kaveri Office Supplies Pvt. Ltd.",
+      "text": "Kaveri Office Supply Pvt. Ltd.",
+      "expect": "different"
+    },
+    {
+      "of": "Mysore Electricals & Hardware",
+      "text": "Mysore Electricals and Hardware",
+      "expect": "same"
+    },
+    {
+      "of": "Mysore Electricals & Hardware",
+      "text": "Mysore Electrical & Hardware",
+      "expect": "different"
+    },
+    {
+      "of": "Nimbus Cloud Services LLP",
+      "text": "Nimbus Cloud Services L.L.P.",
+      "expect": "same"
+    },
+    {
+      "of": "Lotus Print House",
+      "text": "LOTUS PRINT-HOUSE",
+      "expect": "same"
+    },
+    {
+      "of": "Green Leaf Grocers",
+      "text": "Greenleaf Grocers",
+      "expect": "same"
+    },
+    {
+      "of": "Deccan Steel Traders",
+      "text": "Deccan Steels Traders",
+      "expect": "different"
+    }
+  ],
+  "limitations": [
+    {
+      "of": "Deccan Steel Traders",
+      "text": "Deccan Steel Traders Pvt. Ltd.",
+      "why": "a firm and a company of the same name differ only by the suffix"
+    },
+    {
+      "of": "Rohan Kulkarni",
+      "text": "Kulkarni Rohan",
+      "why": "word order is kept, so a reversed name is not the same name",
+      "expect": "missed"
+    }
+  ]
+}

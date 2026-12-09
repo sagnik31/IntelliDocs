@@ -59,7 +59,7 @@ from observability.decisions import Decision, Evidence
 from observability.tracing import prompt_hash
 from observability.jsonable import jsonable
 from pipeline import pages as page_files
-from pipeline import parts, reread, route, signals, store, tool_repair
+from pipeline import filing, parts, reread, route, signals, store, tool_repair
 from pipeline.prompts import (
     END_MARKER,
     MAX_TOKENS_PER_PAGE,
@@ -1074,6 +1074,23 @@ def empty_pages(state: GraphState) -> list[int]:
     )
 
 
+def filed(state: GraphState, record) -> filing.Filed | None:
+    """
+    The filing decision for the state's document read into `record`. Until
+    folders are stored there are none to match, so a document filed by its
+    name goes to a new folder or to Unassigned.
+    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    domain = state.get("domain", "")
+    return filing.decide(
+        domain=domain,
+        filing=domains.get(domain).filing if domain in domains.names() else None,
+        record=record,
+        placed=state.get("placed", filing.OWNER),
+        folders={},
+    )
+
+
 def marked_record(state: GraphState, provenance) -> tuple:
     """
     A copy of the state's record with provenance on every item and the
@@ -1108,6 +1125,8 @@ def marked_record(state: GraphState, provenance) -> tuple:
     )
     # How the domain was decided raises the same hits for every pack.
     hits += signals.route_hits(state.get("route"))
+    # So does a document no printed name could file.
+    hits += filing.filing_hits(filed(state, record))
     if parsed:
         _stamp_by_part(record, state)
         stamp(record, state["parse_provenance"])
@@ -1200,9 +1219,23 @@ def finish(state: GraphState) -> dict:
     """
     step = _step()
     record, hits, _ = marked_record(state, step.provenance)
-    store.save_record(record, run_id=step.run.id, claim=step.run.claim)
+    # The filing decision is written with the record, in its transaction.
+    decision = None
+    decided = filed(state, record)
+    if decided is not None:
+        decision = decided.decision(state["document_id"]).model_copy(
+            update={"run_id": step.run.id, "step_id": step.id}
+        )
+    decision_id = store.save_record(
+        record, run_id=step.run.id, claim=step.run.claim, decision=decision
+    )
     end_state = "needs_review" if signals.needs_review(hits) else "checks_passed"
-    return {"record": record, "signals": hits, "end_state": end_state}
+    result = {"record": record, "signals": hits, "end_state": end_state}
+    output = _finish_output(result)
+    if decision is not None:
+        output["filing"] = {"decision_id": decision_id, **decision.summary()}
+    step.set_output(output)
+    return result
 
 
 # Every node, by the name the graph gives it.

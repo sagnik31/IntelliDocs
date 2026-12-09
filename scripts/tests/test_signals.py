@@ -48,7 +48,7 @@ def finding(validator, severity, item_id=None, field=None):
 def test_the_catalogue_is_the_documented_list():
     # LC-01..24 are the medical pack's and the core's; LC-30, 31 and 33 the
     # core's routing to a domain; LC-40..48 the invoice pack's.
-    routing = {f"LC-{n:02}" for n in [*range(1, 25), 30, 31, 33, *range(40, 49)]}
+    routing = {f"LC-{n:02}" for n in [*range(1, 25), 30, 31, 32, 33, *range(40, 49)]}
     info = {"LC-I1", "LC-I2", "LC-I3"}
     assert {s for s, v in SIGNALS.items() if v.kind is Kind.ROUTING} == routing
     assert {s for s, v in SIGNALS.items() if v.kind is Kind.INFO} == info
@@ -481,6 +481,11 @@ FROZEN = [
         "LC-31",
         "routing",
         "Pages of the document read as different domains; choose its domain.",
+    ),
+    (
+        "LC-32",
+        "routing",
+        "No name could be read to file the document; choose its folder.",
     ),
     ("LC-33", "routing", "The domain could not be decided; choose it."),
     ("LC-40", "routing", "Quantity times unit price is not the line's amount."),

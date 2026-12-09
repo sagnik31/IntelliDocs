@@ -79,6 +79,7 @@ CORE_SIGNALS = rows(
     ("LC-21", R, "The page prints the end-of-page marker; its reading may stop early."),
     ("LC-30", R, "The domain was chosen by the embedding model; confirm it."),
     ("LC-31", R, "Pages of the document read as different domains; choose its domain."),
+    ("LC-32", R, "No name could be read to file the document; choose its folder."),
     ("LC-33", R, "The domain could not be decided; choose it."),
     ("LC-I1", INFO, "No PDF text layer, so the reading has no independent check."),
     ("LC-I2", INFO, "Transcription lines that no extracted item uses."),

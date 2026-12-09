@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 import settings
 
 from observability import check_provenance
+from observability.decisions import Decision, record_decision
 from domains.state_types import AnyRecord
 
 
@@ -22,11 +23,20 @@ def connect() -> psycopg.Connection:
     return psycopg.connect(settings.database_url(), autocommit=True)
 
 
-def save_record(record: AnyRecord, *, run_id: str, claim=None, connect=connect) -> None:
+def save_record(
+    record: AnyRecord,
+    *,
+    run_id: str,
+    claim=None,
+    decision: Decision | None = None,
+    connect=connect,
+) -> str | None:
     """
     `claim` is the run's job claim (Run.claim), checked in the transaction
     of the write: a worker that lost its job never replaces the record of
     the worker that took it over. See docs/adr/0006-durable-traceable-runs.md.
+    `decision` (the document's filing decision) is written in the same
+    transaction; its id is returned, None without one.
     """
     with connect() as conn:
         problems = check_provenance(conn, record, run_id=run_id)
@@ -55,6 +65,10 @@ def save_record(record: AnyRecord, *, run_id: str, claim=None, connect=connect) 
                     "run": run_id,
                 },
             )
+            if decision is None:
+                return None
+            # Nested in this transaction, under the claim checked above.
+            return record_decision(conn, decision)
 
 
 # -------------------------------------------------------------------

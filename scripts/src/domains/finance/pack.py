@@ -27,6 +27,7 @@ from domains.finance.record import (
 from domains.finance.validators import validate as run_validators
 from domains.finance.views import document_html, document_print_html
 from record.review import ReviewOutcome, finding_dicts
+from domains.finance.filing import FILING
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "finance"
 ROUTING_DIR = Path(config.RESOURCE_DIR) / "routing" / "finance"
@@ -50,6 +51,7 @@ class InvoicePack:
     document_types = InvoiceType
     other_type = InvoiceType.OTHER
     routing_examples = ROUTING_DIR
+    filing = FILING
     prompt_files = {
         "classify_invoice": PROMPT_DIR / "classify_invoice.txt",
         "parse_invoice": PROMPT_DIR / "parse_invoice.txt",
