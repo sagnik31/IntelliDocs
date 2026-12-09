@@ -91,6 +91,13 @@ def test_every_allowed_entry_still_holds_the_name():
 
 
 def test_the_pattern_matches_every_spelling():
-    for word in ("Med-Sum", "MEDSUM_ENV", "med_sum_test_py", "medsumctl", "MedSum"):
+    m, s = "med", "sum"
+    for word in (
+        f"{m.title()}-{s.title()}",
+        f"{m}{s}_ENV".upper(),
+        f"{m}_{s}_test_py",
+        f"{m}{s}ctl",
+        f"{m.title()}{s.title()}",
+    ):
         assert OLD_NAME.search(word)
     assert not OLD_NAME.search("medium summary")
