@@ -11,6 +11,7 @@ raises the routing signal its route calls for.
 import json
 from pathlib import Path
 
+import ollama
 import pytest
 
 import domains
@@ -218,6 +219,8 @@ def test_a_routed_prescription_is_decided_by_rule_and_parsed_as_before(
 
 def test_a_letter_the_rules_cannot_place_waits_for_a_person(db, document, model_client):
     state = letter(document)
+    # The router model is not installed: the document waits for a person.
+    model_client.embeddings = [ollama.ResponseError("model not found", 404)]
     model_client.replies[PRIMARY] = routing_pages("r11")
 
     final = pipeline_graph.run_document(state)
@@ -251,6 +254,8 @@ def test_pages_of_different_domains_wait_as_mixed(
 
     monkeypatch.setattr(route, "decide", mixed)
     state = letter(document)
+    # The router model is not installed: the document waits for a person.
+    model_client.embeddings = [ollama.ResponseError("model not found", 404)]
     model_client.replies[PRIMARY] = routing_pages("r11")
 
     final = pipeline_graph.run_document(state)

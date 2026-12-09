@@ -491,7 +491,7 @@ func (l *Launcher) healthy(url string) bool {
 }
 
 // CheckOllama makes sure Ollama answers (starting the installed one if
-// not) and has both models. It returns the missing models; a problem is
+// not) and has every desktop model. It returns the missing models; a problem is
 // in the status, as its fix.
 func (l *Launcher) CheckOllama(ctx context.Context, wait time.Duration) ([]string, error) {
 	if l.ollama == nil {

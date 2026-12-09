@@ -43,7 +43,10 @@ If your PostgreSQL credentials differ, adjust `DATABASE_URL` in the next steps (
 ```bash
 ollama pull qwen3.5:4b
 ollama pull gemma4:e2b
+ollama pull all-minilm
 ```
+
+`all-minilm` (about 45 MB) is the router model: it places a document the packs' rules can't. Without it such a document waits for you to choose its domain.
 
 Make sure Ollama is running before you start the AI service.
 
@@ -155,6 +158,7 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 | `INTELLIDOCS_PRIMARY_MODEL` | AI service | `qwen3.5:4b` |
 | `INTELLIDOCS_CLOUD_MODELS` | AI service | none; comma-separated model names to treat as cloud models (case ignored). Only the two configured models are ever local |
 | `INTELLIDOCS_FALLBACK_MODEL` | AI service | `gemma4:e2b` |
+| `INTELLIDOCS_ROUTER_MODEL` | AI service | `all-minilm`; the embedding model the router asks when the packs' rules can't place a document. Always Ollama on this machine, in every deployment, a synthetic one too. Its floor and margin are measured for `all-minilm` only: another model's scores are kept as evidence but it never decides ([ADR 0019](adr/0019-intellidocs-routing-filing-and-folders.md)) |
 | `INTELLIDOCS_PRIMARY_PROVIDER`, `INTELLIDOCS_FALLBACK_PROVIDER` | AI service, evals | `ollama`; where the role's model runs: `ollama`, `openai` (any OpenAI-compatible server; needs the base URL), or a hosted free tier: `nvidia`, `mistral`, `gemini`. See [Model providers](#model-providers) |
 | `INTELLIDOCS_PRIMARY_BASE_URL`, `INTELLIDOCS_FALLBACK_BASE_URL` | AI service, evals | the provider's own (`OLLAMA_HOST` for `ollama`); the server the role's model is called at, such as `http://127.0.0.1:8000/v1` |
 | `INTELLIDOCS_PRIMARY_RPM`, `INTELLIDOCS_FALLBACK_RPM` | AI service, evals | the provider's (`nvidia` 40, `mistral` 60, `gemini` 15, others none); the requests per minute calls are spaced to, `0` for none |

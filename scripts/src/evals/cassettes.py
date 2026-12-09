@@ -19,6 +19,11 @@ prompt hash (the system and instruction text), the input hash (pages
 and document text) and the seed the request sent, so a replay can be refused when the installed model is
 not the one recorded (`expect_digests`).
 
+An embedding request (the router model's, llm.embed) is keyed the same
+way, its texts as the input, and its entry keeps the vectors. A replay
+with no recording for one raises like any miss: a replayed recorded
+document must be routed by the rules, which make no model call.
+
 Cassettes hold reply text, which for the synthetic dataset is synthetic
 patient content; never record a real document.
 """
@@ -101,6 +106,21 @@ def request_key(*, model, messages, options, format=None, tools=None) -> Request
     )
 
 
+def embed_key(*, model, input, truncate=True) -> RequestKey:
+    """The hashes of one embedding request: its texts are the input."""
+    return request_key(
+        model=model,
+        messages=[{"role": "user", "content": t} for t in input],
+        options={"embed": True, "truncate": truncate},
+    )
+
+
+def _embedded(entry: "Entry"):
+    return SimpleNamespace(
+        embeddings=entry.embeddings, **{f: entry.done.get(f) for f in DONE_FIELDS}
+    )
+
+
 @dataclass
 class Entry:
     model: str
@@ -117,9 +137,14 @@ class Entry:
     # The sampling seed the request sent (also inside the options hash), so a
     # cassette says on its face which seed it was recorded with.
     seed: int | None = None
+    # An embedding request's vectors, one per text; None for a chat reply.
+    embeddings: list | None = None
 
     def as_dict(self) -> dict:
-        return dict(self.__dict__)
+        data = dict(self.__dict__)
+        if data["embeddings"] is None:  # a chat entry is stored as before
+            del data["embeddings"]
+        return data
 
 
 @dataclass
@@ -251,6 +276,29 @@ class RecordingClient:
                 )
             yield chunk
 
+    def embed(self, *, model, input, truncate=True, **kwargs):
+        key = embed_key(model=model, input=input, truncate=truncate)
+        reply = self.inner.embed(model=model, input=input, truncate=truncate, **kwargs)
+        self.cassette.entries.append(
+            Entry(
+                model=model,
+                digest=self.digest(model),
+                request=key.request,
+                prompt=key.prompt,
+                input=key.input,
+                options=key.options,
+                reply="",
+                done_reason=None,
+                done={
+                    f: getattr(reply, f)
+                    for f in DONE_FIELDS
+                    if getattr(reply, f, None) is not None
+                },
+                embeddings=[list(v) for v in reply.embeddings],
+            )
+        )
+        return reply
+
 
 class ReplayClient:
     """
@@ -273,11 +321,25 @@ class ReplayClient:
         )
         return _chunks(entry.reply, entry.done_reason, entry.done, entry.tool_calls)
 
+    def embed(self, *, model, input, truncate=True, **kwargs):
+        """The recorded vectors; CassetteMiss when the request has none."""
+        return _embedded(self._entry(embed_key(model=model, input=input,
+                                               truncate=truncate)))  # fmt: skip
+
     def entry_for(self, *, model, messages, options, format=None, tools=None) -> Entry:
         """The recorded entry that answers this request (CassetteMiss if none)."""
-        key = request_key(
-            model=model, messages=messages, options=options, format=format, tools=tools
+        return self._entry(
+            request_key(
+                model=model,
+                messages=messages,
+                options=options,
+                format=format,
+                tools=tools,
+            )
         )
+
+    def _entry(self, key: RequestKey) -> Entry:
+        model = key.model
         matches = [
             e
             for e in self.cassette.entries
@@ -364,3 +426,15 @@ class ReusingClient:
         self.reused += 1
         self.reused_seconds += entry.done.get("total_duration", 0) / 1e9
         return _chunks(entry.reply, entry.done_reason, entry.done, entry.tool_calls)
+
+    def embed(self, *, model, input, truncate=True, **kwargs):
+        try:
+            entry = self.earlier._entry(
+                embed_key(model=model, input=input, truncate=truncate)
+            )
+        except CassetteMiss:
+            return self.live.embed(model=model, input=input, truncate=truncate,
+                                   **kwargs)  # fmt: skip
+        self.live.cassette.entries.append(entry)
+        self.reused += 1
+        return _embedded(entry)

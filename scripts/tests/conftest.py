@@ -20,6 +20,7 @@ from psycopg import sql
 import pytest
 
 import llm
+from pipeline import route
 import model_health
 import reset_db
 from observability import JsonFormatter
@@ -47,11 +48,18 @@ class FakeModelClient:
     Ollama does), or an exception to raise. Every call is recorded in
     `calls`, with its `tools` when it offered any. `list()` answers from `digests` (model -> digest), or raises
     `list_error` if it is set.
+
+    `embeddings` answers embedding requests (llm.embed) in order: each is a
+    function of the texts giving their vectors, or an exception to raise.
+    Each request's texts are recorded in `embed_calls`; one nobody expected
+    fails the test.
     """
 
     def __init__(self):
         self.replies: dict[str, list] = {}
         self.calls: list[dict] = []
+        self.embeddings: list = []
+        self.embed_calls: list[list[str]] = []
         self.digests: dict[str, str] = {}
         self.list_error: BaseException | None = None
         self.list_calls = 0
@@ -91,6 +99,20 @@ class FakeModelClient:
             reply = (reply, "stop")
         text, done_reason, *fields = reply
         return _stream_chunks(text, done_reason, fields[0] if fields else {})
+
+    def embed(self, *, model, input, truncate=True, **kw):
+        self.embed_calls.append(list(input))
+        if not self.embeddings:
+            raise AssertionError(f"unexpected embedding request to {model!r}")
+        answer = self.embeddings.pop(0)
+        if isinstance(answer, BaseException):
+            raise answer
+        return SimpleNamespace(
+            embeddings=answer(list(input)),
+            total_duration=1_000_000,
+            load_duration=0,
+            prompt_eval_count=sum(len(t) // 4 for t in input),
+        )
 
 
 class ToolReply:
@@ -154,6 +176,8 @@ def model_client(monkeypatch) -> FakeModelClient:
     fake = FakeModelClient()
     monkeypatch.setattr(llm, "_client", fake)
     monkeypatch.setattr(llm, "_digests", {})
+    # The router's example vectors are kept per process: none carry over.
+    monkeypatch.setattr(route, "_VECTORS", {})
     return fake
 
 

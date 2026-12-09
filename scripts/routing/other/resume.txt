@@ -1,0 +1,5 @@
+CURRICULUM VITAE
+Objective: to work in a team that builds reliable software.
+Education: B.E. in computer engineering.
+Experience: three years as a backend developer working on web services and databases.
+Skills: Python, Go, SQL, cloud deployment. Languages: English, Hindi, Marathi.

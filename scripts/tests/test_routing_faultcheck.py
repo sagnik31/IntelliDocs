@@ -60,7 +60,12 @@ def test_the_embedding_step_answers_only_when_the_rules_do_not():
         seen.append(text)
         return answer
 
-    assert route.decide(doc("a bill"), rules={}, embed=embed) is answer
+    placed = route.decide(doc("a bill"), rules={}, embed=embed)
+    assert (placed.outcome, placed.decided_by) == ("finance", "model")
+    # The model's evidence keeps what the rules found alongside it.
+    assert placed.evidence.margin == 0.2
+    assert placed.evidence.rules_outcome == "undecided"
+    assert [p.page for p in placed.evidence.pages] == [1]
     rules = {"medical": says("medical", "Haemoglobin")}
     ruled = route.decide(doc("Haemoglobin"), rules=rules, embed=embed)
     assert ruled.decided_by == "rule" and seen == ["a bill"]

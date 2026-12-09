@@ -18,7 +18,7 @@ import (
 //
 //	AppDir (%LOCALAPPDATA%\Programs\IntelliDocs)
 //	  intellidocs.exe, intellidocs-api.exe, intellidocsctl.exe
-//	  ai-service\intellidocs-ai.exe, with prompt\, schemas\ and evaluated-models.json
+//	  ai-service\intellidocs-ai.exe, with prompt\, schemas\, routing\ and evaluated-models.json
 //	  pgsql\bin\ (initdb, pg_ctl, pg_dump, pg_restore, postgres)
 //	  web\ (the built frontend)
 //	  db\ (migrations\, api_role.sql, ai_service_role.sql)

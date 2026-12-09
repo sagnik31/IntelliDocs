@@ -1,0 +1,6 @@
+MEDICAL STORE - CASH BILL
+Bill No: 5521   Date: 19/11/2024   Drug Lic. No. on file
+Item                 Batch    Exp     Qty  MRP      Amount
+Paracetamol 650 tab  PB2231   08/26   15   2.10     31.50
+Cough syrup 100 ml   CS118    03/26   1    98.00    98.00
+Net amount: Rs. 129.50   GST included. Goods once sold will not be taken back.

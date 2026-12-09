@@ -116,7 +116,7 @@ func (f *fakeOllama) server(t *testing.T) *httptest.Server {
 }
 
 func TestOllamaMissingModelsAndPull(t *testing.T) {
-	f := &fakeOllama{have: []string{"qwen3.5:4b", "llama3:latest"}}
+	f := &fakeOllama{have: []string{"qwen3.5:4b", "llama3:latest", RouterModel + ":latest"}}
 	o := NewOllama(f.server(t).URL)
 	ctx := context.Background()
 	if !o.Up(ctx) {
@@ -138,6 +138,22 @@ func TestOllamaMissingModelsAndPull(t *testing.T) {
 	ps := o.Pulls()
 	if len(ps) != 1 || !ps[0].Done || ps[0].Error != "" || ps[0].Completed != 10 || ps[0].Total != 10 {
 		t.Fatalf("pulls = %+v", ps)
+	}
+	if missing, _ := o.MissingModels(ctx); len(missing) != 0 {
+		t.Fatalf("still missing %v", missing)
+	}
+}
+
+func TestTheRouterModelIsListedAndPulledLikeTheOthers(t *testing.T) {
+	f := &fakeOllama{have: []string{"qwen3.5:4b", "gemma4:e2b"}}
+	o := NewOllama(f.server(t).URL)
+	ctx := context.Background()
+	missing, err := o.MissingModels(ctx)
+	if err != nil || len(missing) != 1 || missing[0] != RouterModel {
+		t.Fatalf("missing = %v, %v", missing, err)
+	}
+	if err := o.Pull(ctx, RouterModel); err != nil {
+		t.Fatal(err)
 	}
 	if missing, _ := o.MissingModels(ctx); len(missing) != 0 {
 		t.Fatalf("still missing %v", missing)
@@ -591,7 +607,7 @@ func TestStopEndsTheServicesInOrder(t *testing.T) {
 }
 
 func TestCheckOllamaReportsMissingModels(t *testing.T) {
-	f := &fakeOllama{have: []string{"qwen3.5:4b"}}
+	f := &fakeOllama{have: []string{"qwen3.5:4b", RouterModel}}
 	srv := f.server(t)
 	l := testLauncher(t, &fakeRunner{}, nil)
 	l.ollama = NewOllama(srv.URL)

@@ -1,0 +1,5 @@
+ELECTRICITY BILL
+Consumer No: 110045231   Bill month: October 2024   Due date: 21/11/2024
+Units consumed: 342   Energy charges: 2,394.00   Fixed charges: 120.00
+Electricity duty: 150.70
+Total amount due: Rs. 2,664.70   Pay before the due date to avoid a surcharge.

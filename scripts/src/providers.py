@@ -222,6 +222,13 @@ class ModelRouter:
     def chat(self, *, model, **kwargs):
         return self.client_for(model).chat(model=model, **kwargs)
 
+    def embed(self, *, model, **kwargs):
+        """
+        An embedding request, always to Ollama on OLLAMA_HOST (`default`):
+        the router model is never served by another provider.
+        """
+        return self.default.embed(model=model, **kwargs)
+
     def list(self):
         """Every client's models; raises only when none could be listed."""
         models, error = [], None

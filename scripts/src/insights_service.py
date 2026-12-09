@@ -389,15 +389,18 @@ def evaluated_digests() -> dict[str, str]:
 @app.get("/internal/models", dependencies=[Depends(require_internal_token)])
 def models_endpoint():
     """
-    The two configured models: whether Ollama has each, the digest it has
-    and the digest the evals measured. A differing digest is shown as "not
-    the evaluated build", never blocked (docs/adr/0014-desktop-release.md).
+    The configured models (the primary, the fallback and the router's):
+    whether Ollama has each, the digest it has and the digest the evals
+    measured (none yet for the router's, shown as not known). A differing
+    digest is shown as "not the evaluated build", never blocked
+    (docs/adr/0014-desktop-release.md).
     """
     installed = llm.installed_models()
     evaluated = evaluated_digests()
     models = []
     for role, name in (("primary", config.PRIMARY_MODEL),
-                       ("fallback", config.FALLBACK_MODEL)):  # fmt: skip
+                       ("fallback", config.FALLBACK_MODEL),
+                       ("router", config.ROUTER_MODEL)):  # fmt: skip
         digest = None
         if installed is not None:
             digest = installed.get(name) or installed.get(f"{name}:latest")

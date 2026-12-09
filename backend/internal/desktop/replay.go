@@ -26,6 +26,7 @@ func aiServiceEnv(L Layout, environ []string, pg *Postgres, s Secrets, version, 
 		"OLLAMA_HOST":                   ollamaURL,
 		"INTELLIDOCS_PRIMARY_PROVIDER":  "ollama",
 		"INTELLIDOCS_FALLBACK_PROVIDER": "ollama",
+		"INTELLIDOCS_ROUTER_MODEL":      RouterModel,
 		"PYTHONUTF8":                    "1",
 		"PYTHONIOENCODING":              "utf-8",
 	})

@@ -1,0 +1,6 @@
+HAEMOGRAM (CBC) REPORT
+Haemoglobin        11.4   g/dL      13.0 - 17.0   Low
+Total WBC count    9800   cells/cumm 4000 - 11000
+Platelet count     2.1    lakhs/cumm 1.5 - 4.1
+Sample: EDTA whole blood. Collected 08:10, reported 14:30.
+Interpretation: mild anaemia; correlate clinically.

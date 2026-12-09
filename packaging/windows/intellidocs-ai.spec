@@ -1,6 +1,7 @@
 # PyInstaller spec for the AI service in the Windows desktop build: a onedir
-# bundle, intellidocs-ai.exe with its libraries beside it, and prompt/ and
-# schemas/ at the top of the folder, where INTELLIDOCS_RESOURCE_DIR points.
+# bundle, intellidocs-ai.exe with its libraries beside it, and prompt/,
+# schemas/ and routing/ (the router's labelled examples) at the top of the
+# folder, where INTELLIDOCS_RESOURCE_DIR points.
 # Built by build.ps1 with Python 3.10 and the pinned scripts/requirements.txt
 # and build-requirements.txt; see docs/desktop.md.
 import os
@@ -23,7 +24,7 @@ for mod in pkgutil.iter_modules([SRC]):
         own += collect_submodules(mod.name)
 
 hidden = own + collect_submodules("uvicorn") + collect_submodules("langgraph")
-datas = [(os.path.join(SCRIPTS, "prompt"), "prompt"), (os.path.join(SCRIPTS, "schemas"), "schemas")]
+datas = [(os.path.join(SCRIPTS, d), d) for d in ("prompt", "schemas", "routing")]
 binaries = []
 for pkg in ("psycopg", "psycopg_binary", "langgraph.checkpoint.postgres", "pymupdf", "fitz"):
     try:

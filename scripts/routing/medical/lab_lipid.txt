@@ -1,0 +1,7 @@
+Lipid Profile (fasting)
+Test              Result   Unit    Biological reference interval
+Total cholesterol 212      mg/dL   < 200
+Triglycerides     168      mg/dL   < 150
+HDL cholesterol   38       mg/dL   > 40
+LDL (calculated)  140      mg/dL   < 100
+Method: enzymatic colorimetric. Verified by the consultant pathologist.

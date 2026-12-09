@@ -10,10 +10,10 @@ It is the same research demo as the server build, **not a medical device**: a do
 |---|---|
 | Windows | 10 or 11, 64-bit. No administrator rights needed |
 | Memory | 16 GB recommended; the models run on the CPU unless Ollama finds a GPU |
-| Disk | about 1 GB for the program, 2 GB free for the data at first run, and about 8 GB for the two models (in Ollama's own folder) |
+| Disk | about 1 GB for the program, 2 GB free for the data at first run, and about 8 GB for the three models (in Ollama's own folder; the router model is 45 MB of it) |
 | [Ollama](https://ollama.com/download) | 0.30.9+, installed for your Windows account. IntelliDocs uses `qwen3.5:4b` and `gemma4:e2b` through it |
 
-Ollama is not bundled: it is your own install, with your own settings and model folder. IntelliDocs starts it if it is installed but not running, and uses `OLLAMA_HOST` when you have set it, but only when it names this computer. An Ollama elsewhere is refused, so a document never leaves the machine ([ADR 0005](adr/0005-local-models-with-fallback.md)). The launcher never reads IntelliDocs's other settings from the environment: whatever `INTELLIDOCS_*` variables are set, the desktop app always runs both models on local Ollama.
+Ollama is not bundled: it is your own install, with your own settings and model folder. IntelliDocs starts it if it is installed but not running, and uses `OLLAMA_HOST` when you have set it, but only when it names this computer. An Ollama elsewhere is refused, so a document never leaves the machine ([ADR 0005](adr/0005-local-models-with-fallback.md)). The launcher never reads IntelliDocs's other settings from the environment: whatever `INTELLIDOCS_*` variables are set, the desktop app always runs its models (the two that read documents, and `all-minilm`, which routes the ones the rules can't place) on local Ollama.
 
 ## Install
 
@@ -34,7 +34,7 @@ A silent install is `IntelliDocs-Setup-<version>.exe /VERYSILENT /CURRENTUSER`.
 
 Start **IntelliDocs** from the Start menu. The first start takes a minute or two: it creates the database, sets it up, and makes your account. If that first start is cut short after the account was made, the next start finishes setting it up. Then it checks Ollama:
 
-- **Both models there:** the app opens in its own window, signed in.
+- **Every model there:** the app opens in its own window, signed in.
 - **A model missing:** the status page opens with a **Download** button for each. IntelliDocs downloads a model only when you click it, through your Ollama, and shows the progress.
 - **Ollama not installed, or not answering:** the status page says so and what to do; **Check again** retries.
 

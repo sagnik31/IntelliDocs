@@ -29,6 +29,7 @@ from domains.medical import parts, routing, signals
 from domains.medical.record.review import wrong_patient
 
 PROMPT_DIR = Path(config.RESOURCE_DIR) / "prompt" / "medical"
+ROUTING_DIR = Path(config.RESOURCE_DIR) / "routing" / "medical"
 
 
 class MedicalPack:
@@ -52,6 +53,7 @@ class MedicalPack:
     }
     document_types = DocumentType
     other_type = DocumentType.OTHER
+    routing_examples = ROUTING_DIR
     prompt_files = {
         "classify_document": PROMPT_DIR / "classify_document.txt",
         "parse_lab_report": PROMPT_DIR / "parse_lab_report.txt",

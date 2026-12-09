@@ -467,7 +467,7 @@ CREATE TABLE pipeline_steps (
     status            text NOT NULL DEFAULT 'running'
                       CHECK (status IN ('running', 'ok', 'failed')),
     model             text,
-    model_role        text CHECK (model_role IN ('primary', 'fallback')),
+    model_role        text CHECK (model_role IN ('primary', 'fallback', 'router')),
     prompt_name       text,
     prompt_hash       text,
     input             jsonb,
@@ -515,7 +515,7 @@ CREATE TABLE pipeline_model_calls (
     provider            text NOT NULL DEFAULT 'ollama',
     model               text NOT NULL,
     model_digest        text,                            -- null when the lookup failed
-    role                text NOT NULL CHECK (role IN ('primary', 'fallback')),
+    role                text NOT NULL CHECK (role IN ('primary', 'fallback', 'router')),
     -- The options sent (temperature, num_ctx, num_predict, think, stop,
     -- structured_output on/off); never the prompt or the schema itself.
     request             jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(request) = 'object'),

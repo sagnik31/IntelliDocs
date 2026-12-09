@@ -1,0 +1,5 @@
+PURCHASE INVOICE
+Supplier invoice no: 7781   Date: 22/08/2024
+HSN 8471  Laptop 14 inch   Qty 1   Rate 52,000.00
+Taxable amount 52,000.00   CGST 4,680.00   SGST 4,680.00
+Invoice total 61,360.00   Amount in words: Sixty-one thousand three hundred sixty only

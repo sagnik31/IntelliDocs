@@ -128,6 +128,10 @@ class DomainPack(Protocol):
     other_type: Enum
     # Prompt files by the name stored on each step that sends one.
     prompt_files: Mapping[str, Path]
+    # The folder of short labelled example texts the router's embedding step
+    # compares a document with (scripts/routing/<domain>/*.txt); None for
+    # the stand-ins, whose examples (other's) the core owns.
+    routing_examples: Path | None
     classify_prompt: str
     repair_prompt: str
     # The parse prompt and parse model of each type that is parsed.

@@ -65,7 +65,7 @@ from pydantic import ValidationError
 
 import model_health
 import providers
-from config import FALLBACK_MODEL, NUM_CTX, PRIMARY_MODEL
+from config import FALLBACK_MODEL, NUM_CTX, PRIMARY_MODEL, ROUTER_MODEL
 from observability import model_calls
 from observability.context import (
     ModelCall,
@@ -207,6 +207,8 @@ DESKTOP = "desktop"
 # The desktop build runs exactly the two evaluated models, on the user's
 # own Ollama. See docs/adr/0014-desktop-release.md.
 DESKTOP_MODELS = {"primary": "qwen3.5:4b", "fallback": "gemma4:e2b"}
+# The router model the desktop build runs (backend/internal/desktop RouterModel).
+DESKTOP_ROUTER_MODEL = "all-minilm"
 
 
 def desktop_mode(environ=os.environ) -> bool:
@@ -216,7 +218,8 @@ def desktop_mode(environ=os.environ) -> bool:
 def require_desktop_local(environ=os.environ, models=None) -> None:
     """
     In desktop mode (INTELLIDOCS_MODE=desktop), raise ModelHostError unless both
-    roles run their evaluated model on Ollama on this machine, whatever else
+    roles run their evaluated model, and the router its model, on Ollama on
+    this machine, whatever else
     the environment says: no other provider or base URL, no synthetic
     declaration (a desktop install holds the user's own documents), and
     OLLAMA_HOST a loopback address. The launcher sets these itself, so
@@ -239,12 +242,15 @@ def require_desktop_local(environ=os.environ, models=None) -> None:
             problems.append(f"{prefix}BASE_URL is set")
         if models.get(role, "").strip().lower() != DESKTOP_MODELS[role]:
             problems.append(f"the {role} model is not {DESKTOP_MODELS[role]}")
+    router = models.get("router", ROUTER_MODEL).strip().lower()
+    if router.removesuffix(":latest") != DESKTOP_ROUTER_MODEL:
+        problems.append(f"the router model is not {DESKTOP_ROUTER_MODEL}")
     if not is_local_host(ollama_host(environ)):
         problems.append("OLLAMA_HOST is not this machine")
     if problems:
         raise ModelHostError(
-            "desktop mode runs only qwen3.5:4b and gemma4:e2b on Ollama on this"
-            " machine: " + "; ".join(problems)
+            "desktop mode runs only qwen3.5:4b, gemma4:e2b and"
+            f" {DESKTOP_ROUTER_MODEL} on Ollama on this machine: " + "; ".join(problems)
         )
 
 
@@ -621,6 +627,119 @@ def chat_with_tools(
         prompt_tokens=_count(attempt.done, "prompt_eval_count"),
         completion_tokens=_count(attempt.done, "eval_count"),
         wall_ms=_ms_since(attempt.started),
+    )
+
+
+# -------------------------------------------------------------------
+# Embeddings: the router model
+# -------------------------------------------------------------------
+# The role the router model's calls are recorded under: it is neither model
+# of the reading and parsing, and has no fallback.
+ROUTER_ROLE = "router"
+
+
+def require_router_local(model: str | None = None, environ=os.environ) -> None:
+    """
+    Raise ModelHostError unless the router model runs on Ollama on this
+    machine under a name no cloud service uses. Checked before every
+    embedding call, in every deployment, a synthetic one too: the router
+    reads documents before anyone has decided what they are. See
+    docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    name = (model or ROUTER_MODEL).strip().lower()
+    listed = {
+        m.strip().lower()
+        for m in environ.get("INTELLIDOCS_CLOUD_MODELS", "").split(",")
+        if m.strip()
+    }
+    if not is_local_host(ollama_host(environ)):
+        raise ModelHostError("the router model must run on Ollama on this machine")
+    if (
+        not name
+        or name in listed
+        or name.startswith(CLOUD_MODEL_PREFIXES)
+        or name.endswith(CLOUD_TAG_SUFFIXES)
+    ):
+        raise ModelHostError("the router model must be a local Ollama model")
+
+
+def embed(texts: list[str], *, prompt_hash: str | None = None) -> list[list[float]]:
+    """
+    One vector per text from the router model (INTELLIDOCS_ROUTER_MODEL), in
+    one call to Ollama on this machine. The call is recorded like any
+    other, under the role `router`, with the number of texts and
+    `prompt_hash` (what the caller's fixed texts hash to) in its request,
+    never the texts. The router model has its own circuit breaker: while it
+    is open the call raises ModelUnavailableError at once; an outage raises
+    ModelsDownError and any other model error ModelOutputError. There is no
+    fallback model for it.
+    """
+    model = ROUTER_MODEL
+    require_router_local(model)
+    texts = list(texts)
+    if not texts:
+        return []
+    if not model_health.allow(model, ROUTER_ROLE):
+        raise ModelUnavailableError(
+            f"{model}: not called, disabled after repeated failures"
+        )
+    _wait_for_questions()
+    request = {"task": "embed", "inputs": len(texts), "truncate": True}
+    if prompt_hash is not None:
+        request["prompt_hash"] = prompt_hash
+    started_at, started = datetime.now(timezone.utc), time.monotonic()
+    chars = sum(len(t) for t in texts)
+    try:
+        reply = _client.embed(model=model, input=texts, truncate=True)
+        vectors = [[float(x) for x in v] for v in (reply.embeddings or [])]
+        if len(vectors) != len(texts) or not all(vectors):
+            raise MalformedReplyError("the reply is not one vector per text")
+    except BaseException as e:
+        if not isinstance(e, Exception):
+            model_health.abandoned(model)
+            raise
+        _report_embed(model, request, chars, started_at, started, error=e)
+        if not isinstance(e, MODEL_ERRORS):
+            model_health.abandoned(model)
+            raise
+        if not is_outage(e):
+            model_health.abandoned(model)
+            raise ModelOutputError(f"{model}: {type(e).__name__}") from e
+        if model_health.failed(model, ROUTER_ROLE, e):
+            _breaker_switched("model_disabled", model, ROUTER_ROLE)
+        raise ModelsDownError(f"{model} could not be reached") from e
+    _report_embed(model, request, chars, started_at, started, reply=reply)
+    if model_health.succeeded(model, ROUTER_ROLE):
+        _breaker_switched("model_restored", model, ROUTER_ROLE)
+    return vectors
+
+
+def _report_embed(model, request, chars, started_at, started, reply=None, error=None):
+    """Record one embedding round trip as a ModelCall: counts and timings only."""
+    call = ModelCall(
+        model=model,
+        role=ROUTER_ROLE,
+        prompt_tokens=_count(reply, "prompt_eval_count"),
+        completion_tokens=None,
+        complete=error is None,
+        status="ok" if error is None else "failed",
+        provider="ollama",
+        model_digest=model_digest(model),
+        request=request,
+        error_type=type(error).__name__ if error is not None else None,
+        total_ms=_ns_to_ms(reply, "total_duration"),
+        load_ms=_ns_to_ms(reply, "load_duration"),
+        wall_ms=_ms_since(started),
+        input_chars=chars,
+        started_at=started_at,
+        ended_at=datetime.now(timezone.utc),
+    )
+    record_model_call(call)
+    logger.info(
+        "model call ended: %s %s",
+        model,
+        call.status,
+        extra={"obs": model_calls.log_fields(call)},
     )
 
 

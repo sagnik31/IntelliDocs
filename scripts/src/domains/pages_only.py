@@ -45,6 +45,7 @@ class PagesOnly:
     document_types = PagesOnlyType
     other_type = PagesOnlyType.PAGES_ONLY
     prompt_files: dict = {}
+    routing_examples = None
     classify_prompt = ""
     repair_prompt = ""
     parse_prompts: dict = {}

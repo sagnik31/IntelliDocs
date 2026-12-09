@@ -42,6 +42,12 @@ EXTRACTION_PROMPT_FILE = os.path.join(RESOURCE_DIR, "prompt", "img", "extract_pa
 PRIMARY_MODEL = os.environ.get("INTELLIDOCS_PRIMARY_MODEL", "qwen3.5:4b")
 FALLBACK_MODEL = os.environ.get("INTELLIDOCS_FALLBACK_MODEL", "gemma4:e2b")
 
+# The embedding model the router asks when the packs' rules can't place a
+# document (pipeline/route.py). Always on Ollama on this machine, in every
+# deployment: it reads the document's text. See
+# docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+ROUTER_MODEL = os.environ.get("INTELLIDOCS_ROUTER_MODEL", "all-minilm")
+
 # Context window per model call. Ollama's default (4096 tokens) is smaller
 # than one 200-DPI page image plus the prompt, and Ollama rejects requests
 # that do not fit.

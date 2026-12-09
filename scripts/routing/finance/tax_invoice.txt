@@ -1,0 +1,7 @@
+TAX INVOICE
+Invoice No: INV/24-25/0417     Invoice Date: 12/09/2024
+GSTIN: 29AAACB1234C1Z5   Place of supply: Karnataka (29)
+Description          HSN/SAC   Qty   Rate      Taxable value
+Office chairs        9401      4     3,250.00  13,000.00
+CGST 9%  1,170.00   SGST 9%  1,170.00
+Total amount payable: Rs. 15,340.00

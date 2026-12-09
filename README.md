@@ -108,7 +108,7 @@ You need Go 1.25+, Node.js 22+, Python 3.10+, PostgreSQL 17+ and Ollama.
 ```bash
 git clone https://github.com/sagnik31/intellidocs.git && cd intellidocs
 createdb -U postgres intellidocs && psql -U postgres -d intellidocs -f db/schema.sql
-ollama pull qwen3.5:4b && ollama pull gemma4:e2b
+ollama pull qwen3.5:4b && ollama pull gemma4:e2b && ollama pull all-minilm
 ```
 
 Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, start the three services and create the development accounts, as [Setup](docs/setup.md) describes. To run the models elsewhere, on a GPU machine or a free hosted tier, see [Model providers](docs/setup.md#model-providers). To see the pipeline without Ollama, `python -m demo` from `scripts/src` (with PostgreSQL running and `INTELLIDOCS_ENV=dev`) runs two dataset documents through the real graph from the recorded model replies of the first live eval run.

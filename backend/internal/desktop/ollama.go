@@ -19,9 +19,13 @@ import (
 	"time"
 )
 
-// Models are the two the desktop build runs, primary first. Only these:
-// see docs/adr/0014-desktop-release.md.
-var Models = []string{"qwen3.5:4b", "gemma4:e2b"}
+// RouterModel is the embedding model the router asks when the packs' rules
+// can't place a document (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
+const RouterModel = "all-minilm"
+
+// Models are the ones the desktop build runs: the primary and the fallback,
+// then the router model. Only these: see docs/adr/0014-desktop-release.md.
+var Models = []string{"qwen3.5:4b", "gemma4:e2b", RouterModel}
 
 // OllamaURL is where the user's Ollama listens, from OLLAMA_HOST as Ollama
 // itself reads it ("host", "host:port", "http://host:port", ":port"),

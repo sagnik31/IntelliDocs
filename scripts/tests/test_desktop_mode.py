@@ -48,11 +48,17 @@ def test_desktop_mode_starts_with_both_models_on_local_ollama(environ):
         ({"OLLAMA_HOST": "http://192.168.1.20:11434"}, MODELS, "OLLAMA_HOST"),
         ({}, {"primary": "qwen3.5:9b", "fallback": "gemma4:e2b"}, "primary model"),
         ({}, {"primary": "qwen3.5:4b", "fallback": "qwen3.5:4b"}, "fallback model"),
+        ({}, MODELS | {"router": "nomic-embed-text"}, "router model"),
     ],
 )  # fmt: skip
 def test_desktop_mode_refuses_anything_else(extra, models, says):
     with pytest.raises(llm.ModelHostError, match=says):
         llm.require_desktop_local(DESKTOP | extra, models)
+
+
+def test_desktop_mode_runs_the_router_model_too():
+    llm.require_desktop_local(DESKTOP, MODELS | {"router": "all-minilm"})
+    llm.require_desktop_local(DESKTOP, MODELS | {"router": "all-minilm:latest"})
 
 
 def test_the_service_refuses_to_start_in_desktop_mode_with_a_cloud_provider(
@@ -123,6 +129,16 @@ def test_the_models_route_compares_each_build_with_the_evaluated_one(
     by_role = {m["role"]: m for m in models_of(started)["models"]}
     assert by_role["primary"]["evaluated_build"] is False  # shown, not blocked
     assert by_role["fallback"]["evaluated_build"] is True
+
+
+def test_the_router_model_is_listed_and_not_yet_evaluated(started, monkeypatch):
+    router = config.ROUTER_MODEL
+    monkeypatch.setattr(llm, "installed_models", lambda: {f"{router}:latest": "ccc"})
+    by_role = {m["role"]: m for m in models_of(started)["models"]}
+    assert by_role["router"]["name"] == router
+    assert by_role["router"]["installed"] is True
+    # No live eval has recorded its digest: not known, never blocked.
+    assert by_role["router"]["evaluated_build"] is None
 
 
 def test_without_ollama_or_the_evaluated_file_nothing_is_guessed(started, monkeypatch):

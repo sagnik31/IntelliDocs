@@ -129,8 +129,8 @@ func FixFor(err error, l Layout) Fix {
 				"Then choose \"Check again\" here."}}
 	case FixModelsMissing:
 		return Fix{FixModelsMissing, "A model is missing",
-			"IntelliDocs uses two models in Ollama, and Ollama doesn't have them both yet.",
-			[]string{"Choose \"Download\" beside each missing model. Each is a few gigabytes; IntelliDocs downloads nothing until you choose it.",
+			"IntelliDocs uses three models in Ollama, and Ollama doesn't have them all yet.",
+			[]string{"Choose \"Download\" beside each missing model. The reading models are a few gigabytes each, the router model about 45 MB; IntelliDocs downloads nothing until you choose it.",
 				"Or run `ollama pull <model>` yourself, then choose \"Check again\"."}}
 	case FixRestoreFailed:
 		return Fix{FixRestoreFailed, "The restore failed",
