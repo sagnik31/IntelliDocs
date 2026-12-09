@@ -26,6 +26,7 @@ type AuditEvent struct {
 	TargetType *string        `json:"target_type"`
 	TargetID   *string        `json:"target_id"`
 	PatientID  *string        `json:"patient_id"`
+	FolderID   *string        `json:"folder_id"`
 	Outcome    string         `json:"outcome"`
 	IP         string         `json:"ip"`
 	UserAgent  string         `json:"user_agent"`
@@ -93,9 +94,9 @@ func writeAudit(ctx context.Context, q dbtx, ev *AuditEvent) error {
 	}
 	_, err := q.Exec(ctx, `
 INSERT INTO audit_events
-    (at, org_id, actor_id, action, target_type, target_id, patient_id, outcome, ip, user_agent, details)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::inet, NULLIF($10, ''), $11)`,
-		at, ev.OrgID, ev.ActorID, ev.Action, ev.TargetType, ev.TargetID, ev.PatientID,
+    (at, org_id, actor_id, action, target_type, target_id, patient_id, folder_id, outcome, ip, user_agent, details)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::inet, NULLIF($11, ''), $12)`,
+		at, ev.OrgID, ev.ActorID, ev.Action, ev.TargetType, ev.TargetID, ev.PatientID, ev.FolderID,
 		ev.Outcome, ip, ev.UserAgent, details)
 	return err
 }
@@ -154,7 +155,7 @@ func (s *Store) ListAuditEvents(ctx context.Context, orgID string, f AuditFilter
 	args = append(args, limit)
 	rows, err := s.pool.Query(ctx, `
 SELECT e.id, e.at, e.org_id::text, e.actor_id::text, u.full_name, e.action, e.target_type,
-       e.target_id, e.patient_id::text, e.outcome, COALESCE(host(e.ip), ''),
+       e.target_id, e.patient_id::text, e.folder_id::text, e.outcome, COALESCE(host(e.ip), ''),
        COALESCE(e.user_agent, ''), e.details
 FROM audit_events e
 LEFT JOIN staff_users u ON u.id = e.actor_id
@@ -168,7 +169,7 @@ LIMIT $`+fmt.Sprint(len(args)), args...)
 		var ev AuditEvent
 		var details []byte
 		if err := row.Scan(&ev.ID, &ev.At, &ev.OrgID, &ev.ActorID, &ev.ActorName, &ev.Action,
-			&ev.TargetType, &ev.TargetID, &ev.PatientID, &ev.Outcome, &ev.IP, &ev.UserAgent,
+			&ev.TargetType, &ev.TargetID, &ev.PatientID, &ev.FolderID, &ev.Outcome, &ev.IP, &ev.UserAgent,
 			&details); err != nil {
 			return ev, err
 		}

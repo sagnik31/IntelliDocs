@@ -78,6 +78,7 @@ type fakeStore struct {
 	auditSince      map[string]time.Time         // document ID -> when its open audit sample was taken
 	auditDone       map[string]time.Time         // document ID -> when CompleteAudit finished its audit
 	failWith        error                        // returned by every method when set
+	folderData      *fakeFolders                 // the new model's folders (fake_folders_test.go)
 	// audit holds the events written, in order. failAudit fails every
 	// audit write; a change that comes with an event then changes nothing,
 	// as its transaction would roll back.
@@ -772,7 +773,12 @@ func (f *fakeStore) documentIn(orgID, docID string) *db.Document {
 	if !ok {
 		return nil
 	}
-	if d.CaseID != nil {
+	if d.OrgID != nil {
+		// A new-model document belongs to its organisation.
+		if *d.OrgID != orgID {
+			return nil
+		}
+	} else if d.CaseID != nil {
 		if f.caseIn(orgID, *d.CaseID) == nil {
 			return nil
 		}

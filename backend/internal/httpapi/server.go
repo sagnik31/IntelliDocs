@@ -75,6 +75,19 @@ type Store interface {
 	ListCases(ctx context.Context, orgID, domain string) ([]db.Case, error)
 	SoftDeleteCase(ctx context.Context, orgID, caseID, deletedBy string, now time.Time, ev *db.AuditEvent) (int, bool, error)
 	ListCaseDocuments(ctx context.Context, orgID, caseID string) ([]db.Document, error)
+
+	// Folders (the new model; docs/adr/0019-intellidocs-routing-filing-and-folders.md).
+	// Each takes the caller's organisation and filters on it.
+	CreateFolder(ctx context.Context, orgID, createdBy string, nf db.NewFolder, ev *db.AuditEvent) (*db.Folder, error)
+	GetFolder(ctx context.Context, orgID, folderID string) (*db.Folder, error)
+	ListFolders(ctx context.Context, orgID, kind, domain string) ([]db.Folder, error)
+	UpdateFolder(ctx context.Context, orgID, folderID string, u db.FolderUpdate, ev *db.AuditEvent) (*db.Folder, error)
+	SoftDeleteFolder(ctx context.Context, orgID, folderID, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
+	ListFolderNames(ctx context.Context, orgID, folderID string) ([]db.FolderName, error)
+	AddFolderName(ctx context.Context, orgID, folderID, key, name, addedBy string, ev *db.AuditEvent) (bool, error)
+	RemoveFolderName(ctx context.Context, orgID, folderID, key string, ev *db.AuditEvent) (bool, error)
+	AddFolderDocuments(ctx context.Context, orgID, folderID string, docIDs []string, addedBy string, ev *db.AuditEvent) (bool, int, error)
+	RemoveFolderDocument(ctx context.Context, orgID, folderID, docID string, ev *db.AuditEvent) (bool, error)
 	CreateDocument(ctx context.Context, orgID string, nd db.NewDocument, ev *db.AuditEvent) (*db.Document, error)
 	GetDocument(ctx context.Context, orgID, docID string) (*db.Document, error)
 	ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]db.Document, error)

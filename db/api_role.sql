@@ -26,7 +26,15 @@
 --   cases              reads and creates them (another domain pack's owner
 --                      of documents, a folder of invoices), and deletes softly
 --   documents          reads and uploads them, and deletes softly
---                      (deleted_at, deleted_by); never deletes a row
+--                      (deleted_at, deleted_by); never deletes a row;
+--                      sets a new-model document's domain, folder and
+--                      placed flag when a person chooses or moves it
+--   folders            reads, creates and changes folders, and deletes
+--                      softly; never deletes a row
+--   folder_names, folder_documents  reads, adds and removes an entity
+--                      folder's filing names and a custom folder's members;
+--                      moves a name to another folder (a merge or a split)
+--   decisions          reads them, and adds a person's (append-only)
 --   document_owners    reads it: each document's patient or case, its
 --                      organisation and domain
 --   insights, document_records  reads them (the AI service writes them);
@@ -95,7 +103,13 @@ GRANT SELECT, INSERT ON cases TO intellidocs_api;
 GRANT UPDATE (deleted_at, deleted_by) ON cases TO intellidocs_api;
 
 GRANT SELECT, INSERT ON documents TO intellidocs_api;
-GRANT UPDATE (deleted_at, deleted_by, updated_at) ON documents TO intellidocs_api;
+GRANT UPDATE (deleted_at, deleted_by, updated_at, domain, folder_id, placed) ON documents TO intellidocs_api;
+GRANT SELECT, INSERT ON folders TO intellidocs_api;
+GRANT UPDATE (name, mrn, date_of_birth, age_years, sex, gstin, updated_at, deleted_at, deleted_by)
+    ON folders TO intellidocs_api;
+GRANT SELECT, INSERT, DELETE ON folder_names, folder_documents TO intellidocs_api;
+GRANT UPDATE (folder_id) ON folder_names TO intellidocs_api;
+GRANT SELECT, INSERT ON decisions TO intellidocs_api;
 GRANT SELECT ON document_owners TO intellidocs_api;
 
 GRANT SELECT ON insights, document_records, patient_summaries, case_summaries TO intellidocs_api;

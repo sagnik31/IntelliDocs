@@ -14,6 +14,7 @@ This page maps every place a document's content enters, is stored and is deleted
 | `UPLOADS_DIR` | the uploaded file | kept when its document is deleted in the app; with the patient's records when they are purged |
 | `patients` | the patient's MRN, name, date of birth or age, and sex | hidden on delete in the app, with their documents (soft delete); purged with the patient: the documents and everything below go too (cascade) |
 | `documents` | name, path, hash, the latest transcription (`extracted_markdown`) | hidden on delete in the app (soft delete); purged with its patient |
+| `folders`, `folder_names`, `folder_documents` | the new model of whose a document is ([0019](adr/0019-intellidocs-routing-filing-and-folders.md)): an entity folder's name and a patient's or vendor's details (MRN, date of birth or age, sex; GSTIN), the names it files documents by and their match keys, a custom folder's name and its members | a folder hidden on delete in the app (soft delete); its names and members with it (cascade) |
 | `pipeline_steps` | each step's input, output, findings and error (transcriptions, parses, the record) | with its document (cascade) |
 | `document_records` | the structured record | with its document (cascade) |
 | `insights` | the rendered document page | with its document (cascade) |

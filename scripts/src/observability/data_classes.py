@@ -59,6 +59,23 @@ COLUMNS: dict[str, dict[str, str]] = {
         ),
         **_cols(CLINICAL, "name"),
     },
+    # Folders (docs/adr/0019-intellidocs-routing-filing-and-folders.md): an
+    # entity folder's name and details are a patient's or a vendor's, and a
+    # custom folder's name is the owner's words, so all are kept as a
+    # patient's are. A filing key is a normalised name: clinical too.
+    "folders": {
+        **_cols(
+            SAFE,
+            "id org_id kind domain system_key created_by created_at updated_at"
+            " deleted_at deleted_by",
+        ),
+        **_cols(CLINICAL, "name mrn date_of_birth age_years sex gstin"),
+    },
+    "folder_names": {
+        **_cols(SAFE, "folder_id org_id domain added_by added_at"),
+        **_cols(CLINICAL, "key name"),
+    },
+    "folder_documents": _cols(SAFE, "folder_id document_id added_by added_at"),
     "patient_summaries": {
         **_cols(SAFE, "patient_id status rerun_requested updated_at"),
         **_cols(CLINICAL, "html"),
@@ -82,8 +99,8 @@ COLUMNS: dict[str, dict[str, str]] = {
     "audit_events": {
         **_cols(
             SAFE,
-            "id at org_id actor_id action target_type target_id patient_id outcome"
-            " details",
+            "id at org_id actor_id action target_type target_id patient_id folder_id"
+            " outcome details",
         ),
         **_cols(PERSONAL, "ip user_agent"),
     },
@@ -91,7 +108,8 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(
             SAFE,
             "id patient_id case_id uploaded_by content_type storage_path"
-            " uploaded_at updated_at deleted_at deleted_by",
+            " uploaded_at updated_at deleted_at deleted_by org_id domain folder_id"
+            " hint_folder_id placed",
         ),
         # A file name can name the patient; the hash fingerprints the file.
         **_cols(CLINICAL, "original_name extracted_markdown sha256"),

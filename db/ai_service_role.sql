@@ -14,7 +14,12 @@
 -- since dropping the tables drops their grants.
 --
 -- What the service does with each table, and so what it is granted:
---   documents          reads them; writes the transcription (extracted_markdown)
+--   documents          reads them; writes the transcription (extracted_markdown),
+--                      and a new-model document's routed domain, its
+--                      app-made folder and placed flag (routing and filing)
+--   folders, folder_names  reads them; creates entity and system folders and
+--                      their filing names (filing); never changes or deletes one
+--   folder_documents   reads a custom folder's members
 --   patients           reads the details the patient-match check compares a
 --                      document with (name, sex, date of birth or age, MRN),
 --                      and whether they were deleted; and the organisation,
@@ -77,7 +82,9 @@ REVOKE ALL ON ALL TABLES IN SCHEMA public FROM intellidocs_ai;
 GRANT USAGE ON SCHEMA public TO intellidocs_ai;
 
 GRANT SELECT ON documents TO intellidocs_ai;
-GRANT UPDATE (extracted_markdown, updated_at) ON documents TO intellidocs_ai;
+GRANT UPDATE (extracted_markdown, updated_at, domain, folder_id, placed) ON documents TO intellidocs_ai;
+GRANT SELECT, INSERT ON folders, folder_names TO intellidocs_ai;
+GRANT SELECT ON folder_documents TO intellidocs_ai;
 
 GRANT SELECT (id, org_id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO intellidocs_ai;
 GRANT SELECT (id, org_id, domain, deleted_at) ON cases TO intellidocs_ai;

@@ -46,6 +46,15 @@ type Document struct {
 	// same file, when this one is a copy of it: a flag, not a refusal. See
 	// docs/adr/0008-patient-data-protection.md.
 	DuplicateOf *string `json:"duplicate_of,omitempty"`
+	// The new model (docs/adr/0019-intellidocs-routing-filing-and-folders.md):
+	// a document with no patient or case belongs to its organisation
+	// (OrgID), is filed into one app-made folder (FolderID, once filed),
+	// may carry the patient folder chosen at upload (HintFolderID), and
+	// Placed says a person, the hint or a move set its folder.
+	OrgID        *string `json:"-"`
+	FolderID     *string `json:"folder_id,omitempty"`
+	HintFolderID *string `json:"hint_folder_id,omitempty"`
+	Placed       bool    `json:"placed,omitempty"`
 }
 
 // DocumentProgress is the latest step of a running pipeline run: its node
@@ -79,8 +88,9 @@ const duplicateOf = `(
     ORDER BY o.uploaded_at, o.id
     LIMIT 1)`
 
-const documentColumns = `d.id, COALESCE(d.patient_id::text, ''), d.case_id, p.domain, d.uploaded_by, u.full_name, d.original_name, d.content_type,
-       d.storage_path, d.uploaded_at, d.updated_at, COALESCE(d.sha256, ''), ` + duplicateOf
+const documentColumns = `d.id, COALESCE(d.patient_id::text, ''), d.case_id, COALESCE(p.domain, ''), d.uploaded_by, u.full_name, d.original_name, d.content_type,
+       d.storage_path, d.uploaded_at, d.updated_at, COALESCE(d.sha256, ''), ` + duplicateOf + `,
+       d.org_id::text, d.folder_id::text, d.hint_folder_id::text, d.placed`
 
 // documentFrom joins what every document query needs: its owner, the
 // patient or case (db/schema.sql's document_owners: the organisation,
@@ -94,7 +104,8 @@ LEFT JOIN staff_users u ON u.id = d.uploaded_by`
 func scanDocument(row pgx.Row, extra ...any) (*Document, error) {
 	var d Document
 	dest := append([]any{&d.ID, &d.PatientID, &d.CaseID, &d.Domain, &d.UploadedBy, &d.UploadedByName, &d.OriginalName,
-		&d.ContentType, &d.StoragePath, &d.UploadedAt, &d.UpdatedAt, &d.SHA256, &d.DuplicateOf}, extra...)
+		&d.ContentType, &d.StoragePath, &d.UploadedAt, &d.UpdatedAt, &d.SHA256, &d.DuplicateOf,
+		&d.OrgID, &d.FolderID, &d.HintFolderID, &d.Placed}, extra...)
 	err := row.Scan(dest...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil

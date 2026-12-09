@@ -136,6 +136,31 @@ def test_the_role_records_a_decision_and_its_audit_row(db, as_role):
         assert cur.fetchall() == [("document_routed",)]
 
 
+def test_the_role_files_into_folders(db, as_role):
+    from record import folders
+
+    add_document(db)
+    (org,) = db.execute("SELECT id FROM organizations LIMIT 1").fetchone()
+    with as_role.transaction():
+        unassigned = folders.system_folder(as_role, str(org), "unassigned")
+        made, new = folders.create_entity_folder(
+            as_role, str(org), "finance", "Acme", "acme"
+        )
+    assert new
+    assert folders.folder_of_key(as_role, str(org), "finance", "acme") == made
+    as_role.execute("SELECT * FROM folder_documents").fetchall()
+    doc = db.execute(
+        "INSERT INTO documents (org_id, original_name, content_type, storage_path)"
+        " VALUES (%s, 'a.pdf', 'application/pdf', '/tmp/a.pdf') RETURNING id",
+        (org,),
+    ).fetchone()[0]
+    as_role.execute(
+        "UPDATE documents SET domain = 'finance', folder_id = %s, placed = false,"
+        " updated_at = now() WHERE id = %s",
+        (unassigned, doc),
+    )
+
+
 def test_the_patient_summary_runs_as_the_role(db, as_role, model_client):
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
@@ -209,6 +234,14 @@ def test_the_checkpoint_setup_runs_as_the_role(as_role, role):
         "DELETE FROM chat_model_calls",
         "UPDATE decisions SET outcome = 'mixed'",
         "DELETE FROM decisions",
+        "UPDATE folders SET name = 'x'",
+        "DELETE FROM folders",
+        "UPDATE folder_names SET folder_id = folder_id",
+        "DELETE FROM folder_names",
+        "INSERT INTO folder_documents (folder_id, document_id)"
+        " SELECT gen_random_uuid(), id FROM documents LIMIT 1",
+        "UPDATE documents SET hint_folder_id = NULL",
+        "UPDATE documents SET org_id = org_id",
         "UPDATE audit_events SET action = 'x'",
         "DELETE FROM audit_events",
     ],

@@ -254,6 +254,35 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 		t.Fatalf("SoftDeletePatient: %v %v", ok, err)
 	}
 	check("DeleteSession", s.DeleteSession(ctx, session, &AuditEvent{Action: "logout", Outcome: OutcomeSuccess}))
+
+	// Folders (the new model).
+	vendor, err := s.CreateFolder(ctx, org, u.ID, NewFolder{Kind: FolderEntity, Domain: "finance", Name: "Acme",
+		Key: "acme", Details: FolderDetails{GSTIN: strPtr("29ABCDE1234F1Z5")}}, ev(org, u.ID, "folder_created"))
+	check("CreateFolder", err)
+	label, err := s.CreateFolder(ctx, org, u.ID, NewFolder{Kind: FolderCustom, Name: "Tax"}, ev(org, u.ID, "folder_created"))
+	check("CreateFolder custom", err)
+	_, err = s.GetFolder(ctx, org, vendor.ID)
+	check("GetFolder", err)
+	_, err = s.ListFolders(ctx, org, "", "")
+	check("ListFolders", err)
+	name := "Acme Traders"
+	_, err = s.UpdateFolder(ctx, org, vendor.ID, FolderUpdate{Name: &name, Details: &FolderDetails{}}, ev(org, u.ID, "folder_renamed"))
+	check("UpdateFolder", err)
+	_, err = s.AddFolderName(ctx, org, vendor.ID, "acme traders", name, u.ID, ev(org, u.ID, "folder_name_added"))
+	check("AddFolderName", err)
+	_, err = s.ListFolderNames(ctx, org, vendor.ID)
+	check("ListFolderNames", err)
+	_, err = s.RemoveFolderName(ctx, org, vendor.ID, "acme traders", ev(org, u.ID, "folder_name_removed"))
+	check("RemoveFolderName", err)
+	newDoc := newModelDocument(t, owner, org, u.ID, "n.pdf", strPtr("finance"), &vendor.ID)
+	_, _, err = s.AddFolderDocuments(ctx, org, label.ID, []string{newDoc}, u.ID, ev(org, u.ID, "document_labelled"))
+	check("AddFolderDocuments", err)
+	_, err = s.RemoveFolderDocument(ctx, org, label.ID, newDoc, ev(org, u.ID, "document_unlabelled"))
+	check("RemoveFolderDocument", err)
+	_, err = s.GetDocument(ctx, org, newDoc)
+	check("GetDocument new model", err)
+	_, err = s.SoftDeleteFolder(ctx, org, label.ID, u.ID, now, ev(org, u.ID, "folder_deleted"))
+	check("SoftDeleteFolder", err)
 }
 
 // What the role must not do: change the schema, hard-delete patient
@@ -309,6 +338,14 @@ func TestTheAPIRoleIsRefusedTheRest(t *testing.T) {
 		`UPDATE chat_turns SET answer = 'x'`,
 		`UPDATE chat_turns SET citations = '[]'`,
 		`UPDATE chat_turns SET question = 'x'`,
+		`DELETE FROM folders`,
+		`UPDATE folders SET org_id = org_id`,
+		`UPDATE folders SET kind = kind`,
+		`UPDATE folder_names SET org_id = org_id`,
+		`UPDATE documents SET org_id = org_id`,
+		`UPDATE documents SET hint_folder_id = hint_folder_id`,
+		`UPDATE decisions SET outcome = 'x'`,
+		`DELETE FROM decisions`,
 	} {
 		_, err := conn.Exec(context.Background(), q)
 		var pgErr *pgconn.PgError
