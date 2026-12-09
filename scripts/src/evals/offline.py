@@ -174,17 +174,33 @@ class SyntheticIndex:
 # -------------------------------------------------------------------
 # The client
 # -------------------------------------------------------------------
+def _primary_first(path: Path) -> tuple:
+    import llm
+
+    slug = llm.PRIMARY_MODEL.replace(":", "_").replace("/", "_")
+    return (slug not in path.parts, str(path))
+
+
 def _cassette_entries(dirs=CASSETTE_DIRS) -> dict[str, list]:
+    """
+    Each request's recorded replies, from the first cassette that holds it,
+    in the order recorded. The primary model's runs come first: they hold
+    their fallback calls in the order made, which the fallback model's own
+    runs may answer differently (and a repair then quotes another reply).
+    """
     by_request: dict[str, list] = {}
-    for root in dirs:
-        for path in sorted(Path(root).rglob("*.json")):
-            try:
-                cassette = Cassette.load(path)
-            except (ValueError, KeyError, TypeError):
-                continue  # not a cassette (a report, a baseline)
-            for e in cassette.entries:
-                if e.embeddings is None:
-                    by_request.setdefault(e.request, []).append(e)
+    paths = [p for root in dirs for p in Path(root).rglob("*.json")]
+    for path in sorted(paths, key=_primary_first):
+        try:
+            cassette = Cassette.load(path)
+        except (ValueError, KeyError, TypeError):
+            continue  # not a cassette (a report, a baseline)
+        mine: dict[str, list] = {}
+        for e in cassette.entries:
+            if e.embeddings is None:
+                mine.setdefault(e.request, []).append(e)
+        for request, entries in mine.items():
+            by_request.setdefault(request, entries)
     return by_request
 
 
@@ -256,9 +272,14 @@ class OfflineClient:
                 return None
             doc, page = found
             return "\n".join(doc.page_lines[page - 1])
-        user = "\n".join(_texts(messages, "user"))
+        users = _texts(messages, "user")
+        user = "\n".join(users)
         if user in self.index.parts:
             return self.index.parts[user]
+        if users and users[0] in self.index.parts and _texts(messages, "assistant"):
+            # A repair of a part: the key holds what is printed, so the same
+            # values are given again and the checks decide.
+            return self.index.parts[users[0]]
         doc = self.index.by_text(user)
         if doc is not None and _is_classifier(format):
             return json.dumps({"document_type": doc.doc_type})

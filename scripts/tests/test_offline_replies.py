@@ -135,3 +135,33 @@ def test_anything_else_is_refused_as_a_request_error(client):
               format=domains.get("finance").classifier_schema())  # fmt: skip
     with pytest.raises(ollama.ResponseError):
         client.embed(model="all-minilm", input=["text"])
+
+
+def test_a_repair_of_a_part_gets_the_keys_values_again(client):
+    key = fin.answer_key("i07")
+    pages = [PageTranscription(page=p.page, lines=p.lines) for p in key.pages]
+    [part] = finance_parts.plan(pages)
+    text = part_text(pages, part)
+    first = _chat(client, [{"role": "user", "content": text}])
+    again = _chat(client, [{"role": "user", "content": text},
+                           {"role": "assistant", "content": first},
+                           {"role": "user", "content": "Fix these problems: ..."}])  # fmt: skip
+    assert again == first
+
+
+def test_the_primary_models_recordings_answer_first(tmp_path):
+    from evals.cassettes import Cassette
+    from evals.offline import _cassette_entries
+
+    messages = [{"role": "user", "content": "same"}]
+    key = request_key(model="m", messages=messages, options={}, format=None)
+    for folder, reply in (
+        ("gemma4_e2b", "fallback's own"),
+        ("qwen3.5_4b", "primary's"),
+    ):
+        e = Entry(model="m", digest=None, request=key.request, prompt=key.prompt,
+                  input=key.input, options=key.options, reply=reply, done_reason="stop")  # fmt: skip
+        Cassette([e]).save(tmp_path / folder / "d01.json")
+    assert [e.reply for e in _cassette_entries([tmp_path])[key.request]] == [
+        "primary's"
+    ]
