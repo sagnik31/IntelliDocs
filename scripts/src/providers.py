@@ -123,6 +123,33 @@ def synthetic_deployment(environ: Mapping[str, str] = os.environ) -> bool:
     )
 
 
+def offline_replies(environ: Mapping[str, str] = os.environ) -> bool:
+    """
+    Whether model calls are answered offline, from recorded replies and the
+    synthetic datasets' answer keys (evals/offline.py), for a development
+    walk of the app: INTELLIDOCS_OFFLINE_REPLIES=1, refused (OfflineRefused)
+    unless INTELLIDOCS_ENV=dev and outside desktop mode.
+    """
+    if environ.get(OFFLINE_REPLIES_ENV, "").strip() != "1":
+        return False
+    if environ.get("INTELLIDOCS_ENV", "").strip() != "dev":
+        raise OfflineRefused(
+            f"{OFFLINE_REPLIES_ENV}=1 is allowed only with INTELLIDOCS_ENV=dev"
+        )
+    if environ.get("INTELLIDOCS_MODE", "").strip().lower() == "desktop":
+        raise OfflineRefused(
+            f"{OFFLINE_REPLIES_ENV}=1 is never allowed in desktop mode"
+        )
+    return True
+
+
+OFFLINE_REPLIES_ENV = "INTELLIDOCS_OFFLINE_REPLIES"
+
+
+class OfflineRefused(RuntimeError):
+    """Offline replies were asked for where they are not allowed."""
+
+
 def _ollama_url(host: str | None) -> str:
     from ollama._client import _parse_host
 

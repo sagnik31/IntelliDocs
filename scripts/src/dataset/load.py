@@ -1,25 +1,24 @@
 """
-Load the synthetic dataset through the backend's normal routes: log in as
-the development clinician, create each synthetic patient's record (or find
-it by MRN, if an earlier load made it), then upload the documents to their
-patients in the manifest's upload order. Run from scripts/src:
+Load the synthetic datasets through the backend's normal upload route: log
+in as the development clinician and upload every document to the
+organisation (POST /documents, with no patient folder named), so the app
+routes and files each one itself, as it does a person's upload. The medical
+documents go in the manifest's upload order, then the invoices. Run from
+scripts/src:
 
     python -m dataset.load            # show what would be uploaded
-    python -m dataset.load --yes      # upload
-    python -m dataset.load --pack finance [--yes]
-
-`--pack finance` loads the synthetic invoices instead
-(scripts/evals/finance/dataset/): each of its folders is created (or
-found by name, if an earlier load made it) and its invoices uploaded to
-it. See docs/adr/0018-domain-packs.md.
+    python -m dataset.load --yes      # upload both datasets
+    python -m dataset.load --pack finance [--yes]   # one dataset only
 
 Uploading starts processing on the AI service at once, so --yes means
-live model runs (minutes per page on a CPU) and writes to whatever
-database the backend uses.
+model runs (minutes per page on a CPU, or none with offline replies:
+INTELLIDOCS_OFFLINE_REPLIES=1, docs/setup.md) and writes to whatever
+database the backend uses. A second load uploads every file again, each
+kept as a copy of the first. See
+docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 
 The clinician account comes from `intellidocsctl seed-dev` (backend/cmd/intellidocsctl),
-with the password in INTELLIDOCS_DEV_PASSWORD. Patients are records, not
-accounts: a clinician creates them and uploads their documents.
+with the password in INTELLIDOCS_DEV_PASSWORD.
 """
 
 import argparse
@@ -81,33 +80,6 @@ def log_in(client: httpx.Client, email: str, password: str) -> str:
     return session
 
 
-def patient_record(client: httpx.Client, headers: dict, patient: dict) -> str:
-    """
-    The backend id of a dataset patient: created with the manifest's
-    details, or, when the MRN is already taken (an earlier load), the
-    existing record with that MRN.
-    """
-    response = client.post(
-        "/patients",
-        headers=headers,
-        json={
-            "mrn": patient["mrn"],
-            "full_name": patient["name"],
-            "date_of_birth": patient["date_of_birth"],
-            "sex": patient["sex"],
-        },
-    )
-    if response.status_code != 409:
-        response.raise_for_status()
-        return response.json()["id"]
-    found = client.get("/patients", headers=headers, params={"q": patient["mrn"]})
-    found.raise_for_status()
-    for row in found.json():
-        if row["mrn"] == patient["mrn"]:
-            return row["id"]
-    raise RuntimeError(f"MRN {patient['mrn']} is taken but no patient has it")
-
-
 def invoice_plan(
     dataset_dir: Path = invoice_dataset.DATASET_DIR,
 ) -> tuple[dict, list[Upload]]:
@@ -122,42 +94,37 @@ def invoice_plan(
     return folders, uploads
 
 
-def folder_record(client: httpx.Client, headers: dict, folder: dict) -> str:
-    """The backend id of a dataset folder: an existing invoice folder with
-    the same name (an earlier load), or a new one."""
-    found = client.get("/cases", headers=headers, params={"domain": "finance"})
-    found.raise_for_status()
-    for row in found.json():
-        if row["name"] == folder["name"]:
-            return row["id"]
-    response = client.post(
-        "/cases", headers=headers, json={"domain": "finance", "name": folder["name"]}
-    )
-    response.raise_for_status()
-    return response.json()["id"]
+def uploads_of(
+    pack: str = "all", dataset_dir: Path | None = None
+) -> tuple[dict, list[Upload]]:
+    """Who each upload belongs to in its dataset (for the listing), and the
+    uploads in order: the medical documents, the invoices, or both."""
+    owners, uploads = {}, []
+    if pack in ("medical", "all"):
+        o, u = plan(dataset_dir or DATASET_DIR)
+        owners.update(o)
+        uploads += u
+    if pack in ("finance", "all"):
+        o, u = invoice_plan(dataset_dir or invoice_dataset.DATASET_DIR)
+        owners.update(o)
+        uploads += u
+    return owners, uploads
 
 
 def load(
     client: httpx.Client,
     password: str,
     dataset_dir: Path | None = None,
-    pack: str = "medical",
+    pack: str = "all",
 ) -> dict[str, str]:
     """Upload everything; returns dataset id -> the backend's document id."""
-    invoices = pack == "finance"
-    if invoices:
-        owners, uploads = invoice_plan(dataset_dir or invoice_dataset.DATASET_DIR)
-    else:
-        owners, uploads = plan(dataset_dir or DATASET_DIR)
+    _, uploads = uploads_of(pack, dataset_dir)
     session = log_in(client, CLINICIAN_EMAIL, password)
     headers = {**CSRF_HEADERS, "Cookie": f"{SESSION_COOKIE}={session}"}
-    record_of = folder_record if invoices else patient_record
-    records = {key: record_of(client, headers, o) for key, o in owners.items()}
-    route = "/cases" if invoices else "/patients"
     created: dict[str, str] = {}
     for upload in uploads:
         response = client.post(
-            f"{route}/{records[upload.patient]}/documents",
+            "/documents",
             headers=headers,
             files={
                 "file": (
@@ -176,16 +143,16 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base-url", default="http://localhost:8080")
     parser.add_argument("--yes", action="store_true", help="really upload")
-    parser.add_argument("--pack", choices=("medical", "finance"), default="medical")
+    parser.add_argument("--pack", choices=("all", "medical", "finance"), default="all")
     args = parser.parse_args(argv)
 
-    owners, uploads = invoice_plan() if args.pack == "finance" else plan()
+    owners, uploads = uploads_of(args.pack)
     for upload in uploads:
         name = owners[upload.patient]["name"]
         print(f"{upload.document}  {name:<15}  {upload.file.name}")
     if not args.yes:
         print(
-            "\nNothing uploaded. Uploading starts live model runs on the AI service "
+            "\nNothing uploaded. Uploading starts model runs on the AI service "
             "and writes to the backend's database; pass --yes to go ahead."
         )
         return

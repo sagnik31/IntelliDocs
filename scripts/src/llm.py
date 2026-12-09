@@ -86,6 +86,14 @@ _CONFIGURED = {"primary": PRIMARY_MODEL, "fallback": FALLBACK_MODEL}
 # settings and follows no redirect. See
 # docs/adr/0005-local-models-with-fallback.md.
 _client = providers.build_client(_CONFIGURED, timeout=MODEL_TIMEOUT_SECONDS)
+if providers.offline_replies():
+    # Development only: recorded replies and the synthetic datasets' answer
+    # keys stand in for the models, for a walk of the app with none running
+    # (evals/offline.py; refused outside INTELLIDOCS_ENV=dev and in desktop
+    # mode).
+    from evals.offline import OfflineClient
+
+    _client = OfflineClient(_CONFIGURED)
 
 # Deterministic output: these calls copy and condense clinical text, so there
 # is nothing to gain from sampling. presence_penalty is reset because Qwen's
