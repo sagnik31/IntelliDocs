@@ -107,11 +107,12 @@ func TestAClinicianPrintsTheSummaryWithEachDocumentsStateNow(t *testing.T) {
 	var sent struct {
 		HTML     string            `json:"html"`
 		Statuses map[string]string `json:"statuses"`
+		Domain   string            `json:"domain"`
 	}
 	if err := json.Unmarshal(calls[len(calls)-1].Raw, &sent); err != nil {
 		t.Fatal(err)
 	}
-	if sent.HTML != html || sent.Statuses[a] != "verified" || sent.Statuses[b] != "not_started" || len(sent.Statuses) != 2 {
+	if sent.HTML != html || sent.Domain != "medical" || sent.Statuses[a] != "verified" || sent.Statuses[b] != "not_started" || len(sent.Statuses) != 2 {
 		t.Errorf("sent = %+v", sent)
 	}
 	ev := e.store.audit[len(e.store.audit)-1]

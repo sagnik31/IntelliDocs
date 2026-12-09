@@ -94,6 +94,7 @@ func (s *Server) summaryPrintHTML(ctx context.Context, orgID, patientID string) 
 	var out printResponse
 	code, detail, err := s.callInsightsServiceJSON(ctx, "/internal/print-view/summary", map[string]any{
 		"html": *summary.HTML, "statuses": statuses, "version": s.printVersion(), "printed_at": s.now(),
+		"domain": "medical",
 	}, &out)
 	if err != nil {
 		return "", err

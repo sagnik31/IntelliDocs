@@ -186,7 +186,7 @@ def run(db):
             (add_patient(db),),
         )
         document_id = str(cur.fetchone()[0])
-    with start_run(document_id, "test-breaker") as r:
+    with start_run(document_id, "test-breaker", pack="medical") as r:
         yield r
         if not r.ended:
             r.finish("checks_passed")
@@ -277,7 +277,11 @@ def test_a_parse_off_its_schema_is_a_quality_failure(model_client, monkeypatch):
             return []
 
     monkeypatch.setattr(nodes, "_step", lambda: Step())
-    state = {"doc_type": DocumentType.LAB_REPORT, "parse_attempts": 0}
+    state = {
+        "domain": "medical",
+        "doc_type": DocumentType.LAB_REPORT,
+        "parse_attempts": 0,
+    }
     part = nodes.ParsePart(index=0, page=1, first_line=1, last_line=1)
     result = nodes._part_call(state, part, MESSAGES)
 

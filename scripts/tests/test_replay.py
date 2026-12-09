@@ -47,6 +47,7 @@ def document(db):
             file_path=path,
             uploaded_by="Dr Test",
             expected_patient=expected_patient(doc_id),
+            domain="medical",
         )
 
     return make
@@ -130,7 +131,7 @@ def test_each_pack_s_runs_store_the_hash_of_the_schemas_it_sends():
 def test_a_given_code_version_has_no_dirty_flag(db, document, monkeypatch):
     monkeypatch.setenv(versions.CODE_VERSION_ENV, "v1.2.3")
     state = document(DOC)
-    with start_run(state["document_id"], "test-1") as run:
+    with start_run(state["document_id"], "test-1", pack="medical") as run:
         run.finish("failed")
     assert one(db, "SELECT code_version, code_dirty FROM pipeline_runs") == (
         "v1.2.3", None,
@@ -187,7 +188,7 @@ def test_a_prompt_given_only_by_its_hash_stores_no_text(db, document):
         current_step().set_prompt("p", hash=prompt_hash("unseen"))
         return {}
 
-    with start_run(document(DOC)["document_id"], "test-1") as run:
+    with start_run(document(DOC)["document_id"], "test-1", pack="medical") as run:
         probe({})
         run.finish("failed")
     assert one(db, "SELECT count(*) FROM prompts") == (0,)

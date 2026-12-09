@@ -15,8 +15,8 @@ The answer check: a reply is shown only when code has checked it.
   names a tool returned aside, is in the lines it cites (the patient
   overview's check of numbers, reused through tools/answers.py);
 - and, whatever it is, it names no one whose records are out of the scope,
-  by the pack's rule (chat/kit.py; for the medical pack, the
-  organisation's other patients): only the case's records are read, so a
+  by the pack's rule (chat/kit.py; for a pack whose cases are people,
+  the organisation's other cases): only the case's records are read, so a
   reply that puts another person's name on them is never shown.
 
 These are the checks evals.mcp_eval and evals.chat_eval score

@@ -55,6 +55,7 @@ def document(db):
             file_path=str(DATASET_DIR / DOCS[doc_id]["file"]),
             uploaded_by="Dr Test",
             expected_patient=expected_patient(doc_id),
+            domain="medical",
         )
 
     return make

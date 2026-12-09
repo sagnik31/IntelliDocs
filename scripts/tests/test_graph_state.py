@@ -43,11 +43,16 @@ def test_a_run_starts_with_empty_results_on_the_primary_model():
     patient = ExpectedPatient(name="Dr Test")
 
     state = initial_state(
-        "doc-1", file_path="/up/a.pdf", uploaded_by="Dr Test", expected_patient=patient
+        "doc-1",
+        file_path="/up/a.pdf",
+        uploaded_by="Dr Test",
+        expected_patient=patient,
+        domain="medical",
     )
 
     assert state == {
         "document_id": "doc-1",
+        "domain": "medical",
         "file_path": "/up/a.pdf",
         "uploaded_by": "Dr Test",
         "expected_patient": patient,
@@ -63,7 +68,7 @@ def test_the_document_id_is_kept_as_text():
     import uuid
 
     doc = uuid.uuid4()
-    assert initial_state(doc)["document_id"] == str(doc)
+    assert initial_state(doc, domain="medical")["document_id"] == str(doc)
 
 
 def test_a_page_is_kept_without_its_image():
@@ -115,7 +120,7 @@ def test_a_graph_merges_pages_returned_one_at_a_time():
         "transcribe", lambda s: "transcribe" if queue else END
     )
 
-    result = builder.compile().invoke(initial_state("doc-1"))
+    result = builder.compile().invoke(initial_state("doc-1", domain="medical"))
 
     assert [(p.page, p.lines) for p in result["transcriptions"]] == [
         (1, ["page one"]),
@@ -160,83 +165,6 @@ def test_the_allowlist_covers_every_packs_state():
     } <= types
 
 
-def test_a_checkpoint_saved_before_the_medical_pack_still_restores():
-    """
-    A checkpoint names each class by its module; one saved before the
-    medical code moved into its pack names the old modules, which the
-    reader still accepts and resolves to the moved classes.
-    """
-    from pipeline import checkpoints
-
-    allowed = set(checkpoints.serializer()._allowed_msgpack_modules)
-
-    for old, name in [
-        ("record.document", "DocumentRecord"),
-        ("record.document", "PageTranscription"),
-        ("record.printed", "LabReportParse"),
-        ("validators.findings", "Finding"),
-        ("validators.findings", "Severity"),
-        ("validators.patient", "ExpectedPatient"),
-    ]:
-        assert (old, name) in allowed
-        assert hasattr(importlib.import_module(old), name), (old, name)
-    # Only the module names are mapped: the old packages can't be imported.
-    with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("validators")
-
-
-def test_a_checkpoint_saved_under_the_invoice_pack_name_still_restores():
-    """
-    The finance pack was released as the invoice pack: a run saved then
-    names its classes under domains.invoices and its domain "invoices".
-    The reader resolves the old module names, gives the restored record
-    the pack's name now, and the state's old domain still picks the pack.
-    """
-    import domains
-    from evals import finance_faultcheck as finance
-
-    serde = checkpoints.serializer()
-    allowed = set(serde._allowed_msgpack_modules)
-    for old, name in [
-        ("domains.invoices.record", "InvoiceRecord"),
-        ("domains.invoices.record", "InvoiceParse"),
-        ("domains.invoices.validators", "InvoiceFinding"),
-        ("domains.invoices.validators", "InvoicePeer"),
-    ]:
-        assert (old, name) in allowed
-        assert hasattr(importlib.import_module(old), name), (old, name)
-
-    record = finance.answer_key(next(iter(finance.documents())))
-    # What an earlier build wrote: its classes under the old module, and
-    # the old domain.
-    module = importlib.import_module("domains.finance.record")
-    classes = [
-        c
-        for c in vars(module).values()
-        if isinstance(c, type) and c.__module__ == module.__name__
-    ]
-    try:
-        for c in classes:
-            c.__module__ = "domains.invoices.record"
-        kind, old = serde.dumps_typed(
-            {"record": record.model_copy(update={"domain": "invoices"})}
-        )
-    finally:
-        for c in classes:
-            c.__module__ = module.__name__
-    assert b"domains.invoices.record" in old and b"domains.finance" not in old
-
-    back = serde.loads_typed((kind, old))["record"]
-
-    assert type(back) is type(record)
-    assert back.domain == "finance"
-    assert type(back.pages[0]) is type(record.pages[0])
-    assert back.model_dump(mode="json") == record.model_dump(mode="json")
-    assert domains.of_state({"domain": "invoices"}) is domains.get("finance")
-    with pytest.raises(KeyError):
-        domains.get("invoices")
-
-
 def test_every_allowed_type_exists():
     for module, name in checkpoint_types():
         assert hasattr(importlib.import_module(module), name), (module, name)
@@ -245,7 +173,9 @@ def test_every_allowed_type_exists():
 def full_state(doc_id: str) -> dict:
     record = key(doc_id)
     return {
-        **initial_state(doc_id, expected_patient=expected_patient(doc_id)),
+        **initial_state(
+            doc_id, expected_patient=expected_patient(doc_id), domain="medical"
+        ),
         "doc_type": record.document.type,
         "pages_in_file": len(record.pages),
         "pages": [
@@ -320,7 +250,9 @@ def test_a_dataset_state_comes_back_from_a_postgres_checkpoint(
     config = {"configurable": {"thread_id": "state-test"}}
 
     with checkpoints.open_checkpointer(database_url) as saver:
-        builder.compile(checkpointer=saver).invoke(initial_state(doc_id), config)
+        builder.compile(checkpointer=saver).invoke(
+            initial_state(doc_id, domain="medical"), config
+        )
     with checkpoints.open_checkpointer(database_url) as saver:
         restored = builder.compile(checkpointer=saver).get_state(config).values
 

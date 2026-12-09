@@ -77,7 +77,7 @@ def test_sequential_nodes_see_the_run_and_their_own_step(db, document_id):
     builder.add_edge("parse", END)
     graph = builder.compile()
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         result = graph.invoke({"seen": []})
         run.finish("checks_passed")
 
@@ -114,7 +114,7 @@ def test_parallel_branches_in_other_threads_see_the_run(db, document_id):
     builder.add_edge("join", END)
     graph = builder.compile()
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         result = graph.invoke({"seen": []})
         run.finish("checks_passed")
 
@@ -155,7 +155,7 @@ def test_a_model_call_in_a_node_is_reported_to_its_step(db, document_id, model_c
     builder.add_edge(START, "classify")
     builder.add_edge("classify", END)
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         result = builder.compile().invoke({"seen": []})
         run.finish("checks_passed")
 
@@ -195,7 +195,7 @@ def test_a_resumed_run_continues_from_the_checkpoint(db, database_url, document_
         return builder.compile(checkpointer=saver)
 
     # First process: the run is open when parse fails, and is never ended.
-    run = start_run(document_id, GRAPH_VERSION)
+    run = start_run(document_id, GRAPH_VERSION, pack="medical")
     config = {"configurable": {"thread_id": run.id}}
     token = context.current_run.set(run)
     try:

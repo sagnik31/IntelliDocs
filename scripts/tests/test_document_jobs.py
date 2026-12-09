@@ -228,7 +228,7 @@ def test_a_parked_job_s_run_is_ended(db, monkeypatch):
     doc = add_document(db)
     jobs.enqueue(db, doc)
     job = jobs.claim_next(db, "A")
-    run = start_run(doc, "test")
+    run = start_run(doc, "test", pack="medical")
     run.close()  # the worker died with its run open
     jobs.set_run(db, job, "A", run.id)
     expire_lease(db, job.id)
@@ -312,7 +312,7 @@ def test_a_step_ending_after_the_claim_is_gone_writes_nothing(db, how):
     jobs.enqueue(db, doc)
     job = jobs.claim_next(db, "A")
     claim = jobs.JobClaim(job, "A", _no_beat())
-    run = start_run(doc, document_graph.GRAPH_VERSION, claim=claim)
+    run = start_run(doc, document_graph.GRAPH_VERSION, claim=claim, pack="medical")
     jobs.set_run(db, job, "A", run.id)
     with pytest.raises(LostClaim), run.step("parse") as step:
         # The model call is under way when the claim goes.
@@ -340,7 +340,7 @@ def test_an_old_worker_reopening_a_taken_over_run_changes_nothing(db):
     doc = add_document(db)
     jobs.enqueue(db, doc)
     a = jobs.claim_next(db, "A")
-    run = start_run(doc, document_graph.GRAPH_VERSION)
+    run = start_run(doc, document_graph.GRAPH_VERSION, pack="medical")
     jobs.set_run(db, a, "A", run.id)
     run.close()  # A pauses
     expire_lease(db, a.id)
@@ -465,7 +465,7 @@ def test_a_record_save_or_run_end_without_the_claim_is_refused(db):
     doc = add_document(db)
     jobs.enqueue(db, doc)
     job = jobs.claim_next(db, "A")
-    run = start_run(doc, document_graph.GRAPH_VERSION)
+    run = start_run(doc, document_graph.GRAPH_VERSION, pack="medical")
     jobs.set_run(db, job, "A", run.id)
     with jobs.Heartbeat(job, "A") as beat:
         run.claim = jobs.JobClaim(job, "A", beat)
@@ -631,7 +631,7 @@ def test_a_crashed_worker_s_run_is_resumed_by_the_next_and_its_late_write_refuse
 
     # Worker A transcribes the page, then dies before classifying: its run
     # is left open, with the graph's state checkpointed under the run's id.
-    run = start_run(doc, document_graph.GRAPH_VERSION)
+    run = start_run(doc, document_graph.GRAPH_VERSION, pack="medical")
     jobs.set_run(db, job, "A", run.id)
     with checkpoints.open_checkpointer() as saver:
         graph = document_graph.build(checkpointer=saver, interrupt_before=["classify"])
@@ -732,7 +732,7 @@ def crashed_run(db, doc: str):
     """A job's run left open after its first page, with its checkpoints."""
     jobs.enqueue(db, doc)
     job = jobs.claim_next(db, "A")
-    run = start_run(doc, document_graph.GRAPH_VERSION)
+    run = start_run(doc, document_graph.GRAPH_VERSION, pack="medical")
     jobs.set_run(db, job, "A", run.id)
     with checkpoints.open_checkpointer() as saver:
         graph = document_graph.build(checkpointer=saver, interrupt_before=["classify"])
@@ -896,7 +896,7 @@ def test_a_run_that_needs_review_is_never_sampled(db, monkeypatch):
     doc = add_document(db)
     jobs.enqueue(db, doc)
     job = jobs.claim_next(db, "A")
-    with start_run(doc, "test") as run:
+    with start_run(doc, "test", pack="medical") as run:
         run.finish("needs_review")
 
     assert not jobs.complete(db, job, "A", {"end_state": "needs_review"},

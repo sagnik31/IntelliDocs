@@ -5,8 +5,8 @@ replies are merged in code into the one parse the record is built from.
 A model's reply has a size ceiling (its output cap), and a parse reply
 grows with every value it holds: a whole multi-page document in one call
 can run out of room and come back cut off. So the case's pack plans the
-parts (its plan_parts: for the medical pack, each page, cut between rows
-when it holds too many) and merges their parses (its merge_parts), and
+parts (its plan_parts: for instance, each page, cut between rows when it
+holds too many) and merges their parses (its merge_parts), and
 code here keeps what every pack shares: a part, a part's result in the
 graph state, where a page's rows are cut evenly, and the numbered lines a
 part's call reads. Merging is code's job, as item ids and remark links

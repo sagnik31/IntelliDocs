@@ -81,7 +81,7 @@ def step_rows(db, run_id) -> list[dict]:
 # Runs
 # -------------------------------------------------------------------
 def test_a_run_writes_its_row_and_its_end_state(db, document_id):
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         assert run_row(db, run.id)["ended"] is False
         run.finish("checks_passed")
 
@@ -94,7 +94,7 @@ def test_a_run_writes_its_row_and_its_end_state(db, document_id):
 
 
 def test_leaving_a_run_without_an_end_state_fails_it(db, document_id):
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         pass
 
     row = run_row(db, run.id)
@@ -104,7 +104,7 @@ def test_leaving_a_run_without_an_end_state_fails_it(db, document_id):
 
 def test_an_exception_fails_the_run_and_is_raised_again(db, document_id):
     with pytest.raises(KeyError):
-        with start_run(document_id, GRAPH_VERSION) as run:
+        with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
             raise KeyError("pages")
 
     row = run_row(db, run.id)
@@ -113,7 +113,7 @@ def test_an_exception_fails_the_run_and_is_raised_again(db, document_id):
 
 
 def test_a_run_ends_once_with_a_known_end_state(document_id):
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         with pytest.raises(ValueError):
             run.finish("completed")
         run.finish("needs_review")
@@ -145,7 +145,7 @@ def test_a_traced_node_writes_a_complete_step(db, document_id, model_client):
         step.add_findings([finding])
         return {"parsed": json.loads(reply)}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         result = parse({"text": "1| Hb 13.2", "page": 2, "image": b"png"})
         run.finish("needs_review")
 
@@ -170,7 +170,7 @@ def test_the_whole_state_is_the_default_input(db, document_id):
     def classify(state):
         return {"type": "lab_report"}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         classify({"document_id": document_id, "image": b"\x89PNG"})
         run.finish("checks_passed")
 
@@ -186,7 +186,7 @@ def test_a_node_can_store_its_own_output_and_replace_its_input(db, document_id):
         current_step().set_output({"lines": 3})
         return {"pages": ["big"]}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         transcribe({"everything": "x"})
         run.finish("checks_passed")
 
@@ -204,7 +204,7 @@ def test_attempts_count_per_node_and_page_and_seq_runs_across_the_run(db, docume
     def parse(state):
         return {}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         for page in (1, 2, 1):
             transcribe({"page": page})
         parse({})
@@ -235,7 +235,7 @@ def test_a_node_that_raises_fails_its_step_and_the_error_propagates(db, document
         raise ValueError("reply is not JSON")
 
     with pytest.raises(ValueError):
-        with start_run(document_id, GRAPH_VERSION) as run:
+        with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
             parse({})
 
     (step,) = step_rows(db, run.id)
@@ -252,7 +252,7 @@ def test_a_node_can_fail_its_step_without_raising(db, document_id):
         current_step().fail("2 schema errors")
         return {"route": "repair"}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         assert parse({}) == {"route": "repair"}
         run.finish("needs_review")
 
@@ -271,7 +271,7 @@ def test_a_step_inside_a_step_records_its_parent(db, document_id):
         validate(state)
         return {}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         parse({})
         validate({})
         run.finish("checks_passed")
@@ -289,7 +289,7 @@ def test_the_fallback_model_is_recorded_with_its_role(db, document_id, model_cli
     def summarise(state):
         return {"text": llm.chat(MESSAGES, max_tokens=10)}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         summarise({})
         run.finish("checks_passed")
 
@@ -308,7 +308,7 @@ def test_models_used_lists_each_model_once_in_order_of_first_use(
     def parse(state):
         return {"text": llm.chat(MESSAGES, max_tokens=10)}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         for _ in range(3):
             parse({})
         assert run_row(db, run.id)["models_used"] == [
@@ -323,7 +323,7 @@ def test_values_postgres_would_reject_are_stored(db, document_id):
     def transcribe(state):
         return {"text": "line\x00one", "score": float("nan")}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         transcribe({})
         run.finish("checks_passed")
 
@@ -336,7 +336,7 @@ def test_parallel_nodes_get_distinct_sequence_numbers(db, document_id):
     def transcribe(state):
         return {}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         with ThreadPoolExecutor(max_workers=6) as pool:
             futures = [
                 pool.submit(contextvars.copy_context().run, transcribe, {"page": p})
@@ -356,7 +356,7 @@ def test_parallel_nodes_get_distinct_sequence_numbers(db, document_id):
 # Ending and resuming with steps open
 # -------------------------------------------------------------------
 def test_finishing_closes_steps_still_running(db, document_id):
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         # As if a thread were still in the node when the run ended.
         orphan = run._start_step("transcribe", 1, None, {"page": 1}, None)
         run.finish("failed")
@@ -374,7 +374,7 @@ def test_a_resumed_run_closes_interrupted_steps_and_continues_the_sequence(
     def transcribe(state):
         return {}
 
-    crashed = start_run(document_id, GRAPH_VERSION)
+    crashed = start_run(document_id, GRAPH_VERSION, pack="medical")
     with crashed:
         transcribe({"page": 1})
         crashed._start_step("transcribe", 2, None, None, None)
@@ -398,7 +398,7 @@ def test_a_resumed_run_closes_interrupted_steps_and_continues_the_sequence(
 
 
 def test_only_an_open_run_can_be_resumed(document_id):
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         run.finish("checks_passed")
 
     with pytest.raises(RunError, match="already ended"):
@@ -415,7 +415,7 @@ def test_a_run_can_use_a_given_connection_factory(db, database_url, document_id)
         opened.append(conn)
         return conn
 
-    with start_run(document_id, GRAPH_VERSION, connect=connect) as run:
+    with start_run(document_id, GRAPH_VERSION, connect=connect, pack="medical") as run:
         run.finish("checks_passed")
 
     assert len(opened) == 1 and opened[0].closed
@@ -433,7 +433,7 @@ def test_items_stamped_by_a_step_trace_back_to_it(db, document_id):
         stamp(record, current_step().provenance())
         return {}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         parse({})
         run.finish("checks_passed")
 
@@ -447,7 +447,7 @@ def test_items_stamped_by_a_step_trace_back_to_it(db, document_id):
 
 def test_check_provenance_names_each_broken_link(db, document_id):
     record = key(DOC_IDS[0])
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         with run.step("parse") as step:
             stamp(record, step.provenance())
         run.finish("checks_passed")
@@ -509,7 +509,7 @@ def test_logs_carry_ids_and_timings_but_never_patient_content(
         raise ValueError(f"cannot repair {SECRET}")
 
     with pytest.raises(ValueError):
-        with start_run(document_id, GRAPH_VERSION) as run:
+        with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
             parse({"text": SECRET})
             repair({"text": SECRET})
 

@@ -75,7 +75,7 @@ def test_each_round_trip_is_a_row_of_its_step(db, document_id, model_client):
         return {"text": llm.chat(MESSAGES, max_tokens=4096)}
 
     model_client.replies[llm.FALLBACK_MODEL].insert(0, ConnectionError("down"))
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         parse({})
         run.finish("checks_passed")
 
@@ -116,7 +116,7 @@ def test_step_totals_are_the_sums_of_the_call_rows(db, document_id, model_client
     def validate(state):
         return {}  # no model calls
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         parse({})
         validate({})
         run.finish("checks_passed")
@@ -131,7 +131,7 @@ def test_a_stop_marker_call_is_stored_with_its_counts(db, document_id, model_cli
     def transcribe(state):
         return {"text": llm.chat(MESSAGES, max_tokens=4096, stop_marker="[[END]]")}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         assert transcribe({}) == {"text": "Page"}
         run.finish("checks_passed")
 
@@ -150,7 +150,7 @@ def test_a_failed_step_keeps_its_calls(db, document_id, model_client):
     def parse(state):
         return {"text": llm.chat(MESSAGES, max_tokens=10)}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         with pytest.raises(llm.ModelOutputError):
             parse({})
         run.finish("failed")
@@ -202,7 +202,7 @@ def test_parallel_steps_number_their_calls_on_their_own(
                 pass
         return {}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         with ThreadPoolExecutor(max_workers=4) as pool:
             futures = [
                 pool.submit(contextvars.copy_context().run, transcribe, {"page": p})
@@ -227,7 +227,7 @@ def test_parallel_steps_number_their_calls_on_their_own(
 def test_calls_outside_a_step_store_nothing(db, document_id, model_client):
     model_client.replies[llm.PRIMARY_MODEL] = ["fine"]
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         llm.chat(MESSAGES, max_tokens=10)  # in the run, but in no step
         run.finish("checks_passed")
 
@@ -245,7 +245,7 @@ def test_image_sizes_are_stored_as_pairs(db, document_id, model_client):
         messages = [{"role": "user", "content": "x", "images": [page, b"??"]}]
         return {"text": llm.chat(messages, max_tokens=10)}
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         transcribe({})
         run.finish("checks_passed")
 
@@ -303,7 +303,7 @@ def without_wall(totals: dict) -> dict:
 def test_a_run_ends_with_its_model_totals(db, document_id, model_client, json_log):
     transcribe, parse = two_steps_of_calls(model_client)
 
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         transcribe({})
         parse({})
         run.finish("checks_passed")
@@ -331,7 +331,7 @@ def test_a_run_that_fails_on_an_exception_has_its_totals_too(
     transcribe, _ = two_steps_of_calls(model_client)
 
     with pytest.raises(RuntimeError):
-        with start_run(document_id, GRAPH_VERSION) as run:
+        with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
             transcribe({})
             raise RuntimeError("crash")
 
@@ -341,7 +341,7 @@ def test_a_run_that_fails_on_an_exception_has_its_totals_too(
 
 
 def test_a_run_without_model_calls_has_zero_calls(db, document_id):
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack="medical") as run:
         run.finish("needs_review")
 
     assert run.model_totals["model_calls"] == 0

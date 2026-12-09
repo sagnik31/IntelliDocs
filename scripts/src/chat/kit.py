@@ -7,8 +7,8 @@ refusal sentence and the rule that refuses advice before any model is
 asked, the rule that a text names someone outside the scope, and how a
 cited answer's chips and notes are built.
 
-A scope names its pack by `domain`; a scope that names none is the
-medical pack's (a patient's), as before packs.
+A scope names its pack by `domain`, which picks the kit; there is no
+default pack.
 See docs/adr/0018-domain-packs.md and
 docs/adr/0017-questions-on-a-patients-records.md.
 """
@@ -50,7 +50,7 @@ class ChatKit(Protocol):
     def names_another(self, text: str, scope) -> bool:
         """
         Whether `text` names someone whose records are out of the scope (for
-        the medical pack, another patient of the organisation): a question
+        instance, another of the organisation's cases): a question
         that does is abstained before any model is asked, and a reply that
         does is never shown.
         """

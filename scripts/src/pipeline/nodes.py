@@ -89,9 +89,9 @@ def expected_identifiers(state) -> list:
     return domains.of_state(state).expected_identifiers(state)
 
 
-def printed_identifiers(holder, state=None) -> list:
-    """Who a record or a parse names (its patient, for the medical pack)."""
-    pack = domains.of_state(state or {})
+def printed_identifiers(holder, state) -> list:
+    """Who a record or a parse names, as the state's pack reads it."""
+    pack = domains.of_state(state)
     return pack.holder_identifiers(holder)
 
 

@@ -19,8 +19,7 @@ ever stored as an answer.
     engine.py  the tool loop, its budget, the retry and the outcome
     store.py   the database side: claim, progress, outcome, model calls
 
-Each pack's chat is its own module: the medical pack's (a patient's
-records) is domains/medical/chat/, the invoice pack's (a folder's) is
-domains/finance/chat.py. See docs/adr/0018-domain-packs.md and
+Each pack's chat (its scope, tools and rules) lives in the pack's own
+package, offered as the pack's `chat` (chat/kit.py). See docs/adr/0018-domain-packs.md and
 docs/adr/0017-questions-on-a-patients-records.md.
 """

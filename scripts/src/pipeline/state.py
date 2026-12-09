@@ -95,7 +95,7 @@ class GraphState(TypedDict):
     # Given when the run starts -------------------------------------------
     document_id: str
     # The domain pack of the document's case (docs/adr/0018-domain-packs.md);
-    # absent for a state saved before packs, which was a patient's: medical.
+    # every state names it.
     domain: NotRequired[str]
     # The stored upload (absolute path). A path, never file content; it is
     # stored in the checkpoint and never logged.
@@ -105,8 +105,8 @@ class GraphState(TypedDict):
     # Who the document was uploaded for, for validator 9 (patient match).
     # Until patients are records of their own, only the uploader's name.
     expected_patient: NotRequired[Expected | None]
-    # The case's other invoices, for the invoice pack's duplicate check;
-    # read when the run starts (document_jobs.py).
+    # What the pack's checks need of the case's other documents (a
+    # duplicate check's, say); read when the run starts (document_jobs.py).
     case_peers: NotRequired[list[Peer]]
 
     # classify ------------------------------------------------------------
@@ -199,16 +199,17 @@ def initial_state(
     file_path: str | None = None,
     uploaded_by: str | None = None,
     expected_patient: Expected | None = None,
-    domain: str | None = None,
+    domain: str,
     case_peers: list[Peer] | None = None,
 ) -> GraphState:
     """
-    The state a run starts from. `domain` is the case's pack; none is the
-    medical pack, whose states don't name it, as before packs. `case_peers`
-    are the case's other invoices, for the invoice pack's duplicate check.
+    The state a run starts from. `domain` is the case's pack, which every
+    state names. `case_peers` are what the pack's checks need of the case's
+    other documents (domains.DomainPack.case_peers).
     """
     state = GraphState(
         document_id=str(document_id),
+        domain=domain,
         uploaded_by=uploaded_by,
         expected_patient=expected_patient,
         transcriptions=[],
@@ -219,8 +220,6 @@ def initial_state(
     )
     if file_path is not None:
         state["file_path"] = str(file_path)
-    if domain is not None and domain != "medical":
-        state["domain"] = domain
     if case_peers is not None:
         state["case_peers"] = list(case_peers)
     return state

@@ -13,13 +13,6 @@ from domains.base import Case, DomainPack
 MEDICAL = "medical"
 FINANCE = "finance"
 
-# Every case that existed before packs is a patient: the medical pack.
-DEFAULT = MEDICAL
-# A pack's earlier names: the finance pack was released as invoices. Only a
-# run saved under the old name, resumed after the upgrade, still names it;
-# stored data is renamed by the database migration.
-LEGACY_NAMES = {"invoices": FINANCE}
-
 _PACKS: dict[str, DomainPack] | None = None
 
 
@@ -38,17 +31,19 @@ def names() -> list[str]:
     return list(packs())
 
 
-def get(name: str | None) -> DomainPack:
-    """The pack of that name (the medical pack for None); KeyError if unknown."""
-    return packs()[name or DEFAULT]
+def get(name: str) -> DomainPack:
+    """The pack of that name; KeyError if unknown. There is no default pack."""
+    if name not in packs():
+        raise KeyError(f"no domain pack named {name!r}")
+    return packs()[name]
 
 
 def of_record(data) -> DomainPack:
     """
     The pack of a stored record's JSON: its `domain`, which a medical
-    record (stored before packs) doesn't name.
+    record doesn't name (its JSON has never carried one).
     """
-    return get(data.get("domain"))
+    return get(data.get("domain") or MEDICAL)
 
 
 def of_loaded(record) -> DomainPack:
@@ -65,16 +60,14 @@ def load_record(data):
 
 
 def of_state(state) -> DomainPack:
-    """The pack of a graph state's document (its case's)."""
-    name = state.get("domain")
-    return get(LEGACY_NAMES.get(name, name))
+    """The pack of a graph state's document (its case's); every state names it."""
+    return get(state.get("domain"))
 
 
 __all__ = [
     "Case",
     "DomainPack",
     "FINANCE",
-    "LEGACY_NAMES",
     "MEDICAL",
     "get",
     "load_record",

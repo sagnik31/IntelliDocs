@@ -69,6 +69,7 @@ from evals.run import (
 from evals.score import score_document
 from evals.stats import wilson
 from observability import start_run
+from domains import MEDICAL
 from domains.medical import parts
 from pipeline import nodes, routing
 from pipeline.graph import GRAPH_VERSION
@@ -115,7 +116,10 @@ def seeded_state(document_id: str, case) -> dict:
     plan = parts.plan(case.pages, case.doc_type)
     pieces = split_parse(case.parse, plan)
     state = initial_state(
-        document_id, uploaded_by=UPLOADED_BY, expected_patient=case.expected_patient
+        document_id,
+        uploaded_by=UPLOADED_BY,
+        expected_patient=case.expected_patient,
+        domain=MEDICAL,
     )
     state.update(
         doc_type=case.doc_type,
@@ -154,7 +158,7 @@ def repair_case(
             return len(score_document(record, key).unsafe)
 
     start = time.monotonic()
-    with start_run(document_id, GRAPH_VERSION) as run:
+    with start_run(document_id, GRAPH_VERSION, pack=MEDICAL) as run:
         state = seeded(document_id, case)
         state.update(nodes.validate(state))
         result.errors_before = _errors(state)

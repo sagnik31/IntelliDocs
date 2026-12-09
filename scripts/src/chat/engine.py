@@ -17,9 +17,8 @@ towards the budget.
 
 Two questions never reach a model: one that names someone whose records
 are out of the scope is abstained, and one that plainly asks for advice is
-refused, each by its pack's rule (chat/kit.py; for the medical pack,
-another of the organisation's patients, and a diagnosis or a treatment
-decision).
+refused, each by its pack's rule (chat/kit.py; for instance, another of
+the organisation's cases, and a request for a professional's decision).
 
 The conversation's last HISTORY_PAIRS questions and answers go first, as
 context: an answer may cite only lines read in its own exchange, so an old
@@ -165,21 +164,21 @@ def answer(
     clock: Callable[[], float] = time.monotonic,
     chat=None,
 ) -> Outcome:
-    """Answer `question` about the case of `scope` (a patient, for the
-    medical pack) with its pack's chat (chat/kit.py); never raises for the
-    model's sake (an outage, a cap, a bad reply are outcomes)."""
+    """Answer `question` about the case of `scope` with its pack's chat
+    (chat/kit.py); never raises for the model's sake (an outage, a cap, a
+    bad reply are outcomes)."""
     chat = chat or llm.chat_with_tools
     kit = kit_of(scope)
     started = clock()
     if kit.names_another(question, scope):
-        # The records of anyone the question names outside the scope (for
-        # the medical pack, another patient) are never in it: code
+        # The records of anyone the question names outside the scope
+        # (another of the organisation's cases) are never in it: code
         # abstains, and no model is asked (chat/kit.py).
         return Outcome(status="abstained", session=Session(), kit=kit)
     if kit.asks_advice(question):
-        # The chat never advises: a plain request for advice (for the
-        # medical pack, a diagnosis or a treatment decision) is refused by
-        # code, with no model call (the pack's rule, chat/kit.py).
+        # The chat never advises: a plain request for advice (as the
+        # pack defines it) is refused by code, with no model call (the
+        # pack's rule, chat/kit.py).
         return Outcome(status="refused", session=Session(), kit=kit)
     outcome = Outcome(status="failed", kit=kit)
     messages = messages_for(scope, question, list(earlier))
@@ -275,7 +274,7 @@ def answer(
                         outcome.answer = outcome.checked = turn.content.strip()
                         outcome.citations = kit.chips(outcome.answer, scope)
                         # Lines worked out by code from the cited values (for
-                        # the medical pack, which way a cited test moved).
+                        # instance, which way a cited value moved over time).
                         moved = kit.notes(outcome.answer, scope)
                         if moved:
                             outcome.answer += "\n\n" + "\n".join(moved)

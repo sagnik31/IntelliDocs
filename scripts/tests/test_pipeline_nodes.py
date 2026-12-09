@@ -72,7 +72,7 @@ def run(db):
             (add_patient(db),),
         )
         document_id = str(cur.fetchone()[0])
-    with start_run(document_id, "test-nodes") as r:
+    with start_run(document_id, "test-nodes", pack="medical") as r:
         yield r
         if not r.ended:
             r.finish("checks_passed")
@@ -95,7 +95,7 @@ def opened(doc_id: str, **extra) -> dict:
     """The state after the open node, without running it."""
     path = file_of(doc_id)
     n = page_files.page_count(path)
-    state = initial_state(doc_id, file_path=str(path), **extra)
+    state = initial_state(doc_id, file_path=str(path), **extra, domain="medical")
     state["pages_in_file"] = n
     state["pages"] = [
         page_files.describe(i, page_files.page_png(path, i)) for i in range(1, n + 1)
@@ -198,7 +198,9 @@ def test_a_pdf_over_the_page_limit(tmp_path):
 def test_open_counts_and_describes_the_pages(db, run):
     path = file_of("d01")
 
-    out = nodes.open_document(initial_state("d01", file_path=str(path)))
+    out = nodes.open_document(
+        initial_state("d01", file_path=str(path), domain="medical")
+    )
 
     assert out["pages_in_file"] == 3
     assert [p.page for p in out["pages"]] == [1, 2, 3]
@@ -214,7 +216,7 @@ def test_open_fails_its_step_on_a_bad_file(db, run, tmp_path):
     path.write_text("x")
 
     with pytest.raises(page_files.DocumentFileError):
-        nodes.open_document(initial_state("d01", file_path=str(path)))
+        nodes.open_document(initial_state("d01", file_path=str(path), domain="medical"))
     [row] = step_rows(db, run)
     assert row["status"] == "failed"
     assert "unsupported file type" in row["error"]
@@ -1102,7 +1104,9 @@ def test_a_node_cannot_run_outside_a_pipeline_run():
     from observability import RunError
 
     with pytest.raises(RunError):
-        nodes.open_document(initial_state("d09", file_path=str(file_of("d09"))))
+        nodes.open_document(
+            initial_state("d09", file_path=str(file_of("d09")), domain="medical")
+        )
 
 
 def test_page_images_in_the_state_are_descriptions_only():

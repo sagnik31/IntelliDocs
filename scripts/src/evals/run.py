@@ -110,6 +110,7 @@ from evals.report import DocumentResult, ModelRun, build_report, write_report
 from evals.score import score_document
 from evals.transcription import score_transcription
 from pipeline import checkpoints, graph, nodes
+from domains import MEDICAL
 from pipeline.state import initial_state
 from domains.medical.record.document import DocumentRecord, PageTranscription
 
@@ -192,6 +193,7 @@ def run_one(
         file_path=str(dataset_dir / entry["file"]),
         uploaded_by=UPLOADED_BY,
         expected_patient=expected_patient(doc_id, dataset_dir),
+        domain=MEDICAL,
     )
     if stage == "reasoning":
         key = answer_key(doc_id, dataset_dir)

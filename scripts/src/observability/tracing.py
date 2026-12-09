@@ -6,7 +6,7 @@ The names follow OpenTelemetry so an exporter can be added later: a run is
 a trace (pipeline_runs.trace_id), a step is a span whose span id is its
 pipeline_steps.id, and parent_step_id is the parent span.
 
-    with start_run(document_id, graph_version="1") as run:
+    with start_run(document_id, graph_version="1", pack=pack.name) as run:
         parse = traced("parse", input_of=lambda s: s["pages"])(parse_node)
         ...                         # the graph calls parse(state)
         run.finish("needs_review")
@@ -111,7 +111,7 @@ def start_run(
     *,
     connect=None,
     claim=None,
-    pack: str = "medical",
+    pack: str,
     pack_version: str | None = None,
 ) -> "Run":
     """

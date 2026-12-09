@@ -9,12 +9,13 @@ from domains.base import DomainPack
 from pipeline import prompts
 
 
-def test_the_registry_is_fixed_and_the_medical_pack_is_the_default():
+def test_the_registry_is_fixed_and_has_no_default_pack():
     assert "medical" in domains.names()
-    assert domains.get(None) is domains.get("medical")
-    assert domains.of_state({}) is domains.get("medical")
+    for missing in (None, "", "not-a-pack", "invoices"):
+        with pytest.raises(KeyError):
+            domains.get(missing)
     with pytest.raises(KeyError):
-        domains.get("not-a-pack")
+        domains.of_state({})
 
 
 @pytest.mark.parametrize("name", domains.names())
@@ -53,11 +54,13 @@ def test_a_prompt_name_finds_its_pack():
         prompts.pack_of_prompt("extract_page")
 
 
-def test_a_medical_state_does_not_name_its_pack():
+def test_every_state_names_its_pack():
     from pipeline.state import initial_state
 
-    assert "domain" not in initial_state("doc-1")
-    assert "domain" not in initial_state("doc-1", domain="medical")
+    for name in domains.names():
+        state = initial_state("doc-1", domain=name)
+        assert state["domain"] == name
+        assert domains.of_state(state) is domains.get(name)
 
 
 def test_a_loaded_record_names_its_pack_and_a_medical_one_names_none():

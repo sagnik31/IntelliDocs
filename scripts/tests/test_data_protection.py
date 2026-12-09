@@ -351,6 +351,7 @@ def run_doc(db, doc_id, model_client, expected=None):
         file_path=str(DATASET_DIR / DOCS[doc_id]["file"]),
         uploaded_by="Dr Test",
         expected_patient=expected or expected_patient(doc_id),
+        domain="medical",
     )
     return pipeline_graph.run_document(state)["end_state"]
 
@@ -419,6 +420,7 @@ def test_a_graph_state_names_every_identifier_it_holds():
 
     record = key("d09")
     state = {
+        "domain": "medical",
         "uploaded_by": "Dr Test",
         "expected_patient": ExpectedPatient(
             name="Asha Rao", mrn="MRN-1", date_of_birth=date(1970, 5, 1)
@@ -436,7 +438,12 @@ def test_a_resumed_run_notes_the_identifiers_its_checkpoint_holds():
     import document_jobs
 
     record = key("d09")
-    saved = {"record": record, "end_state": "checks_passed", "uploaded_by": "Dr Test"}
+    saved = {
+        "domain": "medical",
+        "record": record,
+        "end_state": "checks_passed",
+        "uploaded_by": "Dr Test",
+    }
 
     class Graph:
         def get_state(self, config):

@@ -44,7 +44,9 @@ def test_classify_once_every_page_is_transcribed():
 @pytest.mark.parametrize("doc_type, expected",
                          [(LAB, "parse"), (RX, "parse"), (OTHER, "validate")])  # fmt: skip
 def test_parsed_types_are_parsed_and_other_is_not(doc_type, expected):
-    assert routing.after_classify({"doc_type": doc_type}) == expected
+    assert (
+        routing.after_classify({"domain": "medical", "doc_type": doc_type}) == expected
+    )
 
 
 # -------------------------------------------------------------------
@@ -52,12 +54,12 @@ def test_parsed_types_are_parsed_and_other_is_not(doc_type, expected):
 # -------------------------------------------------------------------
 def answered(**state) -> dict:
     """A one-page lab report whose one part has a reply, plus `state`."""
-    return {"doc_type": LAB, "transcriptions": [page(1)],
+    return {"domain": "medical", "doc_type": LAB, "transcriptions": [page(1)],
             "part_results": [PartResult(index=0)], **state}  # fmt: skip
 
 
 def test_a_part_without_a_reply_is_parsed_next():
-    state = {"doc_type": LAB, "transcriptions": [page(1), page(2)],
+    state = {"domain": "medical", "doc_type": LAB, "transcriptions": [page(1), page(2)],
              "part_results": [PartResult(index=0)], "parse": None,
              "parse_attempts": 1}  # fmt: skip
     assert routing.after_parse(state) == "parse"

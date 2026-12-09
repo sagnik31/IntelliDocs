@@ -194,9 +194,8 @@ class DocumentPrintRequest(BaseModel):
 
 class SummaryPrintRequest(BaseModel):
     html: str
-    # The pack whose summary page this is: a patient's (the default) or a
-    # case's (its domain).
-    domain: str | None = None
+    # The pack whose summary page this is; every call names it.
+    domain: str
     statuses: dict[str, str]
     version: str
     printed_at: datetime

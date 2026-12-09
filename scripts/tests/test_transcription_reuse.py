@@ -29,7 +29,7 @@ def new_document(db, email: str = "clinician@hospital.test") -> str:
 def opened(document_id: str, doc: str = "d09") -> dict:
     path = file_of(doc)
     n = page_files.page_count(path)
-    state = initial_state(document_id, file_path=str(path))
+    state = initial_state(document_id, file_path=str(path), domain="medical")
     state["pages_in_file"] = n
     state["pages"] = [
         page_files.describe(i, page_files.page_png(path, i)) for i in range(1, n + 1)
@@ -38,7 +38,7 @@ def opened(document_id: str, doc: str = "d09") -> dict:
 
 
 def transcribe_in_a_run(document_id: str, doc: str = "d09"):
-    with start_run(document_id, "test-reuse") as run:
+    with start_run(document_id, "test-reuse", pack="medical") as run:
         out = nodes.transcribe(opened(document_id, doc))
         run.finish("checks_passed")
     return run, out["transcriptions"][0]

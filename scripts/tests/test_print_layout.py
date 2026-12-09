@@ -137,6 +137,7 @@ def test_the_print_routes_need_the_token_and_a_valid_page(client):
 
     s = {
         "html": summary_page(),
+        "domain": "medical",
         "statuses": {},
         "version": "dev",
         "printed_at": WHEN.isoformat(),

@@ -159,7 +159,9 @@ def test_a_count_passes_with_code_s_count(questions, scopes):
 )
 def test_fixed_outcomes_are_judged_by_kind(questions, scopes, kind, status, passes):
     q = first(questions, kind)
-    out = engine.Outcome(status=status, answer="x", session=Session())
+    out = engine.Outcome(
+        status=status, answer="x", session=Session(), kit=finance_chat.CHAT
+    )
     assert fe.judge(q, out, scopes[q.folder])["passed"] is passes
 
 
