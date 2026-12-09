@@ -16,13 +16,44 @@ from domains.medical.validators.fields import item_citations
 from domains.medical.validators.text import cited_lines, cited_numbers
 from pipeline.signals import (
     UNREADABLE,
+    Kind,
     SignalHit,
     finding_hits,
     mark,
     page_hits,
+    rows,
     run_hits,
 )
 from record.common import Provenance
+
+
+R, INFO = Kind.ROUTING, Kind.INFO
+# The medical pack's own signals, in the one table (pipeline/signals.py).
+SIGNALS = rows(
+    ("LC-05", R, "This medicine is not on a line that holds a medicine."),
+    ("LC-06", R, "A medicine line has no entry in the record."),
+    ("LC-07", R, "The remark is not printed by the test or panel it is on."),
+    ("LC-09", R, "Units or reference ranges are inconsistent."),
+    ("LC-10", R, "The printed flag differs from the flag computed from the range."),
+    ("LC-13", R, "The printed patient does not match the patient uploaded to."),
+    ("LC-16", R, "The value may have been read from its own reference range."),
+    ("LC-17", R, "A row of a results table has no result in the record."),
+    ("LC-20", R, "Pages of the document print different patient details or dates."),
+    (
+        "LC-22",
+        R,
+        "No patient name, ID or date of birth was read; the patient is not confirmed.",
+    ),
+    (
+        "LC-23",
+        R,
+        "A printed part is in the wrong field: a strength in the name, a frequency"
+        " as the dose, a flag in the value, a unit left out, or an allergy without its"
+        " own parts.",
+    ),
+    ("LC-24", R, "The result is read from a table's header, not a row of results."),
+    ("LC-I3", INFO, "A range, flag or unit that code could not read."),
+)
 
 # The signal of each kind of finding. Medicine coverage depends on whether
 # the finding is on an item (a medicine with no medicine line) or not (a

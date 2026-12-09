@@ -102,6 +102,9 @@ class DomainPack(Protocol):
     chat: Any
     # The pack's case summary (CaseSummary).
     summary: CaseSummary
+    # The signals that are the pack's own rules (pipeline.signals.Signal),
+    # in the one table with the core's (pipeline.signals.SIGNALS).
+    signal_rows: tuple
     # The pack's documents' types; `other_type` is kept, read and sent to
     # review, never parsed.
     document_types: type[Enum]

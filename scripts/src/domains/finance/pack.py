@@ -43,6 +43,7 @@ class InvoicePack:
     version = "finance-1"
     chat = CHAT
     summary = SUMMARY
+    signal_rows = signals.SIGNALS
     document_types = InvoiceType
     other_type = InvoiceType.OTHER
     prompt_files = {

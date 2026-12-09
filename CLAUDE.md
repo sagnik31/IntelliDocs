@@ -19,7 +19,7 @@ Where to look in `scripts/src/`:
 | Graph, nodes, routing, the one table of low-confidence signals and the hits every pack raises alike, parse parts, replay | `pipeline/` |
 | Every model call: fallback, circuit breaker, token caps, providers | `llm.py`, `model_health.py`, `providers.py` |
 | Core record parts: citations, provenance, page transcriptions, findings | `record/` |
-| Medical pack: its interface to the core, classify rule, parse parts and their merge, signals a run raises | `domains/medical/` (`pack.py`, `classify.py`, `parts.py`, `signals.py`) |
+| Medical pack: its interface to the core, classify rule, parse parts and their merge, its own signals and the hits a run raises | `domains/medical/` (`pack.py`, `classify.py`, `parts.py`, `signals.py`) |
 | Medical record schema: model output vs stored record | `domains/medical/record/` (`printed.py`, `document.py`) |
 | Medical values code computes (numbers, ranges, flags, units, dates) | `domains/medical/derive/` |
 | Medical deterministic checks, returning findings | `domains/medical/validators/` |

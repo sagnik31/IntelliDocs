@@ -11,14 +11,36 @@ from domains.finance.record import InvoiceRecord, InvoiceType, PARSE_MODELS
 from domains.finance.validators import InvoiceCheck, InvoiceFinding
 from pipeline.signals import (
     UNREADABLE,
+    Kind,
     SignalHit,
     finding_hits,
     mark,
     page_hits,
+    rows,
     run_hits,
 )
 from record.common import Provenance
 from record.findings import Severity
+
+
+R = Kind.ROUTING
+# The finance pack's own signals, in the one table (pipeline/signals.py).
+SIGNALS = rows(
+    ("LC-40", R, "Quantity times unit price is not the line's amount."),
+    ("LC-41", R, "The line amounts don't add up to the subtotal."),
+    ("LC-42", R, "The subtotal, taxes, cess and round-off don't add up to the total."),
+    ("LC-43", R, "A tax amount is not its rate times the taxable amount."),
+    ("LC-44", R, "A GSTIN's format or check character is wrong."),
+    (
+        "LC-45",
+        R,
+        "The taxes don't fit the supply: CGST and SGST in equal halves within a"
+        " state, IGST between states.",
+    ),
+    ("LC-46", R, "The due date is before the invoice date."),
+    ("LC-47", R, "The invoice number, date, vendor, buyer or total was not read."),
+    ("LC-48", R, "Another invoice in this folder has the same vendor and number."),
+)
 
 _BY_FINDING = {
     (InvoiceCheck.SOURCE_TEXT, Severity.ERROR): "LC-04",

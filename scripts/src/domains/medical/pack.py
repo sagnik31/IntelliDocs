@@ -36,6 +36,7 @@ class MedicalPack:
     version = "medical-1"
     chat = CHAT
     summary = SUMMARY
+    signal_rows = signals.SIGNALS
     document_types = DocumentType
     other_type = DocumentType.OTHER
     prompt_files = {

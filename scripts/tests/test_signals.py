@@ -415,3 +415,140 @@ def test_mark_puts_a_hit_on_an_unknown_item_on_the_document():
     assert document.status is ItemStatus.LOW_CONFIDENCE
     assert document.low_confidence_reasons == [SignalHit(signal="LC-04").reason]
     assert (item.status, item.low_confidence_reasons) == (ItemStatus.VALIDATED, [])
+
+
+# -------------------------------------------------------------------
+# The one table, assembled from the core's rows and every pack's
+# -------------------------------------------------------------------
+# A frozen copy of every row, in the table's order: moving a row between
+# the core and a pack must not change its id, kind or reason.
+FROZEN = [
+    ("LC-01", "routing", "The page marks this text as unreadable."),
+    ("LC-02", "routing", "A page was not fully transcribed; content may be missing."),
+    ("LC-03", "routing", "The value differs from the PDF's own text."),
+    ("LC-04", "routing", "The value is not on the line it cites."),
+    ("LC-05", "routing", "This medicine is not on a line that holds a medicine."),
+    ("LC-06", "routing", "A medicine line has no entry in the record."),
+    ("LC-07", "routing", "The remark is not printed by the test or panel it is on."),
+    ("LC-08", "routing", "The document could not be parsed into a record."),
+    ("LC-09", "routing", "Units or reference ranges are inconsistent."),
+    (
+        "LC-10",
+        "routing",
+        "The printed flag differs from the flag computed from the range.",
+    ),
+    ("LC-11", "routing", "A date is impossible, or out of order."),
+    ("LC-12", "routing", "The document is undated."),
+    ("LC-13", "routing", "The printed patient does not match the patient uploaded to."),
+    ("LC-14", "routing", "Document type not supported; not parsed."),
+    ("LC-15", "routing", "The model's document type and the keyword check disagree."),
+    ("LC-16", "routing", "The value may have been read from its own reference range."),
+    ("LC-17", "routing", "A row of a results table has no result in the record."),
+    (
+        "LC-18",
+        "routing",
+        "A model's input may have been cut short; content may be missing.",
+    ),
+    ("LC-19", "routing", "This item is in the record twice, read from the same lines."),
+    (
+        "LC-20",
+        "routing",
+        "Pages of the document print different patient details or dates.",
+    ),
+    (
+        "LC-21",
+        "routing",
+        "The page prints the end-of-page marker; its reading may stop early.",
+    ),
+    (
+        "LC-22",
+        "routing",
+        "No patient name, ID or date of birth was read; the patient is not confirmed.",
+    ),
+    (
+        "LC-23",
+        "routing",
+        "A printed part is in the wrong field: a strength in the name, a frequency as the dose, a flag in the value, a unit left out, or an allergy without its own parts.",
+    ),
+    (
+        "LC-24",
+        "routing",
+        "The result is read from a table's header, not a row of results.",
+    ),
+    ("LC-40", "routing", "Quantity times unit price is not the line's amount."),
+    ("LC-41", "routing", "The line amounts don't add up to the subtotal."),
+    (
+        "LC-42",
+        "routing",
+        "The subtotal, taxes, cess and round-off don't add up to the total.",
+    ),
+    ("LC-43", "routing", "A tax amount is not its rate times the taxable amount."),
+    ("LC-44", "routing", "A GSTIN's format or check character is wrong."),
+    (
+        "LC-45",
+        "routing",
+        "The taxes don't fit the supply: CGST and SGST in equal halves within a state, IGST between states.",
+    ),
+    ("LC-46", "routing", "The due date is before the invoice date."),
+    (
+        "LC-47",
+        "routing",
+        "The invoice number, date, vendor, buyer or total was not read.",
+    ),
+    (
+        "LC-48",
+        "routing",
+        "Another invoice in this folder has the same vendor and number.",
+    ),
+    ("LC-I1", "info", "No PDF text layer, so the reading has no independent check."),
+    ("LC-I2", "info", "Transcription lines that no extracted item uses."),
+    ("LC-I3", "info", "A range, flag or unit that code could not read."),
+    ("OP-1", "operational", "The fallback model produced the record."),
+    ("OP-2", "operational", "The parse was repaired before it passed."),
+    (
+        "OP-3",
+        "operational",
+        "A model was switched off or back on by the circuit breaker.",
+    ),
+    (
+        "MJ-1",
+        "model_judged",
+        "A judge model's score for the extraction (not calibrated).",
+    ),
+    (
+        "MJ-2",
+        "model_judged",
+        "The two models read the value differently (not calibrated).",
+    ),
+]
+
+
+def test_the_assembled_table_is_unchanged_row_for_row():
+    assert [(s.id, s.kind.value, s.reason) for s in SIGNALS.values()] == FROZEN
+
+
+def test_every_pack_lists_its_own_signals_and_the_core_its_own():
+    import domains
+
+    core_ids = {s.id for s in core.CORE_SIGNALS}
+    pack_ids = {
+        name: {s.id for s in pack.signal_rows} for name, pack in domains.packs().items()
+    }
+    assert "LC-13" in pack_ids["medical"] and "LC-48" in pack_ids["finance"]
+    assert "LC-04" in core_ids and "OP-1" in core_ids
+    every = [core_ids, *pack_ids.values()]
+    assert sum(len(ids) for ids in every) == len(SIGNALS)
+
+
+def test_a_signal_listed_twice_is_refused(monkeypatch):
+    import domains
+
+    pack = domains.packs()["finance"]
+    monkeypatch.setattr(
+        type(pack),
+        "signal_rows",
+        pack.signal_rows + core.CORE_SIGNALS[:1],
+        raising=False,
+    )
+    with pytest.raises(ValueError, match="LC-01 is listed twice"):
+        dict(core.SignalTable(core.CORE_SIGNALS))

@@ -10,13 +10,13 @@ each with an id, what kind it is, and the reason a reviewer reads.
                   only until evals have calibrated them, never routes
 
 There is one table for every pack, so a signal's id names one reason
-everywhere. Which hits a run raises, and how a record is marked with
-them, is each pack's (its collect_signals and apply_signals:
-domains/medical/signals.py, domains/finance/signals.py). A hit's level
-follows what it is on: an item id is a field-level hit on that item, a
-part of the record (for the medical pack, "patient", the printed patient
-details) one on that part, and "document" or no item one on the document
-as a whole.
+everywhere: the core lists the signals it raises itself, each pack lists
+its own (its signal_rows), and SIGNALS holds them all. Which hits a run
+raises, and how a record is marked with them, is each pack's (its
+collect_signals and apply_signals). A hit's level follows what it is on:
+an item id is a field-level hit on that item, a named part of the record
+(such as the printed details of whom the document is about) one on that
+part, and "document" or no item one on the document as a whole.
 
 Reasons are stored on an item's provenance as "LC-nn: <reason>" (with the
 field after the id when there is one, "LC-nn [value_text]: ..."), so they
@@ -27,7 +27,7 @@ fallback model: by the time the graph collects signals, an error finding
 is one that every parse attempt left in place.
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
 
@@ -56,71 +56,84 @@ class Signal:
         return self.kind is Kind.ROUTING
 
 
-def _signals(*rows: tuple[str, Kind, str]) -> dict[str, Signal]:
-    return {id: Signal(id, kind, reason) for id, kind, reason in rows}
+def rows(*rows: tuple[str, Kind, str]) -> tuple[Signal, ...]:
+    """Signals from (id, kind, reason) rows, as the core and each pack list them."""
+    return tuple(Signal(id, kind, reason) for id, kind, reason in rows)
 
 
 R, INFO, OP, MJ = Kind.ROUTING, Kind.INFO, Kind.OPERATIONAL, Kind.MODEL_JUDGED
-SIGNALS = _signals(
+# The signals the core raises itself, or whose wording names no domain. Each
+# pack lists its own (`signal_rows`, in its signals.py).
+CORE_SIGNALS = rows(
     ("LC-01", R, "The page marks this text as unreadable."),
     ("LC-02", R, "A page was not fully transcribed; content may be missing."),
     ("LC-03", R, "The value differs from the PDF's own text."),
     ("LC-04", R, "The value is not on the line it cites."),
-    ("LC-05", R, "This medicine is not on a line that holds a medicine."),
-    ("LC-06", R, "A medicine line has no entry in the record."),
-    ("LC-07", R, "The remark is not printed by the test or panel it is on."),
     ("LC-08", R, "The document could not be parsed into a record."),
-    ("LC-09", R, "Units or reference ranges are inconsistent."),
-    ("LC-10", R, "The printed flag differs from the flag computed from the range."),
     ("LC-11", R, "A date is impossible, or out of order."),
     ("LC-12", R, "The document is undated."),
-    ("LC-13", R, "The printed patient does not match the patient uploaded to."),
     ("LC-14", R, "Document type not supported; not parsed."),
     ("LC-15", R, "The model's document type and the keyword check disagree."),
-    ("LC-16", R, "The value may have been read from its own reference range."),
-    ("LC-17", R, "A row of a results table has no result in the record."),
     ("LC-18", R, "A model's input may have been cut short; content may be missing."),
     ("LC-19", R, "This item is in the record twice, read from the same lines."),
-    ("LC-20", R, "Pages of the document print different patient details or dates."),
     ("LC-21", R, "The page prints the end-of-page marker; its reading may stop early."),
-    (
-        "LC-22",
-        R,
-        "No patient name, ID or date of birth was read; the patient is not confirmed.",
-    ),
-    (
-        "LC-23",
-        R,
-        "A printed part is in the wrong field: a strength in the name, a frequency"
-        " as the dose, a flag in the value, a unit left out, or an allergy without its"
-        " own parts.",
-    ),
-    ("LC-24", R, "The result is read from a table's header, not a row of results."),
-    # The invoice pack's own signals (docs/adr/0018-domain-packs.md): one
-    # table for every pack, so a signal's id names one reason everywhere.
-    ("LC-40", R, "Quantity times unit price is not the line's amount."),
-    ("LC-41", R, "The line amounts don't add up to the subtotal."),
-    ("LC-42", R, "The subtotal, taxes, cess and round-off don't add up to the total."),
-    ("LC-43", R, "A tax amount is not its rate times the taxable amount."),
-    ("LC-44", R, "A GSTIN's format or check character is wrong."),
-    (
-        "LC-45",
-        R,
-        "The taxes don't fit the supply: CGST and SGST in equal halves within a"
-        " state, IGST between states.",
-    ),
-    ("LC-46", R, "The due date is before the invoice date."),
-    ("LC-47", R, "The invoice number, date, vendor, buyer or total was not read."),
-    ("LC-48", R, "Another invoice in this folder has the same vendor and number."),
     ("LC-I1", INFO, "No PDF text layer, so the reading has no independent check."),
     ("LC-I2", INFO, "Transcription lines that no extracted item uses."),
-    ("LC-I3", INFO, "A range, flag or unit that code could not read."),
     ("OP-1", OP, "The fallback model produced the record."),
     ("OP-2", OP, "The parse was repaired before it passed."),
     ("OP-3", OP, "A model was switched off or back on by the circuit breaker."),
     ("MJ-1", MJ, "A judge model's score for the extraction (not calibrated)."),
     ("MJ-2", MJ, "The two models read the value differently (not calibrated)."),
 )
+
+_GROUPS = ("LC-I", "LC-", "OP-", "MJ-")
+
+
+def _order(signal_id: str) -> tuple[int, str]:
+    """The table's order: LC-nn by number, then LC-In, OP-n and MJ-n."""
+    group = next(n for n, g in enumerate(_GROUPS) if signal_id.startswith(g))
+    group = {0: 1, 1: 0}.get(group, group)  # LC-nn before LC-In
+    return group, signal_id.rsplit("-", 1)[1].zfill(4)
+
+
+class SignalTable(Mapping[str, Signal]):
+    """
+    The one table of signals: the core's rows and every registered pack's,
+    so a signal's id names one reason everywhere. Built on first use, since
+    the packs import this module; a duplicate id is an error.
+    """
+
+    def __init__(self, core: tuple[Signal, ...]):
+        self._core = core
+        self._table: dict[str, Signal] | None = None
+
+    def _rows(self) -> dict[str, Signal]:
+        if self._table is None:
+            import domains
+
+            table: dict[str, Signal] = {}
+            sources = [("core", self._core)] + [
+                (name, pack.signal_rows) for name, pack in domains.packs().items()
+            ]
+            for source, signals in sources:
+                for s in signals:
+                    if s.id in table:
+                        raise ValueError(f"signal {s.id} is listed twice ({source})")
+                    table[s.id] = s
+            self._table = {k: table[k] for k in sorted(table, key=_order)}
+        return self._table
+
+    def __getitem__(self, signal_id: str) -> Signal:
+        return self._rows()[signal_id]
+
+    def __iter__(self):
+        return iter(self._rows())
+
+    def __len__(self) -> int:
+        return len(self._rows())
+
+
+SIGNALS = SignalTable(CORE_SIGNALS)
 
 
 class SignalHit(Strict):
