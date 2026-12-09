@@ -261,6 +261,19 @@ class DomainPack(Protocol):
         None when they expect nothing of it.
         """
 
+    def reviewed_page(self, view: BaseModel) -> str:
+        """
+        The document's page built again from a reviewed view (load_record),
+        as a review shows it after a change to the record.
+        """
+
+    def stored_record(self, data: Mapping) -> BaseModel:
+        """
+        A stored record from its JSON as it is stored, without the
+        corrections applied (load_record applies them): what a change to
+        the stored record starts from.
+        """
+
     def folder_expectation(self, cur, folder_id: str) -> Any:
         """
         What the pack's checks expect of a document uploaded "for" one of

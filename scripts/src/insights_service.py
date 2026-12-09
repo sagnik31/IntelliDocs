@@ -9,6 +9,7 @@ Insights Generation Service (FastAPI)
     POST /internal/reprocess-document       (queue it again, as a new run)
     POST /internal/generate-summary         (background, per case of any pack)
     POST /internal/review-apply             (a person's review of a record)
+    POST /internal/resolve                  (a person's decision clears a signal)
 
 - Patient summaries: built on request, and rebuilt by the worker after a
   document job ends when its patient already has one and has no other
@@ -187,6 +188,13 @@ class ReviewApplyRequest(BaseModel):
     review: ReviewRequest
 
 
+class ResolveRequest(BaseModel):
+    record: dict
+    signal_id: str = Field(pattern=r"^[A-Z]+-I?\d+$")
+    # The id of the person's decision that resolves it (the decision trail).
+    decision_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
+
+
 class ReviewedViewRequest(BaseModel):
     record: dict
 
@@ -249,6 +257,50 @@ def review_apply_endpoint(req: ReviewApplyRequest):
         ),
     )
     return dataclasses.asdict(outcome)
+
+
+@app.post("/internal/resolve", dependencies=[Depends(require_internal_token)])
+def resolve_endpoint(req: ResolveRequest):
+    """
+    A person's decision resolves one signal of a document's record (LC-30
+    when they confirm the domain the embedding model chose): its reasons
+    come off every value that carries them, and the record's end state is
+    read again by the rule a run's finish uses (pipeline/end_state.py).
+    Returns the record, its end state and the page built again from it.
+
+    It reads and writes nothing, like review-apply: the Go backend loaded
+    the record and stores the result, the person's decision and its audit
+    row in one transaction. A signal the record doesn't carry is refused.
+    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    from pipeline import end_state as ends
+
+    try:
+        pack = domains.of_record(req.record)
+        record = pack.stored_record(req.record)
+        cleared = ends.resolve(record, req.signal_id)
+    except (ValidationError, KeyError):
+        raise HTTPException(status_code=422, detail="the record is not valid") from None
+    except ValueError:
+        raise HTTPException(
+            status_code=422, detail=f"the record carries no {req.signal_id}"
+        ) from None
+    state = ends.end_state(record)
+    data = record.model_dump(mode="json")
+    html = pack.reviewed_page(pack.load_record(data))
+    logger.info(
+        "signal resolved",
+        extra=_obs(
+            "signal_resolved",
+            document_id=record.document.document_id,
+            domain=pack.name,
+            signal=req.signal_id,
+            decision_id=req.decision_id,
+            values=cleared,
+            end_state=state,
+        ),
+    )
+    return {"record": data, "end_state": state, "html": html}
 
 
 @app.post(

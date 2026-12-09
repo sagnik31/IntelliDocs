@@ -46,8 +46,9 @@ FILE_OUTCOMES = ("folder", "new_folder", "unassigned", OTHER)
 
 # Where a person's decision came from: the patient or case a document was
 # uploaded into, the "for patient X" hint at upload, a move by hand, or a
-# domain chosen for a document routing couldn't decide.
-SOURCES = ("owner", "hint", "moved", "chosen")
+# domain chosen for a document routing couldn't decide, or the embedding
+# model's domain confirmed.
+SOURCES = ("owner", "hint", "moved", "chosen", "confirmed")
 
 AUDIT_ACTIONS = {"route": "document_routed", "file": "document_filed"}
 

@@ -54,6 +54,47 @@ type DocumentEntry struct {
 	Status       string     `json:"status"`       // the insight's status; not_started before any
 	Flagged      int        `json:"flagged"`      // values still awaiting review
 	AuditOpen    bool       `json:"audit_open"`   // an open audit sample of its current record
+	// A document uploaded to no case: the app-made folder it is filed in
+	// (null until filed), and its latest routing decision: who decided
+	// (rule, model or user) and the outcome (a domain, undecided or mixed).
+	// See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+	FolderID       *string `json:"folder_id"`
+	FolderName     *string `json:"folder_name"`
+	RouteDecidedBy *string `json:"route_decided_by"`
+	RouteOutcome   *string `json:"route_outcome"`
+}
+
+// Needs values: what a document waits for from a person.
+const (
+	NeedsConfirm = "confirm" // the embedding model chose its domain: confirm it
+	NeedsChoose  = "choose"  // no domain could be decided, or it is mixed: choose one
+	NeedsReview  = "review"  // its flagged values wait for a review
+)
+
+// NeedsCounts is how many of the organisation's live documents wait for
+// each of the Needs values.
+type NeedsCounts struct {
+	Confirm int `json:"confirm"`
+	Choose  int `json:"choose"`
+	Review  int `json:"review"`
+}
+
+// latestRouteOf is the SQL for a document row d's latest routing decision,
+// as rt (decided_by, outcome).
+const latestRouteOf = `
+LEFT JOIN LATERAL (
+    SELECT x.decided_by, x.outcome FROM decisions x
+    WHERE x.document_id = d.id AND x.kind = 'route'
+    ORDER BY x.created_at DESC, x.id DESC LIMIT 1) rt ON true`
+
+// needsOf is the SQL for whether a document row d (with insight i and
+// latest route rt) waits for the Needs value $n.
+func needsOf(n string) string {
+	return `(` + n + ` = '' OR (` + n + ` = 'confirm' AND rt.decided_by = 'model'
+    AND rt.outcome NOT IN ('undecided', 'mixed') AND COALESCE(i.status, '') <> 'processing')
+  OR (` + n + ` = 'choose' AND rt.decided_by <> 'user' AND rt.outcome IN ('undecided', 'mixed')
+    AND COALESCE(i.status, '') <> 'processing')
+  OR (` + n + ` = 'review' AND i.status = 'needs_review'))`
 }
 
 // DocumentFilter narrows the documents list. Empty fields don't filter.
@@ -69,6 +110,13 @@ type DocumentFilter struct {
 	// Audit keeps the checks_passed documents with an open audit sample:
 	// optional work, under a filter of its own.
 	Audit bool
+	// FolderID keeps the documents filed in the folder, or labelled with it
+	// (a custom folder).
+	FolderID string
+	// Needs keeps the documents waiting for that from a person (Needs*).
+	Needs string
+	// Query keeps the documents whose file name contains it.
+	Query string
 	// Before, when set, lists the documents after it in the list's order:
 	// the next page after one that ended with that document.
 	Before *DocumentCursor
@@ -95,21 +143,27 @@ func (s *Store) ListDocuments(ctx context.Context, orgID string, f DocumentFilte
 		beforeAt, beforeID = &f.Before.UploadedAt, &f.Before.DocumentID
 	}
 	rows, err := s.pool.Query(ctx, `
-SELECT d.id, o.domain, d.patient_id, p.full_name, p.mrn, d.case_id, c.name, d.original_name,
+SELECT d.id, COALESCE(o.domain, ''), d.patient_id, p.full_name, p.mrn, d.case_id, c.name, d.original_name,
        r.record -> 'document' ->> 'type',
        CASE WHEN r.document_date_reviewed THEN r.reviewed_document_date::text
             WHEN o.domain = 'finance' THEN r.record -> 'details' -> 'derived' ->> 'invoice_date'
             ELSE r.record -> 'document' -> 'derived' ->> 'document_date' END,
        d.uploaded_at, i.updated_at, COALESCE(i.status, 'not_started'),
        COALESCE(`+flaggedCount+`, 0),
-       COALESCE(i.status = 'checks_passed' AND `+openAuditOf+`, false)
+       COALESCE(i.status = 'checks_passed' AND `+openAuditOf+`, false),
+       d.folder_id, f.name, rt.decided_by, rt.outcome
 FROM documents d
 JOIN document_owners o ON o.document_id = d.id
 LEFT JOIN patients p ON p.id = d.patient_id
 LEFT JOIN cases c ON c.id = d.case_id
+LEFT JOIN folders f ON f.id = d.folder_id AND f.org_id = $1 AND f.deleted_at IS NULL
 LEFT JOIN insights i ON i.document_id = d.id
-LEFT JOIN document_records r ON r.document_id = d.id
+LEFT JOIN document_records r ON r.document_id = d.id`+latestRouteOf+`
 WHERE o.org_id = $1 AND d.deleted_at IS NULL AND o.deleted_at IS NULL
+  AND ($11 = '' OR d.folder_id::text = $11 OR EXISTS (
+       SELECT 1 FROM folder_documents fd WHERE fd.document_id = d.id AND fd.folder_id::text = $11))
+  AND `+needsOf("$12")+`
+  AND ($13 = '' OR strpos(lower(d.original_name), lower($13)) > 0)
   AND ($3 = '' OR d.patient_id::text = $3)
   AND ($9 = '' OR d.case_id::text = $9)
   AND ($10 = '' OR o.domain = $10)
@@ -119,7 +173,7 @@ WHERE o.org_id = $1 AND d.deleted_at IS NULL AND o.deleted_at IS NULL
   AND ($7::timestamptz IS NULL OR d.uploaded_at < $7 OR (d.uploaded_at = $7 AND d.id > $8::uuid))
 ORDER BY d.uploaded_at DESC, d.id
 LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, beforeAt, beforeID,
-		f.CaseID, f.Domain)
+		f.CaseID, f.Domain, f.FolderID, f.Needs, f.Query)
 	if err != nil {
 		return nil, err
 	}
@@ -130,12 +184,27 @@ LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, 
 		if err := rows.Scan(&e.DocumentID, &e.Domain, &e.PatientID, &e.PatientName, &e.PatientMRN,
 			&e.CaseID, &e.CaseName, &e.OriginalName,
 			&e.DocumentType, &e.DocumentDate, &e.UploadedAt, &e.StatusSince, &e.Status, &e.Flagged,
-			&e.AuditOpen); err != nil {
+			&e.AuditOpen, &e.FolderID, &e.FolderName, &e.RouteDecidedBy, &e.RouteOutcome); err != nil {
 			return nil, err
 		}
 		out = append(out, e)
 	}
 	return out, rows.Err()
+}
+
+// CountNeeds counts the organisation's live documents waiting for each
+// Needs value.
+func (s *Store) CountNeeds(ctx context.Context, orgID string) (NeedsCounts, error) {
+	var c NeedsCounts
+	err := s.pool.QueryRow(ctx, `
+SELECT count(*) FILTER (WHERE `+needsOf("'confirm'")+`),
+       count(*) FILTER (WHERE `+needsOf("'choose'")+`),
+       count(*) FILTER (WHERE `+needsOf("'review'")+`)
+FROM documents d
+JOIN document_owners o ON o.document_id = d.id
+LEFT JOIN insights i ON i.document_id = d.id`+latestRouteOf+`
+WHERE o.org_id = $1 AND d.deleted_at IS NULL AND o.deleted_at IS NULL`, orgID).Scan(&c.Confirm, &c.Choose, &c.Review)
+	return c, err
 }
 
 // RecordReview is one review to store: the reviewed record and page the

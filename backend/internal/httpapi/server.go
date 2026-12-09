@@ -104,6 +104,10 @@ type Store interface {
 
 	// Clinician review (review.go)
 	ListDocuments(ctx context.Context, orgID string, f db.DocumentFilter) ([]db.DocumentEntry, error)
+	CountNeeds(ctx context.Context, orgID string) (db.NeedsCounts, error)
+	ListDecisions(ctx context.Context, orgID, docID string) ([]db.Decision, error)
+	ConfirmDomain(ctx context.Context, orgID, docID string, c db.DomainConfirmation, ev *db.AuditEvent) (*string, error)
+	ChooseDomain(ctx context.Context, orgID, docID, domain, actorID string, ev *db.AuditEvent) (*string, error)
 	DocumentEvents(ctx context.Context, orgID string, since time.Time) ([]db.DocumentEvent, time.Time, error)
 	ApplyReview(ctx context.Context, orgID, docID string, recordUpdatedAt time.Time, rv db.RecordReview, ev *db.AuditEvent) (time.Time, error)
 	CompleteAudit(ctx context.Context, orgID, docID, userID string, at time.Time, ev *db.AuditEvent) error
@@ -280,10 +284,12 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.CaseWrite, s.handleCreateCase},
 	})))
 	s.mux.HandleFunc("/cases/", s.withSession(s.handleCaseByID))
-	// Every document, with filters (documents_list.go); /documents/{id}
-	// (GET, DELETE) and its /insight, /record, /reprocess, /review
+	// Every document, with filters (documents_list.go), and an upload to
+	// the organisation (domain.go); /documents/{id} (GET, DELETE) and its
+	// /insight, /record, /reprocess, /review, /decisions, /domain
 	s.mux.HandleFunc("/documents", s.withSession(s.byMethod(map[string]methodRoute{
-		http.MethodGet: {authz.DocumentRead, s.handleListDocuments},
+		http.MethodGet:  {authz.DocumentRead, s.handleListDocuments},
+		http.MethodPost: {authz.DocumentUpload, s.handleUploadOrgDocument},
 	})))
 	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
 	// Questions about a patient's records (chat.go): /chat/{id} and its turns
@@ -371,7 +377,9 @@ func (s *Server) handleUploadDocument(w http.ResponseWriter, r *http.Request, pa
 }
 
 // upload stores a file uploaded for the owner `to` names (a patient or a
-// case, loaded by the caller), records it with ev, and starts processing.
+// case, loaded by the caller), or with neither for the organisation (the
+// form's optional for_folder is then the patient folder it is uploaded
+// for), records it with ev, and starts processing.
 func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocument, ev *db.AuditEvent) {
 	p, _ := principalFromContext(r.Context())
 
@@ -386,6 +394,15 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocumen
 		}
 		http.Error(w, "failed to parse form", http.StatusBadRequest)
 		return
+	}
+
+	toOrg := to.PatientID == "" && to.CaseID == ""
+	if toOrg {
+		to.HintFolderID = strings.TrimSpace(r.FormValue("for_folder"))
+		if to.HintFolderID != "" && !validUUID(to.HintFolderID) {
+			http.Error(w, "for_folder is not a folder id", http.StatusUnprocessableEntity)
+			return
+		}
 	}
 
 	file, header, err := r.FormFile("file")
@@ -435,6 +452,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocumen
 	doc, err := s.db.CreateDocument(r.Context(), p.OrgID, db.NewDocument{
 		PatientID:    to.PatientID,
 		CaseID:       to.CaseID,
+		HintFolderID: to.HintFolderID,
 		UploadedBy:   p.UserID,
 		OriginalName: cleanFileName(header.Filename),
 		ContentType:  contentType, // the type the content was checked to be
@@ -446,6 +464,10 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocumen
 		// intellidocsctl orphan-uploads, but a lost original is lost.
 		if !errors.Is(err, db.ErrCommitUnknown) {
 			_ = os.Remove(storagePath)
+		}
+		if errors.Is(err, db.ErrHintFolder) {
+			http.Error(w, "for_folder is not a patient folder of your organisation", http.StatusUnprocessableEntity)
+			return
 		}
 		if err != nil {
 			log.Printf("CreateDocument error: %v", err)
@@ -570,6 +592,30 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 			}
 		default:
 			w.WriteHeader(http.StatusMethodNotAllowed)
+		}
+		return
+	}
+
+	// /documents/{id}/decisions: the decision trail (domain.go)
+	if len(parts) == 2 && parts[1] == "decisions" {
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if s.permit(w, r, authz.DocumentRead) {
+			s.handleDocumentDecisions(w, r, docID)
+		}
+		return
+	}
+
+	// /documents/{id}/domain: confirm or choose its domain (domain.go)
+	if len(parts) == 2 && parts[1] == "domain" {
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if s.permit(w, r, authz.ReviewWrite) {
+			s.handleDocumentDomain(w, r, docID)
 		}
 		return
 	}

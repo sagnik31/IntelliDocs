@@ -16,15 +16,18 @@ type fakeFolders struct {
 	deleted map[string]bool
 	names   map[string]db.FolderName       // org|domain|key -> name
 	members map[string]map[string]struct{} // folder -> documents
+	// The decision trail, by document, oldest first (fake_decisions_test.go).
+	decisions map[string][]db.Decision
 }
 
 func (f *fakeStore) ff() *fakeFolders {
 	if f.folderData == nil {
 		f.folderData = &fakeFolders{
-			folders: map[string]*db.Folder{},
-			deleted: map[string]bool{},
-			names:   map[string]db.FolderName{},
-			members: map[string]map[string]struct{}{},
+			folders:   map[string]*db.Folder{},
+			deleted:   map[string]bool{},
+			names:     map[string]db.FolderName{},
+			members:   map[string]map[string]struct{}{},
+			decisions: map[string][]db.Decision{},
 		}
 	}
 	return f.folderData

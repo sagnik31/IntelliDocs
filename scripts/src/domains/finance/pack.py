@@ -142,7 +142,7 @@ class InvoicePack:
         details = result.record.details
         return ReviewOutcome(
             record=result.record.model_dump(mode="json"),
-            html=document_html(view, parsed=_parsed(view)),
+            html=self.reviewed_page(view),
             findings=finding_dicts(result.findings),
             signals=result.signals,
             original=result.original,
@@ -169,6 +169,12 @@ class InvoicePack:
     def case_expectation(self, cur, owner_id) -> None:
         """A folder expects no party of its invoices."""
         return None
+
+    def reviewed_page(self, view) -> str:
+        return document_html(view, parsed=_parsed(view))
+
+    def stored_record(self, data):
+        return InvoiceRecord.model_validate(data)
 
     def folder_expectation(self, cur, folder_id) -> None:
         """A vendor folder expects nothing of an invoice: the pack takes no

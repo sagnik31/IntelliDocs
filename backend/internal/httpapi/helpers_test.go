@@ -757,7 +757,7 @@ func (f *fakeStore) duplicateOf(d *db.Document) *string {
 		if _, gone := f.deleted[o.ID]; gone {
 			continue
 		}
-		if o.PatientID == d.PatientID && deref(o.CaseID) == deref(d.CaseID) && o.SHA256 != "" && o.SHA256 == d.SHA256 && o.ID < d.ID &&
+		if o.PatientID == d.PatientID && deref(o.CaseID) == deref(d.CaseID) && deref(o.OrgID) == deref(d.OrgID) && o.SHA256 != "" && o.SHA256 == d.SHA256 && o.ID < d.ID &&
 			(first == nil || o.ID < *first) {
 			id := o.ID
 			first = &id
@@ -802,6 +802,9 @@ func (f *fakeStore) CreateDocument(_ context.Context, orgID string, nd db.NewDoc
 	}
 	if f.failCreateDocument != nil {
 		return nil, f.failCreateDocument
+	}
+	if nd.PatientID == "" && nd.CaseID == "" {
+		return f.createOrgDocument(orgID, nd, ev)
 	}
 	domain := "medical"
 	var caseID *string
@@ -1129,7 +1132,12 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 		}
 		e := db.DocumentEntry{DocumentID: id, Domain: "medical", OriginalName: d.OriginalName,
 			UploadedAt: d.UploadedAt, Flagged: f.flagged[id]}
-		if d.CaseID != nil {
+		if d.OrgID != nil {
+			if *d.OrgID != orgID {
+				continue
+			}
+			f.orgEntry(&e, d)
+		} else if d.CaseID != nil {
 			c := f.caseIn(orgID, *d.CaseID)
 			if c == nil {
 				continue
@@ -1152,7 +1160,8 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 			(filter.Domain != "" && e.Domain != filter.Domain) ||
 			(filter.Status != "" && filter.Status != e.Status) ||
 			(filter.Attention && e.Status != "needs_review" && e.Status != "failed") ||
-			(filter.Audit && !e.AuditOpen) {
+			(filter.Audit && !e.AuditOpen) ||
+			!f.entryMatches(e, d, filter) {
 			continue
 		}
 		out = append(out, e)

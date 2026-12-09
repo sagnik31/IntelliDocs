@@ -79,10 +79,11 @@ LEFT JOIN LATERAL (
     LIMIT 1) pr ON true`
 
 // duplicateOf is the SQL for a document row d's DuplicateOf: the earliest
-// other live document of the same patient or case with the same file hash.
+// other live document of the same patient or case with the same file hash,
+// or for a document uploaded to no case, of the same organisation.
 const duplicateOf = `(
     SELECT o.id FROM documents o
-    WHERE (o.patient_id = d.patient_id OR o.case_id = d.case_id)
+    WHERE (o.patient_id = d.patient_id OR o.case_id = d.case_id OR o.org_id = d.org_id)
       AND o.sha256 = d.sha256 AND o.deleted_at IS NULL
       AND (o.uploaded_at, o.id) < (d.uploaded_at, d.id)
     ORDER BY o.uploaded_at, o.id
@@ -118,9 +119,15 @@ func scanDocument(row pgx.Row, extra ...any) (*Document, error) {
 
 // NewDocument is an uploaded file to record for a patient or, with
 // CaseID set instead, for a case.
+//
+// With neither, the document is uploaded to the organisation: the run
+// routes and files it, and HintFolderID, when set, is the live medical
+// entity folder it was uploaded "for". See
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 type NewDocument struct {
 	PatientID    string
 	CaseID       string
+	HintFolderID string
 	UploadedBy   string
 	OriginalName string
 	ContentType  string
@@ -131,6 +138,10 @@ type NewDocument struct {
 // ErrCommitUnknown means a transaction's commit failed: whether it was made
 // isn't known (the connection or the request ended while it was).
 var ErrCommitUnknown = errors.New("the commit failed, so the change may or may not be made")
+
+// ErrHintFolder means an upload's "for" folder is not a live patient
+// folder of the organisation. Nothing is written.
+var ErrHintFolder = errors.New("not a patient folder of the organisation")
 
 // CreateDocument records an upload for a patient of the organisation, and
 // says which earlier document it duplicates. ev, with the new document as
@@ -147,6 +158,9 @@ func (s *Store) CreateDocument(ctx context.Context, orgID string, nd NewDocument
 		// owner. The INSERT's own read takes no lock: it would see the owner
 		// as it was and succeed once the delete commits.
 		var id string
+		if nd.CaseID == "" && nd.PatientID == "" {
+			return createOrgDocument(ctx, tx, orgID, nd, ev, &doc, &committing)
+		}
 		if nd.CaseID != "" {
 			err := tx.QueryRow(ctx, `
 SELECT id FROM cases WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR SHARE`,
@@ -200,6 +214,59 @@ RETURNING id`,
 		return nil, err
 	}
 	return doc, nil
+}
+
+// createOrgDocument is CreateDocument for a document uploaded to the
+// organisation, in its transaction: the hint folder is share-locked first
+// (as a patient is), and ev records whether there was a hint and, for a
+// copy of a live document of the organisation, which one.
+func createOrgDocument(ctx context.Context, tx pgx.Tx, orgID string, nd NewDocument, ev *AuditEvent,
+	doc **Document, committing *bool) error {
+	if nd.HintFolderID != "" {
+		var hint string
+		err := tx.QueryRow(ctx, `
+SELECT id FROM folders
+WHERE id = $1 AND org_id = $2 AND kind = 'entity' AND domain = 'medical' AND deleted_at IS NULL
+FOR SHARE`, nd.HintFolderID, orgID).Scan(&hint)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrHintFolder
+		}
+		if err != nil {
+			return err
+		}
+	}
+	var id string
+	err := tx.QueryRow(ctx, `
+INSERT INTO documents (org_id, hint_folder_id, uploaded_by, original_name, content_type, storage_path, sha256)
+VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7)
+RETURNING id`,
+		orgID, nd.HintFolderID, nd.UploadedBy, nd.OriginalName, nd.ContentType, nd.StoragePath, nd.SHA256,
+	).Scan(&id)
+	if err != nil {
+		return err
+	}
+	got, err := getDocument(ctx, tx, orgID, id)
+	if err != nil {
+		return err
+	}
+	if got == nil {
+		return pgx.ErrNoRows
+	}
+	if ev != nil {
+		if ev.Details == nil {
+			ev.Details = map[string]any{}
+		}
+		ev.Details["hint"] = nd.HintFolderID != ""
+		if got.DuplicateOf != nil {
+			ev.Details["copy_of"] = *got.DuplicateOf
+		}
+	}
+	if err := writeAudit(ctx, tx, ev.about(id, "")); err != nil {
+		return err
+	}
+	*doc = got
+	*committing = true
+	return nil
 }
 
 // GetDocument returns a live document of a live patient or case of the

@@ -149,7 +149,7 @@ class MedicalPack:
         on = view.document.derived.document_date
         return ReviewOutcome(
             record=result.record.model_dump(mode="json"),
-            html=document_html(view, parsed=view.patient is not None),
+            html=self.reviewed_page(view),
             findings=finding_dicts(result.findings),
             signals=result.signals,
             original=result.original,
@@ -190,6 +190,14 @@ class MedicalPack:
         return ExpectedPatient(
             name=name, sex=sex, date_of_birth=born, age_years=age, mrn=mrn
         )
+
+    def reviewed_page(self, view) -> str:
+        return document_html(view, parsed=view.patient is not None)
+
+    def stored_record(self, data):
+        from domains.medical.record.document import DocumentRecord
+
+        return DocumentRecord.model_validate(data)
 
     def folder_expectation(self, cur, folder_id):
         """The patient folder's details, which the patient-match check

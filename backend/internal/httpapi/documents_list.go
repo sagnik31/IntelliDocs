@@ -3,6 +3,7 @@ package httpapi
 import (
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -18,7 +19,7 @@ var documentStatuses = map[string]bool{
 	"verified": true, "needs_review": true, "failed": true,
 }
 
-// ----- GET /documents[?patient=|case=][&domain=][&status=][&attention=1|audit=1][&before=&before_id=] -----
+// ----- GET /documents[?patient=|case=|folder=][&domain=][&status=][&needs=][&q=][&attention=1|audit=1][&before=&before_id=] -----
 
 type documentsPage struct {
 	Documents []db.DocumentEntry `json:"documents"`
@@ -27,7 +28,17 @@ type documentsPage struct {
 	// at the same moment aren't skipped. Null on the last page.
 	NextBefore   *time.Time `json:"next_before"`
 	NextBeforeID *string    `json:"next_before_id"`
+	// How many of the organisation's documents wait for each thing a
+	// person does (confirm a domain, choose one, review), whatever the
+	// filters; the list's "Needs you" tab shows them.
+	Needs db.NeedsCounts `json:"needs"`
 }
+
+// needsValues are the needs filter's values.
+var needsValues = map[string]bool{db.NeedsConfirm: true, db.NeedsChoose: true, db.NeedsReview: true}
+
+// maxQuery caps the file-name search.
+const maxQuery = 200
 
 // handleListDocuments lists every document of the organisation, newest
 // first, across patients and cases (a folder of invoices, say), filtered
@@ -43,8 +54,9 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	f := db.DocumentFilter{PatientID: q.Get("patient"), CaseID: q.Get("case"),
 		Domain: q.Get("domain"), Status: q.Get("status"),
-		Attention: q.Get("attention") == "1", Audit: q.Get("audit") == "1"}
-	for _, by := range [][2]string{{"patient", f.PatientID}, {"case", f.CaseID}} {
+		Attention: q.Get("attention") == "1", Audit: q.Get("audit") == "1",
+		FolderID: q.Get("folder"), Needs: q.Get("needs"), Query: strings.TrimSpace(q.Get("q"))}
+	for _, by := range [][2]string{{"patient", f.PatientID}, {"case", f.CaseID}, {"folder", f.FolderID}} {
 		name, v := by[0], by[1]
 		if v == "" {
 			continue
@@ -59,7 +71,15 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "a document belongs to a patient or a case: filter by one", http.StatusBadRequest)
 		return
 	}
-	if f.Domain != "" && f.Domain != "medical" && !db.KnownCaseDomain(f.Domain) {
+	if f.Needs != "" && !needsValues[f.Needs] {
+		http.Error(w, "needs is confirm, choose or review", http.StatusBadRequest)
+		return
+	}
+	if len([]rune(f.Query)) > maxQuery {
+		http.Error(w, "q is too long", http.StatusBadRequest)
+		return
+	}
+	if f.Domain != "" && f.Domain != "medical" && f.Domain != "other" && !db.KnownCaseDomain(f.Domain) {
 		http.Error(w, "unknown domain", http.StatusBadRequest)
 		return
 	}
@@ -88,10 +108,16 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	needs, err := s.db.CountNeeds(r.Context(), p.OrgID)
+	if err != nil {
+		log.Printf("CountNeeds error: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
 	// The list shows patients' and cases' names without a search, so the
 	// audit row keeps the patients and cases it showed (ids only), for the
 	// audit log's filters. See docs/adr/0010-staff-access-and-security.md.
-	patients, cases := []string{}, []string{}
+	patients, cases, folders := []string{}, []string{}, []string{}
 	seen := map[string]bool{}
 	for _, e := range entries {
 		switch {
@@ -101,10 +127,13 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 		case e.CaseID != nil && !seen[*e.CaseID]:
 			seen[*e.CaseID] = true
 			cases = append(cases, *e.CaseID)
+		case e.FolderID != nil && !seen[*e.FolderID]:
+			seen[*e.FolderID] = true
+			folders = append(folders, *e.FolderID)
 		}
 	}
 	details := map[string]any{"documents": len(entries), "patient_ids": patients,
-		"case_ids": cases, "attention": f.Attention, "audit": f.Audit}
+		"case_ids": cases, "folder_ids": folders, "attention": f.Attention, "audit": f.Audit}
 	if f.Status != "" {
 		details["status"] = f.Status
 	}
@@ -117,10 +146,21 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 	if f.Domain != "" {
 		details["domain"] = f.Domain
 	}
+	if f.FolderID != "" {
+		details["folder_id"] = f.FolderID
+	}
+	if f.Needs != "" {
+		details["needs"] = f.Needs
+	}
+	if f.Query != "" {
+		// Whether the list was searched, never what for: a file name may
+		// hold a patient's name.
+		details["searched"] = true
+	}
 	if !s.recordAudit(w, r, with(s.auditEvent(r, actAllDocumentsListed), details)) {
 		return
 	}
-	page := documentsPage{Documents: entries}
+	page := documentsPage{Documents: entries, Needs: needs}
 	if len(entries) == db.MaxDocumentList {
 		last := entries[len(entries)-1]
 		page.NextBefore, page.NextBeforeID = &last.UploadedAt, &last.DocumentID

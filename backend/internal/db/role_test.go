@@ -283,6 +283,29 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 	check("GetDocument new model", err)
 	_, err = s.SoftDeleteFolder(ctx, org, label.ID, u.ID, now, ev(org, u.ID, "folder_deleted"))
 	check("SoftDeleteFolder", err)
+
+	// Uploads to the organisation and a person's domain decisions.
+	patientFolder, err := s.CreateFolder(ctx, org, u.ID, NewFolder{Kind: FolderEntity, Domain: "medical", Name: "Asha Rao",
+		Key: "asha rao"}, ev(org, u.ID, "folder_created"))
+	check("CreateFolder patient", err)
+	up, err := s.CreateDocument(ctx, org, NewDocument{HintFolderID: patientFolder.ID, UploadedBy: u.ID,
+		OriginalName: "u.pdf", ContentType: "application/pdf", StoragePath: "u.pdf", SHA256: fileHash("u.pdf")},
+		ev(org, u.ID, "document_uploaded"))
+	check("CreateDocument to the organisation", err)
+	routed(t, owner, up.ID, "model", "finance", "needs_review") // the AI service's writes
+	_, err = s.ListDocuments(ctx, org, DocumentFilter{Needs: NeedsConfirm, Query: "u", FolderID: patientFolder.ID})
+	check("ListDocuments", err)
+	_, err = s.CountNeeds(ctx, org)
+	check("CountNeeds", err)
+	_, err = s.ListDecisions(ctx, org, up.ID)
+	check("ListDecisions", err)
+	rec, err := s.GetDocumentRecord(ctx, org, up.ID)
+	check("GetDocumentRecord", err)
+	_, err = s.ConfirmDomain(ctx, org, up.ID, DomainConfirmation{Record: rec.Record, HTML: "<p></p>",
+		EndState: "checks_passed", RecordUpdatedAt: rec.UpdatedAt, ActorID: u.ID}, ev(org, u.ID, "document_domain_confirmed"))
+	check("ConfirmDomain", err)
+	_, err = s.ChooseDomain(ctx, org, up.ID, "other", u.ID, ev(org, u.ID, "document_domain_changed"))
+	check("ChooseDomain", err)
 }
 
 // What the role must not do: change the schema, hard-delete patient

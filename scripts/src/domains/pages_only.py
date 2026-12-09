@@ -143,6 +143,12 @@ class PagesOnly:
     def case_expectation(self, cur, owner_id):
         return None
 
+    def reviewed_page(self, view) -> str:
+        return pages_html(view, reasons=_reasons(view))
+
+    def stored_record(self, data):
+        return PagesOnlyRecord.model_validate(dict(data))
+
     def folder_expectation(self, cur, folder_id):
         return None
 

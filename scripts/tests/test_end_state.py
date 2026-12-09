@@ -84,3 +84,61 @@ def test_signal_ids_are_read_from_reasons():
     assert es.signal_of("LC-30: The domain was chosen") == "LC-30"
     assert es.signal_of("LC-I3 [value_text]: x") == "LC-I3"
     assert es.signal_of("free text") is None
+
+
+# -------------------------------------------------------------------
+# The service: a person's decision resolves a signal
+# -------------------------------------------------------------------
+def test_the_service_resolves_lc30_and_reads_the_end_state_again(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import insights_service as service
+    from test_finance_review import marked
+
+    from evals.finance_faultcheck import answer_key
+
+    monkeypatch.setattr(service, "INTERNAL_API_TOKEN", "t" * 32)
+    client = TestClient(service.app)
+    h = {"X-Internal-Token": "t" * 32}
+    lc30 = "LC-30 The embedding model chose the domain; confirm it."
+    decision = "0b1e4c2a-1111-4222-8333-444455556666"
+
+    only = marked(answer_key("i01"), document=[lc30]).model_dump(mode="json")
+    r = client.post(
+        "/internal/resolve",
+        json={"record": only, "signal_id": "LC-30", "decision_id": decision},
+        headers=h,
+    )
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["end_state"] == "checks_passed"
+    assert out["record"]["document"]["provenance"]["low_confidence_reasons"] == []
+    assert "<" in out["html"]
+
+    # Another signal still routes it to review.
+    both = marked(
+        answer_key("i01"),
+        document=[lc30],
+        totals=["LC-42 The subtotal, taxes, cess and round-off don't add up."],
+    ).model_dump(mode="json")
+    r = client.post(
+        "/internal/resolve",
+        json={"record": both, "signal_id": "LC-30", "decision_id": decision},
+        headers=h,
+    )
+    assert r.json()["end_state"] == "needs_review"
+
+    # A signal the record doesn't carry is refused, and so is a bad record.
+    r = client.post(
+        "/internal/resolve",
+        json={"record": only, "signal_id": "LC-31", "decision_id": decision},
+        headers=h,
+    )
+    assert r.status_code == 422 and "LC-31" in r.json()["detail"]
+    r = client.post(
+        "/internal/resolve",
+        json={"record": {"domain": "finance"}, "signal_id": "LC-30",
+              "decision_id": decision},
+        headers=h,
+    )  # fmt: skip
+    assert r.status_code == 422

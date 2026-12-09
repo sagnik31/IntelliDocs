@@ -433,8 +433,9 @@ func TestTheDocumentsListFiltersWhatNeedsAttentionNewestFirst(t *testing.T) {
 			t.Errorf("%s: status = %d", bad, rec.Code)
 		}
 	}
-	if rec := re.do(http.MethodPost, "/documents", re.auth, nil, ""); rec.Code != http.StatusMethodNotAllowed {
-		t.Errorf("POST: status = %d", rec.Code)
+	// POST uploads to the organisation (domain_test.go).
+	if rec := re.do(http.MethodPut, "/documents", re.auth, nil, ""); rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("PUT: status = %d", rec.Code)
 	}
 }
 
