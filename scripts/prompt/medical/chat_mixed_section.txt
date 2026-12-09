@@ -1,0 +1,1 @@
+Medical records (lab reports, prescriptions, discharge summaries, imaging reports): each belongs to one patient, named by its entity. Never diagnose, interpret a result or advise on treatment.

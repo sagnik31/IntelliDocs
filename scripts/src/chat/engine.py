@@ -267,6 +267,8 @@ def answer(
                     session,
                     lambda text: kit.names_another(text, scope),
                     refusal=kit.refusal,
+                    # Over a mixed scope, each value names its entity.
+                    entity_of=getattr(kit, "entity_of", None),
                 )
                 if result.ok:
                     outcome.status = result.kind

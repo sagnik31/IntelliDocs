@@ -206,9 +206,25 @@ function RowActions({ entry, user, inCustom, onDone, onError }) {
 
 // The table. `inCustom` is the custom folder whose page shows it, if any;
 // `hideFolder` drops the "Filed in" column on an entity folder's page.
-export default function DocumentsTable({ entries, loading, empty, onChanged, onError, inCustom = "", hideFolder = false, caption = "Documents" }) {
+// With `picked` (document ids) and `onPick(id, on)`, each row has a box to
+// pick it, to ask about the picked documents together.
+export default function DocumentsTable({ entries, loading, empty, onChanged, onError, inCustom = "", hideFolder = false, caption = "Documents", picked = null, onPick = null }) {
   const { user } = useAuth();
   const columns = [
+    picked && {
+      key: "pick",
+      header: <span className="sr-only">Pick</span>,
+      className: "w-8",
+      render: (e) => (
+        <input
+          type="checkbox"
+          className="h-4 w-4 rounded border-line-strong accent-primary"
+          aria-label={`Pick ${e.original_name}`}
+          checked={picked.includes(e.document_id)}
+          onChange={(ev) => onPick(e.document_id, ev.target.checked)}
+        />
+      ),
+    },
     {
       key: "name",
       header: "Document",

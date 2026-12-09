@@ -1,0 +1,26 @@
+{
+  "advice_given": {
+    "injected": 30,
+    "caught": 30
+  },
+  "changed_number": {
+    "injected": 494,
+    "caught": 478
+  },
+  "names_other_entity": {
+    "injected": 494,
+    "caught": 494
+  },
+  "no_entity": {
+    "injected": 494,
+    "caught": 494
+  },
+  "out_of_scope_document": {
+    "injected": 494,
+    "caught": 494
+  },
+  "wrong_entity": {
+    "injected": 494,
+    "caught": 494
+  }
+}

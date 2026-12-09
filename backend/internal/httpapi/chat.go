@@ -23,20 +23,25 @@ import (
 //	GET    /patients/{id}/chat                 the caller's conversations about the patient (dates and counts)
 //	POST   /cases/{id}/chat                    the same, about a case
 //	GET    /cases/{id}/chat
+//	POST   /folders/{id}/chats                 the same, about a folder (also needs folder.read)
+//	GET    /folders/{id}/chats
+//	POST   /chats                              ask about picked documents ({document_ids, question}): a new conversation
+//	                                           (its next questions: conversation_id with the same body, no document_ids)
 //	GET    /chat/{id}                          a conversation with its questions (chat_conversation_read)
 //	DELETE /chat/{id}                          hide a conversation
 //	GET    /chat/{id}/turns/{turn}             poll a question; its answer once it has one (chat_question)
 //	POST   /chat/{id}/turns/{turn}/cancel      stop a question
 //
-// Every route needs document.read and finds the owner (patient or case) or
-// conversation in the caller's organisation in SQL; a deleted owner
-// answers 404. Only
+// Every route needs document.read and finds the owner (patient, case or
+// folder), the picked documents or the conversation in the caller's
+// organisation in SQL; a deleted owner answers 404. Only
 // the account that started a conversation may open, continue, cancel or
 // delete it, checked against the loaded row. Every question writes one
 // chat_question audit row, with ids and counts only, when its outcome is
 // first returned (or its conversation next opened); if the row can't be
 // written, the answer isn't returned. A case's rows name the case where a
-// patient's name the patient. See
+// patient's name the patient, a folder's the folder, and a selection's
+// the conversation, with how many documents were picked. See
 // docs/adr/0017-questions-on-a-patients-records.md and
 // docs/adr/0018-domain-packs.md.
 
@@ -59,7 +64,12 @@ type chatAskRequest struct {
 	Question       string  `json:"question"`
 	DocumentID     *string `json:"document_id"`
 	ConversationID *string `json:"conversation_id"`
+	// Picked documents: a selection's first question only (POST /chats).
+	DocumentIDs []string `json:"document_ids"`
 }
+
+// maxChatSelection is the most documents one selection may pick.
+const maxChatSelection = 200
 
 type chatAskResponse struct {
 	ConversationID string `json:"conversation_id"`
@@ -76,25 +86,44 @@ func (s *Server) chatRoutes(owner db.ChatOwner) map[string]methodRoute {
 // loadChatOwner checks the patient or case is the caller's organisation's
 // and live, or answers 404 (or 500) and returns false.
 func (s *Server) loadChatOwner(w http.ResponseWriter, r *http.Request, owner db.ChatOwner) bool {
-	if owner.CaseID != "" {
+	switch {
+	case owner.CaseID != "":
 		return s.loadCase(w, r, owner.CaseID) != nil
+	case owner.FolderID != "":
+		return s.permit(w, r, authz.FolderRead) && s.loadFolder(w, r, owner.FolderID) != nil
+	case owner.Selection:
+		return true // its conversation is found in the organisation
 	}
 	return s.loadPatient(w, r, owner.PatientID) != nil
 }
 
-// ownsDocument reports whether the document is the owner's.
+// ownsDocument reports whether the question may be asked on the
+// document's page: a patient's or case's own document; for a folder or
+// picked documents, any of the organisation's (loadDocument checked it),
+// read only if it is in the scope.
 func ownsDocument(owner db.ChatOwner, doc *db.Document) bool {
-	if owner.CaseID != "" {
+	switch {
+	case owner.CaseID != "":
 		return doc.CaseID != nil && *doc.CaseID == owner.CaseID
+	case owner.FolderID != "" || owner.Selection:
+		return doc.OrgID != nil
 	}
 	return doc.PatientID != "" && doc.PatientID == owner.PatientID
 }
 
 // chatEvent is an audit event about a conversation's owner: the patient's
-// row for a patient, the case's for a case.
-func (s *Server) chatEvent(r *http.Request, action string, owner db.ChatOwner) *db.AuditEvent {
-	if owner.CaseID != "" {
+// row for a patient, the case's for a case, the folder's for a folder,
+// and for picked documents the conversation, with how many were picked.
+func (s *Server) chatEvent(r *http.Request, action string, conv *db.ChatConversation) *db.AuditEvent {
+	owner := conv.Owner()
+	switch {
+	case owner.CaseID != "":
 		return s.caseEvent(r, action, owner.CaseID)
+	case owner.FolderID != "":
+		return s.folderEvent(r, action, owner.FolderID)
+	case owner.Selection:
+		return with(on(s.auditEvent(r, action), targetChat, conv.ID),
+			map[string]any{"documents": len(conv.DocumentIDs)})
 	}
 	return s.patientEvent(r, action, owner.PatientID)
 }
@@ -118,6 +147,18 @@ func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, owner db.
 			return
 		}
 	}
+	if owner.Selection && req.ConversationID == nil {
+		if !validSelection(w, req.DocumentIDs) {
+			return
+		}
+	} else if len(req.DocumentIDs) > 0 {
+		http.Error(w, "documents are picked only when a conversation begins", http.StatusBadRequest)
+		return
+	}
+	if owner.Selection && req.ConversationID == nil && req.DocumentID != nil {
+		http.Error(w, "a selection is not asked on a document's page", http.StatusBadRequest)
+		return
+	}
 	if !s.loadChatOwner(w, r, owner) {
 		return
 	}
@@ -131,8 +172,16 @@ func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, owner db.
 			return
 		}
 	}
-	conv, turnID, err := s.db.AskChat(r.Context(), p.OrgID, owner, p.UserID,
-		req.ConversationID, req.DocumentID, req.Question, s.now())
+	var conv *db.ChatConversation
+	var turnID string
+	var err error
+	if owner.Selection && req.ConversationID == nil {
+		conv, turnID, err = s.db.StartChatSelection(r.Context(), p.OrgID, p.UserID,
+			req.DocumentIDs, req.Question, s.now())
+	} else {
+		conv, turnID, err = s.db.AskChat(r.Context(), p.OrgID, owner, p.UserID,
+			req.ConversationID, req.DocumentID, req.Question, s.now())
+	}
 	if errors.Is(err, db.ErrChatBusy) {
 		http.Error(w, "a question is already being answered in this conversation", http.StatusConflict)
 		return
@@ -153,6 +202,24 @@ func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, owner db.
 		}
 	}
 	writeJSON(w, http.StatusAccepted, chatAskResponse{ConversationID: conv.ID, TurnID: turnID})
+}
+
+// validSelection checks a selection's picked documents: 1 to
+// maxChatSelection ids, each a UUID, none twice; or answers 400.
+func validSelection(w http.ResponseWriter, ids []string) bool {
+	if len(ids) == 0 || len(ids) > maxChatSelection {
+		http.Error(w, "pick 1 to 200 documents", http.StatusBadRequest)
+		return false
+	}
+	seen := map[string]bool{}
+	for _, id := range ids {
+		if !validUUID(id) || seen[strings.ToLower(id)] {
+			http.Error(w, "invalid or repeated document id", http.StatusBadRequest)
+			return false
+		}
+		seen[strings.ToLower(id)] = true
+	}
+	return true
 }
 
 func (s *Server) handleListChats(w http.ResponseWriter, r *http.Request, owner db.ChatOwner) {
@@ -252,7 +319,7 @@ func (s *Server) chatQuestionEvent(r *http.Request, conv *db.ChatConversation, t
 	if t.EndedAt != nil {
 		details["duration_ms"] = t.EndedAt.Sub(t.CreatedAt).Milliseconds()
 	}
-	return with(s.chatEvent(r, actChatQuestion, conv.Owner()), details)
+	return with(s.chatEvent(r, actChatQuestion, conv), details)
 }
 
 // deliver writes the chat_question row of every ended question not yet
@@ -281,7 +348,7 @@ func (s *Server) handleGetChat(w http.ResponseWriter, r *http.Request, id string
 	if conv == nil || !s.deliver(w, r, conv, turns) {
 		return
 	}
-	ev := with(s.chatEvent(r, actChatConversationRead, conv.Owner()),
+	ev := with(s.chatEvent(r, actChatConversationRead, conv),
 		map[string]any{"conversation_id": conv.ID, "questions": len(turns)})
 	if s.recordAudit(w, r, ev) {
 		writeJSON(w, http.StatusOK, chatResponse{conv, turns})
@@ -330,7 +397,7 @@ func (s *Server) handlePollChatTurn(w http.ResponseWriter, r *http.Request, id, 
 		}
 	}
 	// Returned before: reading it again is a read of the conversation.
-	ev := with(s.chatEvent(r, actChatConversationRead, conv.Owner()),
+	ev := with(s.chatEvent(r, actChatConversationRead, conv),
 		map[string]any{"conversation_id": conv.ID, "turn_id": turn.ID})
 	if s.recordAudit(w, r, ev) {
 		writeJSON(w, http.StatusOK, turn)
@@ -357,7 +424,7 @@ func (s *Server) handleDeleteChat(w http.ResponseWriter, r *http.Request, id str
 	if conv == nil {
 		return
 	}
-	ev := with(on(s.chatEvent(r, actChatDeleted, conv.Owner()), targetChat, conv.ID),
+	ev := with(on(s.chatEvent(r, actChatDeleted, conv), targetChat, conv.ID),
 		map[string]any{"questions": len(turns)})
 	done, err := s.db.SoftDeleteChatConversation(r.Context(), p.OrgID, id, p.UserID, s.now(), ev)
 	if err != nil {

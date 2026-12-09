@@ -138,6 +138,18 @@ SELECT d.id::text, d.original_name, COALESCE(i.status, 'not_started'), r.record,
 """
 
 
+# Picked documents of one organisation (chat/scope.py picked them).
+_PICKED = """
+SELECT d.id::text, d.original_name, COALESCE(i.status, 'not_started'), r.record,
+       d.sha256
+  FROM documents d
+  LEFT JOIN insights i ON i.document_id = d.id
+  LEFT JOIN document_records r ON r.document_id = d.id
+ WHERE d.org_id = %(org)s AND d.id = ANY(%(ids)s::uuid[]) AND d.deleted_at IS NULL
+ ORDER BY d.uploaded_at, d.id
+"""
+
+
 def scope_of(rows, case_id: str, open_document_id: str | None) -> InvoiceScope:
     """A scope from (id, name, status, record JSON, sha256) rows, oldest first."""
     documents, left_out, seen = [], 0, set()
@@ -170,6 +182,15 @@ def load_scope(conn, case_id: str, open_document_id: str | None) -> InvoiceScope
         cur.execute(_DOCUMENTS, {"case": case_id})
         rows = cur.fetchall()
     return scope_of(rows, case_id, open_document_id)
+
+
+def load_documents(
+    conn, owner_id: str, org_id: str, document_ids, open_document_id: str | None
+) -> InvoiceScope:
+    with conn.cursor() as cur:
+        cur.execute(_PICKED, {"org": org_id, "ids": list(document_ids)})
+        rows = cur.fetchall()
+    return scope_of(rows, owner_id, open_document_id)
 
 
 # -------------------------------------------------------------------
@@ -640,6 +661,11 @@ def chips(answer: str, scope: InvoiceScope) -> list[dict]:
 # -------------------------------------------------------------------
 class InvoiceChat:
     prompt_file = Path(config.RESOURCE_DIR) / "prompt" / "finance" / "chat_system.txt"
+    # What a question over several vendors' or kinds of documents says
+    # about this pack's (chat/mixed.py).
+    mixed_section = (
+        Path(config.RESOURCE_DIR) / "prompt" / "finance" / "chat_mixed_section.txt"
+    )
     refusal = REFUSAL
     advice_words = "tax, legal or financial advice"
     # Never sent: names_another below finds no one outside a folder.
@@ -650,6 +676,12 @@ class InvoiceChat:
 
     def load_scope(self, conn, owner_id, open_document_id):
         return load_scope(conn, owner_id, open_document_id)
+
+    def load_documents(
+        self, conn, owner_id, org_id, document_ids, open_document_id, others=()
+    ):
+        # A folder is not a person: `others` is not looked for (names_another).
+        return load_documents(conn, owner_id, org_id, document_ids, open_document_id)
 
     def open_note(self, scope: InvoiceScope) -> str | None:
         doc = scope.open_document

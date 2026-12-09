@@ -8,7 +8,9 @@ asked, the rule that a text names someone outside the scope, and how a
 cited answer's chips and notes are built.
 
 A scope names its pack by `domain`, which picks the kit; there is no
-default pack.
+default pack. A scope over several packs' documents, or several people's
+or businesses' (chat/scope.py), is answered by the core's mixed kit
+(chat/mixed.py), which runs each pack's tools on its own documents.
 See docs/adr/0018-domain-packs.md and
 docs/adr/0017-questions-on-a-patients-records.md.
 """
@@ -26,7 +28,26 @@ class ChatKit(Protocol):
     # and what is read here, as the retry message says it.
     outside_words: str
 
+    # The pack's short part of the mixed prompt (chat/mixed.py).
+    mixed_section: Path
+
     def load_scope(self, conn, owner_id: str, open_document_id: str | None): ...
+
+    def load_documents(
+        self,
+        conn,
+        owner_id: str,
+        org_id: str,
+        document_ids: list[str],
+        open_document_id: str | None,
+        others: tuple[str, ...] = (),
+    ):
+        """
+        The pack's scope over documents of the organisation the core picked
+        (chat/scope.py): the same scope load_scope gives for the same
+        documents. `others`: the organisation's other names the pack's
+        names_another may look for.
+        """
 
     def open_note(self, scope) -> str | None:
         """What the system prompt adds about the page the question is asked on."""
@@ -57,7 +78,12 @@ class ChatKit(Protocol):
 
 
 def kit_of(scope) -> ChatKit:
-    """The chat of the pack the scope names (every pack's scope has a domain)."""
+    """The chat of the pack the scope names (every pack's scope has a domain),
+    or the mixed kit bound to a mixed scope."""
+    from chat.mixed import MIXED, MixedChat
+
+    if scope.domain == MIXED:
+        return MixedChat(scope)
     import domains
 
     return domains.get(scope.domain).chat

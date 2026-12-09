@@ -152,10 +152,10 @@ COLUMNS: dict[str, dict[str, str]] = {
     # patient's records; documents_read and tool_calls are ids and counts.
     "chat_conversations": _cols(
         SAFE,
-        "id patient_id case_id document_id started_by created_at updated_at"
-        " deleted_at"
-        " deleted_by",
+        "id patient_id case_id org_id folder_id document_id started_by created_at"
+        " updated_at deleted_at deleted_by",
     ),
+    "chat_conversation_documents": _cols(SAFE, "conversation_id document_id"),
     "chat_turns": {
         **_cols(
             SAFE,

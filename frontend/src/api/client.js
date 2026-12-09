@@ -370,18 +370,25 @@ export function fetchFolderSummaryPrint(folderId) {
 // ---------- Questions about a patient's records (the chat) ----------
 // See docs/adr/0017-questions-on-a-patients-records.md.
 
-// What a conversation is about: { patientId }, or { caseId } for a folder
-// of invoices (docs/adr/0018-domain-packs.md).
+// What a conversation is about: { patientId }, { caseId } for a folder of
+// invoices of the old kind (docs/adr/0018-domain-packs.md), { folderId }
+// for a folder, or { documentIds } for documents picked by hand
+// (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
 function chatOwnerPath(owner) {
+  if (owner.documentIds) return "/chats";
+  if (owner.folderId) return `/folders/${enc(owner.folderId)}/chats`;
   return owner.caseId ? `/cases/${enc(owner.caseId)}/chat` : `/patients/${enc(owner.patientId)}/chat`;
 }
 
-// Ask a question: a new conversation, or the next question of one.
+// Ask a question: a new conversation, or the next question of one. A
+// selection's first question carries the picked documents; its next ones
+// only the conversation.
 // { question, document_id?, conversation_id? } -> { conversation_id, turn_id }
 export function askChat(owner, { question, documentId, conversationId } = {}) {
   const json = { question };
   if (documentId) json.document_id = documentId;
   if (conversationId) json.conversation_id = conversationId;
+  else if (owner.documentIds) json.document_ids = owner.documentIds;
   return apiRequest(chatOwnerPath(owner), { method: "POST", json });
 }
 

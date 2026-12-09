@@ -123,6 +123,7 @@ type Store interface {
 
 	// Questions about a patient's records (chat.go)
 	AskChat(ctx context.Context, orgID string, owner db.ChatOwner, userID string, conversationID, documentID *string, question string, now time.Time) (*db.ChatConversation, string, error)
+	StartChatSelection(ctx context.Context, orgID, userID string, documentIDs []string, question string, now time.Time) (*db.ChatConversation, string, error)
 	ListChatConversations(ctx context.Context, orgID string, owner db.ChatOwner, userID string) ([]db.ChatConversation, error)
 	GetChatConversation(ctx context.Context, orgID, id string) (*db.ChatConversation, []db.ChatTurn, error)
 	ExpireChatTurns(ctx context.Context, conversationID string, stale, now time.Time) error
@@ -313,6 +314,11 @@ func NewServer(store Store, cfg Config) *Server {
 	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
 	// Questions about a patient's records (chat.go): /chat/{id} and its turns
 	s.mux.HandleFunc("/chat/", s.withSession(s.handleChatByID))
+	s.mux.HandleFunc("/chats", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodPost: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) {
+			s.handleAskChat(w, r, db.ChatOwner{Selection: true})
+		}},
+	})))
 
 	api := s.withSecurityHeaders(s.withOrigins(s.withAuthRateLimit(s.withDesktopRoutes(trace.Route(s.mux)))))
 	if cfg.StaticDir != "" {

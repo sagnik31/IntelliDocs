@@ -3,6 +3,8 @@
 // One folder: its name, kind and domain; an entity folder's details and the
 // names it files documents by, each editable; its documents (the documents
 // table, scoped); a patient's or vendor's folder summary, in its own tab;
+// questions about its documents (Ask; a custom folder's may name several
+// patients and vendors, each value naming whose it is);
 // and what a person can do to it (rename, add a name,
 // merge, split, delete), each in a dialog that says what will happen. A
 // link to a patient's or invoice folder of the old kind finds no folder
@@ -14,6 +16,7 @@ import { fetchDocuments, fetchFolder, fetchFolders, removeFolderName } from "../
 import { useAuth } from "../auth/context.js";
 import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import ChatPanel from "../components/ChatPanel.jsx";
 import DocumentsTable from "../components/DocumentsTable.jsx";
 import SummaryView from "../components/SummaryView.jsx";
 import {
@@ -234,7 +237,11 @@ function FolderPage() {
   };
   // A patient's or vendor's folder has a summary, for those who may read it.
   const summarised = folder.kind === ENTITY && can(user, PERM.summaryRead);
-  const tab = summarised && params.get("tab") === "summary" ? "summary" : "documents";
+  // A patient's, vendor's or custom folder can be asked about; a system
+  // folder holds documents no one is filed under yet, or no pack reads.
+  const askable = folder.kind !== SYSTEM && can(user, PERM.documentRead);
+  const asked = params.get("tab");
+  const tab = summarised && asked === "summary" ? "summary" : askable && asked === "ask" ? "ask" : "documents";
   const subtitle =
     folder.kind === ENTITY
       ? `Documents whose printed ${entityWord(folder.domain)} has one of this folder's names are filed here.`
@@ -261,16 +268,17 @@ function FolderPage() {
       </div>
       <div className={folder.kind === ENTITY ? "grid gap-4 lg:grid-cols-[1fr_18rem]" : ""}>
         <Card padded={false} className="min-w-0">
-          {summarised ? (
+          {summarised || askable ? (
             <div className="px-2 pt-1">
               <Tabs
-                label={`${folder.name}: documents and summary`}
+                label={`${folder.name}: documents${summarised ? ", summary" : ""} and questions`}
                 tabs={[
                   { id: "documents", label: "Documents", count: entries ? entries.length : undefined },
-                  { id: "summary", label: "Summary" },
-                ]}
+                  summarised && { id: "summary", label: "Summary" },
+                  askable && { id: "ask", label: "Ask" },
+                ].filter(Boolean)}
                 value={tab}
-                onChange={(t) => setParams(t === "summary" ? { tab: "summary" } : {}, { replace: true })}
+                onChange={(t) => setParams(t === "documents" ? {} : { tab: t }, { replace: true })}
               />
             </div>
           ) : (
@@ -280,6 +288,10 @@ function FolderPage() {
           )}
           {tab === "summary" ? (
             <SummaryView id={folder.id} title={`${folder.name}: summary`} />
+          ) : tab === "ask" ? (
+            <div className="p-4">
+              <ChatPanel key={folder.id} owner={{ folderId: folder.id, domain: folder.kind === ENTITY ? folder.domain : null }} startOpen />
+            </div>
           ) : (
             <>
               <DocumentsTable

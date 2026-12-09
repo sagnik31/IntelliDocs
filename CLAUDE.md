@@ -44,6 +44,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 (cd scripts/src && python -m evals.faultcheck --pack finance)   # the finance pack's checks, against their own baseline
 (cd scripts/src && python -m evals.chat_faultcheck)   # the chat's answer check against injected faults; the same rule
 (cd scripts/src && python -m evals.chat_faultcheck --pack finance)   # the finance pack's chat, against its own baseline
+(cd scripts/src && python -m evals.chat_faultcheck --scope mixed)   # the chat over several patients and vendors: every value named by its entity, against its own baseline
 (cd scripts/src && python -m evals.overview_faultcheck --pack finance)   # the folder summary's overview check, against its own baseline
 (cd scripts/src && python -m evals.routing_faultcheck)   # the router's rules on the routing set, clean and faulted: no wrong domain, never below its baseline
 (cd scripts/src && python -m evals.filing_faultcheck)   # filing on the datasets' names, clean and faulted: no two entities merged, no nameless document filed, never below its baseline

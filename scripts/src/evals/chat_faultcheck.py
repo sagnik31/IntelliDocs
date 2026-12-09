@@ -7,7 +7,9 @@ before anything is shown. No model.
     python -m evals.chat_faultcheck [--write-baseline]
 
 This is the medical pack's; `--pack finance` runs the invoice pack's,
-evals/finance_chat_faultcheck.py, against its own baseline.
+evals/finance_chat_faultcheck.py, against its own baseline; `--scope
+mixed` runs the one over scopes of several patients and vendors,
+evals/mixed_chat_faultcheck.py, against its own.
 
 Each patient of the dataset is one scope, its documents as the chat would
 see them. For each result with a number, `find_values` is called for its
@@ -271,8 +273,13 @@ def gate(result: Result, baseline: dict[str, dict], faults=FAULTS) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.chat_faultcheck")
     parser.add_argument("--pack", choices=("medical", "finance"), default="medical")
+    parser.add_argument("--scope", choices=("one", "mixed"), default="one")
     parser.add_argument("--write-baseline", action="store_true")
     args = parser.parse_args(argv)
+    if args.scope == "mixed":
+        from evals import mixed_chat_faultcheck
+
+        return mixed_chat_faultcheck.main(argv)
     if args.pack == "finance":
         from evals import finance_chat_faultcheck
 

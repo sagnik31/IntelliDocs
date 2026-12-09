@@ -123,6 +123,10 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.chat_faultcheck --pack finance
 
+      - name: Mixed chat fault check (answers over several patients and vendors against injected faults, no model)
+        working-directory: scripts/src
+        run: python -m evals.chat_faultcheck --scope mixed
+
       - name: Finance overview fault check (the folder summary's overview check against injected faults, no model)
         working-directory: scripts/src
         run: python -m evals.overview_faultcheck --pack finance

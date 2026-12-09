@@ -24,6 +24,11 @@ REFUSAL = (
 
 class MedicalChat:
     prompt_file = Path(config.RESOURCE_DIR) / "prompt" / "medical" / "chat_system.txt"
+    # What a question over several people's or kinds of documents says
+    # about this pack's (chat/mixed.py).
+    mixed_section = (
+        Path(config.RESOURCE_DIR) / "prompt" / "medical" / "chat_mixed_section.txt"
+    )
     refusal = REFUSAL
     advice_words = "a diagnosis, an interpretation or advice on treatment"
     outside_words = (
@@ -34,6 +39,17 @@ class MedicalChat:
         from domains.medical.chat.scope import load_scope
 
         return load_scope(conn, owner_id, open_document_id)
+
+    def load_documents(
+        self, conn, owner_id, org_id, document_ids, open_document_id, others=()
+    ):
+        """The scope over picked documents of the organisation (chat/scope.py
+        picked them); `others` are the names the other-patient rule looks for."""
+        from domains.medical.chat.scope import scope_of
+        from domains.medical.summary.build import load_inputs
+
+        inputs = load_inputs(conn, org_id, by="documents", document_ids=document_ids)
+        return scope_of(inputs, owner_id, open_document_id, tuple(others))
 
     def open_note(self, scope) -> str | None:
         doc = scope.open_document

@@ -52,6 +52,7 @@
 --                      document content, for admins
 --   patient_summaries, case_summaries, folder_summaries  reads them (the AI service writes them)
 --   chat_conversations reads and starts conversations, and deletes softly
+--   chat_conversation_documents  reads and adds a selection's documents
 --   chat_turns         adds questions and reads them; cancels one, ends one
 --                      the AI service stopped answering, and marks an answer
 --                      delivered (its audit row written); never writes an
@@ -121,7 +122,7 @@ GRANT SELECT, INSERT ON record_reviews TO intellidocs_api;
 GRANT SELECT ON audit_samples TO intellidocs_api;
 GRANT UPDATE (completed_at, completed_by) ON audit_samples TO intellidocs_api;
 
-GRANT SELECT, INSERT ON chat_conversations TO intellidocs_api;
+GRANT SELECT, INSERT ON chat_conversations, chat_conversation_documents TO intellidocs_api;
 GRANT UPDATE (updated_at, deleted_at, deleted_by) ON chat_conversations TO intellidocs_api;
 GRANT SELECT, INSERT ON chat_turns TO intellidocs_api;
 GRANT UPDATE (status, failure, cancel_requested, ended_at, updated_at, delivered_at)

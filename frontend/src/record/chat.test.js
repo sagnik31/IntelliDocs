@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { ApiError } from "../api/request.js";
 import {
   OUTCOMES,
+  askAboutLabel,
+  togglePick,
   chatWords,
   answerParts,
   chipLabel,
@@ -154,4 +156,29 @@ test("a folder's chips and notes say reviewer and invoices, a patient's keep the
   assert.deepEqual(chipNotes({ ...CHIP, review: "corrected" }, null, folder), ["corrected by a reviewer"]);
   assert.equal(leftOutNote(1, folder), "1 of the folder's invoices is still being read or failed, and wasn't searched.");
   assert.equal(leftOutNote(2, patient), leftOutNote(2));
+});
+
+test("a folder takes its pack's words, and a custom folder or a selection the mixed ones", () => {
+  assert.match(chatWords({ folderId: "f", domain: "medical" }).open, /patient's records/);
+  assert.match(chatWords({ folderId: "f", domain: "finance" }).open, /vendor's invoices/);
+  assert.equal(chatWords({ folderId: "f", domain: null }).open, "Ask about these documents");
+  assert.equal(chatWords({ documentIds: [DOC] }).open, "Ask about these documents");
+  assert.match(chatWords({ documentIds: [DOC] }).refused, /medical, tax, legal or financial advice/);
+});
+
+test("over several patients or vendors a chip names whose value it is", () => {
+  const words = chatWords({ documentIds: [DOC] });
+  assert.deepEqual(chipNotes({ ...CHIP, entity: "Asha Rao" }, null, words), ["Asha Rao", "awaiting review"]);
+  assert.deepEqual(chipNotes(CHIP, null, words), ["awaiting review"]);
+  assert.match(leftOutNote(2, words), /^2 of these documents are still being read, failed, or are not ones the assistant reads/);
+  assert.match(leftOutNote(1, words), /^1 of these documents is/);
+});
+
+test("documents picked to ask about together", () => {
+  assert.equal(askAboutLabel(1), "Ask about 1 document");
+  assert.equal(askAboutLabel(3), "Ask about 3 documents");
+  assert.match(askAboutLabel(201), /at most 200/);
+  assert.deepEqual(togglePick(["a"], "b", true), ["a", "b"]);
+  assert.deepEqual(togglePick(["a", "b"], "b", true), ["a", "b"]);
+  assert.deepEqual(togglePick(["a", "b"], "a", false), ["b"]);
 });

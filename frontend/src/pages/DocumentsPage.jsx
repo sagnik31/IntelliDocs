@@ -8,7 +8,8 @@
 // needs attention (to review or try again) and the optional audit
 // samples. Filters: kind, the folder it is in, status, and part of the file
 // name. A row whose domain waits for a person offers Confirm or Choose
-// there. The filter lives in the address; the list polls while a document
+// there; rows can be picked to ask about together ("Ask about 3
+// documents"). The filter lives in the address; the list polls while a document
 // is read and refreshes when an upload finishes. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md,
 // docs/adr/0015-patient-records-on-the-desktop.md and
@@ -17,7 +18,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { fetchDocuments, fetchFolders } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import ChatPanel from "../components/ChatPanel.jsx";
 import DocumentsTable from "../components/DocumentsTable.jsx";
+import { useAuth } from "../auth/context.js";
+import { PERM, can } from "../auth/permissions.js";
+import { MAX_SELECTION, askAboutLabel, togglePick } from "../record/chat.js";
 import {
   DOCUMENT_STATUSES,
   DOMAIN_LABELS,
@@ -68,6 +73,11 @@ function DocumentsPage() {
   const [error, setError] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [query, setQuery] = useState(filter.q);
+  // Documents picked to ask about together, and the ones being asked about.
+  const [picked, setPicked] = useState([]);
+  const [asking, setAsking] = useState(null);
+  const { user } = useAuth();
+  const canAsk = can(user, PERM.documentRead);
   const shown = useRef(search);
   shown.current = search;
 
@@ -213,7 +223,26 @@ function DocumentsPage() {
           <ApiErrorNotice error={error} />
           <ApiErrorNotice error={actionError} />
         </div>
+        {picked.length > 0 && (
+          <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-md border border-info-line bg-info-soft px-3 py-2 text-sm" role="region" aria-label="Picked documents">
+            <span className="text-fg">{picked.length === 1 ? "1 document picked" : `${picked.length} documents picked`}</span>
+            <Button size="sm" variant="primary" disabled={picked.length > MAX_SELECTION} onClick={() => setAsking([...picked])}>
+              {askAboutLabel(picked.length)}
+            </Button>
+            <Button size="sm" onClick={() => setPicked([])}>
+              Clear
+            </Button>
+          </div>
+        )}
+        {asking && (
+          <div className="mx-4 mt-3 rounded-md border border-line p-4">
+            <p className="mb-2 text-xs text-faint">{asking.length === 1 ? "Asking about 1 picked document." : `Asking about ${asking.length} picked documents.`}</p>
+            <ChatPanel key={asking.join(",")} owner={{ documentIds: asking }} startOpen onClose={() => setAsking(null)} />
+          </div>
+        )}
         <DocumentsTable
+          picked={canAsk ? picked : null}
+          onPick={(id, on) => setPicked((p) => togglePick(p, id, on))}
           entries={entries}
           loading={!entries && !error}
           empty={filter.q ? `No file names contain "${filter.q}".` : EMPTY[tab]}

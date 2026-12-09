@@ -24,9 +24,14 @@ OVERVIEW_PROMPT_FILE = (
 _CORRECTED = 'lax $.*.provenance.status ? (@ == "clinician_corrected")'
 
 
-# The documents' columns a summary's inputs are read by: the old model's
-# patient, or the new model's app-made folder.
-_OWNER_COLUMNS = {"patient_id": "patient_id", "folder_id": "folder_id"}
+# Which documents a summary's or a question's inputs are read from: the old
+# model's patient, the new model's app-made folder, or documents picked by
+# id within one organisation (the owner is then the organisation's id).
+_OWNER_CLAUSES = {
+    "patient_id": "d.patient_id = %(owner)s",
+    "folder_id": "d.folder_id = %(owner)s",
+    "documents": "d.org_id = %(owner)s AND d.id = ANY(%(ids)s::uuid[])",
+}
 
 
 class NoDocumentsError(ValueError):
@@ -40,10 +45,17 @@ class Summary:
     overview: Overview
 
 
-def load_inputs(conn, patient_id: str, *, by: str = "patient_id") -> list[SummaryInput]:
+def load_inputs(
+    conn,
+    patient_id: str,
+    *,
+    by: str = "patient_id",
+    document_ids: list[str] | tuple[str, ...] = (),
+) -> list[SummaryInput]:
     """
-    Every live document of the patient (by "patient_id"), or of the
-    patient's folder (by "folder_id"), with its processing status and
+    Every live document of the patient (by "patient_id"), of the patient's
+    folder (by "folder_id"), or of `document_ids` within the organisation
+    `patient_id` then names (by "documents"), with its processing status and
     record (if any). A deleted document is left out. A file uploaded again
     (the same SHA-256) is left out too, so its values don't count twice in
     trends: one copy stands for the file. A verified copy comes before one
@@ -67,18 +79,22 @@ def load_inputs(conn, patient_id: str, *, by: str = "patient_id") -> list[Summar
                                         WHEN 'needs_review' THEN 1
                                         ELSE 2
                                     END,
-                                    coalesce(r.record @? %s, false) DESC,
+                                    coalesce(r.record @? %(corrected)s, false) DESC,
                                     d.uploaded_at, d.id
                        ) AS copy
                 FROM documents d
                 LEFT JOIN insights i ON i.document_id = d.id
                 LEFT JOIN document_records r ON r.document_id = d.id
-                WHERE d.{_OWNER_COLUMNS[by]} = %s AND d.deleted_at IS NULL
+                WHERE {_OWNER_CLAUSES[by]} AND d.deleted_at IS NULL
             ) live
             WHERE copy = 1
             ORDER BY uploaded_at, id
             """,
-            (_CORRECTED, patient_id),
+            {
+                "corrected": _CORRECTED,
+                "owner": patient_id,
+                "ids": list(document_ids),
+            },
         )
         rows = cur.fetchall()
     return [

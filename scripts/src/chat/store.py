@@ -4,10 +4,11 @@ progress line, see a cancel, and write its outcome with every model call.
 
 The API adds the question (queued) and asks the service to answer it. The
 service claims it (running) only while it is queued, not cancelled, and
-its conversation and its case are still shown. The conversation's case
-picks the pack whose chat answers it: its domain, as the
-chat_conversation_owners view gives it (docs/adr/0018-domain-packs.md).
-The outcome is written only
+its conversation and its owner are still shown. A conversation about a
+case is answered by its pack's chat: its domain, as the
+chat_conversation_owners view gives it (docs/adr/0018-domain-packs.md);
+one about a folder or picked documents by the scope chat/scope.py
+resolves, in the conversation's organisation. The outcome is written only
 while the question is still running, so a question the API timed out or
 cancelled meanwhile keeps that end; its model calls are kept either way,
 so a real answer can always be traced. Earlier questions of the
@@ -22,7 +23,9 @@ from dataclasses import dataclass
 from psycopg.types.json import Jsonb
 
 from chat import engine
+from chat.kit import kit_of
 from observability import export
+from tools.answers import Session
 
 logger = logging.getLogger("chat")
 
@@ -35,7 +38,7 @@ WHERE t.id = %(turn)s AND t.conversation_id = o.conversation_id
   AND t.status = 'queued' AND NOT t.cancel_requested
   AND o.conversation_deleted_at IS NULL AND o.owner_deleted_at IS NULL
 RETURNING t.conversation_id::text, t.seq, t.question, t.document_id::text,
-          o.owner_id::text, o.domain
+          o.owner_id::text, o.domain, o.owner_kind, o.org_id::text
 """
 
 _EARLIER = """
@@ -90,8 +93,10 @@ class Claimed:
     seq: int
     question: str
     document_id: str | None
-    owner_id: str  # the case's id, in its pack's own table
-    domain: str  # the pack whose chat answers
+    owner_id: str  # the case's, folder's or (picked documents) conversation's id
+    domain: str | None  # the case's pack; None for a folder or picked documents
+    owner_kind: str = "patient"  # patient, case, folder or selection
+    org_id: str | None = None
 
 
 def claim(conn, turn_id: str, traceparent: str | None = None) -> Claimed | None:
@@ -103,13 +108,27 @@ def claim(conn, turn_id: str, traceparent: str | None = None) -> Claimed | None:
     return Claimed(turn_id, *row) if row else None
 
 
-def _kit(claimed: Claimed):
+def load_scope(conn, claimed: Claimed):
+    """What the question can read: its case's scope, or its folder's or
+    picked documents' (chat/scope.py)."""
+    if claimed.owner_kind in ("folder", "selection"):
+        from chat import scope
+
+        return scope.load(
+            conn,
+            claimed.org_id,
+            claimed.owner_kind,
+            claimed.owner_id,
+            claimed.document_id,
+        )
     import domains
 
-    return domains.get(claimed.domain).chat
+    return domains.get(claimed.domain).chat.load_scope(
+        conn, claimed.owner_id, claimed.document_id
+    )
 
 
-def earlier(conn, claimed: Claimed) -> list[engine.Earlier]:
+def earlier(conn, claimed: Claimed, kit) -> list[engine.Earlier]:
     """The conversation's last questions before this one, oldest first."""
     with conn.cursor() as cur:
         cur.execute(
@@ -122,7 +141,6 @@ def earlier(conn, claimed: Claimed) -> list[engine.Earlier]:
         )
         rows = cur.fetchall()
     conn.commit()
-    kit = _kit(claimed)
     return [
         engine.Earlier(q, answer if status == "answered" else engine.fixed(status, kit))
         for q, status, answer in reversed(rows)
@@ -214,16 +232,21 @@ def run_turn(
         claimed = claim(conn, turn_id, traceparent)
         if claimed is None:
             return None
-        scope = _kit(claimed).load_scope(conn, claimed.owner_id, claimed.document_id)
+        scope = load_scope(conn, claimed)
         conn.commit()
-        outcome = engine.answer(
-            scope,
-            claimed.question,
-            earlier(conn, claimed),
-            on_progress=lambda line: set_progress(conn, turn_id, line),
-            cancelled=lambda: is_cancelled(conn, turn_id),
-            chat=chat,
-        )
+        kit = kit_of(scope)
+        if getattr(scope, "parts", None) == ():
+            # Nothing here any pack's chat reads: no model is asked.
+            outcome = engine.Outcome(status="abstained", session=Session(), kit=kit)
+        else:
+            outcome = engine.answer(
+                scope,
+                claimed.question,
+                earlier(conn, claimed, kit),
+                on_progress=lambda line: set_progress(conn, turn_id, line),
+                cancelled=lambda: is_cancelled(conn, turn_id),
+                chat=chat,
+            )
         written = finish(conn, turn_id, outcome, scope.left_out)
         if export.exporter() is not None:
             # The question's spans, queued for export (observability/export.py).

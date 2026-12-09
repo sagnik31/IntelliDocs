@@ -29,16 +29,23 @@ import {
 const MAX_QUESTION = 1000;
 const POLL_MS = 2000;
 
-// Questions about a patient's records, or a folder's invoices, answered
-// from them with a citation for every value, or not at all. owner is
-// { patientId } or { caseId }. On a document page the open document is
-// searched first. Answers are plain text and code-built chips.
-// See docs/adr/0017-questions-on-a-patients-records.md and
-// docs/adr/0018-domain-packs.md.
-function ChatPanel({ owner, documentId = null }) {
+// Questions about a patient's records, a folder's documents or documents
+// picked by hand, answered from them with a citation for every value, or
+// not at all. owner is { patientId }, { caseId }, { folderId, domain } or
+// { documentIds } (chatWords). On a document page the open document is
+// searched first. Answers are plain text and code-built chips; over
+// several patients or vendors each chip names whose value it is. A
+// selection's conversations aren't listed: it is asked about where it was
+// picked. `startOpen` shows the panel at once (a folder's Ask tab, or a
+// selection's dialog), with no rule above it, and `onClose` replaces its
+// own Close. See docs/adr/0017-questions-on-a-patients-records.md,
+// docs/adr/0018-domain-packs.md and
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+function ChatPanel({ owner, documentId = null, startOpen = false, onClose = null }) {
   const words = chatWords(owner);
-  const { caseId, patientId } = owner;
-  const [open, setOpen] = useState(false);
+  const { caseId, patientId, folderId } = owner;
+  const listed = !owner.documentIds;
+  const [open, setOpen] = useState(startOpen);
   const [conversations, setConversations] = useState(null);
   const [conv, setConv] = useState(null); // { id, turns }
   const [question, setQuestion] = useState("");
@@ -54,12 +61,13 @@ function ChatPanel({ owner, documentId = null }) {
   }
 
   const loadList = useCallback(async () => {
+    if (!listed) return;
     try {
-      setConversations(await fetchChats({ caseId, patientId }));
+      setConversations(await fetchChats({ caseId, patientId, folderId }));
     } catch (err) {
       setError(err);
     }
-  }, [caseId, patientId]);
+  }, [caseId, patientId, folderId, listed]);
 
   useEffect(() => {
     if (open && conversations === null) loadList();
@@ -185,14 +193,16 @@ function ChatPanel({ owner, documentId = null }) {
   }
 
   return (
-    <section className="mt-8 pt-6 border-t" aria-label="Questions about the records">
+    <section className={startOpen ? "" : "mt-8 pt-6 border-t"} aria-label="Questions about the records">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-lg font-semibold text-fg">
-          Ask about the records
+          {startOpen ? words.open : "Ask about the records"}
         </h2>
-        <button type="button" onClick={() => setOpen(false)} className="text-sm text-faint hover:underline">
-          Close
-        </button>
+        {(onClose || !startOpen) && (
+          <button type="button" onClick={onClose ?? (() => setOpen(false))} className="text-sm text-faint hover:underline">
+            Close
+          </button>
+        )}
       </div>
       <p className="text-xs text-faint mb-3">{CHECKED}</p>
 

@@ -59,10 +59,30 @@ const WORDS = {
     review: reviewWords("a reviewer"),
     documents: "of the folder's invoices",
   },
+  // A folder of several patients or vendors, or of both packs, and
+  // documents picked by hand: every value names its patient or vendor.
+  mixed: {
+    open: "Ask about these documents",
+    placeholder: "Ask about these documents",
+    onDocument: "Ask about this document or the others here",
+    footer: "Answers quote the documents; they are not medical, tax, legal or financial advice.",
+    refused: "I only report what the documents say, and can't give medical, tax, legal or financial advice.",
+    review: reviewWords("a person"),
+    documents: "of these documents",
+    notRead: true,
+  },
 };
 
-// owner is { patientId } or { caseId }.
+// owner is { patientId }, { caseId }, { folderId, domain } or
+// { documentIds }. A patient's folder takes the patient's words and a
+// vendor's the invoices'; a custom folder and a selection may hold both.
 export function chatWords(owner) {
+  if (owner?.folderId) {
+    if (owner.domain === "medical") return { ...WORDS.patient, open: "Ask about this patient's records" };
+    if (owner.domain === "finance") return { ...WORDS.folder, open: "Ask about this vendor's invoices", placeholder: "Ask about this vendor's invoices" };
+    return WORDS.mixed;
+  }
+  if (owner?.documentIds) return WORDS.mixed;
   return owner?.caseId ? WORDS.folder : WORDS.patient;
 }
 
@@ -161,6 +181,8 @@ export function chipLabel(chip) {
 // See docs/adr/0017-questions-on-a-patients-records.md.
 export function chipNotes(chip, openDocumentId = null, words = WORDS.patient) {
   const notes = [];
+  // Over several patients or vendors, each value says whose it is.
+  if (chip.entity) notes.push(chip.entity);
   if (openDocumentId != null && chip.document_id !== openDocumentId) {
     notes.push(`From another document: ${chip.document}`);
   }
@@ -180,9 +202,30 @@ export function chipLink(chip) {
 
 export function leftOutNote(n, words = WORDS.patient) {
   if (!n) return null;
+  if (words.notRead) {
+    return n === 1
+      ? `1 ${words.documents} is still being read, failed, or is not one the assistant reads, and wasn't searched.`
+      : `${n} ${words.documents} are still being read, failed, or are not ones the assistant reads, and weren't searched.`;
+  }
   return n === 1
     ? `1 ${words.documents} is still being read or failed, and wasn't searched.`
     : `${n} ${words.documents} are still being read or failed, and weren't searched.`;
+}
+
+// The most documents one question can be asked over (the API's limit).
+export const MAX_SELECTION = 200;
+
+// The button for documents picked on the Documents page, or why it can't
+// be pressed.
+export function askAboutLabel(n) {
+  if (n > MAX_SELECTION) return `Pick at most ${MAX_SELECTION} documents to ask about`;
+  return n === 1 ? "Ask about 1 document" : `Ask about ${n} documents`;
+}
+
+// The picked ids with id added or taken away, in the order picked.
+export function togglePick(picked, id, on) {
+  if (on) return picked.includes(id) ? picked : [...picked, id];
+  return picked.filter((x) => x !== id);
 }
 
 // "4 Dec 2026 · 3 questions · opened on a document"

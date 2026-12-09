@@ -147,3 +147,66 @@ func TestACaseConversationIsScopedToItsCase(t *testing.T) {
 		t.Fatalf("a deleted case's conversation opened: %+v %v", got, err)
 	}
 }
+
+// A folder's conversation holds its organisation and is hidden with the
+// folder; a selection picks only the organisation's live documents, all
+// of them or none.
+func TestFolderAndSelectionConversations(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	org := mustOrg(t, s)
+	u := mustUser(t, s, "chat@hospital.test")
+	now := time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC)
+	medical := "medical"
+	f := mustFolder(t, s, org, u.ID, NewFolder{Kind: FolderEntity, Domain: medical, Name: "Asha Rao", Key: "asha rao"})
+	a := newModelDocument(t, s, org, u.ID, "/x/a", &medical, &f.ID)
+	b := newModelDocument(t, s, org, u.ID, "/x/b", &medical, nil)
+
+	conv, turn, err := s.AskChat(ctx, org, ChatOwner{FolderID: f.ID}, u.ID, nil, &a, "Hb?", now)
+	if err != nil || conv == nil || turn == "" || conv.FolderID != f.ID {
+		t.Fatalf("AskChat on a folder: %+v %v", conv, err)
+	}
+	list, err := s.ListChatConversations(ctx, org, ChatOwner{FolderID: f.ID}, u.ID)
+	if err != nil || len(list) != 1 || list[0].Owner() != (ChatOwner{FolderID: f.ID}) {
+		t.Fatalf("folder list: %+v %v", list, err)
+	}
+	otherOrg, _ := mustOtherOrg(t, s)
+	if c, _, err := s.AskChat(ctx, otherOrg, ChatOwner{FolderID: f.ID}, u.ID, nil, nil, "x", now); c != nil || err != nil {
+		t.Fatalf("another organisation asked about the folder: %v %v", c, err)
+	}
+
+	sel, selTurn, err := s.StartChatSelection(ctx, org, u.ID, []string{a, b}, "Compare", now)
+	if err != nil || sel == nil || selTurn == "" {
+		t.Fatalf("StartChatSelection: %+v %v", sel, err)
+	}
+	got, _, err := s.GetChatConversation(ctx, org, sel.ID)
+	if err != nil || got == nil || len(got.DocumentIDs) != 2 || !got.Owner().Selection {
+		t.Fatalf("selection: %+v %v", got, err)
+	}
+	if c, _, err := s.GetChatConversation(ctx, otherOrg, sel.ID); c != nil || err != nil {
+		t.Fatalf("another organisation opened the selection: %v %v", c, err)
+	}
+	theirUser := mustUser(t, s, "them@elsewhere.test")
+	theirs := newModelDocument(t, s, otherOrg, theirUser.ID, "/x/theirs", &medical, nil)
+	if c, _, err := s.StartChatSelection(ctx, org, u.ID, []string{a, theirs}, "x", now); c != nil || err != nil {
+		t.Fatalf("a selection with another organisation's document: %v %v", c, err)
+	}
+	var n int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM chat_conversations`).Scan(&n); err != nil || n != 2 {
+		t.Fatalf("conversations = %d %v (the refused selection must leave none)", n, err)
+	}
+	if _, _, err := s.AskChat(ctx, org, ChatOwner{Selection: true}, u.ID, &sel.ID, nil, "again?", now); !errors.Is(err, ErrChatBusy) {
+		t.Fatalf("a selection's second open question: %v", err)
+	}
+	done, err := s.SoftDeleteChatConversation(ctx, org, sel.ID, u.ID, now, ev(org, u.ID, "chat_conversation_deleted"))
+	if err != nil || !done {
+		t.Fatalf("deleting the selection: %v %v", done, err)
+	}
+
+	if _, err := s.pool.Exec(ctx, `UPDATE folders SET deleted_at = now() WHERE id = $1`, f.ID); err != nil {
+		t.Fatal(err)
+	}
+	if c, _, err := s.GetChatConversation(ctx, org, conv.ID); c != nil || err != nil {
+		t.Fatalf("a deleted folder's conversation: %v %v", c, err)
+	}
+}

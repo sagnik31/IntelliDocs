@@ -70,3 +70,17 @@ def test_a_baselined_fault_class_the_run_does_not_know_fails_the_gate():
     base = {f: {"injected": 10, "caught": 10} for f in cf.FAULTS}
     base["retired_fault"] = {"injected": 5, "caught": 5}
     assert cf.gate(result, base) == ["retired_fault: no faults injected, baseline 5/5"]
+
+
+def test_the_mixed_gate_passes_against_its_committed_baseline():
+    from evals import mixed_chat_faultcheck as mixed
+
+    result = mixed.run()
+    baseline = json.loads(mixed.BASELINE.read_text(encoding="utf-8"))
+    assert result.clean > 100 and not result.clean_failed
+    assert cf.gate(result, baseline, mixed.FAULT_NAMES) == []
+    assert set(baseline) == set(mixed.FAULT_NAMES)
+    # Every fault but a changed digit (a range bound's) is always caught.
+    for fault in mixed.FAULT_NAMES:
+        if fault != "changed_number":
+            assert result.caught[fault] == result.injected[fault], fault

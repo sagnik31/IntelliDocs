@@ -14,6 +14,10 @@ The answer check: a reply is shown only when code has checked it.
   patient's document fails), and every number in it, citations and file
   names a tool returned aside, is in the lines it cites (the patient
   overview's check of numbers, reused through tools/answers.py);
+- over a scope of more than one patient or vendor (chat/mixed.py), every
+  sentence that cites lines names the patient or vendor of the cited
+  document, or the heading line above it does, so a value is never put
+  under the wrong person or under none;
 - and, whatever it is, it names no one whose records are out of the scope,
   by the pack's rule (chat/kit.py; for a pack whose cases are people,
   the organisation's other cases): only the case's records are read, so a
@@ -44,6 +48,7 @@ Failure = Literal[
     "unknown_number",
     "names_outside_scope",
     "abstained_unread",
+    "entity_not_named",
 ]
 
 
@@ -77,10 +82,12 @@ def check(
     names_another: Callable[[str], bool] = lambda text: False,
     *,
     refusal: str,
+    entity_of: Callable[[str], str | None] | None = None,
 ) -> CheckResult:
     """`names_another`: the pack's rule that a text names someone outside
     the scope (chat/kit.py), bound to the scope.
-    `refusal`: the pack's refusal sentence (chat/kit.py)."""
+    `refusal`: the pack's refusal sentence (chat/kit.py).
+    `entity_of`: over a mixed scope, the patient or vendor of a document."""
     if not reply.strip():
         return CheckResult(None, "empty")
     if names_another(reply):
@@ -99,10 +106,38 @@ def check(
     missing = sum(not session.returned(q) for q in quoted)
     if missing:
         return CheckResult(None, "citation_not_returned", not_returned=missing)
+    if entity_of is not None and _entity_unnamed(reply, entity_of):
+        return CheckResult(None, "entity_not_named")
     unknown = unknown_numbers(question, reply, session)
     if unknown:
         return CheckResult(None, "unknown_number", unknown_numbers=unknown)
     return CheckResult("answered")
+
+
+# A sentence ends at a full stop, question or exclamation mark before a
+# space ("6.2%" or "p2:7" don't end one).
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def _entity_unnamed(reply: str, entity_of: Callable[[str], str | None]) -> bool:
+    """Whether a sentence cites lines of a document without naming its
+    patient or vendor, itself or in the last line above with no citation."""
+    from chat.scope import names
+
+    heading = ""
+    for line in reply.splitlines():
+        if not citations_in(line):
+            if line.strip():
+                heading = line
+            continue
+        for sentence in _SENTENCE_END.split(line):
+            for q in citations_in(sentence):
+                if q.kind != "document" or q.page is None:
+                    continue
+                entity = entity_of(q.target)
+                if entity and not (names(sentence, entity) or names(heading, entity)):
+                    return True
+    return False
 
 
 def retry_message(result: CheckResult, kit: ChatKit) -> str:
@@ -126,6 +161,10 @@ def retry_message(result: CheckResult, kit: ChatKit) -> str:
         "names_outside_scope": (
             f"it names {kit.outside_words}, so a question about anyone else is "
             f"answered exactly: {ABSTENTION}"
+        ),
+        "entity_not_named": (
+            "a value it cites is not said to be whose it is: name the patient "
+            "or vendor of the cited document in the same sentence"
         ),
         "unknown_number": (
             "it gives a number that is not in the lines it cites: "
