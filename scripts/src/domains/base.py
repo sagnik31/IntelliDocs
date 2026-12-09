@@ -261,6 +261,14 @@ class DomainPack(Protocol):
         None when they expect nothing of it.
         """
 
+    def folder_expectation(self, cur, folder_id: str) -> Any:
+        """
+        What the pack's checks expect of a document uploaded "for" one of
+        its entity folders (the hint), read with `cur` when its run starts:
+        the same expectation a case of the same details gives; None when
+        they expect nothing.
+        """
+
     def case_peers(self, records: list[Mapping]) -> list | None:
         """
         What validate's `peers` needs of the case's other documents, from

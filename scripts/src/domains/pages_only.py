@@ -143,6 +143,9 @@ class PagesOnly:
     def case_expectation(self, cur, owner_id):
         return None
 
+    def folder_expectation(self, cur, folder_id):
+        return None
+
     def case_peers(self, records) -> None:
         return None
 

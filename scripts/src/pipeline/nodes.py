@@ -54,7 +54,7 @@ import psycopg
 import domains
 import llm
 import model_health
-from observability import add_identifiers, current_step, record_in_step, stamp, traced
+from observability import add_identifiers, current_step, stamp, traced
 from observability.decisions import Decision, Evidence
 from observability.tracing import prompt_hash
 from observability.jsonable import jsonable
@@ -365,22 +365,29 @@ def route_document(state: GraphState) -> dict:
         routed = _given(state, route.decide(read))
     else:
         routed = _cascade(route.decide(read, embed=route.embedder()))
-    decision_id, summary = record_in_step(
-        step,
-        Decision(
-            document_id=state["document_id"],
-            kind="route",
-            outcome=routed.outcome,
-            decided_by=routed.decided_by,
-            evidence=routed.evidence,
-        ),
+    decision = Decision(
+        document_id=state["document_id"],
+        kind="route",
+        outcome=routed.outcome,
+        decided_by=routed.decided_by,
+        evidence=routed.evidence,
+        run_id=step.run.id,
+        step_id=step.id,
     )
     domain = route.state_domain(routed.outcome)
+    # The decision and, for a document uploaded to no case, its domain are
+    # written together under the run's claim.
+    stored = None if domain == route.UNDECIDED else domain
+    decision_id = store.record_route(step.run, decision, stored)
+    summary = {"decision_id": decision_id, **decision.summary()}
     pack = domains.get(domain)
     if domain != given:
         step.run.set_pack(pack.name, pack.version)
     step.set_output({**summary, "domain": domain})
     out = {"route": routed, "domain": domain}
+    by_domain = state.get("peers_by_domain") or {}
+    if domain in by_domain:
+        out["case_peers"] = by_domain[domain]
     if domain not in domains.names():
         # Nothing to classify: the pages are kept as they are.
         out["doc_type"] = pack.other_type
@@ -1227,8 +1234,13 @@ def finish(state: GraphState) -> dict:
         decision = decided.decision(state["document_id"]).model_copy(
             update={"run_id": step.run.id, "step_id": step.id}
         )
-    decision_id = store.save_record(
-        record, run_id=step.run.id, claim=step.run.claim, decision=decision
+    decision_id, decision = store.save_record(
+        record,
+        run_id=step.run.id,
+        claim=step.run.claim,
+        decision=decision,
+        filed=decided,
+        domain=state.get("domain"),
     )
     # The record's marks give the status (pipeline/end_state.py): the same
     # rule a person's resolution and a re-check use.

@@ -117,6 +117,10 @@ class GraphState(TypedDict):
     # What the pack's checks need of the case's other documents (a
     # duplicate check's, say); read when the run starts (document_jobs.py).
     case_peers: NotRequired[list[Peer]]
+    # For a document uploaded to no case and not yet routed: each pack's
+    # case_peers from the organisation's documents of its domain; the route
+    # step keeps the one its domain needs as case_peers.
+    peers_by_domain: NotRequired[dict[str, list[Peer]]]
 
     # route ---------------------------------------------------------------
     # How the domain was decided, as the decision trail has it.

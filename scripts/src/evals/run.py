@@ -85,6 +85,8 @@ from pathlib import Path
 
 import psycopg
 
+import document_jobs
+import domains
 import llm
 import model_health
 import reset_db
@@ -110,8 +112,6 @@ from evals.report import DocumentResult, ModelRun, build_report, write_report
 from evals.score import score_document
 from evals.transcription import score_transcription
 from pipeline import checkpoints, graph, nodes
-from observability.decisions import UNDECIDED
-from pipeline.state import initial_state
 from domains.medical.record.document import DocumentRecord, PageTranscription
 
 RESULTS_DIR = DATASET_DIR.parent / "results"
@@ -151,34 +151,60 @@ class Outcome:
     route: dict | None = None
 
 
-# A dataset document's row, uploaded by the eval account to its patient's
-# record (made on first use, in the account's organisation, from the
-# manifest: the same details the patient-match check is given).
-_INSERT_DOCUMENT = """
+# A dataset patient's folder in the eval account's organisation, found by
+# its filing key or made on first use with the details the patient-match
+# check is given (as the patient record held before folders).
+_PATIENT_FOLDER = """
 WITH u AS (SELECT org_id FROM staff_users WHERE id = %(user)s),
-p AS (
-    INSERT INTO patients (org_id, mrn, full_name, date_of_birth, sex, created_by)
-    SELECT org_id, %(mrn)s, %(name)s, %(born)s, %(sex)s, %(user)s FROM u
-    ON CONFLICT (org_id, lower(regexp_replace(mrn, '\\s', '', 'g')))
-        WHERE deleted_at IS NULL AND mrn IS NOT NULL
-    DO UPDATE SET full_name = EXCLUDED.full_name
-    RETURNING id)
-INSERT INTO documents (patient_id, uploaded_by, original_name, content_type, storage_path)
-SELECT p.id, %(user)s, %(file)s, %(type)s, %(path)s FROM p
+f AS (
+    INSERT INTO folders (org_id, kind, domain, name, mrn, date_of_birth, sex)
+    SELECT org_id, 'entity', 'medical', %(name)s, %(mrn)s, %(born)s, %(sex)s FROM u
+    WHERE NOT EXISTS (
+        SELECT 1 FROM folder_names n, u WHERE n.org_id = u.org_id
+        AND n.domain = 'medical' AND n.key = %(key)s)
+    RETURNING id, org_id),
+n AS (
+    INSERT INTO folder_names (folder_id, org_id, domain, key, name)
+    SELECT id, org_id, 'medical', %(key)s, %(name)s FROM f)
+SELECT id FROM f
+UNION ALL
+SELECT n.folder_id FROM folder_names n, u WHERE n.org_id = u.org_id
+AND n.domain = 'medical' AND n.key = %(key)s
+"""
+
+# A dataset document's row, uploaded by the eval account to no case "for"
+# its patient's folder: the job reads the patient's details from the hint.
+_INSERT_DOCUMENT = """
+INSERT INTO documents (org_id, hint_folder_id, uploaded_by, original_name,
+    content_type, storage_path)
+SELECT org_id, %(folder)s, %(user)s, %(file)s, %(type)s, %(path)s
+FROM staff_users WHERE id = %(user)s
 RETURNING id
 """
 
 
+def patient_folder(cur, user_id: str, patient) -> str:
+    """The dataset patient's folder in the account's organisation; its id."""
+    key = domains.get("medical").filing.match_key(patient.name)
+    cur.execute(
+        _PATIENT_FOLDER,
+        {"user": user_id, "name": patient.name, "mrn": patient.mrn,
+         "born": patient.date_of_birth, "sex": patient.sex, "key": key},
+    )  # fmt: skip
+    return str(cur.fetchone()[0])
+
+
 def insert_document(user_id: str, doc_id: str, dataset_dir: Path = DATASET_DIR) -> str:
-    """A documents row for a dataset document, uploaded by the account; its id."""
+    """A documents row for a dataset document, uploaded by the account for
+    its patient's folder; its id."""
     entry = documents(dataset_dir)[doc_id]
     patient = expected_patient(doc_id, dataset_dir)
     with psycopg.connect(settings.database_url(), autocommit=True) as conn:
         with conn.cursor() as cur:
+            folder = patient_folder(cur, user_id, patient)
             cur.execute(
                 _INSERT_DOCUMENT,
-                {"user": user_id, "mrn": patient.mrn, "name": patient.name,
-                 "born": patient.date_of_birth, "sex": patient.sex,
+                {"user": user_id, "folder": folder,
                  "file": entry["file"].split("/")[-1], "type": entry["content_type"],
                  "path": str(dataset_dir / entry["file"])},
             )  # fmt: skip
@@ -189,17 +215,11 @@ def run_one(
     doc_id: str, user_id: str, dataset_dir: Path = DATASET_DIR, stage: str = "e2e"
 ):
     """One document through the stage's graph; the final state, or the error."""
-    entry = documents(dataset_dir)[doc_id]
     document_id = insert_document(user_id, doc_id, dataset_dir)
-    # The domain is left to the route step, as for a document uploaded with
-    # no folder; the patient it was uploaded for is still given.
-    state = initial_state(
-        document_id,
-        file_path=str(dataset_dir / entry["file"]),
-        uploaded_by=UPLOADED_BY,
-        expected_patient=expected_patient(doc_id, dataset_dir),
-        domain=UNDECIDED,
-    )
+    # The worker's first state: the domain is left to the route step, and
+    # the patient it was uploaded for comes from the hinted folder.
+    with psycopg.connect(settings.database_url(), autocommit=True) as conn:
+        state = document_jobs.document_state(conn, document_id)
     if stage == "reasoning":
         key = answer_key(doc_id, dataset_dir)
         state["transcriptions"] = with_text_layers(doc_id, key.pages, dataset_dir)

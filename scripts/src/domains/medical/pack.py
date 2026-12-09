@@ -191,6 +191,22 @@ class MedicalPack:
             name=name, sex=sex, date_of_birth=born, age_years=age, mrn=mrn
         )
 
+    def folder_expectation(self, cur, folder_id):
+        """The patient folder's details, which the patient-match check
+        compares the printed details with, as a patient record's are."""
+        from domains.medical.validators import ExpectedPatient
+
+        cur.execute(
+            "SELECT name, sex, date_of_birth, age_years, mrn"
+            " FROM folders WHERE id = %s AND domain = 'medical'",
+            (folder_id,),
+        )
+        row = cur.fetchone() or (None,) * 5
+        name, sex, born, age, mrn = row
+        return ExpectedPatient(
+            name=name, sex=sex, date_of_birth=born, age_years=age, mrn=mrn
+        )
+
     def case_peers(self, records) -> None:
         # A patient's documents are compared by the patient-match check,
         # against the patient record, not with each other.

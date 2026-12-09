@@ -54,7 +54,7 @@ import llm
 from observability import ClaimLost, resume_run, start_run
 from observability import tracecontext
 from observability.redact import redact
-from pipeline import checkpoints, nodes
+from pipeline import checkpoints, filing, nodes, route
 from pipeline import graph as document_graph
 from pipeline.nodes import plain_text
 from pipeline.state import initial_state
@@ -469,11 +469,14 @@ def document_state(conn, document_id: str) -> dict:
     what that pack's checks expect of its case, and what they need of the
     case's other documents. Both come from the pack. A deleted document is
     not processed. See docs/adr/0018-domain-packs.md.
+
+    A document uploaded to no case (it has an organisation and no owner) is
+    routed and filed by the run: see `_new_model_state`.
     """
     with conn.cursor() as cur:
         cur.execute(
             "SELECT d.storage_path, u.full_name, o.domain,"
-            " COALESCE(o.case_id, o.patient_id)"
+            " COALESCE(o.case_id, o.patient_id), d.org_id"
             " FROM documents d JOIN document_owners o ON o.document_id = d.id"
             " LEFT JOIN staff_users u ON u.id = d.uploaded_by"
             " WHERE d.id = %s AND d.deleted_at IS NULL AND o.deleted_at IS NULL",
@@ -482,7 +485,9 @@ def document_state(conn, document_id: str) -> dict:
         row = cur.fetchone()
         if row is None:
             raise LookupError("the document was deleted")
-        path, uploader, domain, owner_id = row
+        path, uploader, domain, owner_id, org_id = row
+        if owner_id is None and org_id is not None:
+            return _new_model_state(cur, document_id, path, uploader)
         pack = domains.get(domain)
         expected = pack.case_expectation(cur, owner_id)
         cur.execute(
@@ -502,6 +507,82 @@ def document_state(conn, document_id: str) -> dict:
         domain=domain,
         case_peers=pack.case_peers(records),
     )
+
+
+def _new_model_state(cur, document_id: str, path: str, uploader) -> dict:
+    """
+    The first state of a document uploaded to no case. Its domain is named
+    only when a person chose it (the latest routing decision is a person's);
+    otherwise the route step decides it. A "for <entity> X" hint gives what
+    the hinted folder's pack expects (the same expectation a case gives), and
+    the document's placement says whether filing may move it. What a pack's
+    checks need of other documents is read for every pack that needs any,
+    from the organisation's live documents of that domain; the route step
+    keeps the one its domain needs.
+    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    cur.execute(
+        "SELECT d.org_id, d.domain, d.folder_id, d.hint_folder_id, d.placed,"
+        " f.domain,"
+        " (SELECT decided_by FROM decisions x WHERE x.document_id = d.id"
+        "  AND x.kind = 'route' ORDER BY x.created_at DESC, x.id DESC LIMIT 1)"
+        " FROM documents d LEFT JOIN folders f ON f.id = d.hint_folder_id"
+        " AND f.org_id = d.org_id AND f.deleted_at IS NULL"
+        " WHERE d.id = %s",
+        (document_id,),
+    )
+    org_id, chosen, folder_id, hint_id, placed, hint_domain, routed_by = cur.fetchone()
+    domain = chosen if chosen and routed_by == "user" else route.UNDECIDED
+    if hint_domain is None:
+        hint_id = None  # the hinted folder was deleted: no hint to apply
+    expected = None
+    if hint_id is not None:
+        expected = domains.get(hint_domain).folder_expectation(cur, str(hint_id))
+    state = initial_state(
+        document_id,
+        file_path=path,
+        uploaded_by=uploader,
+        expected_patient=expected,
+        domain=domain,
+    )
+    state["placed"] = placement(
+        placed=placed, folder_id=folder_id, hint_folder_id=hint_id
+    )
+    peers = {}
+    for name in domains.names() if domain == route.UNDECIDED else [domain]:
+        if name not in domains.names():
+            continue
+        cur.execute(
+            "SELECT r.record FROM document_records r"
+            " JOIN documents o ON o.id = r.document_id"
+            " WHERE o.org_id = %s AND o.domain = %s AND o.id <> %s"
+            " AND o.deleted_at IS NULL"
+            " ORDER BY o.uploaded_at, o.id",
+            (org_id, name, document_id),
+        )
+        found = domains.get(name).case_peers([r[0] for r in cur.fetchall()])
+        if found is not None:
+            peers[name] = found
+    if domain == route.UNDECIDED:
+        if peers:
+            state["peers_by_domain"] = peers
+    elif domain in peers:
+        state["case_peers"] = peers[domain]
+    return state
+
+
+def placement(*, placed: bool, folder_id, hint_folder_id) -> str | None:
+    """
+    Where a person's placement of a document uploaded to no case came from
+    (pipeline/filing.PLACEMENTS), or None to file it by its printed name: a
+    hint not yet applied, or applied, is the hint; any other placed folder
+    was a move by hand.
+    """
+    if placed:
+        if hint_folder_id is not None and folder_id == hint_folder_id:
+            return filing.HINT
+        return "moved"
+    return filing.HINT if hint_folder_id is not None else None
 
 
 def _open_run(conn, job: Job, worker: str, claim: "JobClaim", state: dict):

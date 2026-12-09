@@ -41,7 +41,6 @@ from pathlib import Path
 import psycopg
 
 import document_jobs
-from observability.decisions import UNDECIDED
 import llm
 import settings
 from dataset.invoices import DATASET_DIR
@@ -71,44 +70,25 @@ REPORT_VERSION = 1
 # -------------------------------------------------------------------
 # One document
 # -------------------------------------------------------------------
-def folder_case(
-    conn, user_id: str, folder: str, dataset_dir: Path = DATASET_DIR
-) -> str:
-    """The eval account's case for a dataset folder, made on first use."""
-    name = next(
-        f["name"] for f in manifest(dataset_dir)["folders"] if f["key"] == folder
-    )
-    with conn.cursor() as cur:
-        cur.execute(
-            "SELECT c.id FROM cases c JOIN staff_users u ON u.org_id = c.org_id"
-            " WHERE u.id = %s AND c.domain = %s AND c.name = %s"
-            " AND c.deleted_at IS NULL",
-            (user_id, PACK, name),
-        )
-        row = cur.fetchone()
-        if row is None:
-            cur.execute(
-                "INSERT INTO cases (org_id, domain, name, created_by)"
-                " SELECT org_id, %s, %s, id FROM staff_users WHERE id = %s"
-                " RETURNING id",
-                (PACK, name, user_id),
-            )
-            row = cur.fetchone()
-        return str(row[0])
-
-
 def insert_document(
-    conn, user_id: str, doc_id: str, dataset_dir: Path = DATASET_DIR
+    conn,
+    user_id: str,
+    doc_id: str,
+    dataset_dir: Path = DATASET_DIR,
+    domain: str | None = None,
 ) -> str:
-    """A documents row for a dataset document in its folder's case; its id."""
+    """A documents row for a dataset document, uploaded by the account to no
+    case (the run routes and files it); its id. `domain` is set for a record
+    stored again without a run, so later documents' checks find it."""
     entry = documents(dataset_dir)[doc_id]
-    case_id = folder_case(conn, user_id, entry["folder"], dataset_dir)
     with conn.cursor() as cur:
         cur.execute(
-            "INSERT INTO documents (case_id, uploaded_by, original_name,"
-            " content_type, storage_path) VALUES (%s, %s, %s, %s, %s) RETURNING id",
-            (case_id, user_id, entry["file"].split("/")[-1], entry["content_type"],
-             str(dataset_dir / entry["file"])),
+            "INSERT INTO documents (org_id, domain, uploaded_by, original_name,"
+            " content_type, storage_path)"
+            " SELECT org_id, %s, id, %s, %s, %s FROM staff_users WHERE id = %s"
+            " RETURNING id",
+            (domain, entry["file"].split("/")[-1], entry["content_type"],
+             str(dataset_dir / entry["file"]), user_id),
         )  # fmt: skip
         return str(cur.fetchone()[0])
 
@@ -119,10 +99,9 @@ def run_one(
     """One document through the stage's graph, from the worker's first state."""
     with psycopg.connect(settings.database_url(), autocommit=True) as conn:
         document_id = insert_document(conn, user_id, doc_id, dataset_dir)
+        # The worker's first state: the domain is left to the route step,
+        # and each pack's checks get the organisation's other documents.
         state = document_jobs.document_state(conn, document_id)
-    # The domain is left to the route step; the folder's other documents
-    # are still given to the pack's checks.
-    state["domain"] = UNDECIDED
     if stage == "reasoning":
         key = answer_key(doc_id, dataset_dir)
         state["transcriptions"] = with_text_layers(doc_id, key.pages, dataset_dir)
@@ -564,7 +543,7 @@ def _reload(db, doc_ids: list[str], model: str, run_progress) -> None:
     with psycopg.connect(db.url, autocommit=True) as conn:
         for doc_id in doc_ids:
             data = run_progress.load(progress.unit_id(model, doc_id))
-            document_id = insert_document(conn, db.user_id, doc_id)
+            document_id = insert_document(conn, db.user_id, doc_id, domain=PACK)
             if data["record"] is None:
                 continue
             record = InvoiceRecord.model_validate(data["record"])
@@ -582,9 +561,21 @@ def _reload(db, doc_ids: list[str], model: str, run_progress) -> None:
 
 
 def _clear(db) -> None:
-    """Delete the model's folders, so the next model's run starts empty."""
-    with psycopg.connect(db.url, autocommit=True) as conn:
+    """Delete the model's documents and the folders filing made of them, so
+    the next model's run (or a later run in the same database) starts
+    empty."""
+    with psycopg.connect(db.url, autocommit=True) as conn, conn.transaction():
         conn.execute("DELETE FROM cases WHERE domain = %s", (PACK,))
+        conn.execute(
+            "DELETE FROM documents WHERE org_id ="
+            " (SELECT org_id FROM staff_users WHERE id = %s)",
+            (db.user_id,),
+        )
+        conn.execute(
+            "DELETE FROM folders WHERE org_id ="
+            " (SELECT org_id FROM staff_users WHERE id = %s)",
+            (db.user_id,),
+        )
 
 
 def _relative(path: Path) -> str | None:

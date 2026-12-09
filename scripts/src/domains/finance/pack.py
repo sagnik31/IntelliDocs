@@ -170,6 +170,11 @@ class InvoicePack:
         """A folder expects no party of its invoices."""
         return None
 
+    def folder_expectation(self, cur, folder_id) -> None:
+        """A vendor folder expects nothing of an invoice: the pack takes no
+        hint."""
+        return None
+
     def case_peers(self, records) -> list:
         """The folder's other invoices, for the duplicate check."""
         return [validators.peer_of(self.load_record(r)) for r in records]

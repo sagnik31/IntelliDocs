@@ -13,6 +13,8 @@ import settings
 from observability import check_provenance
 from observability.decisions import Decision, record_decision
 from domains.state_types import AnyRecord
+from pipeline import filing as filing_rules
+from record import folders
 
 
 class ProvenanceGapError(RuntimeError):
@@ -29,14 +31,18 @@ def save_record(
     run_id: str,
     claim=None,
     decision: Decision | None = None,
+    filed: filing_rules.Filed | None = None,
+    domain: str | None = None,
     connect=connect,
-) -> str | None:
+) -> tuple[str | None, Decision | None]:
     """
     `claim` is the run's job claim (Run.claim), checked in the transaction
     of the write: a worker that lost its job never replaces the record of
     the worker that took it over. See docs/adr/0006-durable-traceable-runs.md.
-    `decision` (the document's filing decision) is written in the same
-    transaction; its id is returned, None without one.
+    `decision` (the document's filing decision, made from `filed` for a
+    document of `domain`) is written in the same transaction, and a document
+    uploaded to no case is filed by it there (`apply_filing`). Returns the
+    decision's id and the decision as written; (None, None) without one.
     """
     with connect() as conn:
         problems = check_provenance(conn, record, run_id=run_id)
@@ -66,9 +72,72 @@ def save_record(
                 },
             )
             if decision is None:
-                return None
+                return None, None
+            if filed is not None:
+                decision = apply_filing(conn, decision, filed, domain=domain)
             # Nested in this transaction, under the claim checked above.
-            return record_decision(conn, decision)
+            return record_decision(conn, decision), decision
+
+
+def apply_filing(conn, decision: Decision, filed, *, domain: str | None) -> Decision:
+    """
+    File a document uploaded to no case as `filed` says, in the caller's
+    transaction, and return the decision with the folder it names: a
+    person's placement keeps its folder (a hint not yet applied is applied
+    and the document becomes placed); a new name makes its entity folder,
+    or finds the one another run just made (the decision then says
+    `folder`); no name files it into Unassigned and a document of no pack
+    into Other documents. A document uploaded to a case is not filed.
+    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    row = conn.execute(
+        "SELECT org_id, folder_id, hint_folder_id FROM documents"
+        " WHERE id = %s FOR UPDATE",
+        (decision.document_id,),
+    ).fetchone()
+    if row is None or row[0] is None:
+        return decision
+    org_id, folder_id, hint_id = (None if v is None else str(v) for v in row)
+    placed = False
+    outcome = filed.outcome
+    if outcome == "folder" and filed.decided_by == "user":
+        hinted = filed.evidence.source == filing_rules.HINT
+        target = hint_id if hinted else folder_id
+        placed = target is not None
+    elif outcome == "folder":
+        target = filed.target_id
+    elif outcome == "new_folder":
+        target, made = folders.create_entity_folder(
+            conn, org_id, domain, filed.display_name, filed.key
+        )
+        if not made:
+            outcome = "folder"
+    else:  # unassigned, other
+        target = folders.system_folder(conn, org_id, outcome)
+    if target is not None:
+        conn.execute(
+            "UPDATE documents SET folder_id = %s, placed = %s, updated_at = now()"
+            " WHERE id = %s",
+            (target, placed, decision.document_id),
+        )
+    return decision.model_copy(update={"outcome": outcome, "target_id": target})
+
+
+def record_route(run, decision: Decision, domain: str | None) -> str:
+    """
+    Write a routing decision under the run's claim and, for a document
+    uploaded to no case, its domain (None while undecided or mixed), in one
+    transaction. Returns the decision's id.
+    """
+    with run._lock, run.conn.transaction(), run.conn.cursor() as cur:
+        run.check_claim(cur)
+        decision_id = record_decision(run.conn, decision)
+        cur.execute(
+            "UPDATE documents SET domain = %s, updated_at = now()"
+            " WHERE id = %s AND org_id IS NOT NULL",
+            (domain, decision.document_id),
+        )
+    return decision_id
 
 
 # -------------------------------------------------------------------
