@@ -26,7 +26,7 @@ if (Test-Path (Join-Path $Dest "bin\postgres.exe")) {
 }
 
 # The download and the unpacking each get a new empty folder of their own.
-$work = Join-Path ([System.IO.Path]::GetTempPath()) ("medsum-pg-" + [guid]::NewGuid().ToString("N"))
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ("intellidocs-pg-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
     if ($Zip -eq "") {

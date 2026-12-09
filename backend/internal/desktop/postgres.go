@@ -16,7 +16,7 @@ import (
 )
 
 // DatabaseName is the application's database in the bundled cluster.
-const DatabaseName = "med_sum"
+const DatabaseName = "intellidocs"
 
 // Postgres is the bundled PostgreSQL cluster in the data folder. It only
 // listens on 127.0.0.1, on its own port, with scram-sha-256 passwords, so
@@ -77,7 +77,7 @@ func (p *Postgres) Init(ctx context.Context) error {
 	return nil
 }
 
-// configure writes the settings the launcher owns into medsum.conf, which
+// configure writes the settings the launcher owns into intellidocs.conf, which
 // postgresql.conf includes: the loopback address and this run's port. Errors
 // are logged tersely because postgres.log is kept: a unique violation's DETAIL
 // line prints the key it collided on, which for patients is an MRN. Statement
@@ -89,15 +89,15 @@ func (p *Postgres) configure() error {
 	if err != nil {
 		return Failure(FixDatabase, err)
 	}
-	const include = "include_if_exists = 'medsum.conf'"
+	const include = "include_if_exists = 'intellidocs.conf'"
 	if !strings.Contains(string(data), include) {
-		data = append(data, []byte("\n# Med-Sum's own settings, rewritten on every start.\n"+include+"\n")...)
+		data = append(data, []byte("\n# IntelliDocs's own settings, rewritten on every start.\n"+include+"\n")...)
 		if err := os.WriteFile(conf, data, 0o600); err != nil {
 			return Failure(FixDatabase, err)
 		}
 	}
 	own := fmt.Sprintf("listen_addresses = '127.0.0.1'\nport = %d\nmax_connections = 40\npassword_encryption = 'scram-sha-256'\nlog_error_verbosity = terse\n", p.Port)
-	return os.WriteFile(filepath.Join(p.L.PGData(), "medsum.conf"), []byte(own), 0o600)
+	return os.WriteFile(filepath.Join(p.L.PGData(), "intellidocs.conf"), []byte(own), 0o600)
 }
 
 // Start starts the cluster and waits until it accepts connections, then
@@ -143,7 +143,7 @@ func (p *Postgres) SuperURL(database string) string {
 	return p.URL("postgres", p.Password, database)
 }
 
-// EnsureDatabase creates med_sum when it doesn't exist; created reports it.
+// EnsureDatabase creates intellidocs when it doesn't exist; created reports it.
 func (p *Postgres) EnsureDatabase(ctx context.Context) (created bool, err error) {
 	conn, err := pgx.Connect(ctx, p.SuperURL("postgres"))
 	if err != nil {
@@ -163,7 +163,7 @@ func (p *Postgres) EnsureDatabase(ctx context.Context) (created bool, err error)
 	return true, nil
 }
 
-// Backup writes a pg_dump of med_sum (custom format) to the backups folder
+// Backup writes a pg_dump of intellidocs (custom format) to the backups folder
 // as <date>-v<version>.dump and keeps the newest keep of them.
 func (p *Postgres) Backup(ctx context.Context, version string, now time.Time, keep int) (string, error) {
 	if version == "" {
@@ -191,7 +191,7 @@ func (p *Postgres) superTool(ctx context.Context, name string, args ...string) e
 		Args: append([]string{"-h", "127.0.0.1", "-p", strconv.Itoa(p.Port), "-U", "postgres"}, args...)})
 }
 
-// Dump writes a pg_dump of med_sum (custom format) to out; nothing is left
+// Dump writes a pg_dump of intellidocs (custom format) to out; nothing is left
 // at out when it fails.
 func (p *Postgres) Dump(ctx context.Context, out string) error {
 	if err := p.superTool(ctx, "pg_dump", "-Fc", "-f", out, DatabaseName); err != nil {
@@ -211,7 +211,7 @@ func (p *Postgres) CheckDump(ctx context.Context, dump string) error {
 	return nil
 }
 
-// RestoreDump loads a custom-format dump into the (empty) med_sum in one
+// RestoreDump loads a custom-format dump into the (empty) intellidocs in one
 // transaction: all of it, or nothing.
 func (p *Postgres) RestoreDump(ctx context.Context, dump string) error {
 	if err := p.superTool(ctx, "pg_restore", "--exit-on-error", "--single-transaction", "-d", DatabaseName, dump); err != nil {

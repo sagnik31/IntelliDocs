@@ -16,16 +16,16 @@ from datetime import datetime, timezone
 # Set by tracing.Run while a run is open, and by the node wrapper while a
 # node runs. Context variables follow the code into threads started with
 # contextvars.copy_context(), which is how LangGraph runs sync nodes.
-current_run: ContextVar = ContextVar("medsum_current_run", default=None)
-current_step: ContextVar = ContextVar("medsum_current_step", default=None)
+current_run: ContextVar = ContextVar("intellidocs_current_run", default=None)
+current_step: ContextVar = ContextVar("intellidocs_current_step", default=None)
 # True only while the documents being processed are known to be synthetic
 # (the eval dataset): the one case where llm.chat may send text to a cloud
 # model. Set it with synthetic_documents().
-synthetic_only: ContextVar = ContextVar("medsum_synthetic_only", default=False)
+synthetic_only: ContextVar = ContextVar("intellidocs_synthetic_only", default=False)
 # Set while a question about a patient's records is answered (chat/engine.py):
 # every model call is handed to it too, to be stored in full with the
 # question. See docs/adr/0017-questions-on-a-patients-records.md.
-model_call_sink: ContextVar = ContextVar("medsum_model_call_sink", default=None)
+model_call_sink: ContextVar = ContextVar("intellidocs_model_call_sink", default=None)
 
 
 @contextmanager

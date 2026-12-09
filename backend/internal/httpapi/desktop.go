@@ -17,7 +17,7 @@ import (
 	"backend/internal/db"
 )
 
-// Desktop mode (MEDSUM_MODE=desktop) is the Windows build: one owner
+// Desktop mode (INTELLIDOCS_MODE=desktop) is the Windows build: one owner
 // account on the user's own machine, signed in by the launcher instead of
 // a password. See docs/adr/0014-desktop-release.md.
 //
@@ -179,7 +179,7 @@ func (s *Server) handleDesktopLaunch(w http.ResponseWriter, r *http.Request) {
 	if !decodeAuthBody(w, r, &req) {
 		return
 	}
-	const expired = "this link has expired or was used already: open Med-Sum again from the tray or the Start menu"
+	const expired = "this link has expired or was used already: open IntelliDocs again from the tray or the Start menu"
 	now := s.now()
 	if !s.launch.use(req.Token, now) {
 		ev := with(s.auditEvent(r, actLoginFailed), map[string]any{"reason": "launch_token", "method": "desktop"})
@@ -199,7 +199,7 @@ func (s *Server) handleDesktopLaunch(w http.ResponseWriter, r *http.Request) {
 	if user == nil || user.Status != db.StatusActive || user.PasswordHash == nil {
 		// The launcher creates the owner before it starts the API.
 		log.Print("desktop launch: the owner account is missing or not active")
-		http.Error(w, "the owner account is missing; restart Med-Sum", http.StatusConflict)
+		http.Error(w, "the owner account is missing; restart IntelliDocs", http.StatusConflict)
 		return
 	}
 	sess, token, err := s.newSession(r, user.ID)

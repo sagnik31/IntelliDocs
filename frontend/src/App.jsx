@@ -41,7 +41,7 @@ function Nav() {
   return (
     <nav className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <Link to="/" className="font-semibold text-lg">
-        med-sum
+        intellidocs
       </Link>
       {status === "in" ? (
         <div className="flex items-center gap-4 text-sm">

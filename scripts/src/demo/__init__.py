@@ -14,9 +14,9 @@ how to record them, and starts nothing. Every step is the real code: the
 pipeline, its validators and signals, its tracing into Postgres. Only the
 model's replies come from the files.
 
-The database is created and dropped on the server of MEDSUM_EVAL_ADMIN_URL
-(with MEDSUM_ENV=dev, the local server as postgres) under the name
-med_sum_demo, never med_sum. Everything is synthetic.
+The database is created and dropped on the server of INTELLIDOCS_EVAL_ADMIN_URL
+(with INTELLIDOCS_ENV=dev, the local server as postgres) under the name
+intellidocs_demo, never intellidocs. Everything is synthetic.
 """
 
 import time
@@ -34,7 +34,7 @@ from evals.score import score_document
 from pipeline.signals import SIGNALS
 
 DOCUMENTS = ("d09", "d15")
-DB_NAME = "med_sum_demo"
+DB_NAME = "intellidocs_demo"
 SHOWN_SEVERITIES = ("error", "flag")  # info findings (unused lines) are left out
 
 _STEPS = """
@@ -187,7 +187,7 @@ def run(
             lines += report_document(doc_id, final, steps)
     expected = {d: documents()[d]["expected_end_state"] for d in doc_ids}
     as_expected = all(outcomes[d].end_state == expected[d] for d in doc_ids)
-    out(f"med-sum demo: {len(doc_ids)} documents with {model} as the primary, "
+    out(f"intellidocs demo: {len(doc_ids)} documents with {model} as the primary, "
         "model replies from cassettes, no Ollama\n")  # fmt: skip
     out("\n".join(lines))
     out(f"Done in {time.monotonic() - start:.1f} s; the throwaway database is dropped.")

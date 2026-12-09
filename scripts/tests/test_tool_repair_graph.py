@@ -1,6 +1,6 @@
 """
 The tool repair through the whole graph, with the fake model client:
-MEDSUM_REPAIR=tools, a tool-chosen fix, the turn budget used up, a
+INTELLIDOCS_REPAIR=tools, a tool-chosen fix, the turn budget used up, a
 malformed call, and the fixed re-parse staying the default.
 """
 
@@ -35,7 +35,7 @@ READ_ROW = ("get_lines", {"page": 1, "first": LINE - 1, "last": LINE + 1})
 
 @pytest.fixture
 def tools_repair(monkeypatch):
-    monkeypatch.setenv("MEDSUM_REPAIR", "tools")
+    monkeypatch.setenv("INTELLIDOCS_REPAIR", "tools")
 
 
 def tool_steps(db, run_id) -> list[dict]:

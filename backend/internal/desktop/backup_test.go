@@ -434,7 +434,7 @@ func TestRestoreRefusesANewerBackupAndNamesOutsideTheFolder(t *testing.T) {
 		t.Fatal(err)
 	}
 	err = l.Restore(context.Background(), newer.Name)
-	if err == nil || !strings.Contains(err.Error(), "newer Med-Sum") {
+	if err == nil || !strings.Contains(err.Error(), "newer IntelliDocs") {
 		t.Fatalf("err = %v", err)
 	}
 	for _, name := range []string{"../secrets", `manual-..\x`, "other", "", "manual-2026-01-01-000000"} {

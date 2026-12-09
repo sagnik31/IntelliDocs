@@ -184,7 +184,9 @@ def test_a_model_that_is_not_configured_is_treated_as_cloud(model):
 def test_local_and_listed_models():
     assert not llm.is_cloud("qwen3.5:4b", environ={})
     assert not llm.is_cloud("Gemma4:E2B", environ={})  # names ignore case
-    assert llm.is_cloud("qwen3.5:4b", environ={"MEDSUM_CLOUD_MODELS": "x, QWEN3.5:4b"})
+    assert llm.is_cloud(
+        "qwen3.5:4b", environ={"INTELLIDOCS_CLOUD_MODELS": "x, QWEN3.5:4b"}
+    )
 
 
 @pytest.mark.parametrize(
@@ -244,27 +246,27 @@ def test_a_synthetic_page_image_may_go_to_a_cloud_model(cloud_primary):
 
 
 def test_a_synthetic_dev_deployment_sends_any_document(cloud_primary, monkeypatch):
-    monkeypatch.setenv("MEDSUM_SYNTHETIC_DEPLOYMENT", "1")
-    monkeypatch.setenv("MEDSUM_ENV", "dev")
+    monkeypatch.setenv("INTELLIDOCS_SYNTHETIC_DEPLOYMENT", "1")
+    monkeypatch.setenv("INTELLIDOCS_ENV", "dev")
     assert llm.chat(IMAGE, max_tokens=10) == "from the cloud"
-    monkeypatch.setenv("MEDSUM_SYNTHETIC_DEPLOYMENT", "true")  # only "1" counts
+    monkeypatch.setenv("INTELLIDOCS_SYNTHETIC_DEPLOYMENT", "true")  # only "1" counts
     cloud_primary.replies[FALLBACK] = ["local"]
     assert llm.chat(TEXT, max_tokens=10) == "local"
 
 
 @pytest.mark.parametrize(
     "environ, refused",
-    [({"MEDSUM_PRIMARY_PROVIDER": "nvidia"}, True),
-     ({"MEDSUM_FALLBACK_PROVIDER": "mistral"}, True),
-     ({"MEDSUM_PRIMARY_PROVIDER": "openai",
-       "MEDSUM_PRIMARY_BASE_URL": "http://127.0.0.1:8000/v1"}, False),
-     ({"MEDSUM_PRIMARY_PROVIDER": "openai",
-       "MEDSUM_PRIMARY_BASE_URL": "https://llm.example.com/v1"}, True),
-     ({"MEDSUM_FALLBACK_BASE_URL": "http://10.0.0.5:11434"}, True),
-     ({"OLLAMA_HOST": "10.0.0.5", "MEDSUM_SYNTHETIC_DEPLOYMENT": "1",
-       "MEDSUM_PRIMARY_PROVIDER": "nvidia"}, True),
-     ({"OLLAMA_HOST": "10.0.0.5", "MEDSUM_SYNTHETIC_DEPLOYMENT": "1",
-       "MEDSUM_ENV": "dev", "MEDSUM_PRIMARY_PROVIDER": "nvidia"}, False)],
+    [({"INTELLIDOCS_PRIMARY_PROVIDER": "nvidia"}, True),
+     ({"INTELLIDOCS_FALLBACK_PROVIDER": "mistral"}, True),
+     ({"INTELLIDOCS_PRIMARY_PROVIDER": "openai",
+       "INTELLIDOCS_PRIMARY_BASE_URL": "http://127.0.0.1:8000/v1"}, False),
+     ({"INTELLIDOCS_PRIMARY_PROVIDER": "openai",
+       "INTELLIDOCS_PRIMARY_BASE_URL": "https://llm.example.com/v1"}, True),
+     ({"INTELLIDOCS_FALLBACK_BASE_URL": "http://10.0.0.5:11434"}, True),
+     ({"OLLAMA_HOST": "10.0.0.5", "INTELLIDOCS_SYNTHETIC_DEPLOYMENT": "1",
+       "INTELLIDOCS_PRIMARY_PROVIDER": "nvidia"}, True),
+     ({"OLLAMA_HOST": "10.0.0.5", "INTELLIDOCS_SYNTHETIC_DEPLOYMENT": "1",
+       "INTELLIDOCS_ENV": "dev", "INTELLIDOCS_PRIMARY_PROVIDER": "nvidia"}, False)],
 )  # fmt: skip
 def test_the_service_starts_only_with_local_models_unless_synthetic(environ, refused):
     if refused:
@@ -278,23 +280,23 @@ def test_the_service_starts_only_with_local_models_unless_synthetic(environ, ref
 
 def test_a_provider_setting_that_cannot_be_read_stops_the_service():
     with pytest.raises(providers.ProviderConfigError, match="unknown provider"):
-        llm.require_local_host({"MEDSUM_PRIMARY_PROVIDER": "somewhere"})
+        llm.require_local_host({"INTELLIDOCS_PRIMARY_PROVIDER": "somewhere"})
     with pytest.raises(providers.ProviderConfigError):
         llm.require_local_host(
             {
-                "MEDSUM_SYNTHETIC_DEPLOYMENT": "1",
-                "MEDSUM_ENV": "dev",
-                "MEDSUM_PRIMARY_PROVIDER": "x",
+                "INTELLIDOCS_SYNTHETIC_DEPLOYMENT": "1",
+                "INTELLIDOCS_ENV": "dev",
+                "INTELLIDOCS_PRIMARY_PROVIDER": "x",
             }
         )
-    assert llm.is_cloud("qwen3.5:4b", environ={"MEDSUM_PRIMARY_PROVIDER": "x"})
+    assert llm.is_cloud("qwen3.5:4b", environ={"INTELLIDOCS_PRIMARY_PROVIDER": "x"})
 
 
 @pytest.mark.parametrize(
     "environ",
-    [{"MEDSUM_PRIMARY_PROVIDER": "nvidia"}, {"MEDSUM_PRIMARY_PROVIDER": "gemini"},
-     {"MEDSUM_PRIMARY_PROVIDER": "nvidia",
-      "MEDSUM_PRIMARY_BASE_URL": "http://localhost:9999/v1"}],
+    [{"INTELLIDOCS_PRIMARY_PROVIDER": "nvidia"}, {"INTELLIDOCS_PRIMARY_PROVIDER": "gemini"},
+     {"INTELLIDOCS_PRIMARY_PROVIDER": "nvidia",
+      "INTELLIDOCS_PRIMARY_BASE_URL": "http://localhost:9999/v1"}],
 )  # fmt: skip
 def test_a_hosted_provider_is_cloud_even_on_a_local_address(environ):
     assert llm.is_cloud("qwen3.5:4b", environ=environ)

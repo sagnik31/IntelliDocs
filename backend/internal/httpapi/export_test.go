@@ -90,7 +90,7 @@ func TestAClinicianExportsAPatientsRecords(t *testing.T) {
 		t.Fatalf("export: %d %s", rec.Code, rec.Body)
 	}
 	if rec.Header().Get("Content-Type") != "application/zip" ||
-		rec.Header().Get("Content-Disposition") != `attachment; filename="med-sum-export-2026-11-08.zip"` {
+		rec.Header().Get("Content-Disposition") != `attachment; filename="intellidocs-export-2026-11-08.zip"` {
 		t.Errorf("headers = %v", rec.Header())
 	}
 	files := unzip(t, rec.Body.Bytes())
@@ -131,7 +131,7 @@ func TestAClinicianExportsAPatientsRecords(t *testing.T) {
 		}
 	}
 	if files["summary.html"] != "<p>printed summary</p>" || !strings.Contains(files["patient.json"], `"SH-1"`) ||
-		!strings.Contains(files["README.txt"], "outside Med-Sum") {
+		!strings.Contains(files["README.txt"], "outside IntelliDocs") {
 		t.Errorf("files = %v", files)
 	}
 
@@ -278,7 +278,7 @@ func TestAFoldersDocumentsAreExported(t *testing.T) {
 		t.Fatalf("export: %d %s", rec.Code, rec.Body)
 	}
 	if rec.Header().Get("Content-Type") != "application/zip" ||
-		rec.Header().Get("Content-Disposition") != `attachment; filename="med-sum-export-2026-11-08.zip"` ||
+		rec.Header().Get("Content-Disposition") != `attachment; filename="intellidocs-export-2026-11-08.zip"` ||
 		rec.Header().Get(missingOriginalsHeader) != "1" {
 		t.Errorf("headers = %v", rec.Header())
 	}

@@ -162,20 +162,20 @@ func TestInWindowKeepsOnlyTheAppAndTheStatusPage(t *testing.T) {
 		t.Fatalf("origins %v", origins)
 	}
 	for u, want := range map[string]bool{
-		"http://127.0.0.1:58080/patients":              true,
-		"http://localhost:58080/#launch=x":             true,
-		"http://127.0.0.1:58090/start/key":             true,
-		"about:blank":                                  true,
-		"blob:http://127.0.0.1:58080/4f1c":             true,
-		"blob:https://example.com/4f1c":                false,
-		"http://127.0.0.1:58081/":                      false,
-		"https://127.0.0.1:58080/":                     false,
-		"https://ollama.com/download":                  false,
-		"http://127.0.0.1.evil.example:58080/":         false,
-		"file:///C:/Users/x/AppData/Local/Med-Sum/pg":  false,
-		"javascript:alert(1)":                          false,
-		"data:text/html,<p>x</p>":                      false,
-		"http://user@127.0.0.1:58080@evil.example:80/": false,
+		"http://127.0.0.1:58080/patients":                 true,
+		"http://localhost:58080/#launch=x":                true,
+		"http://127.0.0.1:58090/start/key":                true,
+		"about:blank":                                     true,
+		"blob:http://127.0.0.1:58080/4f1c":                true,
+		"blob:https://example.com/4f1c":                   false,
+		"http://127.0.0.1:58081/":                         false,
+		"https://127.0.0.1:58080/":                        false,
+		"https://ollama.com/download":                     false,
+		"http://127.0.0.1.evil.example:58080/":            false,
+		"file:///C:/Users/x/AppData/Local/IntelliDocs/pg": false,
+		"javascript:alert(1)":                             false,
+		"data:text/html,<p>x</p>":                         false,
+		"http://user@127.0.0.1:58080@evil.example:80/":    false,
 	} {
 		if got := InWindow(u, origins); got != want {
 			t.Errorf("InWindow(%q) = %v, want %v", u, got, want)
@@ -247,14 +247,14 @@ func itoaPort(p int) string { return strings.TrimPrefix(Origins(p)[0], "http://1
 func TestClearWebViewEnv(t *testing.T) {
 	t.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--remote-debugging-port=9222")
 	t.Setenv("webview2_user_data_folder", `C:\elsewhere`)
-	t.Setenv("MEDSUM_KEEP_ME", "1")
+	t.Setenv("INTELLIDOCS_KEEP_ME", "1")
 	ClearWebViewEnv()
 	for _, k := range []string{"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "webview2_user_data_folder"} {
 		if v, ok := os.LookupEnv(k); ok {
 			t.Errorf("%s still set: %q", k, v)
 		}
 	}
-	if v, _ := os.LookupEnv("MEDSUM_KEEP_ME"); v != "1" {
+	if v, _ := os.LookupEnv("INTELLIDOCS_KEEP_ME"); v != "1" {
 		t.Error("cleared an unrelated variable")
 	}
 }

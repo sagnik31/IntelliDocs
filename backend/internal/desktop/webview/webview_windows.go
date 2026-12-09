@@ -4,7 +4,7 @@
 // a WebView2 control (the Edge engine Windows 10 and 11 carry), built
 // without cgo. See docs/adr/0014-desktop-release.md: the app opens in a
 // window of its own, with its own browser profile in the data folder, and
-// closing the window leaves Med-Sum running in the tray.
+// closing the window leaves IntelliDocs running in the tray.
 //
 // The window runs on a thread of its own, with its own message loop: on
 // Windows each thread has its own message queue, so the tray keeps the
@@ -148,7 +148,7 @@ type msg struct {
 var current atomic.Pointer[Window]
 
 // AllowForeground lets the process that runs the window come to the front:
-// a second start of Med-Sum calls it before asking the running one to
+// a second start of IntelliDocs calls it before asking the running one to
 // show its window, since Windows lets only the process the user last
 // used take the foreground.
 func AllowForeground() { pAllowSetForeground.Call(asfwAny) }
@@ -189,7 +189,7 @@ func (w *Window) run(ready chan<- error) {
 	pSetDpiAwarenessContext.Call(dpiPerMonitor2)
 
 	inst, _, _ := pGetModuleHandleW.Call(0)
-	class, _ := windows.UTF16PtrFromString("MedSumWindow")
+	class, _ := windows.UTF16PtrFromString("IntelliDocsWindow")
 	title, _ := windows.UTF16PtrFromString(w.o.Title)
 	cursor, _, _ := pLoadCursorW.Call(0, idcArrow)
 	big, small := w.icon(32), w.icon(16)
@@ -311,7 +311,7 @@ func wndProc(hwnd, message, wparam, lparam uintptr) uintptr {
 		}
 	case wmClose:
 		if !w.quitting.Load() {
-			// Closing the window leaves Med-Sum running in the tray.
+			// Closing the window leaves IntelliDocs running in the tray.
 			pShowWindow.Call(hwnd, swHide)
 			return 0
 		}

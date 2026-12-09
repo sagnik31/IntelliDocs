@@ -21,11 +21,11 @@ from urllib.parse import urlsplit
 
 import httpx
 
-SESSION_COOKIE = "medsum_session"
+SESSION_COOKIE = "intellidocs_session"
 # Every request that changes something needs it (the login does).
-CSRF_HEADER = {"X-Requested-With": "med-sum"}
-TOOL_HEADER = "X-Medsum-Tool"
-USER_AGENT = "medsum-mcp"
+CSRF_HEADER = {"X-Requested-With": "intellidocs"}
+TOOL_HEADER = "X-IntelliDocs-Tool"
+USER_AGENT = "intellidocs-mcp"
 DEFAULT_API_URL = "http://localhost:8080"
 TIMEOUT_S = 30.0
 
@@ -65,14 +65,14 @@ def read_env_file(path: Path) -> dict[str, str]:
 
 
 def credentials(environ=os.environ) -> Credentials:
-    email = environ.get("MEDSUM_MCP_EMAIL", "")
-    password = environ.get("MEDSUM_MCP_PASSWORD", "")
+    email = environ.get("INTELLIDOCS_MCP_EMAIL", "")
+    password = environ.get("INTELLIDOCS_MCP_PASSWORD", "")
     if not email or not password:
         raise ConfigError(
-            "MEDSUM_MCP_EMAIL and MEDSUM_MCP_PASSWORD are required "
+            "INTELLIDOCS_MCP_EMAIL and INTELLIDOCS_MCP_PASSWORD are required "
             "(copy scripts/mcp.env.example to scripts/mcp.env.local)"
         )
-    url = environ.get("MEDSUM_MCP_API_URL", DEFAULT_API_URL).rstrip("/")
+    url = environ.get("INTELLIDOCS_MCP_API_URL", DEFAULT_API_URL).rstrip("/")
     check_api_url(url)
     return Credentials(api_url=url, email=email, password=password)
 
@@ -98,7 +98,7 @@ def check_api_url(url: str) -> None:
     ):
         return
     raise ConfigError(
-        "MEDSUM_MCP_API_URL must be https, or http to this machine "
+        "INTELLIDOCS_MCP_API_URL must be https, or http to this machine "
         "(localhost, 127.0.0.1)"
     )
 
@@ -135,7 +135,7 @@ class ApiClient:
         self.logins += 1
 
     async def environment(self) -> str:
-        """The API's own MEDSUM_ENV, as GET /environment reports it."""
+        """The API's own INTELLIDOCS_ENV, as GET /environment reports it."""
         answer = await self.get("/environment", tool="environment_check")
         env = answer.get("environment") if isinstance(answer, dict) else None
         if not isinstance(env, str):

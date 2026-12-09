@@ -92,14 +92,14 @@ def test_a_reset_can_be_run_twice(db, database_url, tmp_path):
 
 @pytest.mark.parametrize(
     "url",
-    ["postgres://u:p@db.example.com:5432/med_sum",
-     "postgres://u:p@10.0.0.5/med_sum",
-     "host=db.example.com dbname=med_sum",
-     "hostaddr=10.0.0.5 dbname=med_sum",
-     "host=localhost hostaddr=10.0.0.5 dbname=med_sum",
-     "host=localhost,db.example.com dbname=med_sum",
+    ["postgres://u:p@db.example.com:5432/intellidocs",
+     "postgres://u:p@10.0.0.5/intellidocs",
+     "host=db.example.com dbname=intellidocs",
+     "hostaddr=10.0.0.5 dbname=intellidocs",
+     "host=localhost hostaddr=10.0.0.5 dbname=intellidocs",
+     "host=localhost,db.example.com dbname=intellidocs",
      "service=remote",
-     "postgresql:///med_sum?host=db.example.com"],
+     "postgresql:///intellidocs?host=db.example.com"],
 )  # fmt: skip
 def test_only_a_local_database_is_reset(url, capsys, tmp_path):
     with pytest.raises(reset_db.NotLocal):
@@ -112,8 +112,8 @@ def test_only_a_local_database_is_reset(url, capsys, tmp_path):
 
 @pytest.mark.parametrize(
     "url",
-    ["postgres://postgres:postgres@localhost:5432/med_sum",
-     "postgres://postgres@127.0.0.1/med_sum", "postgresql:///med_sum"],
+    ["postgres://postgres:postgres@localhost:5432/intellidocs",
+     "postgres://postgres@127.0.0.1/intellidocs", "postgresql:///intellidocs"],
 )  # fmt: skip
 def test_local_databases_are_allowed(url):
     reset_db.check_local(url)
@@ -122,7 +122,7 @@ def test_local_databases_are_allowed(url):
 def test_the_environment_s_default_host_counts(monkeypatch):
     monkeypatch.setenv("PGHOST", "db.example.com")
     with pytest.raises(reset_db.NotLocal):
-        reset_db.check_local("dbname=med_sum")
+        reset_db.check_local("dbname=intellidocs")
 
 
 def test_an_unreadable_url_is_refused_without_quoting_it():

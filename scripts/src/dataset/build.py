@@ -32,7 +32,7 @@ CONTENT_TYPES = {"pdf": "application/pdf", "scan_pdf": "application/pdf",
 def manifest() -> dict:
     keys = {doc.id: build_key(doc) for doc in DOCUMENTS}
     return {
-        "name": "med-sum synthetic v2",
+        "name": "intellidocs synthetic v2",
         "description": "Fictional patients and documents for the extraction pipeline "
         "and its evals. See README.md.",
         "patients": [
@@ -183,7 +183,7 @@ halves), `regression` for every other document, and `milestone` for all.
 ## Patients
 
 Patient records, not accounts: `python -m dataset.load` creates each one
-through the API as the development clinician (`medsumctl seed-dev`), with
+through the API as the development clinician (`intellidocsctl seed-dev`), with
 these details, and uploads its documents to it.
 
 | Name | Sex | Date of birth | MRN |

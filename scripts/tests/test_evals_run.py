@@ -135,9 +135,9 @@ def test_cassette_paths_are_per_model_and_document(tmp_path):
     assert path == tmp_path / "qwen3.5_4b" / "d01.json"
 
 
-def test_the_eval_database_is_never_med_sum():
+def test_the_eval_database_is_never_intellidocs():
     with pytest.raises(ValueError):
-        runner.EvalDatabase(name="med_sum")
+        runner.EvalDatabase(name="intellidocs")
 
 
 def test_replay_without_a_cassette_exits_with_re_record(tmp_path, monkeypatch, capsys):

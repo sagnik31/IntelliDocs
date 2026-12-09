@@ -13,7 +13,7 @@ A run saves its progress after each question and carries on with
 Before a run: the synthetic dataset loaded into the development database
 (python -m dataset.load --yes) and processed, the API running, and
 scripts/mcp.env.local filled in (see the "MCP server" section of docs/api.md).
-The server starts only under MEDSUM_ENV=dev.
+The server starts only under INTELLIDOCS_ENV=dev.
 
 Questions are built from the dataset's answer keys, never from a model:
 
@@ -330,7 +330,7 @@ def server_parameters(environ=os.environ):
 
     return StdioServerParameters(
         command=sys.executable,
-        args=["-m", "medsum_mcp"],
+        args=["-m", "intellidocs_mcp"],
         cwd=str(SRC_DIR),
         env=dict(environ),
     )
@@ -404,9 +404,9 @@ def main(argv=None, environ=os.environ) -> int:
             f"{len(questions)} questions; pass --live to run them (a live model and the API)."
         )
         return 2
-    if environ.get("MEDSUM_ENV") != "dev":
+    if environ.get("INTELLIDOCS_ENV") != "dev":
         print(
-            "the MCP eval runs only with MEDSUM_ENV=dev (synthetic data only)",
+            "the MCP eval runs only with INTELLIDOCS_ENV=dev (synthetic data only)",
             file=sys.stderr,
         )
         return 2

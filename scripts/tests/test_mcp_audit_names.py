@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from medsum_mcp.tools import TOOLS
+from intellidocs_mcp.tools import TOOLS
 
 AUDIT_GO = Path(__file__).parents[2] / "backend/internal/httpapi/audit.go"
 

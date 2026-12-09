@@ -5,11 +5,11 @@ The Go API's routes, the AI service's internal routes, and the local MCP server 
 ## REST API
 
 
-In desktop mode (`MEDSUM_MODE=desktop`, [ADR 0014](adr/0014-desktop-release.md)) there is no password: `POST /auth/login`, `/auth/setup`, `/auth/setup/info`, `/auth/password`, `POST /admin/users` and `POST /admin/users/{id}/reset-link` answer 404, and the launcher signs the owner in with a launch token instead.
+In desktop mode (`INTELLIDOCS_MODE=desktop`, [ADR 0014](adr/0014-desktop-release.md)) there is no password: `POST /auth/login`, `/auth/setup`, `/auth/setup/info`, `/auth/password`, `POST /admin/users` and `POST /admin/users/{id}/reset-link` answer 404, and the launcher signs the owner in with a launch token instead.
 
 The routes below are at the API's root. When the API also serves the built app (`STATIC_DIR`, as the desktop build does), they are under `/api/` instead (`/api/healthz`, `/api/auth/me`) and every other path is the app: a file of the build, or `index.html` for the app's own routes. When `ALLOWED_HOSTS` is set, a request with any other `Host` gets 421.
 
-All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/setup*` need a session: the `medsum_session` cookie that `/auth/login` sets. Every request other than `GET` must also carry `X-Requested-With: med-sum`, and a browser request must come from an origin in `ALLOWED_ORIGINS` (CSRF protection).
+All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/setup*` need a session: the `intellidocs_session` cookie that `/auth/login` sets. Every request other than `GET` must also carry `X-Requested-With: intellidocs`, and a browser request must come from an origin in `ALLOWED_ORIGINS` (CSRF protection).
 
 | Method | Route | Description |
 |---|---|---|
@@ -21,7 +21,7 @@ All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/s
 | `POST` | `/auth/desktop-launch` | Desktop mode only (404 otherwise): `{token}`, a launch token from the launcher, swapped for a session of the owner account; returns the account. A token works once, within 60 s; 401 otherwise. Audited as a login with `method: desktop` |
 | `POST` | `/internal/desktop/launch-token` | Desktop mode only (404 otherwise), for the launcher: needs `X-Internal-Token` (and the CSRF header); returns `{token, expires_in}` |
 | `GET` | `/internal/desktop/document-events?since=` | Desktop mode only (404 otherwise), for the launcher's notifications: needs `X-Internal-Token`; returns `{events: [{document_id, status, at}], now}`, the owner's organisation's live documents whose processing ended (`checks_passed`, `needs_review`, `failed`) after `since` (RFC 3339), oldest first, at most 200. Without `since`, no events and only `now`. Ids and statuses only, so not audited ([ADR 0014](adr/0014-desktop-release.md)) |
-| `GET` | `/environment` | `{environment, desktop}`: the API's `MEDSUM_ENV` (`dev`, or `unset`) and whether it is the desktop build, to a logged-in caller; in desktop mode also `version` and `data_folder`. The MCP server serves only when `environment` is `dev` |
+| `GET` | `/environment` | `{environment, desktop}`: the API's `INTELLIDOCS_ENV` (`dev`, or `unset`) and whether it is the desktop build, to a logged-in caller; in desktop mode also `version` and `data_folder`. The MCP server serves only when `environment` is `dev` |
 | `GET` | `/models` | The two configured models from the AI service: `{ollama_reachable, models: [{role, name, installed, digest, evaluated_digest, evaluated_build}]}`; `evaluated_build` is null when either digest is unknown. Any logged-in caller (no patient data) |
 | `POST` | `/auth/password` | Change the password with `{current_password, new_password}`; ends the account's other sessions. 409 when the password was changed meanwhile |
 | `POST` | `/auth/setup/info` | `{token}` from a setup or reset link: whose account it is for |
@@ -52,7 +52,7 @@ All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/s
 | `POST` | `/chat/{id}/turns/{turn}/cancel` | Stop a question: a queued one at once, a running one before its next model turn or tool call |
 | `DELETE` | `/chat/{id}` | Hide a conversation (soft delete; a question under way is cancelled); audited (`chat_conversation_deleted`). Deleting the patient, or the case, hides all of theirs |
 | `GET` | `/patients/{id}/summary/print` | The stored summary in its print layout, `{html}`: a header with the app's version, the time printed and each listed document's state now, in words. 404 when there is no summary; 503 when the AI service can't build it; audited (`summary_printed`) ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)) |
-| `GET` | `/patients/{id}/export` | The patient's records as one zip (`med-sum-export-<date>.zip`): `README.txt`, `patient.json`, `summary.html` (the summary's print layout, when there is one), `documents.json` (each live document's folder, name, upload time and state) and `documents/NN/` with `original.<ext>`, and, for a document with a record, `page.html` (its print layout) and `record.json` (the record as reviewed). Deleted documents are left out. A document whose original file can't be read is still exported, marked `"original_missing": true` in `documents.json` and explained in `README.txt`, and the response's `X-Medsum-Missing-Originals` header gives how many (a count, never names), so the app can say the export is not complete. Everything is gathered before the first byte: 503 when the AI service can't build a page, with nothing sent and no audit row. Audited (`patient_exported`, with counts only). Permission `document.read` ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)) |
+| `GET` | `/patients/{id}/export` | The patient's records as one zip (`intellidocs-export-<date>.zip`): `README.txt`, `patient.json`, `summary.html` (the summary's print layout, when there is one), `documents.json` (each live document's folder, name, upload time and state) and `documents/NN/` with `original.<ext>`, and, for a document with a record, `page.html` (its print layout) and `record.json` (the record as reviewed). Deleted documents are left out. A document whose original file can't be read is still exported, marked `"original_missing": true` in `documents.json` and explained in `README.txt`, and the response's `X-IntelliDocs-Missing-Originals` header gives how many (a count, never names), so the app can say the export is not complete. Everything is gathered before the first byte: 503 when the AI service can't build a page, with nothing sent and no audit row. Audited (`patient_exported`, with counts only). Permission `document.read` ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)) |
 | `GET` | `/cases?domain=finance` | The organisation's cases of a domain pack other than the medical one (a folder of invoices), newest first, each with its count of `documents` and of those needing `attention`. 400 for a domain with no cases (the medical pack's cases are patients). Audited (`cases_listed`, with the domain, the count and the cases' ids, never their names). Permission `case.read` ([ADR 0018](adr/0018-domain-packs.md)) |
 | `POST` | `/cases` | Create a case, `{domain, name}`: a known domain and a name of 1-200 characters (spaces collapsed). Its domain is fixed and picks the pack that reads its documents. Audited (`case_created`, with the domain). Permission `case.write` |
 | `GET` | `/cases/{id}` | One case; audited (`case_viewed`). 404 for another organisation's or a deleted case |
@@ -62,7 +62,7 @@ All backend routes except `/healthz`, `/auth/login`, `/auth/logout` and `/auth/s
 | `GET` | `/cases/{id}/summary` | The case's summary and its status (`none`, `processing`, `completed`, `failed`), as a patient's: `{case_id, status, insights_html, error_message, updated_at}`. Audited (`summary_viewed`, on the case). Permission `summary.read` |
 | `POST` | `/cases/{id}/summary` | Start building the case's summary (a folder's, [finance.md](finance.md#folder-summary)) in the background; a request during a build makes it run once more. Audited (`summary_requested`). Permission `summary.generate` |
 | `GET` | `/cases/{id}/summary/print` | The stored summary in its print layout, `{html}`, as the patient summary's; 404 when there is none, 503 when the AI service can't build it; audited (`summary_printed`) |
-| `GET` | `/cases/{id}/export` | The case's documents as one zip (`med-sum-export-<date>.zip`), by the patient export's rules: `README.txt`, `folder.json` (the case's name and domain), `summary.html` (the case's summary in its print layout, if one was built), `documents.json` and `documents/NN/` with each live document's `original.<ext>`, `page.html` and `record.json` (the record as reviewed). Deleted documents are left out, a missing original is marked and counted in `X-Medsum-Missing-Originals`, everything is gathered before the first byte (503 with nothing sent and no audit row when a page can't be built), and it is audited (`case_exported`, with counts only). Permission `document.read` ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)) |
+| `GET` | `/cases/{id}/export` | The case's documents as one zip (`intellidocs-export-<date>.zip`), by the patient export's rules: `README.txt`, `folder.json` (the case's name and domain), `summary.html` (the case's summary in its print layout, if one was built), `documents.json` and `documents/NN/` with each live document's `original.<ext>`, `page.html` and `record.json` (the record as reviewed). Deleted documents are left out, a missing original is marked and counted in `X-IntelliDocs-Missing-Originals`, everything is gathered before the first byte (503 with nothing sent and no audit row when a page can't be built), and it is audited (`case_exported`, with counts only). Permission `document.read` ([ADR 0015](adr/0015-patient-records-on-the-desktop.md)) |
 | `POST` | `/cases/{id}/chat` | Ask a question about the case's documents (a folder's invoices), as `POST /patients/{id}/chat` does about a patient's; `document_id` must be the case's. The case's pack answers it with its own tools ([finance.md](finance.md#questions-about-a-folder)); the `/chat/{id}` routes then serve it as any conversation, and its audit rows name the case where a patient's name the patient |
 | `POST` | `/cases/{id}/documents` | Upload a PDF, JPG or PNG to the case and start processing it, as for a patient; the case's pack reads it, and the same file uploaded again to the same case names the first as `duplicate_of`. Audited (`document_uploaded`, with the `case_id`) |
 | `GET` | `/documents/{id}` | One document: name, patient, uploader, status |
@@ -88,15 +88,15 @@ The AI service exposes `GET /health` (with each model's circuit-breaker state) a
 | `POST` | `/internal/replay` | Queue a replay `{step_id}` for the trace screen (503 when the process runs no worker) |
 | `GET` | `/internal/replay/{step_id}` | A replay's state and, once done, its comparison; 404 when none |
 
-The desktop launcher (`medsum.exe`, [Windows desktop app](desktop.md)) serves its own status page on another loopback port, which answers even when the API never started. It is not an API: `GET /start/<key>` sets a cookie with that run's random key and redirects to `/`, the page. `GET /status.json` gives the phase, each part's state, the fix for a failure, the missing models and the downloads' progress. `POST /pull` (`{model}`, one of the two desktop models), `POST /check` (Ollama and the models again), `POST /open` (a launch URL for the app) and `POST /quit` (stop Med-Sum, as the tray does) each need the cookie and `X-Requested-With: med-sum`. Any other `Host` than the page's own address gets 421.
+The desktop launcher (`intellidocs.exe`, [Windows desktop app](desktop.md)) serves its own status page on another loopback port, which answers even when the API never started. It is not an API: `GET /start/<key>` sets a cookie with that run's random key and redirects to `/`, the page. `GET /status.json` gives the phase, each part's state, the fix for a failure, the missing models and the downloads' progress. `POST /pull` (`{model}`, one of the two desktop models), `POST /check` (Ollama and the models again), `POST /open` (a launch URL for the app) and `POST /quit` (stop IntelliDocs, as the tray does) each need the cookie and `X-Requested-With: intellidocs`. Any other `Host` than the page's own address gets 421.
 
-A Postman collection is in [`postman/collections/`](../postman/collections/med-sum.postman_collection.json). It uses the variables `backend_url`, `ai_service_url`, `email`, `password` and `internal_api_token` (your `.env.local` value; the collection holds none). Log in first: Postman keeps the `medsum_session` cookie from that response and sends it with every later request, and each request that changes something carries `X-Requested-With: med-sum`.
+A Postman collection is in [`postman/collections/`](../postman/collections/intellidocs.postman_collection.json). It uses the variables `backend_url`, `ai_service_url`, `email`, `password` and `internal_api_token` (your `.env.local` value; the collection holds none). Log in first: Postman keeps the `intellidocs_session` cookie from that response and sends it with every later request, and each request that changes something carries `X-Requested-With: intellidocs`.
 
 ## MCP server
 
 A local [MCP](https://modelcontextprotocol.io) server lets an MCP client (a desktop assistant, an IDE, an agent) read the records with the same read-only tools the repair step uses. It never connects to the database: it reads through the API, logged in as its own clinician account, so the account's organisation, its permissions and the audit log apply to every call. See [ADR 0012](adr/0012-shared-tool-layer.md).
 
-> **Synthetic data only.** Whatever a tool returns goes to the client's model, and many clients run their model at a cloud provider. Real patient data must never be served to one. The server starts only with `MEDSUM_ENV=dev`, where every document is synthetic (the [synthetic dataset](development.md#synthetic-dataset), loaded with `python -m dataset.load --yes`). It also asks the API (`GET /environment`) and serves only when the API itself runs with `MEDSUM_ENV=dev`.
+> **Synthetic data only.** Whatever a tool returns goes to the client's model, and many clients run their model at a cloud provider. Real patient data must never be served to one. The server starts only with `INTELLIDOCS_ENV=dev`, where every document is synthetic (the [synthetic dataset](development.md#synthetic-dataset), loaded with `python -m dataset.load --yes`). It also asks the API (`GET /environment`) and serves only when the API itself runs with `INTELLIDOCS_ENV=dev`.
 
 | Tool | Reads | Answers with |
 |---|---|---|
@@ -115,32 +115,32 @@ A local [MCP](https://modelcontextprotocol.io) server lets an MCP client (a desk
 
 The three folder tools are the folder chat's own (`domains/finance/chat.py`), given a `folder_id`, so the MCP client gets the same answers as the app's chat: they read the reviewed view, and an exact copy of an earlier upload is read once.
 
-Every answer is `{"citations": [...], "result": {...}}`, and every entry of the result carries its own `cite`: `patient:<id>`, `folder:<id>`, `document:<id>`, `document:<id>#p2:7-9` (transcription lines) or `document:<id>#text-layer:p3:1-40`. No value comes without the place it was read from. Each tool call is one API request, so one audit row (`find_values` and the folder tools: one for the list and one per document they read), and the row's details name the tool (the server sends `X-Medsum-Tool`). Admins see the rows on the Audit log page, under the server's account. A call whose arguments don't fit the tool's schema is answered before any request is made and reads nothing. When the API can't be reached or its answer can't be read, the answer is the error `unavailable`, and the server logs the error's type only.
+Every answer is `{"citations": [...], "result": {...}}`, and every entry of the result carries its own `cite`: `patient:<id>`, `folder:<id>`, `document:<id>`, `document:<id>#p2:7-9` (transcription lines) or `document:<id>#text-layer:p3:1-40`. No value comes without the place it was read from. Each tool call is one API request, so one audit row (`find_values` and the folder tools: one for the list and one per document they read), and the row's details name the tool (the server sends `X-IntelliDocs-Tool`). Admins see the rows on the Audit log page, under the server's account. A call whose arguments don't fit the tool's schema is answered before any request is made and reads nothing. When the API can't be reached or its answer can't be read, the answer is the error `unavailable`, and the server logs the error's type only.
 
-**Set it up.** Create an account for the server alone, so its reads are told apart from a person's, and set its password with the link `medsumctl` prints:
+**Set it up.** Create an account for the server alone, so its reads are told apart from a person's, and set its password with the link `intellidocsctl` prints:
 
 ```bash
 cd backend
-go run ./cmd/medsumctl create-user --email mcp-client@med-sum.test --name "MCP client"
+go run ./cmd/intellidocsctl create-user --email mcp-client@intellidocs.test --name "MCP client"
 ```
 
-Then copy `scripts/mcp.env.example` to `scripts/mcp.env.local` (untracked) and fill in `MEDSUM_MCP_EMAIL` and `MEDSUM_MCP_PASSWORD`. `MEDSUM_MCP_API_URL` defaults to `http://localhost:8080`; it must be `https`, or `http` to this machine (`localhost`, `127.0.0.1`), since the server sends its password there. `MEDSUM_ENV=dev` must stay. A variable set in the environment wins over the file. When the session ends (idle or absolute timeout, a revoke, a new password), the server logs in again.
+Then copy `scripts/mcp.env.example` to `scripts/mcp.env.local` (untracked) and fill in `INTELLIDOCS_MCP_EMAIL` and `INTELLIDOCS_MCP_PASSWORD`. `INTELLIDOCS_MCP_API_URL` defaults to `http://localhost:8080`; it must be `https`, or `http` to this machine (`localhost`, `127.0.0.1`), since the server sends its password there. `INTELLIDOCS_ENV=dev` must stay. A variable set in the environment wins over the file. When the session ends (idle or absolute timeout, a revoke, a new password), the server logs in again.
 
 **Connect a client.** The server speaks MCP over stdio: the client starts it as a subprocess. Most clients take a JSON entry like this one, with your clone's paths (on macOS or Linux, the interpreter is `scripts/.venv/bin/python`):
 
 ```json
 {
   "mcpServers": {
-    "medsum": {
-      "command": "D:/path/to/med-sum/scripts/.venv/Scripts/python.exe",
-      "args": ["-m", "medsum_mcp"],
-      "env": { "PYTHONPATH": "D:/path/to/med-sum/scripts/src" }
+    "intellidocs": {
+      "command": "D:/path/to/intellidocs/scripts/.venv/Scripts/python.exe",
+      "args": ["-m", "intellidocs_mcp"],
+      "env": { "PYTHONPATH": "D:/path/to/intellidocs/scripts/src" }
     }
   }
 }
 ```
 
-The API must be running. To try the server by hand, run `python -m medsum_mcp` from `scripts/src`, or point the MCP Inspector at that command. The server's log lines go to stderr and hold the tool, the outcome, the status and the time, never an argument or a value.
+The API must be running. To try the server by hand, run `python -m intellidocs_mcp` from `scripts/src`, or point the MCP Inspector at that command. The server's log lines go to stderr and hold the tool, the outcome, the status and the time, never an argument or a value.
 
 **Measure a client.** `python -m evals.mcp_eval --live` asks a local model questions about the synthetic patients, answered through the server, and scores each answer (see [Evals](development.md#evals)); `--pack finance` asks about the synthetic folders of invoices instead. Neither has been run yet.
 

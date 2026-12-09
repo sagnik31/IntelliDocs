@@ -53,7 +53,7 @@ test("every other method carries the CSRF header, an upload's FormData too", asy
   await apiRequest("/api", "/patients/p/documents", { method: "POST", body: form });
 
   for (const req of sent) {
-    assert.equal(req.headers.get("X-Requested-With"), "med-sum", req.method);
+    assert.equal(req.headers.get("X-Requested-With"), "intellidocs", req.method);
   }
   assert.equal(sent[0].headers.get("Content-Type"), "application/json");
   assert.equal(sent[0].body, '{"a":1}');
@@ -107,8 +107,8 @@ test("findingsOf reads a 422 review answer's findings, and only those", () => {
 test("a background poll says so, and nothing else does", async () => {
   await apiRequest("/api", "/documents/d/insight", { background: true });
   await apiRequest("/api", "/documents/d/insight");
-  assert.equal(sent[0].headers.get("X-Medsum-Background"), "1");
-  assert.equal(sent[1].headers.get("X-Medsum-Background"), null);
+  assert.equal(sent[0].headers.get("X-IntelliDocs-Background"), "1");
+  assert.equal(sent[1].headers.get("X-IntelliDocs-Background"), null);
 });
 
 test("polls slow down to a minute at most", () => {
@@ -129,14 +129,14 @@ test("a file answer is a blob with the name the API gave", async () => {
     new Response("PK", {
       status: 200,
       headers: {
-        "Content-Disposition": 'attachment; filename="med-sum-export-2026-12-01.zip"',
-        "X-Medsum-Missing-Originals": "2",
+        "Content-Disposition": 'attachment; filename="intellidocs-export-2026-12-01.zip"',
+        "X-IntelliDocs-Missing-Originals": "2",
       },
     });
   const out = await apiRequest("/api", "/patients/p/export", { file: true });
-  assert.equal(out.name, "med-sum-export-2026-12-01.zip");
+  assert.equal(out.name, "intellidocs-export-2026-12-01.zip");
   assert.equal(await out.blob.text(), "PK");
-  assert.equal(out.headers.get("X-Medsum-Missing-Originals"), "2");
+  assert.equal(out.headers.get("X-IntelliDocs-Missing-Originals"), "2");
 });
 
 test("a file name is never a path", () => {

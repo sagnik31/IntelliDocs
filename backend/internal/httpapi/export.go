@@ -25,7 +25,7 @@ const (
 // missingOriginalsHeader carries how many documents' originals couldn't be
 // read when the export was made: a count, never a name, so the app can say
 // the export is not complete.
-const missingOriginalsHeader = "X-Medsum-Missing-Originals"
+const missingOriginalsHeader = "X-IntelliDocs-Missing-Originals"
 
 // ----- GET /patients/{id}/export -----
 //
@@ -202,7 +202,7 @@ func (s *Server) sendExport(w http.ResponseWriter, what string, counts map[strin
 	h := w.Header()
 	h.Set("Content-Type", "application/zip")
 	// A generic name: the patient's or the folder's name stays inside the file.
-	h.Set("Content-Disposition", `attachment; filename="med-sum-export-`+now.Format("2006-01-02")+`.zip"`)
+	h.Set("Content-Disposition", `attachment; filename="intellidocs-export-`+now.Format("2006-01-02")+`.zip"`)
 	h.Set(missingOriginalsHeader, fmt.Sprint(counts["missing_files"]))
 	if err := s.writeExport(w, now, c); err != nil {
 		// Too late for a status: the zip is cut short, and a cut zip doesn't open.
@@ -235,12 +235,12 @@ func exportFailed(w http.ResponseWriter, what string, err error) {
 
 // patientReadme opens every patient export: what it holds, and what it no
 // longer has.
-const patientReadme = `Med-Sum export
+const patientReadme = `IntelliDocs export
 ==============
 
-This file holds one patient's records, saved from Med-Sum %s on %s.
+This file holds one patient's records, saved from IntelliDocs %s on %s.
 
-Once saved, it is outside Med-Sum: no audit log records who opens it,
+Once saved, it is outside IntelliDocs: no audit log records who opens it,
 and deleting the patient in the app does not delete it. Keep it where
 patient records may be kept, and delete it when it is no longer needed.
 
@@ -256,16 +256,16 @@ A document that has not been read, or could not be read, has only its
 original. A document marked "original_missing": true in documents.json
 had no readable original file when this was exported, so its folder has
 no original.*. Values a model read and no person checked are marked so on
-each page. Med-Sum is not a medical device.
+each page. IntelliDocs is not a medical device.
 `
 
 // caseReadme opens every folder export.
-const caseReadme = `Med-Sum export
+const caseReadme = `IntelliDocs export
 ==============
 
-This file holds one folder's documents, saved from Med-Sum %s on %s.
+This file holds one folder's documents, saved from IntelliDocs %s on %s.
 
-Once saved, it is outside Med-Sum: no audit log records who opens it,
+Once saved, it is outside IntelliDocs: no audit log records who opens it,
 and deleting the folder in the app does not delete it. Keep it where
 these records may be kept, and delete it when it is no longer needed.
 
@@ -281,7 +281,7 @@ A document that has not been read, or could not be read, has only its
 original. A document marked "original_missing": true in documents.json
 had no readable original file when this was exported, so its folder has
 no original.*. Values a model read and no person checked are marked so on
-each page. Med-Sum gives no tax, legal or financial advice.
+each page. IntelliDocs gives no tax, legal or financial advice.
 `
 
 // exportContents is what one zip holds: its README (a format with the

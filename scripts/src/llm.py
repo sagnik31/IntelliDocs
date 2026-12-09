@@ -144,7 +144,7 @@ _MODELS = {"primary": PRIMARY_MODEL, "fallback": FALLBACK_MODEL}
 # OpenAI-compatible server's base URL, resolves to a loopback address), the
 # provider is not a hosted one, and the model is one of the two configured
 # ones. Any other is treated as cloud, and so are names a cloud provider
-# uses, Ollama's cloud-hosted tags and any listed in MEDSUM_CLOUD_MODELS,
+# uses, Ollama's cloud-hosted tags and any listed in INTELLIDOCS_CLOUD_MODELS,
 # even when configured. See docs/adr/0005-local-models-with-fallback.md.
 CLOUD_MODEL_PREFIXES = ("gemini", "gpt-", "claude", "o1", "o3", "o4")
 CLOUD_TAG_SUFFIXES = ("-cloud", ":cloud")
@@ -181,7 +181,7 @@ def require_local_host(environ=os.environ) -> None:
     """
     Raise ModelHostError unless OLLAMA_HOST and both configured models are
     on this machine (checked at the service's start), or the deployment is
-    declared synthetic (MEDSUM_SYNTHETIC_DEPLOYMENT=1), when cloud models may
+    declared synthetic (INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1), when cloud models may
     serve it. A provider setting that can't be read is refused too.
     """
     if providers.synthetic_deployment(environ):
@@ -202,7 +202,7 @@ def require_local_host(environ=os.environ) -> None:
             )
 
 
-MODE_ENV = "MEDSUM_MODE"
+MODE_ENV = "INTELLIDOCS_MODE"
 DESKTOP = "desktop"
 # The desktop build runs exactly the two evaluated models, on the user's
 # own Ollama. See docs/adr/0014-desktop-release.md.
@@ -215,7 +215,7 @@ def desktop_mode(environ=os.environ) -> bool:
 
 def require_desktop_local(environ=os.environ, models=None) -> None:
     """
-    In desktop mode (MEDSUM_MODE=desktop), raise ModelHostError unless both
+    In desktop mode (INTELLIDOCS_MODE=desktop), raise ModelHostError unless both
     roles run their evaluated model on Ollama on this machine, whatever else
     the environment says: no other provider or base URL, no synthetic
     declaration (a desktop install holds the user's own documents), and
@@ -230,7 +230,7 @@ def require_desktop_local(environ=os.environ, models=None) -> None:
     if environ.get(providers.SYNTHETIC_DEPLOYMENT_ENV, "").strip():
         problems.append(f"{providers.SYNTHETIC_DEPLOYMENT_ENV} is set")
     for role in providers.ROLES:
-        prefix = f"MEDSUM_{role.upper()}_"
+        prefix = f"INTELLIDOCS_{role.upper()}_"
         if environ.get(prefix + "PROVIDER", "ollama").strip().lower() not in (
             "", "ollama",
         ):  # fmt: skip
@@ -251,7 +251,8 @@ def require_desktop_local(environ=os.environ, models=None) -> None:
 def is_cloud(model: str, environ=os.environ) -> bool:
     """Whether a model may run off this machine (anything but the local two)."""
     listed = {
-        m.strip().lower() for m in environ.get("MEDSUM_CLOUD_MODELS", "").split(",")
+        m.strip().lower()
+        for m in environ.get("INTELLIDOCS_CLOUD_MODELS", "").split(",")
     }
     name = model.strip().lower()
     local = {PRIMARY_MODEL.lower(), FALLBACK_MODEL.lower()}
@@ -275,7 +276,7 @@ def cloud_refusal(messages: list[dict]) -> str | None:
     Why these messages may not go to a cloud model, or None when they may:
     text and page images go only for documents known to be synthetic, either
     marked so for the call (an eval's documents) or because the deployment
-    declares every document synthetic (MEDSUM_SYNTHETIC_DEPLOYMENT=1). A
+    declares every document synthetic (INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1). A
     real document's text or page never goes.
     """
     if not (synthetic_only.get() or providers.synthetic_deployment()):

@@ -20,16 +20,16 @@ import (
 // docs/adr/0014-desktop-release.md (a notification when a document is
 // done).
 
-// AppID is the AppUserModelID of Med-Sum's Start menu shortcut
-// (packaging/windows/medsum.iss). Windows shows a desktop program's
+// AppID is the AppUserModelID of IntelliDocs's Start menu shortcut
+// (packaging/windows/intellidocs.iss). Windows shows a desktop program's
 // notifications only under the id of one of its shortcuts.
-const AppID = "MedSum.Desktop"
+const AppID = "IntelliDocs.Desktop"
 
 // URIScheme is the address a notification's click opens
-// (medsum:open?path=/insights/<id>); the installer registers it to start
-// medsum.exe, which passes the path to the running launcher as a second
+// (intellidocs:open?path=/insights/<id>); the installer registers it to start
+// intellidocs.exe, which passes the path to the running launcher as a second
 // start does.
-const URIScheme = "medsum"
+const URIScheme = "intellidocs"
 
 // NotifyEvery is how often the launcher asks for finished documents.
 const NotifyEvery = 5 * time.Second
@@ -107,7 +107,7 @@ func (n *Notifier) logf(format string, args ...any) {
 
 // Poll asks once and shows a notification when documents ended since the
 // last ask. The first ask only learns the time: documents that ended
-// before Med-Sum started are not announced.
+// before IntelliDocs started are not announced.
 func (n *Notifier) Poll(ctx context.Context) {
 	since := time.Time{}
 	if n.started {
@@ -201,7 +201,7 @@ func ToastFor(events []DocumentEvent) (Toast, bool) {
 	if c := counts["failed"]; c > 0 {
 		lines = append(lines, documents(c)+" couldn't be read. Try again from the document.")
 	}
-	t := Toast{Title: "Med-Sum: " + documents(len(events)) + " done", Text: strings.Join(lines, " ")}
+	t := Toast{Title: "IntelliDocs: " + documents(len(events)) + " done", Text: strings.Join(lines, " ")}
 	switch {
 	case len(events) == 1:
 		t.Path = "/insights/" + url.PathEscape(events[0].DocumentID)
@@ -218,9 +218,9 @@ func ClickURI(path string) string {
 	return URIScheme + ":open?path=" + url.QueryEscape(path)
 }
 
-// PathFromURI reads a notification's click (medsum:open?path=...) as a
+// PathFromURI reads a notification's click (intellidocs:open?path=...) as a
 // page of the app, through AppPath. ok is false for anything that isn't
-// one, so medsum.exe treats it as a bad argument.
+// one, so intellidocs.exe treats it as a bad argument.
 func PathFromURI(arg string) (string, bool) {
 	u, err := url.Parse(arg)
 	if err != nil || !strings.EqualFold(u.Scheme, URIScheme) || u.Opaque != "open" {

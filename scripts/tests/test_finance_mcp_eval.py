@@ -13,8 +13,8 @@ from domains.finance import chat as invoice_chat
 from evals import finance_mcp_eval, mcp_eval
 from evals.answer_score import Expected
 from evals.finance_chat_eval import Question
-from medsum_mcp import server as mcp_server
-from medsum_mcp.api import ApiClient, Credentials
+from intellidocs_mcp import server as mcp_server
+from intellidocs_mcp.api import ApiClient, Credentials
 from test_invoice_pack import key
 from test_mcp_eval import Script
 from test_mcp_server import EMAIL, FOLDER, INVOICE, PASSWORD, FakeApi, folder_scope
@@ -152,13 +152,13 @@ def test_the_report_gives_intervals_per_kind():
 # The command line
 # -------------------------------------------------------------------
 def test_the_pack_is_chosen_on_the_mcp_evals_command_line(capsys):
-    assert mcp_eval.main(["--pack", "finance"], environ={"MEDSUM_ENV": "dev"}) == 2
+    assert mcp_eval.main(["--pack", "finance"], environ={"INTELLIDOCS_ENV": "dev"}) == 2
     out = capsys.readouterr().out
     assert f"{len(finance_mcp_eval.build_questions())} questions" in out
-    assert mcp_eval.main(["--pack", "nope"], environ={"MEDSUM_ENV": "dev"}) == 2
+    assert mcp_eval.main(["--pack", "nope"], environ={"INTELLIDOCS_ENV": "dev"}) == 2
 
 
 @pytest.mark.parametrize("env", ["", "prod"])
 def test_it_runs_only_in_development(env, capsys):
-    assert finance_mcp_eval.main(["--live"], environ={"MEDSUM_ENV": env}) == 2
-    assert "MEDSUM_ENV=dev" in capsys.readouterr().err
+    assert finance_mcp_eval.main(["--live"], environ={"INTELLIDOCS_ENV": env}) == 2
+    assert "INTELLIDOCS_ENV=dev" in capsys.readouterr().err

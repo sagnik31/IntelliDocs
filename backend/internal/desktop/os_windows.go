@@ -164,7 +164,7 @@ func Open(target string) error {
 }
 
 // HoldMutex creates (or opens) a named mutex for this session and keeps
-// it until release: the installer's sign that Med-Sum is running.
+// it until release: the installer's sign that IntelliDocs is running.
 func HoldMutex(name string) (release func()) {
 	n, err := windows.UTF16PtrFromString(`Local\` + name)
 	if err != nil {
@@ -221,8 +221,8 @@ func ShowToast(appID string, t Toast) error {
 
 // StartInstaller runs an update's installer silently, on its own: not in
 // the launcher's job, so it outlives the launcher, which exits next. /UPDATE=1
-// makes it wait for the launcher to be gone and start Med-Sum again
-// (packaging/windows/medsum.iss). See docs/adr/0016-updates-from-the-app.md.
+// makes it wait for the launcher to be gone and start IntelliDocs again
+// (packaging/windows/intellidocs.iss). See docs/adr/0016-updates-from-the-app.md.
 func StartInstaller(path, logPath string) error {
 	c := exec.Command(path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE=1", "/LOG="+logPath)
 	c.SysProcAttr = sysProcAttr(true)

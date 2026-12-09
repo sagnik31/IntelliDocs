@@ -9,9 +9,9 @@ import (
 
 // keptVariables are the only variables of the user's environment a child
 // gets: what Windows programs need to run at all (the system folders, the
-// temp folder, the profile). Everything else, PATH, PYTHON*, PG*, MEDSUM_*,
+// temp folder, the profile). Everything else, PATH, PYTHON*, PG*, INTELLIDOCS_*,
 // OLLAMA_*, proxies, API keys, is dropped, and the launcher sets what each
-// child needs, so nothing on the machine can change how Med-Sum runs.
+// child needs, so nothing on the machine can change how IntelliDocs runs.
 // Compared ignoring case, as Windows does.
 var keptVariables = []string{
 	"SystemRoot", "SystemDrive", "windir", "ComSpec", "PATHEXT",

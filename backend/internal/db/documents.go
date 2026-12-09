@@ -271,7 +271,7 @@ WHERE d.id = $1 AND p.document_id = d.id AND p.org_id = $2 AND d.deleted_at IS N
 }
 
 // StoragePaths lists the stored file of every document, in every
-// organisation, for medsumctl's check for upload files no row names. It is
+// organisation, for intellidocsctl's check for upload files no row names. It is
 // an operator's check, run with the database owner's connection; no API
 // handler calls it.
 func (s *Store) StoragePaths(ctx context.Context) ([]string, error) {

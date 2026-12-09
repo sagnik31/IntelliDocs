@@ -1,6 +1,6 @@
 # Eval results: suite-vision
 
-Generated 2026-11-21T23:05:54+00:00 on dataset med-sum synthetic v2; stage vision (reading the pages only); models: `qwen3.5:4b`, `gemma4:e2b`.
+Generated 2026-11-21T23:05:54+00:00 on dataset intellidocs synthetic v2; stage vision (reading the pages only); models: `qwen3.5:4b`, `gemma4:e2b`.
 
 ## Model choice
 

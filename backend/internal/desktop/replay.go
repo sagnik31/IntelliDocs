@@ -9,35 +9,35 @@ import (
 
 // aiServiceEnv is the AI service's environment: the data folder's
 // database as the AI service's role, the internal token, desktop mode and
-// the user's local Ollama. The launcher's service and `medsum.exe replay`
+// the user's local Ollama. The launcher's service and `intellidocs.exe replay`
 // use the same.
 func aiServiceEnv(L Layout, environ []string, pg *Postgres, s Secrets, version, ollamaURL, worker string) []string {
 	return ChildEnv(environ, []string{L.AIDir()}, map[string]string{
-		"DATABASE_URL":        pg.URL(AIServiceRole, s.AIServicePassword, DatabaseName),
-		"INTERNAL_API_TOKEN":  s.InternalToken,
-		"MEDSUM_MODE":         "desktop",
-		"MEDSUM_RESOURCE_DIR": L.AIDir(),
-		"MEDSUM_LOG_FILE":     L.Log("ai-service.jsonl"),
-		"MEDSUM_CODE_VERSION": version,
-		"MEDSUM_WORKER":       worker,
+		"DATABASE_URL":             pg.URL(AIServiceRole, s.AIServicePassword, DatabaseName),
+		"INTERNAL_API_TOKEN":       s.InternalToken,
+		"INTELLIDOCS_MODE":         "desktop",
+		"INTELLIDOCS_RESOURCE_DIR": L.AIDir(),
+		"INTELLIDOCS_LOG_FILE":     L.Log("ai-service.jsonl"),
+		"INTELLIDOCS_CODE_VERSION": version,
+		"INTELLIDOCS_WORKER":       worker,
 		// Local Ollama only, whatever the user's environment says; the
 		// service refuses to start in desktop mode otherwise. Never
-		// MEDSUM_SYNTHETIC_DEPLOYMENT: these are the user's own documents.
-		"OLLAMA_HOST":              ollamaURL,
-		"MEDSUM_PRIMARY_PROVIDER":  "ollama",
-		"MEDSUM_FALLBACK_PROVIDER": "ollama",
-		"PYTHONUTF8":               "1",
-		"PYTHONIOENCODING":         "utf-8",
+		// INTELLIDOCS_SYNTHETIC_DEPLOYMENT: these are the user's own documents.
+		"OLLAMA_HOST":                   ollamaURL,
+		"INTELLIDOCS_PRIMARY_PROVIDER":  "ollama",
+		"INTELLIDOCS_FALLBACK_PROVIDER": "ollama",
+		"PYTHONUTF8":                    "1",
+		"PYTHONIOENCODING":              "utf-8",
 	})
 }
 
-// ErrNotSetUp means the data folder has no Med-Sum database to replay from.
-var ErrNotSetUp = errors.New("Med-Sum has not been set up in this data folder")
+// ErrNotSetUp means the data folder has no IntelliDocs database to replay from.
+var ErrNotSetUp = errors.New("IntelliDocs has not been set up in this data folder")
 
-// ReplayCmd is `medsum.exe replay <step_id>`: the bundled AI service's
+// ReplayCmd is `intellidocs.exe replay <step_id>`: the bundled AI service's
 // replay of a stored step (the same code as `python -m pipeline.replay`),
 // against the data folder's database, so no Python, packages or checkout
-// are needed. Med-Sum must be running, for its database. It prints the
+// are needed. IntelliDocs must be running, for its database. It prints the
 // comparison, document content included, to the console it was started
 // from, and writes nothing to the database. Unlike the trace screen's
 // Replay button it doesn't wait for the worker's turn: it is the

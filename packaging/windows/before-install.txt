@@ -1,4 +1,4 @@
-Med-Sum is a research demo. It is not a medical device and has not been
+IntelliDocs is a research demo. It is not a medical device and has not been
 evaluated for clinical use. A document its checks flag waits for a person
 to review it and sign it off. A document that passes every check is shown
 as done but read by no person: the checks can miss a wrong value, so check
@@ -8,12 +8,12 @@ What it needs on this computer:
 
   * Windows 10 or 11, 64-bit, with about 3 GB free for the program and its
     data (more as you add documents), and 16 GB of memory for the models.
-  * Ollama (https://ollama.com), installed and signed in as you. Med-Sum
+  * Ollama (https://ollama.com), installed and signed in as you. IntelliDocs
     uses two models through it, qwen3.5:4b and gemma4:e2b. If they are
-    missing, Med-Sum offers to download them when you click Download; it
+    missing, IntelliDocs offers to download them when you click Download; it
     never downloads them on its own.
 
 Where your data goes: everything stays on this computer, in
-%LOCALAPPDATA%\Med-Sum (documents, the database, backups and logs). Med-Sum
+%LOCALAPPDATA%\IntelliDocs (documents, the database, backups and logs). IntelliDocs
 only talks to Ollama on this computer; it refuses an Ollama elsewhere.
 Uninstalling keeps that folder unless you ask for it to be deleted.

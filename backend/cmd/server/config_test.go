@@ -121,21 +121,21 @@ func TestTheStaticDirAndAllowedHosts(t *testing.T) {
 }
 
 func TestDesktopModeNeedsItsOwnerAndHosts(t *testing.T) {
-	env := map[string]string{"DATABASE_URL": "postgres://x", "INTERNAL_API_TOKEN": goodToken, "MEDSUM_MODE": "desktop"}
+	env := map[string]string{"DATABASE_URL": "postgres://x", "INTERNAL_API_TOKEN": goodToken, "INTELLIDOCS_MODE": "desktop"}
 	_, err := loadConfig(envOf(env))
-	if err == nil || !strings.Contains(err.Error(), "MEDSUM_DESKTOP_OWNER") || !strings.Contains(err.Error(), "ALLOWED_HOSTS") {
+	if err == nil || !strings.Contains(err.Error(), "INTELLIDOCS_DESKTOP_OWNER") || !strings.Contains(err.Error(), "ALLOWED_HOSTS") {
 		t.Errorf("err = %v", err)
 	}
-	env["MEDSUM_DESKTOP_OWNER"] = "Owner@Desktop.med-sum.test"
+	env["INTELLIDOCS_DESKTOP_OWNER"] = "Owner@Desktop.intellidocs.test"
 	env["ALLOWED_HOSTS"] = "127.0.0.1:58080"
-	env["MEDSUM_DATA_DIR"] = `C:\data`
-	env["MEDSUM_CODE_VERSION"] = "v0.1.0"
+	env["INTELLIDOCS_DATA_DIR"] = `C:\data`
+	env["INTELLIDOCS_CODE_VERSION"] = "v0.1.0"
 	c, err := loadConfig(envOf(env))
-	if err != nil || c.mode != httpapi.ModeDesktop || c.desktopOwner != "owner@desktop.med-sum.test" || c.dataDir != `C:\data` || c.version != "v0.1.0" {
+	if err != nil || c.mode != httpapi.ModeDesktop || c.desktopOwner != "owner@desktop.intellidocs.test" || c.dataDir != `C:\data` || c.version != "v0.1.0" {
 		t.Errorf("config = %+v, %v", c, err)
 	}
-	env["MEDSUM_MODE"] = "kiosk"
-	if _, err := loadConfig(envOf(env)); err == nil || !strings.Contains(err.Error(), "MEDSUM_MODE") {
+	env["INTELLIDOCS_MODE"] = "kiosk"
+	if _, err := loadConfig(envOf(env)); err == nil || !strings.Contains(err.Error(), "INTELLIDOCS_MODE") {
 		t.Errorf("an unknown mode: %v", err)
 	}
 }

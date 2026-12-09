@@ -21,8 +21,8 @@ and request threads share it. Log events model_disabled, model_probe and
 model_restored carry only the model, its role, the failure count, the
 cool-down and the error type.
 
-    MEDSUM_BREAKER_FAILURES     consecutive failures that open it (3)
-    MEDSUM_BREAKER_COOLDOWN_S   seconds it stays open (900)
+    INTELLIDOCS_BREAKER_FAILURES     consecutive failures that open it (3)
+    INTELLIDOCS_BREAKER_COOLDOWN_S   seconds it stays open (900)
 """
 
 import logging
@@ -33,8 +33,8 @@ from dataclasses import dataclass
 
 logger = logging.getLogger("model_health")
 
-FAILURES = int(os.environ.get("MEDSUM_BREAKER_FAILURES", "3"))
-COOLDOWN_S = float(os.environ.get("MEDSUM_BREAKER_COOLDOWN_S", "900"))
+FAILURES = int(os.environ.get("INTELLIDOCS_BREAKER_FAILURES", "3"))
+COOLDOWN_S = float(os.environ.get("INTELLIDOCS_BREAKER_COOLDOWN_S", "900"))
 
 CLOSED, OPEN, HALF_OPEN = "closed", "open", "half_open"
 

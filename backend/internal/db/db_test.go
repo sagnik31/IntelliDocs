@@ -1,10 +1,10 @@
 package db
 
-// Tests against a throwaway database (med_sum_test_go), created from the
+// Tests against a throwaway database (intellidocs_test_go), created from the
 // schema files before the tests and dropped after. They are skipped when
-// Postgres or psql is unavailable; MEDSUM_REQUIRE_DB=1 makes that a failure.
-// The admin connection comes from MEDSUM_TEST_ADMIN_URL (default: the local
-// postgres database); med_sum itself is never touched.
+// Postgres or psql is unavailable; INTELLIDOCS_REQUIRE_DB=1 makes that a failure.
+// The admin connection comes from INTELLIDOCS_TEST_ADMIN_URL (default: the local
+// postgres database); intellidocs itself is never touched.
 
 import (
 	"context"
@@ -26,7 +26,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const testDBName = "med_sum_test_go"
+const testDBName = "intellidocs_test_go"
 
 var (
 	testStore   *Store
@@ -37,7 +37,7 @@ var (
 func TestMain(m *testing.M) {
 	cleanup, err := setupTestDB()
 	if err != nil {
-		if os.Getenv("MEDSUM_REQUIRE_DB") == "1" {
+		if os.Getenv("INTELLIDOCS_REQUIRE_DB") == "1" {
 			fmt.Fprintln(os.Stderr, "database tests required:", err)
 			os.Exit(1)
 		}
@@ -55,7 +55,7 @@ func setupTestDB() (func(), error) {
 	if err != nil {
 		return nil, fmt.Errorf("psql is not on PATH")
 	}
-	adminURL := os.Getenv("MEDSUM_TEST_ADMIN_URL")
+	adminURL := os.Getenv("INTELLIDOCS_TEST_ADMIN_URL")
 	if adminURL == "" {
 		adminURL = "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
 	}

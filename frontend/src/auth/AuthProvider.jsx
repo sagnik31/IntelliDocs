@@ -16,7 +16,7 @@ const SIGNED_OUT = { status: "out", user: null };
 
 // Tells the browser's other tabs, which share the session cookie, that the
 // login changed: "in" or "out".
-const CHANNEL = "medsum-auth";
+const CHANNEL = "intellidocs-auth";
 
 // The same account again keeps the same object, so nothing reloads.
 function signedIn(prev, user) {

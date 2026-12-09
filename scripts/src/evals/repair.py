@@ -14,7 +14,7 @@ parts, and validate's error findings. Then the graph's own repair and
 validate nodes run under its own routing, with the model as the primary,
 until the validators find no error or the model's attempts are used (the
 first parse plus two repairs). The fallback is not run: the comparison
-is of one model's repairs. MEDSUM_REPAIR is set per variant.
+is of one model's repairs. INTELLIDOCS_REPAIR is set per variant.
 
 Per model and variant the report gives: cases repaired (no error left,
 with a Wilson interval), repairs per case, model calls, tokens and seconds
@@ -201,9 +201,9 @@ def _as_primary(model: str, variant: str):
         llm._client,
         nodes.today,
     )
-    saved_env = os.environ.get("MEDSUM_REPAIR")
+    saved_env = os.environ.get("INTELLIDOCS_REPAIR")
     llm._MODELS.update({"primary": model, "fallback": other})
-    os.environ["MEDSUM_REPAIR"] = variant
+    os.environ["INTELLIDOCS_REPAIR"] = variant
     nodes.today = lambda: TODAY
     try:
         yield
@@ -212,9 +212,9 @@ def _as_primary(model: str, variant: str):
         llm._MODELS.update(saved_models)
         llm._client, nodes.today = saved_client, saved_today
         if saved_env is None:
-            os.environ.pop("MEDSUM_REPAIR", None)
+            os.environ.pop("INTELLIDOCS_REPAIR", None)
         else:
-            os.environ["MEDSUM_REPAIR"] = saved_env
+            os.environ["INTELLIDOCS_REPAIR"] = saved_env
         model_health.reset()
 
 

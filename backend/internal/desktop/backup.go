@@ -33,7 +33,7 @@ import (
 const (
 	manualPrefix = "manual-"
 	manifestName = "backup.json"
-	dumpName     = "med_sum.dump"
+	dumpName     = "intellidocs.dump"
 	// BackupFormat is the manifest's format; a restore refuses another.
 	BackupFormat = 1
 )
@@ -55,9 +55,9 @@ type BackupInfo struct {
 // backupDB is what a backup and a restore need from the database beyond
 // the PostgreSQL programs; the tests fake it.
 type backupDB interface {
-	// SchemaVersion is the newest migration applied to med_sum.
+	// SchemaVersion is the newest migration applied to intellidocs.
 	SchemaVersion(ctx context.Context) (int, error)
-	// Recreate ends every session on med_sum, drops it and creates it empty.
+	// Recreate ends every session on intellidocs, drops it and creates it empty.
 	Recreate(ctx context.Context) error
 	// Prepare brings a restored database to this build: pending
 	// migrations, the roles and their passwords, the owner account.
@@ -65,7 +65,7 @@ type backupDB interface {
 	// RebaseUploads points documents stored under another folder at the
 	// file of the same name in root, when it is there (db.RebaseUploads).
 	RebaseUploads(ctx context.Context, root string) (int, error)
-	// Empty reports whether med_sum has no tables at all: left so by a
+	// Empty reports whether intellidocs has no tables at all: left so by a
 	// crash between emptying it and restoring into it.
 	Empty(ctx context.Context) (bool, error)
 }
@@ -353,7 +353,7 @@ func (l *Launcher) CheckRestore(ctx context.Context, name string) (BackupInfo, e
 		return info, err
 	}
 	if info.SchemaVersion > latest {
-		return info, fmt.Errorf("that backup is from a newer Med-Sum (%s): install that release or a newer one to restore it", info.AppVersion)
+		return info, fmt.Errorf("that backup is from a newer IntelliDocs (%s): install that release or a newer one to restore it", info.AppVersion)
 	}
 	return info, nil
 }
@@ -423,7 +423,7 @@ func (l *Launcher) Restore(ctx context.Context, name string) error {
 	}
 	l.logf("restored %s", name)
 	if err := l.startServices(); err != nil {
-		l.endOp("The backup was restored, but Med-Sum didn't start again: see above.")
+		l.endOp("The backup was restored, but IntelliDocs didn't start again: see above.")
 		return l.fail(err)
 	}
 	if before.Name == "" {

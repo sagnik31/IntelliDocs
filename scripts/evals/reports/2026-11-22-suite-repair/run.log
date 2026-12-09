@@ -63,4 +63,4 @@ gemma4:e2b/tools/d13-range_bound-1: 73 s, repaired; 2 units left, about 5 min le
 gemma4:e2b/tools/d14-strength_shift-1: 68 s, repaired; 1 units left, about 2 min left
 gemma4:e2b/tools/d16-values_swapped-1: 51 s, repaired; 0 units left
 gemma4:e2b tools: 13/15 repaired
-wrote D:\Project\med-sum\scripts\evals\reports\2026-11-22-suite-repair\report.json and D:\Project\med-sum\scripts\evals\reports\2026-11-22-suite-repair\report.md
+wrote <repo>\scripts\evals\reports\2026-11-22-suite-repair\report.json and <repo>\scripts\evals\reports\2026-11-22-suite-repair\report.md

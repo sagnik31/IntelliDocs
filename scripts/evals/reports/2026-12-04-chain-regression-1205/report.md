@@ -1,6 +1,6 @@
 # Eval results: chain-regression-1205
 
-Generated 2026-12-04T20:24:51+00:00 on dataset med-sum synthetic v2; stage e2e (the whole pipeline); models: `qwen3.5:4b`.
+Generated 2026-12-04T20:24:51+00:00 on dataset intellidocs synthetic v2; stage e2e (the whole pipeline); models: `qwen3.5:4b`.
 
 Tier regression; reusing unchanged requests.
 Model calls (reused: answered from an earlier recording of the same request; their recorded time counts in the document's time): `qwen3.5:4b` 0 live, 110 reused.

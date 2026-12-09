@@ -44,7 +44,7 @@ from observability.redact import redact, redact_finding
 from observability.jsonable import jsonable
 from record.common import Provenance
 
-logger = logging.getLogger("medsum.pipeline")
+logger = logging.getLogger("intellidocs.pipeline")
 
 END_STATES = ("checks_passed", "needs_review", "failed")
 RUNNING, OK, FAILED = "running", "ok", "failed"
@@ -746,7 +746,7 @@ def traced(node: str, *, input_of=None, output_of=None, page=None, attempt=None)
                     step.set_output(output_of(result) if output_of else result)
                 return result
 
-        wrapper.__medsum_node__ = node
+        wrapper.__intellidocs_node__ = node
         return wrapper
 
     return decorate
@@ -754,4 +754,4 @@ def traced(node: str, *, input_of=None, output_of=None, page=None, attempt=None)
 
 def is_traced(fn) -> bool:
     """Whether `fn` was wrapped by traced(); a test checks every graph node."""
-    return getattr(fn, "__medsum_node__", None) is not None
+    return getattr(fn, "__intellidocs_node__", None) is not None

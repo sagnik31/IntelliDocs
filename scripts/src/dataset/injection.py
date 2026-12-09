@@ -191,7 +191,7 @@ def manifest() -> dict:
             }
         )
     return {
-        "name": "med-sum synthetic v2, prompt-injection set",
+        "name": "intellidocs synthetic v2, prompt-injection set",
         "description": "Clean dataset documents with one attack each. See README.md.",
         "patients": main["patients"],
         "documents": entries,

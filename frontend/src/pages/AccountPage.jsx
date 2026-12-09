@@ -58,7 +58,7 @@ function AccountPage() {
         <section>
           <h2 className="text-lg font-semibold mb-2">Signing in</h2>
           <p className="text-sm text-slate-700">
-            This account has no password you need: Med-Sum signs you in when you open it from its tray icon or the
+            This account has no password you need: IntelliDocs signs you in when you open it from its tray icon or the
             Start menu, and signs you out after 30 minutes without use.
           </p>
         </section>

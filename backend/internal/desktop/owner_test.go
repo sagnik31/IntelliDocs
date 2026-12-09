@@ -1,10 +1,10 @@
 package desktop
 
 // The owner tests run against a throwaway database
-// (med_sum_test_go_owner_*) made from db/schema.sql on the admin
-// connection from MEDSUM_TEST_ADMIN_URL (default: the local postgres
+// (intellidocs_test_go_owner_*) made from db/schema.sql on the admin
+// connection from INTELLIDOCS_TEST_ADMIN_URL (default: the local postgres
 // database). They are skipped when Postgres or psql is unavailable;
-// MEDSUM_REQUIRE_DB=1 makes that a failure.
+// INTELLIDOCS_REQUIRE_DB=1 makes that a failure.
 
 import (
 	"context"
@@ -27,7 +27,7 @@ import (
 func ownerTestStore(t *testing.T) *db.Store {
 	t.Helper()
 	skip := func(why string, err error) {
-		if os.Getenv("MEDSUM_REQUIRE_DB") == "1" {
+		if os.Getenv("INTELLIDOCS_REQUIRE_DB") == "1" {
 			t.Fatalf("database tests required: %s: %v", why, err)
 		}
 		t.Skipf("%s: %v", why, err)
@@ -36,7 +36,7 @@ func ownerTestStore(t *testing.T) *db.Store {
 	if err != nil {
 		skip("psql is not on PATH", err)
 	}
-	adminURL := os.Getenv("MEDSUM_TEST_ADMIN_URL")
+	adminURL := os.Getenv("INTELLIDOCS_TEST_ADMIN_URL")
 	if adminURL == "" {
 		adminURL = "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
 	}
@@ -48,7 +48,7 @@ func ownerTestStore(t *testing.T) *db.Store {
 	}
 	b := make([]byte, 4)
 	_, _ = rand.Read(b)
-	name := "med_sum_test_go_owner_" + hex.EncodeToString(b)
+	name := "intellidocs_test_go_owner_" + hex.EncodeToString(b)
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
 		admin.Close(context.Background())
 		t.Fatal(err)

@@ -103,7 +103,7 @@ def test_patients_list_only_record_fields():
         assert set(patient) == {"key", "name", "sex", "date_of_birth", "mrn"}
     readme = (DATASET / "README.md").read_text(encoding="utf-8")
     assert "phone" not in readme.lower()
-    assert "@med-sum.test" not in readme
+    assert "@intellidocs.test" not in readme
     for patient in MANIFEST["patients"]:
         assert f"| {patient['mrn']} |" in readme
 

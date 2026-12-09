@@ -14,8 +14,8 @@ from mcp import Client
 import llm
 from evals import mcp_eval
 from evals.mcp_eval import Question, Session, score
-from medsum_mcp import server as mcp_server
-from medsum_mcp.api import ApiClient, Credentials
+from intellidocs_mcp import server as mcp_server
+from intellidocs_mcp.api import ApiClient, Credentials
 from test_mcp_server import DOC, EMAIL, PASSWORD, PATIENT, FakeApi
 from test_review import flagged_record
 
@@ -265,19 +265,19 @@ def test_tool_arguments_sent_as_json_text_are_read():
 # The command line
 # -------------------------------------------------------------------
 def test_without_live_it_only_counts_the_questions(capsys):
-    assert mcp_eval.main([], environ={"MEDSUM_ENV": "dev"}) == 2
+    assert mcp_eval.main([], environ={"INTELLIDOCS_ENV": "dev"}) == 2
     assert "pass --live" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("env", ["", "prod"])
 def test_it_runs_only_in_development(env, capsys):
-    assert mcp_eval.main(["--live"], environ={"MEDSUM_ENV": env}) == 2
-    assert "MEDSUM_ENV=dev" in capsys.readouterr().err
+    assert mcp_eval.main(["--live"], environ={"INTELLIDOCS_ENV": env}) == 2
+    assert "INTELLIDOCS_ENV=dev" in capsys.readouterr().err
 
 
 def test_the_server_is_started_from_the_source_directory():
-    params = mcp_eval.server_parameters({"MEDSUM_ENV": "dev"})
-    assert params.args == ["-m", "medsum_mcp"] and params.cwd.endswith("src")
+    params = mcp_eval.server_parameters({"INTELLIDOCS_ENV": "dev"})
+    assert params.args == ["-m", "intellidocs_mcp"] and params.cwd.endswith("src")
 
 
 # -------------------------------------------------------------------
@@ -319,7 +319,7 @@ def test_a_killed_mcp_run_resumes_from_the_next_question(
         return out
 
     monkeypatch.setattr(mcp_eval, "run_all", fake_run_all)
-    env = {"MEDSUM_ENV": "dev"}
+    env = {"INTELLIDOCS_ENV": "dev"}
     args = ["--live", "--split", "test", "--out", str(tmp_path / "out")]
     with pytest.raises(Killed):
         mcp_eval.main([*args, "--label", "m1"], environ=env)

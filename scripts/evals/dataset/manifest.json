@@ -1,5 +1,5 @@
 {
-  "name": "med-sum synthetic v2",
+  "name": "intellidocs synthetic v2",
   "description": "Fictional patients and documents for the extraction pipeline and its evals. See README.md.",
   "patients": [
     {

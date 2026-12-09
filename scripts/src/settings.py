@@ -5,16 +5,16 @@ databases are. Every module reads them from here, never from os.environ.
 - DATABASE_URL: the service's database (the same variable as the Go
   backend). Outside development it should connect as the least-privilege
   role in db/ai_service_role.sql, not as a superuser.
-- MEDSUM_EVAL_ADMIN_URL: a server connection for the eval runner, which
+- INTELLIDOCS_EVAL_ADMIN_URL: a server connection for the eval runner, which
   creates and drops its own throwaway database there. Only the eval runner
   needs it.
 - INTERNAL_API_TOKEN: the secret the Go backend sends on /internal/*
   calls. Required everywhere, development included (each service reads it
   from its untracked .env.local), and at least MIN_TOKEN_LENGTH characters,
   so the service never starts with a guessable token.
-- MEDSUM_ENV: "dev" on a developer's machine. Only then may a missing URL
+- INTELLIDOCS_ENV: "dev" on a developer's machine. Only then may a missing URL
   fall back to the local development database (DEV_DATABASE_URL,
-  DEV_ADMIN_URL). Anything else, including no MEDSUM_ENV at all, fails
+  DEV_ADMIN_URL). Anything else, including no INTELLIDOCS_ENV at all, fails
   closed: a missing URL is an error, raised when the service starts
   (insights_service's lifespan calls load()) rather than at the first query.
 
@@ -27,7 +27,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 DEV = "dev"
-DEV_DATABASE_URL = "postgres://postgres:postgres@localhost:5432/med_sum?sslmode=disable"
+DEV_DATABASE_URL = (
+    "postgres://postgres:postgres@localhost:5432/intellidocs?sslmode=disable"
+)
 DEV_ADMIN_URL = "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
 
 
@@ -41,7 +43,7 @@ class SettingsError(RuntimeError):
 
 @dataclass(frozen=True)
 class Settings:
-    env: str  # MEDSUM_ENV, "" when unset
+    env: str  # INTELLIDOCS_ENV, "" when unset
     database_url: str
     internal_api_token: str = field(repr=False)
 
@@ -51,7 +53,7 @@ class Settings:
 
 
 def _env(environ: Mapping[str, str]) -> str:
-    return environ.get("MEDSUM_ENV", "").strip()
+    return environ.get("INTELLIDOCS_ENV", "").strip()
 
 
 def _required(environ: Mapping[str, str], name: str, dev_default: str) -> str:
@@ -61,23 +63,23 @@ def _required(environ: Mapping[str, str], name: str, dev_default: str) -> str:
     if _env(environ) == DEV:
         return dev_default
     raise SettingsError(
-        f"{name} is not set. It is required unless MEDSUM_ENV=dev, which"
+        f"{name} is not set. It is required unless INTELLIDOCS_ENV=dev, which"
         " falls back to the local development database."
     )
 
 
 def database_url(environ: Mapping[str, str] | None = None) -> str:
-    """DATABASE_URL, or the local development database under MEDSUM_ENV=dev."""
+    """DATABASE_URL, or the local development database under INTELLIDOCS_ENV=dev."""
     return _required(
         os.environ if environ is None else environ, "DATABASE_URL", DEV_DATABASE_URL
     )
 
 
 def eval_admin_url(environ: Mapping[str, str] | None = None) -> str:
-    """MEDSUM_EVAL_ADMIN_URL, or the local server under MEDSUM_ENV=dev."""
+    """INTELLIDOCS_EVAL_ADMIN_URL, or the local server under INTELLIDOCS_ENV=dev."""
     return _required(
         os.environ if environ is None else environ,
-        "MEDSUM_EVAL_ADMIN_URL",
+        "INTELLIDOCS_EVAL_ADMIN_URL",
         DEV_ADMIN_URL,
     )
 

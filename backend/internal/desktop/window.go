@@ -13,7 +13,7 @@ import (
 // (package desktop/webview); where WebView2 can't run, BrowserWindow opens
 // the default browser instead, as the first release did. The launcher's
 // tests use a fake. See docs/adr/0014-desktop-release.md: the app opens in
-// a window of its own, and closing it leaves Med-Sum running in the tray.
+// a window of its own, and closing it leaves IntelliDocs running in the tray.
 type Window interface {
 	// Navigate shows url in the window and brings the window forward.
 	Navigate(url string)
@@ -44,17 +44,17 @@ func (BrowserWindow) Close()      {}
 // signs the window in again and shows the path that follows it. A page
 // can't mint a launch token itself, since that route takes the internal
 // token.
-const SignInMessage = "medsum:sign-in"
+const SignInMessage = "intellidocs:sign-in"
 
 // StatusMessage is what the app's page posts to show the launcher's status
 // page (backups, models, Quit), whose address and key only the launcher
 // knows.
-const StatusMessage = "medsum:status"
+const StatusMessage = "intellidocs:status"
 
 // UpdatesMessage is what Settings' Check for updates posts: the launcher
 // checks for an update and shows the status page's Updates section
 // (docs/adr/0016-updates-from-the-app.md).
-const UpdatesMessage = "medsum:updates"
+const UpdatesMessage = "intellidocs:updates"
 
 // Shell decides what the window shows: the app signed in, or the
 // launcher's status page.
@@ -102,7 +102,7 @@ func (s *Shell) OpenApp(ctx context.Context, path string) {
 // OpenStatus shows the launcher's status page.
 func (s *Shell) OpenStatus() { s.navigate(s.StatusURL()) }
 
-// Bring answers a second start of Med-Sum, or a notification's click:
+// Bring answers a second start of IntelliDocs, or a notification's click:
 // with a path it shows that page, signed in; without one it brings the
 // window forward as it is, or opens the app when there is nothing to
 // raise.

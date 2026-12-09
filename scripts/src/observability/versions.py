@@ -3,7 +3,7 @@ What a pipeline run was made with, stored on its pipeline_runs row so a
 result can be traced to the code and database that produced it:
 
 - code_version(): the git commit the code is at, and whether the working
-  tree had changes. MEDSUM_CODE_VERSION overrides it where there is no git
+  tree had changes. INTELLIDOCS_CODE_VERSION overrides it where there is no git
   checkout (a container image, say); unknown is None, never a guess.
 - output_schema_hash(): a SHA-256 of the JSON schemas the pipeline sends
   as the models' structured output (the classifier's and each parse's).
@@ -22,7 +22,7 @@ import os
 import subprocess
 from pathlib import Path
 
-CODE_VERSION_ENV = "MEDSUM_CODE_VERSION"
+CODE_VERSION_ENV = "INTELLIDOCS_CODE_VERSION"
 _SRC_DIR = Path(__file__).resolve().parent.parent
 
 SCHEMA_QUERY = """

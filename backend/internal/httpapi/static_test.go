@@ -18,7 +18,7 @@ func builtApp(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	files := map[string]string{
-		"index.html":         "<!doctype html><title>Med-Sum</title><div id=root></div>",
+		"index.html":         "<!doctype html><title>IntelliDocs</title><div id=root></div>",
 		"assets/app-1a2b.js": "console.log(1)",
 		"favicon.svg":        "<svg/>",
 	}

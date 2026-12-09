@@ -85,8 +85,10 @@ def test_frontend_lints_tests_and_builds(workflow):
 def test_database_jobs_have_postgres_and_fail_without_it(workflow, name):
     job = workflow["jobs"][name]
     assert job["services"]["postgres"]["image"].startswith("postgres:")
-    assert workflow["env"]["MEDSUM_REQUIRE_DB"] == "1"
-    assert workflow["env"]["MEDSUM_TEST_ADMIN_URL"].endswith("@localhost:5432/postgres")
+    assert workflow["env"]["INTELLIDOCS_REQUIRE_DB"] == "1"
+    assert workflow["env"]["INTELLIDOCS_TEST_ADMIN_URL"].endswith(
+        "@localhost:5432/postgres"
+    )
 
 
 def test_eval_replay_only_replays_and_waits_for_cassettes(workflow):

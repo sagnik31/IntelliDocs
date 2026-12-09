@@ -353,7 +353,7 @@ def test_the_overview_prompt_says_quoted_facts_are_data():
 
 
 def test_the_mcp_server_tells_its_client_tool_results_are_data():
-    from medsum_mcp.tools import INSTRUCTIONS
+    from intellidocs_mcp.tools import INSTRUCTIONS
 
     assert BOUNDARY in INSTRUCTIONS
 

@@ -41,14 +41,14 @@ def line_with(log, event: str) -> dict:
 # Start-up
 # -------------------------------------------------------------------
 # The app needs a database URL to start; without the worker it never connects.
-UNUSED_URL = "postgres://medsum_ai@localhost:5432/unused"
+UNUSED_URL = "postgres://intellidocs_ai@localhost:5432/unused"
 TOKEN = "t" * 32
 
 
 def test_starting_the_app_sends_json_lines_to_the_log_file(
     tmp_path, monkeypatch, root_logger
 ):
-    log_file = tmp_path / "logs" / "medsum.jsonl"
+    log_file = tmp_path / "logs" / "intellidocs.jsonl"
     monkeypatch.setattr(config, "LOG_FILE", str(log_file))
     monkeypatch.setattr(service, "INTERNAL_API_TOKEN", "")
     monkeypatch.setenv("DATABASE_URL", UNUSED_URL)
@@ -61,14 +61,14 @@ def test_starting_the_app_sends_json_lines_to_the_log_file(
 
     entries = [json.loads(s) for s in log_file.read_text("utf-8").splitlines()]
     assert [e["event"] for e in entries] == ["service_started"]
-    assert entries[0]["logger"] == "medsum.service"
-    assert any(getattr(h, "_medsum_json", False) for h in root_logger.handlers)
+    assert entries[0]["logger"] == "intellidocs.service"
+    assert any(getattr(h, "_intellidocs_json", False) for h in root_logger.handlers)
 
 
 def test_the_token_is_never_logged_at_start_up(
     tmp_path, monkeypatch, root_logger, json_log
 ):
-    monkeypatch.setattr(config, "LOG_FILE", str(tmp_path / "medsum.jsonl"))
+    monkeypatch.setattr(config, "LOG_FILE", str(tmp_path / "intellidocs.jsonl"))
     monkeypatch.setattr(service, "INTERNAL_API_TOKEN", "")
     monkeypatch.setenv("DATABASE_URL", UNUSED_URL)
     monkeypatch.setenv("INTERNAL_API_TOKEN", TOKEN)
@@ -81,7 +81,7 @@ def test_the_token_is_never_logged_at_start_up(
 
 def test_importing_the_service_configures_no_logging(root_logger):
     # Tests and scripts import it; only a started app writes the log file.
-    assert not any(getattr(h, "_medsum_json", False) for h in root_logger.handlers)
+    assert not any(getattr(h, "_intellidocs_json", False) for h in root_logger.handlers)
 
 
 # -------------------------------------------------------------------

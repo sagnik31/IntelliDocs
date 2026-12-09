@@ -42,14 +42,18 @@ def test_a_resume_names_what_changed(tmp_path):
     "environ, words",
     [
         ({"OLLAMA_HOST": "http://10.0.0.9:11434"}, "model providers"),
-        ({"MEDSUM_PRIMARY_EXTRA_BODY": '{"top_k": 5}'}, "model providers"),
-        ({"MEDSUM_PRIMARY_RPM": "7"}, "model providers"),
+        ({"INTELLIDOCS_PRIMARY_EXTRA_BODY": '{"top_k": 5}'}, "model providers"),
+        ({"INTELLIDOCS_PRIMARY_RPM": "7"}, "model providers"),
     ],
 )
 def test_a_changed_provider_or_its_settings_refuses_a_resume(
     tmp_path, monkeypatch, environ, words
 ):
-    for name in ("OLLAMA_HOST", "MEDSUM_PRIMARY_EXTRA_BODY", "MEDSUM_PRIMARY_RPM"):
+    for name in (
+        "OLLAMA_HOST",
+        "INTELLIDOCS_PRIMARY_EXTRA_BODY",
+        "INTELLIDOCS_PRIMARY_RPM",
+    ):
         monkeypatch.delenv(name, raising=False)
     p = progress.Progress.open("x", run(), resume=False, root=tmp_path)
     p.save("m/d01", {"from": "old provider"}, seconds=1, end="verified")

@@ -4,7 +4,7 @@
 // button asks the AI service to run it in the worker's turn, one at a time
 // and never beside a document, and shows the comparison beside the step;
 // nothing is written to the database. The command is still shown, to copy
-// and run from scripts/src (the installed app has `medsum.exe replay
+// and run from scripts/src (the installed app has `intellidocs.exe replay
 // <step_id>`). Admins' run pages pass no documentId and show only the
 // command. See docs/adr/0006-durable-traceable-runs.md.
 import React, { useEffect, useState } from "react";

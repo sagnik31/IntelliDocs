@@ -4,7 +4,7 @@
   "label": "chain-regression-1205",
   "value_recall_gate": null,
   "generated_at": "2026-12-04T20:24:51+00:00",
-  "dataset": "med-sum synthetic v2",
+  "dataset": "intellidocs synthetic v2",
   "choice": {
     "model": null,
     "reason": "no model passes the safety gate",

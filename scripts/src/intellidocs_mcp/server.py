@@ -1,14 +1,14 @@
 """
-The stdio MCP server: lists the tools of medsum_mcp.tools and runs a
+The stdio MCP server: lists the tools of intellidocs_mcp.tools and runs a
 client's calls through the Go API. Log lines go to stderr (stdout carries
 the protocol) and hold the tool and its outcome only.
 
-    python -m medsum_mcp       (from scripts/src)
+    python -m intellidocs_mcp       (from scripts/src)
 
 Settings come from the environment, then scripts/mcp.env.local (untracked;
-copy scripts/mcp.env.example): MEDSUM_MCP_EMAIL and MEDSUM_MCP_PASSWORD of
-the server's own clinician account, MEDSUM_MCP_API_URL. It starts only under
-MEDSUM_ENV=dev, where every document is synthetic: what a tool returns goes
+copy scripts/mcp.env.example): INTELLIDOCS_MCP_EMAIL and INTELLIDOCS_MCP_PASSWORD of
+the server's own clinician account, INTELLIDOCS_MCP_API_URL. It starts only under
+INTELLIDOCS_ENV=dev, where every document is synthetic: what a tool returns goes
 to the client's model, which may run at a cloud provider. Its own setting is
 not enough: before serving it asks the API which environment the API runs in
 (GET /environment), and serves only when that is dev too.
@@ -27,8 +27,8 @@ import mcp_types as types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 
-from medsum_mcp import tools
-from medsum_mcp.api import (
+from intellidocs_mcp import tools
+from intellidocs_mcp.api import (
     ApiClient,
     ApiError,
     ConfigError,
@@ -37,10 +37,10 @@ from medsum_mcp.api import (
 )
 from observability.logs import configure_logging
 
-log = logging.getLogger("medsum_mcp")
+log = logging.getLogger("intellidocs_mcp")
 
 ENV_FILE = Path(__file__).resolve().parents[2] / "mcp.env.local"
-SERVER_NAME = "medsum"
+SERVER_NAME = "intellidocs"
 SERVER_VERSION = "1"
 
 
@@ -94,12 +94,12 @@ def settings(environ=None, env_file: Path = ENV_FILE) -> dict[str, str]:
 
 
 class NotDevApi(RuntimeError):
-    """The API the server would read from does not run with MEDSUM_ENV=dev."""
+    """The API the server would read from does not run with INTELLIDOCS_ENV=dev."""
 
 
 async def require_dev_api(api: ApiClient) -> None:
     """
-    Raise NotDevApi unless the API itself runs under MEDSUM_ENV=dev: an env
+    Raise NotDevApi unless the API itself runs under INTELLIDOCS_ENV=dev: an env
     file can say dev while pointing at an API that holds real patients.
     See docs/adr/0012-shared-tool-layer.md.
     """
@@ -108,7 +108,7 @@ async def require_dev_api(api: ApiClient) -> None:
     except ApiError as e:
         raise NotDevApi(f"could not ask the API its environment ({e})") from e
     if env != "dev":
-        raise NotDevApi(f"the API runs with MEDSUM_ENV={env}, not dev")
+        raise NotDevApi(f"the API runs with INTELLIDOCS_ENV={env}, not dev")
 
 
 async def serve(api: ApiClient) -> None:
@@ -129,9 +129,9 @@ async def serve(api: ApiClient) -> None:
 
 def main(argv=None, environ=None, env_file: Path = ENV_FILE) -> int:
     values = settings(environ, env_file)
-    if values.get("MEDSUM_ENV") != "dev":
+    if values.get("INTELLIDOCS_ENV") != "dev":
         print(
-            "medsum_mcp runs only with MEDSUM_ENV=dev: what its tools return goes "
+            "intellidocs_mcp runs only with INTELLIDOCS_ENV=dev: what its tools return goes "
             "to the client's model, so it may only serve synthetic data.",
             file=sys.stderr,
         )
@@ -146,7 +146,7 @@ def main(argv=None, environ=None, env_file: Path = ENV_FILE) -> int:
         anyio.run(serve, ApiClient(creds))
     except NotDevApi as e:
         print(
-            f"medsum_mcp serves only a development API: {e}. What its tools "
+            f"intellidocs_mcp serves only a development API: {e}. What its tools "
             "return goes to the client's model, so it may only serve synthetic data.",
             file=sys.stderr,
         )

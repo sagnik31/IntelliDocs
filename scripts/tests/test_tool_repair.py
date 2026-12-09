@@ -56,20 +56,20 @@ def exchange(budget=3, try_fix=None):
     [(None, "fixed"), ("", "fixed"), ("TOOLS", "tools"), ("fixed", "fixed")],
 )
 def test_the_variant_comes_from_the_environment(value, expected):
-    env = {} if value is None else {"MEDSUM_REPAIR": value}
+    env = {} if value is None else {"INTELLIDOCS_REPAIR": value}
     assert tool_repair.variant(env) == expected
 
 
 def test_an_unknown_variant_is_refused():
     with pytest.raises(ValueError):
-        tool_repair.variant({"MEDSUM_REPAIR": "agent"})
+        tool_repair.variant({"INTELLIDOCS_REPAIR": "agent"})
 
 
 def test_the_turn_budget_defaults_to_three_and_is_at_least_one():
     assert tool_repair.turn_budget({}) == 3
-    assert tool_repair.turn_budget({"MEDSUM_REPAIR_TOOL_TURNS": "2"}) == 2
+    assert tool_repair.turn_budget({"INTELLIDOCS_REPAIR_TOOL_TURNS": "2"}) == 2
     with pytest.raises(ValueError):
-        tool_repair.turn_budget({"MEDSUM_REPAIR_TOOL_TURNS": "0"})
+        tool_repair.turn_budget({"INTELLIDOCS_REPAIR_TOOL_TURNS": "0"})
 
 
 # -------------------------------------------------------------------

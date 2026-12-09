@@ -4,7 +4,7 @@ service's own database work succeeds as that role, and what it has no
 business with is refused.
 
 The tests log in as a throwaway role built from the same file under
-another name, so they never touch a medsum_ai role (or its password) that
+another name, so they never touch an intellidocs_ai role (or its password) that
 already exists on this server. They skip when the test connection can't
 create roles.
 """
@@ -25,11 +25,11 @@ from db_rows import add_patient
 from test_document_jobs import add_document, insight_row, replies_for
 from test_service_jobs import add_processed, add_user, summary_row
 
-ROLE = "medsum_ai"
+ROLE = "intellidocs_ai"
 
 
 def role_sql(name: str) -> str:
-    """db/ai_service_role.sql, granting to `name` instead of medsum_ai."""
+    """db/ai_service_role.sql, granting to `name` instead of intellidocs_ai."""
     return reset_db.AI_SERVICE_ROLE_FILE.read_text(encoding="utf-8").replace(ROLE, name)
 
 
@@ -43,8 +43,8 @@ def _as(url: str, user: str, password: str) -> str:
 
 @pytest.fixture
 def role(db, database_url):
-    """A role with medsum_ai's grants; yields (name, its DATABASE_URL)."""
-    name = f"medsum_ai_test_{uuid.uuid4().hex[:8]}"
+    """A role with intellidocs_ai's grants; yields (name, its DATABASE_URL)."""
+    name = f"intellidocs_ai_test_{uuid.uuid4().hex[:8]}"
     password = uuid.uuid4().hex
     with db.cursor() as cur:
         cur.execute("SELECT rolsuper OR rolcreaterole FROM pg_roles"
@@ -210,17 +210,19 @@ def test_a_reset_grants_the_role_again(db, database_url, role, monkeypatch, tmp_
 
 
 def test_a_reset_without_the_roles_grants_nothing(database_url, monkeypatch):
-    monkeypatch.setattr(reset_db, "AI_SERVICE_ROLE", "medsum_no_such_role")
-    monkeypatch.setattr(reset_db, "API_ROLE", "medsum_no_such_api_role")
+    monkeypatch.setattr(reset_db, "AI_SERVICE_ROLE", "intellidocs_no_such_role")
+    monkeypatch.setattr(reset_db, "API_ROLE", "intellidocs_no_such_api_role")
 
     assert reset_db.reset_database(database_url) == []
 
 
 def test_a_reset_grants_the_api_role_again(db, database_url, monkeypatch, tmp_path):
-    name = f"medsum_api_test_{uuid.uuid4().hex[:8]}"
+    name = f"intellidocs_api_test_{uuid.uuid4().hex[:8]}"
     role_file = tmp_path / "api_role.sql"
     role_file.write_text(
-        reset_db.API_ROLE_FILE.read_text(encoding="utf-8").replace("medsum_api", name),
+        reset_db.API_ROLE_FILE.read_text(encoding="utf-8").replace(
+            "intellidocs_api", name
+        ),
         encoding="utf-8",
     )
     monkeypatch.setattr(reset_db, "API_ROLE_FILE", role_file)

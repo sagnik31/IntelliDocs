@@ -10,7 +10,7 @@ import (
 // TestHelperChild is the child the runner tests start: it waits for an
 // interrupt (or is killed) and says which it got.
 func TestHelperChild(t *testing.T) {
-	if os.Getenv("MEDSUM_DESKTOP_HELPER_CHILD") != "1" {
+	if os.Getenv("INTELLIDOCS_DESKTOP_HELPER_CHILD") != "1" {
 		t.Skip("only runs as a child")
 	}
 	ch := make(chan os.Signal, 1)
@@ -26,7 +26,7 @@ func TestHelperChild(t *testing.T) {
 func TestOSRunnerStopEndsARealChild(t *testing.T) {
 	r := NewOSRunner()
 	p, err := r.Start(Cmd{Path: os.Args[0], Args: []string{"-test.run=^TestHelperChild$"},
-		Env: append(os.Environ(), "MEDSUM_DESKTOP_HELPER_CHILD=1")})
+		Env: append(os.Environ(), "INTELLIDOCS_DESKTOP_HELPER_CHILD=1")})
 	if err != nil {
 		t.Fatal(err)
 	}

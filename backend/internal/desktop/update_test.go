@@ -47,8 +47,8 @@ func TestParseAndCompareVersions(t *testing.T) {
 
 func TestSumFor(t *testing.T) {
 	h := strings.Repeat("ab", 32)
-	sums := h + "  Med-Sum-Setup-2026.12.7.exe\r\n" + strings.Repeat("cd", 32) + " *other.exe\n"
-	if got, err := SumFor(sums, "Med-Sum-Setup-2026.12.7.exe"); err != nil || got != h {
+	sums := h + "  IntelliDocs-Setup-2026.12.7.exe\r\n" + strings.Repeat("cd", 32) + " *other.exe\n"
+	if got, err := SumFor(sums, "IntelliDocs-Setup-2026.12.7.exe"); err != nil || got != h {
 		t.Fatalf("%q %v", got, err)
 	}
 	if got, err := SumFor(sums, "other.exe"); err != nil || got != strings.Repeat("cd", 32) {
@@ -248,7 +248,7 @@ func TestInstallUpdateChecksBacksUpAndHandsOverTheInstaller(t *testing.T) {
 	if err := l.InstallUpdate(ctx); err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(l.o.Layout.Updates(), "Med-Sum-Setup-2026.12.7.exe")
+	want := filepath.Join(l.o.Layout.Updates(), "IntelliDocs-Setup-2026.12.7.exe")
 	if handed.Path != want || readFile(t, want) != string(rs.installer) {
 		t.Fatalf("handed %+v", *handed)
 	}
@@ -371,7 +371,7 @@ func TestAnUpdateThatFailsACheckIsNeverRun(t *testing.T) {
 		}, "isn't signed by this project"},
 		{"an unreadable signature", func(rs *releaseServer) { rs.sig = "not base64!" }, "isn't signed by this project"},
 		{"an installer that doesn't match", func(rs *releaseServer) {
-			rs.sums = strings.Repeat("0", 64) + "  Med-Sum-Setup-2026.12.7.exe\n"
+			rs.sums = strings.Repeat("0", 64) + "  IntelliDocs-Setup-2026.12.7.exe\n"
 		}, "doesn't match the signed checksum"},
 		{"sums without the installer", func(rs *releaseServer) {
 			rs.sums = strings.Repeat("0", 64) + "  something-else.exe\n"
@@ -447,7 +447,7 @@ func TestStatusPageUpdates(t *testing.T) {
 	}
 	s.L.setUpdate(Update{State: "available", Version: "2026.12.7", Page: "https://github.com/x"})
 	resp, _ = client.Get(base + "/")
-	if body := readBody(t, resp); !strings.Contains(body, "Install Med-Sum 2026.12.7") {
+	if body := readBody(t, resp); !strings.Contains(body, "Install IntelliDocs 2026.12.7") {
 		t.Fatal("an available update isn't offered")
 	}
 	// The install must name the version the page showed.
@@ -485,7 +485,7 @@ func postJSON(t *testing.T, c *http.Client, url, body string, header bool) int {
 	t.Helper()
 	req, _ := http.NewRequest(http.MethodPost, url, strings.NewReader(body))
 	if header {
-		req.Header.Set("X-Requested-With", "med-sum")
+		req.Header.Set("X-Requested-With", "intellidocs")
 	}
 	resp, err := c.Do(req)
 	if err != nil {

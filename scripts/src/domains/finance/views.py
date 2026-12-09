@@ -85,7 +85,7 @@ TEXT = {
     "with the page and lines it was read from. Values marked derived "
     "were computed by code from the printed text.",
     "print_printed": "Printed",
-    "print_version": "Med-Sum",
+    "print_version": "IntelliDocs",
     "print_state": "State",
 }
 

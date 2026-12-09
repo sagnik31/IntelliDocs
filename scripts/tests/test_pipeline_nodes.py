@@ -119,7 +119,7 @@ def transcribed(doc_id: str, **extra) -> dict:
 # -------------------------------------------------------------------
 def test_every_node_is_traced_under_its_own_name():
     assert all(is_traced(fn) for fn in nodes.NODES.values())
-    assert {fn.__medsum_node__ for fn in nodes.NODES.values()} == set(nodes.NODES)
+    assert {fn.__intellidocs_node__ for fn in nodes.NODES.values()} == set(nodes.NODES)
 
 
 def test_every_prompt_file_exists_and_is_not_empty():

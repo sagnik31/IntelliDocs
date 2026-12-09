@@ -121,7 +121,7 @@ type Config struct {
 	// timeout: it validates the record and rebuilds the page while the
 	// models may be using the same CPU.
 	ReviewApplyTimeout time.Duration
-	// MEDSUM_ENV as the server was started with ("dev" where every
+	// INTELLIDOCS_ENV as the server was started with ("dev" where every
 	// document is synthetic). GET /environment reports it.
 	Environment string
 	// The addresses of the reverse proxies in front of the API (the Vite
@@ -137,10 +137,10 @@ type Config struct {
 	// case). Empty allows any; the desktop build names its own loopback
 	// address and port.
 	AllowedHosts []string
-	// MEDSUM_MODE: "desktop" for the Windows build (desktop.go), else "".
+	// INTELLIDOCS_MODE: "desktop" for the Windows build (desktop.go), else "".
 	Mode string
 	// In desktop mode: the owner account's email, which a launch token
-	// signs in as (MEDSUM_DESKTOP_OWNER); the data folder and the release
+	// signs in as (INTELLIDOCS_DESKTOP_OWNER); the data folder and the release
 	// version, which /environment reports for the About page.
 	DesktopOwner string
 	DataDir      string
@@ -424,7 +424,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocumen
 	}, ev)
 	if err != nil || doc == nil {
 		// Not when the row may be there: a file no row names is listed by
-		// medsumctl orphan-uploads, but a lost original is lost.
+		// intellidocsctl orphan-uploads, but a lost original is lost.
 		if !errors.Is(err, db.ErrCommitUnknown) {
 			_ = os.Remove(storagePath)
 		}

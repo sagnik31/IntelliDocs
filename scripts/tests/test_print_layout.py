@@ -58,7 +58,7 @@ def test_the_header_gives_the_version_the_date_and_the_state_in_words():
     soup = BeautifulSoup(printed("d01", "needs_review"), "html.parser")
     header = soup.select_one('[data-section="print-header"]')
     text = header.get_text(" ")
-    assert "Med-Sum 2026.12.1" in text
+    assert "IntelliDocs 2026.12.1" in text
     assert "2026-12-01 10:30" in text
     assert "awaiting review" in text
     assert "not a medical device" in text

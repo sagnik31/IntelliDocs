@@ -29,7 +29,7 @@ export function deletePatientQuestion(patient, documentCount) {
       ? ""
       : ` and ${documentCount === 1 ? "their document" : `their ${documentCount} documents`}`;
   return (
-    `Delete ${patient.full_name}${docs}? They will no longer appear anywhere in Med-Sum, and their summary is ` +
+    `Delete ${patient.full_name}${docs}? They will no longer appear anywhere in IntelliDocs, and their summary is ` +
     "cleared. The app can't bring them back, but nothing is erased from this computer: the records and files " +
     "stay in the data folder until it is purged."
   );

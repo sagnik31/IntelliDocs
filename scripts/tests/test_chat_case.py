@@ -16,8 +16,8 @@ from evals import chat_case as cc
 from evals import chat_eval as ce
 from evals.chat_faultcheck import document_uuid
 from evals.keys import documents, manifest
-from medsum_mcp.api import ApiClient, Credentials
-from medsum_mcp.server import NotDevApi
+from intellidocs_mcp.api import ApiClient, Credentials
+from intellidocs_mcp.server import NotDevApi
 
 import llm
 
@@ -116,8 +116,11 @@ def test_cases_are_added_once_by_id(tmp_path):
 
 
 def test_main_refuses_outside_development(tmp_path, capsys):
-    assert cc.main([CONV], environ={"MEDSUM_ENV": "prod"}, env_file=tmp_path / "x") == 2
-    assert "MEDSUM_ENV=dev" in capsys.readouterr().err
+    assert (
+        cc.main([CONV], environ={"INTELLIDOCS_ENV": "prod"}, env_file=tmp_path / "x")
+        == 2
+    )
+    assert "INTELLIDOCS_ENV=dev" in capsys.readouterr().err
 
 
 def fake_api(environment: str):
@@ -128,7 +131,7 @@ def fake_api(environment: str):
         path = request.url.path
         if path == "/auth/login":
             return httpx.Response(
-                200, json={}, headers={"Set-Cookie": "medsum_session=s"}
+                200, json={}, headers={"Set-Cookie": "intellidocs_session=s"}
             )
         if path == "/environment":
             return httpx.Response(200, json={"environment": environment})
@@ -141,7 +144,7 @@ def fake_api(environment: str):
         return httpx.Response(404)
 
     client = ApiClient(
-        Credentials("http://api.test", "dev@med-sum.test", "pw"),
+        Credentials("http://api.test", "dev@intellidocs.test", "pw"),
         transport=httpx.MockTransport(handler),
     )
     return client, seen

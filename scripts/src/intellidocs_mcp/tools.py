@@ -44,11 +44,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 import tools as shared
 import domains
 from domains.finance import chat as invoice_chat
-from medsum_mcp.api import ApiClient, ApiError
+from intellidocs_mcp.api import ApiClient, ApiError
 from tools.answers import document_answer
 from tools.base import ToolInput, ToolOutput, ToolSource, _describe
 
-log = logging.getLogger("medsum_mcp")
+log = logging.getLogger("intellidocs_mcp")
 
 # What a tool's run can raise besides ApiError: the API unreachable or its
 # answer unreadable (not JSON, or a record that doesn't fit the schema).

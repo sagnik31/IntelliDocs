@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// `medsum.exe replay <step_id>` runs the bundled AI service's replay
+// `intellidocs.exe replay <step_id>` runs the bundled AI service's replay
 // against the data folder's database as the AI service's role, on local
 // Ollama, with no worker.
 func TestReplayRunsTheBundledServiceAgainstTheDataFolder(t *testing.T) {
@@ -41,7 +41,7 @@ func TestReplayRunsTheBundledServiceAgainstTheDataFolder(t *testing.T) {
 		t.Error("an Ollama off this machine was accepted")
 	}
 
-	cmd, err := ReplayCmd(L, []string{"OLLAMA_HOST=elsewhere:1", "MEDSUM_WORKER=1"}, none, "v1", "3f1e")
+	cmd, err := ReplayCmd(L, []string{"OLLAMA_HOST=elsewhere:1", "INTELLIDOCS_WORKER=1"}, none, "v1", "3f1e")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestReplayRunsTheBundledServiceAgainstTheDataFolder(t *testing.T) {
 	}
 	env := strings.Join(cmd.Env, "\n")
 	for _, want := range []string{
-		"MEDSUM_WORKER=0", "MEDSUM_MODE=desktop", "OLLAMA_HOST=http://127.0.0.1:11434",
+		"INTELLIDOCS_WORKER=0", "INTELLIDOCS_MODE=desktop", "OLLAMA_HOST=http://127.0.0.1:11434",
 		"DATABASE_URL=postgres://" + AIServiceRole + ":", "@127.0.0.1:54329/" + DatabaseName,
 	} {
 		if !strings.Contains(env, want) {

@@ -13,7 +13,7 @@ A run saves its progress after each question and carries on with
 Before a run: the synthetic invoices loaded into the development database
 (python -m dataset.load --pack finance --yes) and processed, the API
 running, and scripts/mcp.env.local filled in (see the "MCP server" section
-of docs/api.md). The server starts only under MEDSUM_ENV=dev.
+of docs/api.md). The server starts only under INTELLIDOCS_ENV=dev.
 
 The questions are the finance chat eval's (evals/finance_chat_eval.py),
 built from the answer keys and the pack's own tools, never from a model,
@@ -212,9 +212,9 @@ def main(argv=None, environ=os.environ) -> int:
             "(a live model and the API)."
         )
         return 2
-    if environ.get("MEDSUM_ENV") != "dev":
+    if environ.get("INTELLIDOCS_ENV") != "dev":
         print(
-            "the MCP eval runs only with MEDSUM_ENV=dev (synthetic data only)",
+            "the MCP eval runs only with INTELLIDOCS_ENV=dev (synthetic data only)",
             file=sys.stderr,
         )
         return 2

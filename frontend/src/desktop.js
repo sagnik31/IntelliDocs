@@ -10,7 +10,7 @@ import { safeNext } from "./auth/links.js";
 
 // What every page that would ask for a password says instead.
 export const REOPEN =
-  "Med-Sum signs you in when you open it. Open it again from its tray icon (Open Med-Sum) or from the Start menu.";
+  "IntelliDocs signs you in when you open it. Open it again from its tray icon (Open IntelliDocs) or from the Start menu.";
 
 // The launch token the launcher put in the URL's fragment
 // (/#launch=<token>), which browsers never send to a server; "" when there
@@ -31,7 +31,7 @@ export function hashWithoutLaunch(hash) {
 
 // The first-run notice is shown until it is acknowledged once, per browser.
 // Its key carries a version, so a changed notice is shown again.
-export const NOTICE_KEY = "medsum.desktop.notice.v2";
+export const NOTICE_KEY = "intellidocs.desktop.notice.v2";
 
 export function noticeSeen(storage) {
   try {
@@ -82,7 +82,7 @@ export function appWindow(win) {
 // What a page in the window posts when its session has ended: the
 // launcher signs the window in again and shows `next`. Only the launcher
 // can mint a launch token (it holds the internal token), so the page asks.
-export const SIGN_IN_MESSAGE = "medsum:sign-in";
+export const SIGN_IN_MESSAGE = "intellidocs:sign-in";
 
 export function signInMessage(next) {
   return `${SIGN_IN_MESSAGE} ${safeNext(next)}`;
@@ -103,7 +103,7 @@ export function askWindowToSignIn(win, next) {
 
 // What a page in the window posts to show the launcher's status page
 // (backups, models, Quit): only the launcher knows its address and key.
-export const STATUS_MESSAGE = "medsum:status";
+export const STATUS_MESSAGE = "intellidocs:status";
 
 export function askWindowForStatus(win) {
   const webview = appWindow(win);
@@ -116,7 +116,7 @@ export function askWindowForStatus(win) {
 // newer release and shows its status page's Updates section, where it can
 // be installed (docs/adr/0016-updates-from-the-app.md). The app's own
 // server never goes online.
-export const UPDATES_MESSAGE = "medsum:updates";
+export const UPDATES_MESSAGE = "intellidocs:updates";
 
 export function askWindowForUpdates(win) {
   const webview = appWindow(win);

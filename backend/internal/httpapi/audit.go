@@ -70,7 +70,7 @@ func optStr(s string) *string {
 // server sends it with every request, so each tool call's audit row says
 // which tool read the data. It is a label, not a credential: the actor is
 // still the session's account. See docs/adr/0012-shared-tool-layer.md.
-const toolHeader = "X-Medsum-Tool"
+const toolHeader = "X-IntelliDocs-Tool"
 
 // mcpTools are the tools the MCP server has; a test keeps the list in step
 // with it (scripts/tests/test_mcp_audit_names.py).

@@ -12,14 +12,14 @@ import (
 	"backend/internal/db"
 )
 
-const testOwner = "owner@desktop.med-sum.test"
+const testOwner = "owner@desktop.intellidocs.test"
 
 func desktopEnv(t *testing.T) *testEnv {
 	t.Helper()
 	e := newTestEnvWith(t, func(c *Config) {
 		c.Mode = ModeDesktop
 		c.DesktopOwner = testOwner
-		c.DataDir = `C:\Users\someone\AppData\Local\Med-Sum`
+		c.DataDir = `C:\Users\someone\AppData\Local\IntelliDocs`
 		c.Version = "v0.1.0"
 	})
 	e.store.addUser(testOwner, db.StatusActive, db.RoleClinician, db.RoleAdmin)
@@ -174,7 +174,7 @@ func TestTheDesktopEnvironmentNamesTheVersionAndDataFolder(t *testing.T) {
 	e := desktopEnv(t)
 	session := sessionCookieFrom(t, e.launch(e.launchToken())).Value
 	env := decodeJSON[map[string]any](t, e.do(http.MethodGet, "/environment", session, nil, ""))
-	if env["desktop"] != true || env["version"] != "v0.1.0" || env["data_folder"] != `C:\Users\someone\AppData\Local\Med-Sum` || env["environment"] != "unset" {
+	if env["desktop"] != true || env["version"] != "v0.1.0" || env["data_folder"] != `C:\Users\someone\AppData\Local\IntelliDocs` || env["environment"] != "unset" {
 		t.Errorf("environment = %v", env)
 	}
 }

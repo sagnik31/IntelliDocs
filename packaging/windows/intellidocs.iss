@@ -1,11 +1,11 @@
-; Inno Setup script for Med-Sum's Windows desktop build: a per-user install
+; Inno Setup script for IntelliDocs's Windows desktop build: a per-user install
 ; that needs no administrator rights. build.ps1 stages the program and
 ; compiles this with
-;   ISCC.exe /DAppVersion=<year.month.day.n> /DStageDir=<stage> /DOutDir=<out> medsum.iss
+;   ISCC.exe /DAppVersion=<year.month.day.n> /DStageDir=<stage> /DOutDir=<out> intellidocs.iss
 ; See docs/adr/0014-desktop-release.md and docs/desktop.md.
 ;
-; The program goes to %LOCALAPPDATA%\Programs\Med-Sum, the data (written by
-; medsum.exe, never by the installer) to %LOCALAPPDATA%\Med-Sum. Uninstalling
+; The program goes to %LOCALAPPDATA%\Programs\IntelliDocs, the data (written by
+; intellidocs.exe, never by the installer) to %LOCALAPPDATA%\IntelliDocs. Uninstalling
 ; keeps the data unless the user says to delete it, or /DELETEDATA=1 is given
 ; to a silent uninstall.
 
@@ -20,13 +20,13 @@
 #endif
 
 [Setup]
-AppId={{6B7F5E2A-3C1D-4E8B-9A4F-2D6C8E1B7A35}
-AppName=Med-Sum
+AppId={{1F85F9B0-9C2C-495D-A115-FC57C83C2B71}
+AppName=IntelliDocs
 AppVersion={#AppVersion}
-AppVerName=Med-Sum {#AppVersion}
-AppPublisher=Med-Sum (research demo)
-DefaultDirName={localappdata}\Programs\Med-Sum
-DefaultGroupName=Med-Sum
+AppVerName=IntelliDocs {#AppVersion}
+AppPublisher=IntelliDocs (research demo)
+DefaultDirName={localappdata}\Programs\IntelliDocs
+DefaultGroupName=IntelliDocs
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 PrivilegesRequired=lowest
@@ -34,24 +34,24 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutDir}
-OutputBaseFilename=Med-Sum-Setup-{#AppVersion}
-SetupIconFile={#StageDir}\medsum.ico
-UninstallDisplayIcon={app}\medsum.exe
-UninstallDisplayName=Med-Sum
+OutputBaseFilename=IntelliDocs-Setup-{#AppVersion}
+SetupIconFile={#StageDir}\intellidocs.ico
+UninstallDisplayIcon={app}\intellidocs.exe
+UninstallDisplayName=IntelliDocs
 InfoBeforeFile=before-install.txt
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-; medsum.exe holds this mutex while it runs: setup and the uninstaller ask
+; intellidocs.exe holds this mutex while it runs: setup and the uninstaller ask
 ; for it to be closed first, so the database is never replaced or deleted
 ; while it is open.
-AppMutex=MedSumLauncher
+AppMutex=IntelliDocsLauncher
 CloseApplications=no
 SetupLogging=yes
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
-Name: "startup"; Description: "Start Med-Sum when I sign in to Windows"; Flags: unchecked
+Name: "startup"; Description: "Start IntelliDocs when I sign in to Windows"; Flags: unchecked
 
 [InstallDelete]
 ; An upgrade replaces these folders whole, so no file of an older release
@@ -67,28 +67,28 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs c
 [Icons]
 ; Windows shows a desktop program's notifications only under the
 ; AppUserModelID of one of its Start menu shortcuts (desktop.AppID).
-Name: "{userprograms}\Med-Sum"; Filename: "{app}\medsum.exe"; IconFilename: "{app}\medsum.ico"; Comment: "Start Med-Sum"; AppUserModelID: "MedSum.Desktop"
-Name: "{userdesktop}\Med-Sum"; Filename: "{app}\medsum.exe"; IconFilename: "{app}\medsum.ico"; Tasks: desktopicon
-Name: "{userstartup}\Med-Sum"; Filename: "{app}\medsum.exe"; IconFilename: "{app}\medsum.ico"; Tasks: startup
+Name: "{userprograms}\IntelliDocs"; Filename: "{app}\intellidocs.exe"; IconFilename: "{app}\intellidocs.ico"; Comment: "Start IntelliDocs"; AppUserModelID: "IntelliDocs.Desktop"
+Name: "{userdesktop}\IntelliDocs"; Filename: "{app}\intellidocs.exe"; IconFilename: "{app}\intellidocs.ico"; Tasks: desktopicon
+Name: "{userstartup}\IntelliDocs"; Filename: "{app}\intellidocs.exe"; IconFilename: "{app}\intellidocs.ico"; Tasks: startup
 
 [Registry]
-; A notification's click opens medsum:open?path=<page>, which starts
-; medsum.exe with it; the running launcher shows that page. Per user, and
+; A notification's click opens intellidocs:open?path=<page>, which starts
+; intellidocs.exe with it; the running launcher shows that page. Per user, and
 ; removed with the program.
-Root: HKCU; Subkey: "Software\Classes\medsum"; ValueType: string; ValueData: "URL:Med-Sum"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\medsum"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
-Root: HKCU; Subkey: "Software\Classes\medsum\DefaultIcon"; ValueType: string; ValueData: "{app}\medsum.ico"
-Root: HKCU; Subkey: "Software\Classes\medsum\shell\open\command"; ValueType: string; ValueData: """{app}\medsum.exe"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\intellidocs"; ValueType: string; ValueData: "URL:IntelliDocs"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\intellidocs"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\intellidocs\DefaultIcon"; ValueType: string; ValueData: "{app}\intellidocs.ico"
+Root: HKCU; Subkey: "Software\Classes\intellidocs\shell\open\command"; ValueType: string; ValueData: """{app}\intellidocs.exe"" ""%1"""
 
 [Run]
-Filename: "{app}\medsum.exe"; Description: "Start Med-Sum now"; Flags: nowait postinstall skipifsilent
-; An update the app started (/UPDATE=1) starts Med-Sum again by itself.
-Filename: "{app}\medsum.exe"; Flags: nowait; Check: IsAppUpdate
+Filename: "{app}\intellidocs.exe"; Description: "Start IntelliDocs now"; Flags: nowait postinstall skipifsilent
+; An update the app started (/UPDATE=1) starts IntelliDocs again by itself.
+Filename: "{app}\intellidocs.exe"; Flags: nowait; Check: IsAppUpdate
 
 [Code]
 function DataDir(): String;
 begin
-  Result := ExpandConstant('{localappdata}\Med-Sum');
+  Result := ExpandConstant('{localappdata}\IntelliDocs');
 end;
 
 // The app starts this installer with /UPDATE=1 as its launcher exits
@@ -108,17 +108,17 @@ begin
     exit;
   for I := 1 to 240 do
   begin
-    if not CheckForMutexes('MedSumLauncher') then
+    if not CheckForMutexes('IntelliDocsLauncher') then
       exit;
     Sleep(500);
   end;
-  Log('Med-Sum was still running after two minutes');
+  Log('IntelliDocs was still running after two minutes');
 end;
 
 // The app opens in a WebView2 window (docs/adr/0014-desktop-release.md).
 // Windows 11 and an up-to-date Windows 10 carry the runtime; when it is
 // missing, Microsoft's evergreen bootstrapper installs it for this user.
-// Without it medsum.exe opens the default browser instead, so a failure
+// Without it intellidocs.exe opens the default browser instead, so a failure
 // here never stops the install.
 const
   WebView2Client = '\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
@@ -150,8 +150,8 @@ begin
   except
     Log('WebView2: ' + GetExceptionMessage());
     if not WizardSilent() then
-      MsgBox('Med-Sum could not install Microsoft Edge WebView2, which shows the app in a window of its own.' + #13#10 +
-        'Med-Sum will open in your web browser instead. Installing WebView2 later from Microsoft''s' +
+      MsgBox('IntelliDocs could not install Microsoft Edge WebView2, which shows the app in a window of its own.' + #13#10 +
+        'IntelliDocs will open in your web browser instead. Installing WebView2 later from Microsoft''s' +
         ' website gives it its own window again.', mbInformation, MB_OK);
   end;
 end;
@@ -173,7 +173,7 @@ begin
   if UninstallSilent() then
     Delete := ExpandConstant('{param:DELETEDATA|0}') = '1'
   else
-    Delete := MsgBox('Med-Sum has been removed. Your data is still in' + #13#10 + DataDir() + #13#10#13#10 +
+    Delete := MsgBox('IntelliDocs has been removed. Your data is still in' + #13#10 + DataDir() + #13#10#13#10 +
       'It holds your documents, the database and its backups. Delete it too?' + #13#10 +
       'This cannot be undone.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
   if Delete then

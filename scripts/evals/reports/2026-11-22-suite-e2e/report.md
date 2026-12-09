@@ -1,6 +1,6 @@
 # Eval results: suite-e2e
 
-Generated 2026-11-22T23:57:07+00:00 on dataset med-sum synthetic v2; stage e2e (the whole pipeline); models: `qwen3.5:4b`, `gemma4:e2b`.
+Generated 2026-11-22T23:57:07+00:00 on dataset intellidocs synthetic v2; stage e2e (the whole pipeline); models: `qwen3.5:4b`, `gemma4:e2b`.
 
 ## Model choice
 

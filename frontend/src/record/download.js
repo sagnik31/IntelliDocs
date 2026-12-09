@@ -10,7 +10,7 @@
 export const FOLDER_EXPORT_WARNING =
   "The export is one zip file with this folder's documents: each document's original file, its page as a " +
   "printable page with every value's page and lines, and the records as JSON. Once saved, the file is outside " +
-  "Med-Sum's protection: nothing records who opens it, and deleting the folder here doesn't delete it. Save it " +
+  "IntelliDocs's protection: nothing records who opens it, and deleting the folder here doesn't delete it. Save it " +
   "only where these records may be kept.";
 
 // The dialog's title and warning for an export's owner ({ patientId } or
@@ -23,10 +23,10 @@ export function exportDialog(owner) {
 export const EXPORT_WARNING =
   "The export is one zip file with this patient's records: each document's original file, its page and the " +
   "summary as printable pages with every value's page and lines, and the records as JSON. Once saved, the file " +
-  "is outside Med-Sum's protection: nothing records who opens it, and deleting the patient here doesn't delete " +
+  "is outside IntelliDocs's protection: nothing records who opens it, and deleting the patient here doesn't delete " +
   "it. Save it only where patient records may be kept.";
 
-// How many originals the export lacked, from its X-Medsum-Missing-Originals
+// How many originals the export lacked, from its X-IntelliDocs-Missing-Originals
 // header (a count, never a name); 0 when absent or unreadable.
 export function missingOriginalsOf(header) {
   const n = Number.parseInt(header ?? "", 10);
@@ -44,7 +44,7 @@ export function exportSavedMessage(missing) {
 // The name offered in the save dialog, from the local date.
 export function exportFileName(date) {
   const pad = (n) => String(n).padStart(2, "0");
-  return `med-sum-export-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.zip`;
+  return `intellidocs-export-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.zip`;
 }
 
 // Asks where to save, while the click's activation still holds: a file

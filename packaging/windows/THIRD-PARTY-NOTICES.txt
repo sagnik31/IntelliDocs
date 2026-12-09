@@ -1,4 +1,4 @@
-Med-Sum's Windows build bundles other projects' software, each under its own
+IntelliDocs's Windows build bundles other projects' software, each under its own
 licence:
 
   * PostgreSQL 18 (the binaries EnterpriseDB publishes), under the
@@ -7,15 +7,15 @@ licence:
   * Python 3.10 and the Python packages in ai-service\, frozen with
     PyInstaller; each package's licence is in its *.dist-info folder there.
     The packages and their versions are pinned in scripts/requirements.txt
-    in Med-Sum's source.
+    in IntelliDocs's source.
   * fyne.io/systray (BSD-3-Clause), golang.org/x/sys and golang.org/x/crypto
     (BSD-3-Clause), jackc/pgx (MIT), and wailsapp/go-webview2 (MIT, its
     loader ISC) with jchv/go-winloader (MIT), compiled into the Go programs.
-    medsum.exe carries Microsoft's WebView2Loader.dll, from the
+    intellidocs.exe carries Microsoft's WebView2Loader.dll, from the
     Microsoft.Web.WebView2 package (BSD-3-Clause), which go-webview2 embeds.
     The WebView2 runtime itself is Microsoft's, part of Windows.
   * The React app's packages, built into web\; listed in
-    frontend/package-lock.json in Med-Sum's source.
+    frontend/package-lock.json in IntelliDocs's source.
   * The installer is made with Inno Setup (https://jrsoftware.org).
 
 Ollama and the models are not bundled: they are the user's own install.

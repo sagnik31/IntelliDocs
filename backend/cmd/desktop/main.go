@@ -1,4 +1,4 @@
-// Command desktop is Med-Sum's Windows launcher (medsum.exe): it sets up
+// Command desktop is IntelliDocs's Windows launcher (intellidocs.exe): it sets up
 // and runs the bundled database, the AI service and the API on this
 // computer, shows a tray icon, and opens the app in a window of its own,
 // signed in.
@@ -8,10 +8,10 @@
 // environment: --data-dir and --app-dir move the folders, --no-browser
 // writes the addresses and notifications to the log instead of showing
 // them, --open shows a page of the app (a second start passes it to the
-// running one; a notification's click starts medsum.exe with
-// medsum:open?path=<page>, which does the same),
+// running one; a notification's click starts intellidocs.exe with
+// intellidocs:open?path=<page>, which does the same),
 // --devtools-port turns on the window's developer tools, --ollama-exe
-// says where Ollama is ("none": nowhere), `medsum replay <step_id>` replays
+// says where Ollama is ("none": nowhere), `intellidocs replay <step_id>` replays
 // a stored pipeline step with the bundled AI service, and --selftest starts the whole
 // stack once in a temporary data folder, checks it answers, and stops;
 // with --upgrade-from <fixture.sql> it first loads that older database and
@@ -62,17 +62,17 @@ type flags struct {
 
 func parseFlags(args []string) (flags, error) {
 	var f flags
-	// A notification's click starts medsum.exe with its address
-	// (medsum:open?path=...): a second start that shows that page.
+	// A notification's click starts intellidocs.exe with its address
+	// (intellidocs:open?path=...): a second start that shows that page.
 	if len(args) == 1 {
 		if path, ok := desktop.PathFromURI(args[0]); ok {
 			f.open = path
 			return f, nil
 		}
 	}
-	fs := flag.NewFlagSet("medsum", flag.ContinueOnError)
+	fs := flag.NewFlagSet("intellidocs", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	fs.StringVar(&f.dataDir, "data-dir", "", "the data folder (default %LOCALAPPDATA%\\Med-Sum)")
+	fs.StringVar(&f.dataDir, "data-dir", "", "the data folder (default %LOCALAPPDATA%\\IntelliDocs)")
 	fs.StringVar(&f.appDir, "app-dir", "", "the program folder (default: this program's)")
 	fs.StringVar(&f.ollamaExe, "ollama-exe", "", "the Ollama program to start; none for nowhere")
 	fs.BoolVar(&f.noBrowser, "no-browser", false, "log the addresses instead of opening them")
@@ -112,7 +112,7 @@ func layoutFor(f flags) (desktop.Layout, error) {
 // parseReplay reads `replay [--data-dir D] [--app-dir A] <step_id>`.
 func parseReplay(args []string) (flags, string, error) {
 	var f flags
-	fs := flag.NewFlagSet("medsum replay", flag.ContinueOnError)
+	fs := flag.NewFlagSet("intellidocs replay", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	fs.StringVar(&f.dataDir, "data-dir", "", "the data folder")
 	fs.StringVar(&f.appDir, "app-dir", "", "the program folder")
@@ -120,29 +120,29 @@ func parseReplay(args []string) (flags, string, error) {
 		return f, "", err
 	}
 	if fs.NArg() != 1 {
-		return f, "", fmt.Errorf("usage: medsum replay [--data-dir D] <step_id>")
+		return f, "", fmt.Errorf("usage: intellidocs replay [--data-dir D] <step_id>")
 	}
 	return f, fs.Arg(0), nil
 }
 
-// replay runs `medsum.exe replay <step_id>` in the console it was started
+// replay runs `intellidocs.exe replay <step_id>` in the console it was started
 // from and returns its exit code (0 the same reply, 1 a different one, 2
 // it couldn't replay). See docs/adr/0006-durable-traceable-runs.md.
 func replay(args []string) int {
 	desktop.AttachParentConsole()
 	f, stepID, err := parseReplay(args)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "medsum:", err)
+		fmt.Fprintln(os.Stderr, "intellidocs:", err)
 		return 2
 	}
 	layout, err := layoutFor(f)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "medsum:", err)
+		fmt.Fprintln(os.Stderr, "intellidocs:", err)
 		return 2
 	}
 	cmd, err := desktop.ReplayCmd(layout, os.Environ(), os.Getenv, version, stepID)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "medsum:", err)
+		fmt.Fprintln(os.Stderr, "intellidocs:", err)
 		return 2
 	}
 	c := exec.Command(cmd.Path, cmd.Args...)
@@ -153,7 +153,7 @@ func replay(args []string) int {
 		if errors.As(err, &exit) {
 			return exit.ExitCode()
 		}
-		fmt.Fprintln(os.Stderr, "medsum:", err)
+		fmt.Fprintln(os.Stderr, "intellidocs:", err)
 		return 2
 	}
 	return 0
@@ -169,7 +169,7 @@ func main() {
 		attached = desktop.AttachParentConsole()
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "medsum:", err)
+		fmt.Fprintln(os.Stderr, "intellidocs:", err)
 		os.Exit(2)
 	}
 	if f.ver {
@@ -178,7 +178,7 @@ func main() {
 	}
 	layout, err := layoutFor(f)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "medsum:", err)
+		fmt.Fprintln(os.Stderr, "intellidocs:", err)
 		os.Exit(1)
 	}
 	if f.selftest {
@@ -191,7 +191,7 @@ func main() {
 	}
 	if installer := run(layout, f); installer.Path != "" {
 		// run has returned, so every mutex is released and the installer
-		// finds Med-Sum gone (docs/adr/0016-updates-from-the-app.md). It is
+		// finds IntelliDocs gone (docs/adr/0016-updates-from-the-app.md). It is
 		// checked against its signed checksum again first: stopping took
 		// a while since the first check.
 		err := installer.Unchanged()
@@ -199,8 +199,8 @@ func main() {
 			err = desktop.StartInstaller(installer.Path, layout.Log("update-setup.log"))
 		}
 		if err != nil {
-			desktop.Alert("Med-Sum", "Med-Sum closed to install an update, but the installer didn't start ("+err.Error()+
-				"). Start Med-Sum again from the Start menu and check for updates again.")
+			desktop.Alert("IntelliDocs", "IntelliDocs closed to install an update, but the installer didn't start ("+err.Error()+
+				"). Start IntelliDocs again from the Start menu and check for updates again.")
 		}
 	}
 }
@@ -222,7 +222,7 @@ func selftest(layout desktop.Layout, f flags) int {
 		fx = &loaded
 	}
 	if f.dataDir == "" {
-		dir, err := os.MkdirTemp("", "medsum-selftest-")
+		dir, err := os.MkdirTemp("", "intellidocs-selftest-")
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "selftest:", err)
 			return 1
@@ -238,7 +238,7 @@ func selftest(layout desktop.Layout, f flags) int {
 	l := desktop.New(opts)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
-	logger.Printf("Med-Sum %s, program %s, data %s", version, layout.AppDir, layout.DataDir)
+	logger.Printf("IntelliDocs %s, program %s, data %s", version, layout.AppDir, layout.DataDir)
 	if fx != nil {
 		logger.Printf("upgrading from %s (migration %04d)", filepath.Base(fx.Path), fx.Version)
 	}
@@ -291,10 +291,10 @@ func randomKey() string {
 
 // instanceName is the mutex: one launcher per data folder.
 func instanceName(dataDir string) string {
-	return "MedSum-" + strings.NewReplacer(`\`, "_", ":", "_", "/", "_").Replace(strings.ToLower(dataDir))
+	return "IntelliDocs-" + strings.NewReplacer(`\`, "_", ":", "_", "/", "_").Replace(strings.ToLower(dataDir))
 }
 
-// run is Med-Sum until Quit. It returns an update's checked installer
+// run is IntelliDocs until Quit. It returns an update's checked installer
 // when the person chose to install one, for main to start once run's
 // mutexes are released; none otherwise.
 func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
@@ -305,7 +305,7 @@ func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
 
 	if err := layout.PrepareDataDir(); err != nil {
 		// No data folder means no log either: a message box is all there is.
-		desktop.Alert("Med-Sum", "Med-Sum can't use its data folder "+layout.DataDir+": "+err.Error())
+		desktop.Alert("IntelliDocs", "IntelliDocs can't use its data folder "+layout.DataDir+": "+err.Error())
 		os.Exit(1)
 	}
 	logFile, err := os.OpenFile(layout.Log("launcher.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
@@ -329,8 +329,8 @@ func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
 		defer release()
 	}
 	// The installer and uninstaller wait for this to be released (AppMutex
-	// in packaging/windows/medsum.iss).
-	defer desktop.HoldMutex("MedSumLauncher")()
+	// in packaging/windows/intellidocs.iss).
+	defer desktop.HoldMutex("IntelliDocsLauncher")()
 
 	var quit func()
 	var installerMu sync.Mutex
@@ -363,7 +363,7 @@ func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
 		quitOnce.Do(func() {
 			cancel()
 			shell.Win.Close()
-			systray.SetTooltip("Med-Sum: stopping")
+			systray.SetTooltip("IntelliDocs: stopping")
 			stopCtx, done := context.WithTimeout(context.Background(), 90*time.Second)
 			defer done()
 			l.Stop(stopCtx)
@@ -378,9 +378,9 @@ func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
 	// window runs a loop of its own on another thread (package webview).
 	systray.Run(func() {
 		systray.SetIcon(icon)
-		systray.SetTitle("Med-Sum")
-		systray.SetTooltip("Med-Sum: starting")
-		mOpen := systray.AddMenuItem("Open Med-Sum", "Show the Med-Sum window")
+		systray.SetTitle("IntelliDocs")
+		systray.SetTooltip("IntelliDocs: starting")
+		mOpen := systray.AddMenuItem("Open IntelliDocs", "Show the IntelliDocs window")
 		mStatus := systray.AddMenuItem("Status and setup", "What is running, and how to fix what isn't")
 		mData := systray.AddMenuItem("Open data folder", layout.DataDir)
 		var mSamples *systray.MenuItem
@@ -388,7 +388,7 @@ func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
 			mSamples = systray.AddMenuItem("Open sample documents", "Synthetic documents to try")
 		}
 		systray.AddSeparator()
-		mQuit := systray.AddMenuItem("Quit Med-Sum", "Stop the app and its database")
+		mQuit := systray.AddMenuItem("Quit IntelliDocs", "Stop the app and its database")
 
 		go startUp(ctx, l, shell, f.open, notifier(f, l))
 		go func() {
@@ -415,7 +415,7 @@ func run(layout desktop.Layout, f flags) (installer desktop.Installer) {
 		go func() {
 			for ctx.Err() == nil {
 				s := l.Status()
-				tip := "Med-Sum: " + strings.ReplaceAll(s.Phase, "_", " ")
+				tip := "IntelliDocs: " + strings.ReplaceAll(s.Phase, "_", " ")
 				if s.Fix != nil {
 					tip += ": " + s.Fix.Title
 				}
@@ -441,7 +441,7 @@ func newWindow(f flags, layout desktop.Layout, l *desktop.Launcher, page *deskto
 		return desktop.BrowserWindow{Open: func(u string) error { log.Printf("window: %s", u); return nil }}
 	}
 	w, err := webview.New(webview.Options{
-		Title:      "Med-Sum",
+		Title:      "IntelliDocs",
 		Icon:       icon,
 		ProfileDir: layout.WebViewProfile(),
 		Allowed: func(u string) bool {
@@ -505,6 +505,6 @@ func showRunning(layout desktop.Layout, path string) {
 	defer cancel()
 	if err := desktop.ShowRunning(ctx, desktop.LoadState(layout.StateFile()), path); err != nil {
 		log.Printf("show the running window: %v", err)
-		desktop.Alert("Med-Sum", "Med-Sum is already starting. Try again in a minute.")
+		desktop.Alert("IntelliDocs", "IntelliDocs is already starting. Try again in a minute.")
 	}
 }

@@ -16,22 +16,22 @@ import (
 
 // Layout is where the program and its data are.
 //
-//	AppDir (%LOCALAPPDATA%\Programs\Med-Sum)
-//	  medsum.exe, medsum-api.exe, medsumctl.exe
-//	  ai-service\medsum-ai.exe, with prompt\, schemas\ and evaluated-models.json
+//	AppDir (%LOCALAPPDATA%\Programs\IntelliDocs)
+//	  intellidocs.exe, intellidocs-api.exe, intellidocsctl.exe
+//	  ai-service\intellidocs-ai.exe, with prompt\, schemas\ and evaluated-models.json
 //	  pgsql\bin\ (initdb, pg_ctl, pg_dump, pg_restore, postgres)
 //	  web\ (the built frontend)
 //	  db\ (migrations\, api_role.sql, ai_service_role.sql)
-//	DataDir (%LOCALAPPDATA%\Med-Sum)
+//	DataDir (%LOCALAPPDATA%\IntelliDocs)
 //	  pgdata\, uploads\, logs\, backups\, webview\, secrets.json, state.json
 type Layout struct {
 	AppDir  string
 	DataDir string
 }
 
-func (l Layout) APIExe() string     { return filepath.Join(l.AppDir, "medsum-api.exe") }
+func (l Layout) APIExe() string     { return filepath.Join(l.AppDir, "intellidocs-api.exe") }
 func (l Layout) AIDir() string      { return filepath.Join(l.AppDir, "ai-service") }
-func (l Layout) AIExe() string      { return filepath.Join(l.AIDir(), "medsum-ai.exe") }
+func (l Layout) AIExe() string      { return filepath.Join(l.AIDir(), "intellidocs-ai.exe") }
 func (l Layout) PGBin() string      { return filepath.Join(l.AppDir, "pgsql", "bin") }
 func (l Layout) WebDir() string     { return filepath.Join(l.AppDir, "web") }
 func (l Layout) DBDir() string      { return filepath.Join(l.AppDir, "db") }
@@ -55,7 +55,7 @@ func (l Layout) Log(name string) string {
 func (l Layout) pgTool(name string) string { return filepath.Join(l.PGBin(), name+".exe") }
 
 // DefaultLayout is the installed one: the program beside this executable,
-// the data in %LOCALAPPDATA%\Med-Sum.
+// the data in %LOCALAPPDATA%\IntelliDocs.
 func DefaultLayout() (Layout, error) {
 	exe, err := os.Executable()
 	if err != nil {
@@ -65,7 +65,7 @@ func DefaultLayout() (Layout, error) {
 	if err != nil {
 		return Layout{}, err
 	}
-	return Layout{AppDir: filepath.Dir(exe), DataDir: filepath.Join(local, "Med-Sum")}, nil
+	return Layout{AppDir: filepath.Dir(exe), DataDir: filepath.Join(local, "IntelliDocs")}, nil
 }
 
 // PrepareDataDir creates the data folder and its parts and checks that a

@@ -24,7 +24,7 @@ const TONES = {
 };
 
 export const NOT_A_DEVICE =
-  "Med-Sum is a research demo, not a medical device. A document that passed every check has not been read by a person and may still hold a wrong value: check its values against the original before you use them. A document with flagged values needs a person to review them and sign it off.";
+  "IntelliDocs is a research demo, not a medical device. A document that passed every check has not been read by a person and may still hold a wrong value: check its values against the original before you use them. A document with flagged values needs a person to review them and sign it off.";
 
 function SettingsPage() {
   const [env, setEnv] = useState(null);
@@ -67,9 +67,9 @@ function SettingsPage() {
       <section>
         <h2 className="text-lg font-semibold mb-2">Updates</h2>
         <p className="text-sm text-slate-700 mb-2">
-          Checking asks GitHub for the latest published release of Med-Sum; Med-Sum goes online for nothing else, and
-          only when you ask. A newer release is installed from Med-Sum&apos;s status page: it is checked against the
-          project&apos;s signature, everything is backed up first, and Med-Sum starts again by itself.
+          Checking asks GitHub for the latest published release of IntelliDocs; IntelliDocs goes online for nothing else, and
+          only when you ask. A newer release is installed from IntelliDocs&apos;s status page: it is checked against the
+          project&apos;s signature, everything is backed up first, and IntelliDocs starts again by itself.
         </p>
         {appWindow(window) ? (
           <button
@@ -81,7 +81,7 @@ function SettingsPage() {
           </button>
         ) : (
           <p className="text-sm text-slate-500">
-            Choose Status and setup in the menu of Med-Sum&apos;s tray icon, then Check for updates.
+            Choose Status and setup in the menu of IntelliDocs&apos;s tray icon, then Check for updates.
           </p>
         )}
       </section>
@@ -89,7 +89,7 @@ function SettingsPage() {
       <section>
         <h2 className="text-lg font-semibold mb-2">Backups</h2>
         <p className="text-sm text-slate-700 mb-2">
-          Back up every patient and document, or restore a backup, on Med-Sum&apos;s status page. A backup is kept in the
+          Back up every patient and document, or restore a backup, on IntelliDocs&apos;s status page. A backup is kept in the
           data folder until you delete it; restoring one replaces everything here with the backup&apos;s, after backing up
           what is here first.
         </p>
@@ -102,7 +102,7 @@ function SettingsPage() {
             Open backups
           </button>
         ) : (
-          <p className="text-sm text-slate-500">Choose Status in the menu of Med-Sum&apos;s tray icon.</p>
+          <p className="text-sm text-slate-500">Choose Status in the menu of IntelliDocs&apos;s tray icon.</p>
         )}
       </section>
 
@@ -110,7 +110,7 @@ function SettingsPage() {
         <h2 className="text-lg font-semibold mb-2">Models</h2>
         {models && !models.ollama_reachable && (
           <p role="alert" className="text-sm text-red-700 mb-2">
-            Ollama is not answering, so documents can&apos;t be read. Start Ollama, or restart Med-Sum from its tray icon.
+            Ollama is not answering, so documents can&apos;t be read. Start Ollama, or restart IntelliDocs from its tray icon.
           </p>
         )}
         {models && anyUnevaluated(models.models) && (

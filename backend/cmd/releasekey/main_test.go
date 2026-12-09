@@ -25,11 +25,11 @@ func TestKeygenSignAndTheSignatureVerifies(t *testing.T) {
 	}
 	priv, _ := os.ReadFile(keyFile)
 	sums := filepath.Join(dir, "SHA256SUMS")
-	if err := os.WriteFile(sums, []byte(strings.Repeat("a", 64)+"  Med-Sum-Setup-2026.12.1.exe\n"), 0o600); err != nil {
+	if err := os.WriteFile(sums, []byte(strings.Repeat("a", 64)+"  IntelliDocs-Setup-2026.12.1.exe\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	env := func(k string) string {
-		if k == "MEDSUM_RELEASE_KEY" {
+		if k == "INTELLIDOCS_RELEASE_KEY" {
 			return string(priv)
 		}
 		return ""

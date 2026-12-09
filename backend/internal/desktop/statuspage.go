@@ -24,14 +24,14 @@ type StatusServer struct {
 	Key  string // the cookie's value, set by /start/<key>
 	addr string
 	srv  *http.Server
-	// OnQuit stops Med-Sum, as the tray's Quit does; nil hides the button.
+	// OnQuit stops IntelliDocs, as the tray's Quit does; nil hides the button.
 	OnQuit func()
 	// OnShow brings the window forward, showing path when given: a second
-	// start of Med-Sum asks this of the running one (ShowRunning).
+	// start of IntelliDocs asks this of the running one (ShowRunning).
 	OnShow func(path string)
 }
 
-const statusCookie = "medsum_launcher"
+const statusCookie = "intellidocs_launcher"
 
 // Listen binds 127.0.0.1:port (0 for any) and serves in the background.
 func (s *StatusServer) Listen(port int) (int, error) {
@@ -77,7 +77,7 @@ func (s *StatusServer) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/start/", func(w http.ResponseWriter, r *http.Request) {
 		if subtle.ConstantTimeCompare([]byte(strings.TrimPrefix(r.URL.Path, "/start/")), []byte(s.Key)) != 1 {
-			http.Error(w, "open Med-Sum from its tray icon", http.StatusForbidden)
+			http.Error(w, "open IntelliDocs from its tray icon", http.StatusForbidden)
 			return
 		}
 		http.SetCookie(w, &http.Cookie{Name: statusCookie, Value: s.Key, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
@@ -89,7 +89,7 @@ func (s *StatusServer) Handler() http.Handler {
 			return
 		}
 		if !s.authorised(r) {
-			http.Error(w, "open Med-Sum from its tray icon", http.StatusForbidden)
+			http.Error(w, "open IntelliDocs from its tray icon", http.StatusForbidden)
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -116,7 +116,7 @@ func (s *StatusServer) Handler() http.Handler {
 			}
 			// The cookie is SameSite=Strict and the header can't be set by a
 			// form on another site, so a page elsewhere can't press a button.
-			if !s.authorised(r) || r.Header.Get("X-Requested-With") != "med-sum" {
+			if !s.authorised(r) || r.Header.Get("X-Requested-With") != "intellidocs" {
 				http.Error(w, "forbidden", http.StatusForbidden)
 				return
 			}
@@ -244,7 +244,7 @@ func ShowRunning(ctx context.Context, st State, path string) error {
 	if err != nil {
 		return err
 	}
-	req.Header.Set("X-Requested-With", "med-sum")
+	req.Header.Set("X-Requested-With", "intellidocs")
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(&http.Cookie{Name: statusCookie, Value: st.StatusKey})
 	client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: nil}}
@@ -302,7 +302,7 @@ func (p page) UpdateBusy() bool {
 func (p page) UpdateReady() bool { return p.Update != nil && p.Update.State == "available" }
 
 var pageTemplate = template.Must(template.New("page").Parse(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Med-Sum</title>
+<html lang="en"><head><meta charset="utf-8"><title>IntelliDocs</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;margin:0}
@@ -313,37 +313,37 @@ h1{font-size:1.4rem;margin:0 0 .5rem} h2{font-size:1.1rem;margin:1.2rem 0 .4rem}
 button[disabled]{opacity:.5} code,.mono{font-family:ui-monospace,monospace;font-size:.85rem} td{padding:.2rem .6rem .2rem 0}
 progress{width:14rem}
 </style></head><body data-sig="{{.Sig}}"><main>
-<h1>Med-Sum {{.Version}}</h1>
+<h1>IntelliDocs {{.Version}}</h1>
 {{if .Fix}}<div class="fix" role="alert"><h2 style="margin-top:0">{{.Fix.Title}}</h2><p>{{.Fix.What}}</p>
 <ol>{{range .Fix.Steps}}<li>{{.}}</li>{{end}}</ol>{{if .Detail}}<p class="mono">Details: {{.Detail}}</p>{{end}}</div>
 {{else if eq .Phase "running"}}<p class="ok">Everything is running.</p>{{else}}<p>Status: {{.Phase}}</p>{{end}}
 {{if .Missing}}<h2>Models</h2><table>{{range .Missing}}<tr><td class="mono">{{.}}</td>
 <td><button data-pull="{{.}}">Download</button></td><td><progress data-progress="{{.}}" max="1" value="0" hidden></progress> <span data-state="{{.}}"></span></td></tr>{{end}}</table>{{end}}
 <h2>Parts</h2><table>{{range $k, $v := .Parts}}<tr><td>{{$k}}</td><td>{{$v}}</td></tr>{{end}}</table>
-<p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open Med-Sum</button> <button id="check">Check again</button>{{if .CanQuit}} <button id="quit">Quit Med-Sum</button>{{end}}</p>
+<p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open IntelliDocs</button> <button id="check">Check again</button>{{if .CanQuit}} <button id="quit">Quit IntelliDocs</button>{{end}}</p>
 <h2 id="backups">Backups</h2>
-<p>A backup is a copy of the database and of every uploaded file, in <span class="mono">{{.BackupsDir}}</span>. It is kept until you delete its folder. Restoring one replaces every patient and document with the backup's; Med-Sum backs up what is there first.</p>
-{{if and .Operation (ne .Operation "update")}}<p role="status"><strong>{{if eq .Operation "restore"}}Restoring. Med-Sum's window can't be used until this finishes.{{else}}Backing up...{{end}}</strong></p>{{end}}
+<p>A backup is a copy of the database and of every uploaded file, in <span class="mono">{{.BackupsDir}}</span>. It is kept until you delete its folder. Restoring one replaces every patient and document with the backup's; IntelliDocs backs up what is there first.</p>
+{{if and .Operation (ne .Operation "update")}}<p role="status"><strong>{{if eq .Operation "restore"}}Restoring. IntelliDocs's window can't be used until this finishes.{{else}}Backing up...{{end}}</strong></p>{{end}}
 {{if .OperationResult}}<p role="status">{{.OperationResult}}</p>{{end}}
 <p><button id="backup" {{if .Operation}}disabled{{end}}>Back up now</button></p>
-{{if .Backups}}<table>{{range .Backups}}<tr><td class="mono">{{.Name}}</td><td>{{.Created.Local.Format "2006-01-02 15:04"}}</td><td>Med-Sum {{.AppVersion}}</td>
+{{if .Backups}}<table>{{range .Backups}}<tr><td class="mono">{{.Name}}</td><td>{{.Created.Local.Format "2006-01-02 15:04"}}</td><td>IntelliDocs {{.AppVersion}}</td>
 <td>{{.Files}} files</td><td>{{if eq .Reason "before_restore"}}made before a restore{{else if eq .Reason "before_update"}}made before an update{{end}}</td>
 <td><button data-restore="{{.Name}}" {{if $.Operation}}disabled{{end}}>Restore</button></td></tr>{{end}}</table>{{else}}<p>No backups yet.</p>{{end}}
 <h2 id="updates">Updates</h2>
-<p>Checking asks GitHub for the latest published release of Med-Sum. Med-Sum goes online for nothing else, and only when you ask. An update is checked against the project's signature before it runs, and Med-Sum backs up first.</p>
-{{with .Update}}<p role="status">{{if eq .State "checking"}}Checking...{{else if eq .State "up_to_date"}}<span class="ok">Med-Sum {{$.Version}} is up to date.</span>
-{{else if eq .State "available"}}<strong>Med-Sum {{.Version}} is available.</strong>{{if .Page}} <a href="{{.Page}}">What's new</a>{{end}}
-{{else if eq .State "downloading"}}Downloading Med-Sum {{.Version}}... <progress id="update-progress" max="{{if .Bytes}}{{.Bytes}}{{else}}1{{end}}" value="{{.Done}}"></progress>
-{{else if eq .State "installing"}}<strong>Installing Med-Sum {{.Version}}.</strong> {{.Message}}
+<p>Checking asks GitHub for the latest published release of IntelliDocs. IntelliDocs goes online for nothing else, and only when you ask. An update is checked against the project's signature before it runs, and IntelliDocs backs up first.</p>
+{{with .Update}}<p role="status">{{if eq .State "checking"}}Checking...{{else if eq .State "up_to_date"}}<span class="ok">IntelliDocs {{$.Version}} is up to date.</span>
+{{else if eq .State "available"}}<strong>IntelliDocs {{.Version}} is available.</strong>{{if .Page}} <a href="{{.Page}}">What's new</a>{{end}}
+{{else if eq .State "downloading"}}Downloading IntelliDocs {{.Version}}... <progress id="update-progress" max="{{if .Bytes}}{{.Bytes}}{{else}}1{{end}}" value="{{.Done}}"></progress>
+{{else if eq .State "installing"}}<strong>Installing IntelliDocs {{.Version}}.</strong> {{.Message}}
 {{else if eq .State "failed"}}<span class="bad">{{.Message}}</span>{{end}}</p>{{end}}
-<p><button id="update-check" {{if .UpdateBusy}}disabled{{end}}>Check for updates</button>{{if .UpdateReady}} <button id="update-install" data-version="{{.Update.Version}}" {{if .Operation}}disabled{{end}}>Install Med-Sum {{.Update.Version}}</button>{{end}}</p>
+<p><button id="update-check" {{if .UpdateBusy}}disabled{{end}}>Check for updates</button>{{if .UpdateReady}} <button id="update-install" data-version="{{.Update.Version}}" {{if .Operation}}disabled{{end}}>Install IntelliDocs {{.Update.Version}}</button>{{end}}</p>
 <p>Data folder: <span class="mono">{{.DataDir}}</span><br>Logs: <span class="mono">{{.LogsDir}}</span></p>
-<p style="font-size:.85rem;color:#475569">Med-Sum is a research demo, not a medical device. A document that passed every check has not been read by a person; one with flagged values needs a person to review and sign it off.</p>
+<p style="font-size:.85rem;color:#475569">IntelliDocs is a research demo, not a medical device. A document that passed every check has not been read by a person; one with flagged values needs a person to review and sign it off.</p>
 <p id="msg" role="status"></p>
 </main><script src="/app.js"></script></body></html>`))
 
 const pageScript = `
-const post = (path, body) => fetch(path, {method: "POST", headers: {"X-Requested-With": "med-sum", "Content-Type": "application/json"}, body: JSON.stringify(body || {})})
+const post = (path, body) => fetch(path, {method: "POST", headers: {"X-Requested-With": "intellidocs", "Content-Type": "application/json"}, body: JSON.stringify(body || {})})
   .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; });
 const msg = (t) => { document.getElementById("msg").textContent = t; };
 document.querySelectorAll("[data-pull]").forEach((b) => b.addEventListener("click", () => {
@@ -352,18 +352,18 @@ document.querySelectorAll("[data-pull]").forEach((b) => b.addEventListener("clic
 document.getElementById("check").addEventListener("click", () => { msg("Checking..."); post("/check").then(() => location.reload()).catch((e) => { msg(e.message); setTimeout(() => location.reload(), 1500); }); });
 const quit = document.getElementById("quit");
 let quitting = false;
-if (quit) quit.addEventListener("click", () => post("/quit").then(() => { quitting = true; document.body.textContent = "Med-Sum is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
+if (quit) quit.addEventListener("click", () => post("/quit").then(() => { quitting = true; document.body.textContent = "IntelliDocs is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
 document.getElementById("backup").addEventListener("click", (e) => { e.target.disabled = true; post("/backup").then(() => msg("Backing up...")).catch((err) => { e.target.disabled = false; msg(err.message); }); });
 document.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", () => {
-  if (!confirm("Restore the backup " + b.dataset.restore + "? Every patient and document now in Med-Sum is replaced by the backup's. Med-Sum backs up what is there first, and its window can't be used until the restore finishes.")) return;
+  if (!confirm("Restore the backup " + b.dataset.restore + "? Every patient and document now in IntelliDocs is replaced by the backup's. IntelliDocs backs up what is there first, and its window can't be used until the restore finishes.")) return;
   b.disabled = true; post("/restore", {name: b.dataset.restore}).then(() => msg("Restoring...")).catch((e) => { b.disabled = false; msg(e.message); });
 }));
 document.getElementById("update-check").addEventListener("click", (e) => { e.target.disabled = true; post("/update/check").then(() => msg("Checking for updates...")).catch((err) => { e.target.disabled = false; msg(err.message); }); });
 const install = document.getElementById("update-install");
 if (install) install.addEventListener("click", () => {
   const v = install.dataset.version;
-  if (!confirm("Install Med-Sum " + v + "? Med-Sum backs up every patient and document first, then closes, installs the update and starts again by itself. Documents being read stop and are read again after the restart.")) return;
-  install.disabled = true; post("/update/install", {version: v}).then(() => msg("Downloading Med-Sum " + v + "...")).catch((e) => { install.disabled = false; msg(e.message); });
+  if (!confirm("Install IntelliDocs " + v + "? IntelliDocs backs up every patient and document first, then closes, installs the update and starts again by itself. Documents being read stop and are read again after the restart.")) return;
+  install.disabled = true; post("/update/install", {version: v}).then(() => msg("Downloading IntelliDocs " + v + "...")).catch((e) => { install.disabled = false; msg(e.message); });
 });
 document.getElementById("open").addEventListener("click", () => post("/open").then((j) => { location.href = j.url; }).catch((e) => msg(e.message)));
 // Reload when what the page shows (phase, missing models, fix, parts) has

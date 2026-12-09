@@ -3,7 +3,7 @@
   "eval": "overview",
   "label": "suite-overview",
   "generated_at": "2026-11-22T13:21:50+00:00",
-  "dataset": "med-sum synthetic v2",
+  "dataset": "intellidocs synthetic v2",
   "models": {
     "qwen3.5:4b": {
       "overviews": 6,

@@ -1,9 +1,9 @@
 package migrate
 
 // The database tests create and drop throwaway databases
-// (med_sum_test_go_mig_*) on the admin connection from MEDSUM_TEST_ADMIN_URL
+// (intellidocs_test_go_mig_*) on the admin connection from INTELLIDOCS_TEST_ADMIN_URL
 // (default: the local postgres database). They are skipped when Postgres is
-// unreachable; MEDSUM_REQUIRE_DB=1 makes that a failure.
+// unreachable; INTELLIDOCS_REQUIRE_DB=1 makes that a failure.
 
 import (
 	"context"
@@ -29,7 +29,7 @@ func repoDB(t *testing.T) string {
 }
 
 func adminURL() string {
-	if v := os.Getenv("MEDSUM_TEST_ADMIN_URL"); v != "" {
+	if v := os.Getenv("INTELLIDOCS_TEST_ADMIN_URL"); v != "" {
 		return v
 	}
 	return "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
@@ -49,12 +49,12 @@ func throwaway(t *testing.T) *pgx.Conn {
 	defer cancel()
 	admin, err := pgx.Connect(ctx, adminURL())
 	if err != nil {
-		if os.Getenv("MEDSUM_REQUIRE_DB") == "1" {
+		if os.Getenv("INTELLIDOCS_REQUIRE_DB") == "1" {
 			t.Fatalf("database tests required: %v", err)
 		}
 		t.Skipf("postgres is unreachable: %v", err)
 	}
-	name := "med_sum_test_go_mig_" + randomHex(4)
+	name := "intellidocs_test_go_mig_" + randomHex(4)
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
 		admin.Close(context.Background())
 		t.Fatal(err)
@@ -256,8 +256,8 @@ func TestADatabaseLoadedFromTheSchemaFileIsRefused(t *testing.T) {
 }
 
 // roleScripts copies the two role scripts with their role names made
-// unique to the test, so a shared Postgres never gets medsum_api or
-// medsum_ai from a test run, and drops the roles afterwards (after the
+// unique to the test, so a shared Postgres never gets intellidocs_api or
+// intellidocs_ai from a test run, and drops the roles afterwards (after the
 // databases that hold their grants, which the throwaway cleanup drops
 // first, since cleanups run last-in first-out).
 func roleScripts(t *testing.T) []string {
@@ -271,15 +271,15 @@ func roleScripts(t *testing.T) []string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		text := strings.ReplaceAll(string(data), "medsum_api", "medsum_api"+suffix)
-		text = strings.ReplaceAll(text, "medsum_ai", "medsum_ai"+suffix)
+		text := strings.ReplaceAll(string(data), "intellidocs_api", "intellidocs_api"+suffix)
+		text = strings.ReplaceAll(text, "intellidocs_ai", "intellidocs_ai"+suffix)
 		p := filepath.Join(dir, name)
 		if err := os.WriteFile(p, []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		paths = append(paths, p)
 	}
-	roles = append(roles, "medsum_api"+suffix, "medsum_ai"+suffix)
+	roles = append(roles, "intellidocs_api"+suffix, "intellidocs_ai"+suffix)
 	t.Cleanup(func() {
 		admin, err := pgx.Connect(context.Background(), adminURL())
 		if err != nil {

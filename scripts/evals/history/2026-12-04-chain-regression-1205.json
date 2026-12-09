@@ -12,7 +12,7 @@
       "reused": 110
     }
   },
-  "dataset": "med-sum synthetic v2",
+  "dataset": "intellidocs synthetic v2",
   "code": {
     "commit": "6454e6d4e23064ddf4c55d02d623ed77adc1fa22",
     "dirty": false

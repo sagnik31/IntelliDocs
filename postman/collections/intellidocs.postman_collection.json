@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "650610c2-a169-4c21-af19-9b8a6b800d65",
-    "name": "Med-Sum APIs",
-    "description": "Collection of APIs for the Med-Sum project, including the Go Backend and Python AI Service.",
+    "name": "IntelliDocs APIs",
+    "description": "Collection of APIs for the IntelliDocs project, including the Go Backend and Python AI Service.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -35,7 +35,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   },
                   {
@@ -84,7 +84,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ],
@@ -135,7 +135,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -167,7 +167,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -216,7 +216,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   },
                   {
@@ -227,7 +227,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"new.doctor@med-sum.test\",\n  \"full_name\": \"Dr New Doctor\",\n  \"registration_no\": \"\",\n  \"roles\": [\n    \"clinician\"\n  ]\n}",
+                  "raw": "{\n  \"email\": \"new.doctor@intellidocs.test\",\n  \"full_name\": \"Dr New Doctor\",\n  \"registration_no\": \"\",\n  \"roles\": [\n    \"clinician\"\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -262,7 +262,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   },
                   {
@@ -309,7 +309,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -467,7 +467,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -531,7 +531,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -597,7 +597,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -654,7 +654,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -714,7 +714,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -746,7 +746,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -919,7 +919,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   },
                   {
@@ -960,7 +960,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   },
                   {
@@ -1027,7 +1027,7 @@
                 "header": [
                   {
                     "key": "X-Requested-With",
-                    "value": "med-sum",
+                    "value": "intellidocs",
                     "type": "text"
                   }
                 ]
@@ -1180,15 +1180,15 @@
     },
     {
       "key": "email",
-      "value": "dev-clinician@med-sum.test",
+      "value": "dev-clinician@intellidocs.test",
       "type": "string",
-      "description": "A staff account (medsumctl seed-dev creates this one)"
+      "description": "A staff account (intellidocsctl seed-dev creates this one)"
     },
     {
       "key": "password",
       "value": "",
       "type": "string",
-      "description": "Its password (MEDSUM_DEV_PASSWORD for the dev accounts)"
+      "description": "Its password (INTELLIDOCS_DEV_PASSWORD for the dev accounts)"
     },
     {
       "key": "internal_api_token",

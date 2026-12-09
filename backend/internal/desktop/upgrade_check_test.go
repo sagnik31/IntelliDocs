@@ -41,16 +41,16 @@ func fakeAPI(t *testing.T, patients any, documents any) int {
 	mux.HandleFunc("/api/auth/desktop-launch", func(w http.ResponseWriter, r *http.Request) {
 		var req struct{ Token string }
 		_ = json.NewDecoder(r.Body).Decode(&req)
-		if r.Header.Get("X-Requested-With") != "med-sum" || req.Token != "launch-1" {
+		if r.Header.Get("X-Requested-With") != "intellidocs" || req.Token != "launch-1" {
 			http.Error(w, "no", http.StatusUnauthorized)
 			return
 		}
-		http.SetCookie(w, &http.Cookie{Name: "medsum_session", Value: "s1", Secure: true, HttpOnly: true, Path: "/"})
+		http.SetCookie(w, &http.Cookie{Name: "intellidocs_session", Value: "s1", Secure: true, HttpOnly: true, Path: "/"})
 		_, _ = w.Write([]byte(`{}`))
 	})
 	list := func(v any) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
-			if c, err := r.Cookie("medsum_session"); err != nil || c.Value != "s1" {
+			if c, err := r.Cookie("intellidocs_session"); err != nil || c.Value != "s1" {
 				http.Error(w, "no session", http.StatusUnauthorized)
 				return
 			}

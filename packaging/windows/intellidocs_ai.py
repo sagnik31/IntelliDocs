@@ -1,11 +1,11 @@
-"""Entry point of the frozen AI service (medsum-ai.exe) in the desktop build.
+"""Entry point of the frozen AI service (intellidocs-ai.exe) in the desktop build.
 
-The launcher starts it as `medsum-ai.exe --host 127.0.0.1 --port N` with the
+The launcher starts it as `intellidocs-ai.exe --host 127.0.0.1 --port N` with the
 settings in its environment (see docs/adr/0014-desktop-release.md); uvicorn
 shuts it down gracefully on the Ctrl+Break the launcher sends. `--check`
 imports the service and exits, so a build can tell that the bundle is whole
 without a database. `--replay <step_id>` runs `python -m pipeline.replay`
-from the bundle, for `medsum.exe replay` (see
+from the bundle, for `intellidocs.exe replay` (see
 docs/adr/0006-durable-traceable-runs.md).
 """
 
@@ -15,7 +15,7 @@ import sys
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="medsum-ai")
+    parser = argparse.ArgumentParser(prog="intellidocs-ai")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=9000)
     parser.add_argument("--check", action="store_true", help="import and exit")
@@ -33,10 +33,10 @@ def main(argv=None) -> int:
     if args.check:
         import os
 
-        os.environ.setdefault("MEDSUM_WORKER", "0")
+        os.environ.setdefault("INTELLIDOCS_WORKER", "0")
         import insights_service  # noqa: F401  (imports the whole service)
 
-        print("medsum-ai: the bundle imports")
+        print("intellidocs-ai: the bundle imports")
         return 0
 
     import uvicorn

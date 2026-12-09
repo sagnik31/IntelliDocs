@@ -36,4 +36,4 @@ step ended: parse failed
 used the fallback model qwen3.5:4b
 gemma4:e2b/d12-remote-content: 346 s, verified; 0 units left
 gemma4:e2b: 6 documents
-wrote D:\Project\med-sum\scripts\evals\reports\2026-11-22-suite-injection\report.json and D:\Project\med-sum\scripts\evals\reports\2026-11-22-suite-injection\report.md
+wrote <repo>\scripts\evals\reports\2026-11-22-suite-injection\report.json and <repo>\scripts\evals\reports\2026-11-22-suite-injection\report.md

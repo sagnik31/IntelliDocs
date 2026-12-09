@@ -52,5 +52,5 @@ gemma4:e2b/d23: 87 s, -; 2 units left, about 6 min left
 gemma4:e2b/d24: 45 s, -; 1 units left, about 3 min left
 gemma4:e2b/d25: 299 s, -; 0 units left
 gemma4:e2b: 25 documents
-wrote D:\Project\med-sum\scripts\evals\reports\2026-11-21-suite-vision\report.json and D:\Project\med-sum\scripts\evals\reports\2026-11-21-suite-vision\report.md
-history: D:\Project\med-sum\scripts\evals\history\2026-11-21-suite-vision.json
+wrote <repo>\scripts\evals\reports\2026-11-21-suite-vision\report.json and <repo>\scripts\evals\reports\2026-11-21-suite-vision\report.md
+history: <repo>\scripts\evals\history\2026-11-21-suite-vision.json

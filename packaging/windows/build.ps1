@@ -1,7 +1,7 @@
-# Builds Med-Sum's Windows installer: the React app, the three Go programs,
+# Builds IntelliDocs's Windows installer: the React app, the three Go programs,
 # the frozen AI service, the PostgreSQL binaries, the migrations and the
 # synthetic sample documents, staged as installed, then compiled with Inno
-# Setup into Med-Sum-Setup-<version>.exe beside a SHA256SUMS file.
+# Setup into IntelliDocs-Setup-<version>.exe beside a SHA256SUMS file.
 #
 #   .\packaging\windows\build.ps1 -Version 2026.11.29 -Python <python 3.10> [-PostgresZip <zip>] [-Iscc <ISCC.exe>] [-SelfTest]
 #
@@ -19,7 +19,7 @@ param(
     [string] $PostgresZip = "",
     [string] $PostgresDir = "",
     [string] $Iscc = "",
-    # Runs the staged medsum.exe --selftest before making the installer.
+    # Runs the staged intellidocs.exe --selftest before making the installer.
     [switch] $SelfTest
 )
 # Every cmdlet stops the build on an error; a native tool's success is its
@@ -61,12 +61,12 @@ Push-Location (Join-Path $repo "backend")
 try {
     $env:CGO_ENABLED = "0"
     $ld = "-s -w -X main.version=$plain"
-    go build -trimpath -ldflags $ld -o (Join-Path $stage "medsum-api.exe") ./cmd/server; Check "go build server"
-    go build -trimpath -ldflags $ld -o (Join-Path $stage "medsumctl.exe") ./cmd/medsumctl; Check "go build medsumctl"
-    go build -trimpath -ldflags "$ld -H windowsgui" -o (Join-Path $stage "medsum.exe") ./cmd/desktop; Check "go build desktop"
+    go build -trimpath -ldflags $ld -o (Join-Path $stage "intellidocs-api.exe") ./cmd/server; Check "go build server"
+    go build -trimpath -ldflags $ld -o (Join-Path $stage "intellidocsctl.exe") ./cmd/intellidocsctl; Check "go build intellidocsctl"
+    go build -trimpath -ldflags "$ld -H windowsgui" -o (Join-Path $stage "intellidocs.exe") ./cmd/desktop; Check "go build desktop"
 }
 finally { Pop-Location }
-Copy-Item (Join-Path $repo "backend\cmd\desktop\icon.ico") (Join-Path $stage "medsum.ico")
+Copy-Item (Join-Path $repo "backend\cmd\desktop\icon.ico") (Join-Path $stage "intellidocs.ico")
 
 Step "The AI service, frozen"
 $venv = Join-Path $Out "pyenv"
@@ -76,7 +76,7 @@ if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) {
 $vpy = Join-Path $venv "Scripts\python.exe"
 & $vpy -m pip install --disable-pip-version-check --quiet -r (Join-Path $repo "scripts\requirements.txt") -r (Join-Path $here "build-requirements.txt")
 Check "pip install"
-& $vpy -m PyInstaller --noconfirm --clean --distpath (Join-Path $Out "pyi-dist") --workpath (Join-Path $Out "pyi-build") (Join-Path $here "medsum-ai.spec")
+& $vpy -m PyInstaller --noconfirm --clean --distpath (Join-Path $Out "pyi-dist") --workpath (Join-Path $Out "pyi-build") (Join-Path $here "intellidocs-ai.spec")
 Check "pyinstaller"
 Copy-Item -Recurse (Join-Path $Out "pyi-dist\ai-service") (Join-Path $stage "ai-service")
 # The digests the shipped release was evaluated with, for the About page.
@@ -86,7 +86,7 @@ try {
 }
 finally { Pop-Location }
 [System.IO.File]::WriteAllText((Join-Path $stage "ai-service\evaluated-models.json"), ($models -join "`n"))
-& (Join-Path $stage "ai-service\medsum-ai.exe") --check; Check "medsum-ai --check"
+& (Join-Path $stage "ai-service\intellidocs-ai.exe") --check; Check "intellidocs-ai --check"
 
 Step "PostgreSQL"
 if ($PostgresDir -ne "") {
@@ -111,20 +111,20 @@ Copy-Item (Join-Path $repo "db\api_role.sql"), (Join-Path $repo "db\ai_service_r
 $samples = Join-Path $stage "samples"
 Copy-Item -Recurse (Join-Path $repo "scripts\evals\dataset\documents") $samples
 [System.IO.File]::WriteAllText((Join-Path $samples "README.txt"),
-    "These documents are synthetic: made up for testing, about people who do not exist.`r`nUpload one in Med-Sum to see how it reads a document.`r`n")
+    "These documents are synthetic: made up for testing, about people who do not exist.`r`nUpload one in IntelliDocs to see how it reads a document.`r`n")
 Copy-Item (Join-Path $here "THIRD-PARTY-NOTICES.txt") $stage
 Copy-Item (Join-Path $here "before-install.txt") (Join-Path $stage "README.txt")
 
 if ($SelfTest) {
     Step "Self-test of the staged program"
-    $p = Start-Process -FilePath (Join-Path $stage "medsum.exe") -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
-    if ($p.ExitCode -ne 0) { throw "medsum.exe --selftest failed (exit $($p.ExitCode))" }
+    $p = Start-Process -FilePath (Join-Path $stage "intellidocs.exe") -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
+    if ($p.ExitCode -ne 0) { throw "intellidocs.exe --selftest failed (exit $($p.ExitCode))" }
     # An installed copy's database from an earlier release, upgraded: each
     # fixture must keep its data (docs/adr/0014-desktop-release.md).
     foreach ($fixture in Get-ChildItem (Join-Path $repo "db\upgrade-fixtures") -Filter "*.sql") {
         Step "Upgrade self-test from $($fixture.Name)"
-        $p = Start-Process -FilePath (Join-Path $stage "medsum.exe") -ArgumentList "--selftest", "--upgrade-from", "`"$($fixture.FullName)`"" -Wait -PassThru -NoNewWindow
-        if ($p.ExitCode -ne 0) { throw "medsum.exe --selftest --upgrade-from $($fixture.Name) failed (exit $($p.ExitCode))" }
+        $p = Start-Process -FilePath (Join-Path $stage "intellidocs.exe") -ArgumentList "--selftest", "--upgrade-from", "`"$($fixture.FullName)`"" -Wait -PassThru -NoNewWindow
+        if ($p.ExitCode -ne 0) { throw "intellidocs.exe --selftest --upgrade-from $($fixture.Name) failed (exit $($p.ExitCode))" }
     }
 }
 
@@ -139,9 +139,9 @@ if ($Iscc -eq "") {
     }
 }
 if ($Iscc -eq "") { throw "Inno Setup 6 (ISCC.exe) not found; pass -Iscc" }
-& $Iscc /Q "/DAppVersion=$plain" "/DStageDir=$stage" "/DOutDir=$Out" (Join-Path $here "medsum.iss"); Check "ISCC"
+& $Iscc /Q "/DAppVersion=$plain" "/DStageDir=$stage" "/DOutDir=$Out" (Join-Path $here "intellidocs.iss"); Check "ISCC"
 
-$setup = Join-Path $Out "Med-Sum-Setup-$plain.exe"
+$setup = Join-Path $Out "IntelliDocs-Setup-$plain.exe"
 $hash = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
-[System.IO.File]::WriteAllText((Join-Path $Out "SHA256SUMS"), "$hash  Med-Sum-Setup-$plain.exe`n")
+[System.IO.File]::WriteAllText((Join-Path $Out "SHA256SUMS"), "$hash  IntelliDocs-Setup-$plain.exe`n")
 Write-Host "`nBuilt $setup`nSHA-256 $hash"

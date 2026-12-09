@@ -1,6 +1,6 @@
 """
 Turn a stored chat conversation into a regression case for evals.chat_eval.
-Development only: it refuses unless MEDSUM_ENV=dev here and the API itself
+Development only: it refuses unless INTELLIDOCS_ENV=dev here and the API itself
 reports dev, so only synthetic records ever become eval data; a person's
 real conversations never do.
 
@@ -32,8 +32,8 @@ from chat.engine import fixed
 from dataset.build import DATASET_DIR
 from evals.chat_faultcheck import document_uuid
 from evals.keys import documents, manifest
-from medsum_mcp.api import ApiClient, ApiError, ConfigError, credentials
-from medsum_mcp.server import ENV_FILE, NotDevApi, require_dev_api, settings
+from intellidocs_mcp.api import ApiClient, ApiError, ConfigError, credentials
+from intellidocs_mcp.server import ENV_FILE, NotDevApi, require_dev_api, settings
 from tools.answers import CITATION
 
 CASES = DATASET_DIR.parent / "chat_cases.json"
@@ -144,9 +144,9 @@ def main(argv=None, environ=None, env_file: Path = ENV_FILE) -> int:
     parser.add_argument("--expect", choices=OUTCOMES)
     args = parser.parse_args(argv)
     values = settings(environ, env_file)
-    if values.get("MEDSUM_ENV") != "dev":
+    if values.get("INTELLIDOCS_ENV") != "dev":
         print(
-            "evals.chat_case runs only with MEDSUM_ENV=dev: only synthetic "
+            "evals.chat_case runs only with INTELLIDOCS_ENV=dev: only synthetic "
             "records may become eval data.",
             file=sys.stderr,
         )

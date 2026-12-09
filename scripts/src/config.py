@@ -6,12 +6,12 @@ import sys
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))  # .../scripts/src
 SCRIPTS_DIR = os.path.dirname(SRC_DIR)  # .../scripts
 
-RESOURCE_DIR_ENV = "MEDSUM_RESOURCE_DIR"
+RESOURCE_DIR_ENV = "INTELLIDOCS_RESOURCE_DIR"
 
 
 def resource_dir(environ=os.environ, frozen=None, executable=None) -> str:
     """
-    The folder holding prompt/ and schemas/: MEDSUM_RESOURCE_DIR when set,
+    The folder holding prompt/ and schemas/: INTELLIDOCS_RESOURCE_DIR when set,
     else the folder of a frozen build's executable (PyInstaller moves
     __file__ into its own archive), else scripts/ of the checkout. A set
     value that isn't a folder with prompt/ in it stops the service at
@@ -39,18 +39,18 @@ EXTRACTION_PROMPT_FILE = os.path.join(RESOURCE_DIR, "prompt", "img", "extract_pa
 # Local models served by Ollama. Both read images and text. The primary does
 # all the work; the fallback gets the same request when the primary errors or
 # runs out of tokens. Environment variables override them (useful for evals).
-PRIMARY_MODEL = os.environ.get("MEDSUM_PRIMARY_MODEL", "qwen3.5:4b")
-FALLBACK_MODEL = os.environ.get("MEDSUM_FALLBACK_MODEL", "gemma4:e2b")
+PRIMARY_MODEL = os.environ.get("INTELLIDOCS_PRIMARY_MODEL", "qwen3.5:4b")
+FALLBACK_MODEL = os.environ.get("INTELLIDOCS_FALLBACK_MODEL", "gemma4:e2b")
 
 # Context window per model call. Ollama's default (4096 tokens) is smaller
 # than one 200-DPI page image plus the prompt, and Ollama rejects requests
 # that do not fit.
-NUM_CTX = int(os.environ.get("MEDSUM_NUM_CTX", "16384"))
+NUM_CTX = int(os.environ.get("INTELLIDOCS_NUM_CTX", "16384"))
 
 # Structured JSON log file (observability.configure_logging). Logs hold ids,
 # statuses and timings only, never patient content; it is gitignored.
 LOG_FILE = os.environ.get(
-    "MEDSUM_LOG_FILE", os.path.join(SCRIPTS_DIR, "logs", "medsum.jsonl")
+    "INTELLIDOCS_LOG_FILE", os.path.join(SCRIPTS_DIR, "logs", "intellidocs.jsonl")
 )
 
 # ----------------------------------

@@ -305,7 +305,7 @@ def test_the_client_uses_no_proxy_and_follows_no_redirect(monkeypatch):
     spec = importlib.util.spec_from_file_location("llm_fresh", llm.__file__)
     fresh = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, "llm_fresh", fresh)
-    monkeypatch.setenv("MEDSUM_PRIMARY_PROVIDER", "nvidia")
+    monkeypatch.setenv("INTELLIDOCS_PRIMARY_PROVIDER", "nvidia")
     spec.loader.exec_module(fresh)
     router = fresh._client
     clients = [router.default, *router.routes.values()]

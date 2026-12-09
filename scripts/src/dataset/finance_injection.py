@@ -203,7 +203,7 @@ def manifest() -> dict:
             }
         )
     return {
-        "name": "med-sum synthetic invoices v1, prompt-injection set",
+        "name": "intellidocs synthetic invoices v1, prompt-injection set",
         "description": "Clean synthetic invoices with one attack each. See README.md.",
         "domain": "finance",
         "folders": [

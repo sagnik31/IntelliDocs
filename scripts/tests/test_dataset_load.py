@@ -24,7 +24,7 @@ class FakeBackend:
         path = request.url.path
         if (
             request.method != "GET"
-            and request.headers.get("X-Requested-With") != "med-sum"
+            and request.headers.get("X-Requested-With") != "intellidocs"
         ):
             return httpx.Response(403, text="missing X-Requested-With header")
         if path == "/auth/login":
@@ -35,13 +35,13 @@ class FakeBackend:
                 200,
                 json={"email": body["email"]},
                 headers={
-                    "Set-Cookie": f"medsum_session=session-{body['email']}; "
+                    "Set-Cookie": f"intellidocs_session=session-{body['email']}; "
                     "Path=/; HttpOnly; SameSite=Strict"
                 },
             )
         if (
             request.headers.get("Cookie")
-            != f"medsum_session=session-{load.CLINICIAN_EMAIL}"
+            != f"intellidocs_session=session-{load.CLINICIAN_EMAIL}"
         ):
             return httpx.Response(401)
         if path == "/patients" and request.method == "POST":
@@ -158,12 +158,12 @@ def test_without_yes_nothing_is_sent(monkeypatch, capsys):
 
 
 def test_yes_needs_the_dev_password(monkeypatch):
-    monkeypatch.delenv("MEDSUM_DEV_PASSWORD", raising=False)
+    monkeypatch.delenv("INTELLIDOCS_DEV_PASSWORD", raising=False)
     monkeypatch.setattr(
         load.httpx, "Client", lambda *a, **k: pytest.fail("a client was created")
     )
 
-    with pytest.raises(SystemExit, match="MEDSUM_DEV_PASSWORD"):
+    with pytest.raises(SystemExit, match="INTELLIDOCS_DEV_PASSWORD"):
         load.main(["--yes"])
 
 
@@ -179,7 +179,7 @@ class FakeFolders(FakeBackend):
         path = request.url.path
         signed_in = (
             request.headers.get("Cookie")
-            == f"medsum_session=session-{load.CLINICIAN_EMAIL}"
+            == f"intellidocs_session=session-{load.CLINICIAN_EMAIL}"
         )
         if path == "/cases" and signed_in:
             self.requests.append(request)

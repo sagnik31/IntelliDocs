@@ -1,10 +1,10 @@
-// Command releasekey makes and uses the key that signs Med-Sum's releases,
+// Command releasekey makes and uses the key that signs IntelliDocs's releases,
 // so the desktop app installs only an update this project published.
 // See docs/adr/0016-updates-from-the-app.md.
 //
 //	releasekey keygen <private-key-file>   write a new private key to the file (never overwriting one)
 //	                                       and print its public key, for internal/desktop/update_key.txt
-//	releasekey sign <file>                 write <file>.sig with the private key in $MEDSUM_RELEASE_KEY
+//	releasekey sign <file>                 write <file>.sig with the private key in $INTELLIDOCS_RELEASE_KEY
 //	releasekey verify <file>               check <file>.sig against the public key this build carries
 package main
 
@@ -51,9 +51,9 @@ func run(args []string, getenv func(string) string, out io.Writer) error {
 		_, err = fmt.Fprintln(out, base64.StdEncoding.EncodeToString(pub))
 		return err
 	case "sign":
-		key := getenv("MEDSUM_RELEASE_KEY")
+		key := getenv("INTELLIDOCS_RELEASE_KEY")
 		if key == "" {
-			return errors.New("MEDSUM_RELEASE_KEY is not set")
+			return errors.New("INTELLIDOCS_RELEASE_KEY is not set")
 		}
 		priv, err := desktop.ParsePrivateKey(key)
 		if err != nil {

@@ -30,9 +30,9 @@ from pipeline import checkpoints
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_FILE = PROJECT_ROOT / "db" / "schema.sql"
 AI_SERVICE_ROLE_FILE = PROJECT_ROOT / "db" / "ai_service_role.sql"
-AI_SERVICE_ROLE = "medsum_ai"
+AI_SERVICE_ROLE = "intellidocs_ai"
 API_ROLE_FILE = PROJECT_ROOT / "db" / "api_role.sql"
-API_ROLE = "medsum_api"
+API_ROLE = "intellidocs_api"
 UPLOADS_DIR = PROJECT_ROOT / "backend" / "uploads"
 LOCAL_HOSTS = {"", "localhost", "127.0.0.1", "::1"}
 

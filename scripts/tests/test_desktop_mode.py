@@ -1,5 +1,5 @@
 """
-Desktop mode (MEDSUM_MODE=desktop): the AI service runs only the two
+Desktop mode (INTELLIDOCS_MODE=desktop): the AI service runs only the two
 evaluated models on Ollama on this machine, whatever the environment
 says, and tells the About page which model builds it has. See
 docs/adr/0014-desktop-release.md.
@@ -15,22 +15,22 @@ import insights_service as service
 import llm
 from evals import history
 
-UNUSED_URL = "postgres://medsum_ai@localhost:5432/unused"
+UNUSED_URL = "postgres://intellidocs_ai@localhost:5432/unused"
 TOKEN = "t" * 32
-DESKTOP = {"MEDSUM_MODE": "desktop"}
+DESKTOP = {"INTELLIDOCS_MODE": "desktop"}
 MODELS = dict(llm.DESKTOP_MODELS)
 
 
 def test_outside_desktop_mode_the_check_does_nothing():
-    llm.require_desktop_local({"MEDSUM_PRIMARY_PROVIDER": "nvidia"}, MODELS)
+    llm.require_desktop_local({"INTELLIDOCS_PRIMARY_PROVIDER": "nvidia"}, MODELS)
     llm.require_desktop_local({}, {"primary": "llama3", "fallback": "x"})
 
 
 @pytest.mark.parametrize(
     "environ",
     [DESKTOP, DESKTOP | {"OLLAMA_HOST": "127.0.0.1:11500"},
-     DESKTOP | {"MEDSUM_PRIMARY_PROVIDER": "ollama"},
-     {"MEDSUM_MODE": "Desktop"}],
+     DESKTOP | {"INTELLIDOCS_PRIMARY_PROVIDER": "ollama"},
+     {"INTELLIDOCS_MODE": "Desktop"}],
 )  # fmt: skip
 def test_desktop_mode_starts_with_both_models_on_local_ollama(environ):
     llm.require_desktop_local(environ, MODELS)
@@ -39,11 +39,11 @@ def test_desktop_mode_starts_with_both_models_on_local_ollama(environ):
 @pytest.mark.parametrize(
     "extra, models, says",
     [
-        ({"MEDSUM_PRIMARY_PROVIDER": "nvidia"}, MODELS, "PRIMARY_PROVIDER"),
-        ({"MEDSUM_FALLBACK_PROVIDER": "openai"}, MODELS, "FALLBACK_PROVIDER"),
-        ({"MEDSUM_FALLBACK_BASE_URL": "http://127.0.0.1:8000/v1"}, MODELS,
+        ({"INTELLIDOCS_PRIMARY_PROVIDER": "nvidia"}, MODELS, "PRIMARY_PROVIDER"),
+        ({"INTELLIDOCS_FALLBACK_PROVIDER": "openai"}, MODELS, "FALLBACK_PROVIDER"),
+        ({"INTELLIDOCS_FALLBACK_BASE_URL": "http://127.0.0.1:8000/v1"}, MODELS,
          "FALLBACK_BASE_URL"),
-        ({"MEDSUM_SYNTHETIC_DEPLOYMENT": "1", "MEDSUM_ENV": "dev"}, MODELS,
+        ({"INTELLIDOCS_SYNTHETIC_DEPLOYMENT": "1", "INTELLIDOCS_ENV": "dev"}, MODELS,
          "SYNTHETIC_DEPLOYMENT"),
         ({"OLLAMA_HOST": "http://192.168.1.20:11434"}, MODELS, "OLLAMA_HOST"),
         ({}, {"primary": "qwen3.5:9b", "fallback": "gemma4:e2b"}, "primary model"),
@@ -64,11 +64,11 @@ def test_the_service_refuses_to_start_in_desktop_mode_with_a_cloud_provider(
     for key, value in {
         "DATABASE_URL": UNUSED_URL,
         "INTERNAL_API_TOKEN": TOKEN,
-        "MEDSUM_WORKER": "0",
-        "MEDSUM_MODE": "desktop",
-        "MEDSUM_ENV": "dev",
-        "MEDSUM_SYNTHETIC_DEPLOYMENT": "1",
-        "MEDSUM_PRIMARY_PROVIDER": "nvidia",
+        "INTELLIDOCS_WORKER": "0",
+        "INTELLIDOCS_MODE": "desktop",
+        "INTELLIDOCS_ENV": "dev",
+        "INTELLIDOCS_SYNTHETIC_DEPLOYMENT": "1",
+        "INTELLIDOCS_PRIMARY_PROVIDER": "nvidia",
     }.items():
         monkeypatch.setenv(key, value)
     with pytest.raises(llm.ModelHostError, match="desktop mode"):
@@ -84,7 +84,7 @@ def started(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "RESOURCE_DIR", str(tmp_path))
     monkeypatch.setenv("DATABASE_URL", UNUSED_URL)
     monkeypatch.setenv("INTERNAL_API_TOKEN", TOKEN)
-    monkeypatch.setenv("MEDSUM_WORKER", "0")
+    monkeypatch.setenv("INTELLIDOCS_WORKER", "0")
     with TestClient(service.app) as client:
         yield client
 

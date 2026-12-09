@@ -650,7 +650,7 @@ class _Printable:
 
 def manifest() -> dict:
     return {
-        "name": "med-sum synthetic invoices v1",
+        "name": "intellidocs synthetic invoices v1",
         "description": "Fictional businesses, tax invoices and receipts for the "
         "invoice pack and its checks. See README.md.",
         "domain": "finance",

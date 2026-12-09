@@ -16,13 +16,13 @@ import (
 	"backend/internal/migrate"
 )
 
-// The self-test's upgrade check (medsum.exe --selftest --upgrade-from):
+// The self-test's upgrade check (intellidocs.exe --selftest --upgrade-from):
 // a new data folder gets an older release's database from an upgrade
 // fixture, the launcher then starts as it would after an update (a backup,
 // then the pending migrations), and the API must list the fixture's
 // patients and documents. See docs/adr/0014-desktop-release.md.
 
-// SeedFixture is an Options.BeforeMigrate that creates med_sum and loads
+// SeedFixture is an Options.BeforeMigrate that creates intellidocs and loads
 // fx into it at the fixture's version. It refuses a data folder that
 // already has a database.
 func SeedFixture(fx migrate.Fixture) func(ctx context.Context, pg *Postgres) error {
@@ -81,7 +81,7 @@ func CheckFixture(ctx context.Context, client *http.Client, port int, internalTo
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Requested-With", "med-sum")
+	req.Header.Set("X-Requested-With", "intellidocs")
 	resp, err := client.Do(req)
 	if err != nil {
 		return err

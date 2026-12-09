@@ -1,5 +1,5 @@
 // Package migrate upgrades a database in place with the numbered SQL files
-// in db/migrations/, so an installed copy of Med-Sum keeps its data across
+// in db/migrations/, so an installed copy of IntelliDocs keeps its data across
 // releases. See docs/adr/0014-desktop-release.md.
 //
 // The rules, all checked before anything is changed:
@@ -10,7 +10,7 @@
 //   - Forward only: a database that records a version this build doesn't
 //     ship (a newer release's) is refused, since nothing here can undo it.
 //   - Each pending file runs in its own transaction with its row in
-//     medsum_meta.schema_migrations, so a failure rolls that file back and
+//     intellidocs_meta.schema_migrations, so a failure rolls that file back and
 //     stops, leaving every earlier file applied.
 //
 // After the files, the role scripts (db/api_role.sql, db/ai_service_role.sql)
@@ -37,7 +37,7 @@ import (
 // MetaSchema holds the runner's own bookkeeping. It is kept out of public
 // so the AI service's hash of the table structure, and the catalog test,
 // are the same for a database loaded from schema.sql and a migrated one.
-const MetaSchema = "medsum_meta"
+const MetaSchema = "intellidocs_meta"
 
 // lockKey serialises migrate runs on one database (pg_advisory_lock).
 const lockKey int64 = 0x6d6564_6d6967 // "med" "mig"

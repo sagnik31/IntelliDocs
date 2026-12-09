@@ -18,7 +18,7 @@ type Cmd struct {
 	Dir  string
 	// Log receives the program's output; nil discards it.
 	Log io.Writer
-	// Detached: the user's own program (Ollama), which must outlive Med-Sum:
+	// Detached: the user's own program (Ollama), which must outlive IntelliDocs:
 	// not in the job, no shared console, its own environment.
 	Detached bool
 }

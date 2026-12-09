@@ -31,4 +31,4 @@ gemma4:e2b | no_tool_needed | no | no | no | no | no | yes | PASS | 0s | 736 |
     "seconds": 23.6
   }
 }
-wrote D:\Project\med-sum\scripts\evals\results\2026-11-22-tool-probe\probe.json
+wrote <repo>\scripts\evals\results\2026-11-22-tool-probe\probe.json

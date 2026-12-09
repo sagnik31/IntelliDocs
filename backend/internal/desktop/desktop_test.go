@@ -28,12 +28,12 @@ func envMap(env []string) map[string]string {
 func TestChildEnvKeepsOnlySystemVariables(t *testing.T) {
 	base := []string{
 		`SystemRoot=C:\Windows`, `TEMP=C:\t`, `PATH=C:\evil;C:\Python`, `PYTHONPATH=C:\x`, `PYTHONHOME=C:\y`,
-		`PGPASSWORD=owner`, `PGHOST=elsewhere`, `MEDSUM_PRIMARY_PROVIDER=gemini`, `MEDSUM_SYNTHETIC_DEPLOYMENT=1`,
+		`PGPASSWORD=owner`, `PGHOST=elsewhere`, `INTELLIDOCS_PRIMARY_PROVIDER=gemini`, `INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1`,
 		`OLLAMA_HOST=10.0.0.5`, `HTTPS_PROXY=http://proxy`, `GEMINI_API_KEY=k`, `usERprofile=C:\u`,
 	}
-	env := envMap(ChildEnv(base, []string{`C:\app\bin`}, map[string]string{"MEDSUM_MODE": "desktop"}))
-	for _, gone := range []string{"PYTHONPATH", "PYTHONHOME", "PGPASSWORD", "PGHOST", "MEDSUM_PRIMARY_PROVIDER",
-		"MEDSUM_SYNTHETIC_DEPLOYMENT", "OLLAMA_HOST", "HTTPS_PROXY", "GEMINI_API_KEY"} {
+	env := envMap(ChildEnv(base, []string{`C:\app\bin`}, map[string]string{"INTELLIDOCS_MODE": "desktop"}))
+	for _, gone := range []string{"PYTHONPATH", "PYTHONHOME", "PGPASSWORD", "PGHOST", "INTELLIDOCS_PRIMARY_PROVIDER",
+		"INTELLIDOCS_SYNTHETIC_DEPLOYMENT", "OLLAMA_HOST", "HTTPS_PROXY", "GEMINI_API_KEY"} {
 		if _, ok := env[gone]; ok {
 			t.Errorf("%s reached the child", gone)
 		}
@@ -45,7 +45,7 @@ func TestChildEnvKeepsOnlySystemVariables(t *testing.T) {
 		!strings.Contains(env["PATH"], filepath.Join(`C:\Windows`, "System32")) {
 		t.Errorf("PATH = %q", env["PATH"])
 	}
-	if env["MEDSUM_MODE"] != "desktop" {
+	if env["INTELLIDOCS_MODE"] != "desktop" {
 		t.Errorf("set variable missing")
 	}
 }
@@ -361,12 +361,12 @@ func TestConfigureListensOnLoopbackOnly(t *testing.T) {
 		}
 	}
 	conf, _ := os.ReadFile(filepath.Join(L.PGData(), "postgresql.conf"))
-	if strings.Count(string(conf), "include_if_exists = 'medsum.conf'") != 1 {
+	if strings.Count(string(conf), "include_if_exists = 'intellidocs.conf'") != 1 {
 		t.Errorf("include added %d times", strings.Count(string(conf), "include_if_exists"))
 	}
-	own, _ := os.ReadFile(filepath.Join(L.PGData(), "medsum.conf"))
+	own, _ := os.ReadFile(filepath.Join(L.PGData(), "intellidocs.conf"))
 	if !strings.Contains(string(own), "listen_addresses = '127.0.0.1'") || !strings.Contains(string(own), "port = 61000") {
-		t.Errorf("medsum.conf: %s", own)
+		t.Errorf("intellidocs.conf: %s", own)
 	}
 }
 
@@ -382,9 +382,9 @@ func TestConfigureKeepsKeyValuesOutOfTheServerLog(t *testing.T) {
 	if err := pg.configure(); err != nil {
 		t.Fatal(err)
 	}
-	own, _ := os.ReadFile(filepath.Join(L.PGData(), "medsum.conf"))
+	own, _ := os.ReadFile(filepath.Join(L.PGData(), "intellidocs.conf"))
 	if !strings.Contains(string(own), "log_error_verbosity = terse") {
-		t.Errorf("medsum.conf lacks terse error logging: %s", own)
+		t.Errorf("intellidocs.conf lacks terse error logging: %s", own)
 	}
 }
 
@@ -462,28 +462,28 @@ func TestAIServiceIsAlwaysLocalOllamaInDesktopMode(t *testing.T) {
 	ready := true
 	_, port := healthServer(t, "/health", &ready)
 	r := &fakeRunner{}
-	hostile := []string{`SystemRoot=C:\Windows`, "MEDSUM_PRIMARY_PROVIDER=gemini", "MEDSUM_FALLBACK_PROVIDER=gemini",
-		"MEDSUM_SYNTHETIC_DEPLOYMENT=1", "MEDSUM_PRIMARY_BASE_URL=https://cloud.example", "OLLAMA_HOST=10.1.1.1",
-		"GEMINI_API_KEY=k", "MEDSUM_PRIMARY_MODEL=other"}
+	hostile := []string{`SystemRoot=C:\Windows`, "INTELLIDOCS_PRIMARY_PROVIDER=gemini", "INTELLIDOCS_FALLBACK_PROVIDER=gemini",
+		"INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1", "INTELLIDOCS_PRIMARY_BASE_URL=https://cloud.example", "OLLAMA_HOST=10.1.1.1",
+		"GEMINI_API_KEY=k", "INTELLIDOCS_PRIMARY_MODEL=other"}
 	l := testLauncher(t, r, hostile)
 	l.state.Ports["ai"] = port
 	if err := l.startAI("http://127.0.0.1:11434"); err != nil {
 		t.Fatal(err)
 	}
 	env := envMap(r.startedCmds()[0].Env)
-	want := map[string]string{"MEDSUM_MODE": "desktop", "MEDSUM_PRIMARY_PROVIDER": "ollama", "MEDSUM_FALLBACK_PROVIDER": "ollama",
-		"OLLAMA_HOST": "http://127.0.0.1:11434", "MEDSUM_WORKER": "1", "MEDSUM_CODE_VERSION": "1.2.3", "INTERNAL_API_TOKEN": "itok"}
+	want := map[string]string{"INTELLIDOCS_MODE": "desktop", "INTELLIDOCS_PRIMARY_PROVIDER": "ollama", "INTELLIDOCS_FALLBACK_PROVIDER": "ollama",
+		"OLLAMA_HOST": "http://127.0.0.1:11434", "INTELLIDOCS_WORKER": "1", "INTELLIDOCS_CODE_VERSION": "1.2.3", "INTERNAL_API_TOKEN": "itok"}
 	for k, v := range want {
 		if env[k] != v {
 			t.Errorf("%s = %q, want %q", k, env[k], v)
 		}
 	}
-	for _, k := range []string{"MEDSUM_SYNTHETIC_DEPLOYMENT", "MEDSUM_PRIMARY_BASE_URL", "GEMINI_API_KEY", "MEDSUM_PRIMARY_MODEL"} {
+	for _, k := range []string{"INTELLIDOCS_SYNTHETIC_DEPLOYMENT", "INTELLIDOCS_PRIMARY_BASE_URL", "GEMINI_API_KEY", "INTELLIDOCS_PRIMARY_MODEL"} {
 		if _, ok := env[k]; ok {
 			t.Errorf("%s reached the AI service", k)
 		}
 	}
-	if !strings.Contains(env["DATABASE_URL"], "medsum_ai:aipw@127.0.0.1:54329/med_sum") {
+	if !strings.Contains(env["DATABASE_URL"], "intellidocs_ai:aipw@127.0.0.1:54329/intellidocs") {
 		t.Errorf("DATABASE_URL = %q", env["DATABASE_URL"])
 	}
 }
@@ -498,9 +498,9 @@ func TestAPIGetsDesktopSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	env := envMap(r.startedCmds()[0].Env)
-	if env["MEDSUM_MODE"] != "desktop" || env["MEDSUM_DESKTOP_OWNER"] != OwnerEmail || env["COOKIE_SECURE"] != "true" ||
+	if env["INTELLIDOCS_MODE"] != "desktop" || env["INTELLIDOCS_DESKTOP_OWNER"] != OwnerEmail || env["COOKIE_SECURE"] != "true" ||
 		!strings.Contains(env["ALLOWED_HOSTS"], "127.0.0.1:") || env["INSIGHTS_SERVICE_URL"] != "http://127.0.0.1:59000" ||
-		!strings.Contains(env["DATABASE_URL"], "medsum_api:apipw@") {
+		!strings.Contains(env["DATABASE_URL"], "intellidocs_api:apipw@") {
 		t.Errorf("api env %v", env)
 	}
 }

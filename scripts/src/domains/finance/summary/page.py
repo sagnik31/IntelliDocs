@@ -70,7 +70,7 @@ TEXT = {
     "code; every sum was worked out by code and cites each line it used. "
     "Not tax, legal or financial advice.",
     "print_printed": "Printed",
-    "print_version": "Med-Sum",
+    "print_version": "IntelliDocs",
     "print_states": "Each document's state when printed",
     "print_sources": "Each amount cites its document (D1, D2, ... as listed "
     "under Invoices in date order), page and lines.",

@@ -313,7 +313,7 @@ def test_a_stop_marker_reply_is_reported_with_its_token_counts(
 # -------------------------------------------------------------------
 # JSON logs
 # -------------------------------------------------------------------
-def format_record(logger_name="medsum.test", msg="hello", obs=None, exc_info=None):
+def format_record(logger_name="intellidocs.test", msg="hello", obs=None, exc_info=None):
     record = logging.LogRecord(
         logger_name, logging.INFO, __file__, 1, msg, (), exc_info
     )
@@ -381,11 +381,11 @@ def test_an_exception_is_logged_without_its_message():
 
 
 def test_configure_logging_writes_json_lines_to_the_file(tmp_path, root_logger):
-    log_file = tmp_path / "logs" / "medsum.jsonl"
+    log_file = tmp_path / "logs" / "intellidocs.jsonl"
 
     configure_logging(log_file=str(log_file), console=False)
-    logging.getLogger("medsum.test").info("one", extra={"obs": {"event": "x"}})
-    logging.getLogger("medsum.test").warning("two")
+    logging.getLogger("intellidocs.test").info("one", extra={"obs": {"event": "x"}})
+    logging.getLogger("intellidocs.test").warning("two")
     for handler in root_logger.handlers:
         handler.flush()
 
@@ -404,7 +404,7 @@ def test_configure_logging_replaces_its_own_handlers_only(root_logger, tmp_path)
     configure_logging(log_file=str(tmp_path / "a.jsonl"))
     configure_logging(log_file=str(tmp_path / "b.jsonl"))
 
-    ours = [h for h in root_logger.handlers if getattr(h, "_medsum_json", False)]
+    ours = [h for h in root_logger.handlers if getattr(h, "_intellidocs_json", False)]
     assert len(ours) == 2  # console and file, once
     assert other in root_logger.handlers
     assert all(isinstance(h.formatter, JsonFormatter) for h in ours)

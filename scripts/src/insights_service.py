@@ -26,7 +26,7 @@ Insights Generation Service (FastAPI)
   classify, parse with repair and the fallback model, validate, render.
   The document ends checks_passed or needs_review, or failed with its
   error; only a clinician's sign-off makes it verified.
-  MEDSUM_WORKER=0 starts the app without the worker (tests).
+  INTELLIDOCS_WORKER=0 starts the app without the worker (tests).
 
 - Logs: structured JSON lines on stderr and in config.LOG_FILE, set up when
   the app starts (observability.configure_logging). They carry ids, events
@@ -66,7 +66,7 @@ from record.review import ReviewError, ReviewRequest
 # -------------------------------------------------------------------
 # Logging
 # -------------------------------------------------------------------
-logger = logging.getLogger("medsum.service")
+logger = logging.getLogger("intellidocs.service")
 
 
 def _obs(event: str, **fields) -> dict:
@@ -84,18 +84,18 @@ INTERNAL_API_TOKEN = ""
 
 
 def worker_enabled() -> bool:
-    return os.environ.get("MEDSUM_WORKER", "1") != "0"
+    return os.environ.get("INTELLIDOCS_WORKER", "1") != "0"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Fails here, at start-up, when DATABASE_URL is missing outside
-    # MEDSUM_ENV=dev or INTERNAL_API_TOKEN is missing or short, instead of
+    # INTELLIDOCS_ENV=dev or INTERNAL_API_TOKEN is missing or short, instead of
     # at the first job or call.
     global INTERNAL_API_TOKEN
     INTERNAL_API_TOKEN = settings.load().internal_api_token
     # Nor does it start with OLLAMA_HOST or a configured model off this
-    # machine, unless MEDSUM_SYNTHETIC_DEPLOYMENT=1 declares every document
+    # machine, unless INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1 declares every document
     # synthetic (docs/adr/0005-local-models-with-fallback.md).
     llm.require_local_host()
     # In desktop mode, only the two evaluated models on local Ollama, even

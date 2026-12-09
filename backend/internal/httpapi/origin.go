@@ -11,7 +11,7 @@ import (
 // SameSite=Strict cookies this makes a CSRF token unnecessary.
 const (
 	csrfHeader = "X-Requested-With"
-	csrfValue  = "med-sum"
+	csrfValue  = "intellidocs"
 )
 
 func safeMethod(m string) bool {

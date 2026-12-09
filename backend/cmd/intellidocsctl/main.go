@@ -1,13 +1,13 @@
-// Command medsumctl manages organisations and staff accounts from the
+// Command intellidocsctl manages organisations and staff accounts from the
 // command line: the first admin, setup and reset links, and the development
 // accounts. It talks to the database directly (DATABASE_URL).
 //
-//	medsumctl create-org   --name "Sunrise Hospital"
-//	medsumctl create-user  --email a@b.in --name "Dr A" [--roles clinician,admin] [--org ID] [--registration-no X]
-//	medsumctl create-admin --email a@b.in --name "A"    [--org ID]
-//	medsumctl reset-link   --email a@b.in
-//	medsumctl seed-dev
-//	medsumctl migrate      [--db-dir DIR] [--check]
+//	intellidocsctl create-org   --name "Sunrise Hospital"
+//	intellidocsctl create-user  --email a@b.in --name "Dr A" [--roles clinician,admin] [--org ID] [--registration-no X]
+//	intellidocsctl create-admin --email a@b.in --name "A"    [--org ID]
+//	intellidocsctl reset-link   --email a@b.in
+//	intellidocsctl seed-dev
+//	intellidocsctl migrate      [--db-dir DIR] [--check]
 //
 // create-user, create-admin and reset-link print a one-time link to hand to
 // the person; it is the only way to set a password, so no password is ever
@@ -28,21 +28,21 @@ import (
 	"backend/internal/db"
 )
 
-const usage = `usage: medsumctl <command> [flags]
+const usage = `usage: intellidocsctl <command> [flags]
 
 commands:
   create-org    create an organisation
   create-user   create a staff account and print its setup link
   create-admin  create-user with the admin role
   reset-link    print a password reset link for an account
-  seed-dev      create the development accounts (MEDSUM_ENV=dev only)
+  seed-dev      create the development accounts (INTELLIDOCS_ENV=dev only)
   orphan-uploads  list files in UPLOADS_DIR that no document names (deletes nothing)
   migrate       apply the pending schema migrations as a superuser, then refresh the role grants
 `
 
 func main() {
 	if err := run(context.Background(), os.Args[1:], os.Stdout); err != nil {
-		fmt.Fprintln(os.Stderr, "medsumctl:", err)
+		fmt.Fprintln(os.Stderr, "intellidocsctl:", err)
 		os.Exit(1)
 	}
 }
@@ -87,7 +87,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 // appURL is where the frontend is served; links point at its
 // set-password page.
 func appURL() string {
-	if v := os.Getenv("MEDSUM_APP_URL"); v != "" {
+	if v := os.Getenv("INTELLIDOCS_APP_URL"); v != "" {
 		return strings.TrimRight(v, "/")
 	}
 	return "http://localhost:5173"
@@ -264,11 +264,11 @@ func (c *ctl) issueLink(ctx context.Context, u *db.User, purpose string) (string
 }
 
 // Development accounts. The dataset loader (scripts/src/dataset/load.py)
-// logs in with the same addresses and MEDSUM_DEV_PASSWORD.
+// logs in with the same addresses and INTELLIDOCS_DEV_PASSWORD.
 const (
 	devOrgName        = "Dev Hospital"
-	devAdminEmail     = "dev-admin@med-sum.test"
-	devClinicianEmail = "dev-clinician@med-sum.test"
+	devAdminEmail     = "dev-admin@intellidocs.test"
+	devClinicianEmail = "dev-clinician@intellidocs.test"
 )
 
 func (c *ctl) seedDev(ctx context.Context, args []string) error {
@@ -276,10 +276,10 @@ func (c *ctl) seedDev(ctx context.Context, args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if os.Getenv("MEDSUM_ENV") != "dev" {
-		return errors.New("seed-dev only runs with MEDSUM_ENV=dev")
+	if os.Getenv("INTELLIDOCS_ENV") != "dev" {
+		return errors.New("seed-dev only runs with INTELLIDOCS_ENV=dev")
 	}
-	password := os.Getenv("MEDSUM_DEV_PASSWORD")
+	password := os.Getenv("INTELLIDOCS_DEV_PASSWORD")
 	type account struct {
 		email, name string
 		roles       []string
@@ -293,7 +293,7 @@ func (c *ctl) seedDev(ctx context.Context, args []string) error {
 	for _, a := range accounts {
 		// Checked against every account, since the rule looks at the email.
 		if err := auth.CheckPassword(password, a.email); err != nil {
-			return fmt.Errorf("MEDSUM_DEV_PASSWORD: %w", err)
+			return fmt.Errorf("INTELLIDOCS_DEV_PASSWORD: %w", err)
 		}
 	}
 
@@ -330,7 +330,7 @@ func (c *ctl) seedDev(ctx context.Context, args []string) error {
 		}
 		fmt.Fprintf(c.out, "%-36s %s\n", a.email, strings.Join(a.roles, ", "))
 	}
-	fmt.Fprintf(c.out, "%d development accounts in %q; the password is MEDSUM_DEV_PASSWORD\n", len(accounts), devOrgName)
+	fmt.Fprintf(c.out, "%d development accounts in %q; the password is INTELLIDOCS_DEV_PASSWORD\n", len(accounts), devOrgName)
 	return nil
 }
 
@@ -358,7 +358,7 @@ func cliEvent(orgID, action string, details map[string]any) *db.AuditEvent {
 	if details == nil {
 		details = map[string]any{}
 	}
-	details["via"] = "medsumctl"
+	details["via"] = "intellidocsctl"
 	return &db.AuditEvent{OrgID: &orgID, Action: action, Outcome: db.OutcomeSuccess,
 		TargetType: &staffTarget, Details: details}
 }

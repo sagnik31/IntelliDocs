@@ -51,7 +51,7 @@ type Options struct {
 	UpdateIdleTimeout time.Duration
 	UpdateTimeout     time.Duration
 	// OnUpdate is handed a checked installer after the backup made before
-	// an update: it stops Med-Sum and runs the installer
+	// an update: it stops IntelliDocs and runs the installer
 	// (docs/adr/0016-updates-from-the-app.md). nil: no updates from here.
 	OnUpdate func(installer Installer)
 	// UpdateURL, UpdateKey and UpdateClient replace the latest-release
@@ -63,7 +63,7 @@ type Options struct {
 	// it runs out: time.AfterFunc, or a test's own timer so a stall is
 	// given up on when the test says, whatever the machine's load.
 	UpdateIdleTimer func(d time.Duration, f func()) IdleTimer
-	// BeforeMigrate runs once the database is up and before med_sum is
+	// BeforeMigrate runs once the database is up and before intellidocs is
 	// created or migrated: the self-test's upgrade check loads an older
 	// release's database there (SeedFixture). nil: nothing.
 	BeforeMigrate func(ctx context.Context, pg *Postgres) error
@@ -385,20 +385,20 @@ func (l *Launcher) startAPI() error {
 	hosts := fmt.Sprintf("127.0.0.1:%d,localhost:%d", port, port)
 	origins := fmt.Sprintf("http://127.0.0.1:%d,http://localhost:%d", port, port)
 	env := ChildEnv(l.o.Environ, []string{L.AppDir}, map[string]string{
-		"DATABASE_URL":         l.pg.URL(APIRole, l.secrets.APIPassword, DatabaseName),
-		"INTERNAL_API_TOKEN":   l.secrets.InternalToken,
-		"HTTP_ADDRESS":         fmt.Sprintf("127.0.0.1:%d", port),
-		"UPLOADS_DIR":          L.Uploads(),
-		"INSIGHTS_SERVICE_URL": fmt.Sprintf("http://127.0.0.1:%d", l.state.Ports["ai"]),
-		"ALLOWED_ORIGINS":      origins,
-		"ALLOWED_HOSTS":        hosts,
-		"COOKIE_SECURE":        "true",
-		"MEDSUM_APP_URL":       fmt.Sprintf("http://127.0.0.1:%d", port),
-		"STATIC_DIR":           L.WebDir(),
-		"MEDSUM_MODE":          "desktop",
-		"MEDSUM_DESKTOP_OWNER": l.secrets.OwnerEmail,
-		"MEDSUM_DATA_DIR":      L.DataDir,
-		"MEDSUM_CODE_VERSION":  l.o.Version,
+		"DATABASE_URL":              l.pg.URL(APIRole, l.secrets.APIPassword, DatabaseName),
+		"INTERNAL_API_TOKEN":        l.secrets.InternalToken,
+		"HTTP_ADDRESS":              fmt.Sprintf("127.0.0.1:%d", port),
+		"UPLOADS_DIR":               L.Uploads(),
+		"INSIGHTS_SERVICE_URL":      fmt.Sprintf("http://127.0.0.1:%d", l.state.Ports["ai"]),
+		"ALLOWED_ORIGINS":           origins,
+		"ALLOWED_HOSTS":             hosts,
+		"COOKIE_SECURE":             "true",
+		"INTELLIDOCS_APP_URL":       fmt.Sprintf("http://127.0.0.1:%d", port),
+		"STATIC_DIR":                L.WebDir(),
+		"INTELLIDOCS_MODE":          "desktop",
+		"INTELLIDOCS_DESKTOP_OWNER": l.secrets.OwnerEmail,
+		"INTELLIDOCS_DATA_DIR":      L.DataDir,
+		"INTELLIDOCS_CODE_VERSION":  l.o.Version,
 	})
 	_, err := l.startChild("api", Cmd{Path: L.APIExe(), Env: env, Dir: L.DataDir},
 		fmt.Sprintf("http://127.0.0.1:%d/api/healthz", port), func(p Process) { l.api = p })
@@ -569,7 +569,7 @@ func CheckSignIn(ctx context.Context, client *http.Client, port int, internalTok
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Requested-With", "med-sum")
+	req.Header.Set("X-Requested-With", "intellidocs")
 	resp, err := client.Do(req)
 	if err != nil {
 		return err
@@ -601,7 +601,7 @@ func MintLaunchURLFor(ctx context.Context, client *http.Client, port int, intern
 		return "", err
 	}
 	req.Header.Set("X-Internal-Token", internalToken)
-	req.Header.Set("X-Requested-With", "med-sum")
+	req.Header.Set("X-Requested-With", "intellidocs")
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", err

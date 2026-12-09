@@ -111,7 +111,7 @@ LOG_FIELDS = frozenset(
         "job_id",
         "reprocess",
         "result",
-        # The MCP server's tool calls (medsum_mcp): the tool and its outcome.
+        # The MCP server's tool calls (intellidocs_mcp): the tool and its outcome.
         "tool",
         "ok",
         "error_kind",
@@ -170,7 +170,7 @@ def configure_logging(
     """
     root = logging.getLogger()
     for handler in list(root.handlers):
-        if getattr(handler, "_medsum_json", False):
+        if getattr(handler, "_intellidocs_json", False):
             root.removeHandler(handler)
             handler.close()
     handlers: list[logging.Handler] = []
@@ -186,7 +186,7 @@ def configure_logging(
     formatter = JsonFormatter()
     for handler in handlers:
         handler.setFormatter(formatter)
-        handler._medsum_json = True
+        handler._intellidocs_json = True
         root.addHandler(handler)
     root.setLevel(level)
     # HTTP clients log each request's URL at INFO, and a URL can carry a

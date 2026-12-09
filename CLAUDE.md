@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code, and for anyone else, working on this repository. Read [README.md](README.md) for what Med-Sum is. The design reasons are in [docs/adr/](docs/adr/README.md), and the topic pages are under [docs/](docs/).
+Guidance for Claude Code, and for anyone else, working on this repository. Read [README.md](README.md) for what IntelliDocs is. The design reasons are in [docs/adr/](docs/adr/README.md), and the topic pages are under [docs/](docs/).
 
 ## What the system is
 
@@ -9,7 +9,7 @@ There are three services and one PostgreSQL database:
 - `frontend/`: a React SPA (Vite, :5173). It talks only to the Go API, with a session cookie.
 - `backend/`: the Go API (`net/http`, :8080). It handles accounts, sessions, uploads, permissions and the audit log, and forwards processing to the AI service with `X-Internal-Token`. The browser never calls the AI service.
 - `scripts/`: the Python AI service (FastAPI, :9000, bound to 127.0.0.1). It runs the document pipeline (a LangGraph graph), the patient summary and the MCP server against two local Ollama models: `qwen3.5:4b` (primary) and `gemma4:e2b` (fallback). It is one domain-free agentic core plus domain packs, each a Python package in a static registry implementing one `DomainPack` protocol ([0018](docs/adr/0018-domain-packs.md)). The core speaks of a *case*; a pack keeps its own word for it (the medical pack's patient).
-- `db/schema.sql`: the whole current schema, written by hand; development and test databases load it. An installed database is upgraded by the numbered, forward-only files in `db/migrations/` (`medsumctl migrate`; [0014](docs/adr/0014-desktop-release.md)). To change the schema, edit `schema.sql` **and** add the next migration making the same change, in the same commit (a Go test compares the two catalogs), then run `python -m reset_db --yes` from `scripts/src`. Never edit a released migration. The least-privilege roles are in `db/ai_service_role.sql` and `db/api_role.sql`.
+- `db/schema.sql`: the whole current schema, written by hand; development and test databases load it. An installed database is upgraded by the numbered, forward-only files in `db/migrations/` (`intellidocsctl migrate`; [0014](docs/adr/0014-desktop-release.md)). To change the schema, edit `schema.sql` **and** add the next migration making the same change, in the same commit (a Go test compares the two catalogs), then run `python -m reset_db --yes` from `scripts/src`. Never edit a released migration. The least-privilege roles are in `db/ai_service_role.sql` and `db/api_role.sql`.
 
 Where to look in `scripts/src/`:
 
@@ -27,7 +27,7 @@ Where to look in `scripts/src/`:
 | Finance pack: record, derived values, checks, signals, page, chat tools (see `docs/finance.md`) | `domains/finance/` |
 | Questions about a case's records: tool loop, answer check, store, the tools' shared call helpers (each pack's scope and tools in `domains/medical/chat/`, `domains/finance/chat.py`) | `chat/` |
 | Job queue, leases, heartbeat | `document_jobs.py` |
-| Read-only tools and the MCP server | `tools/`, `medsum_mcp/` |
+| Read-only tools and the MCP server | `tools/`, `intellidocs_mcp/` |
 | Runs, steps, provenance, JSON logs | `observability/` |
 | Synthetic dataset, evals, demo | `dataset/`, `evals/`, `demo/` |
 
@@ -49,7 +49,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 ```
 
 - The Python commands run inside `scripts/.venv` (`pip install -r requirements.txt -r requirements-dev.txt`). Ruff's rules and line length (88) are pinned in `scripts/pyproject.toml`.
-- Tests marked `db` (Python) and the Go `db` package create and drop throwaway databases (`med_sum_test_py`, `med_sum_test_go`) from `db/schema.sql`. They skip when Postgres is unreachable; `MEDSUM_REQUIRE_DB=1` makes that a failure. `pytest -m "not db"` runs the rest.
+- Tests marked `db` (Python) and the Go `db` package create and drop throwaway databases (`intellidocs_test_py`, `intellidocs_test_go`) from `db/schema.sql`. They skip when Postgres is unreachable; `INTELLIDOCS_REQUIRE_DB=1` makes that a failure. `pytest -m "not db"` runs the rest.
 - Go code must pass `gofmt`. On Windows with `autocrlf=true`, check a file with `tr -d '\r' < f.go | gofmt -d`.
 - Python dependencies: edit `scripts/requirements.in`, then `uv pip compile requirements.in --universal --python-version 3.10 -o requirements.txt`.
 - Setup and every environment variable are in [docs/setup.md](docs/setup.md).

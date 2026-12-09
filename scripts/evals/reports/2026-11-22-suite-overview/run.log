@@ -12,4 +12,4 @@ gemma4:e2b/arjun: 14 s, rejected; 2 units left, about 1 min left
 gemma4:e2b/kabir: 17 s, rejected; 1 units left, about 1 min left
 gemma4:e2b/nandini: 14 s, rejected; 0 units left
 gemma4:e2b: 6 patients
-wrote D:\Project\med-sum\scripts\evals\reports\2026-11-22-suite-overview\report.json and D:\Project\med-sum\scripts\evals\reports\2026-11-22-suite-overview\report.md, and judge.json and judge.md to judge
+wrote <repo>\scripts\evals\reports\2026-11-22-suite-overview\report.json and <repo>\scripts\evals\reports\2026-11-22-suite-overview\report.md, and judge.json and judge.md to judge

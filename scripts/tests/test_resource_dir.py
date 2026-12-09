@@ -27,7 +27,7 @@ def test_a_checkout_uses_its_own_scripts_folder():
 
 def test_a_named_folder_with_prompts_is_used(tmp_path):
     (tmp_path / "prompt").mkdir()
-    got = config.resource_dir({"MEDSUM_RESOURCE_DIR": str(tmp_path)}, frozen=False)
+    got = config.resource_dir({"INTELLIDOCS_RESOURCE_DIR": str(tmp_path)}, frozen=False)
     assert got == str(tmp_path)
 
 
@@ -36,12 +36,12 @@ def test_a_named_folder_without_prompts_stops_the_service(tmp_path, make):
     folder = tmp_path / "res"
     if make == "no_prompt":
         folder.mkdir()
-    with pytest.raises(RuntimeError, match="MEDSUM_RESOURCE_DIR"):
-        config.resource_dir({"MEDSUM_RESOURCE_DIR": str(folder)}, frozen=False)
+    with pytest.raises(RuntimeError, match="INTELLIDOCS_RESOURCE_DIR"):
+        config.resource_dir({"INTELLIDOCS_RESOURCE_DIR": str(folder)}, frozen=False)
 
 
 def test_a_frozen_build_looks_beside_its_executable(tmp_path):
-    exe = tmp_path / "ai-service" / "medsum-ai.exe"
+    exe = tmp_path / "ai-service" / "intellidocs-ai.exe"
     got = config.resource_dir({}, frozen=True, executable=str(exe))
     assert got == str(exe.parent)
 
@@ -69,8 +69,8 @@ def test_the_service_reads_prompts_and_logs_where_it_is_told(tmp_path):
         " 'overview': str(build.OVERVIEW_PROMPT_FILE),"
         " 'schemas': str(schemas.SCHEMA_DIR), 'log': config.LOG_FILE}))\n"
     )
-    env = {k: v for k, v in os.environ.items() if not k.startswith("MEDSUM_")}
-    env |= {"MEDSUM_RESOURCE_DIR": str(res), "MEDSUM_LOG_FILE": str(log_file)}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("INTELLIDOCS_")}
+    env |= {"INTELLIDOCS_RESOURCE_DIR": str(res), "INTELLIDOCS_LOG_FILE": str(log_file)}
     out = subprocess.run(
         [sys.executable, "-c", code], cwd=SRC, env=env, capture_output=True,
         text=True, check=True,

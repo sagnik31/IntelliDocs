@@ -27,12 +27,12 @@ test("a saved export says when originals were missing", () => {
 });
 
 test("the export is named by the local date, never the patient", () => {
-  assert.equal(exportFileName(new Date(2026, 0, 5, 23, 59)), "med-sum-export-2026-01-05.zip");
+  assert.equal(exportFileName(new Date(2026, 0, 5, 23, 59)), "intellidocs-export-2026-01-05.zip");
 });
 
 test("the warning says the file leaves the app's protection", () => {
-  assert.match(EXPORT_WARNING, /outside Med-Sum's protection/);
-  assert.match(FOLDER_EXPORT_WARNING, /outside Med-Sum's protection/);
+  assert.match(EXPORT_WARNING, /outside IntelliDocs's protection/);
+  assert.match(FOLDER_EXPORT_WARNING, /outside IntelliDocs's protection/);
 });
 
 test("a folder's export speaks of the folder, a patient's of the patient", () => {

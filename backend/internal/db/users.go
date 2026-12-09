@@ -284,7 +284,7 @@ WHERE id = $1 AND password_hash = $2 AND status = 'active'`, userID, verifiedHas
 }
 
 // SetPasswordHash replaces the account's password hash and writes ev in
-// the same transaction. It is for medsumctl; a user's own change is
+// the same transaction. It is for intellidocsctl; a user's own change is
 // ChangePassword.
 func (s *Store) SetPasswordHash(ctx context.Context, userID, hash string, now time.Time, ev *AuditEvent) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {

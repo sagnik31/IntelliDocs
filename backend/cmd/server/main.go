@@ -89,7 +89,7 @@ func main() {
 
 	// SIGINT or SIGTERM stops taking new requests and lets those in flight
 	// finish, so an upload isn't cut off between writing its file and
-	// inserting its row (which would leave a file no row names; medsumctl
+	// inserting its row (which would leave a file no row names; intellidocsctl
 	// orphan-uploads lists any).
 	sigCtx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()

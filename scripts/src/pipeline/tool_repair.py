@@ -10,7 +10,7 @@ get_text_layer, get_item), and lets the model look before it answers:
     last turn            the fix, with the output schema enforced
 
 The budget counts model turns, the one that gives the fix included
-(MEDSUM_REPAIR_TOOL_TURNS, default 3: at most two turns of reading). A
+(INTELLIDOCS_REPAIR_TOOL_TURNS, default 3: at most two turns of reading). A
 malformed tool call, or a call to a tool that isn't offered, uses its turn
 like any other, and its error goes back to the model. A reading turn may
 make up to MAX_CALLS_PER_TURN calls; more are answered with an error.
@@ -67,18 +67,18 @@ FINAL_NOTE = (
 
 
 def variant(environ=os.environ) -> Variant:
-    """The repair in use: MEDSUM_REPAIR, fixed unless set to tools."""
-    value = environ.get("MEDSUM_REPAIR", "fixed").strip().lower() or "fixed"
+    """The repair in use: INTELLIDOCS_REPAIR, fixed unless set to tools."""
+    value = environ.get("INTELLIDOCS_REPAIR", "fixed").strip().lower() or "fixed"
     if value not in VARIANTS:
-        raise ValueError(f"MEDSUM_REPAIR must be one of {', '.join(VARIANTS)}")
+        raise ValueError(f"INTELLIDOCS_REPAIR must be one of {', '.join(VARIANTS)}")
     return value  # type: ignore[return-value]
 
 
 def turn_budget(environ=os.environ) -> int:
     """Model turns per tool repair, the fix included (at least 1)."""
-    value = int(environ.get("MEDSUM_REPAIR_TOOL_TURNS", DEFAULT_TURNS))
+    value = int(environ.get("INTELLIDOCS_REPAIR_TOOL_TURNS", DEFAULT_TURNS))
     if value < 1:
-        raise ValueError("MEDSUM_REPAIR_TOOL_TURNS must be at least 1")
+        raise ValueError("INTELLIDOCS_REPAIR_TOOL_TURNS must be at least 1")
     return value
 
 

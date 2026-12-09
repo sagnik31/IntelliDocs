@@ -1,9 +1,9 @@
--- med-sum database schema: the whole of it, in one file.
+-- intellidocs database schema: the whole of it, in one file.
 --
 -- A fresh development database and the test suites' throwaway databases
 -- are loaded from this file (`python -m reset_db --yes` from scripts/src).
 -- An installed database is upgraded in place instead, by the numbered
--- files in db/migrations/ (`medsumctl migrate`). So a change to this file
+-- files in db/migrations/ (`intellidocsctl migrate`). So a change to this file
 -- comes with a new migration that makes the same change, in the same
 -- commit: a test applies every migration to one database, loads this file
 -- into another and compares their catalogs. See
@@ -23,7 +23,7 @@ CREATE TABLE organizations (
 );
 
 -- Staff accounts: clinicians and admins, created by an admin (or by
--- medsumctl), never by sign-up. An account sets its own password through
+-- intellidocsctl), never by sign-up. An account sets its own password through
 -- a one-time setup link. Staff are never patients: patients are records
 -- of their own (below), with no account.
 CREATE TABLE staff_users (
@@ -384,7 +384,7 @@ CREATE TABLE pipeline_runs (
     error         text,
     -- What the run was made with: the git commit (null when unknown);
     -- whether the tree had changes (null when not known, e.g. a commit
-    -- given by MEDSUM_CODE_VERSION); a SHA-256 of the structured-output
+    -- given by INTELLIDOCS_CODE_VERSION); a SHA-256 of the structured-output
     -- schemas the models are sent; and one of the database's own table
     -- structure. See docs/adr/0006-durable-traceable-runs.md.
     code_version   text,
@@ -882,7 +882,7 @@ CREATE INDEX record_reviews_document_idx ON record_reviews (document_id, reviewe
 -- nothing in them raised a signal, so only a sample checked value by
 -- value can tell how many errors get through unflagged. The AI service
 -- picks them when a run ends checks_passed, from a hash of the run's id (so a
--- resumed run picks the same way), at MEDSUM_AUDIT_SAMPLE_RATE. A sample
+-- resumed run picks the same way), at INTELLIDOCS_AUDIT_SAMPLE_RATE. A sample
 -- is open until a clinician finishes the audit; reviews made while it is
 -- open are stored with audit set. A reprocess makes a new run, and the
 -- queue shows only a sample of the document's current record.

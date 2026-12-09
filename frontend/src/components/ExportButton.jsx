@@ -35,7 +35,7 @@ function ExportButton({ owner }) {
       setBusy(true);
       const out = owner.caseId ? await fetchCaseExport(owner.caseId) : await fetchPatientExport(owner.patientId);
       await saveFile(handle, out.blob, handle ? name : out.name, document);
-      setSaved(exportSavedMessage(missingOriginalsOf(out.headers?.get("X-Medsum-Missing-Originals"))));
+      setSaved(exportSavedMessage(missingOriginalsOf(out.headers?.get("X-IntelliDocs-Missing-Originals"))));
       setOpen(false);
     } catch (err) {
       setError(err);

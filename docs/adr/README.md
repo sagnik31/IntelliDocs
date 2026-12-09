@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Why Med-Sum is built the way it is: the decisions the rest of the design follows from. Each record gives its context, what was decided, the alternatives rejected, the consequences, and the evidence that would change it. Its status says when it was decided and whether all of it is built yet.
+Why IntelliDocs is built the way it is: the decisions the rest of the design follows from. Each record gives its context, what was decided, the alternatives rejected, the consequences, and the evidence that would change it. Its status says when it was decided and whether all of it is built yet.
 
 | # | Decision | Status |
 |---|---|---|

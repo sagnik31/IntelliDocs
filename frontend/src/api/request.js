@@ -6,13 +6,13 @@
 
 // The API refuses state-changing requests without this header (CSRF
 // protection).
-export const CSRF_HEADER = { "X-Requested-With": "med-sum" };
+export const CSRF_HEADER = { "X-Requested-With": "intellidocs" };
 
 // Sent on a request the page makes on its own (a poll of a document or a
 // summary being processed, a check of the session): the API checks the
 // session but doesn't count the request as activity, so an unattended screen still logs out after the idle timeout
 // (docs/adr/0010-staff-access-and-security.md).
-export const BACKGROUND_HEADER = { "X-Medsum-Background": "1" };
+export const BACKGROUND_HEADER = { "X-IntelliDocs-Background": "1" };
 
 // The wait before the next background poll: 5 s, growing by half each time
 // to at most a minute, so a long job isn't asked about every 5 s.
@@ -28,7 +28,7 @@ export function isTransient(err) {
 }
 
 // Fired when the API answers 401, so the app can return to the login page.
-export const UNAUTHORIZED_EVENT = "medsum:unauthorized";
+export const UNAUTHORIZED_EVENT = "intellidocs:unauthorized";
 
 export function onUnauthorized(handler) {
   window.addEventListener(UNAUTHORIZED_EVENT, handler);
@@ -38,7 +38,7 @@ export function onUnauthorized(handler) {
 // Fired with the seconds the session has left (from the API's
 // X-Session-Expires-In header) after every request that carried a session,
 // so the app can warn before the idle timeout. See IdleWarning.jsx.
-export const SESSION_EXPIRY_EVENT = "medsum:session-expiry";
+export const SESSION_EXPIRY_EVENT = "intellidocs:session-expiry";
 
 export function onSessionExpiry(handler) {
   const listener = (e) => handler(e.detail);

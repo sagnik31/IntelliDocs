@@ -4,7 +4,7 @@
   "generated_at": "2026-11-22T09:34:27+00:00",
   "mode": "live",
   "stage": "reasoning",
-  "dataset": "med-sum synthetic v2",
+  "dataset": "intellidocs synthetic v2",
   "code": {
     "commit": "0e12b0a713255e9e70b4b7bfc5911fd0afeb97bd",
     "dirty": true

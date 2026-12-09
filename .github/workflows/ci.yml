@@ -29,10 +29,10 @@ concurrency:
 
 env:
   # The admin connection the Go and Python suites use to create and drop
-  # their own throwaway databases (med_sum_test_go, med_sum_test_py).
-  MEDSUM_TEST_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+  # their own throwaway databases (intellidocs_test_go, intellidocs_test_py).
+  INTELLIDOCS_TEST_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
   # Database tests fail instead of skipping when Postgres is missing.
-  MEDSUM_REQUIRE_DB: "1"
+  INTELLIDOCS_REQUIRE_DB: "1"
 
 jobs:
   go:
@@ -168,8 +168,8 @@ jobs:
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      # Where the runner creates and drops its throwaway med_sum_evals.
-      MEDSUM_EVAL_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+      # Where the runner creates and drops its throwaway intellidocs_evals.
+      INTELLIDOCS_EVAL_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
     defaults:
       run:
         working-directory: scripts/src

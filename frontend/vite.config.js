@@ -3,7 +3,7 @@
 // sees one origin and the HttpOnly session cookie is first-party. The
 // proxy forwards the browser's Origin header, which the API checks
 // against ALLOWED_ORIGINS (default http://localhost:5173).
-const API_TARGET = process.env.MEDSUM_API_TARGET || "http://localhost:8080";
+const API_TARGET = process.env.INTELLIDOCS_API_TARGET || "http://localhost:8080";
 
 // The app's own pages may not be framed or sniffed, and links out send no
 // referrer. (The API sets its own, stricter headers.) The dev server can

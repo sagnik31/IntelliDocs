@@ -168,10 +168,10 @@ def test_only_a_verified_reviewed_document_is_exported(db, tmp_path):
 def test_the_export_is_refused_outside_development(tmp_path, capsys, env):
     code = export_review.main(
         ["00000000-0000-0000-0000-000000000001", str(tmp_path)],
-        environ={"MEDSUM_ENV": env},
+        environ={"INTELLIDOCS_ENV": env},
     )
     assert code == 2
-    assert "MEDSUM_ENV=dev" in capsys.readouterr().err
+    assert "INTELLIDOCS_ENV=dev" in capsys.readouterr().err
     assert list(tmp_path.iterdir()) == []
 
 
@@ -181,7 +181,7 @@ def test_the_export_command_writes_the_case_in_development(
     doc, _ = reviewed(db)
     code = export_review.main(
         [doc, str(tmp_path), "--database-url", database_url],
-        environ={"MEDSUM_ENV": "dev"},
+        environ={"INTELLIDOCS_ENV": "dev"},
     )
     assert code == 0
     assert (tmp_path / doc / "key.json").is_file()

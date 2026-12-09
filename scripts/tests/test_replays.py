@@ -249,14 +249,14 @@ def test_without_a_worker_there_are_no_replays(client):
 
 
 def test_the_frozen_service_runs_the_replay_command(monkeypatch):
-    """medsum-ai.exe --replay <id>, which `medsum.exe replay` starts."""
+    """intellidocs-ai.exe --replay <id>, which `intellidocs.exe replay` starts."""
     import importlib.util
     from pathlib import Path
 
     from pipeline import replay as pipeline_replay
 
-    path = Path(__file__).parents[2] / "packaging" / "windows" / "medsum_ai.py"
-    spec = importlib.util.spec_from_file_location("medsum_ai_entry", path)
+    path = Path(__file__).parents[2] / "packaging" / "windows" / "intellidocs_ai.py"
+    spec = importlib.util.spec_from_file_location("intellidocs_ai_entry", path)
     entry = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(entry)
     seen = []

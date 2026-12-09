@@ -78,63 +78,63 @@ func FixFor(err error, l Layout) Fix {
 	backups := l.Backups()
 	switch KindOf(err) {
 	case FixBrokenInstall:
-		return Fix{FixBrokenInstall, "Med-Sum's files are incomplete",
+		return Fix{FixBrokenInstall, "IntelliDocs's files are incomplete",
 			"Some of the program's files are missing, so it can't start.",
-			[]string{"Run the Med-Sum installer again. Your data folder is kept."}}
+			[]string{"Run the IntelliDocs installer again. Your data folder is kept."}}
 	case FixDataFolder:
 		return Fix{FixDataFolder, "The data folder can't be used",
-			"Med-Sum couldn't create or write to its data folder, " + l.DataDir + ".",
+			"IntelliDocs couldn't create or write to its data folder, " + l.DataDir + ".",
 			[]string{"Check that the drive is connected and not full, and that you can create files in that folder.",
-				"If another program (an antivirus or a sync tool) locks it, allow Med-Sum or pause that program.",
-				"Then open Med-Sum again from the Start menu."}}
+				"If another program (an antivirus or a sync tool) locks it, allow IntelliDocs or pause that program.",
+				"Then open IntelliDocs again from the Start menu."}}
 	case FixLowDisk:
 		return Fix{FixLowDisk, "Not enough free disk space",
-			"Med-Sum needs at least 2 GB free on the drive that holds " + l.DataDir + " to set up its database.",
-			[]string{"Free some space on that drive (Settings > System > Storage).", "Then open Med-Sum again from the Start menu."}}
+			"IntelliDocs needs at least 2 GB free on the drive that holds " + l.DataDir + " to set up its database.",
+			[]string{"Free some space on that drive (Settings > System > Storage).", "Then open IntelliDocs again from the Start menu."}}
 	case FixPort:
 		return Fix{FixPort, "No network port is free",
-			"Med-Sum talks to its own parts over ports on this computer only, and none it tried could be used.",
+			"IntelliDocs talks to its own parts over ports on this computer only, and none it tried could be used.",
 			[]string{"Restart the computer, which frees ports held by programs that have stopped.",
-				"Then open Med-Sum again from the Start menu."}}
+				"Then open IntelliDocs again from the Start menu."}}
 	case FixDatabase:
 		return Fix{FixDatabase, "The database didn't start",
-			"Med-Sum's own PostgreSQL database couldn't be started or reached.",
+			"IntelliDocs's own PostgreSQL database couldn't be started or reached.",
 			[]string{"Open the logs folder (" + logs + ") and look at postgres.log for the reason.",
-				"If the computer was switched off while Med-Sum ran, opening it again usually recovers the database.",
-				"If it still fails, restore a backup: see \"Upgrades and backups\" in Med-Sum's documentation."}}
+				"If the computer was switched off while IntelliDocs ran, opening it again usually recovers the database.",
+				"If it still fails, restore a backup: see \"Upgrades and backups\" in IntelliDocs's documentation."}}
 	case FixMigrationRefused:
-		return Fix{FixMigrationRefused, "This database belongs to another version of Med-Sum",
-			"The database was set up or upgraded by a different release than this one (a newer one, or a changed file), so Med-Sum stopped without changing it.",
-			[]string{"Install the newest Med-Sum release: an older release can't open a newer database.",
-				"Or restore a backup made before the upgrade, from " + backups + ": see \"Upgrades and backups\" in Med-Sum's documentation."}}
+		return Fix{FixMigrationRefused, "This database belongs to another version of IntelliDocs",
+			"The database was set up or upgraded by a different release than this one (a newer one, or a changed file), so IntelliDocs stopped without changing it.",
+			[]string{"Install the newest IntelliDocs release: an older release can't open a newer database.",
+				"Or restore a backup made before the upgrade, from " + backups + ": see \"Upgrades and backups\" in IntelliDocs's documentation."}}
 	case FixMigrationFailed:
 		return Fix{FixMigrationFailed, "The database upgrade failed",
 			"Upgrading the database to this release failed. The step that failed was undone, and a backup was written first.",
 			[]string{"Look at launcher.log in " + logs + " for the step that failed.",
-				"To go back, restore the newest backup in " + backups + " and reinstall the release you had: see \"Upgrades and backups\" in Med-Sum's documentation."}}
+				"To go back, restore the newest backup in " + backups + " and reinstall the release you had: see \"Upgrades and backups\" in IntelliDocs's documentation."}}
 	case FixOllamaNotLocal:
 		return Fix{FixOllamaNotLocal, "Ollama is set to another computer",
-			"The OLLAMA_HOST setting points to a computer other than this one. Med-Sum only sends documents to models on this computer.",
+			"The OLLAMA_HOST setting points to a computer other than this one. IntelliDocs only sends documents to models on this computer.",
 			[]string{"Remove the OLLAMA_HOST environment variable, or set it to an address on this computer (127.0.0.1:11434).",
-				"Then quit Med-Sum from its tray icon and open it again."}}
+				"Then quit IntelliDocs from its tray icon and open it again."}}
 	case FixOllamaMissing:
 		return Fix{FixOllamaMissing, "Ollama is not installed",
-			"Med-Sum reads documents with models that run in Ollama, on this computer. Ollama wasn't found.",
-			[]string{"Install Ollama from https://ollama.com/download (Med-Sum never installs it for you).",
+			"IntelliDocs reads documents with models that run in Ollama, on this computer. Ollama wasn't found.",
+			[]string{"Install Ollama from https://ollama.com/download (IntelliDocs never installs it for you).",
 				"Start Ollama, then choose \"Check again\" here."}}
 	case FixOllamaNotRunning:
 		return Fix{FixOllamaNotRunning, "Ollama isn't answering",
-			"Ollama is installed but didn't answer, even after Med-Sum tried to start it.",
+			"Ollama is installed but didn't answer, even after IntelliDocs tried to start it.",
 			[]string{"Start Ollama from the Start menu and wait until its icon shows in the tray.",
 				"Then choose \"Check again\" here."}}
 	case FixModelsMissing:
 		return Fix{FixModelsMissing, "A model is missing",
-			"Med-Sum uses two models in Ollama, and Ollama doesn't have them both yet.",
-			[]string{"Choose \"Download\" beside each missing model. Each is a few gigabytes; Med-Sum downloads nothing until you choose it.",
+			"IntelliDocs uses two models in Ollama, and Ollama doesn't have them both yet.",
+			[]string{"Choose \"Download\" beside each missing model. Each is a few gigabytes; IntelliDocs downloads nothing until you choose it.",
 				"Or run `ollama pull <model>` yourself, then choose \"Check again\"."}}
 	case FixRestoreFailed:
 		return Fix{FixRestoreFailed, "The restore failed",
-			"Restoring a backup failed part way. Before it started, Med-Sum backed up the records that were there; the details below name that backup.",
+			"Restoring a backup failed part way. Before it started, IntelliDocs backed up the records that were there; the details below name that backup.",
 			[]string{"Look at launcher.log and postgres-tools.log in " + logs + " for the step that failed.",
 				"Then restore the backup named below to go back to the records you had, or try the restore again."}}
 	case FixPullFailed:
@@ -142,10 +142,10 @@ func FixFor(err error, l Layout) Fix {
 			"Ollama couldn't download a model.",
 			[]string{"Check the internet connection and the free disk space, then choose \"Download\" again."}}
 	default:
-		return Fix{FixService, "A part of Med-Sum stopped",
-			"One of Med-Sum's parts (its AI service or its server) didn't start or stopped.",
+		return Fix{FixService, "A part of IntelliDocs stopped",
+			"One of IntelliDocs's parts (its AI service or its server) didn't start or stopped.",
 			[]string{"Open the logs folder (" + logs + "): ai-service.log and api.log say why.",
-				"Quit Med-Sum from its tray icon and open it again."}}
+				"Quit IntelliDocs from its tray icon and open it again."}}
 	}
 }
 

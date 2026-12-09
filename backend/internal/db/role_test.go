@@ -33,7 +33,7 @@ func apiRoleStore(t *testing.T, s *Store) (*Store, *pgx.Conn) {
 	}
 	b := make([]byte, 6)
 	_, _ = rand.Read(b)
-	name := "medsum_api_test_" + hex.EncodeToString(b)
+	name := "intellidocs_api_test_" + hex.EncodeToString(b)
 	password := hex.EncodeToString(b) + "-password"
 
 	_, thisFile, _, _ := runtime.Caller(0)
@@ -43,7 +43,7 @@ func apiRoleStore(t *testing.T, s *Store) (*Store, *pgx.Conn) {
 		t.Fatal(err)
 	}
 	// Simple protocol: the file holds several statements.
-	if _, err := s.pool.Exec(ctx, strings.ReplaceAll(string(text), "medsum_api", name), pgx.QueryExecModeSimpleProtocol); err != nil {
+	if _, err := s.pool.Exec(ctx, strings.ReplaceAll(string(text), "intellidocs_api", name), pgx.QueryExecModeSimpleProtocol); err != nil {
 		t.Fatalf("api_role.sql: %v", err)
 	}
 	if _, err := s.pool.Exec(ctx, `ALTER ROLE `+name+` PASSWORD '`+password+`'`); err != nil {
@@ -81,7 +81,7 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 	owner := store(t)
 	s, _ := apiRoleStore(t, owner)
 	ctx := context.Background()
-	org := mustOrg(t, owner) // medsumctl creates organisations, as the owner
+	org := mustOrg(t, owner) // intellidocsctl creates organisations, as the owner
 	now := time.Now().Truncate(time.Microsecond)
 	check := func(what string, err error) {
 		t.Helper()

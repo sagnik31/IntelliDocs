@@ -7,7 +7,7 @@
     "gemma4:e2b": true
   },
   "generated_at": "2026-11-21T23:05:54+00:00",
-  "dataset": "med-sum synthetic v2",
+  "dataset": "intellidocs synthetic v2",
   "choice": null,
   "cases": {
     "as_needed": [

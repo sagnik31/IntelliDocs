@@ -18,8 +18,8 @@ import (
 // Least-privilege roles of ADR 0010, as db/api_role.sql and
 // db/ai_service_role.sql create them.
 const (
-	APIRole       = "medsum_api"
-	AIServiceRole = "medsum_ai"
+	APIRole       = "intellidocs_api"
+	AIServiceRole = "intellidocs_ai"
 )
 
 // MigrateResult says what Migrate did.
@@ -28,7 +28,7 @@ type MigrateResult struct {
 	Backup  string // the backup taken first, when an existing database was upgraded
 }
 
-// Migrate brings med_sum to this build's schema: on a new database every
+// Migrate brings intellidocs to this build's schema: on a new database every
 // migration; on an existing one, when anything is pending, a backup first
 // (keeping the last three), then the pending files. A refused history (an
 // edited file, a newer database) changes nothing. The role scripts run

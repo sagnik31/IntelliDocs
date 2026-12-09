@@ -1,8 +1,8 @@
 # Setup and configuration
 
-How to run Med-Sum on your own machine, what each setting does, and the database roles to use outside development.
+How to run IntelliDocs on your own machine, what each setting does, and the database roles to use outside development.
 
-This page is for running Med-Sum from a checkout. To use it on one Windows computer without setting anything up, install the [Windows desktop app](desktop.md) instead; its launcher sets every setting below itself.
+This page is for running IntelliDocs from a checkout. To use it on one Windows computer without setting anything up, install the [Windows desktop app](desktop.md) instead; its launcher sets every setting below itself.
 
 ## Getting started
 
@@ -19,15 +19,15 @@ This page is for running Med-Sum from a checkout. To use it on one Windows compu
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/sagnik31/med-sum.git
-cd med-sum
+git clone https://github.com/sagnik31/intellidocs.git
+cd intellidocs
 ```
 
 ### 2. Create the database
 
 ```bash
-createdb -U postgres med_sum
-psql -U postgres -d med_sum -f db/schema.sql
+createdb -U postgres intellidocs
+psql -U postgres -d intellidocs -f db/schema.sql
 ```
 
 The whole current schema is in `db/schema.sql`. A development database holds synthetic data only, so it is rebuilt rather than upgraded; the numbered files in `db/migrations/` upgrade an installed desktop copy instead ([Changing the schema](development.md#changing-the-schema)). After the schema changes, reset the database from `scripts/src` (with the virtual environment of step 4 active). Without `--yes` it only lists what it would delete. With `--yes` it drops every table, loads `db/schema.sql` and deletes the files in `backend/uploads/`. It only works on a database on this machine, and needs a role that owns the tables (`--database-url`, else `DATABASE_URL`). When the AI service's role exists (see [Database roles](#database-roles)), the reset grants it its privileges again:
@@ -72,7 +72,7 @@ cd ..
 
 Each service runs in its own terminal.
 
-Secrets aren't in the repository. Copy `backend/.env.example` to `backend/.env.local` and `scripts/.env.example` to `scripts/.env.local`, and put the same `INTERNAL_API_TOKEN` in both (at least 32 characters; `python -c "import secrets; print(secrets.token_hex(32))"` makes one). In `backend/.env.local`, set `DATABASE_URL` to the `medsum_api` role once it exists (see [Database roles](#database-roles)); until then, the `postgres` URL from step 2 works. Both `.env.local` files are gitignored.
+Secrets aren't in the repository. Copy `backend/.env.example` to `backend/.env.local` and `scripts/.env.example` to `scripts/.env.local`, and put the same `INTERNAL_API_TOKEN` in both (at least 32 characters; `python -c "import secrets; print(secrets.token_hex(32))"` makes one). In `backend/.env.local`, set `DATABASE_URL` to the `intellidocs_api` role once it exists (see [Database roles](#database-roles)); until then, the `postgres` URL from step 2 works. Both `.env.local` files are gitignored.
 
 **Windows (PowerShell).** Each directory has a `run.ps1` that reads its `.env.local` and starts the service:
 
@@ -95,7 +95,7 @@ go run ./cmd/server
 # Terminal 2: AI service on http://localhost:9000
 cd scripts
 source .venv/bin/activate
-set -a; . ./.env.local; set +a   # INTERNAL_API_TOKEN (the backend's), MEDSUM_ENV=dev
+set -a; . ./.env.local; set +a   # INTERNAL_API_TOKEN (the backend's), INTELLIDOCS_ENV=dev
 uvicorn insights_service:app --app-dir src --reload --host 127.0.0.1 --port 9000
 ```
 
@@ -107,35 +107,35 @@ npm run dev
 
 ### 6. Create the development accounts
 
-There is no sign-up and there are no default passwords. For local development, `medsumctl seed-dev` creates an organisation ("Dev Hospital"), an admin (`dev-admin@med-sum.test`), and a clinician (`dev-clinician@med-sum.test`), both with the password you choose (at least 12 characters):
+There is no sign-up and there are no default passwords. For local development, `intellidocsctl seed-dev` creates an organisation ("Dev Hospital"), an admin (`dev-admin@intellidocs.test`), and a clinician (`dev-clinician@intellidocs.test`), both with the password you choose (at least 12 characters):
 
 ```bash
 cd backend
-export DATABASE_URL="postgres://postgres:postgres@localhost:5432/med_sum?sslmode=disable"
-export MEDSUM_ENV=dev
-export MEDSUM_DEV_PASSWORD="choose a long dev password"
-go run ./cmd/medsumctl seed-dev
+export DATABASE_URL="postgres://postgres:postgres@localhost:5432/intellidocs?sslmode=disable"
+export INTELLIDOCS_ENV=dev
+export INTELLIDOCS_DEV_PASSWORD="choose a long dev password"
+go run ./cmd/intellidocsctl seed-dev
 ```
 
 On PowerShell, set the same variables with `$env:NAME = "value"`.
 
-The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and gives those in flight up to two minutes to finish. If it was killed between writing an upload's file and inserting its row, `go run ./cmd/medsumctl orphan-uploads` (with `DATABASE_URL`, and `UPLOADS_DIR` or `-dir`) lists the files in the uploads directory that no document names. It deletes nothing; check each and remove it by hand.
+The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and gives those in flight up to two minutes to finish. If it was killed between writing an upload's file and inserting its row, `go run ./cmd/intellidocsctl orphan-uploads` (with `DATABASE_URL`, and `UPLOADS_DIR` or `-dir`) lists the files in the uploads directory that no document names. It deletes nothing; check each and remove it by hand.
 
 ### 7. Try it out
 
-1. Open http://localhost:5173 and log in as `dev-clinician@med-sum.test` with your `MEDSUM_DEV_PASSWORD`.
+1. Open http://localhost:5173 and log in as `dev-clinician@intellidocs.test` with your `INTELLIDOCS_DEV_PASSWORD`.
 2. On **Patients**, choose **New patient** and give at least a name (an MRN, the hospital's patient ID, is optional) (synthetic ones: see [Synthetic dataset](development.md#synthetic-dataset)), or open an existing patient.
 3. Upload a lab report or prescription as a PDF, JPG or PNG to the patient. Processing starts straight away; the document list shows its status and updates itself. On a CPU each page takes a few minutes.
 4. Open the document once it shows **Passed every check, not read by a person** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and waits for a clinician to review them and sign it off. One that passed every check is done; read it against the upload before relying on it. **Processing details** and **Full trace** below show how it was produced.
 5. Open the patient's **Patient summary** and choose **Generate summary** to combine every processed document.
-6. For invoices, open **Finance**, make a folder and upload GST tax invoices or receipts to it; each is read by the finance pack and opens on the same document page ([Finance](finance.md)). To load the synthetic ones instead, run `python -m dataset.load --pack finance --yes` from `scripts/src` (with `MEDSUM_DEV_PASSWORD` set and the three services running); without `--yes` it only lists what it would upload. As with the medical dataset, uploading starts live model runs.
+6. For invoices, open **Finance**, make a folder and upload GST tax invoices or receipts to it; each is read by the finance pack and opens on the same document page ([Finance](finance.md)). To load the synthetic ones instead, run `python -m dataset.load --pack finance --yes` from `scripts/src` (with `INTELLIDOCS_DEV_PASSWORD` set and the three services running); without `--yes` it only lists what it would upload. As with the medical dataset, uploading starts live model runs.
 6. On the patient or a document page, open **Ask about this patient's records** and ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
 
 ## Configuration
 
 | Variable | Used by | Default |
 |---|---|---|
-| `DATABASE_URL` | Backend (required), AI service (required unless `MEDSUM_ENV=dev`) | none. With `MEDSUM_ENV=dev` the AI service falls back to the local `med_sum` database as `postgres`; otherwise it refuses to start. Point the AI service at the `medsum_ai` role (see [Database roles](#database-roles)) |
+| `DATABASE_URL` | Backend (required), AI service (required unless `INTELLIDOCS_ENV=dev`) | none. With `INTELLIDOCS_ENV=dev` the AI service falls back to the local `intellidocs` database as `postgres`; otherwise it refuses to start. Point the AI service at the `intellidocs_ai` role (see [Database roles](#database-roles)) |
 | `INTERNAL_API_TOKEN` | Backend and AI service (both required) | none; the same in both services, at least 32 characters, or neither starts |
 | `HTTP_ADDRESS` | Backend | `:8080` (`backend/.env.example` uses `127.0.0.1:8080`) |
 | `UPLOADS_DIR` | Backend | `./uploads` (resolved to an absolute path) |
@@ -143,66 +143,66 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 | `REVIEW_APPLY_TIMEOUT` | Backend | `60s`; how long saving a clinician's review waits for the AI service (a Go duration, at most `10m`; the server's write timeout, 2 minutes, is lengthened when this needs it). The queue calls keep 10 s |
 | `ALLOWED_ORIGINS` | Backend | `http://localhost:5173`; comma-separated browser origins that may call the API |
 | `TRUSTED_PROXIES` | Backend | empty (`backend/.env.example` sets `127.0.0.1,::1`, the Vite proxy); comma-separated IP addresses of the proxies in front of the API. A request from one counts as coming from the last address in `X-Forwarded-For` that isn't a trusted proxy, for the login limit, sessions and the audit log; the header is ignored from anyone else. Without it, behind a proxy every user shares one login limit |
-| `MEDSUM_MODE` | Backend, AI service | unset; `desktop` in the desktop build, which the launcher starts. The API then signs its owner in by launch token and turns password login and links off, and needs `MEDSUM_DESKTOP_OWNER` and `ALLOWED_HOSTS`. The AI service then refuses to start unless both roles run `qwen3.5:4b` and `gemma4:e2b` on Ollama on this machine, whatever the provider settings say |
-| `MEDSUM_DESKTOP_OWNER`, `MEDSUM_DATA_DIR` | Backend (desktop mode) | none; the owner account's email, and the data folder `/environment` reports |
+| `INTELLIDOCS_MODE` | Backend, AI service | unset; `desktop` in the desktop build, which the launcher starts. The API then signs its owner in by launch token and turns password login and links off, and needs `INTELLIDOCS_DESKTOP_OWNER` and `ALLOWED_HOSTS`. The AI service then refuses to start unless both roles run `qwen3.5:4b` and `gemma4:e2b` on Ollama on this machine, whatever the provider settings say |
+| `INTELLIDOCS_DESKTOP_OWNER`, `INTELLIDOCS_DATA_DIR` | Backend (desktop mode) | none; the owner account's email, and the data folder `/environment` reports |
 | `STATIC_DIR` | Backend | empty; the built frontend (`frontend/dist`, a folder holding `index.html`). When set, the API serves the app at `/` (with `index.html` for the app's own routes and the app's content security policy) and its own routes under `/api/`, as the Vite proxy does. The desktop build sets it |
 | `ALLOWED_HOSTS` | Backend | empty (any); comma-separated `host:port` values a request's `Host` must be one of (case ignored), else 421. Keeps out a site that rebinds its own name to this machine. The desktop build names its loopback address and port |
 | `COOKIE_SECURE` | Backend | `true`; set `false` only for a browser that won't keep a `Secure` cookie on plain-HTTP `localhost` |
-| `MEDSUM_APP_URL` | Backend, `medsumctl` | `http://localhost:5173`; where setup and reset links point |
-| `MEDSUM_ENV`, `MEDSUM_DEV_PASSWORD` | `medsumctl seed-dev`, `dataset.load`, AI service | none; `seed-dev` runs only with `MEDSUM_ENV=dev`, and only then may the AI service and the eval runner fall back to the local database |
-| `MEDSUM_EVAL_ADMIN_URL` | `evals.run` (required unless `MEDSUM_ENV=dev`) | none; a connection to the server where the eval runner creates and drops its throwaway database. With `MEDSUM_ENV=dev`, the local server as `postgres` |
+| `INTELLIDOCS_APP_URL` | Backend, `intellidocsctl` | `http://localhost:5173`; where setup and reset links point |
+| `INTELLIDOCS_ENV`, `INTELLIDOCS_DEV_PASSWORD` | `intellidocsctl seed-dev`, `dataset.load`, AI service | none; `seed-dev` runs only with `INTELLIDOCS_ENV=dev`, and only then may the AI service and the eval runner fall back to the local database |
+| `INTELLIDOCS_EVAL_ADMIN_URL` | `evals.run` (required unless `INTELLIDOCS_ENV=dev`) | none; a connection to the server where the eval runner creates and drops its throwaway database. With `INTELLIDOCS_ENV=dev`, the local server as `postgres` |
 | `OLLAMA_HOST` | AI service, evals | `127.0.0.1:11434`; Ollama's own setting. Unless the deployment is declared synthetic, it must be this machine (localhost, a loopback address or `0.0.0.0`): the AI service refuses to start otherwise, and every model is treated as a cloud model (ADR 0005) |
-| `MEDSUM_PRIMARY_MODEL` | AI service | `qwen3.5:4b` |
-| `MEDSUM_CLOUD_MODELS` | AI service | none; comma-separated model names to treat as cloud models (case ignored). Only the two configured models are ever local |
-| `MEDSUM_FALLBACK_MODEL` | AI service | `gemma4:e2b` |
-| `MEDSUM_PRIMARY_PROVIDER`, `MEDSUM_FALLBACK_PROVIDER` | AI service, evals | `ollama`; where the role's model runs: `ollama`, `openai` (any OpenAI-compatible server; needs the base URL), or a hosted free tier: `nvidia`, `mistral`, `gemini`. See [Model providers](#model-providers) |
-| `MEDSUM_PRIMARY_BASE_URL`, `MEDSUM_FALLBACK_BASE_URL` | AI service, evals | the provider's own (`OLLAMA_HOST` for `ollama`); the server the role's model is called at, such as `http://127.0.0.1:8000/v1` |
-| `MEDSUM_PRIMARY_RPM`, `MEDSUM_FALLBACK_RPM` | AI service, evals | the provider's (`nvidia` 40, `mistral` 60, `gemini` 15, others none); the requests per minute calls are spaced to, `0` for none |
-| `MEDSUM_PRIMARY_EXTRA_BODY`, `MEDSUM_FALLBACK_EXTRA_BODY` | AI service, evals | none; a JSON object added to every OpenAI-compatible request for the role, for a model's own settings |
-| `NVIDIA_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY`, `MEDSUM_OPENAI_API_KEY` | AI service, evals | none; the key of each provider in use (optional for `openai`). Keep keys in your shell or an untracked env file, never in the repository |
-| `MEDSUM_SYNTHETIC_DEPLOYMENT` | AI service | unset; `1`, with `MEDSUM_ENV=dev`, declares every document the deployment holds synthetic, so the running service may use cloud models and a remote `OLLAMA_HOST`. Evals don't need it: they mark their own documents |
-| `MEDSUM_NUM_CTX` | AI service | `16384` (context window for each model call) |
-| `MEDSUM_WORKER` | AI service | `1`; `0` starts the service without its document worker (nothing queued is processed) |
-| `MEDSUM_REPAIR`, `MEDSUM_REPAIR_TOOL_TURNS` | AI service | `fixed`, `3`; `tools` lets a repair read the document with read-only tools first, within that many model turns per repair (the fix's included) |
-| `MEDSUM_BREAKER_FAILURES`, `MEDSUM_BREAKER_COOLDOWN_S` | AI service | `3`, `900`; consecutive model errors or timeouts that disable a model, and how long it stays disabled before it is tried again |
-| `MEDSUM_AUDIT_SAMPLE_RATE` | AI service | `0.10`; the share of `checks_passed` documents drawn as an optional audit sample, every value checked before it is finished (0 to 1) |
-| `MEDSUM_JOB_LEASE`, `MEDSUM_JOB_HEARTBEAT_S`, `MEDSUM_JOB_MAX_ATTEMPTS` | AI service | `5 minutes`, `60`, `3`; how long a claim lasts, how often it is renewed, and how many claims a job gets before it is set aside |
-| `MEDSUM_LOG_FILE` | AI service logs (`observability`) | `scripts/logs/medsum.jsonl`; JSON log lines (ids, events, timings) without patient content, also on stderr. Set up when the service starts |
-| `MEDSUM_RESOURCE_DIR` | AI service | `scripts/` of the checkout, or the frozen build's own folder; where `prompt/` and `schemas/` are. A value that isn't a folder holding `prompt/` stops the service at start-up. The desktop launcher sets it |
-| `MEDSUM_CODE_VERSION` | AI service | the git commit of the checkout; the version recorded on each run where there is no git (the desktop build sets its release tag) |
+| `INTELLIDOCS_PRIMARY_MODEL` | AI service | `qwen3.5:4b` |
+| `INTELLIDOCS_CLOUD_MODELS` | AI service | none; comma-separated model names to treat as cloud models (case ignored). Only the two configured models are ever local |
+| `INTELLIDOCS_FALLBACK_MODEL` | AI service | `gemma4:e2b` |
+| `INTELLIDOCS_PRIMARY_PROVIDER`, `INTELLIDOCS_FALLBACK_PROVIDER` | AI service, evals | `ollama`; where the role's model runs: `ollama`, `openai` (any OpenAI-compatible server; needs the base URL), or a hosted free tier: `nvidia`, `mistral`, `gemini`. See [Model providers](#model-providers) |
+| `INTELLIDOCS_PRIMARY_BASE_URL`, `INTELLIDOCS_FALLBACK_BASE_URL` | AI service, evals | the provider's own (`OLLAMA_HOST` for `ollama`); the server the role's model is called at, such as `http://127.0.0.1:8000/v1` |
+| `INTELLIDOCS_PRIMARY_RPM`, `INTELLIDOCS_FALLBACK_RPM` | AI service, evals | the provider's (`nvidia` 40, `mistral` 60, `gemini` 15, others none); the requests per minute calls are spaced to, `0` for none |
+| `INTELLIDOCS_PRIMARY_EXTRA_BODY`, `INTELLIDOCS_FALLBACK_EXTRA_BODY` | AI service, evals | none; a JSON object added to every OpenAI-compatible request for the role, for a model's own settings |
+| `NVIDIA_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY`, `INTELLIDOCS_OPENAI_API_KEY` | AI service, evals | none; the key of each provider in use (optional for `openai`). Keep keys in your shell or an untracked env file, never in the repository |
+| `INTELLIDOCS_SYNTHETIC_DEPLOYMENT` | AI service | unset; `1`, with `INTELLIDOCS_ENV=dev`, declares every document the deployment holds synthetic, so the running service may use cloud models and a remote `OLLAMA_HOST`. Evals don't need it: they mark their own documents |
+| `INTELLIDOCS_NUM_CTX` | AI service | `16384` (context window for each model call) |
+| `INTELLIDOCS_WORKER` | AI service | `1`; `0` starts the service without its document worker (nothing queued is processed) |
+| `INTELLIDOCS_REPAIR`, `INTELLIDOCS_REPAIR_TOOL_TURNS` | AI service | `fixed`, `3`; `tools` lets a repair read the document with read-only tools first, within that many model turns per repair (the fix's included) |
+| `INTELLIDOCS_BREAKER_FAILURES`, `INTELLIDOCS_BREAKER_COOLDOWN_S` | AI service | `3`, `900`; consecutive model errors or timeouts that disable a model, and how long it stays disabled before it is tried again |
+| `INTELLIDOCS_AUDIT_SAMPLE_RATE` | AI service | `0.10`; the share of `checks_passed` documents drawn as an optional audit sample, every value checked before it is finished (0 to 1) |
+| `INTELLIDOCS_JOB_LEASE`, `INTELLIDOCS_JOB_HEARTBEAT_S`, `INTELLIDOCS_JOB_MAX_ATTEMPTS` | AI service | `5 minutes`, `60`, `3`; how long a claim lasts, how often it is renewed, and how many claims a job gets before it is set aside |
+| `INTELLIDOCS_LOG_FILE` | AI service logs (`observability`) | `scripts/logs/intellidocs.jsonl`; JSON log lines (ids, events, timings) without patient content, also on stderr. Set up when the service starts |
+| `INTELLIDOCS_RESOURCE_DIR` | AI service | `scripts/` of the checkout, or the frozen build's own folder; where `prompt/` and `schemas/` are. A value that isn't a folder holding `prompt/` stops the service at start-up. The desktop launcher sets it |
+| `INTELLIDOCS_CODE_VERSION` | AI service | the git commit of the checkout; the version recorded on each run where there is no git (the desktop build sets its release tag) |
 | `VITE_API_BASE_URL` | Frontend | `/api`, set in the committed `frontend/.env` (it holds no secret; a `frontend/.env.local` overrides it and stays untracked); the Vite dev server proxies it to the backend |
-| `MEDSUM_API_TARGET` | Frontend (Vite proxy) | `http://localhost:8080` |
+| `INTELLIDOCS_API_TARGET` | Frontend (Vite proxy) | `http://localhost:8080` |
 
-The AI service reads its database settings and its token in one place, `scripts/src/settings.py`, and checks them when it starts: outside `MEDSUM_ENV=dev`, a missing `DATABASE_URL` stops it at start-up instead of connecting somewhere by default, and a missing or short `INTERNAL_API_TOKEN` stops it everywhere. The Go server checks its own in `cmd/server/config.go`.
+The AI service reads its database settings and its token in one place, `scripts/src/settings.py`, and checks them when it starts: outside `INTELLIDOCS_ENV=dev`, a missing `DATABASE_URL` stops it at start-up instead of connecting somewhere by default, and a missing or short `INTERNAL_API_TOKEN` stops it everywhere. The Go server checks its own in `cmd/server/config.go`.
 
 ## Model providers
 
 Each model runs on its role's provider ([ADR 0005](adr/0005-local-models-with-fallback.md)). Ollama on this machine is the default, so nothing below is needed for the usual setup. The same settings work for the AI service and the evals.
 
-- **A local OpenAI-compatible server** (llama.cpp, vLLM, LM Studio): `MEDSUM_PRIMARY_PROVIDER=openai` and `MEDSUM_PRIMARY_BASE_URL=http://127.0.0.1:8000/v1`. On this machine it counts as local.
-- **Ollama on another machine**, such as a GPU notebook: `MEDSUM_PRIMARY_BASE_URL=http://<host>:11434` with the default `ollama` provider. It counts as cloud.
-- **A hosted free tier**: `MEDSUM_PRIMARY_PROVIDER=nvidia` (or `mistral`, `gemini`) and its key (`NVIDIA_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY`). Use accounts that hold no card, so a used-up quota is refused (HTTP 429) instead of billed.
+- **A local OpenAI-compatible server** (llama.cpp, vLLM, LM Studio): `INTELLIDOCS_PRIMARY_PROVIDER=openai` and `INTELLIDOCS_PRIMARY_BASE_URL=http://127.0.0.1:8000/v1`. On this machine it counts as local.
+- **Ollama on another machine**, such as a GPU notebook: `INTELLIDOCS_PRIMARY_BASE_URL=http://<host>:11434` with the default `ollama` provider. It counts as cloud.
+- **A hosted free tier**: `INTELLIDOCS_PRIMARY_PROVIDER=nvidia` (or `mistral`, `gemini`) and its key (`NVIDIA_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY`). Use accounts that hold no card, so a used-up quota is refused (HTTP 429) instead of billed.
 
-`MEDSUM_PRIMARY_MODEL` and `MEDSUM_FALLBACK_MODEL` then name the model as that provider does. The fallback's settings are the same with `FALLBACK` in place of `PRIMARY`.
+`INTELLIDOCS_PRIMARY_MODEL` and `INTELLIDOCS_FALLBACK_MODEL` then name the model as that provider does. The fallback's settings are the same with `FALLBACK` in place of `PRIMARY`.
 
-A cloud model gets only documents known to be synthetic. The evals mark their own. The running service sends its documents to one only with `MEDSUM_SYNTHETIC_DEPLOYMENT=1` and `MEDSUM_ENV=dev`; without both, it refuses to start with a cloud model configured. Requests are spaced to the provider's rate, and a 429 is retried after its `Retry-After`. One that lasts counts as an outage, so an eval run stops and can be continued with `--resume`. A hosted model has no weight digest, so cassettes recorded from one can't detect that the provider changed the model behind its name.
+A cloud model gets only documents known to be synthetic. The evals mark their own. The running service sends its documents to one only with `INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1` and `INTELLIDOCS_ENV=dev`; without both, it refuses to start with a cloud model configured. Requests are spaced to the provider's rate, and a 429 is retried after its `Retry-After`. One that lasts counts as an outage, so an eval run stops and can be continued with `--resume`. A hosted model has no weight digest, so cassettes recorded from one can't detect that the provider changed the model behind its name.
 
 ## Database roles
 
-The development setup connects as `postgres`, a superuser. Anywhere else, give the AI service its own role, `medsum_ai`, with only the privileges it uses ([`db/ai_service_role.sql`](../db/ai_service_role.sql)). It can read documents and write their transcription, read and write processing state (insights, jobs, records, pipeline runs and steps, model calls) and its checkpoints, and read the patient details the checks and the summary need (and the names of the other patients of the same organisation, for the chat's other-patient rule), plus the uploader's name. It cannot read emails, password hashes, sessions or setup links, delete or truncate rows, or create, alter or drop tables in `public`. Create it once per database, as a superuser, after loading the schema, then give it a password:
+The development setup connects as `postgres`, a superuser. Anywhere else, give the AI service its own role, `intellidocs_ai`, with only the privileges it uses ([`db/ai_service_role.sql`](../db/ai_service_role.sql)). It can read documents and write their transcription, read and write processing state (insights, jobs, records, pipeline runs and steps, model calls) and its checkpoints, and read the patient details the checks and the summary need (and the names of the other patients of the same organisation, for the chat's other-patient rule), plus the uploader's name. It cannot read emails, password hashes, sessions or setup links, delete or truncate rows, or create, alter or drop tables in `public`. Create it once per database, as a superuser, after loading the schema, then give it a password:
 
 ```bash
-psql -U postgres -d med_sum -f db/ai_service_role.sql
-psql -U postgres -d med_sum -c "\password medsum_ai"
+psql -U postgres -d intellidocs -f db/ai_service_role.sql
+psql -U postgres -d intellidocs -c "\password intellidocs_ai"
 ```
 
-Then start the AI service with `DATABASE_URL="postgres://medsum_ai:<password>@localhost:5432/med_sum?sslmode=disable"`. The script is safe to run again, and `python -m reset_db` runs it after a reset when the role exists, since dropping the tables drops their grants. `scripts/tests/test_ai_service_role.py` runs a document job and a patient summary as the role and checks what it is refused.
+Then start the AI service with `DATABASE_URL="postgres://intellidocs_ai:<password>@localhost:5432/intellidocs?sslmode=disable"`. The script is safe to run again, and `python -m reset_db` runs it after a reset when the role exists, since dropping the tables drops their grants. `scripts/tests/test_ai_service_role.py` runs a document job and a patient summary as the role and checks what it is refused.
 
-The Go API has its own role, `medsum_api` ([`db/api_role.sql`](../db/api_role.sql)), created and given a password the same way:
+The Go API has its own role, `intellidocs_api` ([`db/api_role.sql`](../db/api_role.sql)), created and given a password the same way:
 
 ```bash
-psql -U postgres -d med_sum -f db/api_role.sql
-psql -U postgres -d med_sum -c "\password medsum_api"
+psql -U postgres -d intellidocs -f db/api_role.sql
+psql -U postgres -d intellidocs -c "\password intellidocs_api"
 ```
 
-It reads and writes accounts, sessions, links, patients and documents, adds and reads audit rows, and reads the AI service's results. It can't delete a patient, a document or an account (deleting a document in the app is an update), change or delete an audit row, change an organisation, read the jobs, prompts or pipeline tables, or create, alter or drop a table. `reset_db` grants it again after a reset when it exists, and `backend/internal/db/role_test.go` runs every query the API makes as the role and checks what it is refused. The admin tools (`reset_db`, `medsumctl`) connect as the schema's owner.
+It reads and writes accounts, sessions, links, patients and documents, adds and reads audit rows, and reads the AI service's results. It can't delete a patient, a document or an account (deleting a document in the app is an update), change or delete an audit row, change an organisation, read the jobs, prompts or pipeline tables, or create, alter or drop a table. `reset_db` grants it again after a reset when it exists, and `backend/internal/db/role_test.go` runs every query the API makes as the role and checks what it is refused. The admin tools (`reset_db`, `intellidocsctl`) connect as the schema's owner.

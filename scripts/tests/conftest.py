@@ -3,9 +3,9 @@ Shared fixtures for the AI service tests.
 
 - No test reaches Ollama: every test gets a fake model client, which fails
   the test on any call it was not told to expect.
-- Tests marked `db` run against a throwaway database (med_sum_test_py),
+- Tests marked `db` run against a throwaway database (intellidocs_test_py),
   created from db/schema.sql at the start of the session and dropped at
-  the end. The development database (med_sum) is never touched.
+  the end. The development database (intellidocs) is never touched.
 """
 
 import io
@@ -23,10 +23,10 @@ import reset_db
 from observability import JsonFormatter
 from pipeline import checkpoints
 
-TEST_DB_NAME = "med_sum_test_py"
+TEST_DB_NAME = "intellidocs_test_py"
 # Any database on the server will do; it is only used to create and drop the test one.
 ADMIN_URL = os.environ.get(
-    "MEDSUM_TEST_ADMIN_URL",
+    "INTELLIDOCS_TEST_ADMIN_URL",
     "postgres://postgres:postgres@localhost:5432/postgres",
 )
 
@@ -128,7 +128,7 @@ def _stream_chunks(text: str, done_reason: str, fields: dict, tool_calls=None):
 @pytest.fixture(autouse=True)
 def no_job_worker(monkeypatch):
     """The service starts no job worker in tests; job tests run one themselves."""
-    monkeypatch.setenv("MEDSUM_WORKER", "0")
+    monkeypatch.setenv("INTELLIDOCS_WORKER", "0")
 
 
 @pytest.fixture(autouse=True)
@@ -202,7 +202,7 @@ def _url_with_database(url: str, name: str) -> str:
 
 
 def _unavailable(reason: str):
-    if os.environ.get("MEDSUM_REQUIRE_DB") == "1":
+    if os.environ.get("INTELLIDOCS_REQUIRE_DB") == "1":
         pytest.fail(f"Database tests required but {reason}")
     pytest.skip(reason)
 

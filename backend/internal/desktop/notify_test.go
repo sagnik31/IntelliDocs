@@ -110,7 +110,7 @@ func TestAToastCountsDocumentsAndNamesNone(t *testing.T) {
 	many := []DocumentEvent{{DocumentID: "doc-0001", Status: "needs_review"}, {DocumentID: "doc-0002", Status: "needs_review"},
 		{DocumentID: "doc-0003", Status: "failed"}}
 	toast, _ := ToastFor(many)
-	if toast.Title != "Med-Sum: 3 documents done" || toast.Path != "/documents?attention=1" ||
+	if toast.Title != "IntelliDocs: 3 documents done" || toast.Path != "/documents?attention=1" ||
 		toast.Text != "2 documents need a review: some values were flagged. 1 document couldn't be read. Try again from the document." {
 		t.Fatalf("toast = %+v", toast)
 	}
@@ -133,15 +133,15 @@ func TestAClickOpensOnlyAPageOfTheApp(t *testing.T) {
 		}
 	}
 	for arg, want := range map[string]string{
-		"medsum:open?path=//evil.example": "/",
-		"MEDSUM:open?path=https://x":      "/",
-		"medsum:open":                     "/",
+		"intellidocs:open?path=//evil.example": "/",
+		"INTELLIDOCS:open?path=https://x":      "/",
+		"intellidocs:open":                     "/",
 	} {
 		if got, ok := PathFromURI(arg); !ok || got != want {
 			t.Errorf("%s: %q %v", arg, got, ok)
 		}
 	}
-	for _, arg := range []string{"--open", "http://127.0.0.1/x", "medsum:replay?path=/x", "/insights/a"} {
+	for _, arg := range []string{"--open", "http://127.0.0.1/x", "intellidocs:replay?path=/x", "/insights/a"} {
 		if _, ok := PathFromURI(arg); ok {
 			t.Errorf("%s was taken for a click", arg)
 		}
@@ -151,8 +151,8 @@ func TestAClickOpensOnlyAPageOfTheApp(t *testing.T) {
 func TestTheToastScriptQuotesItsText(t *testing.T) {
 	s := ToastScript(AppID, Toast{Title: "it's <b>", Text: "a & b", Path: "/insights/a"})
 	if !strings.Contains(s, "it&#39;s &lt;b&gt;") || strings.Count(s, "'") != 6 || !strings.Contains(s, "a &amp; b") ||
-		!strings.Contains(s, `launch="medsum:open?path=%2Finsights%2Fa"`) ||
-		!strings.Contains(s, "CreateToastNotifier('MedSum.Desktop')") {
+		!strings.Contains(s, `launch="intellidocs:open?path=%2Finsights%2Fa"`) ||
+		!strings.Contains(s, "CreateToastNotifier('IntelliDocs.Desktop')") {
 		t.Fatalf("script:\n%s", s)
 	}
 }

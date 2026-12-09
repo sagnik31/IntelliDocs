@@ -4,8 +4,8 @@ Where each configured model runs: its provider.
 A provider is either Ollama (the default, on OLLAMA_HOST or a base URL of
 its own) or a server that speaks the OpenAI chat-completions API: one on
 this machine (llama.cpp, vLLM, LM Studio) or a hosted free tier (NVIDIA
-NIM, Mistral, Gemini). Each role picks one with MEDSUM_PRIMARY_PROVIDER and
-MEDSUM_FALLBACK_PROVIDER; the provider belongs to the model the role names,
+NIM, Mistral, Gemini). Each role picks one with INTELLIDOCS_PRIMARY_PROVIDER and
+INTELLIDOCS_FALLBACK_PROVIDER; the provider belongs to the model the role names,
 so an eval that swaps the two models keeps each on its own provider.
 
 The OpenAI adapter answers like ollama.Client (`chat()` yields Ollama-shaped
@@ -35,7 +35,7 @@ import httpx
 import ollama
 
 ROLES = ("primary", "fallback")
-SYNTHETIC_DEPLOYMENT_ENV = "MEDSUM_SYNTHETIC_DEPLOYMENT"
+SYNTHETIC_DEPLOYMENT_ENV = "INTELLIDOCS_SYNTHETIC_DEPLOYMENT"
 
 
 class ProviderConfigError(RuntimeError):
@@ -69,7 +69,7 @@ PRESETS: dict[str, Preset] = {
         Preset("ollama", "ollama"),
         # Any OpenAI-compatible server; the base URL is required, the key
         # optional (servers on this machine usually take none).
-        Preset("openai", "openai", api_key_env="MEDSUM_OPENAI_API_KEY"),
+        Preset("openai", "openai", api_key_env="INTELLIDOCS_OPENAI_API_KEY"),
         # Free tiers that take no card. Their limits change: the rates
         # here only space requests out, and a 429 is still retried.
         Preset(
@@ -113,13 +113,13 @@ def synthetic_deployment(environ: Mapping[str, str] = os.environ) -> bool:
     """
     Whether this deployment declares that its database holds synthetic
     documents only, which lets the running service send them to cloud
-    models: MEDSUM_SYNTHETIC_DEPLOYMENT=1, and only with MEDSUM_ENV=dev, the
+    models: INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1, and only with INTELLIDOCS_ENV=dev, the
     environment the synthetic dataset is loaded into. Evals mark their own
     documents synthetic and don't need it.
     """
     return (
         environ.get(SYNTHETIC_DEPLOYMENT_ENV, "") == "1"
-        and environ.get("MEDSUM_ENV", "") == "dev"
+        and environ.get("INTELLIDOCS_ENV", "") == "dev"
     )
 
 
@@ -132,7 +132,7 @@ def _ollama_url(host: str | None) -> str:
 def _resolve(
     role: str, model: str, environ: Mapping[str, str]
 ) -> ModelProvider:  # fmt: skip
-    prefix = f"MEDSUM_{role.upper()}_"
+    prefix = f"INTELLIDOCS_{role.upper()}_"
     name = environ.get(prefix + "PROVIDER", "ollama").strip().lower() or "ollama"
     preset = PRESETS.get(name)
     if preset is None:

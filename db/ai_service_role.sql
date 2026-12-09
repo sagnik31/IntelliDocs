@@ -1,12 +1,12 @@
--- The AI service's own Postgres role: medsum_ai, with only what the service
+-- The AI service's own Postgres role: intellidocs_ai, with only what the service
 -- needs, so a leaked DATABASE_URL can't read accounts, sessions or password
 -- hashes, or drop or alter a table.
 --
 -- Run it as a superuser (or the schema's owner, with CREATEROLE) on the
 -- service's database, after db/schema.sql:
 --
---     psql -U postgres -d med_sum -f db/ai_service_role.sql
---     psql -U postgres -d med_sum -c "\password medsum_ai"
+--     psql -U postgres -d intellidocs -f db/ai_service_role.sql
+--     psql -U postgres -d intellidocs -c "\password intellidocs_ai"
 --
 -- It creates the role without a password (it can't log in until one is
 -- set) and grants its privileges. It is safe to run again; python -m
@@ -54,57 +54,57 @@
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medsum_ai') THEN
-        CREATE ROLE medsum_ai LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'intellidocs_ai') THEN
+        CREATE ROLE intellidocs_ai LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
     END IF;
 END
 $$;
 
 DO $$
 BEGIN
-    EXECUTE format('GRANT CONNECT ON DATABASE %I TO medsum_ai', current_database());
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO intellidocs_ai', current_database());
 END
 $$;
 
 -- Earlier grants are revoked first, so a privilege removed here is removed
 -- from the database too when this runs again.
-REVOKE ALL ON ALL TABLES IN SCHEMA public FROM medsum_ai;
-GRANT USAGE ON SCHEMA public TO medsum_ai;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM intellidocs_ai;
+GRANT USAGE ON SCHEMA public TO intellidocs_ai;
 
-GRANT SELECT ON documents TO medsum_ai;
-GRANT UPDATE (extracted_markdown, updated_at) ON documents TO medsum_ai;
+GRANT SELECT ON documents TO intellidocs_ai;
+GRANT UPDATE (extracted_markdown, updated_at) ON documents TO intellidocs_ai;
 
-GRANT SELECT (id, org_id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO medsum_ai;
-GRANT SELECT (id, org_id, domain, deleted_at) ON cases TO medsum_ai;
-GRANT SELECT ON document_owners TO medsum_ai;
-GRANT SELECT, INSERT, UPDATE ON patient_summaries, case_summaries TO medsum_ai;
-GRANT SELECT (id, full_name) ON staff_users TO medsum_ai;
+GRANT SELECT (id, org_id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO intellidocs_ai;
+GRANT SELECT (id, org_id, domain, deleted_at) ON cases TO intellidocs_ai;
+GRANT SELECT ON document_owners TO intellidocs_ai;
+GRANT SELECT, INSERT, UPDATE ON patient_summaries, case_summaries TO intellidocs_ai;
+GRANT SELECT (id, full_name) ON staff_users TO intellidocs_ai;
 
 GRANT SELECT, INSERT, UPDATE
     ON insights, jobs, document_records,
        pipeline_runs, pipeline_steps, pipeline_model_calls
-    TO medsum_ai;
+    TO intellidocs_ai;
 
-GRANT SELECT, INSERT ON prompts TO medsum_ai;
+GRANT SELECT, INSERT ON prompts TO intellidocs_ai;
 
-GRANT SELECT ON chat_conversations TO medsum_ai;
-GRANT SELECT ON chat_turns TO medsum_ai;
+GRANT SELECT ON chat_conversations TO intellidocs_ai;
+GRANT SELECT ON chat_turns TO intellidocs_ai;
 GRANT UPDATE (status, answer, citations, progress, left_out, documents_read, tool_calls,
               failure, started_at, ended_at, updated_at)
-    ON chat_turns TO medsum_ai;
-GRANT SELECT, INSERT ON chat_model_calls TO medsum_ai;
-GRANT INSERT ON audit_samples TO medsum_ai;
-GRANT SELECT ON review_signal_precision, audit_sample_outcomes TO medsum_ai;
+    ON chat_turns TO intellidocs_ai;
+GRANT SELECT, INSERT ON chat_model_calls TO intellidocs_ai;
+GRANT INSERT ON audit_samples TO intellidocs_ai;
+GRANT SELECT ON review_signal_precision, audit_sample_outcomes TO intellidocs_ai;
 
 GRANT SELECT
     ON pipeline_run_model_totals, pipeline_document_model_totals,
        pipeline_node_model_baseline, pipeline_model_baseline
-    TO medsum_ai;
+    TO intellidocs_ai;
 
 -- Checkpoints: the service creates and migrates these tables itself
 -- (pipeline.checkpoints.setup), so it may create in this schema; tables the
 -- owner created (python -m reset_db) are granted to it here and by default.
-GRANT USAGE, CREATE ON SCHEMA langgraph TO medsum_ai;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA langgraph TO medsum_ai;
+GRANT USAGE, CREATE ON SCHEMA langgraph TO intellidocs_ai;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA langgraph TO intellidocs_ai;
 ALTER DEFAULT PRIVILEGES IN SCHEMA langgraph
-    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO medsum_ai;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO intellidocs_ai;

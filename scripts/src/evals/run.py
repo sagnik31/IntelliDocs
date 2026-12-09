@@ -56,8 +56,8 @@ fails when one of them replays after all; CI runs it so.
 Each model runs as the primary with the other as its fallback, as the
 service runs; a record the fallback produced is counted (OP-1) so the
 report can tell. Every run uses its own fresh database
-(MEDSUM_EVAL_DB_NAME, default med_sum_evals, created and dropped on the
-server of MEDSUM_EVAL_ADMIN_URL), never med_sum, and validator 7's today
+(INTELLIDOCS_EVAL_DB_NAME, default intellidocs_evals, created and dropped on the
+server of INTELLIDOCS_EVAL_ADMIN_URL), never intellidocs, and validator 7's today
 is fixed (faultcheck.TODAY) so live and replay agree.
 
 A run saves its progress after each document and can be resumed
@@ -115,7 +115,7 @@ from domains.medical.record.document import DocumentRecord, PageTranscription
 
 RESULTS_DIR = DATASET_DIR.parent / "results"
 CASSETTE_DIR = DATASET_DIR.parent / "cassettes"
-EVAL_DB_NAME = os.environ.get("MEDSUM_EVAL_DB_NAME", "med_sum_evals")
+EVAL_DB_NAME = os.environ.get("INTELLIDOCS_EVAL_DB_NAME", "intellidocs_evals")
 UPLOADED_BY = "Eval runner"
 STAGES = ("e2e", "vision", "reasoning")
 # The graph each stage runs, and the version its pipeline runs carry.
@@ -386,8 +386,8 @@ class EvalDatabase:
     """A fresh database for one eval run, dropped afterwards."""
 
     def __init__(self, admin_url: str | None = None, name: str = EVAL_DB_NAME):
-        if name == "med_sum":
-            raise ValueError("the eval runner never uses med_sum")
+        if name == "intellidocs":
+            raise ValueError("the eval runner never uses intellidocs")
         admin_url = admin_url or settings.eval_admin_url()
         self.admin_url, self.name = admin_url, name
         self.url = _url_with_database(admin_url, name)

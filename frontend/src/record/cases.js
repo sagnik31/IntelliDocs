@@ -80,7 +80,7 @@ export function deleteFolderQuestion(folder, documentCount) {
   const docs =
     documentCount === 0 ? "" : ` and ${documentCount === 1 ? "its document" : `its ${documentCount} documents`}`;
   return (
-    `Delete the folder ${folder.name}${docs}? It will no longer appear anywhere in Med-Sum. ` +
+    `Delete the folder ${folder.name}${docs}? It will no longer appear anywhere in IntelliDocs. ` +
     "Nothing is erased from this computer: the records and files stay in the data folder until it is purged."
   );
 }

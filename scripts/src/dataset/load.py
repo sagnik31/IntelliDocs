@@ -17,8 +17,8 @@ Uploading starts processing on the AI service at once, so --yes means
 live model runs (minutes per page on a CPU) and writes to whatever
 database the backend uses.
 
-The clinician account comes from `medsumctl seed-dev` (backend/cmd/medsumctl),
-with the password in MEDSUM_DEV_PASSWORD. Patients are records, not
+The clinician account comes from `intellidocsctl seed-dev` (backend/cmd/intellidocsctl),
+with the password in INTELLIDOCS_DEV_PASSWORD. Patients are records, not
 accounts: a clinician creates them and uploads their documents.
 """
 
@@ -34,11 +34,11 @@ import httpx
 from dataset import invoices as invoice_dataset
 from dataset.build import DATASET_DIR
 
-SESSION_COOKIE = "medsum_session"
+SESSION_COOKIE = "intellidocs_session"
 # The backend refuses state-changing requests without it (CSRF check).
-CSRF_HEADERS = {"X-Requested-With": "med-sum"}
-# The account medsumctl seed-dev creates (devClinicianEmail).
-CLINICIAN_EMAIL = "dev-clinician@med-sum.test"
+CSRF_HEADERS = {"X-Requested-With": "intellidocs"}
+# The account intellidocsctl seed-dev creates (devClinicianEmail).
+CLINICIAN_EMAIL = "dev-clinician@intellidocs.test"
 
 
 @dataclass
@@ -189,10 +189,10 @@ def main(argv: list[str] | None = None) -> None:
             "and writes to the backend's database; pass --yes to go ahead."
         )
         return
-    password = os.environ.get("MEDSUM_DEV_PASSWORD")
+    password = os.environ.get("INTELLIDOCS_DEV_PASSWORD")
     if not password:
         sys.exit(
-            "MEDSUM_DEV_PASSWORD is not set (the password medsumctl seed-dev used)"
+            "INTELLIDOCS_DEV_PASSWORD is not set (the password intellidocsctl seed-dev used)"
         )
     with httpx.Client(base_url=args.base_url, timeout=60) as client:
         for doc_id, backend_id in load(client, password, pack=args.pack).items():

@@ -23,7 +23,7 @@ from views.html import esc, page
 
 TEXT = {
     "printed": "Printed",
-    "version": "Med-Sum",
+    "version": "IntelliDocs",
     "state": "State",
     "states": "Each document's state when printed",
     "sources": "Each value is followed by its source: the page and lines it "

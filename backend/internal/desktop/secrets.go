@@ -22,8 +22,8 @@ const OwnerEmail = "owner@desktop.invalid"
 type Secrets struct {
 	InternalToken     string `json:"internal_token"`      // between the API and the AI service
 	SuperuserPassword string `json:"superuser_password"`  // the bundled Postgres's postgres role
-	APIPassword       string `json:"api_password"`        // medsum_api
-	AIServicePassword string `json:"ai_service_password"` // medsum_ai
+	APIPassword       string `json:"api_password"`        // intellidocs_api
+	AIServicePassword string `json:"ai_service_password"` // intellidocs_ai
 	OwnerEmail        string `json:"owner_email"`
 	CreatedAtRFC3339  string `json:"created_at"`
 }

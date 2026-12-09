@@ -736,7 +736,7 @@ def repair(state: GraphState) -> dict:
     own reply rather than starting over. Parts without problems keep their
     parse. The validators judge the merged result like any parse.
 
-    With MEDSUM_REPAIR=tools the model may first read the document with
+    With INTELLIDOCS_REPAIR=tools the model may first read the document with
     read-only tools, within a budget of turns (pipeline/tool_repair.py);
     the fixed re-parse is the default.
     """

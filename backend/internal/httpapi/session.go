@@ -15,7 +15,7 @@ import (
 
 // Session rules.
 const (
-	sessionCookie   = "medsum_session"
+	sessionCookie   = "intellidocs_session"
 	idleTimeout     = 30 * time.Minute // without a request
 	absoluteTimeout = 12 * time.Hour   // from login: one shift
 	touchEvery      = time.Minute      // last_seen_at is written at most this often
@@ -168,7 +168,7 @@ func (s *Server) idleTimeout() time.Duration {
 // the poll is not activity: it doesn't move last_seen_at, so a screen left
 // open on a long job still logs out after the idle timeout. See
 // docs/adr/0010-staff-access-and-security.md.
-const backgroundHeader = "X-Medsum-Background"
+const backgroundHeader = "X-IntelliDocs-Background"
 
 func isBackground(r *http.Request) bool { return r.Header.Get(backgroundHeader) == "1" }
 

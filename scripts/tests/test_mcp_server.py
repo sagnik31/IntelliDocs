@@ -1,5 +1,5 @@
 """
-The MCP server (medsum_mcp) against a fake Go API, through the SDK's own
+The MCP server (intellidocs_mcp) against a fake Go API, through the SDK's own
 in-process client: each tool's schema, citations on every answer, a
 request for another organisation's data refused, one audited API request
 per call, and a login again when the session ends. No database, no model.
@@ -18,10 +18,10 @@ import httpx
 import pytest
 from mcp import Client
 
-from medsum_mcp import api as mcp_api
-from medsum_mcp import server as mcp_server
-from medsum_mcp import tools as mcp_tools
-from medsum_mcp.api import ApiClient, Credentials
+from intellidocs_mcp import api as mcp_api
+from intellidocs_mcp import server as mcp_server
+from intellidocs_mcp import tools as mcp_tools
+from intellidocs_mcp.api import ApiClient, Credentials
 from observability.logs import LOG_FIELDS
 from domains.medical.record.review import apply_review
 from domains.finance import chat as invoice_chat
@@ -50,7 +50,7 @@ class FakeApi:
         self.live = set()
         self.requests = []  # (path, tool label) of every request
         self.audit = []  # one per read answered, as the API writes them
-        self.environment = "dev"  # the API's MEDSUM_ENV
+        self.environment = "dev"  # the API's INTELLIDOCS_ENV
         self.invoices = {
             INVOICE: invoice(INVOICE, "i01"),
             INVOICE2: invoice(INVOICE2, "i02"),
@@ -64,7 +64,7 @@ class FakeApi:
         self.requests.append((path, request.headers.get(mcp_api.TOOL_HEADER)))
         if path == "/auth/login":
             body = json.loads(request.content)
-            if request.headers.get("X-Requested-With") != "med-sum":
+            if request.headers.get("X-Requested-With") != "intellidocs":
                 return httpx.Response(403)
             if (body["email"], body["password"]) != (EMAIL, PASSWORD):
                 return httpx.Response(401, text="wrong email or password")
@@ -443,7 +443,7 @@ def test_an_unreadable_api_answer_is_an_unavailable_answer(fake, broken, caplog)
         return broken(path) if path.endswith("/record") else real(path, params)
 
     fake._read = read
-    with caplog.at_level("WARNING", logger="medsum_mcp"):
+    with caplog.at_level("WARNING", logger="intellidocs_mcp"):
         result, _ = run(fake, lambda c: c.call_tool("list_items", {"document_id": DOC}))
     assert result.is_error and "unavailable" in result.content[0].text
     assert any(
@@ -556,7 +556,7 @@ def test_a_calls_log_fields_are_its_tool_and_outcome_only():
 
 def test_credentials_never_show_the_password():
     creds = mcp_api.credentials(
-        {"MEDSUM_MCP_EMAIL": EMAIL, "MEDSUM_MCP_PASSWORD": PASSWORD}
+        {"INTELLIDOCS_MCP_EMAIL": EMAIL, "INTELLIDOCS_MCP_PASSWORD": PASSWORD}
     )
     assert PASSWORD not in repr(creds) and creds.api_url == mcp_api.DEFAULT_API_URL
 
@@ -564,12 +564,12 @@ def test_credentials_never_show_the_password():
 @pytest.mark.parametrize("env", ["", "prod", "staging"])
 def test_the_server_starts_only_in_development(env, capsys, tmp_path):
     environ = {
-        "MEDSUM_ENV": env,
-        "MEDSUM_MCP_EMAIL": EMAIL,
-        "MEDSUM_MCP_PASSWORD": PASSWORD,
+        "INTELLIDOCS_ENV": env,
+        "INTELLIDOCS_MCP_EMAIL": EMAIL,
+        "INTELLIDOCS_MCP_PASSWORD": PASSWORD,
     }
     assert mcp_server.main(environ=environ, env_file=tmp_path / "none") == 2
-    assert "MEDSUM_ENV=dev" in capsys.readouterr().err
+    assert "INTELLIDOCS_ENV=dev" in capsys.readouterr().err
 
 
 def api_client(api: FakeApi) -> ApiClient:
@@ -583,13 +583,13 @@ def api_client(api: FakeApi) -> ApiClient:
     "env, serves", [("dev", True), ("unset", False), ("prod", False)]
 )
 def test_the_server_serves_only_an_api_that_runs_in_development(fake, env, serves):
-    # ADR 0012: the API's own MEDSUM_ENV decides, not the server's env file.
+    # ADR 0012: the API's own INTELLIDOCS_ENV decides, not the server's env file.
     fake.environment = env
     client = api_client(fake)
     if serves:
         anyio.run(mcp_server.require_dev_api, client)
     else:
-        with pytest.raises(mcp_server.NotDevApi, match=f"MEDSUM_ENV={env}"):
+        with pytest.raises(mcp_server.NotDevApi, match=f"INTELLIDOCS_ENV={env}"):
             anyio.run(mcp_server.require_dev_api, client)
     assert ("/environment", "environment_check") in fake.requests
 
@@ -603,34 +603,38 @@ def test_an_api_that_can_t_say_its_environment_is_not_served(fake, monkeypatch):
 def test_main_refuses_a_production_api(fake, monkeypatch, capsys, tmp_path):
     fake.environment = "prod"
     monkeypatch.setattr(mcp_server, "ApiClient", lambda creds: api_client(fake))
-    environ = {"MEDSUM_ENV": "dev", "MEDSUM_MCP_EMAIL": EMAIL,
-               "MEDSUM_MCP_PASSWORD": PASSWORD}  # fmt: skip
+    environ = {"INTELLIDOCS_ENV": "dev", "INTELLIDOCS_MCP_EMAIL": EMAIL,
+               "INTELLIDOCS_MCP_PASSWORD": PASSWORD}  # fmt: skip
     assert mcp_server.main(environ=environ, env_file=tmp_path / "none") == 2
     assert "serves only a development API" in capsys.readouterr().err
 
 
 def test_the_server_needs_its_account(capsys, tmp_path):
     assert (
-        mcp_server.main(environ={"MEDSUM_ENV": "dev"}, env_file=tmp_path / "none") == 2
+        mcp_server.main(environ={"INTELLIDOCS_ENV": "dev"}, env_file=tmp_path / "none")
+        == 2
     )
-    assert "MEDSUM_MCP_EMAIL" in capsys.readouterr().err
+    assert "INTELLIDOCS_MCP_EMAIL" in capsys.readouterr().err
 
 
 def test_settings_come_from_the_env_file_under_the_environment(tmp_path):
     env_file = tmp_path / "mcp.env.local"
     env_file.write_text(
-        "# the server's account\nMEDSUM_MCP_EMAIL=a@b.test\nMEDSUM_ENV=dev\n",
+        "# the server's account\nINTELLIDOCS_MCP_EMAIL=a@b.test\nINTELLIDOCS_ENV=dev\n",
         encoding="utf-8",
     )
-    values = mcp_server.settings({"MEDSUM_ENV": "prod"}, env_file)
-    assert values["MEDSUM_MCP_EMAIL"] == "a@b.test" and values["MEDSUM_ENV"] == "prod"
+    values = mcp_server.settings({"INTELLIDOCS_ENV": "prod"}, env_file)
+    assert (
+        values["INTELLIDOCS_MCP_EMAIL"] == "a@b.test"
+        and values["INTELLIDOCS_ENV"] == "prod"
+    )
 
 
 def test_the_env_file_is_untracked_and_its_example_holds_no_secret():
     root = Path(__file__).resolve().parents[2]
     assert "scripts/mcp.env.local" in (root / ".gitignore").read_text(encoding="utf-8")
     example = (root / "scripts" / "mcp.env.example").read_text(encoding="utf-8")
-    assert re.search(r"^MEDSUM_MCP_PASSWORD=\s*$", example, re.M)
+    assert re.search(r"^INTELLIDOCS_MCP_PASSWORD=\s*$", example, re.M)
 
 
 @pytest.mark.parametrize(
@@ -639,16 +643,16 @@ def test_the_env_file_is_untracked_and_its_example_holds_no_secret():
         ("http://localhost:8080", True),
         ("http://127.0.0.1:8080", True),
         ("http://api.test", True),
-        ("https://medsum.example.org", True),
-        ("http://medsum.example.org", False),  # the password in clear text
+        ("https://intellidocs.example.org", True),
+        ("http://intellidocs.example.org", False),  # the password in clear text
         ("ftp://localhost", False),
         ("file:///etc/passwd", False),
         ("localhost:8080", False),
     ],
 )
 def test_the_password_goes_only_over_https_or_to_this_machine(url, ok):
-    env = {"MEDSUM_MCP_EMAIL": EMAIL, "MEDSUM_MCP_PASSWORD": PASSWORD,
-           "MEDSUM_MCP_API_URL": url}  # fmt: skip
+    env = {"INTELLIDOCS_MCP_EMAIL": EMAIL, "INTELLIDOCS_MCP_PASSWORD": PASSWORD,
+           "INTELLIDOCS_MCP_API_URL": url}  # fmt: skip
     if ok:
         assert mcp_api.credentials(env).api_url == url
     else:

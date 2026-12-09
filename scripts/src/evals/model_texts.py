@@ -13,7 +13,7 @@ def model_texts() -> dict[str, str]:
     """Each instruction text, by name (files by their prompt name)."""
     import domains
     from evals import mcp_eval, toolprobe
-    from medsum_mcp.tools import INSTRUCTIONS
+    from intellidocs_mcp.tools import INSTRUCTIONS
     from pipeline import tool_repair
     from pipeline.prompts import all_files, prompt
     from domains.medical.summary.build import OVERVIEW_PROMPT_FILE

@@ -11,7 +11,7 @@ It writes <out_dir>/<document_id>/ and refuses to overwrite one. A
 candidate is not a dataset case yet: someone checks the key by hand
 before adding it to scripts/evals/dataset/.
 
-Development only (MEDSUM_ENV=dev), where every document is synthetic: the
+Development only (INTELLIDOCS_ENV=dev), where every document is synthetic: the
 export copies a patient's document and values out of the database, which
 must never happen to a real patient's. It reads record_reviews, which the
 AI service's own role is not granted, so it runs as the database owner
@@ -135,9 +135,9 @@ def main(argv: list[str] | None = None, environ=None) -> int:
     parser.add_argument("--database-url", default=None)
     args = parser.parse_args(argv)
     environ = os.environ if environ is None else environ
-    if environ.get("MEDSUM_ENV", "").strip() != DEV:
+    if environ.get("INTELLIDOCS_ENV", "").strip() != DEV:
         print(
-            "refused: exporting a document is allowed only under MEDSUM_ENV=dev,"
+            "refused: exporting a document is allowed only under INTELLIDOCS_ENV=dev,"
             " where every document is synthetic",
             file=sys.stderr,
         )

@@ -1,6 +1,6 @@
 # Overview eval: suite-overview
 
-Generated 2026-11-22T13:21:50+00:00 on dataset med-sum synthetic v2; facts from the answer keys; models: `qwen3.5:4b`, `gemma4:e2b`.
+Generated 2026-11-22T13:21:50+00:00 on dataset intellidocs synthetic v2; facts from the answer keys; models: `qwen3.5:4b`, `gemma4:e2b`.
 
 ## Code's scores
 

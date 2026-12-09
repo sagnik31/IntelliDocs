@@ -29,14 +29,14 @@ type config struct {
 	httpAddress    string
 	// How long a review waits for the AI service (REVIEW_APPLY_TIMEOUT).
 	reviewApplyTimeout time.Duration
-	environment        string // MEDSUM_ENV
+	environment        string // INTELLIDOCS_ENV
 	trustedProxies     []netip.Addr
 	staticDir          string   // STATIC_DIR: the built frontend, served at / with the API under /api
 	allowedHosts       []string // ALLOWED_HOSTS: the Host values accepted (host:port); empty accepts any
-	mode               string   // MEDSUM_MODE: "desktop" or ""
-	desktopOwner       string   // MEDSUM_DESKTOP_OWNER: the owner's email (desktop mode)
-	dataDir            string   // MEDSUM_DATA_DIR: the data folder (desktop mode, for /environment)
-	version            string   // MEDSUM_CODE_VERSION: the release (desktop mode, for /environment)
+	mode               string   // INTELLIDOCS_MODE: "desktop" or ""
+	desktopOwner       string   // INTELLIDOCS_DESKTOP_OWNER: the owner's email (desktop mode)
+	dataDir            string   // INTELLIDOCS_DATA_DIR: the data folder (desktop mode, for /environment)
+	version            string   // INTELLIDOCS_CODE_VERSION: the release (desktop mode, for /environment)
 }
 
 // loadConfig reads the configuration and fails when a secret is missing
@@ -54,9 +54,9 @@ func loadConfig(getenv func(string) string) (config, error) {
 		internalToken: get("INTERNAL_API_TOKEN", ""),
 		insightsURL:   get("INSIGHTS_SERVICE_URL", "http://localhost:9000"),
 		cookieSecure:  get("COOKIE_SECURE", "true") != "false",
-		appURL:        get("MEDSUM_APP_URL", "http://localhost:5173"),
+		appURL:        get("INTELLIDOCS_APP_URL", "http://localhost:5173"),
 		httpAddress:   get("HTTP_ADDRESS", ":8080"),
-		environment:   get("MEDSUM_ENV", ""),
+		environment:   get("INTELLIDOCS_ENV", ""),
 	}
 	var errs []error
 	if c.databaseURL == "" {
@@ -121,20 +121,20 @@ func loadConfig(getenv func(string) string) (config, error) {
 	// Desktop mode signs in its one owner by launch token, so it must know
 	// the owner and answer its own loopback Host only. See
 	// docs/adr/0014-desktop-release.md.
-	switch c.mode = strings.ToLower(get("MEDSUM_MODE", "")); c.mode {
+	switch c.mode = strings.ToLower(get("INTELLIDOCS_MODE", "")); c.mode {
 	case "":
 	case httpapi.ModeDesktop:
-		c.desktopOwner = strings.ToLower(get("MEDSUM_DESKTOP_OWNER", ""))
-		c.dataDir = get("MEDSUM_DATA_DIR", "")
-		c.version = get("MEDSUM_CODE_VERSION", "unknown")
+		c.desktopOwner = strings.ToLower(get("INTELLIDOCS_DESKTOP_OWNER", ""))
+		c.dataDir = get("INTELLIDOCS_DATA_DIR", "")
+		c.version = get("INTELLIDOCS_CODE_VERSION", "unknown")
 		if c.desktopOwner == "" {
-			errs = append(errs, errors.New("MEDSUM_DESKTOP_OWNER is required in desktop mode"))
+			errs = append(errs, errors.New("INTELLIDOCS_DESKTOP_OWNER is required in desktop mode"))
 		}
 		if len(c.allowedHosts) == 0 {
 			errs = append(errs, errors.New("ALLOWED_HOSTS is required in desktop mode"))
 		}
 	default:
-		errs = append(errs, fmt.Errorf("MEDSUM_MODE must be desktop or unset, not %q", c.mode))
+		errs = append(errs, fmt.Errorf("INTELLIDOCS_MODE must be desktop or unset, not %q", c.mode))
 	}
 	c.reviewApplyTimeout = httpapi.DefaultReviewApplyTimeout
 	if v := get("REVIEW_APPLY_TIMEOUT", ""); v != "" {

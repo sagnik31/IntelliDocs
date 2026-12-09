@@ -24,12 +24,12 @@ import (
 // its signature and the installer, checks the signature with the key this
 // build carries and the installer against the signed checksum, backs up,
 // and hands the installer to the caller (Options.OnUpdate), which stops
-// Med-Sum and runs it silently; the installer starts Med-Sum again. Nothing
+// IntelliDocs and runs it silently; the installer starts IntelliDocs again. Nothing
 // that fails a check is ever run. See docs/adr/0016-updates-from-the-app.md.
 
 const (
 	// UpdateRepo is where releases are published.
-	UpdateRepo = "sagnik31/med-sum"
+	UpdateRepo = "sagnik31/intellidocs"
 	// LatestReleaseURL is GitHub's answer for the latest published release
 	// (never a draft or a pre-release).
 	LatestReleaseURL = "https://api.github.com/repos/" + UpdateRepo + "/releases/latest"
@@ -189,7 +189,7 @@ func (l *Launcher) checkUpdate(ctx context.Context) (*release, error) {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "Med-Sum-desktop")
+	req.Header.Set("User-Agent", "IntelliDocs-desktop")
 	resp, err := l.updateClient().Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("GitHub didn't answer: %s", detailOf(err))
@@ -222,7 +222,7 @@ func (l *Launcher) checkUpdate(ctx context.Context) (*release, error) {
 	return &rel, nil
 }
 
-func installerName(plain string) string { return "Med-Sum-Setup-" + plain + ".exe" }
+func installerName(plain string) string { return "IntelliDocs-Setup-" + plain + ".exe" }
 
 // Installer is an update's installer as it was checked: its path and the
 // SHA-256 the signed checksum file gave for it.
@@ -257,7 +257,7 @@ func (i Installer) Unchanged() error {
 
 // InstallUpdate downloads and checks the release CheckUpdate found, backs
 // up, and hands the installer to Options.OnUpdate. On any failure nothing
-// is run and Med-Sum carries on as it was.
+// is run and IntelliDocs carries on as it was.
 func (l *Launcher) InstallUpdate(ctx context.Context) error {
 	l.mu.Lock()
 	rel := l.release
@@ -301,7 +301,7 @@ func (l *Launcher) InstallUpdate(ctx context.Context) error {
 	}
 	l.logf("update to %s: checked %s, backed up to %s; installing", plain, filepath.Base(path), info.Name)
 	l.setUpdate(Update{State: "installing", Version: plain, Page: rel.Page,
-		Message: "Backed up to " + info.Name + ". Med-Sum closes, installs " + plain + " and starts again by itself."})
+		Message: "Backed up to " + info.Name + ". IntelliDocs closes, installs " + plain + " and starts again by itself."})
 	l.endOp("")
 	l.o.OnUpdate(Installer{Path: path, SHA256: sum})
 	return nil
@@ -406,7 +406,7 @@ func (l *Launcher) fetch(ctx context.Context, addr string, limit int64, w io.Wri
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", "Med-Sum-desktop")
+	req.Header.Set("User-Agent", "IntelliDocs-desktop")
 	resp, err := l.updateClient().Do(req)
 	if err != nil {
 		return errors.New(detailOf(err))

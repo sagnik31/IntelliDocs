@@ -2,7 +2,7 @@
 # docs/desktop.md). It builds the installer with packaging/windows/build.ps1,
 # runs the staged program's self-test, installs it silently, runs the
 # installed self-test, uninstalls it, signs SHA256SUMS with the release key
-# (the repository secret MEDSUM_RELEASE_KEY; docs/adr/0016-updates-from-the-app.md),
+# (the repository secret INTELLIDOCS_RELEASE_KEY; docs/adr/0016-updates-from-the-app.md),
 # and PUBLISHES a release with the installer, SHA256SUMS and SHA256SUMS.sig,
 # which installed copies are then offered (Settings, Check for updates).
 # Only a build that passed every step above is published; without the key
@@ -155,27 +155,27 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          $setup = "dist\windows\Med-Sum-Setup-$env:VERSION.exe"
-          $dir = Join-Path $env:RUNNER_TEMP "medsum-install"
+          $setup = "dist\windows\IntelliDocs-Setup-$env:VERSION.exe"
+          $dir = Join-Path $env:RUNNER_TEMP "intellidocs-install"
           $p = Start-Process -Wait -PassThru $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER","/DIR=$dir","/LOG=$env:RUNNER_TEMP\install.log"
           if ($p.ExitCode -ne 0) { throw "install exit $($p.ExitCode)" }
-          $p = Start-Process -Wait -PassThru -NoNewWindow "$dir\medsum.exe" -ArgumentList "--selftest"
+          $p = Start-Process -Wait -PassThru -NoNewWindow "$dir\intellidocs.exe" -ArgumentList "--selftest"
           if ($p.ExitCode -ne 0) { throw "installed self-test exit $($p.ExitCode)" }
           # The upgrade an update makes: each fixture is an earlier release's
           # database, which the installed build must back up, migrate and still show.
           foreach ($fixture in Get-ChildItem db\upgrade-fixtures -Filter *.sql) {
-            $p = Start-Process -Wait -PassThru -NoNewWindow "$dir\medsum.exe" -ArgumentList "--selftest","--upgrade-from","`"$($fixture.FullName)`""
+            $p = Start-Process -Wait -PassThru -NoNewWindow "$dir\intellidocs.exe" -ArgumentList "--selftest","--upgrade-from","`"$($fixture.FullName)`""
             if ($p.ExitCode -ne 0) { throw "installed upgrade self-test from $($fixture.Name) exit $($p.ExitCode)" }
           }
           $p = Start-Process -Wait -PassThru "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"
           if ($p.ExitCode -ne 0) { throw "uninstall exit $($p.ExitCode)" }
-          if (Test-Path "$dir\medsum.exe") { throw "the uninstaller left medsum.exe" }
+          if (Test-Path "$dir\intellidocs.exe") { throw "the uninstaller left intellidocs.exe" }
 
       - name: Sign SHA256SUMS, and check the signature against the committed public key
         env:
-          MEDSUM_RELEASE_KEY: ${{ secrets.MEDSUM_RELEASE_KEY }}
+          INTELLIDOCS_RELEASE_KEY: ${{ secrets.INTELLIDOCS_RELEASE_KEY }}
         run: |
-          if (-not $env:MEDSUM_RELEASE_KEY) { throw "the repository secret MEDSUM_RELEASE_KEY is not set (docs/desktop.md, Updates)" }
+          if (-not $env:INTELLIDOCS_RELEASE_KEY) { throw "the repository secret INTELLIDOCS_RELEASE_KEY is not set (docs/desktop.md, Updates)" }
           Push-Location backend
           go run ./cmd/releasekey sign ../dist/windows/SHA256SUMS
           if ($LASTEXITCODE -ne 0) { throw "signing failed" }
@@ -185,9 +185,9 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: med-sum-windows-${{ needs.plan.outputs.version }}
+          name: intellidocs-windows-${{ needs.plan.outputs.version }}
           path: |
-            dist/windows/Med-Sum-Setup-*.exe
+            dist/windows/IntelliDocs-Setup-*.exe
             dist/windows/SHA256SUMS
             dist/windows/SHA256SUMS.sig
           if-no-files-found: error
@@ -198,11 +198,11 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
-          $files = "dist/windows/Med-Sum-Setup-$env:VERSION.exe", "dist/windows/SHA256SUMS", "dist/windows/SHA256SUMS.sig"
+          $files = "dist/windows/IntelliDocs-Setup-$env:VERSION.exe", "dist/windows/SHA256SUMS", "dist/windows/SHA256SUMS.sig"
           # The plan job chose a name no release had; one that appeared since
           # is never replaced.
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) { throw "$tag already has a release; not replacing it" }
-          gh release create $tag @files --target $env:GITHUB_SHA --title "Med-Sum $env:VERSION" `
-            --notes "Windows desktop build of Med-Sum $env:VERSION (commit $env:GITHUB_SHA), a research demo and not a medical device. Check the installer against SHA256SUMS, which SHA256SUMS.sig signs. A copy already installed gets it from Settings, Check for updates. See docs/desktop.md."
+          gh release create $tag @files --target $env:GITHUB_SHA --title "IntelliDocs $env:VERSION" `
+            --notes "Windows desktop build of IntelliDocs $env:VERSION (commit $env:GITHUB_SHA), a research demo and not a medical device. Check the installer against SHA256SUMS, which SHA256SUMS.sig signs. A copy already installed gets it from Settings, Check for updates. See docs/desktop.md."
           if ($LASTEXITCODE -ne 0) { throw "gh release failed" }

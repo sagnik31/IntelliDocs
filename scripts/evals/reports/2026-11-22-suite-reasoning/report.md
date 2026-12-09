@@ -1,6 +1,6 @@
 # Eval results: suite-reasoning
 
-Generated 2026-11-22T09:34:27+00:00 on dataset med-sum synthetic v2; stage reasoning (from the expected transcriptions); models: `qwen3.5:4b`, `gemma4:e2b`.
+Generated 2026-11-22T09:34:27+00:00 on dataset intellidocs synthetic v2; stage reasoning (from the expected transcriptions); models: `qwen3.5:4b`, `gemma4:e2b`.
 
 ## Model choice
 

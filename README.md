@@ -1,8 +1,8 @@
-# Med-Sum
+# IntelliDocs
 
 **Checked, cited records of a patient's lab reports and prescriptions, for the clinicians of a hospital.**
 
-Patients arrive with a folder of reports from different laboratories, in different layouts, often photographed on a phone. Before a consultation a doctor has minutes to find the latest haemoglobin, what was prescribed last time and what changed. Med-Sum reads those documents for them. A local vision-language model transcribes every page and fills in a schema for the document's type. Deterministic code then derives numbers, ranges, flags and dates, checks every value against the page it came from, and sends anything it can't confirm to a clinician's review. Each document's page and the patient's cumulative summary are built by code from those records, so every value shown is printed on a document and cites the page and lines where.
+Patients arrive with a folder of reports from different laboratories, in different layouts, often photographed on a phone. Before a consultation a doctor has minutes to find the latest haemoglobin, what was prescribed last time and what changed. IntelliDocs reads those documents for them. A local vision-language model transcribes every page and fills in a schema for the document's type. Deterministic code then derives numbers, ranges, flags and dates, checks every value against the page it came from, and sends anything it can't confirm to a clinician's review. Each document's page and the patient's cumulative summary are built by code from those records, so every value shown is printed on a document and cites the page and lines where.
 
 Under the medical app is one domain-free agentic core: the graph, every model call, durable runs, the citation model, the checks' routing, the tool layer, the chat and the eval harness. What a kind of document means is a *domain pack* the core loads ([ADR 0018](docs/adr/0018-domain-packs.md)). Medicine is the first pack. The second, finance, reads Indian GST tax invoices and receipts into folders, checks their arithmetic and GST rules in code and answers questions about a folder with sums worked out by code ([Finance](docs/finance.md)). It shows that the core's rules are not medical ones.
 
@@ -106,16 +106,16 @@ The first live eval suite ran on both local models on 2026-11-21 and 2026-11-22.
 You need Go 1.25+, Node.js 22+, Python 3.10+, PostgreSQL 17+ and Ollama.
 
 ```bash
-git clone https://github.com/sagnik31/med-sum.git && cd med-sum
-createdb -U postgres med_sum && psql -U postgres -d med_sum -f db/schema.sql
+git clone https://github.com/sagnik31/intellidocs.git && cd intellidocs
+createdb -U postgres intellidocs && psql -U postgres -d intellidocs -f db/schema.sql
 ollama pull qwen3.5:4b && ollama pull gemma4:e2b
 ```
 
-Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, start the three services and create the development accounts, as [Setup](docs/setup.md) describes. To run the models elsewhere, on a GPU machine or a free hosted tier, see [Model providers](docs/setup.md#model-providers). To see the pipeline without Ollama, `python -m demo` from `scripts/src` (with PostgreSQL running and `MEDSUM_ENV=dev`) runs two dataset documents through the real graph from the recorded model replies of the first live eval run.
+Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, start the three services and create the development accounts, as [Setup](docs/setup.md) describes. To run the models elsewhere, on a GPU machine or a free hosted tier, see [Model providers](docs/setup.md#model-providers). To see the pipeline without Ollama, `python -m demo` from `scripts/src` (with PostgreSQL running and `INTELLIDOCS_ENV=dev`) runs two dataset documents through the real graph from the recorded model replies of the first live eval run.
 
 ## Windows desktop app
 
-For one person on one Windows computer there is an installer (on the [releases page](https://github.com/sagnik31/med-sum/releases)) that runs the whole app locally, with its own database, on the Ollama you already have. There is nothing to configure and no password, and it downloads the two models only when you click Download. It opens in a window of its own and keeps running in the tray, so documents are read while the window is closed, and Windows tells you when they finish. Beside what the server build does, it lists every document with a "needs attention" filter, prints a document or the summary with every value's page and lines (or saves it as a PDF), exports a patient's records as one zip, backs up and restores everything from its status page, and installs a newer signed release when you click Check for updates. It is the same research demo, not a medical device. See [Windows desktop app](docs/desktop.md) for the requirements, the SmartScreen warning (the installer isn't code-signed), where the data goes, notifications, updates, backups and restores, and how the installer is built.
+For one person on one Windows computer there is an installer (on the [releases page](https://github.com/sagnik31/intellidocs/releases)) that runs the whole app locally, with its own database, on the Ollama you already have. There is nothing to configure and no password, and it downloads the two models only when you click Download. It opens in a window of its own and keeps running in the tray, so documents are read while the window is closed, and Windows tells you when they finish. Beside what the server build does, it lists every document with a "needs attention" filter, prints a document or the summary with every value's page and lines (or saves it as a PDF), exports a patient's records as one zip, backs up and restores everything from its status page, and installs a newer signed release when you click Check for updates. It is the same research demo, not a medical device. See [Windows desktop app](docs/desktop.md) for the requirements, the SmartScreen warning (the installer isn't code-signed), where the data goes, notifications, updates, backups and restores, and how the installer is built.
 
 ## Documentation
 

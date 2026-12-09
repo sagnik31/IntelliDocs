@@ -4,7 +4,7 @@
   "label": "suite-reasoning",
   "value_recall_gate": null,
   "generated_at": "2026-11-22T09:34:27+00:00",
-  "dataset": "med-sum synthetic v2",
+  "dataset": "intellidocs synthetic v2",
   "choice": {
     "model": null,
     "reason": "no model passes the safety gate",

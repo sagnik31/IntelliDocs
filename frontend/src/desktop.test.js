@@ -80,7 +80,7 @@ test("the window is asked for the status page; a browser tab has none", async ()
   const win = { chrome: { webview: { postMessage: (m) => posted.push(m) } } };
   assert.equal(askWindowForStatus({}), false);
   assert.equal(askWindowForStatus(win), true);
-  assert.deepEqual(posted, ["medsum:status"]);
+  assert.deepEqual(posted, ["intellidocs:status"]);
 });
 
 test("Check for updates asks the app's window, and only it", async () => {
@@ -89,7 +89,7 @@ test("Check for updates asks the app's window, and only it", async () => {
   const win = { chrome: { webview: { postMessage: (m) => posted.push(m) } } };
   assert.equal(askWindowForUpdates({}), false);
   assert.equal(askWindowForUpdates(win), true);
-  assert.deepEqual(posted, ["medsum:updates"]);
+  assert.deepEqual(posted, ["intellidocs:updates"]);
 });
 
 test("only the app's own window is asked to sign in again, once", async () => {
@@ -99,11 +99,11 @@ test("only the app's own window is asked to sign in again, once", async () => {
   const posted = [];
   const win = { chrome: { webview: { postMessage: (m) => posted.push(m) } } };
   assert.ok(appWindow(win));
-  assert.equal(signInMessage("/patients/p1"), "medsum:sign-in /patients/p1");
-  assert.equal(signInMessage("//evil.example"), "medsum:sign-in /");
+  assert.equal(signInMessage("/patients/p1"), "intellidocs:sign-in /patients/p1");
+  assert.equal(signInMessage("//evil.example"), "intellidocs:sign-in /");
   resetSignInAsked();
   assert.equal(askWindowToSignIn({}, "/x"), false);
   assert.equal(askWindowToSignIn(win, "/patients"), true);
   assert.equal(askWindowToSignIn(win, "/patients"), false);
-  assert.deepEqual(posted, ["medsum:sign-in /patients"]);
+  assert.deepEqual(posted, ["intellidocs:sign-in /patients"]);
 });

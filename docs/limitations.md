@@ -1,6 +1,6 @@
 # Limitations
 
-What Med-Sum does not do yet, and what its checks let through.
+What IntelliDocs does not do yet, and what its checks let through.
 
 - **Access control is built for one hospital on one machine.** Accounts, sessions, roles, staff management, patient records shared within an organisation, the audit log and the hardening above work. What it leaves out: medical registration numbers are not verified; there is no email, so setup and reset links are handed over by an admin; there is no second factor; every clinician of an organisation sees every patient of it (no per-patient or per-department restrictions, and no break-glass access); the first admin of an organisation is created from the command line; uploads and the database are not encrypted at rest; TLS is the deployer's job; the login limit is per API process; and a failed login with an unknown email is recorded without an organisation, so no admin sees it on the Audit log page.
 - **The dev server has no script policy.** `npm run dev` injects inline scripts for hot reload, so it can't carry a `script-src`; it sets only `frame-ancestors 'none'`. The built app served by `vite preview` (on the dev server's port, 5173, which `ALLOWED_ORIGINS` names) carries the strict policy in `frontend/vite.config.js` (scripts, images, frames and requests from its own origin; inline styles only, which the document pages need), and that policy is the baseline for any deployment.

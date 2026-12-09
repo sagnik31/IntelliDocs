@@ -28,7 +28,7 @@ thread per AI service process, one document at a time.
   writing anything of the document's (no step, record, result or failure).
   See docs/adr/0015-patient-records-on-the-desktop.md.
 - A run that ends checks_passed is picked for an optional audit at
-  MEDSUM_AUDIT_SAMPLE_RATE (default 0.10), in the same transaction as its
+  INTELLIDOCS_AUDIT_SAMPLE_RATE (default 0.10), in the same transaction as its
   result: see audit_sampled. No run ends verified
   (docs/adr/0013-model-choice-after-the-first-live-evals.md): a
   checks_passed document is done, labelled as read by no person, and only a
@@ -59,11 +59,11 @@ from pipeline.nodes import plain_text
 from pipeline.state import initial_state
 from domains.medical.validators import ExpectedPatient
 
-logger = logging.getLogger("medsum.jobs")
+logger = logging.getLogger("intellidocs.jobs")
 
-LEASE = os.environ.get("MEDSUM_JOB_LEASE", "5 minutes")
-HEARTBEAT_S = float(os.environ.get("MEDSUM_JOB_HEARTBEAT_S", "60"))
-MAX_ATTEMPTS = int(os.environ.get("MEDSUM_JOB_MAX_ATTEMPTS", "3"))
+LEASE = os.environ.get("INTELLIDOCS_JOB_LEASE", "5 minutes")
+HEARTBEAT_S = float(os.environ.get("INTELLIDOCS_JOB_HEARTBEAT_S", "60"))
+MAX_ATTEMPTS = int(os.environ.get("INTELLIDOCS_JOB_MAX_ATTEMPTS", "3"))
 POLL_S = 5.0
 # How often, at most, a worker with no job does its idle work.
 IDLE_S = 60.0
@@ -72,13 +72,17 @@ IDLE_S = 60.0
 def _sample_rate(raw: str) -> float:
     rate = float(raw)
     if not 0.0 <= rate <= 1.0:
-        raise ValueError(f"MEDSUM_AUDIT_SAMPLE_RATE must be between 0 and 1, not {raw}")
+        raise ValueError(
+            f"INTELLIDOCS_AUDIT_SAMPLE_RATE must be between 0 and 1, not {raw}"
+        )
     return rate
 
 
 # The share of checks_passed documents that go back to a clinician as an
 # audit: every value checked before the sign-off.
-AUDIT_SAMPLE_RATE = _sample_rate(os.environ.get("MEDSUM_AUDIT_SAMPLE_RATE", "0.10"))
+AUDIT_SAMPLE_RATE = _sample_rate(
+    os.environ.get("INTELLIDOCS_AUDIT_SAMPLE_RATE", "0.10")
+)
 
 # Insight statuses a document stays in until it is reprocessed: the
 # run's end states, and verified (a clinician signed it off).

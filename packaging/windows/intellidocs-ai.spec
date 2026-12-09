@@ -1,6 +1,6 @@
 # PyInstaller spec for the AI service in the Windows desktop build: a onedir
-# bundle, medsum-ai.exe with its libraries beside it, and prompt/ and
-# schemas/ at the top of the folder, where MEDSUM_RESOURCE_DIR points.
+# bundle, intellidocs-ai.exe with its libraries beside it, and prompt/ and
+# schemas/ at the top of the folder, where INTELLIDOCS_RESOURCE_DIR points.
 # Built by build.ps1 with Python 3.10 and the pinned scripts/requirements.txt
 # and build-requirements.txt; see docs/desktop.md.
 import os
@@ -35,7 +35,7 @@ for pkg in ("psycopg", "psycopg_binary", "langgraph.checkpoint.postgres", "pymup
     hidden += h
 
 a = Analysis(
-    [os.path.join(HERE, "medsum_ai.py")],
+    [os.path.join(HERE, "intellidocs_ai.py")],
     pathex=[SRC],
     binaries=binaries,
     datas=datas,
@@ -49,7 +49,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="medsum-ai",
+    name="intellidocs-ai",
     console=True,  # shares the launcher's hidden console, for Ctrl+Break
     upx=False,
     contents_directory=".",

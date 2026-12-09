@@ -726,8 +726,8 @@ func TestCORSPreflight(t *testing.T) {
 }
 
 func TestParseOrigins(t *testing.T) {
-	got := ParseOrigins(" http://localhost:5173/ , https://med-sum.example,,")
-	want := []string{"http://localhost:5173", "https://med-sum.example"}
+	got := ParseOrigins(" http://localhost:5173/ , https://intellidocs.example,,")
+	want := []string{"http://localhost:5173", "https://intellidocs.example"}
 	if strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Errorf("ParseOrigins = %v, want %v", got, want)
 	}
@@ -760,7 +760,7 @@ func TestTheEnvironmentIsReportedToASessionOnly(t *testing.T) {
 		_, session := e.login("asha@hospital.test")
 		rec := e.do(http.MethodGet, "/environment", session, nil, "")
 		if got := decodeJSON[map[string]any](t, rec)["environment"]; rec.Code != http.StatusOK || got != c.want {
-			t.Errorf("MEDSUM_ENV=%q: %d %q, want %q", c.set, rec.Code, got, c.want)
+			t.Errorf("INTELLIDOCS_ENV=%q: %d %q, want %q", c.set, rec.Code, got, c.want)
 		}
 	}
 }
@@ -775,7 +775,7 @@ func TestUserAgentIsStoredAsValidText(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/auth/login",
 			strings.NewReader(`{"email":"asha@hospital.test","password":"`+testPassword+`"}`))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("X-Requested-With", "med-sum")
+		req.Header.Set("X-Requested-With", "intellidocs")
 		req.Header.Set("User-Agent", ua)
 		rec := httptest.NewRecorder()
 		e.server.ServeHTTP(rec, req)

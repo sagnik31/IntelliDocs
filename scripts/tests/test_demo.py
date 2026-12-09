@@ -50,7 +50,7 @@ def _run(cassettes, **kw) -> tuple[int, str]:
 def test_the_demo_runs_both_documents_from_cassettes(cassettes, model_client):
     calls = len(model_client.calls)
     code, text = _run(cassettes, database=lambda: runner.EvalDatabase(
-        admin_url=ADMIN_URL, name="med_sum_test_demo"))  # fmt: skip
+        admin_url=ADMIN_URL, name="intellidocs_test_demo"))  # fmt: skip
     assert code == 0, text
     assert len(model_client.calls) == calls  # no model was called
     assert "== d09: lab_report" in text and "== d15: prescription" in text
@@ -68,20 +68,20 @@ def test_the_demo_runs_both_documents_from_cassettes(cassettes, model_client):
 
 def test_the_demo_database_is_dropped(cassettes, db):
     _run(cassettes, database=lambda: runner.EvalDatabase(
-        admin_url=ADMIN_URL, name="med_sum_test_demo"))  # fmt: skip
+        admin_url=ADMIN_URL, name="intellidocs_test_demo"))  # fmt: skip
     import psycopg
 
     with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
         row = conn.execute(
-            "SELECT 1 FROM pg_database WHERE datname = 'med_sum_test_demo'"
+            "SELECT 1 FROM pg_database WHERE datname = 'intellidocs_test_demo'"
         ).fetchone()
     assert row is None
 
 
-def test_the_demo_never_uses_med_sum():
-    assert demo.DB_NAME != "med_sum"
+def test_the_demo_never_uses_intellidocs():
+    assert demo.DB_NAME != "intellidocs"
     with pytest.raises(ValueError):
-        runner.EvalDatabase(admin_url=ADMIN_URL, name="med_sum")
+        runner.EvalDatabase(admin_url=ADMIN_URL, name="intellidocs")
 
 
 def test_missing_cassettes_are_named_with_how_to_record_them(tmp_path):
@@ -108,7 +108,7 @@ def test_a_cassette_that_no_longer_matches_stops_the_demo(cassettes, monkeypatch
 
     monkeypatch.setattr(nodes, "transcription_messages", changed)
     code, text = _run(cassettes, database=lambda: runner.EvalDatabase(
-        admin_url=ADMIN_URL, name="med_sum_test_demo"))  # fmt: skip
+        admin_url=ADMIN_URL, name="intellidocs_test_demo"))  # fmt: skip
     assert code == 2
     assert "no longer matches" in text
 

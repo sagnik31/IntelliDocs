@@ -47,7 +47,7 @@ func TestStatusPageNeedsItsCookie(t *testing.T) {
 	}
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "Med-Sum 1.2.3") {
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "IntelliDocs 1.2.3") {
 		t.Fatalf("with the key: %d %s", resp.StatusCode, body)
 	}
 	csp := resp.Header.Get("Content-Security-Policy")
@@ -69,7 +69,7 @@ func TestStatusPageNeedsItsCookie(t *testing.T) {
 		t.Errorf("POST without the header: %d", resp.StatusCode)
 	}
 	req, _ = http.NewRequest(http.MethodPost, base+"/pull", strings.NewReader(`{"model":"qwen3.5:4b"}`))
-	req.Header.Set("X-Requested-With", "med-sum")
+	req.Header.Set("X-Requested-With", "intellidocs")
 	resp, _ = http.DefaultClient.Do(req) // no cookie
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusForbidden {
@@ -99,7 +99,7 @@ func TestStatusPageQuit(t *testing.T) {
 	}
 	post := func() int {
 		req, _ := http.NewRequest(http.MethodPost, base+"/quit", nil)
-		req.Header.Set("X-Requested-With", "med-sum")
+		req.Header.Set("X-Requested-With", "intellidocs")
 		resp, err := c.Do(req)
 		if err != nil {
 			t.Fatal(err)
@@ -171,7 +171,7 @@ func TestStatusPageListsBackupsAndRefusesAnUnknownOne(t *testing.T) {
 		t.Errorf("page = %s", body)
 	}
 	req, _ := http.NewRequest(http.MethodPost, base+"/restore", strings.NewReader(`{"name":"../secrets"}`))
-	req.Header.Set("X-Requested-With", "med-sum")
+	req.Header.Set("X-Requested-With", "intellidocs")
 	resp, err = c.Do(req)
 	if err != nil {
 		t.Fatal(err)

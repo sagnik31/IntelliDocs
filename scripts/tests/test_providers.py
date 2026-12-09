@@ -29,11 +29,11 @@ def test_ollama_on_ollama_host_is_the_default():
 
 def test_a_role_names_its_provider_base_url_rate_and_extra_body():
     environ = {
-        "MEDSUM_PRIMARY_PROVIDER": "NVIDIA",
-        "MEDSUM_PRIMARY_RPM": "10",
-        "MEDSUM_PRIMARY_EXTRA_BODY": '{"top_p": 1}',
-        "MEDSUM_FALLBACK_PROVIDER": "openai",
-        "MEDSUM_FALLBACK_BASE_URL": "http://127.0.0.1:8000/v1/",
+        "INTELLIDOCS_PRIMARY_PROVIDER": "NVIDIA",
+        "INTELLIDOCS_PRIMARY_RPM": "10",
+        "INTELLIDOCS_PRIMARY_EXTRA_BODY": '{"top_p": 1}',
+        "INTELLIDOCS_FALLBACK_PROVIDER": "openai",
+        "INTELLIDOCS_FALLBACK_BASE_URL": "http://127.0.0.1:8000/v1/",
     }
     found = providers.configured(MODELS, environ)
     primary, fallback = found["qwen3.5:4b"], found["gemma4:e2b"]
@@ -61,8 +61,8 @@ def test_a_role_names_its_provider_base_url_rate_and_extra_body():
 
 def test_a_description_holds_no_key_or_credentials():
     environ = {
-        "MEDSUM_PRIMARY_PROVIDER": "openai",
-        "MEDSUM_PRIMARY_BASE_URL": "https://user:secret@host.example/v1?key=k1",
+        "INTELLIDOCS_PRIMARY_PROVIDER": "openai",
+        "INTELLIDOCS_PRIMARY_BASE_URL": "https://user:secret@host.example/v1?key=k1",
         "OPENAI_API_KEY": "sk-not-in-the-fingerprint",
     }
     text = str(providers.describe(MODELS, environ))
@@ -71,7 +71,10 @@ def test_a_description_holds_no_key_or_credentials():
 
 
 def test_a_rate_of_zero_turns_spacing_off():
-    environ = {"MEDSUM_PRIMARY_PROVIDER": "mistral", "MEDSUM_PRIMARY_RPM": "0"}
+    environ = {
+        "INTELLIDOCS_PRIMARY_PROVIDER": "mistral",
+        "INTELLIDOCS_PRIMARY_RPM": "0",
+    }
     assert (
         providers.configured(MODELS, environ)["qwen3.5:4b"].requests_per_minute is None
     )
@@ -79,11 +82,11 @@ def test_a_rate_of_zero_turns_spacing_off():
 
 @pytest.mark.parametrize(
     "environ, message",
-    [({"MEDSUM_PRIMARY_PROVIDER": "acme"}, "unknown provider"),
-     ({"MEDSUM_PRIMARY_PROVIDER": "openai"}, "BASE_URL is required"),
-     ({"MEDSUM_PRIMARY_RPM": "fast"}, "whole number"),
-     ({"MEDSUM_PRIMARY_EXTRA_BODY": "[1]"}, "JSON object"),
-     ({"MEDSUM_PRIMARY_EXTRA_BODY": "{"}, "JSON object")],
+    [({"INTELLIDOCS_PRIMARY_PROVIDER": "acme"}, "unknown provider"),
+     ({"INTELLIDOCS_PRIMARY_PROVIDER": "openai"}, "BASE_URL is required"),
+     ({"INTELLIDOCS_PRIMARY_RPM": "fast"}, "whole number"),
+     ({"INTELLIDOCS_PRIMARY_EXTRA_BODY": "[1]"}, "JSON object"),
+     ({"INTELLIDOCS_PRIMARY_EXTRA_BODY": "{"}, "JSON object")],
 )  # fmt: skip
 def test_settings_that_cannot_be_read_are_refused(environ, message):
     with pytest.raises(providers.ProviderConfigError, match=message):
@@ -93,7 +96,7 @@ def test_settings_that_cannot_be_read_are_refused(environ, message):
 def test_one_model_on_two_providers_is_refused():
     same = {"primary": "m", "fallback": "M"}
     with pytest.raises(providers.ProviderConfigError, match="same model"):
-        providers.configured(same, {"MEDSUM_FALLBACK_PROVIDER": "gemini"})
+        providers.configured(same, {"INTELLIDOCS_FALLBACK_PROVIDER": "gemini"})
     assert len(providers.configured(same, {})) == 1  # same provider: fine
 
 
@@ -103,21 +106,23 @@ def test_an_unconfigured_model_goes_to_ollama():
 
 
 def test_the_synthetic_deployment_flag_is_exactly_one_and_dev_only():
-    dev = {"MEDSUM_ENV": "dev"}
-    assert providers.synthetic_deployment({**dev, "MEDSUM_SYNTHETIC_DEPLOYMENT": "1"})
+    dev = {"INTELLIDOCS_ENV": "dev"}
+    assert providers.synthetic_deployment(
+        {**dev, "INTELLIDOCS_SYNTHETIC_DEPLOYMENT": "1"}
+    )
     for value in ("", "0", "true", "yes"):
-        environ = {**dev, "MEDSUM_SYNTHETIC_DEPLOYMENT": value}
+        environ = {**dev, "INTELLIDOCS_SYNTHETIC_DEPLOYMENT": value}
         assert not providers.synthetic_deployment(environ)
     for env in ("", "prod", "DEV"):
-        environ = {"MEDSUM_ENV": env, "MEDSUM_SYNTHETIC_DEPLOYMENT": "1"}
+        environ = {"INTELLIDOCS_ENV": env, "INTELLIDOCS_SYNTHETIC_DEPLOYMENT": "1"}
         assert not providers.synthetic_deployment(environ)
 
 
 def test_calls_are_recorded_under_their_provider(monkeypatch):
-    monkeypatch.setenv("MEDSUM_PRIMARY_PROVIDER", "mistral")
+    monkeypatch.setenv("INTELLIDOCS_PRIMARY_PROVIDER", "mistral")
     assert llm.provider_name(llm.PRIMARY_MODEL) == "mistral"
     assert llm.provider_name(llm.FALLBACK_MODEL) == "ollama"
-    monkeypatch.setenv("MEDSUM_PRIMARY_PROVIDER", "acme")
+    monkeypatch.setenv("INTELLIDOCS_PRIMARY_PROVIDER", "acme")
     assert llm.provider_name(llm.PRIMARY_MODEL) == "unknown"
 
 
@@ -160,8 +165,8 @@ def test_the_router_lists_what_it_can():
 
 def test_build_client_shares_one_client_per_provider_and_url():
     environ = {
-        "MEDSUM_PRIMARY_PROVIDER": "nvidia",
-        "MEDSUM_FALLBACK_PROVIDER": "nvidia",
+        "INTELLIDOCS_PRIMARY_PROVIDER": "nvidia",
+        "INTELLIDOCS_FALLBACK_PROVIDER": "nvidia",
     }
     router = providers.build_client(MODELS, timeout=5, environ=environ)
     primary, fallback = router.client_for("qwen3.5:4b"), router.client_for("gemma4:e2b")
@@ -203,7 +208,7 @@ def completion(content="ok", finish="stop", tool_calls=None, usage=True):
 def adapter(server, name="nvidia", environ=None, sleeps=None, **settings):
     environ = {"NVIDIA_API_KEY": "k", "MISTRAL_API_KEY": "k", **(environ or {})}
     provider = providers.configured(
-        MODELS, {"MEDSUM_PRIMARY_PROVIDER": name, **settings, **environ}
+        MODELS, {"INTELLIDOCS_PRIMARY_PROVIDER": name, **settings, **environ}
     )["qwen3.5:4b"]
     sleeps = [] if sleeps is None else sleeps
     return providers.OpenAICompatClient(
@@ -266,7 +271,7 @@ def test_a_preset_renames_what_its_provider_calls_otherwise():
 
 def test_extra_body_is_sent_as_given():
     server = Server(completion())
-    chat(adapter(server, MEDSUM_PRIMARY_EXTRA_BODY='{"top_k": 1}'))
+    chat(adapter(server, INTELLIDOCS_PRIMARY_EXTRA_BODY='{"top_k": 1}'))
     assert server.body()["top_k"] == 1
 
 
@@ -336,7 +341,7 @@ def test_a_rate_limit_is_waited_out_and_retried():
         httpx.Response(429),
         completion("finally"),
     )
-    [chunk] = chat(adapter(server, sleeps=sleeps, MEDSUM_PRIMARY_RPM="0"))
+    [chunk] = chat(adapter(server, sleeps=sleeps, INTELLIDOCS_PRIMARY_RPM="0"))
     assert chunk.message.content == "finally"
     assert sleeps == [7.0, 10.0]  # Retry-After, then the second backoff step
 
@@ -345,7 +350,7 @@ def test_a_rate_limit_that_lasts_is_raised_as_429():
     limited = [httpx.Response(429, json={"error": {"code": "rate_limit"}})] * 5
     sleeps = []
     with pytest.raises(ollama.ResponseError) as err:
-        chat(adapter(Server(*limited), sleeps=sleeps, MEDSUM_PRIMARY_RPM="0"))
+        chat(adapter(Server(*limited), sleeps=sleeps, INTELLIDOCS_PRIMARY_RPM="0"))
     assert err.value.status_code == 429
     assert "quota" in str(err.value) and "rate_limit" in str(err.value)
     assert len(sleeps) == providers.OpenAICompatClient.MAX_RATE_LIMIT_RETRIES
@@ -397,7 +402,7 @@ def test_a_hosted_provider_without_its_key_is_refused_before_sending():
 def test_a_local_server_needs_no_key():
     server = Server(completion())
     client = adapter(
-        server, "openai", MEDSUM_PRIMARY_BASE_URL="http://127.0.0.1:8000/v1"
+        server, "openai", INTELLIDOCS_PRIMARY_BASE_URL="http://127.0.0.1:8000/v1"
     )
     chat(client)
     assert "authorization" not in server.requests[0].headers
@@ -440,7 +445,7 @@ def test_llm_chat_falls_back_from_a_reply_of_the_wrong_shape(model_client, monke
     """HTTP 200 with a null message: the fallback answers, not an exception."""
     from observability import context
 
-    monkeypatch.setenv("MEDSUM_PRIMARY_PROVIDER", "nvidia")
+    monkeypatch.setenv("INTELLIDOCS_PRIMARY_PROVIDER", "nvidia")
     client = adapter(Server(*[{"choices": [{"message": None}]}] * 5))
     monkeypatch.setattr(
         llm, "_client", providers.ModelRouter(model_client, {llm.PRIMARY_MODEL: client})
@@ -456,7 +461,7 @@ def test_llm_chat_reads_a_reply_from_the_adapter(model_client, monkeypatch):
     """The whole path: llm.chat, the router, the adapter, a recorded call."""
     from observability import context
 
-    monkeypatch.setenv("MEDSUM_PRIMARY_PROVIDER", "nvidia")
+    monkeypatch.setenv("INTELLIDOCS_PRIMARY_PROVIDER", "nvidia")
     server = Server(completion("from the adapter"))
     client = adapter(server)
     monkeypatch.setattr(
