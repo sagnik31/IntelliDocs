@@ -219,6 +219,11 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 			log.Printf("could not rebuild the summary after reviewing document %s: %v", docID, err)
 		}
 	}
+	// A corrected value may change a check across documents (an invoice
+	// number now another's) or, for a printed name, where it is filed.
+	if req.Action == "correct" {
+		s.requestRecheck(ctx, docID, recheckCorrected)
+	}
 	writeJSON(w, http.StatusOK, reviewResponse{
 		DocumentID: docID, Status: ins.Status, RecordUpdatedAt: updated,
 		Flagged: applied.Flagged, Findings: applied.Findings,

@@ -47,6 +47,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 (cd scripts/src && python -m evals.overview_faultcheck --pack finance)   # the folder summary's overview check, against its own baseline
 (cd scripts/src && python -m evals.routing_faultcheck)   # the router's rules on the routing set, clean and faulted: no wrong domain, never below its baseline
 (cd scripts/src && python -m evals.filing_faultcheck)   # filing on the datasets' names, clean and faulted: no two entities merged, no nameless document filed, never below its baseline
+(cd scripts/src && python -m evals.crosscheck_faultcheck)   # the checks across documents (duplicates, patient match, re-filing, status) after a correction, move or delete: every scenario behaves
 (cd frontend && npm run lint && npm test && npm run build)
 ```
 

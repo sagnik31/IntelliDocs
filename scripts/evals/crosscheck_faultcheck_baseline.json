@@ -1,0 +1,18 @@
+{
+  "scenarios": {
+    "correction_collides": true,
+    "correction_parts": true,
+    "vendor_suffix_and_case": true,
+    "two_gstins": true,
+    "peer_deleted": true,
+    "moved_to_another_patient": true,
+    "moved_to_own_patient": true,
+    "moved_back_clears": true,
+    "name_corrected_refiles": true,
+    "name_corrected_placed_stays": true,
+    "name_unreadable_unassigned": true,
+    "verified_new_duplicate": true,
+    "verified_never_by_recheck": true,
+    "other_reasons_stay": true
+  }
+}

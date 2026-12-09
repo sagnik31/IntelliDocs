@@ -9,6 +9,7 @@ checks'. See docs/adr/0004-deterministic-checks-decide-routing.md.
 
 from domains.finance.record import InvoiceRecord, InvoiceType, PARSE_MODELS
 from domains.finance.validators import InvoiceCheck, InvoiceFinding
+from pipeline.recheck import ContextChecks
 from pipeline.signals import (
     UNREADABLE,
     Kind,
@@ -39,7 +40,7 @@ SIGNALS = rows(
     ),
     ("LC-46", R, "The due date is before the invoice date."),
     ("LC-47", R, "The invoice number, date, vendor, buyer or total was not read."),
-    ("LC-48", R, "Another invoice in this folder has the same vendor and number."),
+    ("LC-48", R, "Another invoice has the same vendor and number."),
 )
 
 _BY_FINDING = {
@@ -139,3 +140,22 @@ def apply(record: InvoiceRecord, hits: list[SignalHit]) -> None:
     for key, holder in record.holders():
         holders[None if key == "document" else key] = holder.provenance
     mark(holders, hits)
+
+
+def _duplicate_context(record, *, expected=None, peers=None) -> list[InvoiceFinding]:
+    """The duplicate check alone, on a type that is parsed (as validate runs it)."""
+    from domains.finance.validators import check_duplicates
+
+    if record.document.type is InvoiceType.OTHER:
+        return []
+    return check_duplicates(record, peers)
+
+
+# The duplicate check's signal depends on the organisation's other invoices:
+# re-checked, with them, when one is corrected, filed or deleted.
+CONTEXT = ContextChecks(
+    signals=frozenset({"LC-48"}),
+    check=_duplicate_context,
+    hits=from_findings,
+    by_peers=True,
+)

@@ -233,12 +233,16 @@ func TestAMoveOutOfUnassignedResolvesWhatSentItThere(t *testing.T) {
 	}
 	// Between entity folders nothing is resolved.
 	other := e.folderVia(auth, map[string]any{"domain": "medical", "name": "Ravi"})
-	calls := len(e.ai.received())
+	calls := len(e.ai.work())
 	if rec := e.postJSON("/documents/"+doc.ID+"/move", auth, map[string]any{"folder_id": other.ID}); rec.Code != http.StatusOK {
 		t.Errorf("second move = %d", rec.Code)
 	}
-	if len(e.ai.received()) != calls {
+	if len(e.ai.work()) != calls {
 		t.Error("a move between entity folders asked to resolve a signal")
+	}
+	// Each move re-checks the document against its new folder.
+	if got := e.ai.rechecks(); len(got) != 2 || got[1] != doc.ID+" filed" {
+		t.Errorf("re-checks = %v", got)
 	}
 	_, admin := e.loginWith("admin@hospital.test", db.RoleAdmin)
 	if rec := e.postJSON("/documents/"+doc.ID+"/move", admin, map[string]any{"folder_id": patient.ID}); rec.Code != http.StatusForbidden {
@@ -354,5 +358,63 @@ func TestAFailedAuditWriteLeavesTheFolderAsItWas(t *testing.T) {
 	e.store.mu.Unlock()
 	if rec := e.do(http.MethodGet, "/folders/"+b.ID, auth, nil, ""); rec.Code != http.StatusOK {
 		t.Errorf("the folder went though its audit row failed: %d", rec.Code)
+	}
+}
+
+// What a document's checks across documents depend on changing queues a
+// re-check of it: a move, a merge or split moving it, a change of the
+// details of the folder a person placed it in. A rename or a label does not.
+func TestFolderChangesReCheckTheDocumentsTheyMove(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	e.ai.respond = folderAI
+	arjun := e.folderVia(auth, map[string]any{"domain": "medical", "name": "Arjun"})
+	ravi := e.folderVia(auth, map[string]any{"domain": "medical", "name": "Ravi"})
+	label := e.folderVia(auth, map[string]any{"name": "Tax"})
+	a := e.uploadToOrg(auth, "", pdfBytes)
+	b := e.uploadToOrg(auth, "", pdfBytes)
+	for _, d := range []string{a.ID, b.ID} {
+		e.routedBy(d, "rule", "medical", "checks_passed")
+		e.store.mu.Lock()
+		e.store.documents[d].FolderID = &arjun.ID
+		e.store.mu.Unlock()
+	}
+
+	if rec := e.postJSON("/documents/"+a.ID+"/move", auth, map[string]any{"folder_id": ravi.ID}); rec.Code != http.StatusOK {
+		t.Fatalf("move = %d %s", rec.Code, rec.Body)
+	}
+	if got := e.ai.rechecks(); len(got) != 1 || got[0] != a.ID+" filed" {
+		t.Errorf("after the move: %v", got)
+	}
+	// Ravi's details change: a, placed there by the move, is checked again.
+	if rec := e.sendJSON(http.MethodPatch, "/folders/"+ravi.ID, auth, map[string]any{"details": map[string]any{"mrn": "R-1"}}); rec.Code != http.StatusOK {
+		t.Fatalf("details = %d %s", rec.Code, rec.Body)
+	}
+	if got := e.ai.rechecks(); len(got) != 2 || got[1] != a.ID+" details" {
+		t.Errorf("after the details: %v", got)
+	}
+	n := len(e.ai.rechecks())
+	if rec := e.sendJSON(http.MethodPatch, "/folders/"+ravi.ID, auth, map[string]any{"name": "Ravi K"}); rec.Code != http.StatusOK {
+		t.Fatalf("rename = %d", rec.Code)
+	}
+	if rec := e.postJSON("/folders/"+label.ID+"/documents", auth, map[string]any{"document_ids": []string{b.ID}}); rec.Code != http.StatusOK {
+		t.Fatalf("label = %d %s", rec.Code, rec.Body)
+	}
+	if got := e.ai.rechecks(); len(got) != n {
+		t.Errorf("a rename or a label asked for a re-check: %v", got[n:])
+	}
+	// Merging Arjun into Ravi moves b; splitting Ravi moves a out again.
+	if rec := e.postJSON("/folders/"+arjun.ID+"/merge", auth, map[string]any{"into": ravi.ID}); rec.Code != http.StatusOK {
+		t.Fatalf("merge = %d %s", rec.Code, rec.Body)
+	}
+	if got := e.ai.rechecks(); len(got) != n+1 || got[n] != b.ID+" filed" {
+		t.Errorf("after the merge: %v", got)
+	}
+	split := map[string]any{"name": "Ravi two", "document_ids": []string{a.ID}}
+	if rec := e.postJSON("/folders/"+ravi.ID+"/split", auth, split); rec.Code != http.StatusCreated {
+		t.Fatalf("split = %d %s", rec.Code, rec.Body)
+	}
+	if got := e.ai.rechecks(); len(got) != n+2 || got[n+1] != a.ID+" filed" {
+		t.Errorf("after the split: %v", got)
 	}
 }

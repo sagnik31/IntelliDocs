@@ -106,12 +106,12 @@ func TestDeletingAFoldersDocumentRebuildsItsSummary(t *testing.T) {
 	body, contentType := multipartFile(t, "file", "bill.pdf", pdfBytes)
 	doc := decodeJSON[db.Document](t, e.do(http.MethodPost, "/cases/"+c.ID+"/documents", auth, body, contentType))
 	e.store.caseSummaries[c.ID] = &db.PatientSummary{Status: strPtr("completed")}
-	n := len(e.ai.received())
+	n := len(e.ai.work())
 
 	if rec := e.do(http.MethodDelete, "/documents/"+doc.ID, auth, nil, ""); rec.Code != http.StatusNoContent {
 		t.Fatalf("delete = %d", rec.Code)
 	}
-	calls := e.ai.received()[n:]
+	calls := e.ai.work()[n:]
 	if len(calls) != 1 || calls[0].Path != "/internal/generate-summary" || calls[0].Body["owner_id"] != c.ID || calls[0].Body["domain"] != "finance" {
 		t.Errorf("AI calls = %+v", calls)
 	}

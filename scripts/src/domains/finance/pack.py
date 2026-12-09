@@ -52,6 +52,7 @@ class InvoicePack:
     other_type = InvoiceType.OTHER
     routing_examples = ROUTING_DIR
     filing = FILING
+    context_checks = signals.CONTEXT
     prompt_files = {
         "classify_invoice": PROMPT_DIR / "classify_invoice.txt",
         "parse_invoice": PROMPT_DIR / "parse_invoice.txt",

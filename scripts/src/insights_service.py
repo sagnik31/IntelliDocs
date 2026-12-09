@@ -10,6 +10,7 @@ Insights Generation Service (FastAPI)
     POST /internal/generate-summary         (background, per case of any pack)
     POST /internal/review-apply             (a person's review of a record)
     POST /internal/resolve                  (a person's decision clears a signal)
+    POST /internal/recheck                  (re-check a document's checks across documents)
     POST /internal/match-key                (a name's filing key, for a folder)
 
 - Patient summaries: built on request, and rebuilt by the worker after a
@@ -169,6 +170,11 @@ SUMMARY_HEARTBEAT_S = document_jobs.HEARTBEAT_S
 # -------------------------------------------------------------------
 class GenerateInsightsRequest(BaseModel):
     document_id: str
+
+
+class RecheckRequest(BaseModel):
+    document_id: str
+    reason: str = Field(pattern=r"^(corrected|filed|deleted|details)$")
 
 
 class ReplayRequest(BaseModel):
@@ -512,6 +518,29 @@ def generate_insights_endpoint(
     if result == "no_such_document":
         # Gone (or deleted) since the API checked it: nothing is queued.
         raise HTTPException(status_code=404, detail="no such document")
+    return {"status": "accepted", "document_id": req.document_id, "result": result}
+
+
+@app.post("/internal/recheck", dependencies=[Depends(require_internal_token)])
+def recheck_endpoint(
+    req: RecheckRequest, traceparent: str | None = Depends(incoming_trace)
+):
+    """
+    Queue a re-check of a document after something its checks across
+    documents depend on changed: a person's correction, a move, merge or
+    split, a patient folder's details, or a delete (then the documents its
+    checks were part of are re-checked). It runs without a model, in the
+    worker, after any document job ahead of it (pipeline/recheck.py).
+    """
+    with document_jobs.connect() as conn:
+        result = document_jobs.enqueue_recheck(
+            conn, req.document_id, req.reason, traceparent=traceparent
+        )
+    if result == "no_such_document":
+        raise HTTPException(status_code=404, detail="no such document")
+    worker = getattr(app.state, "worker", None)
+    if worker is not None:
+        worker.wake.set()
     return {"status": "accepted", "document_id": req.document_id, "result": result}
 
 

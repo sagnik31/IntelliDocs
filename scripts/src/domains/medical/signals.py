@@ -14,6 +14,7 @@ from domains.medical.record.printed import PARSE_MODELS, DocumentType
 from domains.medical.validators import Finding, Severity, Validator
 from domains.medical.validators.fields import item_citations
 from domains.medical.validators.text import cited_lines, cited_numbers
+from pipeline.recheck import ContextChecks
 from pipeline.signals import (
     UNREADABLE,
     Kind,
@@ -211,3 +212,22 @@ def apply(record: DocumentRecord, hits: list[SignalHit]) -> None:
     for item in record.items():
         holders[item.id] = item.provenance
     mark(holders, hits)
+
+
+def _patient_context(record, *, expected, peers=None) -> list[Finding]:
+    """Validator 9 alone, on a type that is parsed (as validate runs it)."""
+    from domains.medical.record.printed import PARSE_MODELS
+    from domains.medical.validators.patient import check_patient_match
+
+    if record.document.type not in PARSE_MODELS:
+        return []
+    return check_patient_match(record, expected)
+
+
+# The patient-match check's signals depend on whose folder the document is
+# in: re-checked when it is moved or the folder's details change.
+CONTEXT = ContextChecks(
+    signals=frozenset({"LC-13", "LC-22"}),
+    check=_patient_context,
+    hits=from_findings,
+)

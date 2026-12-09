@@ -140,6 +140,8 @@ class Evidence(_Strict):
     hint_applied: bool | None = None
     # A person's decision: where it came from.
     source: Literal[SOURCES] | None = None  # type: ignore[valid-type]
+    # Filing decided again after a person corrected the printed name.
+    after_correction: bool | None = None
 
 
 class Decision(_Strict):

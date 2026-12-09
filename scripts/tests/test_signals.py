@@ -511,7 +511,7 @@ FROZEN = [
     (
         "LC-48",
         "routing",
-        "Another invoice in this folder has the same vendor and number.",
+        "Another invoice has the same vendor and number.",
     ),
     ("LC-I1", "info", "No PDF text layer, so the reading has no independent check."),
     ("LC-I2", "info", "Transcription lines that no extracted item uses."),

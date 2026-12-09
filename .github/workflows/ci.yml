@@ -135,6 +135,10 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.filing_faultcheck
 
+      - name: Cross-document fault check (the re-check after a correction, move or delete, no database or model)
+        working-directory: scripts/src
+        run: python -m evals.crosscheck_faultcheck
+
   frontend:
     runs-on: ubuntu-24.04
     defaults:

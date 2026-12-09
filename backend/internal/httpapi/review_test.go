@@ -104,9 +104,13 @@ func TestACorrectionIsAppliedByTheAIServiceAndStoredWithItsAuditRow(t *testing.T
 		Record json.RawMessage `json:"record"`
 		Review map[string]any  `json:"review"`
 	}
-	calls := re.ai.received()
+	calls := re.ai.work()
 	if err := json.Unmarshal(calls[len(calls)-1].Raw, &sent); err != nil {
 		t.Fatal(err)
+	}
+	// The correction may change a check across documents: re-checked.
+	if got := re.ai.rechecks(); len(got) != 1 || got[0] != re.doc+" corrected" {
+		t.Errorf("re-checks = %v", got)
 	}
 	if !strings.Contains(string(sent.Record), `"obs-2"`) || sent.Review["field"] != "value_text" ||
 		sent.Review["value"] != "5.2" || sent.Review["reviewer"] == "" {
@@ -167,6 +171,9 @@ func TestAConfirmationThatLeavesNothingFlaggedRebuildsTheSummaryAndAwaitsTheSign
 	}
 	if !rebuilt {
 		t.Error("the patient summary was not rebuilt")
+	}
+	if got := re.ai.rechecks(); len(got) != 0 {
+		t.Errorf("a confirmation asked for a re-check: %v", got)
 	}
 	if ev := re.store.audit[len(re.store.audit)-1]; ev.Action != actFieldConfirmed || ev.Details["flagged_left"] != 0 {
 		t.Errorf("audit = %+v", ev)

@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -424,6 +425,10 @@ func (s *Server) handleUpdateFolder(w http.ResponseWriter, r *http.Request, id s
 	case got == nil:
 		http.Error(w, "not found", http.StatusNotFound)
 	default:
+		if u.Details != nil {
+			// The patient-match check compares each placed document with them.
+			s.recheckPlaced(r.Context(), p.OrgID, id)
+		}
 		writeJSON(w, http.StatusOK, got)
 	}
 }
@@ -585,6 +590,7 @@ func (s *Server) handleMergeFolder(w http.ResponseWriter, r *http.Request, id st
 	case effect == nil:
 		http.Error(w, "not found", http.StatusNotFound)
 	default:
+		s.recheckAll(r.Context(), effect.Moved, recheckFiled)
 		writeJSON(w, http.StatusOK, effect)
 	}
 }
@@ -626,6 +632,7 @@ func (s *Server) handleSplitFolder(w http.ResponseWriter, r *http.Request, id st
 	case f == nil:
 		http.Error(w, "not found", http.StatusNotFound)
 	default:
+		s.recheckAll(r.Context(), effect.Moved, recheckFiled)
 		writeJSON(w, http.StatusCreated, map[string]any{"folder": f, "moved": effect})
 	}
 }
@@ -673,12 +680,31 @@ func (s *Server) handleMoveDocument(w http.ResponseWriter, r *http.Request, docI
 	case id == nil:
 		http.Error(w, "not found", http.StatusNotFound)
 	default:
+		s.requestRecheck(ctx, doc.ID, recheckFiled)
 		out := map[string]any{"document_id": doc.ID, "decision_id": *id, "folder_id": in.FolderID}
 		if resolved != nil {
 			out["status"] = resolved.EndState
 		}
 		writeJSON(w, http.StatusOK, out)
 	}
+}
+
+// recheckAll queues a re-check of each document for reason.
+func (s *Server) recheckAll(ctx context.Context, docIDs []string, reason string) {
+	for _, d := range docIDs {
+		s.requestRecheck(ctx, d, reason)
+	}
+}
+
+// recheckPlaced queues a re-check of each document a person placed in the
+// folder, after its details changed.
+func (s *Server) recheckPlaced(ctx context.Context, orgID, folderID string) {
+	ids, err := s.db.PlacedDocuments(ctx, orgID, folderID)
+	if err != nil {
+		log.Printf("could not list the documents placed in folder %s: %v", folderID, err)
+		return
+	}
+	s.recheckAll(ctx, ids, recheckDetails)
 }
 
 // resolveOnPlace asks the AI service to resolve LC-32 on the record of a

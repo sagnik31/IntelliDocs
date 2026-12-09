@@ -156,6 +156,10 @@ class DomainPack(Protocol):
     # How the pack's documents are filed; None for the stand-ins, whose
     # documents are filed nowhere.
     filing: Filing | None
+    # The pack's checks whose inputs are outside the document (the patient
+    # it is expected to be, the pack's other documents), re-run without a
+    # model when those change; None when it has none (pipeline/recheck.py).
+    context_checks: Any
     classify_prompt: str
     repair_prompt: str
     # The parse prompt and parse model of each type that is parsed.

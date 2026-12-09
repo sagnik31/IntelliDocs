@@ -40,21 +40,24 @@ database (jobs.error, insights.error_message), never the log.
 """
 
 import hashlib
+import json
 import logging
 import os
 import threading
 import time
 import uuid
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 import domains
 import llm
 from observability import ClaimLost, resume_run, start_run
-from observability import tracecontext
+from observability import export, tracecontext
 from observability.redact import redact
-from pipeline import checkpoints, filing, nodes, route
+from pipeline import checkpoints, filing, nodes, recheck, route
 from pipeline import graph as document_graph
 from pipeline.nodes import plain_text
 from pipeline.state import initial_state
@@ -122,6 +125,10 @@ class Job:
     # The traceparent of the API request that queued it (observability/
     # tracecontext.py); its run joins that trace.
     traceparent: str | None = None
+    # process (a run of the graph) or recheck (pipeline/recheck.py), and a
+    # re-check's reason.
+    kind: str = "process"
+    reason: str | None = None
 
 
 def _obs(event: str, **fields) -> dict:
@@ -172,7 +179,8 @@ def enqueue(
                 return "already_done"
             cur.execute(
                 "INSERT INTO jobs (document_id, traceparent) VALUES (%s, %s)"
-                " ON CONFLICT (document_id) WHERE status IN ('queued', 'running')"
+                " ON CONFLICT (document_id)"
+                " WHERE kind = 'process' AND status IN ('queued', 'running')"
                 " DO NOTHING RETURNING id",
                 (document_id, traceparent),
             )
@@ -208,13 +216,17 @@ def claim_next(conn, worker: str) -> Job | None:
                 "   WHERE status = 'queued'"
                 "      OR (status = 'running' AND lease_until < now())"
                 "   ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)"
-                " RETURNING id, document_id, attempts, run_id, traceparent",
+                " RETURNING id, document_id, attempts, run_id, traceparent, kind,"
+                " reason",
                 {"w": worker, "lease": LEASE},
             )
             row = cur.fetchone()
         if row is None:
             return None
-        job = Job(str(row[0]), str(row[1]), row[2], row[3] and str(row[3]), row[4])
+        job = Job(
+            str(row[0]), str(row[1]), row[2], row[3] and str(row[3]), row[4],
+            kind=row[5], reason=row[6],
+        )  # fmt: skip
         if job.attempts <= MAX_ATTEMPTS:
             logger.info(
                 "document job claimed",
@@ -234,7 +246,8 @@ def _park(conn, job: Job, worker: str) -> None:
             " WHERE id = %s AND claimed_by = %s AND status = 'running'",
             (message, job.id, worker),
         )
-        if cur.rowcount:
+        if cur.rowcount and job.kind == "process":
+            # A re-check that keeps failing leaves the document as it was.
             _set_insight(cur, job.document_id, "failed", error=message)
     if job.run_id is not None:
         try:
@@ -540,9 +553,7 @@ def _new_model_state(cur, document_id: str, path: str, uploader) -> dict:
     domain = chosen if chosen and routed_by == "user" else route.UNDECIDED
     if hint_domain is None:
         hint_id = None  # the hinted folder was deleted: no hint to apply
-    expected = None
-    if hint_id is not None:
-        expected = domains.get(hint_domain).folder_expectation(cur, str(hint_id))
+    expected = expectation(cur, document_id)
     state = initial_state(
         document_id,
         file_path=path,
@@ -579,6 +590,38 @@ def _new_model_state(cur, document_id: str, path: str, uploader) -> dict:
     elif domain in peers:
         state["case_peers"] = peers[domain]
     return state
+
+
+def expectation(cur, document_id: str):
+    """
+    What the pack's checks expect of a document uploaded to no case: a
+    person's placement (a move by hand, or a hint applied) its folder's
+    details, a hint not yet applied the hinted folder's, and nothing for a
+    document filed by its printed name. A medical document moved into a
+    patient's folder is so checked against that patient, as one uploaded
+    "for" them is.
+    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    cur.execute(
+        "SELECT d.placed, f.id, f.domain, f.kind, h.id, h.domain FROM documents d"
+        " LEFT JOIN folders f ON f.id = d.folder_id AND f.org_id = d.org_id"
+        " AND f.deleted_at IS NULL"
+        " LEFT JOIN folders h ON h.id = d.hint_folder_id AND h.org_id = d.org_id"
+        " AND h.deleted_at IS NULL"
+        " WHERE d.id = %s",
+        (document_id,),
+    )
+    row = cur.fetchone()
+    if row is None:
+        return None
+    placed, folder_id, folder_domain, kind, hint_id, hint_domain = row
+    if placed and folder_id is not None and kind == "entity":
+        if folder_domain in domains.names():
+            return domains.get(folder_domain).folder_expectation(cur, str(folder_id))
+        return None
+    if not placed and hint_id is not None and hint_domain in domains.names():
+        return domains.get(hint_domain).folder_expectation(cur, str(hint_id))
+    return None
 
 
 def placement(*, placed: bool, folder_id, hint_folder_id) -> str | None:
@@ -743,6 +786,274 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
 
 
 # -------------------------------------------------------------------
+# Re-checks: the checks across documents, without a model
+# -------------------------------------------------------------------
+def enqueue_recheck(
+    conn, document_id: str, reason: str, *, traceparent: str | None = None
+) -> str:
+    """
+    Queue a re-check of the document for `reason` (pipeline/recheck.REASONS).
+    Returns "queued", "already_queued" (one waits already: it reads
+    everything when it runs, so it covers this change) or
+    "no_such_document". A deleted document is re-checked only for its
+    delete, which re-checks the documents whose checks it was part of.
+    """
+    if reason not in recheck.REASONS:
+        raise ValueError(f"not a re-check reason: {reason!r}")
+    try:
+        with conn.transaction(), conn.cursor() as cur:
+            cur.execute(
+                "SELECT deleted_at IS NOT NULL FROM documents WHERE id = %s",
+                (document_id,),
+            )
+            row = cur.fetchone()
+            if row is None or (row[0] and reason != "deleted"):
+                return "no_such_document"
+            cur.execute(
+                "INSERT INTO jobs (document_id, traceparent, kind, reason)"
+                " VALUES (%s, %s, 'recheck', %s)"
+                " ON CONFLICT (document_id)"
+                " WHERE kind = 'recheck' AND status = 'queued'"
+                " DO NOTHING RETURNING id",
+                (document_id, traceparent, reason),
+            )
+            job = cur.fetchone()
+    except psycopg.errors.InvalidTextRepresentation:
+        return "no_such_document"
+    if job is None:
+        return "already_queued"
+    logger.info(
+        "re-check queued",
+        extra=_obs("recheck_queued", document_id=str(document_id),
+                   job_id=str(job[0]), reason=reason),
+    )  # fmt: skip
+    return "queued"
+
+
+@dataclass(frozen=True)
+class _Target:
+    document_id: str
+    org_id: str | None
+    owner_id: str | None
+    domain: str | None
+    deleted: bool
+    placed: bool
+
+
+def _target(cur, document_id: str) -> _Target | None:
+    cur.execute(
+        "SELECT o.org_id, COALESCE(o.case_id, o.patient_id), o.domain,"
+        " d.deleted_at IS NOT NULL OR o.deleted_at IS NOT NULL, d.placed"
+        " FROM documents d JOIN document_owners o ON o.document_id = d.id"
+        " WHERE d.id = %s",
+        (document_id,),
+    )
+    row = cur.fetchone()
+    if row is None:
+        return None
+    org, owner, domain, deleted, placed = row
+    return _Target(
+        str(document_id), org and str(org), owner and str(owner), domain, deleted,
+        bool(placed),
+    )  # fmt: skip
+
+
+def _scope(cur, t: _Target) -> list[tuple[str, dict]]:
+    """
+    The live documents whose records a context check of `t`'s pack reads
+    beside `t`'s: the case's for a document of the old model, the
+    organisation's of its domain otherwise. (id, record), oldest first.
+    """
+    if t.owner_id is not None:
+        where, arg = "COALESCE(o.case_id, o.patient_id) = %s", t.owner_id
+    else:
+        where, arg = (
+            "o.org_id = %s AND o.case_id IS NULL AND o.patient_id IS NULL",
+            t.org_id,
+        )
+    cur.execute(
+        "SELECT d.id, r.record FROM documents d"
+        " JOIN document_owners o ON o.document_id = d.id"
+        " JOIN document_records r ON r.document_id = d.id"
+        f" WHERE {where} AND o.domain = %s"
+        " AND d.deleted_at IS NULL AND o.deleted_at IS NULL"
+        " ORDER BY d.uploaded_at, d.id",
+        (arg, t.domain),
+    )
+    return [(str(i), rec) for i, rec in cur.fetchall()]
+
+
+def _expected(cur, pack, t: _Target):
+    if t.owner_id is not None:
+        return pack.case_expectation(cur, t.owner_id)
+    return expectation(cur, t.document_id)
+
+
+def _refile(cur, conn, pack, t: _Target, record) -> bool | None:
+    """
+    File a corrected document again by its corrected printed name, unless a
+    person placed it or it belongs to a case. Returns whether it now sits in
+    Unassigned, or None when filing wasn't decided again. A changed folder
+    is written to the trail as a rule's decision made after a correction.
+    """
+    from observability.decisions import record_decision
+    from pipeline import store
+
+    if t.owner_id is not None:
+        return None
+    filed = recheck.refiling(pack, record, domain=t.domain, placed=t.placed)
+    if filed is None:
+        return None
+    cur.execute("SELECT folder_id FROM documents WHERE id = %s", (t.document_id,))
+    before = cur.fetchone()[0]
+    decision = store.apply_filing(
+        conn, filed.decision(t.document_id), filed, domain=t.domain
+    )
+    if decision.target_id is not None and str(decision.target_id) != str(before):
+        record_decision(conn, decision)
+    return decision.outcome == filing.UNASSIGNED
+
+
+def _recheck_one(conn, job: Job, worker: str, t: _Target, scope, *, refile: bool):
+    """
+    Re-check one document in one transaction under the job's claim, and
+    return what changed (recheck.Rechecked) or None when it is left to its
+    run (still processing, failed, never read) or gone.
+    """
+    pack = domains.get(t.domain)
+    with conn.transaction(), conn.cursor() as cur:
+        _held(cur, job, worker, "UPDATE jobs SET updated_at = now()", {})
+        cur.execute(
+            "SELECT r.record, i.status FROM document_records r"
+            " JOIN documents d ON d.id = r.document_id"
+            " LEFT JOIN insights i ON i.document_id = r.document_id"
+            " WHERE r.document_id = %s AND d.deleted_at IS NULL"
+            " FOR UPDATE OF r FOR SHARE OF d",
+            (t.document_id,),
+        )
+        row = cur.fetchone()
+        if row is None or row[1] not in recheck.RECHECKED:
+            return None
+        data, status = row
+        unfiled = None
+        if refile:
+            unfiled = _refile(cur, conn, pack, t, pack.load_record(data))
+        context = pack.context_checks
+        peers = None
+        if context is not None and context.by_peers:
+            peers = pack.case_peers([r for i, r in scope if i != t.document_id])
+        done = recheck.recheck(
+            pack, data, status=status, expected=_expected(cur, pack, t),
+            peers=peers, unfiled=unfiled,
+        )  # fmt: skip
+        if not done.changed:
+            return done
+        new = done.record.model_dump(mode="json")
+        cur.execute(
+            "UPDATE document_records SET record = %s, updated_at = now()"
+            " WHERE document_id = %s",
+            (Jsonb(new), t.document_id),
+        )
+        _set_insight(cur, t.document_id, done.status_to,
+                     html=pack.reviewed_page(pack.load_record(new)))  # fmt: skip
+        details = {
+            "job_id": job.id,
+            "reason": job.reason,
+            "signals_added": len(done.added),
+            "signals_removed": len(done.removed),
+            "status_from": done.status_from,
+            "status_to": done.status_to,
+        }
+        cur.execute(
+            "INSERT INTO audit_events (org_id, action, target_type, target_id,"
+            " outcome, details)"
+            " SELECT org_id, 'document_rechecked', 'document', %s, 'success',"
+            " %s::jsonb FROM document_owners WHERE document_id = %s",
+            (t.document_id, json.dumps(details), t.document_id),
+        )
+    return done
+
+
+def run_recheck(conn, job: Job, worker: str) -> list[tuple[str, recheck.Rechecked]]:
+    """
+    A re-check job's work: the document itself (unless it was deleted),
+    filed again when a correction may have changed its printed name, then,
+    when its pack's context checks read other documents, each of those, in
+    turn. Returns (document id, what changed) for each document changed.
+    """
+    with conn.cursor() as cur:
+        t = _target(cur, job.document_id)
+        if t is None or t.domain not in domains.names():
+            return []
+        pack = domains.get(t.domain)
+        context = pack.context_checks
+        scope = _scope(cur, t) if context is not None and context.by_peers else []
+    changed = []
+    order = [] if t.deleted else [t]
+    if context is not None and context.by_peers:
+        with conn.cursor() as cur:
+            order += [
+                p for i, _ in scope if i != t.document_id
+                if (p := _target(cur, i)) is not None
+            ]  # fmt: skip
+    for n, target in enumerate(order):
+        refile = n == 0 and not t.deleted and job.reason == "corrected"
+        done = _recheck_one(conn, job, worker, target, scope, refile=refile)
+        if done is not None and done.changed:
+            changed.append((target.document_id, done))
+            new = done.record.model_dump(mode="json")
+            scope = [(i, new if i == target.document_id else r) for i, r in scope]
+    return changed
+
+
+def recheck_job(job: Job, worker: str, *, heartbeat_s: float = HEARTBEAT_S) -> None:
+    """Run one claimed re-check job to its end; errors are stored, not raised."""
+    started = datetime.now(timezone.utc)
+    status = "failed"
+    with connect() as conn:
+        try:
+            with Heartbeat(job, worker, every=heartbeat_s):
+                changed = run_recheck(conn, job, worker)
+            with conn.transaction(), conn.cursor() as cur:
+                _held(cur, job, worker,
+                      "UPDATE jobs SET status = 'done', claimed_by = NULL,"
+                      " lease_until = NULL, error = NULL, updated_at = now()",
+                      {})  # fmt: skip
+            status = "done"
+            logger.info(
+                "re-check completed",
+                extra=_obs("recheck_completed", document_id=job.document_id,
+                           job_id=job.id, reason=job.reason,
+                           documents_changed=len(changed)),
+            )  # fmt: skip
+        except LostClaim:
+            logger.warning(
+                "re-check lost its claim; the rest is left to its new owner",
+                extra=_obs("recheck_claim_lost", document_id=job.document_id,
+                           job_id=job.id),
+            )  # fmt: skip
+        except Exception as e:
+            logger.exception(
+                "re-check failed",
+                extra=_obs("recheck_failed", document_id=job.document_id,
+                           job_id=job.id),
+            )  # fmt: skip
+            try:
+                with conn.transaction(), conn.cursor() as cur:
+                    _held(cur, job, worker,
+                          "UPDATE jobs SET status = 'failed', claimed_by = NULL,"
+                          " lease_until = NULL, error = %(e)s, updated_at = now()",
+                          {"e": type(e).__name__})  # fmt: skip
+            except LostClaim:
+                pass
+    export.export_recheck(
+        job.traceparent, job_id=job.id, document_id=job.document_id,
+        reason=job.reason, start=started, end=datetime.now(timezone.utc),
+        status=status,
+    )  # fmt: skip
+
+
+# -------------------------------------------------------------------
 # The worker
 # -------------------------------------------------------------------
 class Worker:
@@ -809,6 +1120,9 @@ class Worker:
             try:
                 with connect() as conn:
                     job = claim_next(conn, self.name)
+                if job is not None and job.kind == "recheck":
+                    recheck_job(job, self.name)
+                    continue
                 if job is not None:
                     self._document_running(True)
                     try:

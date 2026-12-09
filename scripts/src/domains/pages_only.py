@@ -47,6 +47,7 @@ class PagesOnly:
     prompt_files: dict = {}
     routing_examples = None
     filing = None
+    context_checks = None
     classify_prompt = ""
     repair_prompt = ""
     parse_prompts: dict = {}

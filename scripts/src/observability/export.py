@@ -61,6 +61,8 @@ ALLOWED_ATTRIBUTES = frozenset(
         "intellidocs.page",
         "intellidocs.model_role",
         "intellidocs.capped",
+        "intellidocs.job_id",
+        "intellidocs.reason",
         "gen_ai.operation.name",
         "gen_ai.provider.name",
         "gen_ai.request.model",
@@ -285,6 +287,37 @@ def summary_span(
     )
 
 
+def recheck_span(
+    traceparent: str | None,
+    *,
+    job_id: str,
+    document_id: str,
+    reason: str | None,
+    start: datetime,
+    end: datetime,
+    status: str,
+) -> dict:
+    """A re-check job: one span in the trace of the request that queued it,
+    so the trace shows why a document's status changed."""
+    span_id = tracecontext.span_id_of(job_id)
+    trace_id, parent = _trace_of(traceparent, job_id)
+    return span(
+        trace_id=trace_id,
+        span_id=span_id,
+        parent_id=parent,
+        name="recheck",
+        start=start,
+        end=end,
+        error=status == "failed",
+        attributes={
+            "intellidocs.job_id": str(job_id),
+            "intellidocs.document_id": str(document_id),
+            "intellidocs.reason": reason,
+            "intellidocs.status": status,
+        },
+    )
+
+
 def otlp(spans: list[dict], service: str = SERVICE_NAME) -> dict:
     """The OTLP/JSON export request for spans."""
     return {
@@ -462,3 +495,8 @@ def export_chat(cur, turn_id: str) -> None:
 def export_summary(traceparent: str | None, **kw) -> None:
     """Queue a summary build's span."""
     _export(lambda: [summary_span(traceparent, **kw)])
+
+
+def export_recheck(traceparent: str | None, **kw) -> None:
+    """Queue a re-check job's span."""
+    _export(lambda: [recheck_span(traceparent, **kw)])

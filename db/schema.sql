@@ -1157,11 +1157,23 @@ CREATE TABLE jobs (
     CHECK ((status = 'running') = (claimed_by IS NOT NULL AND lease_until IS NOT NULL)),
     -- The W3C traceparent of the API request that queued the job; its run
     -- joins that trace (docs/adr/0006-durable-traceable-runs.md).
-    traceparent text CHECK (traceparent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$')
+    traceparent text CHECK (traceparent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$'),
+    -- What the job does: process the document (a run of the graph), or
+    -- re-check it without a model after something its checks depend on
+    -- changed, for the reason given (a correction, a filing change, a
+    -- delete, a folder's details). See docs/how-it-works.md.
+    kind        text NOT NULL DEFAULT 'process' CONSTRAINT jobs_kind_check
+                CHECK (kind IN ('process', 'recheck')),
+    reason      text CONSTRAINT jobs_reason_check
+                CHECK (reason IN ('corrected', 'filed', 'deleted', 'details')),
+    CONSTRAINT jobs_reason_kind_check CHECK ((kind = 'recheck') = (reason IS NOT NULL))
 );
--- At most one open job per document.
+-- At most one open processing job per document, and one waiting re-check
+-- (a re-check queued while another runs still runs after it).
 CREATE UNIQUE INDEX jobs_open_document_idx ON jobs (document_id)
-    WHERE status IN ('queued', 'running');
+    WHERE kind = 'process' AND status IN ('queued', 'running');
+CREATE UNIQUE INDEX jobs_queued_recheck_idx ON jobs (document_id)
+    WHERE kind = 'recheck' AND status = 'queued';
 CREATE INDEX jobs_next_idx ON jobs (created_at) WHERE status IN ('queued', 'running');
 
 -- -------------------------------------------------------------------

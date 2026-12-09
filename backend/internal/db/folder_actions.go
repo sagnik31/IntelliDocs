@@ -180,6 +180,9 @@ type FolderEffect struct {
 	FolderID  string `json:"folder_id"`
 	Documents int    `json:"documents"`
 	Names     int    `json:"names"`
+	// Moved are the documents whose filing changed (not a custom folder's
+	// labels): each is re-checked, as its checks may depend on its folder.
+	Moved []string `json:"-"`
 }
 
 // MergeFolders moves everything a live folder holds into another of the
@@ -234,11 +237,11 @@ ON CONFLICT DO NOTHING`, from.ID, into.ID, nullable(actorID))
 				return err
 			}
 		} else {
-			n, err := moveFiled(ctx, tx, from.ID, into.ID, nil, actorID)
+			moved, err := moveFiled(ctx, tx, from.ID, into.ID, nil, actorID)
 			if err != nil {
 				return err
 			}
-			effect.Documents = n
+			effect.Documents, effect.Moved = len(moved), moved
 			tag, err := tx.Exec(ctx, `UPDATE folder_names SET folder_id = $2 WHERE folder_id = $1`, from.ID, into.ID)
 			if err != nil {
 				return err
@@ -268,31 +271,31 @@ UPDATE folders SET deleted_at = $2, deleted_by = $3, updated_at = $2 WHERE id = 
 
 // moveFiled moves the live documents filed in folder from (all of them, or
 // only ids when given) into folder into, as placed, each with a person's
-// filing decision. It returns how many moved.
-func moveFiled(ctx context.Context, tx pgx.Tx, from, into string, ids []string, actorID string) (int, error) {
+// filing decision. It returns the documents that moved.
+func moveFiled(ctx context.Context, tx pgx.Tx, from, into string, ids []string, actorID string) ([]string, error) {
 	rows, err := tx.Query(ctx, `
 SELECT id FROM documents
 WHERE folder_id = $1 AND deleted_at IS NULL AND ($2::uuid[] IS NULL OR id = ANY($2::uuid[]))
 ORDER BY id FOR UPDATE`, from, ids)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	moving, err := pgx.CollectRows(rows, pgx.RowTo[string])
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	for _, id := range moving {
 		if _, err := insertUserFiling(ctx, tx, "", id, into, actorID); err != nil {
-			return 0, err
+			return nil, err
 		}
 	}
 	if len(moving) > 0 {
 		if _, err := tx.Exec(ctx, `UPDATE documents SET folder_id = $2, placed = true WHERE id = ANY($1::uuid[])`,
 			moving, into); err != nil {
-			return 0, err
+			return nil, err
 		}
 	}
-	return len(moving), nil
+	return moving, nil
 }
 
 // SplitRequest is a person splitting an entity folder: a new folder named
@@ -332,10 +335,11 @@ RETURNING `+folderColumns, orgID, from.Domain, sr.Name, nullable(sr.ActorID)))
 		if err != nil {
 			return err
 		}
-		n, err := moveFiled(ctx, tx, from.ID, f.ID, sr.DocumentIDs, sr.ActorID)
+		moved, err := moveFiled(ctx, tx, from.ID, f.ID, sr.DocumentIDs, sr.ActorID)
 		if err != nil {
 			return err
 		}
+		n := len(moved)
 		if n != len(uniq(sr.DocumentIDs)) {
 			return refuse("some of the chosen documents are not filed in this folder")
 		}
@@ -351,7 +355,7 @@ RETURNING `+folderColumns, orgID, from.Domain, sr.Name, nullable(sr.ActorID)))
 				return refuse("some of the chosen names don't file into this folder")
 			}
 		}
-		effect = &FolderEffect{FolderID: f.ID, Documents: n, Names: names}
+		effect = &FolderEffect{FolderID: f.ID, Documents: n, Names: names, Moved: moved}
 		detail(ev, "new_folder", f.ID)
 		detail(ev, "documents", n)
 		detail(ev, "names", names)
@@ -413,4 +417,18 @@ func (s *Store) DeleteFolder(ctx context.Context, orgID, folderID, actorID strin
 		return writeAudit(ctx, tx, ev.aboutFolder(f.ID))
 	})
 	return found, err
+}
+
+// PlacedDocuments lists the live documents a person placed in one of the
+// organisation's folders (moved there, or uploaded for it): the documents
+// a change of the folder's details re-checks.
+func (s *Store) PlacedDocuments(ctx context.Context, orgID, folderID string) ([]string, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT id FROM documents
+WHERE org_id = $1 AND folder_id = $2 AND placed AND deleted_at IS NULL
+ORDER BY id`, orgID, folderID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
 }

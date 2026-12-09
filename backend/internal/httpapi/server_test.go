@@ -186,8 +186,12 @@ func TestDeleteIsSoftAndKeepsTheFile(t *testing.T) {
 	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusNotFound {
 		t.Errorf("second delete = %d, want 404", rec.Code)
 	}
-	if len(e.ai.received()) != 0 {
+	if len(e.ai.work()) != 0 {
 		t.Error("a summary was rebuilt for a patient who never had one")
+	}
+	// The documents whose checks it was part of are re-checked.
+	if got := e.ai.rechecks(); len(got) != 1 || got[0] != doc+" deleted" {
+		t.Errorf("re-checks = %v", got)
 	}
 }
 
@@ -223,7 +227,7 @@ func TestDeleteRebuildsThePatientsSummary(t *testing.T) {
 	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusNoContent {
 		t.Fatalf("status = %d, want 204", rec.Code)
 	}
-	calls := e.ai.received()
+	calls := e.ai.work()
 	if len(calls) != 1 || calls[0].Path != "/internal/generate-summary" || calls[0].Body["owner_id"] != p.ID {
 		t.Errorf("AI calls = %+v, want one summary rebuild for %s", calls, p.ID)
 	}

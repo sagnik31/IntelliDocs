@@ -432,6 +432,7 @@ func (f *fakeStore) MergeFolders(_ context.Context, orgID, fromID, intoID, actor
 			if deref(doc.FolderID) == from.ID {
 				f.fileByPerson(id, into.ID, actorID)
 				effect.Documents++
+				effect.Moved = append(effect.Moved, id)
 			}
 		}
 		for k, n := range d.names {
@@ -489,7 +490,8 @@ func (f *fakeStore) SplitFolder(_ context.Context, orgID string, sr db.SplitRequ
 		n.FolderID = created.ID
 		d.names[key] = n
 	}
-	effect := &db.FolderEffect{FolderID: created.ID, Documents: len(sr.DocumentIDs), Names: len(sr.Keys)}
+	effect := &db.FolderEffect{FolderID: created.ID, Documents: len(sr.DocumentIDs), Names: len(sr.Keys),
+		Moved: append([]string(nil), sr.DocumentIDs...)}
 	if ev != nil {
 		f.auditFolder(with(ev, map[string]any{"new_folder": created.ID, "documents": effect.Documents,
 			"names": effect.Names, "domain": deref(from.Domain)}), from.ID)
@@ -531,4 +533,20 @@ func (f *fakeStore) DeleteFolder(_ context.Context, orgID, folderID, _ string, _
 		f.auditFolder(with(ev, map[string]any{"kind": fo.Kind}), fo.ID)
 	}
 	return true, nil
+}
+
+func (f *fakeStore) PlacedDocuments(_ context.Context, orgID, folderID string) ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var ids []string
+	for id, d := range f.documents {
+		if d.OrgID != nil && *d.OrgID == orgID && deref(d.FolderID) == folderID && d.Placed {
+			if _, gone := f.deleted[id]; gone {
+				continue
+			}
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	return ids, nil
 }

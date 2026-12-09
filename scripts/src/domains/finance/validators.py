@@ -453,7 +453,7 @@ def check_required(record: InvoiceRecord) -> list[InvoiceFinding]:
 
 
 # -------------------------------------------------------------------
-# 12. Duplicate invoice numbers within the case
+# 12. Duplicate invoice numbers across the organisation's invoices
 # -------------------------------------------------------------------
 def _key(text: str | None) -> str | None:
     if text is None:
@@ -463,10 +463,17 @@ def _key(text: str | None) -> str | None:
 
 
 def same_vendor(a_gstin, a_name, b_gstin, b_name) -> bool:
-    """By GSTIN when both have one, else by name (case and spaces aside)."""
+    """
+    By GSTIN when both have one, else by the vendor's match key, the one
+    filing files by (domains/finance/filing.py): "Acme Pvt Ltd" and "ACME
+    Private Limited" are one vendor.
+    """
     if a_gstin and b_gstin:
         return a_gstin == b_gstin
-    return _key(a_name) is not None and _key(a_name) == _key(b_name)
+    from domains.finance.filing import FILING
+
+    a = FILING.match_key(a_name) if a_name else None
+    return a is not None and a == (FILING.match_key(b_name) if b_name else None)
 
 
 def peer_of(record: InvoiceRecord) -> InvoicePeer:
@@ -498,7 +505,7 @@ def check_duplicates(
         ):
             found.append(_finding(
                 InvoiceCheck.DUPLICATE, Severity.FLAG,
-                "Another invoice in this folder has the same number from the same vendor.",
+                "Another invoice has the same number from the same vendor.",
                 "details", "invoice_number",
                 record.details.printed.invoice_number.citation,
                 other_document=peer.document_id,

@@ -96,6 +96,7 @@ type Store interface {
 	GetDocument(ctx context.Context, orgID, docID string) (*db.Document, error)
 	ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]db.Document, error)
 	SoftDeleteDocument(ctx context.Context, orgID, docID, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
+	PlacedDocuments(ctx context.Context, orgID, folderID string) ([]string, error)
 	GetInsightByDocumentID(ctx context.Context, orgID, docID string) (*db.Insight, error)
 	GetDocumentRecord(ctx context.Context, orgID, docID string) (*db.DocumentRecord, error)
 	GetOpenAudit(ctx context.Context, orgID, docID string) (*db.OpenAudit, error)
@@ -838,6 +839,8 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 		http.Error(w, "not found", http.StatusNotFound) // deleted meanwhile
 		return
 	}
+	// Another document's duplicate finding may have named this one.
+	s.requestRecheck(r.Context(), docID, recheckDeleted)
 	// The patient's or the case's summary still shows the document's
 	// values: rebuild it if they have one. The deletion stands if that
 	// fails.
@@ -981,6 +984,27 @@ func (s *Server) documentEvent(r *http.Request, action string, doc *db.Document)
 // acts on any document ID it is given, so callers load the document first (loadDocument).
 func (s *Server) requestInsight(ctx context.Context, docID string) error {
 	return s.callInsightsService(ctx, "/internal/generate-insights", map[string]string{"document_id": docID})
+}
+
+// Why a document is re-checked (the AI service's /internal/recheck).
+const (
+	recheckCorrected = "corrected"
+	recheckFiled     = "filed"
+	recheckDeleted   = "deleted"
+	recheckDetails   = "details"
+)
+
+// requestRecheck asks the AI service to re-check, without a model, the
+// checks of a document that depend on more than the document (the
+// duplicate check across the organisation's invoices, the patient-match
+// check against its folder) after reason changed their inputs. The change
+// that asked stands if the request fails: it is logged, never answered.
+func (s *Server) requestRecheck(ctx context.Context, docID, reason string) {
+	err := s.callInsightsService(ctx, "/internal/recheck",
+		map[string]string{"document_id": docID, "reason": reason})
+	if err != nil && !errors.Is(err, errInsightsNotFound) {
+		log.Printf("could not queue a re-check of document %s: %v", docID, err)
+	}
 }
 
 // writeInsightsError answers a request whose AI service call failed: 404

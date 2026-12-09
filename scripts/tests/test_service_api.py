@@ -181,3 +181,42 @@ def test_a_filing_key_needs_a_known_domain_and_the_token(client):
     )
     body["domain"] = "medical"
     assert client.post("/internal/match-key", json=body).status_code == 401
+
+
+class _Conn:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+@pytest.mark.parametrize("result, code", [("queued", 200), ("no_such_document", 404)])
+def test_a_re_check_is_queued_with_its_reason_and_trace(
+    client, monkeypatch, result, code
+):
+    asked = []
+
+    def enqueue(conn, document_id, reason, traceparent=None):
+        asked.append((document_id, reason, traceparent))
+        return result
+
+    monkeypatch.setattr(service.document_jobs, "connect", _Conn)
+    monkeypatch.setattr(service.document_jobs, "enqueue_recheck", enqueue)
+    trace = "00-" + "a" * 32 + "-" + "b" * 16 + "-01"
+    response = client.post(
+        "/internal/recheck",
+        json={"document_id": "doc-1", "reason": "corrected"},
+        headers={"X-Internal-Token": TOKEN, "traceparent": trace},
+    )
+    assert response.status_code == code
+    assert asked == [("doc-1", "corrected", trace)]
+
+
+def test_a_re_check_needs_a_known_reason_and_the_token(client, monkeypatch):
+    monkeypatch.setattr(service.document_jobs, "enqueue_recheck", None)
+    body = {"document_id": "doc-1", "reason": "because"}
+    ok = {"X-Internal-Token": TOKEN}
+    assert client.post("/internal/recheck", json=body, headers=ok).status_code == 422
+    body["reason"] = "deleted"
+    assert client.post("/internal/recheck", json=body).status_code == 401

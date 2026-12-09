@@ -1273,6 +1273,29 @@ func (ai *fakeAI) received() []aiCall {
 	return append([]aiCall(nil), ai.calls...)
 }
 
+// work is the calls to every route but the re-check queue, which a change
+// asks for beside whatever else it does (requestRecheck).
+func (ai *fakeAI) work() []aiCall {
+	var out []aiCall
+	for _, c := range ai.received() {
+		if c.Path != "/internal/recheck" {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// rechecks is the re-checks asked for: "document reason" each, in order.
+func (ai *fakeAI) rechecks() []string {
+	var out []string
+	for _, c := range ai.received() {
+		if c.Path == "/internal/recheck" {
+			out = append(out, c.Body["document_id"]+" "+c.Body["reason"])
+		}
+	}
+	return out
+}
+
 // testEnv is a Server wired to a fake store, a fake AI service, a
 // temporary uploads directory and a clock the test moves.
 type testEnv struct {

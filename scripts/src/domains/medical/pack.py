@@ -56,6 +56,7 @@ class MedicalPack:
     other_type = DocumentType.OTHER
     routing_examples = ROUTING_DIR
     filing = FILING
+    context_checks = signals.CONTEXT
     prompt_files = {
         "classify_document": PROMPT_DIR / "classify_document.txt",
         "parse_lab_report": PROMPT_DIR / "parse_lab_report.txt",
