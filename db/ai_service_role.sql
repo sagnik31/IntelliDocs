@@ -46,10 +46,14 @@
 --                      counts its audit row needs); never adds one
 --   chat_model_calls   adds and reads them (no deletes: rows go with their
 --                      question, through ON DELETE CASCADE)
+--   decisions          adds and reads them (routing and filing decisions;
+--                      append-only, so never changes or deletes one)
+--   audit_events       adds a row for each decision a rule or model made;
+--                      never reads, changes or deletes one
 --   langgraph schema   creates and migrates its checkpoint tables, and reads,
 --                      writes and deletes checkpoints
--- Nothing on organizations, sessions, one_time_tokens, audit_events or
--- record_reviews.
+-- Nothing on organizations, sessions, one_time_tokens or record_reviews,
+-- and only INSERT on audit_events.
 -- Keep this list in step with the service's queries; tests/test_ai_service_role.py
 -- runs the service's database work as this role.
 
@@ -95,6 +99,8 @@ GRANT UPDATE (status, answer, citations, progress, left_out, documents_read, too
     ON chat_turns TO intellidocs_ai;
 GRANT SELECT, INSERT ON chat_model_calls TO intellidocs_ai;
 GRANT INSERT ON audit_samples TO intellidocs_ai;
+GRANT SELECT, INSERT ON decisions TO intellidocs_ai;
+GRANT INSERT ON audit_events TO intellidocs_ai;
 GRANT SELECT ON review_signal_precision, audit_sample_outcomes TO intellidocs_ai;
 
 GRANT SELECT

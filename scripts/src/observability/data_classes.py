@@ -187,6 +187,14 @@ COLUMNS: dict[str, dict[str, str]] = {
         ),
     },  # fmt: skip
     "prompts": _cols(SAFE, "hash name text first_used_at"),
+    # Routing and filing decisions: ids, outcomes and evidence that holds
+    # rule names, scores, digests, hashes and page-and-line citations,
+    # never a value or a name (observability/decisions.py).
+    "decisions": _cols(
+        SAFE,
+        "id document_id kind outcome target_id decided_by evidence run_id"
+        " step_id actor_id supersedes created_at",
+    ),
 }
 
 # Schemas classed as a whole: LangGraph's checkpoint tables hold the graph's

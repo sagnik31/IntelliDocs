@@ -117,6 +117,25 @@ def test_the_role_adds_an_audit_sample_and_reads_the_review_counts(
     as_role.execute("SELECT * FROM audit_sample_outcomes").fetchall()
 
 
+def test_the_role_records_a_decision_and_its_audit_row(db, as_role):
+    from observability.decisions import Decision, Evidence, record_decision
+
+    doc = add_document(db)
+    decision = Decision(
+        document_id=doc,
+        kind="route",
+        outcome="other",
+        decided_by="rule",
+        evidence=Evidence(rules=("core.no_rule",)),
+    )
+    record_decision(as_role, decision)
+    with db.cursor() as cur:
+        cur.execute("SELECT count(*) FROM decisions WHERE document_id = %s", (doc,))
+        assert cur.fetchone() == (1,)
+        cur.execute("SELECT action FROM audit_events WHERE target_id = %s", (str(doc),))
+        assert cur.fetchall() == [("document_routed",)]
+
+
 def test_the_patient_summary_runs_as_the_role(db, as_role, model_client):
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
@@ -188,6 +207,10 @@ def test_the_checkpoint_setup_runs_as_the_role(as_role, role):
         "UPDATE chat_turns SET delivered_at = now()",
         "DELETE FROM chat_turns",
         "DELETE FROM chat_model_calls",
+        "UPDATE decisions SET outcome = 'mixed'",
+        "DELETE FROM decisions",
+        "UPDATE audit_events SET action = 'x'",
+        "DELETE FROM audit_events",
     ],
 )
 def test_what_the_service_has_no_business_with_is_refused(db, as_role, statement):

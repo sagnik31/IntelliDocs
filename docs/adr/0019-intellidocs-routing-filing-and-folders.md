@@ -1,6 +1,6 @@
 # 0019. IntelliDocs: documents are routed by rules, filed into folders by name, and asked about by folder
 
-- **Status:** Accepted, 2026-12-09, by the owner. Not built yet. It supersedes in part [0005](0005-local-models-with-fallback.md), [0010](0010-staff-access-and-security.md), [0011](0011-clinician-review.md), [0014](0014-desktop-release.md), [0015](0015-patient-records-on-the-desktop.md), [0017](0017-questions-on-a-patients-records.md) and [0018](0018-domain-packs.md); each names the part below.
+- **Status:** Accepted, 2026-12-09, by the owner. Being built: the decision trail is in (`decisions`, `observability/decisions.py`). It supersedes in part [0005](0005-local-models-with-fallback.md), [0010](0010-staff-access-and-security.md), [0011](0011-clinician-review.md), [0014](0014-desktop-release.md), [0015](0015-patient-records-on-the-desktop.md), [0017](0017-questions-on-a-patients-records.md) and [0018](0018-domain-packs.md); each names the part below.
 
 ## Context
 
