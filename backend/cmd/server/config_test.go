@@ -139,3 +139,29 @@ func TestDesktopModeNeedsItsOwnerAndHosts(t *testing.T) {
 		t.Errorf("an unknown mode: %v", err)
 	}
 }
+
+func TestTheSpanFileAndTheOTLPEndpoint(t *testing.T) {
+	base := map[string]string{"DATABASE_URL": "postgres://x", "INTERNAL_API_TOKEN": goodToken}
+	with := func(extra map[string]string) (config, error) {
+		env := map[string]string{}
+		for k, v := range base {
+			env[k] = v
+		}
+		for k, v := range extra {
+			env[k] = v
+		}
+		return loadConfig(envOf(env))
+	}
+	c, err := with(nil)
+	if err != nil || c.spansFile != filepath.Join("logs", "spans-api.jsonl") || c.otlpEndpoint != "" {
+		t.Errorf("defaults = %q %q, %v", c.spansFile, c.otlpEndpoint, err)
+	}
+	if c, err := with(map[string]string{"INTELLIDOCS_OTLP_ENDPOINT": "http://127.0.0.1:4318/v1/traces"}); err != nil ||
+		c.otlpEndpoint == "" {
+		t.Errorf("loopback endpoint = %q, %v", c.otlpEndpoint, err)
+	}
+	_, err = with(map[string]string{"INTELLIDOCS_OTLP_ENDPOINT": "https://collector.example.com/v1/traces"})
+	if err == nil || !strings.Contains(err.Error(), "this machine") {
+		t.Errorf("remote endpoint: err = %v", err)
+	}
+}

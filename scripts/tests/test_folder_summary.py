@@ -323,7 +323,7 @@ def test_deleting_a_document_or_the_folder_clears_its_summary(db, model_client):
 def test_a_case_summary_request_is_queued_behind_a_live_run(db, monkeypatch):
     monkeypatch.setattr(service, "INTERNAL_API_TOKEN", TOKEN)
     started = []
-    monkeypatch.setattr(service, "run_summary", lambda o, i, c: started.append(i))
+    monkeypatch.setattr(service, "run_summary", lambda o, i, c, **kw: started.append(i))
     folder = add_case(db)
     client = TestClient(service.app)
     headers = {"X-Internal-Token": TOKEN}

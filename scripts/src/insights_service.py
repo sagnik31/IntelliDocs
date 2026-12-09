@@ -56,7 +56,7 @@ import replays
 import settings
 from document_jobs import LostClaim
 from observability import configure_logging
-from observability import tracecontext
+from observability import export, tracecontext
 from observability.redact import redact
 from pipeline import checkpoints
 from pydantic import ValidationError
@@ -103,6 +103,9 @@ async def lifespan(app: FastAPI):
     # (docs/adr/0014-desktop-release.md).
     llm.require_desktop_local()
     configure_logging(log_file=config.LOG_FILE)
+    # Spans go beside the log file, and to a collector only on this machine:
+    # another endpoint stops the service here (observability/export.py).
+    spans = export.configure(log_file=config.LOG_FILE)
     logger.info("service started", extra=_obs("service_started"))
     worker = None
     queue = None
@@ -123,6 +126,8 @@ async def lifespan(app: FastAPI):
     finally:
         if worker is not None:
             worker.stop(timeout=5)
+        spans.close()
+        export.set_exporter(None)
 
 
 # No /docs, /redoc or /openapi.json: the service is internal, and its
@@ -522,6 +527,7 @@ def chat_endpoint(
 def generate_summary_endpoint(
     req: GenerateSummaryRequest,
     background_tasks: BackgroundTasks,
+    traceparent: str | None = Depends(incoming_trace),
 ):
     """
     Queue the summary of one case (a patient, a folder) across its processed
@@ -541,7 +547,9 @@ def generate_summary_endpoint(
     )
     claim = claim_summary(owner, req.owner_id)
     if claim is not None:
-        background_tasks.add_task(run_summary, owner, req.owner_id, claim)
+        background_tasks.add_task(
+            run_summary, owner, req.owner_id, claim, traceparent=traceparent
+        )
     # "queued": a live run holds the summary and will build it once more
     # when it ends (claim_summary).
     return {"status": "accepted" if claim is not None else "queued"}
@@ -878,7 +886,13 @@ def _next_claim(row) -> datetime | None:
     return row[1] if row is not None and row[0] == "processing" else None
 
 
-def run_summary(owner: SummaryOwner, owner_id: str, claim: datetime) -> None:
+def run_summary(
+    owner: SummaryOwner,
+    owner_id: str,
+    claim: datetime,
+    *,
+    traceparent: str | None = None,
+) -> None:
     """
     Background job: the summary of one case, built by its pack
     from the records of its processed documents. Only the overview is
@@ -888,14 +902,32 @@ def run_summary(owner: SummaryOwner, owner_id: str, claim: datetime) -> None:
     claim over by the time this one ends, it writes nothing and logs
     summary_claim_lost. If a request came in while it ran, it builds the
     summary again (a request can't wait for it, so this run serves it).
+    Each build is exported as a span of the request's trace (`traceparent`,
+    carried here explicitly: this runs on another thread).
     """
-    next_claim = _build_summary(owner, owner_id, claim)
+
+    def build(claim):
+        started, status = datetime.now(timezone.utc), "failed"
+        try:
+            following = _build_summary(owner, owner_id, claim)
+            status = "ok"
+            return following
+        finally:
+            export.export_summary(
+                traceparent,
+                pack=owner.domain,
+                start=started,
+                end=datetime.now(timezone.utc),
+                status=status,
+            )
+
+    next_claim = build(claim)
     while next_claim is not None:
         logger.info(
             f"{owner.label} built again: a request came in during the run",
             extra=_obs("summary_rebuild", **{owner.key: owner_id}),
         )
-        next_claim = _build_summary(owner, owner_id, next_claim)
+        next_claim = build(next_claim)
 
 
 def _build_summary(

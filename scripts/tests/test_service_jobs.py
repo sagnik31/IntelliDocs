@@ -95,7 +95,7 @@ def client(monkeypatch):
 def summary_jobs(monkeypatch):
     jobs = []
     monkeypatch.setattr(
-        service, "run_summary", lambda owner, user, claim: jobs.append(user)
+        service, "run_summary", lambda owner, user, claim, **kw: jobs.append(user)
     )
     return jobs
 

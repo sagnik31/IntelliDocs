@@ -399,6 +399,7 @@ func (l *Launcher) startAPI() error {
 		"INTELLIDOCS_DESKTOP_OWNER": l.secrets.OwnerEmail,
 		"INTELLIDOCS_DATA_DIR":      L.DataDir,
 		"INTELLIDOCS_CODE_VERSION":  l.o.Version,
+		"INTELLIDOCS_SPANS_FILE":    L.Log("spans-api.jsonl"),
 	})
 	_, err := l.startChild("api", Cmd{Path: L.APIExe(), Env: env, Dir: L.DataDir},
 		fmt.Sprintf("http://127.0.0.1:%d/api/healthz", port), func(p Process) { l.api = p })

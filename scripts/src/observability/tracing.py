@@ -39,7 +39,7 @@ from psycopg.types.json import Jsonb
 
 import settings
 
-from observability import context, model_calls, versions
+from observability import context, export, model_calls, versions
 from observability.redact import redact, redact_finding
 from observability.jsonable import jsonable
 from record.common import Provenance
@@ -344,6 +344,14 @@ class Run:
         self.model_totals = totals
         self.ended = True
         self.end_state = end_state
+        if export.exporter() is not None:
+            # The run's span tree, read from its rows and queued for export;
+            # never fails the run (observability/export.py).
+            try:
+                with self._tx() as cur:
+                    export.export_run(cur, self.id)
+            except Exception:
+                pass
         level = logging.ERROR if end_state == "failed" else logging.INFO
         logger.log(
             level,

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from psycopg.types.json import Jsonb
 
 from chat import engine
+from observability import export
 
 logger = logging.getLogger("chat")
 
@@ -224,6 +225,11 @@ def run_turn(
             chat=chat,
         )
         written = finish(conn, turn_id, outcome, scope.left_out)
+        if export.exporter() is not None:
+            # The question's spans, queued for export (observability/export.py).
+            with conn.cursor() as cur:
+                export.export_chat(cur, turn_id)
+            conn.commit()
         logger.info(
             "chat question ended",
             extra={

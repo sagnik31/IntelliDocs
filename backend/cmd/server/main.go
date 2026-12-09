@@ -14,7 +14,25 @@ import (
 	"backend/internal/auth"
 	appdb "backend/internal/db"
 	"backend/internal/httpapi"
+	"backend/internal/trace"
 )
+
+// spanExporter is the API's span queue over the span file (unless "off")
+// and the OTLP endpoint (when set). See docs/adr/0006-durable-traceable-runs.md.
+func spanExporter(cfg config) (*trace.Queue, error) {
+	var sinks []trace.Sink
+	if cfg.spansFile != "" && cfg.spansFile != "off" {
+		sinks = append(sinks, &trace.FileSink{Path: cfg.spansFile, Service: trace.ServiceName})
+	}
+	if cfg.otlpEndpoint != "" {
+		h, err := trace.NewHTTPSink(cfg.otlpEndpoint, trace.ServiceName)
+		if err != nil {
+			return nil, err
+		}
+		sinks = append(sinks, h)
+	}
+	return trace.NewQueue(trace.DefaultQueue, sinks...), nil
+}
 
 func main() {
 	cfg, err := loadConfig(os.Getenv)
@@ -45,6 +63,12 @@ func main() {
 		log.Fatalf("password hasher: %v", err)
 	}
 
+	spans, err := spanExporter(cfg)
+	if err != nil {
+		log.Fatalf("spans: %v", err)
+	}
+	defer spans.Close()
+
 	api := httpapi.NewServer(store, httpapi.Config{
 		UploadsDir:     cfg.uploadsDir,
 		InsightsURL:    cfg.insightsURL,
@@ -63,6 +87,7 @@ func main() {
 		DesktopOwner:       cfg.desktopOwner,
 		DataDir:            cfg.dataDir,
 		Version:            cfg.version,
+		SpanExporter:       spans,
 	})
 
 	api.PurgeExpiredSessions(ctx)
