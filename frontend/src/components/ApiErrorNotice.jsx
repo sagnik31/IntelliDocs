@@ -15,11 +15,11 @@ function ApiErrorNotice({ error, backTo, backLabel = "Back to patients" }) {
         ? error.message || "Your account isn't allowed to do this."
         : "There is nothing here, or your account can't see it.";
     return (
-      <div className="mb-4 bg-slate-50 border border-slate-200 rounded-md p-4 text-sm">
-        <p className="font-semibold text-slate-800">{title}</p>
-        <p className="text-slate-600 mt-1">{text}</p>
+      <div className="mb-4 bg-subtle border border-line rounded-md p-4 text-sm">
+        <p className="font-semibold text-fg">{title}</p>
+        <p className="text-muted mt-1">{text}</p>
         {backTo && (
-          <Link to={backTo} className="inline-block mt-2 text-blue-600 hover:underline font-medium">
+          <Link to={backTo} className="inline-block mt-2 text-link hover:underline font-medium">
             {backLabel}
           </Link>
         )}
@@ -27,7 +27,7 @@ function ApiErrorNotice({ error, backTo, backLabel = "Back to patients" }) {
     );
   }
   return (
-    <div className="mb-4 bg-red-50 border border-red-100 rounded-md p-3 text-sm text-red-600">
+    <div className="mb-4 bg-danger-soft border border-danger-line rounded-md p-3 text-sm text-danger">
       {error.message || "Something went wrong."}
     </div>
   );

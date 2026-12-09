@@ -14,12 +14,12 @@ function OriginalFile({ documentId, isPdf, page }) {
   return (
     <section className="mb-3">
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-sm font-semibold text-slate-700">
+        <h3 className="text-sm font-semibold text-fg">
           Original upload{isPdf && page ? `, page ${page}` : ""}
         </h3>
         {/* The app's own window has no tabs: the file is already shown here. */}
         {!appWindow(window) && (
-          <a href={url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">
+          <a href={url} target="_blank" rel="noreferrer" className="text-xs text-link hover:underline">
             Open in a new tab
           </a>
         )}
@@ -30,10 +30,10 @@ function OriginalFile({ documentId, isPdf, page }) {
           key={url}
           src={url}
           title="Original upload"
-          className="w-full h-[32rem] border border-slate-200 rounded-md bg-white"
+          className="w-full h-[32rem] border border-line rounded-md bg-surface"
         />
       ) : (
-        <img src={url} alt="The original upload" className="w-full border border-slate-200 rounded-md bg-white" />
+        <img src={url} alt="The original upload" className="w-full border border-line rounded-md bg-surface" />
       )}
     </section>
   );

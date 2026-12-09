@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 
 const inputClass =
-  "w-full border rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300";
+  "w-full border rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-focus";
 
 // A patient's details. Only the name is required. The MRN (the hospital's
 // patient ID) is optional: when there is one, the pipeline checks the ID
@@ -55,23 +55,23 @@ function PatientForm({ initial = {}, submitLabel, onSubmit, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       <label className="block">
-        <span className="block text-slate-700 mb-1">MRN (hospital patient ID, if there is one)</span>
+        <span className="block text-fg mb-1">MRN (hospital patient ID, if there is one)</span>
         <input value={mrn} onChange={(e) => setMrn(e.target.value)} maxLength={64} className={inputClass} />
       </label>
       <label className="block">
-        <span className="block text-slate-700 mb-1">Full name</span>
+        <span className="block text-fg mb-1">Full name</span>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required className={inputClass} />
       </label>
       <label className="block">
-        <span className="block text-slate-700 mb-1">Date of birth</span>
+        <span className="block text-fg mb-1">Date of birth</span>
         <input type="date" value={born} onChange={(e) => setBorn(e.target.value)} className={inputClass} />
       </label>
       <label className="block">
-        <span className="block text-slate-700 mb-1">Age in years (if no date of birth)</span>
+        <span className="block text-fg mb-1">Age in years (if no date of birth)</span>
         <input type="number" min={0} max={130} value={age} onChange={(e) => setAge(e.target.value)} className={inputClass} />
       </label>
       <label className="block">
-        <span className="block text-slate-700 mb-1">Sex</span>
+        <span className="block text-fg mb-1">Sex</span>
         <select value={sex} onChange={(e) => setSex(e.target.value)} className={inputClass}>
           <option value="">Not recorded</option>
           <option value="F">Female</option>
@@ -80,15 +80,15 @@ function PatientForm({ initial = {}, submitLabel, onSubmit, onCancel }) {
         </select>
       </label>
       <div className="sm:col-span-2 flex items-center gap-3">
-        <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-md bg-slate-900 text-white disabled:opacity-60">
+        <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-md bg-primary text-on-primary disabled:opacity-60">
           {saving ? "Saving..." : submitLabel}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="text-slate-600 hover:underline">
+          <button type="button" onClick={onCancel} className="text-muted hover:underline">
             Cancel
           </button>
         )}
-        {error && <span className="text-red-600">{error}</span>}
+        {error && <span className="text-danger">{error}</span>}
       </div>
     </form>
   );

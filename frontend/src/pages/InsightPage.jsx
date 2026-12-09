@@ -318,7 +318,7 @@ function InsightPage() {
         type="button"
         onClick={handleSignOff}
         disabled={busy}
-        className="rounded px-3 py-1 border font-medium bg-white text-emerald-700 border-emerald-300 disabled:opacity-50"
+        className="rounded px-3 py-1 border font-medium bg-surface text-success border-success-line disabled:opacity-50"
       >
         Sign off as verified
       </button>
@@ -326,24 +326,24 @@ function InsightPage() {
   );
 
   return (
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
       <div className="flex items-start justify-between gap-4 mb-2">
         <h1 className="text-xl font-semibold">{doc?.original_name || "Document"}</h1>
         {processed && record && <PrintButton load={() => fetchDocumentPrint(id)} title="Document" />}
       </div>
-      <p className="text-sm text-slate-600 mb-4">
+      <p className="text-sm text-muted mb-4">
         {doc?.uploaded_by_name && <>Uploaded by {doc.uploaded_by_name} · </>}
         Document ID: <span className="font-mono">{id}</span>
       </p>
 
       {loading && (
-        <p className="text-sm text-slate-600">Checking for insights…</p>
+        <p className="text-sm text-muted">Checking for insights…</p>
       )}
 
       <ApiErrorNotice error={error} />
 
       {!loading && !error && status === "needs_review" && (
-        <div className="mb-4 text-sm bg-amber-50 border border-amber-100 rounded-md px-3 py-2 text-amber-800">
+        <div className="mb-4 text-sm bg-warning-soft border border-warning-line rounded-md px-3 py-2 text-warning">
           Some values in this document were flagged for review by {reviewer}.
           Check them against the source document before relying on them.
           {record && list && <> {flaggedCount(record)} still await review.</>}
@@ -359,7 +359,7 @@ function InsightPage() {
       )}
 
       {!loading && !error && status === "checks_passed" && (
-        <div className="mb-4 text-sm bg-sky-50 border border-sky-100 rounded-md px-3 py-2 text-sky-800">
+        <div className="mb-4 text-sm bg-info-soft border border-info-line rounded-md px-3 py-2 text-info">
           Every value in this document passed its checks, and it needs no sign-off, but no person has read
           it: the models have not yet passed the safety gate, and the first evaluations found wrong values
           that passed every check. Read it against the source document before relying on it.
@@ -376,13 +376,13 @@ function InsightPage() {
             onClick={() => setReviewing((r) => !r)}
             aria-pressed={reviewing}
             className={`rounded px-3 py-1 border font-medium ${
-              reviewing ? "bg-blue-600 text-white border-blue-600" : "bg-white text-blue-700 border-blue-300"
+              reviewing ? "bg-primary text-on-primary border-primary" : "bg-surface text-link border-info-line"
             }`}
           >
             {reviewing ? "Done reviewing" : "Review this document"}
           </button>
           {reviewing && (
-            <span className="text-slate-600">
+            <span className="text-muted">
               Confirm each value that matches the original, or correct it. What was read is kept beside
               every correction.
             </span>
@@ -392,7 +392,7 @@ function InsightPage() {
               type="button"
               onClick={handleFinishAudit}
               disabled={auditLeft > 0 || busy}
-              className="rounded px-3 py-1 border font-medium bg-white text-emerald-700 border-emerald-300 disabled:opacity-50"
+              className="rounded px-3 py-1 border font-medium bg-surface text-success border-success-line disabled:opacity-50"
             >
               Finish audit
             </button>
@@ -401,7 +401,7 @@ function InsightPage() {
       )}
 
       {auditing && (
-        <p className="mb-4 text-sm bg-sky-50 border border-sky-100 rounded-md px-3 py-2 text-sky-800">
+        <p className="mb-4 text-sm bg-info-soft border border-info-line rounded-md px-3 py-2 text-info">
           This document passed every check and is an audit sample: a share of such runs is set aside, by a
           fixed rule on the run, to measure what the checks let through. Check every value against the original:
           confirm each one that matches and correct any that are wrong. The audit can be finished once every
@@ -410,7 +410,7 @@ function InsightPage() {
         </p>
       )}
       {auditDone && (
-        <p className="mb-4 text-sm bg-emerald-50 border border-emerald-100 rounded-md px-3 py-2 text-emerald-800">
+        <p className="mb-4 text-sm bg-success-soft border border-success-line rounded-md px-3 py-2 text-success">
           Audit finished. The document is verified and has left the review queue.
         </p>
       )}
@@ -418,20 +418,20 @@ function InsightPage() {
 
       {!loading && !error && processed && (
         <div className="mb-4">
-          <h2 className="text-sm font-semibold text-slate-700 mb-2">
+          <h2 className="text-sm font-semibold text-fg mb-2">
             Insight
           </h2>
           {notice.showHtml ? (
-            <div className="bg-slate-50 border border-slate-200 rounded-md">
+            <div className="bg-subtle border border-line rounded-md">
               <HtmlFrame html={insight} title="Document insight" />
             </div>
           ) : (
-            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-md px-3 py-2">
+            <p className="text-sm text-warning bg-warning-soft border border-warning-line rounded-md px-3 py-2">
               {notice.text}
               {notice.retry && (
                 <>
                   {" "}
-                  <button type="button" onClick={reloadInsight} className="text-blue-600 hover:underline font-medium">
+                  <button type="button" onClick={reloadInsight} className="text-link hover:underline font-medium">
                     Load it again
                   </button>
                 </>
@@ -446,7 +446,7 @@ function InsightPage() {
               type="button"
               onClick={handleReprocess}
               disabled={busy || (!record && !recordError && !noRecord)}
-              className="mt-2 text-sm text-blue-600 hover:underline font-medium disabled:opacity-50"
+              className="mt-2 text-sm text-link hover:underline font-medium disabled:opacity-50"
             >
               Reprocess
             </button>
@@ -460,7 +460,7 @@ function InsightPage() {
             type="button"
             onClick={() => setShowOriginal((v) => !v)}
             aria-pressed={showOriginal}
-            className="text-sm text-blue-600 hover:underline"
+            className="text-sm text-link hover:underline"
           >
             {showOriginal ? "Hide the original" : "Show the original upload"}
           </button>
@@ -471,13 +471,13 @@ function InsightPage() {
       {!loading && !error && processed && list && (
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold text-slate-700">Values and where they are printed</h2>
+            <h2 className="text-sm font-semibold text-fg">Values and where they are printed</h2>
             {!reviewing && (
               <button
                 type="button"
                 onClick={() => setShowOriginal((v) => !v)}
                 aria-pressed={showOriginal}
-                className="text-sm text-blue-600 hover:underline"
+                className="text-sm text-link hover:underline"
               >
                 {showOriginal ? "Hide the original" : "Show the original upload"}
               </button>
@@ -485,18 +485,18 @@ function InsightPage() {
           </div>
           <ApiErrorNotice error={recordError} />
           {recordError && refreshing && (
-            <p className="mb-2 text-sm text-amber-800">
+            <p className="mb-2 text-sm text-warning">
               The review was saved, but these values are from before it.{" "}
               <button
                 type="button"
                 onClick={() => setReviewed((n) => n + 1)}
-                className="text-blue-600 hover:underline font-medium"
+                className="text-link hover:underline font-medium"
               >
                 Load the values again
               </button>
             </p>
           )}
-          {!record && !recordError && !noRecord && <p className="text-sm text-slate-600">Loading the record…</p>}
+          {!record && !recordError && !noRecord && <p className="text-sm text-muted">Loading the record…</p>}
           {record && (
             // Keyed by the link, so following another source link to this
             // page selects its lines.
@@ -518,11 +518,11 @@ function InsightPage() {
       )}
 
       {!loading && !error && status === "failed" && (
-        <div className="mb-4 text-sm bg-red-50 border border-red-100 rounded-md px-3 py-2 text-red-700">
+        <div className="mb-4 text-sm bg-danger-soft border border-danger-line rounded-md px-3 py-2 text-danger">
           <p>Insight generation failed: {failure}</p>
           <button
             onClick={handleRetry}
-            className="mt-1 text-blue-600 hover:underline font-medium"
+            className="mt-1 text-link hover:underline font-medium"
           >
             Retry
           </button>
@@ -530,7 +530,7 @@ function InsightPage() {
       )}
 
       {!loading && !error && status === "generating" && (
-        <div className="mb-4 text-sm bg-yellow-50 border border-yellow-100 rounded-md px-3 py-2 text-yellow-800">
+        <div className="mb-4 text-sm bg-warning-soft border border-warning-line rounded-md px-3 py-2 text-warning">
           This document is being processed. The page updates by itself when the
           insight is ready; on a CPU this can take a few minutes per page.
         </div>
@@ -550,7 +550,7 @@ function InsightPage() {
       )}
 
       <div className="mt-4">
-        <Link to={ownerLink(doc).to} className="text-blue-600 hover:underline text-sm font-medium">
+        <Link to={ownerLink(doc).to} className="text-link hover:underline text-sm font-medium">
           {ownerLink(doc).label}
         </Link>
       </div>

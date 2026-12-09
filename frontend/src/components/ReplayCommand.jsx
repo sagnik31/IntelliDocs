@@ -67,17 +67,17 @@ function ReplayResult({ documentId, stepId }) {
         type="button"
         onClick={replay}
         disabled={busy || going}
-        className="px-2 py-0.5 rounded bg-slate-800 text-white disabled:opacity-60"
+        className="px-2 py-0.5 rounded bg-primary text-on-primary disabled:opacity-60"
       >
         {result ? "Replay again" : "Replay"}
       </button>
-      {line && <span className="ml-2 text-slate-600">{line}</span>}
+      {line && <span className="ml-2 text-muted">{line}</span>}
       <ApiErrorNotice error={error} />
       {result && (
         <span className="block mt-1">
-          <span className="block text-slate-700">{replayResultLine(result)}</span>
+          <span className="block text-fg">{replayResultLine(result)}</span>
           {!result.same && (
-            <pre className="mt-1 max-h-80 overflow-auto bg-slate-50 border rounded p-2 whitespace-pre-wrap">
+            <pre className="mt-1 max-h-80 overflow-auto bg-subtle border rounded p-2 whitespace-pre-wrap">
               {(result.diff || []).join("\n")}
             </pre>
           )}
@@ -92,7 +92,7 @@ function ReplayCommand({ step, documentId }) {
 
   if (!step.replay_command) {
     return (
-      <span className="text-slate-400" title={notReplayableReason(step)}>
+      <span className="text-faint" title={notReplayableReason(step)}>
         not replayable
       </span>
     );
@@ -111,8 +111,8 @@ function ReplayCommand({ step, documentId }) {
   return (
     <>
       <span className="inline-flex items-center gap-1">
-        <code className="font-mono bg-slate-100 px-1 rounded select-all break-all">{step.replay_command}</code>
-        <button type="button" onClick={copy} className="text-blue-600 hover:underline whitespace-nowrap">
+        <code className="font-mono bg-sunken px-1 rounded select-all break-all">{step.replay_command}</code>
+        <button type="button" onClick={copy} className="text-link hover:underline whitespace-nowrap">
           {copied ? "Copied" : "Copy"}
         </button>
       </span>

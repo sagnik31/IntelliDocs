@@ -52,12 +52,12 @@ function ExportButton({ owner }) {
           setError(null);
           setOpen(true);
         }}
-        className="text-sm text-blue-600 hover:underline"
+        className="text-sm text-link hover:underline"
       >
         Export
       </button>
       {saved && !open && (
-        <span role="status" className={`text-sm ${saved === "Export saved." ? "text-green-700" : "text-amber-700"}`}>
+        <span role="status" className={`text-sm ${saved === "Export saved." ? "text-success" : "text-warning"}`}>
           {saved}
         </span>
       )}
@@ -66,20 +66,20 @@ function ExportButton({ owner }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="export-title"
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-scrim/40 p-4"
         >
-          <div className="bg-white rounded-xl shadow-lg max-w-lg w-full p-6">
+          <div className="bg-surface rounded-lg border border-line shadow-card-pop max-w-lg w-full p-6">
             <h2 id="export-title" className="text-lg font-semibold mb-2">
               {dialog.title}
             </h2>
-            <p className="text-sm text-slate-700 mb-4">{dialog.warning}</p>
+            <p className="text-sm text-fg mb-4">{dialog.warning}</p>
             <ApiErrorNotice error={error} />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={busy}
-                className="px-3 py-1.5 text-sm rounded-md border bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="px-3 py-1.5 text-sm rounded-md border bg-surface text-fg hover:bg-subtle disabled:opacity-60"
               >
                 Cancel
               </button>
@@ -87,7 +87,7 @@ function ExportButton({ owner }) {
                 type="button"
                 onClick={save}
                 disabled={busy}
-                className="px-3 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="px-3 py-1.5 text-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60"
               >
                 {busy ? "Preparing the export..." : "Choose where to save"}
               </button>

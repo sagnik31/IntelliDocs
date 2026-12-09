@@ -69,17 +69,17 @@ function SetPasswordForm({ token }) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow p-6 max-w-md">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6 max-w-md">
       <h1 className="text-xl font-semibold mb-2">Set your password</h1>
 
       {linkError && (
-        <div role="alert" className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
+        <div role="alert" className="text-sm text-danger bg-danger-soft border border-danger-line rounded-md px-3 py-2">
           {linkError} Ask your administrator for a new link.
         </div>
       )}
 
       {done && (
-        <div className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-3 py-2">
+        <div className="text-sm text-success bg-success-soft border border-success-line rounded-md px-3 py-2">
           Your password is set.{" "}
           <Link to="/login" className="font-medium underline">
             Log in
@@ -89,12 +89,12 @@ function SetPasswordForm({ token }) {
 
       {info && !done && (
         <>
-          <p className="text-sm text-slate-600 mb-4">
+          <p className="text-sm text-muted mb-4">
             {info.full_name} ({info.email}), {info.org}. Use at least {MIN_LENGTH} characters;
             a few unrelated words work well.
           </p>
           {error && (
-            <div role="alert" className="mb-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
+            <div role="alert" className="mb-3 text-sm text-danger bg-danger-soft border border-danger-line rounded-md px-3 py-2">
               {error}
             </div>
           )}
@@ -102,7 +102,7 @@ function SetPasswordForm({ token }) {
             {/* Lets password managers save the new password for this account. */}
             <input type="hidden" autoComplete="username" value={info.email} readOnly />
             <div>
-              <label htmlFor="new-password" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="new-password" className="block text-sm font-medium text-fg mb-1">
                 New password
               </label>
               <input
@@ -115,7 +115,7 @@ function SetPasswordForm({ token }) {
               />
             </div>
             <div>
-              <label htmlFor="confirm-password" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="confirm-password" className="block text-sm font-medium text-fg mb-1">
                 Confirm the new password
               </label>
               <input
@@ -130,7 +130,7 @@ function SetPasswordForm({ token }) {
             <button
               type="submit"
               disabled={saving}
-              className="w-full mt-2 px-4 py-2 text-sm rounded-md bg-slate-900 text-white disabled:opacity-60"
+              className="w-full mt-2 px-4 py-2 text-sm rounded-md bg-primary text-on-primary disabled:opacity-60"
             >
               {saving ? "Saving..." : "Set password"}
             </button>

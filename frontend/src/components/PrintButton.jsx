@@ -47,7 +47,7 @@ function PrintButton({ load, title, onBusyChange }) {
         type="button"
         onClick={start}
         disabled={busy}
-        className="px-3 py-1 text-sm rounded-md border bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+        className="px-3 py-1 text-sm rounded-md border bg-surface text-fg hover:bg-subtle disabled:opacity-60"
       >
         {busy ? "Preparing..." : "Print"}
       </button>

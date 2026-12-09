@@ -34,9 +34,9 @@ function RunsPage() {
   }, [load]);
 
   return (
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
       <h1 className="text-xl font-semibold mb-1">Pipeline runs</h1>
-      <p className="text-sm text-slate-600 mb-4">
+      <p className="text-sm text-muted mb-4">
         How the processing of each document went in your organisation. Which document or patient a run was for is not
         shown, nor anything a step read or wrote.
       </p>
@@ -46,7 +46,7 @@ function RunsPage() {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-slate-500 border-b">
+            <tr className="text-left text-faint border-b">
               <th className="py-2 pr-3 font-medium">Run</th>
               <th className="py-2 pr-3 font-medium">Graph</th>
               <th className="py-2 pr-3 font-medium">Models</th>
@@ -57,10 +57,10 @@ function RunsPage() {
             {runs.map((r) => (
               <tr key={r.run_id} className="border-b align-top">
                 <td className="py-1.5 pr-3">
-                  <Link to={`/admin/runs/${r.run_id}`} className="text-blue-600 hover:underline">
+                  <Link to={`/admin/runs/${r.run_id}`} className="text-link hover:underline">
                     {runLine(r)}
                   </Link>
-                  {r.has_error && <span className="ml-2 text-red-700">error</span>}
+                  {r.has_error && <span className="ml-2 text-danger">error</span>}
                 </td>
                 <td className="py-1.5 pr-3 font-mono text-xs">{r.graph_version}</td>
                 <td className="py-1.5 pr-3 text-xs">{(r.models_used || []).join(", ")}</td>
@@ -71,10 +71,10 @@ function RunsPage() {
         </table>
       </div>
 
-      {loading && <p className="text-sm text-slate-600 mt-3">Loading...</p>}
-      {!loading && runs.length === 0 && !error && <p className="text-sm text-slate-500 mt-3">No runs yet.</p>}
+      {loading && <p className="text-sm text-muted mt-3">Loading...</p>}
+      {!loading && runs.length === 0 && !error && <p className="text-sm text-faint mt-3">No runs yet.</p>}
       {!loading && next && (
-        <button type="button" onClick={() => load(next)} className="mt-4 text-sm text-blue-600 hover:underline">
+        <button type="button" onClick={() => load(next)} className="mt-4 text-sm text-link hover:underline">
           Older runs
         </button>
       )}

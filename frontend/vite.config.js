@@ -1,4 +1,6 @@
 /* eslint-env node */
+import { themeCss } from "./src/ui/tokens.js";
+
 // Vite serves the app and proxies /api to the Go server, so the browser
 // sees one origin and the HttpOnly session cookie is first-party. The
 // proxy forwards the browser's Origin header, which the API checks
@@ -39,7 +41,17 @@ export const PREVIEW_HEADERS = { ...SECURITY_HEADERS, "Content-Security-Policy":
 // The API's one frameable route: GET /documents/{id}/file.
 const FRAMEABLE = /^\/(api\/)?documents\/[0-9a-f-]+\/file(\?|#|$)/i;
 
+// The design tokens' stylesheet goes into the page's <head>, so the first
+// paint already has the theme's colours (src/ui/tokens.js).
+export const tokensPlugin = {
+  name: "intellidocs-tokens",
+  transformIndexHtml() {
+    return [{ tag: "style", attrs: { id: "tokens" }, children: themeCss(), injectTo: "head" }];
+  },
+};
+
 export default {
+  plugins: [tokensPlugin],
   server: {
     port: 5173,
     strictPort: true,

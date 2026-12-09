@@ -18,9 +18,9 @@ import {
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 
 const TONES = {
-  good: "text-emerald-700",
-  warn: "text-amber-700",
-  bad: "text-red-700",
+  good: "text-success",
+  warn: "text-warning",
+  bad: "text-danger",
 };
 
 export const NOT_A_DEVICE =
@@ -45,20 +45,20 @@ function SettingsPage() {
   }, []);
 
   return (
-    <div className="bg-white rounded-xl shadow p-6 space-y-5">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6 space-y-5">
       <h1 className="text-xl font-semibold">Settings</h1>
-      <p className="text-sm text-slate-700">{NOT_A_DEVICE}</p>
+      <p className="text-sm text-fg">{NOT_A_DEVICE}</p>
       {error && <ApiErrorNotice error={error} />}
 
       <section>
         <h2 className="text-lg font-semibold mb-2">This copy</h2>
         <dl className="text-sm grid grid-cols-[10rem_1fr] gap-y-1">
-          <dt className="text-slate-500">Version</dt>
+          <dt className="text-faint">Version</dt>
           <dd>{env?.version || "..."}</dd>
-          <dt className="text-slate-500">Data folder</dt>
+          <dt className="text-faint">Data folder</dt>
           <dd className="break-all font-mono text-xs">{env?.data_folder || "..."}</dd>
         </dl>
-        <p className="text-xs text-slate-500 mt-2">
+        <p className="text-xs text-faint mt-2">
           The data folder holds the database, the uploaded documents, the logs and the backups. Uninstalling keeps
           it unless you ask for it to be deleted.
         </p>
@@ -66,7 +66,7 @@ function SettingsPage() {
 
       <section>
         <h2 className="text-lg font-semibold mb-2">Updates</h2>
-        <p className="text-sm text-slate-700 mb-2">
+        <p className="text-sm text-fg mb-2">
           Checking asks GitHub for the latest published release of IntelliDocs; IntelliDocs goes online for nothing else, and
           only when you ask. A newer release is installed from IntelliDocs&apos;s status page: it is checked against the
           project&apos;s signature, everything is backed up first, and IntelliDocs starts again by itself.
@@ -75,12 +75,12 @@ function SettingsPage() {
           <button
             type="button"
             onClick={() => askWindowForUpdates(window)}
-            className="px-3 py-1.5 text-sm rounded-md border bg-white text-slate-700 hover:bg-slate-50"
+            className="px-3 py-1.5 text-sm rounded-md border bg-surface text-fg hover:bg-subtle"
           >
             Check for updates
           </button>
         ) : (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-faint">
             Choose Status and setup in the menu of IntelliDocs&apos;s tray icon, then Check for updates.
           </p>
         )}
@@ -88,7 +88,7 @@ function SettingsPage() {
 
       <section>
         <h2 className="text-lg font-semibold mb-2">Backups</h2>
-        <p className="text-sm text-slate-700 mb-2">
+        <p className="text-sm text-fg mb-2">
           Back up every patient and document, or restore a backup, on IntelliDocs&apos;s status page. A backup is kept in the
           data folder until you delete it; restoring one replaces everything here with the backup&apos;s, after backing up
           what is here first.
@@ -97,31 +97,31 @@ function SettingsPage() {
           <button
             type="button"
             onClick={() => askWindowForStatus(window)}
-            className="px-3 py-1.5 text-sm rounded-md border bg-white text-slate-700 hover:bg-slate-50"
+            className="px-3 py-1.5 text-sm rounded-md border bg-surface text-fg hover:bg-subtle"
           >
             Open backups
           </button>
         ) : (
-          <p className="text-sm text-slate-500">Choose Status in the menu of IntelliDocs&apos;s tray icon.</p>
+          <p className="text-sm text-faint">Choose Status in the menu of IntelliDocs&apos;s tray icon.</p>
         )}
       </section>
 
       <section>
         <h2 className="text-lg font-semibold mb-2">Models</h2>
         {models && !models.ollama_reachable && (
-          <p role="alert" className="text-sm text-red-700 mb-2">
+          <p role="alert" className="text-sm text-danger mb-2">
             Ollama is not answering, so documents can&apos;t be read. Start Ollama, or restart IntelliDocs from its tray icon.
           </p>
         )}
         {models && anyUnevaluated(models.models) && (
-          <p role="alert" className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mb-2">
+          <p role="alert" className="text-sm text-warning bg-warning-soft border border-warning-line rounded-md px-3 py-2 mb-2">
             Not the evaluated build: Ollama has a build of a model that differs from the one the evals measured. Results
             are still shown and still checked, but the published scores don&apos;t describe this build.
           </p>
         )}
         <table className="text-sm w-full">
           <thead>
-            <tr className="text-left text-slate-500">
+            <tr className="text-left text-faint">
               <th className="py-1 pr-3 font-normal">Role</th>
               <th className="py-1 pr-3 font-normal">Model</th>
               <th className="py-1 pr-3 font-normal">Installed build</th>

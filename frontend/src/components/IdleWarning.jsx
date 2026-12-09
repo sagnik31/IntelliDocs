@@ -56,18 +56,18 @@ function IdleWarning() {
     <div
       role="alertdialog"
       aria-labelledby="idle-warning-title"
-      className="fixed bottom-4 right-4 z-50 max-w-sm bg-white border border-amber-300 shadow-lg rounded-lg p-4 text-sm"
+      className="fixed bottom-4 right-4 z-50 max-w-sm bg-surface border border-warning-line shadow-pop rounded-lg p-4 text-sm"
     >
-      <p id="idle-warning-title" className="font-medium text-slate-900">
+      <p id="idle-warning-title" className="font-medium text-fg">
         You will be signed out in {formatLeft(left)}
       </p>
-      <p className="text-slate-600 mt-1">Your session ends after 30 minutes without activity.</p>
+      <p className="text-muted mt-1">Your session ends after 30 minutes without activity.</p>
       <div className="flex gap-3 mt-3">
         <button
           type="button"
           onClick={stay}
           disabled={busy}
-          className="px-3 py-1.5 rounded-md bg-slate-900 text-white disabled:opacity-60"
+          className="px-3 py-1.5 rounded-md bg-primary text-on-primary disabled:opacity-60"
         >
           Stay signed in
         </button>

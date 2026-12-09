@@ -1,8 +1,23 @@
+/* The token variables come from src/ui/tokens.js (written into the page's
+   <head> by vite.config.js). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Optional: some basic body styling */
-body {
-  @apply bg-slate-100 text-slate-900;
+@layer base {
+  body {
+    @apply bg-canvas text-fg antialiased;
+  }
+  input,
+  select,
+  textarea {
+    @apply bg-surface text-fg border-line-strong;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-focus));
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(var(--color-scrim) / 0.45);
+  }
 }

@@ -37,13 +37,13 @@ export function Status({ status, reasons, who }) {
     <div className="mt-1 text-xs">
       <span
         className={`inline-block rounded px-1.5 py-0.5 ${
-          flagged ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"
+          flagged ? "bg-warning-soft text-warning" : "bg-sunken text-muted"
         }`}
       >
         {label}
       </span>
       {reasons.length > 0 && (
-        <ul className="mt-1 list-disc list-inside text-amber-800">
+        <ul className="mt-1 list-disc list-inside text-warning">
           {reasons.map((r) => (
             <li key={r}>{r}</li>
           ))}
@@ -61,7 +61,7 @@ export function AuditMark({ audit, id }) {
   return (
     <span
       className={`mt-1 mr-1 inline-block rounded px-1.5 py-0.5 text-xs ${
-        toCheck ? "bg-sky-100 text-sky-800" : "bg-emerald-100 text-emerald-800"
+        toCheck ? "bg-info-soft text-info" : "bg-success-soft text-success"
       }`}
     >
       Audit: {mark}
@@ -77,7 +77,7 @@ export function SourceButton({ citation, selected, onSelect }) {
       aria-pressed={selected}
       title="Show these lines on the page"
       className={`shrink-0 text-xs font-mono rounded px-1.5 py-0.5 border ${
-        selected ? "bg-yellow-100 border-yellow-300" : "bg-white hover:bg-slate-50"
+        selected ? "bg-warning-soft border-warning-line" : "bg-surface hover:bg-subtle"
       }`}
     >
       {formatCitation(citation)}
@@ -91,11 +91,11 @@ export function Fields({ fields, derived }) {
     <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-xs">
       {fields.map((f) => (
         <React.Fragment key={f.label}>
-          <dt className="text-slate-500">
+          <dt className="text-faint">
             {f.label}
             {derived && <span className="ml-1 italic">(derived)</span>}
           </dt>
-          <dd className={derived ? "italic text-slate-600" : "text-slate-900"}>{f.value}</dd>
+          <dd className={derived ? "italic text-muted" : "text-fg"}>{f.value}</dd>
         </React.Fragment>
       ))}
     </dl>
@@ -148,24 +148,24 @@ function RecordView({ record, initialCitation, onReview, saving = false, sourceS
       <div className="space-y-4 min-w-0">
         {(header.length > 0 || date || onReview) && (
           <section>
-            <h3 className="text-sm font-semibold text-slate-700 mb-1">As printed on the document</h3>
-            <ul className="divide-y divide-slate-100 border border-slate-200 rounded-md">
+            <h3 className="text-sm font-semibold text-fg mb-1">As printed on the document</h3>
+            <ul className="divide-y divide-line border border-line rounded-md">
               {header.map((v) => (
                 <li
                   key={v.key}
                   className={`flex items-start justify-between gap-2 px-3 py-2 text-sm ${
-                    isSelected(v.citation) ? "bg-yellow-50" : ""
+                    isSelected(v.citation) ? "bg-warning-soft" : ""
                   }`}
                 >
                   <div className="min-w-0">
-                    <span className="text-slate-500">{v.label}: </span>
+                    <span className="text-faint">{v.label}: </span>
                     <span className="break-words">{v.text}</span>
                   </div>
                   <SourceButton citation={v.citation} selected={isSelected(v.citation)} onSelect={select} />
                 </li>
               ))}
               {date && (
-                <li className="px-3 py-2 text-sm italic text-slate-600">
+                <li className="px-3 py-2 text-sm italic text-muted">
                   {date.label} (derived): {date.value}
                 </li>
               )}
@@ -203,12 +203,12 @@ function RecordView({ record, initialCitation, onReview, saving = false, sourceS
 
         {groups.map((g) => (
           <section key={g.key}>
-            <h3 className="text-sm font-semibold text-slate-700 mb-1">{g.title}</h3>
-            <ul className="divide-y divide-slate-100 border border-slate-200 rounded-md">
+            <h3 className="text-sm font-semibold text-fg mb-1">{g.title}</h3>
+            <ul className="divide-y divide-line border border-line rounded-md">
               {g.items.map((it) => (
                 <li
                   key={it.id}
-                  className={`px-3 py-2 text-sm ${isSelected(it.citation) ? "bg-yellow-50" : ""}`}
+                  className={`px-3 py-2 text-sm ${isSelected(it.citation) ? "bg-warning-soft" : ""}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-medium break-words min-w-0">{it.title}</span>
@@ -236,7 +236,7 @@ function RecordView({ record, initialCitation, onReview, saving = false, sourceS
         ))}
 
         {header.length === 0 && groups.length === 0 && (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             No values were read from this document; its pages are shown as they were transcribed.
           </p>
         )}

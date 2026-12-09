@@ -33,14 +33,14 @@ import {
 import { statusLabel } from "../record/review.js";
 
 const LABEL_COLOURS = {
-  needs_review: "text-amber-800",
-  failed: "text-red-700",
-  checks_passed: "text-sky-800",
-  verified: "text-emerald-800",
+  needs_review: "text-warning",
+  failed: "text-danger",
+  checks_passed: "text-info",
+  verified: "text-success",
 };
 
 function chip(on) {
-  return `px-3 py-1 rounded border ${on ? "border-blue-600 bg-blue-50" : "border-slate-300"}`;
+  return `px-3 py-1 rounded border ${on ? "border-primary bg-info-soft" : "border-line-strong"}`;
 }
 
 function DocumentsPage() {
@@ -111,7 +111,7 @@ function DocumentsPage() {
   const all = !filter.attention && !filter.audit;
 
   return (
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
       <h1 className="text-xl font-semibold mb-3">Documents</h1>
       <div className="flex flex-wrap items-center gap-2 text-sm mb-3">
         <button type="button" className={chip(all)} aria-pressed={all} onClick={() => update({ attention: false, audit: false })}>
@@ -164,7 +164,7 @@ function DocumentsPage() {
               ))}
             </select>
             {listCapped(patients, PATIENT_LIST_LIMIT) && (
-              <span className="ml-1 text-xs text-slate-500">First {PATIENT_LIST_LIMIT} patients only</span>
+              <span className="ml-1 text-xs text-faint">First {PATIENT_LIST_LIMIT} patients only</span>
             )}
           </label>
         )}
@@ -201,7 +201,7 @@ function DocumentsPage() {
           </select>
         </label>
       </div>
-      <p className="text-sm text-slate-600 mb-4">
+      <p className="text-sm text-muted mb-4">
         {filter.audit
           ? "Documents that passed every check, drawn at random for a person to read in full. Checking them is optional; it measures how often a wrong value passes the checks."
           : filter.attention
@@ -209,16 +209,16 @@ function DocumentsPage() {
             : "Every document, newest first. A document that passed every check has not been read by a person."}
       </p>
       <ApiErrorNotice error={error} />
-      {!entries && !error && <p className="text-sm text-slate-600">Loading…</p>}
+      {!entries && !error && <p className="text-sm text-muted">Loading…</p>}
       {entries && entries.length === 0 && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           {filter.attention ? "Nothing needs attention." : filter.audit ? "No audit sample is open." : "No documents match."}
         </p>
       )}
       {entries && entries.length > 0 && (
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-slate-500 border-b">
+            <tr className="text-left text-faint border-b">
               <th className="py-1 pr-2">Uploaded</th>
               <th className="py-1 pr-2">Patient or folder</th>
               <th className="py-1 pr-2">Document</th>
@@ -229,26 +229,26 @@ function DocumentsPage() {
             {entries.map((e) => {
               const owner = entryOwner(e);
               return (
-                <tr key={e.document_id} className="border-b border-slate-100 align-top">
+                <tr key={e.document_id} className="border-b border-line align-top">
                   <td className="py-2 pr-2 whitespace-nowrap">{uploadDay(e.uploaded_at)}</td>
                   <td className="py-2 pr-2">
-                    <Link to={owner.to} className="text-blue-600 hover:underline">
+                    <Link to={owner.to} className="text-link hover:underline">
                       {owner.name}
                     </Link>
                     {owner.detail && (
-                      <div className={`text-xs text-slate-500${e.case_id ? "" : " font-mono"}`}>{owner.detail}</div>
+                      <div className={`text-xs text-faint${e.case_id ? "" : " font-mono"}`}>{owner.detail}</div>
                     )}
                   </td>
                   <td className="py-2 pr-2">
-                    <Link to={entryLink(e)} className="text-blue-600 hover:underline">
+                    <Link to={entryLink(e)} className="text-link hover:underline">
                       {e.original_name}
                     </Link>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-faint">
                       {entryType(e)}
                       {e.document_date ? ` · ${e.document_date}` : " · undated"}
                     </div>
                   </td>
-                  <td className={`py-2 ${LABEL_COLOURS[e.status] || "text-slate-700"}`}>{entryLabel(e)}</td>
+                  <td className={`py-2 ${LABEL_COLOURS[e.status] || "text-fg"}`}>{entryLabel(e)}</td>
                 </tr>
               );
             })}
@@ -260,7 +260,7 @@ function DocumentsPage() {
           type="button"
           onClick={loadOlder}
           disabled={loadingMore}
-          className="mt-3 text-sm text-blue-600 hover:underline disabled:text-slate-400"
+          className="mt-3 text-sm text-link hover:underline disabled:text-faint"
         >
           {loadingMore ? "Loading…" : "Older documents"}
         </button>

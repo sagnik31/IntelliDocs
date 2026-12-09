@@ -1,0 +1,60 @@
+// src/ui/tones.js
+//
+// How a status or a domain looks: its token, its icon and its word. Colour
+// never carries the meaning alone. The words for a status are
+// record/review.js's.
+import { statusLabel } from "../record/review.js";
+
+const STATUS = {
+  not_started: { tone: "processing", icon: "clock" },
+  processing: { tone: "processing", icon: "spinner" },
+  checks_passed: { tone: "passed", icon: "check" },
+  verified: { tone: "verified", icon: "checkBadge" },
+  needs_review: { tone: "review", icon: "flag" },
+  failed: { tone: "failed", icon: "alert" },
+};
+
+export function statusLook(status) {
+  const look = STATUS[status] || { tone: "processing", icon: "dot" };
+  return { ...look, label: statusLabel(status), short: SHORT[status] || statusLabel(status) };
+}
+
+// The pill's short word; the full label is its title.
+const SHORT = {
+  not_started: "Not started",
+  processing: "Processing",
+  checks_passed: "Checks passed",
+  verified: "Verified",
+  needs_review: "Needs review",
+  failed: "Failed",
+};
+
+const DOMAIN = {
+  medical: { tone: "medical", icon: "heart", label: "Medical" },
+  finance: { tone: "finance", icon: "receipt", label: "Finance" },
+  other: { tone: "other", icon: "file", label: "Other" },
+};
+
+// A document's domain; none (null, "undecided", "mixed") is "Not chosen".
+export function domainLook(domain) {
+  return DOMAIN[domain] || { tone: "undecided", icon: "question", label: "Not chosen" };
+}
+
+// The classes of a soft pill in a tone family ("status" or "domain").
+export function pillClasses(family, tone) {
+  return `bg-${family}-${tone}-soft text-${family}-${tone}`;
+}
+
+// Tailwind finds class names by scanning the source, so every pill class
+// is spelled out once here.
+export const PILL_CLASSES = [
+  "bg-status-processing-soft text-status-processing",
+  "bg-status-passed-soft text-status-passed",
+  "bg-status-verified-soft text-status-verified",
+  "bg-status-review-soft text-status-review",
+  "bg-status-failed-soft text-status-failed",
+  "bg-domain-medical-soft text-domain-medical",
+  "bg-domain-finance-soft text-domain-finance",
+  "bg-domain-other-soft text-domain-other",
+  "bg-domain-undecided-soft text-domain-undecided",
+];

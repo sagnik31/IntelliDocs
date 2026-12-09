@@ -7,7 +7,7 @@ import ReopenNotice from "../components/ReopenNotice.jsx";
 import { askWindowToSignIn } from "../desktop.js";
 
 export const inputClass =
-  "w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300";
+  "w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus";
 
 function LoginPage() {
   const { status, login, desktop, launchError } = useAuth();
@@ -60,9 +60,9 @@ function LoginPage() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow p-6 max-w-md">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6 max-w-md">
       <h1 className="text-xl font-semibold mb-2">Log in</h1>
-      <p className="text-sm text-slate-600 mb-4">
+      <p className="text-sm text-muted mb-4">
         For hospital staff. Your administrator creates your account and gives
         you a link to set your password.
       </p>
@@ -70,7 +70,7 @@ function LoginPage() {
       {error && (
         <div
           role="alert"
-          className="mb-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2"
+          className="mb-3 text-sm text-danger bg-danger-soft border border-danger-line rounded-md px-3 py-2"
         >
           {error}
         </div>
@@ -78,7 +78,7 @@ function LoginPage() {
 
       <form onSubmit={handleLogin} className="space-y-3">
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="email" className="block text-sm font-medium text-fg mb-1">
             Email
           </label>
           <input
@@ -92,7 +92,7 @@ function LoginPage() {
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="password" className="block text-sm font-medium text-fg mb-1">
             Password
           </label>
           <input
@@ -108,13 +108,13 @@ function LoginPage() {
         <button
           type="submit"
           disabled={loading || status === "loading"}
-          className="w-full mt-2 px-4 py-2 text-sm rounded-md bg-slate-900 text-white disabled:opacity-60"
+          className="w-full mt-2 px-4 py-2 text-sm rounded-md bg-primary text-on-primary disabled:opacity-60"
         >
           {loading ? "Logging in..." : "Log in"}
         </button>
       </form>
 
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-xs text-faint">
         Forgot your password? Ask your administrator for a reset link.
       </p>
     </div>

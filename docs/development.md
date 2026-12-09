@@ -23,6 +23,8 @@ docs/adr/                architecture decision records: why the system is built 
 packaging/windows/       the desktop installer: build script, PyInstaller spec, PostgreSQL fetch, Inno Setup script
 frontend/
   src/api/               API client, and the request code it uses (with tests)
+  src/ui/                the design system: tokens, components, theme (with tests)
+  src/shell/             the app shell and its navigation rail (with tests)
   src/components/        shared components (sandboxed HTML viewer, record view and source page, processing and trace panels, sessions list, idle warning)
   src/record/            what the record view, processing and trace panels show: values, derived values, citations, steps (with tests)
   src/auth/              the logged-in account (AuthProvider), permissions, the route guard, and the login links (with tests)
@@ -83,6 +85,14 @@ scripts/
 postman/                 API collection
 .github/workflows/ci.yml  CI: every check below, on each push to main and each pull request
 ```
+
+## Frontend design
+
+The app's look comes from one set of design tokens, `frontend/src/ui/tokens.js`: every colour in a light and a dark theme, the spacing, radii, shadows and the system font stack. `vite.config.js` writes them into the page's `<head>` as CSS custom properties, and `tailwind.config.js` replaces Tailwind's palette with them, so a class names what a colour is for (`bg-surface`, `text-muted`, `border-line`, `text-danger`, `bg-status-review-soft`), never a raw colour. A test (`src/ui/tokens.test.js`) checks every text and background pair for 4.5:1 contrast and every control outline for 3:1, in both themes, and fails on a raw palette class anywhere in `src/`. The theme follows the computer unless the person picks one in the rail (`src/ui/theme.js`).
+
+Components live in `src/ui/` (buttons, form fields, badges and the status and domain pills, cards, tables with sorting and selection, tabs, an actions menu, a dialog on the native `<dialog>`, toasts, a dropzone, and a small inline SVG icon set; no component or icon library). A status or a domain is always an icon and a word as well as a colour (`src/ui/tones.js`). Their plain decisions (sorting, selection, menu keys) are in `src/ui/logic.js`, tested with Node's runner.
+
+Every signed-in page sits in the app shell (`src/shell/AppShell.jsx`): a navigation rail, folded into a menu below 900 px, and a top bar. Which rail items show, for which permissions and in desktop mode, and which item a page belongs to, is `src/shell/nav.js`, also tested.
 
 ## Changing the schema
 

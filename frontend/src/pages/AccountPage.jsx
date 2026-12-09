@@ -39,17 +39,17 @@ function AccountPage() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow p-6 max-w-2xl space-y-6">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6 max-w-2xl space-y-6">
       <section>
         <h1 className="text-xl font-semibold mb-2">Account</h1>
         <dl className="text-sm grid grid-cols-[auto,1fr] gap-x-4 gap-y-1">
-          <dt className="text-slate-500">Name</dt>
+          <dt className="text-faint">Name</dt>
           <dd>{user.full_name}</dd>
-          <dt className="text-slate-500">Email</dt>
+          <dt className="text-faint">Email</dt>
           <dd>{user.email}</dd>
-          <dt className="text-slate-500">Organisation</dt>
+          <dt className="text-faint">Organisation</dt>
           <dd>{user.org.name}</dd>
-          <dt className="text-slate-500">Roles</dt>
+          <dt className="text-faint">Roles</dt>
           <dd>{user.roles.join(", ")}</dd>
         </dl>
       </section>
@@ -57,7 +57,7 @@ function AccountPage() {
       {desktop ? (
         <section>
           <h2 className="text-lg font-semibold mb-2">Signing in</h2>
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-fg">
             This account has no password you need: IntelliDocs signs you in when you open it from its tray icon or the
             Start menu, and signs you out after 30 minutes without use.
           </p>
@@ -66,19 +66,19 @@ function AccountPage() {
       <section>
         <h2 className="text-lg font-semibold mb-2">Change password</h2>
         {error && (
-          <div role="alert" className="mb-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
+          <div role="alert" className="mb-3 text-sm text-danger bg-danger-soft border border-danger-line rounded-md px-3 py-2">
             {error}
           </div>
         )}
         {message && (
-          <div className="mb-3 text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-3 py-2">
+          <div className="mb-3 text-sm text-success bg-success-soft border border-success-line rounded-md px-3 py-2">
             {message}
           </div>
         )}
         <form onSubmit={handleSubmit} className="space-y-3">
           <input type="hidden" autoComplete="username" value={user.email} readOnly />
           <div>
-            <label htmlFor="current-password" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="current-password" className="block text-sm font-medium text-fg mb-1">
               Current password
             </label>
             <input
@@ -91,7 +91,7 @@ function AccountPage() {
             />
           </div>
           <div>
-            <label htmlFor="new-password" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="new-password" className="block text-sm font-medium text-fg mb-1">
               New password (at least 12 characters)
             </label>
             <input
@@ -104,7 +104,7 @@ function AccountPage() {
             />
           </div>
           <div>
-            <label htmlFor="confirm-password" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="confirm-password" className="block text-sm font-medium text-fg mb-1">
               Confirm the new password
             </label>
             <input
@@ -119,7 +119,7 @@ function AccountPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 text-sm rounded-md bg-slate-900 text-white disabled:opacity-60"
+            className="px-4 py-2 text-sm rounded-md bg-primary text-on-primary disabled:opacity-60"
           >
             {saving ? "Saving..." : "Change password"}
           </button>

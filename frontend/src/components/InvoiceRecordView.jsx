@@ -27,8 +27,8 @@ function Printed({ fields, isSelected, onSelect }) {
       {read.map((f) => (
         <li key={f.field} className="flex items-start justify-between gap-2">
           <span className="min-w-0 break-words">
-            <span className="text-slate-500">{f.label}: </span>
-            <span className="text-slate-900">{f.value}</span>
+            <span className="text-faint">{f.label}: </span>
+            <span className="text-fg">{f.value}</span>
           </span>
           {f.citation && (
             <SourceButton citation={f.citation} selected={isSelected(f.citation)} onSelect={onSelect} />
@@ -57,12 +57,12 @@ function InvoiceRecordView({ record, initialCitation, onReview, saving = false, 
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-2 min-w-0">
-        <ul className="divide-y divide-slate-100 border border-slate-200 rounded-md">
+        <ul className="divide-y divide-line border border-line rounded-md">
           {parts.map((part) => {
             const citations = partCitations(part);
             const lit = citations.some(isSelected);
             return (
-              <li key={part.id} className={`px-3 py-2 text-sm ${lit ? "bg-yellow-50" : ""}`}>
+              <li key={part.id} className={`px-3 py-2 text-sm ${lit ? "bg-warning-soft" : ""}`}>
                 <div className="font-medium break-words">{part.title}</div>
                 <Printed fields={part.fields} isSelected={isSelected} onSelect={select} />
                 <Fields fields={part.derived} derived />

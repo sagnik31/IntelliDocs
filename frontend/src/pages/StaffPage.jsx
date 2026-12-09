@@ -14,9 +14,9 @@ const ROLES = [
 ];
 
 const STATUS_BADGES = {
-  invited: { label: "Invited", className: "bg-yellow-100 text-yellow-800" },
-  active: { label: "Active", className: "bg-emerald-100 text-emerald-800" },
-  disabled: { label: "Disabled", className: "bg-slate-200 text-slate-600" },
+  invited: { label: "Invited", className: "bg-warning-soft text-warning" },
+  active: { label: "Active", className: "bg-success-soft text-success" },
+  disabled: { label: "Disabled", className: "bg-sunken text-muted" },
 };
 
 function formatTime(value) {
@@ -26,8 +26,8 @@ function formatTime(value) {
 function Alert({ kind = "error", children }) {
   const style =
     kind === "error"
-      ? "text-red-600 bg-red-50 border-red-100"
-      : "text-emerald-700 bg-emerald-50 border-emerald-100";
+      ? "text-danger bg-danger-soft border-danger-line"
+      : "text-success bg-success-soft border-success-line";
   return (
     <div role={kind === "error" ? "alert" : "status"} className={`text-sm border rounded-md px-3 py-2 ${style}`}>
       {children}
@@ -49,17 +49,17 @@ function LinkPanel({ link, email, onClose }) {
   }
 
   return (
-    <div className="border border-blue-200 bg-blue-50 rounded-lg p-4 space-y-2 text-sm">
+    <div className="border border-info-line bg-info-soft rounded-lg p-4 space-y-2 text-sm">
       <p>
         {link.purpose === "setup" ? "Setup" : "Password reset"} link for <strong>{email}</strong>. It works once,
         until {formatTime(link.expires_at)}. Send it to them privately; issuing another link cancels this one.
       </p>
       <div className="flex gap-2">
         <input readOnly value={link.url} onFocus={(e) => e.target.select()} className={`${inputClass} font-mono text-xs`} aria-label="Link" />
-        <button type="button" onClick={copy} className="px-3 py-1 rounded-md bg-slate-900 text-white">
+        <button type="button" onClick={copy} className="px-3 py-1 rounded-md bg-primary text-on-primary">
           {copied ? "Copied" : "Copy"}
         </button>
-        <button type="button" onClick={onClose} className="px-3 py-1 rounded-md border bg-white">
+        <button type="button" onClick={onClose} className="px-3 py-1 rounded-md border bg-surface">
           Done
         </button>
       </div>
@@ -107,34 +107,34 @@ function InviteForm({ onCreated }) {
       {error && <Alert>{error}</Alert>}
       <div className="grid sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor="invite-name" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="invite-name" className="block text-sm font-medium text-fg mb-1">
             Full name
           </label>
           <input id="invite-name" required value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputClass} />
         </div>
         <div>
-          <label htmlFor="invite-email" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="invite-email" className="block text-sm font-medium text-fg mb-1">
             Work email
           </label>
           <input id="invite-email" type="email" required autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
         </div>
         <div>
-          <label htmlFor="invite-reg" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="invite-reg" className="block text-sm font-medium text-fg mb-1">
             Medical registration number (optional)
           </label>
           <input id="invite-reg" value={registrationNo} onChange={(e) => setRegistrationNo(e.target.value)} className={inputClass} />
         </div>
         <fieldset>
-          <legend className="block text-sm font-medium text-slate-700 mb-1">Roles</legend>
+          <legend className="block text-sm font-medium text-fg mb-1">Roles</legend>
           {ROLES.map((r) => (
             <label key={r.id} className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={roles.includes(r.id)} onChange={() => toggleRole(r.id)} />
-              {r.label} <span className="text-slate-500">({r.hint})</span>
+              {r.label} <span className="text-faint">({r.hint})</span>
             </label>
           ))}
         </fieldset>
       </div>
-      <button type="submit" disabled={saving} className="px-4 py-2 text-sm rounded-md bg-slate-900 text-white disabled:opacity-60">
+      <button type="submit" disabled={saving} className="px-4 py-2 text-sm rounded-md bg-primary text-on-primary disabled:opacity-60">
         {saving ? "Creating..." : "Create account and setup link"}
       </button>
     </form>
@@ -165,10 +165,10 @@ function StaffRow({ member, isSelf, onChange, onLink }) {
     <tr className="border-t align-top">
       <td className="py-2 pr-3">
         <div className="font-medium">
-          {member.full_name} {isSelf && <span className="text-xs text-slate-500">(you)</span>}
+          {member.full_name} {isSelf && <span className="text-xs text-faint">(you)</span>}
         </div>
-        <div className="text-xs text-slate-500">{member.email}</div>
-        {member.registration_no && <div className="text-xs text-slate-500">Reg. {member.registration_no}</div>}
+        <div className="text-xs text-faint">{member.email}</div>
+        {member.registration_no && <div className="text-xs text-faint">Reg. {member.registration_no}</div>}
       </td>
       <td className="py-2 pr-3">
         {ROLES.map((r) => (
@@ -186,25 +186,25 @@ function StaffRow({ member, isSelf, onChange, onLink }) {
       <td className="py-2 pr-3 text-xs">
         <span className={`inline-block px-2 py-0.5 rounded-full ${badge.className}`}>{badge.label}</span>
         {locked && (
-          <div className="mt-1 text-red-600" title={`until ${formatTime(member.locked_until)}`}>
+          <div className="mt-1 text-danger" title={`until ${formatTime(member.locked_until)}`}>
             Locked (failed logins)
           </div>
         )}
       </td>
-      <td className="py-2 pr-3 text-xs text-slate-600">{formatTime(member.last_login_at)}</td>
+      <td className="py-2 pr-3 text-xs text-muted">{formatTime(member.last_login_at)}</td>
       <td className="py-2 text-xs space-y-1">
         {member.status !== "disabled" && (
-          <button type="button" disabled={busy} onClick={() => run(() => onLink(member))} className="block text-blue-600 hover:underline disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => run(() => onLink(member))} className="block text-link hover:underline disabled:opacity-60">
             {member.status === "invited" ? "New setup link" : "Reset password"}
           </button>
         )}
         {!isSelf &&
           (member.status === "disabled" ? (
-            <button type="button" disabled={busy} onClick={() => run(() => onChange(member, { status: "active" }))} className="block text-blue-600 hover:underline disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={() => run(() => onChange(member, { status: "active" }))} className="block text-link hover:underline disabled:opacity-60">
               Enable
             </button>
           ) : (
-            <button type="button" disabled={busy} onClick={() => run(() => onChange(member, { status: "disabled" }))} className="block text-red-600 hover:underline disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={() => run(() => onChange(member, { status: "disabled" }))} className="block text-danger hover:underline disabled:opacity-60">
               Disable
             </button>
           ))}
@@ -269,22 +269,22 @@ function StaffPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl shadow p-6 space-y-4">
+      <div className="bg-surface rounded-lg border border-line shadow-card p-6 space-y-4">
         <div>
           <h1 className="text-xl font-semibold">Staff</h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Accounts in {user.org.name}. Disabling an account or changing its roles logs it out everywhere.
           </p>
         </div>
         {error && <Alert>{error}</Alert>}
         {shownLink && <LinkPanel {...shownLink} onClose={() => setShownLink(null)} />}
         {loading ? (
-          <p className="text-sm text-slate-500">Loading...</p>
+          <p className="text-sm text-faint">Loading...</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-slate-500">
+                <tr className="text-left text-xs text-faint">
                   <th className="pb-2 pr-3 font-medium">Name</th>
                   <th className="pb-2 pr-3 font-medium">Roles</th>
                   <th className="pb-2 pr-3 font-medium">Status</th>
@@ -301,7 +301,7 @@ function StaffPage() {
           </div>
         )}
       </div>
-      <div className="bg-white rounded-xl shadow p-6">
+      <div className="bg-surface rounded-lg border border-line shadow-card p-6">
         <InviteForm onCreated={handleCreated} />
       </div>
     </div>

@@ -17,7 +17,7 @@ export function CorrectionList({ holder }) {
   const note = reviewNote(holder);
   if (!note && list.length === 0) return null;
   return (
-    <div className="mt-1 text-xs text-emerald-800">
+    <div className="mt-1 text-xs text-success">
       {note && <p className="font-medium">{note}</p>}
       {list.length > 0 && (
         <ul className="list-disc list-inside">
@@ -124,7 +124,7 @@ function ReviewControls({
   return (
     <div className="mt-2 text-xs">
       {acknowledgements.length > 0 && (
-        <fieldset className="mb-2 space-y-1 rounded border border-amber-200 bg-amber-50 p-2 text-amber-900">
+        <fieldset className="mb-2 space-y-1 rounded border border-warning-line bg-warning-soft p-2 text-warning">
           <legend className="sr-only">Before reviewing</legend>
           {acknowledgements.map((a) => (
             <label key={a.signal} className="flex items-start gap-1">
@@ -145,7 +145,7 @@ function ReviewControls({
           type="button"
           disabled={busy || unacknowledged}
           onClick={confirm}
-          className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+          className="rounded border border-success-line bg-success-soft px-2 py-0.5 text-success hover:bg-success-soft disabled:opacity-50"
         >
           {confirmLabel}
         </button>
@@ -155,20 +155,20 @@ function ReviewControls({
             disabled={busy}
             onClick={toggleCorrect}
             aria-expanded={open}
-            className="rounded border border-slate-300 bg-white px-2 py-0.5 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded border border-line-strong bg-surface px-2 py-0.5 hover:bg-subtle disabled:opacity-50"
           >
             Correct…
           </button>
         )}
       </div>
       {askedToCheck && isShown(asked) && (
-        <p className="mt-1 text-slate-700" role="status">
+        <p className="mt-1 text-fg" role="status">
           Its lines and the original are shown beside the list. Check them, then {askedToCheck === "save" ? "save again" : "confirm"}.
         </p>
       )}
       {open && (
         <form
-          className="mt-2 space-y-1 rounded border border-slate-200 bg-slate-50 p-2"
+          className="mt-2 space-y-1 rounded border border-line bg-subtle p-2"
           onSubmit={(e) => {
             e.preventDefault();
             saveCorrection(correction());
@@ -177,7 +177,7 @@ function ReviewControls({
           {/* Locked while a save is out: its answer is about what was sent. */}
           <fieldset disabled={busy} className="space-y-1">
           <label className="block">
-            <span className="text-slate-600">Field</span>
+            <span className="text-muted">Field</span>
             <select
               value={field}
               onChange={(e) => {
@@ -200,11 +200,11 @@ function ReviewControls({
               ))}
             </select>
           </label>
-          <p className="text-slate-600">
+          <p className="text-muted">
             Shown now: {shown === null || shown === undefined ? <em>nothing read</em> : `"${shown}"`}
           </p>
           <label className="block">
-            <span className="text-slate-600">Right value, as on the original</span>
+            <span className="text-muted">Right value, as on the original</span>
             <input
               value={value}
               onChange={(e) => {
@@ -217,7 +217,7 @@ function ReviewControls({
             />
           </label>
           <label className="block">
-            <span className="text-slate-600">Note (optional)</span>
+            <span className="text-muted">Note (optional)</span>
             <input
               value={note}
               onChange={(e) => {
@@ -229,7 +229,7 @@ function ReviewControls({
             />
           </label>
           {found && (
-            <div className="rounded border border-amber-200 bg-amber-50 p-2 text-amber-900">
+            <div className="rounded border border-warning-line bg-warning-soft p-2 text-warning">
               <p className="font-medium">This value fails a check. Check it against the original:</p>
               <ul className="list-disc list-inside">
                 {found.list.map((f, i) => (
@@ -240,7 +240,7 @@ function ReviewControls({
                 type="button"
                 disabled={busy || unacknowledged}
                 onClick={() => saveCorrection(found.review, true)}
-                className="mt-1 rounded border border-amber-400 bg-white px-2 py-0.5 hover:bg-amber-100"
+                className="mt-1 rounded border border-warning-line bg-surface px-2 py-0.5 hover:bg-warning-soft"
               >
                 Save it anyway
               </button>
@@ -250,7 +250,7 @@ function ReviewControls({
             <button
               type="submit"
               disabled={busy || unacknowledged || !value.trim()}
-              className="rounded bg-blue-600 px-2 py-0.5 text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded bg-primary px-2 py-0.5 text-on-primary hover:bg-primary-hover disabled:opacity-50"
             >
               Save correction
             </button>
@@ -258,7 +258,7 @@ function ReviewControls({
           </fieldset>
         </form>
       )}
-      {error && <p className="mt-1 text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-danger">{error}</p>}
     </div>
   );
 }

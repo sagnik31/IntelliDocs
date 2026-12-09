@@ -9,12 +9,12 @@ import { localDays } from "../audit.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 
 const inputClass =
-  "border rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300";
+  "border rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-focus";
 
 const OUTCOME_BADGES = {
-  success: "bg-emerald-100 text-emerald-800",
-  failure: "bg-red-100 text-red-700",
-  denied: "bg-amber-100 text-amber-800",
+  success: "bg-success-soft text-success",
+  failure: "bg-danger-soft text-danger",
+  denied: "bg-warning-soft text-warning",
 };
 
 const shortId = (id) => (id ? id.slice(0, 8) : "");
@@ -76,31 +76,31 @@ function AuditPage() {
   });
 
   return (
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
       <h1 className="text-xl font-semibold mb-1">Audit log</h1>
-      <p className="text-sm text-slate-600 mb-4">
+      <p className="text-sm text-muted mb-4">
         Every login, staff change, and read or change of patient data in your organisation. Entries cannot be edited or
         deleted. Dates and times are in your time zone.
       </p>
 
       <form onSubmit={handleFilter} className="flex flex-wrap items-end gap-3 mb-4 text-sm">
         <label className="flex flex-col">
-          <span className="text-slate-700 mb-1">Staff account id</span>
+          <span className="text-fg mb-1">Staff account id</span>
           <input {...field("actor")} className={`${inputClass} font-mono`} size={36} />
         </label>
         <label className="flex flex-col">
-          <span className="text-slate-700 mb-1">Patient id</span>
+          <span className="text-fg mb-1">Patient id</span>
           <input {...field("patient")} className={`${inputClass} font-mono`} size={36} />
         </label>
         <label className="flex flex-col">
-          <span className="text-slate-700 mb-1">From</span>
+          <span className="text-fg mb-1">From</span>
           <input type="date" {...field("from")} className={inputClass} />
         </label>
         <label className="flex flex-col">
-          <span className="text-slate-700 mb-1">Until (inclusive)</span>
+          <span className="text-fg mb-1">Until (inclusive)</span>
           <input type="date" {...field("to")} className={inputClass} />
         </label>
-        <button type="submit" className="px-4 py-1.5 rounded-md bg-slate-900 text-white">
+        <button type="submit" className="px-4 py-1.5 rounded-md bg-primary text-on-primary">
           Filter
         </button>
       </form>
@@ -110,7 +110,7 @@ function AuditPage() {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-slate-500 border-b">
+            <tr className="text-left text-faint border-b">
               <th className="py-2 pr-3 font-medium">When</th>
               <th className="py-2 pr-3 font-medium">Who</th>
               <th className="py-2 pr-3 font-medium">Action</th>
@@ -140,21 +140,21 @@ function AuditPage() {
                     {ev.outcome}
                   </span>
                 </td>
-                <td className="py-1.5 pr-3 text-xs text-slate-600">{ev.ip}</td>
-                <td className="py-1.5 text-xs text-slate-600">{describeDetails(ev.details)}</td>
+                <td className="py-1.5 pr-3 text-xs text-muted">{ev.ip}</td>
+                <td className="py-1.5 text-xs text-muted">{describeDetails(ev.details)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {loading && <p className="text-sm text-slate-600 mt-3">Loading...</p>}
-      {!loading && events.length === 0 && !error && <p className="text-sm text-slate-500 mt-3">No entries match.</p>}
+      {loading && <p className="text-sm text-muted mt-3">Loading...</p>}
+      {!loading && events.length === 0 && !error && <p className="text-sm text-faint mt-3">No entries match.</p>}
       {!loading && nextBefore && (
         <button
           type="button"
           onClick={() => load(nextBefore)}
-          className="mt-4 text-sm text-blue-600 hover:underline"
+          className="mt-4 text-sm text-link hover:underline"
         >
           Older entries
         </button>

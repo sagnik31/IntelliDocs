@@ -14,7 +14,7 @@ function RequireAuth({ children, perm }) {
   const { id } = useParams();
 
   if (status === "loading") {
-    return <p className="text-sm text-slate-500">Loading...</p>;
+    return <p className="text-sm text-faint">Loading...</p>;
   }
   if (status === "out") {
     const next = `${location.pathname}${location.search}`;
@@ -22,10 +22,10 @@ function RequireAuth({ children, perm }) {
   }
   if (perm && !can(user, perm)) {
     return (
-      <div className="bg-white rounded-xl shadow p-6">
+      <div className="bg-surface rounded-lg border border-line shadow-card p-6">
         <h1 className="text-xl font-semibold mb-2">Not available</h1>
-        <p className="text-sm text-slate-600 mb-4">Your account doesn&apos;t have access to this page.</p>
-        <Link to={homePath(user)} className="text-blue-600 hover:underline text-sm font-medium">
+        <p className="text-sm text-muted mb-4">Your account doesn&apos;t have access to this page.</p>
+        <Link to={homePath(user)} className="text-link hover:underline text-sm font-medium">
           Go to your start page
         </Link>
       </div>

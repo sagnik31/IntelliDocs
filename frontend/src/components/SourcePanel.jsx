@@ -19,9 +19,9 @@ function SourcePanel({ pages, page, citation, onPage }) {
 
   let firstCited = true;
   return (
-    <section aria-label="Source page" className="border border-slate-200 rounded-md bg-slate-50">
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200">
-        <h3 className="text-sm font-semibold text-slate-700">
+    <section aria-label="Source page" className="border border-line rounded-md bg-subtle">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-line">
+        <h3 className="text-sm font-semibold text-fg">
           Source{shown ? `: ${formatCitation(shown)}` : `: page ${page}`}
         </h3>
         {pages.length > 1 && (
@@ -33,7 +33,7 @@ function SourcePanel({ pages, page, citation, onPage }) {
                 onClick={() => onPage(p.page)}
                 aria-pressed={p.page === page}
                 className={`px-2 py-0.5 rounded text-xs border ${
-                  p.page === page ? "bg-slate-900 text-white border-slate-900" : "bg-white"
+                  p.page === page ? "bg-primary text-on-primary border-fg" : "bg-surface"
                 }`}
               >
                 {p.page}
@@ -44,12 +44,12 @@ function SourcePanel({ pages, page, citation, onPage }) {
       </div>
 
       {shown && !src.found && (
-        <p className="px-3 py-2 text-sm text-red-700">
+        <p className="px-3 py-2 text-sm text-danger">
           This value points at lines that aren&apos;t on the page. Check the original document.
         </p>
       )}
       {shown && src.found && !src.matches && (
-        <p className="px-3 py-2 text-sm text-amber-800">
+        <p className="px-3 py-2 text-sm text-warning">
           The quoted text differs from these lines. Check the original document.
         </p>
       )}
@@ -62,17 +62,17 @@ function SourcePanel({ pages, page, citation, onPage }) {
             <li
               key={line.n}
               ref={ref}
-              className={`flex gap-3 px-3 ${line.cited ? "bg-yellow-100" : ""}`}
+              className={`flex gap-3 px-3 ${line.cited ? "bg-warning-soft" : ""}`}
               aria-current={line.cited ? "true" : undefined}
             >
-              <span className="w-8 shrink-0 text-right text-slate-400 select-none">{line.n}</span>
+              <span className="w-8 shrink-0 text-right text-faint select-none">{line.n}</span>
               <span className="whitespace-pre-wrap break-words">{line.text || " "}</span>
             </li>
           );
         })}
-        {src.lines.length === 0 && <li className="px-3 text-slate-500">This page has no text.</li>}
+        {src.lines.length === 0 && <li className="px-3 text-faint">This page has no text.</li>}
       </ol>
-      <p className="px-3 py-2 border-t border-slate-200 text-xs text-slate-500">
+      <p className="px-3 py-2 border-t border-line text-xs text-faint">
         The page as the pipeline read it. Compare with the original document before relying on a
         value.
       </p>

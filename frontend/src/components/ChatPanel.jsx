@@ -176,7 +176,7 @@ function ChatPanel({ owner, documentId = null }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="w-full px-4 py-2 border border-indigo-300 text-indigo-700 rounded-md font-medium hover:bg-indigo-50"
+          className="w-full px-4 py-2 border border-info-line text-info rounded-md font-medium hover:bg-info-soft"
         >
           {words.open}
         </button>
@@ -187,27 +187,27 @@ function ChatPanel({ owner, documentId = null }) {
   return (
     <section className="mt-8 pt-6 border-t" aria-label="Questions about the records">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-lg font-semibold text-gray-800">
+        <h2 className="text-lg font-semibold text-fg">
           Ask about the records
         </h2>
-        <button type="button" onClick={() => setOpen(false)} className="text-sm text-gray-500 hover:underline">
+        <button type="button" onClick={() => setOpen(false)} className="text-sm text-faint hover:underline">
           Close
         </button>
       </div>
-      <p className="text-xs text-gray-500 mb-3">{CHECKED}</p>
+      <p className="text-xs text-faint mb-3">{CHECKED}</p>
 
       <ApiErrorNotice error={error} />
 
       {conversations && conversations.length > 0 && (
         <details className="mb-3 text-sm">
-          <summary className="cursor-pointer text-gray-700">Earlier conversations</summary>
+          <summary className="cursor-pointer text-fg">Earlier conversations</summary>
           <ul className="mt-2 space-y-1">
             {conversations.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2">
-                <button type="button" onClick={() => openConversation(c.id)} className="text-blue-600 hover:underline text-left">
+                <button type="button" onClick={() => openConversation(c.id)} className="text-link hover:underline text-left">
                   {conversationLabel(c)}
                 </button>
-                <button type="button" onClick={() => handleDelete(c.id)} className="text-xs text-red-600 hover:underline">
+                <button type="button" onClick={() => handleDelete(c.id)} className="text-xs text-danger hover:underline">
                   Delete
                 </button>
               </li>
@@ -218,7 +218,7 @@ function ChatPanel({ owner, documentId = null }) {
 
       {conv && (
         <div className="mb-3">
-          <button type="button" onClick={() => showConversation(null)} className="text-xs text-gray-500 hover:underline mb-2">
+          <button type="button" onClick={() => showConversation(null)} className="text-xs text-faint hover:underline mb-2">
             Start a new conversation
           </button>
           <ol className="space-y-4">
@@ -239,11 +239,11 @@ function ChatPanel({ owner, documentId = null }) {
           disabled={Boolean(pending)}
         />
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">{words.footer}</span>
+          <span className="text-xs text-faint">{words.footer}</span>
           <button
             type="submit"
             disabled={!question.trim() || sending || Boolean(pending)}
-            className="px-4 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium disabled:opacity-50"
+            className="px-4 py-1.5 bg-primary text-on-primary rounded-md text-sm font-medium disabled:opacity-50"
           >
             Ask
           </button>
@@ -256,13 +256,13 @@ function ChatPanel({ owner, documentId = null }) {
 function Turn({ turn, documentId, words, onCancel }) {
   return (
     <li>
-      <p className="text-sm font-medium text-gray-800 whitespace-pre-wrap">{turn.question}</p>
-      <div className="mt-1 text-sm text-gray-700">
+      <p className="text-sm font-medium text-fg whitespace-pre-wrap">{turn.question}</p>
+      <div className="mt-1 text-sm text-fg">
         {isOpen(turn) ? (
-          <div className="flex items-center gap-3 text-gray-500">
+          <div className="flex items-center gap-3 text-faint">
             <span>{turn.cancel_requested ? "Cancelling…" : turn.progress || "Waiting for the assistant…"}</span>
             {!turn.cancel_requested && (
-              <button type="button" onClick={onCancel} className="text-xs text-red-600 hover:underline">
+              <button type="button" onClick={onCancel} className="text-xs text-danger hover:underline">
                 Cancel
               </button>
             )}
@@ -270,12 +270,12 @@ function Turn({ turn, documentId, words, onCancel }) {
         ) : turn.status === "answered" ? (
           <Answer turn={turn} documentId={documentId} words={words} />
         ) : turn.status === "refused" ? (
-          <div className="bg-slate-50 border border-slate-200 rounded-md px-3 py-2">{words.refused}</div>
+          <div className="bg-subtle border border-line rounded-md px-3 py-2">{words.refused}</div>
         ) : (
-          <p className="text-gray-600 italic">{OUTCOMES[turn.status] ?? OUTCOMES.failed}</p>
+          <p className="text-muted italic">{OUTCOMES[turn.status] ?? OUTCOMES.failed}</p>
         )}
         {!isOpen(turn) && leftOutNote(turn.left_out, words) && (
-          <p className="mt-1 text-xs text-gray-500">{leftOutNote(turn.left_out, words)}</p>
+          <p className="mt-1 text-xs text-faint">{leftOutNote(turn.left_out, words)}</p>
         )}
       </div>
     </li>
@@ -300,7 +300,7 @@ function Chip({ chip, documentId, words }) {
   const label = chipLabel(chip);
   const notes = chipNotes(chip, documentId, words).join(" · ");
   const cls = `inline-flex items-center gap-1 mx-0.5 px-1.5 py-0.5 rounded text-xs border ${
-    warn ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-indigo-50 border-indigo-200 text-indigo-800"
+    warn ? "bg-warning-soft border-warning-line text-warning" : "bg-info-soft border-info-line text-info"
   }`;
   const body = (
     <>

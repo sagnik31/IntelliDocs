@@ -14,8 +14,8 @@ function Block({ label, text }) {
   if (!text) return null;
   return (
     <div className="mt-2">
-      <p className="font-semibold text-slate-600">{label}</p>
-      <pre className="mt-1 max-h-72 overflow-auto bg-slate-50 border border-slate-200 rounded p-2 whitespace-pre-wrap break-words">
+      <p className="font-semibold text-muted">{label}</p>
+      <pre className="mt-1 max-h-72 overflow-auto bg-subtle border border-line rounded p-2 whitespace-pre-wrap break-words">
         {text}
       </pre>
     </div>
@@ -28,13 +28,13 @@ function TraceStep({ step, prompts, documentId }) {
   const findings = Array.isArray(step.findings) ? step.findings : [];
   const tokens = tokenLine(step);
   return (
-    <details className="border-b border-slate-100 py-1">
+    <details className="border-b border-line py-1">
       <summary className="cursor-pointer">
-        <span className="text-slate-500 mr-2">{step.seq}</span>
+        <span className="text-faint mr-2">{step.seq}</span>
         {row.name}
-        {row.attempt && <span className="ml-1 text-amber-700">({row.attempt})</span>}
-        <span className={`ml-2 ${step.status === "failed" ? "text-red-700" : "text-slate-600"}`}>{step.status}</span>
-        <span className="ml-2 text-slate-500">
+        {row.attempt && <span className="ml-1 text-warning">({row.attempt})</span>}
+        <span className={`ml-2 ${step.status === "failed" ? "text-danger" : "text-muted"}`}>{step.status}</span>
+        <span className="ml-2 text-faint">
           {row.model} · {row.duration}
           {tokens && ` · ${tokens}`}
           {findings.length > 0 && ` · ${findings.length} findings`}
@@ -44,10 +44,10 @@ function TraceStep({ step, prompts, documentId }) {
         <p className="mt-1">
           Replay: <ReplayCommand step={step} documentId={documentId} />
         </p>
-        {step.error && <p className="mt-1 text-red-700">{step.error}</p>}
+        {step.error && <p className="mt-1 text-danger">{step.error}</p>}
         {findings.length > 0 && (
           <div className="mt-2">
-            <p className="font-semibold text-slate-600">Findings</p>
+            <p className="font-semibold text-muted">Findings</p>
             <ul className="list-disc pl-4">
               {findings.map((f, i) => (
                 <li key={i}>{findingLine(f)}</li>
@@ -61,7 +61,7 @@ function TraceStep({ step, prompts, documentId }) {
           <Block label={`Prompt: ${prompt.name}`} text={prompt.text} />
         ) : (
           step.prompt_name && (
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-faint">
               Prompt {step.prompt_name}: its text is not stored.
             </p>
           )
@@ -92,19 +92,19 @@ function TracePanel({ documentId }) {
 
   const run = trace?.run;
   return (
-    <details className="mb-4 border border-slate-200 rounded-md" onToggle={onToggle}>
-      <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-slate-700">Full trace</summary>
+    <details className="mb-4 border border-line rounded-md" onToggle={onToggle}>
+      <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-fg">Full trace</summary>
       <div className="px-3 pb-3 text-xs">
-        <p className="text-slate-600 mb-2">
+        <p className="text-muted mb-2">
           What each step of the pipeline read and wrote. Opening it is recorded in the audit log.
         </p>
-        {error && <p className="text-red-600">{error}</p>}
-        {trace === undefined && !error && <p className="text-slate-600">Loading…</p>}
-        {trace && !run && <p className="text-slate-600">This document has not been processed yet.</p>}
+        {error && <p className="text-danger">{error}</p>}
+        {trace === undefined && !error && <p className="text-muted">Loading…</p>}
+        {trace && !run && <p className="text-muted">This document has not been processed yet.</p>}
         {run && (
           <>
             <label className="flex items-center gap-2 mb-2">
-              <span className="text-slate-600">Run</span>
+              <span className="text-muted">Run</span>
               <select
                 value={run.run_id}
                 onChange={(e) => load(e.target.value)}
@@ -118,11 +118,11 @@ function TracePanel({ documentId }) {
                 ))}
               </select>
             </label>
-            <p className="text-slate-600 mb-2">
+            <p className="text-muted mb-2">
               <span className="font-mono">{run.graph_version}</span> · code {codeLine(run)}
               {run.models_used?.length > 0 && ` · ${run.models_used.join(", ")}`}
             </p>
-            {run.error && <p className="mb-2 text-red-700">{run.error}</p>}
+            {run.error && <p className="mb-2 text-danger">{run.error}</p>}
             {trace.steps.map((s) => (
               <TraceStep key={s.step_id} step={s} prompts={trace.prompts} documentId={documentId} />
             ))}

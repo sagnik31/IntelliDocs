@@ -67,7 +67,7 @@ function SessionsSection() {
     <section>
       <h2 className="text-lg font-semibold mb-2">Where you are logged in</h2>
       {error && (
-        <div role="alert" className="mb-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
+        <div role="alert" className="mb-3 text-sm text-danger bg-danger-soft border border-danger-line rounded-md px-3 py-2">
           {error}
         </div>
       )}
@@ -77,9 +77,9 @@ function SessionsSection() {
             <div>
               <div className="font-medium">
                 {describeAgent(s.user_agent)}
-                {s.current && <span className="ml-2 text-xs text-emerald-700">this session</span>}
+                {s.current && <span className="ml-2 text-xs text-success">this session</span>}
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-faint">
                 {s.ip || "unknown address"} · logged in {new Date(s.created_at).toLocaleString()} · last active{" "}
                 {new Date(s.last_seen_at).toLocaleString()}
               </div>
@@ -89,7 +89,7 @@ function SessionsSection() {
                 type="button"
                 disabled={busy}
                 onClick={() => run(() => endSession(s.id))}
-                className="text-xs text-red-600 hover:underline disabled:opacity-60"
+                className="text-xs text-danger hover:underline disabled:opacity-60"
               >
                 Log out
               </button>
@@ -102,7 +102,7 @@ function SessionsSection() {
           type="button"
           disabled={busy}
           onClick={() => run(endOtherSessions)}
-          className="mt-3 px-4 py-2 text-sm rounded-md border border-red-200 text-red-700 disabled:opacity-60"
+          className="mt-3 px-4 py-2 text-sm rounded-md border border-danger-line text-danger disabled:opacity-60"
         >
           Log out everywhere else
         </button>

@@ -24,22 +24,22 @@ function RunPage() {
 
   const run = data?.run;
   return (
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
       <h1 className="text-xl font-semibold mb-1">Pipeline run</h1>
       <ApiErrorNotice error={error} backTo="/admin/runs" backLabel="Back to runs" />
-      {!data && !error && <p className="text-sm text-slate-600">Loading...</p>}
+      {!data && !error && <p className="text-sm text-muted">Loading...</p>}
       {run && (
         <>
-          <p className="text-sm text-slate-600 mb-1">{runLine(run)}</p>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-sm text-muted mb-1">{runLine(run)}</p>
+          <p className="text-xs text-faint mb-4">
             <span className="font-mono">{run.graph_version}</span> · code {codeLine(run)}
             {run.models_used?.length > 0 && ` · ${run.models_used.join(", ")}`}
-            {run.has_error && <span className="ml-2 text-red-700">the run stopped on an error</span>}
+            {run.has_error && <span className="ml-2 text-danger">the run stopped on an error</span>}
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-left text-slate-500 border-b">
+                <tr className="text-left text-faint border-b">
                   <th className="py-1 pr-2">#</th>
                   <th className="py-1 pr-2">Step</th>
                   <th className="py-1 pr-2">Status</th>
@@ -54,19 +54,19 @@ function RunPage() {
                 {data.steps.map((st) => {
                   const s = stepRow(st);
                   return (
-                    <tr key={st.step_id} className="border-b border-slate-100 align-top">
+                    <tr key={st.step_id} className="border-b border-line align-top">
                       <td className="py-1 pr-2">{s.key}</td>
                       <td className="py-1 pr-2">
                         {s.name}
-                        {s.attempt && <span className="ml-1 text-amber-700">({s.attempt})</span>}
+                        {s.attempt && <span className="ml-1 text-warning">({s.attempt})</span>}
                       </td>
-                      <td className={`py-1 pr-2 ${s.status === "failed" ? "text-red-700" : ""}`}>
+                      <td className={`py-1 pr-2 ${s.status === "failed" ? "text-danger" : ""}`}>
                         {s.status}
                         {st.has_error && " (error)"}
                       </td>
                       <td className="py-1 pr-2">
                         {s.model}
-                        {s.calls > 1 && <span className="text-slate-500"> · {s.calls} calls</span>}
+                        {s.calls > 1 && <span className="text-faint"> · {s.calls} calls</span>}
                       </td>
                       <td className="py-1 pr-2 whitespace-nowrap">{s.duration}</td>
                       <td className="py-1 pr-2 whitespace-nowrap">{tokenLine(st)}</td>
@@ -90,7 +90,7 @@ function RunPage() {
           </div>
         </>
       )}
-      <Link to="/admin/runs" className="inline-block mt-4 text-blue-600 hover:underline text-sm font-medium">
+      <Link to="/admin/runs" className="inline-block mt-4 text-link hover:underline text-sm font-medium">
         Back to runs
       </Link>
     </div>

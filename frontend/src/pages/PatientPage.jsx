@@ -29,12 +29,12 @@ import { statusLabel } from "../record/review.js";
 import { progressLine, splitFiles, uploadSummary } from "../record/uploads.js";
 
 const BADGE_CLASSES = {
-  not_started: "bg-slate-100 text-slate-600",
-  processing: "bg-yellow-100 text-yellow-800",
-  checks_passed: "bg-sky-100 text-sky-800",
-  verified: "bg-emerald-100 text-emerald-800",
-  needs_review: "bg-amber-100 text-amber-800",
-  failed: "bg-red-100 text-red-700",
+  not_started: "bg-sunken text-muted",
+  processing: "bg-warning-soft text-warning",
+  checks_passed: "bg-info-soft text-info",
+  verified: "bg-success-soft text-success",
+  needs_review: "bg-warning-soft text-warning",
+  failed: "bg-danger-soft text-danger",
 };
 const STATUS_BADGES = Object.fromEntries(
   Object.entries(BADGE_CLASSES).map(([k, className]) => [k, { label: statusLabel(k), className }])
@@ -214,19 +214,19 @@ function PatientPage() {
   }
 
   if (loading) {
-    return <p className="text-sm text-slate-600">Loading patient...</p>;
+    return <p className="text-sm text-muted">Loading patient...</p>;
   }
   if (loadError) {
     return (
-      <div className="bg-white rounded-xl shadow p-6">
+      <div className="bg-surface rounded-lg border border-line shadow-card p-6">
         <ApiErrorNotice error={loadError} backTo="/patients" />
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow p-6">
-      <Link to="/patients" className="text-sm text-slate-600 hover:underline">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
+      <Link to="/patients" className="text-sm text-muted hover:underline">
         &larr; Patients
       </Link>
 
@@ -238,7 +238,7 @@ function PatientPage() {
         <div className="flex items-start justify-between my-4">
           <div>
             <h1 className="text-xl font-semibold">{patient.full_name}</h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted">
               {patient.mrn ? (
                 <>
                   MRN <span className="font-mono">{patient.mrn}</span>
@@ -251,13 +251,13 @@ function PatientPage() {
           </div>
           <div className="flex items-center gap-4">
             {can(user, PERM.patientWrite) && (
-              <button type="button" onClick={() => setEditing(true)} className="text-sm text-blue-600 hover:underline">
+              <button type="button" onClick={() => setEditing(true)} className="text-sm text-link hover:underline">
                 Edit details
               </button>
             )}
             {can(user, PERM.documentRead) && <ExportButton owner={{ patientId: id }} />}
             {can(user, PERM.patientDelete) && (
-              <button type="button" onClick={handleDeletePatient} className="text-sm text-red-600 hover:underline">
+              <button type="button" onClick={handleDeletePatient} className="text-sm text-danger hover:underline">
                 Delete patient
               </button>
             )}
@@ -266,7 +266,7 @@ function PatientPage() {
       )}
 
       {duplicate && (
-        <p role="status" className="mb-4 text-sm rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2">
+        <p role="status" className="mb-4 text-sm rounded-md bg-warning-soft border border-warning-line text-warning px-3 py-2">
           {duplicate}
         </p>
       )}
@@ -282,7 +282,7 @@ function PatientPage() {
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
           className={`mb-2 flex flex-wrap items-center gap-3 rounded-md border-2 border-dashed px-3 py-3 ${
-            dragging ? "border-indigo-400 bg-indigo-50" : "border-slate-200"
+            dragging ? "border-info-line bg-info-soft" : "border-line"
           }`}
         >
           <input
@@ -292,30 +292,30 @@ function PatientPage() {
             accept=".pdf,.jpg,.jpeg,.png"
             aria-label="Documents to upload"
             onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-            className="block text-sm text-slate-700 file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+            className="block text-sm text-fg file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-sunken file:text-fg hover:file:bg-sunken"
           />
           <button
             type="submit"
             disabled={uploading !== "" || files.length === 0}
-            className="px-4 py-1.5 text-sm rounded-md bg-slate-900 text-white disabled:opacity-60"
+            className="px-4 py-1.5 text-sm rounded-md bg-primary text-on-primary disabled:opacity-60"
           >
             {uploading || (files.length > 1 ? `Upload ${files.length} files` : "Upload")}
           </button>
-          <span className="text-xs text-slate-500">or drop PDF, JPEG or PNG files here</span>
+          <span className="text-xs text-faint">or drop PDF, JPEG or PNG files here</span>
         </form>
       )}
       {uploadNote && (
-        <p role="status" className="mb-4 text-xs text-slate-600">
+        <p role="status" className="mb-4 text-xs text-muted">
           {uploadNote}
         </p>
       )}
 
-      <h2 className="text-sm font-semibold text-slate-700 mb-2">Documents</h2>
+      <h2 className="text-sm font-semibold text-fg mb-2">Documents</h2>
       <ApiErrorNotice error={listError} />
       {documents === null ? (
-        !listError && <p className="text-sm text-slate-500">Loading documents...</p>
+        !listError && <p className="text-sm text-faint">Loading documents...</p>
       ) : documents.length === 0 ? (
-        <p className="text-sm text-slate-500">No documents for this patient yet.</p>
+        <p className="text-sm text-faint">No documents for this patient yet.</p>
       ) : (
         <ul className="space-y-2">
           {documents.map((doc) => {
@@ -325,26 +325,26 @@ function PatientPage() {
             return (
               <li key={doc.id} className="flex items-center justify-between text-sm border rounded-md px-3 py-2">
                 <div className="flex flex-col">
-                  <span className="font-medium text-slate-800">{doc.original_name}</span>
-                  <span className="text-xs text-slate-500">
+                  <span className="font-medium text-fg">{doc.original_name}</span>
+                  <span className="text-xs text-faint">
                     {new Date(doc.uploaded_at).toLocaleString()}
                     {doc.uploaded_by_name && <> · uploaded by {mine ? "you" : doc.uploaded_by_name}</>}
                     {doc.duplicate_of && <> · same file as an earlier upload</>}
                   </span>
-                  {progressLine(doc) && <span className="text-xs text-yellow-800">{progressLine(doc)}...</span>}
+                  {progressLine(doc) && <span className="text-xs text-warning">{progressLine(doc)}...</span>}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`text-xs font-medium px-2 py-0.5 rounded ${badge.className}`}>{badge.label}</span>
                   {doc.insight_status === "failed" && can(user, PERM.documentReprocess) && (
-                    <button onClick={() => handleTryAgain(doc)} className="text-blue-600 hover:underline text-xs font-medium">
+                    <button onClick={() => handleTryAgain(doc)} className="text-link hover:underline text-xs font-medium">
                       Try again
                     </button>
                   )}
-                  <Link to={`/insights/${doc.id}`} className="text-blue-600 hover:underline text-xs font-medium">
+                  <Link to={`/insights/${doc.id}`} className="text-link hover:underline text-xs font-medium">
                     Open
                   </Link>
                   {can(user, PERM.documentDelete) && (
-                    <button onClick={() => handleDelete(doc)} className="text-red-600 hover:underline text-xs font-medium">
+                    <button onClick={() => handleDelete(doc)} className="text-danger hover:underline text-xs font-medium">
                       Delete
                     </button>
                   )}
@@ -359,7 +359,7 @@ function PatientPage() {
         <div className="mt-8 pt-6 border-t">
           <Link
             to={`/patients/${id}/summary`}
-            className="block w-full text-center px-4 py-2 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors"
+            className="block w-full text-center px-4 py-2 bg-primary text-on-primary rounded-md font-medium hover:bg-primary-hover transition-colors"
           >
             Patient summary
           </Link>

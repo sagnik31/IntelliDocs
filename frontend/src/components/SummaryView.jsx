@@ -138,25 +138,25 @@ function SummaryView({ id, api, words }) {
   const processing = status === "processing";
 
   return (
-    <div className="bg-white rounded-xl shadow p-6">
+    <div className="bg-surface rounded-lg border border-line shadow-card p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-xl font-semibold">
-          {words.title}{owner && <span className="text-slate-500 font-normal">: {words.ownerName(owner)}</span>}
+          {words.title}{owner && <span className="text-faint font-normal">: {words.ownerName(owner)}</span>}
         </h1>
         <Link
           to={words.ownerPath}
-          className="text-sm text-slate-600 hover:text-slate-900 hover:underline"
+          className="text-sm text-muted hover:text-fg hover:underline"
         >
           &larr; {words.back}
         </Link>
       </div>
 
       {loading ? (
-        <p className="text-slate-600">Loading {words.title.toLowerCase()}...</p>
+        <p className="text-muted">Loading {words.title.toLowerCase()}...</p>
       ) : (
         <>
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-faint">
               {summary?.updated_at && status !== "none"
                 ? `Last updated ${new Date(summary.updated_at).toLocaleString()}`
                 : "Combines every processed document into one summary."}
@@ -173,7 +173,7 @@ function SummaryView({ id, api, words }) {
                 onClick={handleGenerate}
                 hidden={!can(user, PERM.summaryGenerate)}
                 disabled={processing || starting || !summary}
-                className="px-4 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="px-4 py-1.5 text-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60"
               >
                 {processing
                   ? "Generating..."
@@ -188,14 +188,14 @@ function SummaryView({ id, api, words }) {
           <ApiErrorNotice error={loadError} backTo={words.listPath} />
 
           {processing && (
-            <div className="mb-4 text-sm bg-yellow-50 border border-yellow-100 rounded-md px-3 py-2 text-yellow-800">
+            <div className="mb-4 text-sm bg-warning-soft border border-warning-line rounded-md px-3 py-2 text-warning">
               Generating the summary from all processed documents. The page
               updates by itself; on a CPU this can take several minutes.
             </div>
           )}
 
           {status === "failed" && (
-            <div className="mb-4 text-sm bg-red-50 border border-red-100 rounded-md px-3 py-2 text-red-700">
+            <div className="mb-4 text-sm bg-danger-soft border border-danger-line rounded-md px-3 py-2 text-danger">
               Summary generation failed: {summary.error_message || "Unknown error."}
             </div>
           )}
@@ -212,8 +212,8 @@ function SummaryView({ id, api, words }) {
             />
           ) : (
             summary && !processing && (
-              <div className="text-center py-12 bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                <p className="text-slate-500">No {words.title.toLowerCase()} generated yet.</p>
+              <div className="text-center py-12 bg-subtle rounded-lg border border-dashed border-line">
+                <p className="text-faint">No {words.title.toLowerCase()} generated yet.</p>
               </div>
             )
           )}
