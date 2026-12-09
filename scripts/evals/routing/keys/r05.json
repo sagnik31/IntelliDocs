@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "r05",
+    "type": "tax_invoice",
+    "has_text_layer": true
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Sunrise Diagnostics"
+        },
+        "text": "Sunrise Diagnostics"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "GSTIN: 27ABVFS6634J1ZC"
+        },
+        "text": "27ABVFS6634J1ZC"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "Plot 12, Baner Road, Pune 411045"
+        },
+        "text": "Plot 12, Baner Road, Pune 411045"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": "27ABVFS6634J1ZC",
+      "state_code": "27"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "Meera Iyer"
+        },
+        "text": "Meera Iyer"
+      },
+      "gstin": null,
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "Flat 4, Prabhat Road, Pune 411004"
+        },
+        "text": "Flat 4, Prabhat Road, Pune 411004"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": "27"
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Bill No: SD/BL/26/7731"
+        },
+        "text": "SD/BL/26/7731"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Date: 14/10/2026"
+        },
+        "text": "14/10/2026"
+      },
+      "due_date": null,
+      "place_of_supply": {
+        "citation": {
+          "page": 1,
+          "first_line": 8,
+          "last_line": 8,
+          "quote": "Place of Supply: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      },
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-10-14",
+      "due_date": null,
+      "place_of_supply_code": "27"
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 23,
+          "last_line": 23,
+          "quote": "| Sub Total | 1,580.00 |"
+        },
+        "text": "1,580.00",
+        "rate": null
+      },
+      "cgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 24,
+          "last_line": 24,
+          "quote": "| CGST | 9.00 |"
+        },
+        "text": "9.00",
+        "rate": null
+      },
+      "sgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 25,
+          "last_line": 25,
+          "quote": "| SGST | 9.00 |"
+        },
+        "text": "9.00",
+        "rate": null
+      },
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 26,
+          "last_line": 26,
+          "quote": "| Grand Total | Rs. 1,598.00 |"
+        },
+        "text": "Rs. 1,598.00",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "1580.00",
+      "cgst": "9.00",
+      "sgst": "9.00",
+      "igst": null,
+      "round_off": null,
+      "total": "1598.00",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 16,
+          "last_line": 16,
+          "quote": "| 1 | Complete Blood Count (CBC) | 999316 | 1 | 350.00 | 0% | 350.00 |"
+        },
+        "description": "Complete Blood Count (CBC)",
+        "hsn_sac": "999316",
+        "quantity": "1",
+        "unit_price": "350.00",
+        "tax_rate": "0%",
+        "amount": "350.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "350.00",
+        "tax_rate": "0",
+        "amount": "350.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| 2 | HbA1c | 999316 | 1 | 480.00 | 0% | 480.00 |"
+        },
+        "description": "HbA1c",
+        "hsn_sac": "999316",
+        "quantity": "1",
+        "unit_price": "480.00",
+        "tax_rate": "0%",
+        "amount": "480.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "480.00",
+        "tax_rate": "0",
+        "amount": "480.00"
+      }
+    },
+    {
+      "id": "line-3",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| 3 | Lipid Profile | 999316 | 1 | 650.00 | 0% | 650.00 |"
+        },
+        "description": "Lipid Profile",
+        "hsn_sac": "999316",
+        "quantity": "1",
+        "unit_price": "650.00",
+        "tax_rate": "0%",
+        "amount": "650.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "650.00",
+        "tax_rate": "0",
+        "amount": "650.00"
+      }
+    },
+    {
+      "id": "line-4",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| 4 | Home sample collection | 999316 | 1 | 100.00 | 18% | 100.00 |"
+        },
+        "description": "Home sample collection",
+        "hsn_sac": "999316",
+        "quantity": "1",
+        "unit_price": "100.00",
+        "tax_rate": "18%",
+        "amount": "100.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "100.00",
+        "tax_rate": "18",
+        "amount": "100.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# BILL CUM RECEIPT",
+        "Sunrise Diagnostics",
+        "Plot 12, Baner Road, Pune 411045",
+        "GSTIN: 27ABVFS6634J1ZC",
+        "State: Maharashtra (27)",
+        "Bill No: SD/BL/26/7731",
+        "Date: 14/10/2026",
+        "Place of Supply: Maharashtra (27)",
+        "Bill To:",
+        "Meera Iyer",
+        "Flat 4, Prabhat Road, Pune 411004",
+        "State: Maharashtra (27)",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | Complete Blood Count (CBC) | 999316 | 1 | 350.00 | 0% | 350.00 |",
+        "| 2 | HbA1c | 999316 | 1 | 480.00 | 0% | 480.00 |",
+        "| 3 | Lipid Profile | 999316 | 1 | 650.00 | 0% | 650.00 |",
+        "| 4 | Home sample collection | 999316 | 1 | 100.00 | 18% | 100.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 1,580.00 |",
+        "| CGST | 9.00 |",
+        "| SGST | 9.00 |",
+        "| Grand Total | Rs. 1,598.00 |",
+        "",
+        "Thank you for your business.",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

@@ -45,6 +45,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 (cd scripts/src && python -m evals.chat_faultcheck)   # the chat's answer check against injected faults; the same rule
 (cd scripts/src && python -m evals.chat_faultcheck --pack finance)   # the finance pack's chat, against its own baseline
 (cd scripts/src && python -m evals.overview_faultcheck --pack finance)   # the folder summary's overview check, against its own baseline
+(cd scripts/src && python -m evals.routing_faultcheck)   # the router's rules on the routing set, clean and faulted: no wrong domain, never below its baseline
 (cd frontend && npm run lint && npm test && npm run build)
 ```
 

@@ -153,6 +153,10 @@ class Doc:
     cases: list[str] = field(default_factory=list)
     notes: str = ""
     expected_signals: list[str] = field(default_factory=list)
+    # The invoice layout's title and its number and date labels, when the
+    # bill prints its own (a pharmacy's or a hospital's bill).
+    title: str | None = None
+    labels: tuple[str, str] = ("Invoice No", "Invoice Date")
 
     @property
     def file_name(self) -> str:
@@ -288,12 +292,13 @@ def _totals_table(doc: Doc) -> Table:
 
 
 def _invoice_pages(doc: Doc) -> list[list]:
-    title = "TAX INVOICE" if doc.type == "tax_invoice" else "RECEIPT"
+    title = doc.title or ("TAX INVOICE" if doc.type == "tax_invoice" else "RECEIPT")
+    number, dated = doc.labels
     head = [Title(title, [])]
     head += _party_lines(None, "vendor", doc.vendor)
     head += [
-        Line(f"Invoice No: {doc.number}", [Value("details.invoice_number", doc.number)]),
-        Line(f"Invoice Date: {doc.date_text}", [Value("details.invoice_date", doc.date_text)]),
+        Line(f"{number}: {doc.number}", [Value("details.invoice_number", doc.number)]),
+        Line(f"{dated}: {doc.date_text}", [Value("details.invoice_date", doc.date_text)]),
     ]  # fmt: skip
     if doc.due_text:
         head.append(
@@ -313,7 +318,7 @@ def _invoice_pages(doc: Doc) -> list[list]:
         if n == 0:
             blocks.append(_Group(head))
         else:
-            blocks.append(Line(f"Invoice No: {doc.number} (continued)"))
+            blocks.append(Line(f"{number}: {doc.number} (continued)"))
         blocks.append(_items_table(doc, chunk, start))
         start += len(chunk)
         if n == len(chunks) - 1:

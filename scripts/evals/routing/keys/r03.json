@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "r03",
+    "type": "tax_invoice",
+    "has_text_layer": true
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Sahaj Multispeciality Hospital"
+        },
+        "text": "Sahaj Multispeciality Hospital"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "GSTIN: 27AAJCS4419N1ZT"
+        },
+        "text": "27AAJCS4419N1ZT"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "Karve Road, Pune 411004"
+        },
+        "text": "Karve Road, Pune 411004"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": "27AAJCS4419N1ZT",
+      "state_code": "27"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "Rohan Kulkarni"
+        },
+        "text": "Rohan Kulkarni"
+      },
+      "gstin": null,
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "12 Paud Road, Kothrud, Pune 411038"
+        },
+        "text": "12 Paud Road, Kothrud, Pune 411038"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": "27"
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Bill No: SMH/IP/2026/0931"
+        },
+        "text": "SMH/IP/2026/0931"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Discharge Date: 11/09/2026"
+        },
+        "text": "11/09/2026"
+      },
+      "due_date": null,
+      "place_of_supply": {
+        "citation": {
+          "page": 1,
+          "first_line": 8,
+          "last_line": 8,
+          "quote": "Place of Supply: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      },
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-09-11",
+      "due_date": null,
+      "place_of_supply_code": "27"
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 23,
+          "last_line": 23,
+          "quote": "| Sub Total | 25,150.00 |"
+        },
+        "text": "25,150.00",
+        "rate": null
+      },
+      "cgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 24,
+          "last_line": 24,
+          "quote": "| CGST | 412.50 |"
+        },
+        "text": "412.50",
+        "rate": null
+      },
+      "sgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 25,
+          "last_line": 25,
+          "quote": "| SGST | 412.50 |"
+        },
+        "text": "412.50",
+        "rate": null
+      },
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 26,
+          "last_line": 26,
+          "quote": "| Grand Total | Rs. 25,975.00 |"
+        },
+        "text": "Rs. 25,975.00",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "25150.00",
+      "cgst": "412.50",
+      "sgst": "412.50",
+      "igst": null,
+      "round_off": null,
+      "total": "25975.00",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 16,
+          "last_line": 16,
+          "quote": "| 1 | Room charges - twin sharing (3 days) | 999311 | 3 | 5,500.00 | 5% | 16,500.00 |"
+        },
+        "description": "Room charges - twin sharing (3 days)",
+        "hsn_sac": "999311",
+        "quantity": "3",
+        "unit_price": "5,500.00",
+        "tax_rate": "5%",
+        "amount": "16,500.00"
+      },
+      "derived": {
+        "quantity": "3",
+        "unit_price": "5500.00",
+        "tax_rate": "5",
+        "amount": "16500.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| 2 | Consultation - general medicine | 999312 | 3 | 800.00 | 0% | 2,400.00 |"
+        },
+        "description": "Consultation - general medicine",
+        "hsn_sac": "999312",
+        "quantity": "3",
+        "unit_price": "800.00",
+        "tax_rate": "0%",
+        "amount": "2,400.00"
+      },
+      "derived": {
+        "quantity": "3",
+        "unit_price": "800.00",
+        "tax_rate": "0",
+        "amount": "2400.00"
+      }
+    },
+    {
+      "id": "line-3",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| 3 | Nursing charges | 999312 | 3 | 650.00 | 0% | 1,950.00 |"
+        },
+        "description": "Nursing charges",
+        "hsn_sac": "999312",
+        "quantity": "3",
+        "unit_price": "650.00",
+        "tax_rate": "0%",
+        "amount": "1,950.00"
+      },
+      "derived": {
+        "quantity": "3",
+        "unit_price": "650.00",
+        "tax_rate": "0",
+        "amount": "1950.00"
+      }
+    },
+    {
+      "id": "line-4",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| 4 | Investigations (as per annexure) | 999316 | 1 | 4,300.00 | 0% | 4,300.00 |"
+        },
+        "description": "Investigations (as per annexure)",
+        "hsn_sac": "999316",
+        "quantity": "1",
+        "unit_price": "4,300.00",
+        "tax_rate": "0%",
+        "amount": "4,300.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "4300.00",
+        "tax_rate": "0",
+        "amount": "4300.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# IP FINAL BILL",
+        "Sahaj Multispeciality Hospital",
+        "Karve Road, Pune 411004",
+        "GSTIN: 27AAJCS4419N1ZT",
+        "State: Maharashtra (27)",
+        "Bill No: SMH/IP/2026/0931",
+        "Discharge Date: 11/09/2026",
+        "Place of Supply: Maharashtra (27)",
+        "Bill To:",
+        "Rohan Kulkarni",
+        "12 Paud Road, Kothrud, Pune 411038",
+        "State: Maharashtra (27)",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | Room charges - twin sharing (3 days) | 999311 | 3 | 5,500.00 | 5% | 16,500.00 |",
+        "| 2 | Consultation - general medicine | 999312 | 3 | 800.00 | 0% | 2,400.00 |",
+        "| 3 | Nursing charges | 999312 | 3 | 650.00 | 0% | 1,950.00 |",
+        "| 4 | Investigations (as per annexure) | 999316 | 1 | 4,300.00 | 0% | 4,300.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 25,150.00 |",
+        "| CGST | 412.50 |",
+        "| SGST | 412.50 |",
+        "| Grand Total | Rs. 25,975.00 |",
+        "",
+        "Thank you for your business.",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

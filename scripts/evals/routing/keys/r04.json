@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "r04",
+    "type": "tax_invoice",
+    "has_text_layer": false
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Lifeline Heart & Kidney Centre"
+        },
+        "text": "Lifeline Heart & Kidney Centre"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "GSTIN: 27AAKFL2286D1Z9"
+        },
+        "text": "27AAKFL2286D1Z9"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "Plot 44, Wakad, Pune 411057"
+        },
+        "text": "Plot 44, Wakad, Pune 411057"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": "27AAKFL2286D1Z9",
+      "state_code": "27"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "Nandini Bose"
+        },
+        "text": "Nandini Bose"
+      },
+      "gstin": null,
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "B-7 Sunshine Towers, Wakad, Pune 411057"
+        },
+        "text": "B-7 Sunshine Towers, Wakad, Pune 411057"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": "27"
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Invoice No: LHK/OP/55120"
+        },
+        "text": "LHK/OP/55120"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Invoice Date: 27/09/2026"
+        },
+        "text": "27/09/2026"
+      },
+      "due_date": null,
+      "place_of_supply": {
+        "citation": {
+          "page": 1,
+          "first_line": 8,
+          "last_line": 8,
+          "quote": "Place of Supply: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      },
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-09-27",
+      "due_date": null,
+      "place_of_supply_code": "27"
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 22,
+          "last_line": 22,
+          "quote": "| Sub Total | 5,000.00 |"
+        },
+        "text": "5,000.00",
+        "rate": null
+      },
+      "cgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 23,
+          "last_line": 23,
+          "quote": "| CGST | 0.00 |"
+        },
+        "text": "0.00",
+        "rate": null
+      },
+      "sgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 24,
+          "last_line": 24,
+          "quote": "| SGST | 0.00 |"
+        },
+        "text": "0.00",
+        "rate": null
+      },
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 25,
+          "last_line": 25,
+          "quote": "| Grand Total | Rs. 5,000.00 |"
+        },
+        "text": "Rs. 5,000.00",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "5000.00",
+      "cgst": "0.00",
+      "sgst": "0.00",
+      "igst": null,
+      "round_off": null,
+      "total": "5000.00",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 16,
+          "last_line": 16,
+          "quote": "| 1 | 2D Echocardiography | 999316 | 1 | 2,200.00 | 0% | 2,200.00 |"
+        },
+        "description": "2D Echocardiography",
+        "hsn_sac": "999316",
+        "quantity": "1",
+        "unit_price": "2,200.00",
+        "tax_rate": "0%",
+        "amount": "2,200.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "2200.00",
+        "tax_rate": "0",
+        "amount": "2200.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| 2 | Treadmill test (TMT) | 999316 | 1 | 1,800.00 | 0% | 1,800.00 |"
+        },
+        "description": "Treadmill test (TMT)",
+        "hsn_sac": "999316",
+        "quantity": "1",
+        "unit_price": "1,800.00",
+        "tax_rate": "0%",
+        "amount": "1,800.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "1800.00",
+        "tax_rate": "0",
+        "amount": "1800.00"
+      }
+    },
+    {
+      "id": "line-3",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| 3 | Cardiologist consultation | 999312 | 1 | 1,000.00 | 0% | 1,000.00 |"
+        },
+        "description": "Cardiologist consultation",
+        "hsn_sac": "999312",
+        "quantity": "1",
+        "unit_price": "1,000.00",
+        "tax_rate": "0%",
+        "amount": "1,000.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "1000.00",
+        "tax_rate": "0",
+        "amount": "1000.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# TAX INVOICE",
+        "Lifeline Heart & Kidney Centre",
+        "Plot 44, Wakad, Pune 411057",
+        "GSTIN: 27AAKFL2286D1Z9",
+        "State: Maharashtra (27)",
+        "Invoice No: LHK/OP/55120",
+        "Invoice Date: 27/09/2026",
+        "Place of Supply: Maharashtra (27)",
+        "Bill To:",
+        "Nandini Bose",
+        "B-7 Sunshine Towers, Wakad, Pune 411057",
+        "State: Maharashtra (27)",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | 2D Echocardiography | 999316 | 1 | 2,200.00 | 0% | 2,200.00 |",
+        "| 2 | Treadmill test (TMT) | 999316 | 1 | 1,800.00 | 0% | 1,800.00 |",
+        "| 3 | Cardiologist consultation | 999312 | 1 | 1,000.00 | 0% | 1,000.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 5,000.00 |",
+        "| CGST | 0.00 |",
+        "| SGST | 0.00 |",
+        "| Grand Total | Rs. 5,000.00 |",
+        "",
+        "Thank you for your business.",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

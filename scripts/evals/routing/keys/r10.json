@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "document": {
+    "document_id": "r10",
+    "type": "lab_report",
+    "page_count": 1,
+    "has_text_layer": false,
+    "uploaded_by": null,
+    "printed": {
+      "facility": {
+        "citation": {
+          "page": 1,
+          "first_line": 1,
+          "last_line": 1,
+          "quote": "# Om Sai Clinical LABORATORY"
+        },
+        "text": "Om Sai Clinical LABORATORY"
+      },
+      "clinicians": [],
+      "report_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "Reported On: 16/10/2026"
+        },
+        "text": "16/10/2026"
+      },
+      "collection_date": null,
+      "prescription_date": null
+    },
+    "derived": {
+      "report_date": "2026-10-16",
+      "collection_date": null,
+      "prescription_date": null,
+      "document_date": "2026-10-16",
+      "date_source": "report_date"
+    },
+    "provenance": null,
+    "corrections": []
+  },
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# Om Sai Clinical LABORATORY",
+        "",
+        "Pimple Saudagar, Pune 411027",
+        "",
+        "Patient Name: Kabir Sethi",
+        "",
+        "Age / Sex: 47 Years / Male",
+        "",
+        "Sample ID: OS-2207",
+        "",
+        "Reported On: 16/10/2026",
+        "",
+        "## LIVER FUNCTION TEST",
+        "",
+        "| Test | Result | Unit | Ref. Range |",
+        "| --- | --- | --- | --- |",
+        "| Total Bilirubin | 0.8 | mg/dL | 0.3 - 1.2 |",
+        "| SGOT (AST) | 52 H | U/L | 5 - 40 |",
+        "| SGPT (ALT) | 61 H | U/L | 7 - 56 |",
+        "| Albumin | 4.2 | g/dL | 3.5 - 5.2 |",
+        "",
+        "Checked by: Dr. P. Joshi, DCP",
+        "",
+        "Synthetic test document: fictional patient, doctors and laboratory."
+      ],
+      "text_layer": null
+    }
+  ],
+  "patient": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "Patient Name: Kabir Sethi"
+        },
+        "text": "Kabir Sethi"
+      },
+      "age": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Age / Sex: 47 Years / Male"
+        },
+        "text": "47 Years"
+      },
+      "sex": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Age / Sex: 47 Years / Male"
+        },
+        "text": "Male"
+      },
+      "date_of_birth": null,
+      "patient_id": {
+        "citation": {
+          "page": 1,
+          "first_line": 9,
+          "last_line": 9,
+          "quote": "Sample ID: OS-2207"
+        },
+        "text": "OS-2207"
+      }
+    },
+    "provenance": null,
+    "corrections": []
+  },
+  "observations": [
+    {
+      "id": "obs-1",
+      "provenance": null,
+      "corrections": [],
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| Total Bilirubin | 0.8 | mg/dL | 0.3 - 1.2 |"
+        },
+        "panel": "LIVER FUNCTION TEST",
+        "test_name": "Total Bilirubin",
+        "value_text": "0.8",
+        "unit": "mg/dL",
+        "reference_ranges": [
+          "0.3 - 1.2"
+        ],
+        "flag_printed": null
+      },
+      "derived": {
+        "analyte": "bilirubin_total",
+        "value_num": 0.8,
+        "ranges": [
+          {
+            "text": "0.3 - 1.2",
+            "low": 0.3,
+            "high": 1.2,
+            "label": null
+          }
+        ],
+        "flag_computed": "normal",
+        "converted": null
+      }
+    },
+    {
+      "id": "obs-2",
+      "provenance": null,
+      "corrections": [],
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| SGOT (AST) | 52 H | U/L | 5 - 40 |"
+        },
+        "panel": "LIVER FUNCTION TEST",
+        "test_name": "SGOT (AST)",
+        "value_text": "52",
+        "unit": "U/L",
+        "reference_ranges": [
+          "5 - 40"
+        ],
+        "flag_printed": "H"
+      },
+      "derived": {
+        "analyte": "ast",
+        "value_num": 52.0,
+        "ranges": [
+          {
+            "text": "5 - 40",
+            "low": 5.0,
+            "high": 40.0,
+            "label": null
+          }
+        ],
+        "flag_computed": "high",
+        "converted": null
+      }
+    },
+    {
+      "id": "obs-3",
+      "provenance": null,
+      "corrections": [],
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| SGPT (ALT) | 61 H | U/L | 7 - 56 |"
+        },
+        "panel": "LIVER FUNCTION TEST",
+        "test_name": "SGPT (ALT)",
+        "value_text": "61",
+        "unit": "U/L",
+        "reference_ranges": [
+          "7 - 56"
+        ],
+        "flag_printed": "H"
+      },
+      "derived": {
+        "analyte": "alt",
+        "value_num": 61.0,
+        "ranges": [
+          {
+            "text": "7 - 56",
+            "low": 7.0,
+            "high": 56.0,
+            "label": null
+          }
+        ],
+        "flag_computed": "high",
+        "converted": null
+      }
+    },
+    {
+      "id": "obs-4",
+      "provenance": null,
+      "corrections": [],
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 20,
+          "last_line": 20,
+          "quote": "| Albumin | 4.2 | g/dL | 3.5 - 5.2 |"
+        },
+        "panel": "LIVER FUNCTION TEST",
+        "test_name": "Albumin",
+        "value_text": "4.2",
+        "unit": "g/dL",
+        "reference_ranges": [
+          "3.5 - 5.2"
+        ],
+        "flag_printed": null
+      },
+      "derived": {
+        "analyte": "albumin",
+        "value_num": 4.2,
+        "ranges": [
+          {
+            "text": "3.5 - 5.2",
+            "low": 3.5,
+            "high": 5.2,
+            "label": null
+          }
+        ],
+        "flag_computed": "normal",
+        "converted": null
+      }
+    }
+  ],
+  "medications": [],
+  "conditions": [],
+  "remarks": [],
+  "vitals": [],
+  "allergies": [],
+  "procedures": [],
+  "encounters": [],
+  "imaging_findings": []
+}

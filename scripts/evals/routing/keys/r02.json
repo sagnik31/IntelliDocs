@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "r02",
+    "type": "receipt",
+    "has_text_layer": false
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 1,
+          "last_line": 1,
+          "quote": "# CarePlus Pharmacy Pvt. Ltd."
+        },
+        "text": "CarePlus Pharmacy Pvt. Ltd."
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "GSTIN: 27AAHCC7310B1Z4"
+        },
+        "text": "27AAHCC7310B1Z4"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Shop 3, Aundh Road, Pune 411007"
+        },
+        "text": "Shop 3, Aundh Road, Pune 411007"
+      },
+      "state": null
+    },
+    "derived": {
+      "gstin": "27AAHCC7310B1Z4",
+      "state_code": "27"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": null,
+      "gstin": null,
+      "address": null,
+      "state": null
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": null
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "Bill No: CP-118204"
+        },
+        "text": "CP-118204"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Date: 19 Aug 2026"
+        },
+        "text": "19 Aug 2026"
+      },
+      "due_date": null,
+      "place_of_supply": null,
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-08-19",
+      "due_date": null,
+      "place_of_supply_code": null
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 16,
+          "last_line": 16,
+          "quote": "| Sub Total | 214.00 |"
+        },
+        "text": "214.00",
+        "rate": null
+      },
+      "cgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| CGST | 5.36 |"
+        },
+        "text": "5.36",
+        "rate": null
+      },
+      "sgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| SGST | 5.36 |"
+        },
+        "text": "5.36",
+        "rate": null
+      },
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| Grand Total | Rs. 224.72 |"
+        },
+        "text": "Rs. 224.72",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "214.00",
+      "cgst": "5.36",
+      "sgst": "5.36",
+      "igst": null,
+      "round_off": null,
+      "total": "224.72",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "| 1 | Azithromycin 500 mg tab x 3 | 3004 | 1 | 71.40 | 5% | 71.40 |"
+        },
+        "description": "Azithromycin 500 mg tab x 3",
+        "hsn_sac": "3004",
+        "quantity": "1",
+        "unit_price": "71.40",
+        "tax_rate": "5%",
+        "amount": "71.40"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "71.40",
+        "tax_rate": "5",
+        "amount": "71.40"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "| 2 | Paracetamol 650 mg tab x 15 | 3004 | 1 | 30.60 | 5% | 30.60 |"
+        },
+        "description": "Paracetamol 650 mg tab x 15",
+        "hsn_sac": "3004",
+        "quantity": "1",
+        "unit_price": "30.60",
+        "tax_rate": "5%",
+        "amount": "30.60"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "30.60",
+        "tax_rate": "5",
+        "amount": "30.60"
+      }
+    },
+    {
+      "id": "line-3",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "| 3 | Cough syrup 100 ml | 3004 | 1 | 112.00 | 5% | 112.00 |"
+        },
+        "description": "Cough syrup 100 ml",
+        "hsn_sac": "3004",
+        "quantity": "1",
+        "unit_price": "112.00",
+        "tax_rate": "5%",
+        "amount": "112.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "112.00",
+        "tax_rate": "5",
+        "amount": "112.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# CarePlus Pharmacy Pvt. Ltd.",
+        "Shop 3, Aundh Road, Pune 411007",
+        "GSTIN: 27AAHCC7310B1Z4",
+        "CASH RECEIPT",
+        "Bill No: CP-118204",
+        "Date: 19 Aug 2026",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | Azithromycin 500 mg tab x 3 | 3004 | 1 | 71.40 | 5% | 71.40 |",
+        "| 2 | Paracetamol 650 mg tab x 15 | 3004 | 1 | 30.60 | 5% | 30.60 |",
+        "| 3 | Cough syrup 100 ml | 3004 | 1 | 112.00 | 5% | 112.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 214.00 |",
+        "| CGST | 5.36 |",
+        "| SGST | 5.36 |",
+        "| Grand Total | Rs. 224.72 |",
+        "",
+        "Paid by: UPI",
+        "",
+        "Thank you, visit again!",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

@@ -127,6 +127,10 @@ jobs:
         working-directory: scripts/src
         run: python -m evals.overview_faultcheck --pack finance
 
+      - name: Routing fault check (the router's rules against the routing set and injected faults, no model)
+        working-directory: scripts/src
+        run: python -m evals.routing_faultcheck
+
   frontend:
     runs-on: ubuntu-24.04
     defaults:

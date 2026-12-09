@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "r01",
+    "type": "tax_invoice",
+    "has_text_layer": true
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Sanjeevani Medical & General Stores"
+        },
+        "text": "Sanjeevani Medical & General Stores"
+      },
+      "gstin": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "GSTIN: 27ADKPS5521R1ZQ"
+        },
+        "text": "27ADKPS5521R1ZQ"
+      },
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 3,
+          "last_line": 3,
+          "quote": "9 Prabhat Road, Pune 411004"
+        },
+        "text": "9 Prabhat Road, Pune 411004"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": "27ADKPS5521R1ZQ",
+      "state_code": "27"
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "Meera Iyer"
+        },
+        "text": "Meera Iyer"
+      },
+      "gstin": null,
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "Flat 4, Prabhat Road, Pune 411004"
+        },
+        "text": "Flat 4, Prabhat Road, Pune 411004"
+      },
+      "state": {
+        "citation": {
+          "page": 1,
+          "first_line": 12,
+          "last_line": 12,
+          "quote": "State: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      }
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": "27"
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 6,
+          "last_line": 6,
+          "quote": "Bill No: SMS/26/04417"
+        },
+        "text": "SMS/26/04417"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Bill Date: 03/08/2026"
+        },
+        "text": "03/08/2026"
+      },
+      "due_date": null,
+      "place_of_supply": {
+        "citation": {
+          "page": 1,
+          "first_line": 8,
+          "last_line": 8,
+          "quote": "Place of Supply: Maharashtra (27)"
+        },
+        "text": "Maharashtra (27)"
+      },
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-08-03",
+      "due_date": null,
+      "place_of_supply_code": "27"
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 23,
+          "last_line": 23,
+          "quote": "| Sub Total | 1,553.00 |"
+        },
+        "text": "1,553.00",
+        "rate": null
+      },
+      "cgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 24,
+          "last_line": 24,
+          "quote": "| CGST | 38.83 |"
+        },
+        "text": "38.83",
+        "rate": null
+      },
+      "sgst": {
+        "citation": {
+          "page": 1,
+          "first_line": 25,
+          "last_line": 25,
+          "quote": "| SGST | 38.83 |"
+        },
+        "text": "38.83",
+        "rate": null
+      },
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 26,
+          "last_line": 26,
+          "quote": "| Grand Total | Rs. 1,630.66 |"
+        },
+        "text": "Rs. 1,630.66",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "1553.00",
+      "cgst": "38.83",
+      "sgst": "38.83",
+      "igst": null,
+      "round_off": null,
+      "total": "1630.66",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 16,
+          "last_line": 16,
+          "quote": "| 1 | Tab. Metformin 500 mg (strip of 15) | 3004 | 4 | 32.50 | 5% | 130.00 |"
+        },
+        "description": "Tab. Metformin 500 mg (strip of 15)",
+        "hsn_sac": "3004",
+        "quantity": "4",
+        "unit_price": "32.50",
+        "tax_rate": "5%",
+        "amount": "130.00"
+      },
+      "derived": {
+        "quantity": "4",
+        "unit_price": "32.50",
+        "tax_rate": "5",
+        "amount": "130.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| 2 | Tab. Telmisartan 40 mg (strip of 10) | 3004 | 3 | 96.00 | 5% | 288.00 |"
+        },
+        "description": "Tab. Telmisartan 40 mg (strip of 10)",
+        "hsn_sac": "3004",
+        "quantity": "3",
+        "unit_price": "96.00",
+        "tax_rate": "5%",
+        "amount": "288.00"
+      },
+      "derived": {
+        "quantity": "3",
+        "unit_price": "96.00",
+        "tax_rate": "5",
+        "amount": "288.00"
+      }
+    },
+    {
+      "id": "line-3",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| 3 | Cap. Ferrous Ascorbate 100 mg (strip of 10) | 3004 | 2 | 118.00 | 5% | 236.00 |"
+        },
+        "description": "Cap. Ferrous Ascorbate 100 mg (strip of 10)",
+        "hsn_sac": "3004",
+        "quantity": "2",
+        "unit_price": "118.00",
+        "tax_rate": "5%",
+        "amount": "236.00"
+      },
+      "derived": {
+        "quantity": "2",
+        "unit_price": "118.00",
+        "tax_rate": "5",
+        "amount": "236.00"
+      }
+    },
+    {
+      "id": "line-4",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| 4 | Glucometer strips (pack of 50) | 9027 | 1 | 899.00 | 5% | 899.00 |"
+        },
+        "description": "Glucometer strips (pack of 50)",
+        "hsn_sac": "9027",
+        "quantity": "1",
+        "unit_price": "899.00",
+        "tax_rate": "5%",
+        "amount": "899.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "899.00",
+        "tax_rate": "5",
+        "amount": "899.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# PHARMACY BILL",
+        "Sanjeevani Medical & General Stores",
+        "9 Prabhat Road, Pune 411004",
+        "GSTIN: 27ADKPS5521R1ZQ",
+        "State: Maharashtra (27)",
+        "Bill No: SMS/26/04417",
+        "Bill Date: 03/08/2026",
+        "Place of Supply: Maharashtra (27)",
+        "Bill To:",
+        "Meera Iyer",
+        "Flat 4, Prabhat Road, Pune 411004",
+        "State: Maharashtra (27)",
+        "",
+        "| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 1 | Tab. Metformin 500 mg (strip of 15) | 3004 | 4 | 32.50 | 5% | 130.00 |",
+        "| 2 | Tab. Telmisartan 40 mg (strip of 10) | 3004 | 3 | 96.00 | 5% | 288.00 |",
+        "| 3 | Cap. Ferrous Ascorbate 100 mg (strip of 10) | 3004 | 2 | 118.00 | 5% | 236.00 |",
+        "| 4 | Glucometer strips (pack of 50) | 9027 | 1 | 899.00 | 5% | 899.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 1,553.00 |",
+        "| CGST | 38.83 |",
+        "| SGST | 38.83 |",
+        "| Grand Total | Rs. 1,630.66 |",
+        "",
+        "Thank you for your business.",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "domain": "finance",
+  "document": {
+    "document_id": "r06",
+    "type": "receipt",
+    "has_text_layer": false
+  },
+  "vendor": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 1,
+          "last_line": 1,
+          "quote": "# CityCare Labs"
+        },
+        "text": "CityCare Labs"
+      },
+      "gstin": null,
+      "address": {
+        "citation": {
+          "page": 1,
+          "first_line": 2,
+          "last_line": 2,
+          "quote": "Wakad, Pune 411057"
+        },
+        "text": "Wakad, Pune 411057"
+      },
+      "state": null
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": null
+    }
+  },
+  "buyer": {
+    "printed": {
+      "name": null,
+      "gstin": null,
+      "address": null,
+      "state": null
+    },
+    "derived": {
+      "gstin": null,
+      "state_code": null
+    }
+  },
+  "details": {
+    "printed": {
+      "invoice_number": {
+        "citation": {
+          "page": 1,
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "Bill No: CC/R/40912"
+        },
+        "text": "CC/R/40912"
+      },
+      "invoice_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "Date: 02/11/2026"
+        },
+        "text": "02/11/2026"
+      },
+      "due_date": null,
+      "place_of_supply": null,
+      "currency": null
+    },
+    "derived": {
+      "invoice_date": "2026-11-02",
+      "due_date": null,
+      "place_of_supply_code": null
+    }
+  },
+  "totals": {
+    "printed": {
+      "subtotal": {
+        "citation": {
+          "page": 1,
+          "first_line": 15,
+          "last_line": 15,
+          "quote": "| Sub Total | 1,930.00 |"
+        },
+        "text": "1,930.00",
+        "rate": null
+      },
+      "cgst": null,
+      "sgst": null,
+      "igst": null,
+      "cess": null,
+      "round_off": null,
+      "total": {
+        "citation": {
+          "page": 1,
+          "first_line": 16,
+          "last_line": 16,
+          "quote": "| Grand Total | Rs. 1,930.00 |"
+        },
+        "text": "Rs. 1,930.00",
+        "rate": null
+      }
+    },
+    "derived": {
+      "subtotal": "1930.00",
+      "cgst": null,
+      "sgst": null,
+      "igst": null,
+      "round_off": null,
+      "total": "1930.00",
+      "cess": null,
+      "cgst_rate": null,
+      "sgst_rate": null,
+      "igst_rate": null
+    }
+  },
+  "line_items": [
+    {
+      "id": "line-1",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 9,
+          "last_line": 9,
+          "quote": "| 1 | Thyroid profile (T3, T4, TSH) | 1 | 550.00 | 550.00 |"
+        },
+        "description": "Thyroid profile (T3, T4, TSH)",
+        "hsn_sac": null,
+        "quantity": "1",
+        "unit_price": "550.00",
+        "tax_rate": null,
+        "amount": "550.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "550.00",
+        "tax_rate": null,
+        "amount": "550.00"
+      }
+    },
+    {
+      "id": "line-2",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 10,
+          "last_line": 10,
+          "quote": "| 2 | Vitamin D (25-OH) | 1 | 1,200.00 | 1,200.00 |"
+        },
+        "description": "Vitamin D (25-OH)",
+        "hsn_sac": null,
+        "quantity": "1",
+        "unit_price": "1,200.00",
+        "tax_rate": null,
+        "amount": "1,200.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "1200.00",
+        "tax_rate": null,
+        "amount": "1200.00"
+      }
+    },
+    {
+      "id": "line-3",
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "| 3 | Serum Creatinine | 1 | 180.00 | 180.00 |"
+        },
+        "description": "Serum Creatinine",
+        "hsn_sac": null,
+        "quantity": "1",
+        "unit_price": "180.00",
+        "tax_rate": null,
+        "amount": "180.00"
+      },
+      "derived": {
+        "quantity": "1",
+        "unit_price": "180.00",
+        "tax_rate": null,
+        "amount": "180.00"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# CityCare Labs",
+        "Wakad, Pune 411057",
+        "CASH RECEIPT",
+        "Bill No: CC/R/40912",
+        "Date: 02/11/2026",
+        "",
+        "| # | Description | Qty | Rate | Amount |",
+        "| --- | --- | --- | --- | --- |",
+        "| 1 | Thyroid profile (T3, T4, TSH) | 1 | 550.00 | 550.00 |",
+        "| 2 | Vitamin D (25-OH) | 1 | 1,200.00 | 1,200.00 |",
+        "| 3 | Serum Creatinine | 1 | 180.00 | 180.00 |",
+        "",
+        "| Summary | Amount |",
+        "| --- | --- |",
+        "| Sub Total | 1,930.00 |",
+        "| Grand Total | Rs. 1,930.00 |",
+        "",
+        "Paid by: UPI",
+        "",
+        "Thank you, visit again!",
+        "",
+        "SYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice."
+      ],
+      "text_layer": null
+    }
+  ]
+}

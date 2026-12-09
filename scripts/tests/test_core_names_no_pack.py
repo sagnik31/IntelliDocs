@@ -38,6 +38,7 @@ CORE_FILES = (
     "evals/compare.py",
     "evals/history.py",
     "evals/progress.py",
+    "evals/routing_faultcheck.py",
     "evals/stats.py",
 )
 

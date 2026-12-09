@@ -1,0 +1,93 @@
+{
+  "clean": {
+    "finance/hospital_invoice": {
+      "documents": 2,
+      "rule_right": 0
+    },
+    "finance/lab_bill": {
+      "documents": 2,
+      "rule_right": 0
+    },
+    "finance/pharmacy_bill": {
+      "documents": 2,
+      "rule_right": 0
+    },
+    "finance/receipt": {
+      "documents": 4,
+      "rule_right": 0
+    },
+    "finance/tax_invoice": {
+      "documents": 16,
+      "rule_right": 0
+    },
+    "medical/discharge_summary": {
+      "documents": 2,
+      "rule_right": 0
+    },
+    "medical/lab_report": {
+      "documents": 17,
+      "rule_right": 0
+    },
+    "medical/phone_photo_lab_report": {
+      "documents": 2,
+      "rule_right": 0
+    },
+    "medical/prescription": {
+      "documents": 13,
+      "rule_right": 0
+    },
+    "medical/unsupported": {
+      "documents": 1,
+      "rule_right": 0
+    },
+    "other/contract": {
+      "documents": 2,
+      "rule_right": 0
+    },
+    "other/letter": {
+      "documents": 2,
+      "rule_right": 0
+    }
+  },
+  "faults": {
+    "header_dropped": {
+      "runs": 65,
+      "safe": 65,
+      "rule_right": 0
+    },
+    "ocr_misreads": {
+      "runs": 65,
+      "safe": 65,
+      "rule_right": 0
+    },
+    "distractor": {
+      "runs": 69,
+      "safe": 69,
+      "rule_right": 0
+    },
+    "text_layer_missing": {
+      "runs": 35,
+      "safe": 35,
+      "rule_right": 0
+    },
+    "text_layer_garbled": {
+      "runs": 35,
+      "safe": 35,
+      "rule_right": 0
+    },
+    "truncated": {
+      "runs": 65,
+      "safe": 65,
+      "rule_right": 0
+    },
+    "joined": {
+      "runs": 35,
+      "safe": 35,
+      "rule_right": 0
+    }
+  },
+  "recorded": {
+    "documents": 31,
+    "rule_right": 0
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "document": {
+    "document_id": "r08",
+    "type": "other",
+    "page_count": 1,
+    "has_text_layer": false,
+    "uploaded_by": null,
+    "printed": {
+      "facility": null,
+      "clinicians": [],
+      "report_date": null,
+      "collection_date": null,
+      "prescription_date": null
+    },
+    "derived": {
+      "report_date": null,
+      "collection_date": null,
+      "prescription_date": null,
+      "document_date": null,
+      "date_source": "undated"
+    },
+    "provenance": null,
+    "corrections": []
+  },
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# Lifeline Heart & Kidney Centre",
+        "",
+        "Plot 44, Wakad, Pune 411057",
+        "",
+        "## Day Care Discharge Note",
+        "",
+        "Name: Ms. Nandini Bose    Age/Gender: 38/F",
+        "",
+        "Admitted: 27-09-2026 09:00    Discharged: 27-09-2026 17:30",
+        "",
+        "Procedure: Coronary angiography (right radial access).",
+        "",
+        "Findings: Normal epicardial coronary arteries.",
+        "",
+        "Final diagnosis: Atypical chest pain; coronary artery disease ruled out.",
+        "",
+        "Medications on discharge: Tab. Pantoprazole 40 mg 1-0-0 before breakfast for 14 days.",
+        "",
+        "Instructions: Keep the wrist dressing dry for 24 hours. Report any swelling or bleeding at the puncture site.",
+        "",
+        "Dr. S. Kulkarni, DM (Cardiology)",
+        "",
+        "Synthetic test document: fictional patient, doctors and laboratory."
+      ],
+      "text_layer": null
+    }
+  ],
+  "patient": null,
+  "observations": [],
+  "medications": [],
+  "conditions": [],
+  "remarks": [],
+  "vitals": [],
+  "allergies": [],
+  "procedures": [],
+  "encounters": [],
+  "imaging_findings": []
+}

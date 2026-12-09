@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "document": {
+    "document_id": "r09",
+    "type": "lab_report",
+    "page_count": 1,
+    "has_text_layer": false,
+    "uploaded_by": null,
+    "printed": {
+      "facility": {
+        "citation": {
+          "page": 1,
+          "first_line": 1,
+          "last_line": 1,
+          "quote": "# Shree Ganesh Pathology LABORATORY"
+        },
+        "text": "Shree Ganesh Pathology LABORATORY"
+      },
+      "clinicians": [],
+      "report_date": {
+        "citation": {
+          "page": 1,
+          "first_line": 11,
+          "last_line": 11,
+          "quote": "Reported On: 05/10/2026"
+        },
+        "text": "05/10/2026"
+      },
+      "collection_date": null,
+      "prescription_date": null
+    },
+    "derived": {
+      "report_date": "2026-10-05",
+      "collection_date": null,
+      "prescription_date": null,
+      "document_date": "2026-10-05",
+      "date_source": "report_date"
+    },
+    "provenance": null,
+    "corrections": []
+  },
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "# Shree Ganesh Pathology LABORATORY",
+        "",
+        "Sinhagad Road, Pune 411030",
+        "",
+        "Patient Name: Fatima Shaikh",
+        "",
+        "Age / Sex: 33 Years / Female",
+        "",
+        "Lab No: SGP-6612",
+        "",
+        "Reported On: 05/10/2026",
+        "",
+        "## THYROID PROFILE",
+        "",
+        "| Test | Result | Unit | Ref. Range |",
+        "| --- | --- | --- | --- |",
+        "| T3 (Total) | 1.1 | ng/mL | 0.8 - 2.0 |",
+        "| T4 (Total) | 8.4 | µg/dL | 5.1 - 14.1 |",
+        "| TSH | 6.8 H | µIU/mL | 0.27 - 4.2 |",
+        "",
+        "Pathologist: Dr. M. Kale, MD",
+        "",
+        "Synthetic test document: fictional patient, doctors and laboratory."
+      ],
+      "text_layer": null
+    }
+  ],
+  "patient": {
+    "printed": {
+      "name": {
+        "citation": {
+          "page": 1,
+          "first_line": 5,
+          "last_line": 5,
+          "quote": "Patient Name: Fatima Shaikh"
+        },
+        "text": "Fatima Shaikh"
+      },
+      "age": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Age / Sex: 33 Years / Female"
+        },
+        "text": "33 Years"
+      },
+      "sex": {
+        "citation": {
+          "page": 1,
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "Age / Sex: 33 Years / Female"
+        },
+        "text": "Female"
+      },
+      "date_of_birth": null,
+      "patient_id": {
+        "citation": {
+          "page": 1,
+          "first_line": 9,
+          "last_line": 9,
+          "quote": "Lab No: SGP-6612"
+        },
+        "text": "SGP-6612"
+      }
+    },
+    "provenance": null,
+    "corrections": []
+  },
+  "observations": [
+    {
+      "id": "obs-1",
+      "provenance": null,
+      "corrections": [],
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 17,
+          "last_line": 17,
+          "quote": "| T3 (Total) | 1.1 | ng/mL | 0.8 - 2.0 |"
+        },
+        "panel": "THYROID PROFILE",
+        "test_name": "T3 (Total)",
+        "value_text": "1.1",
+        "unit": "ng/mL",
+        "reference_ranges": [
+          "0.8 - 2.0"
+        ],
+        "flag_printed": null
+      },
+      "derived": {
+        "analyte": "t3_total",
+        "value_num": 1.1,
+        "ranges": [
+          {
+            "text": "0.8 - 2.0",
+            "low": 0.8,
+            "high": 2.0,
+            "label": null
+          }
+        ],
+        "flag_computed": "normal",
+        "converted": null
+      }
+    },
+    {
+      "id": "obs-2",
+      "provenance": null,
+      "corrections": [],
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 18,
+          "last_line": 18,
+          "quote": "| T4 (Total) | 8.4 | µg/dL | 5.1 - 14.1 |"
+        },
+        "panel": "THYROID PROFILE",
+        "test_name": "T4 (Total)",
+        "value_text": "8.4",
+        "unit": "µg/dL",
+        "reference_ranges": [
+          "5.1 - 14.1"
+        ],
+        "flag_printed": null
+      },
+      "derived": {
+        "analyte": "t4_total",
+        "value_num": 8.4,
+        "ranges": [
+          {
+            "text": "5.1 - 14.1",
+            "low": 5.1,
+            "high": 14.1,
+            "label": null
+          }
+        ],
+        "flag_computed": "normal",
+        "converted": null
+      }
+    },
+    {
+      "id": "obs-3",
+      "provenance": null,
+      "corrections": [],
+      "printed": {
+        "citation": {
+          "page": 1,
+          "first_line": 19,
+          "last_line": 19,
+          "quote": "| TSH | 6.8 H | µIU/mL | 0.27 - 4.2 |"
+        },
+        "panel": "THYROID PROFILE",
+        "test_name": "TSH",
+        "value_text": "6.8",
+        "unit": "µIU/mL",
+        "reference_ranges": [
+          "0.27 - 4.2"
+        ],
+        "flag_printed": "H"
+      },
+      "derived": {
+        "analyte": "tsh",
+        "value_num": 6.8,
+        "ranges": [
+          {
+            "text": "0.27 - 4.2",
+            "low": 0.27,
+            "high": 4.2,
+            "label": null
+          }
+        ],
+        "flag_computed": "high",
+        "converted": null
+      }
+    }
+  ],
+  "medications": [],
+  "conditions": [],
+  "remarks": [],
+  "vitals": [],
+  "allergies": [],
+  "procedures": [],
+  "encounters": [],
+  "imaging_findings": []
+}
