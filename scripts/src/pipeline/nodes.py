@@ -66,6 +66,7 @@ from pipeline.prompts import (
     prompt,
     transcription_messages,
 )
+from pipeline.end_state import end_state
 from pipeline.parts import ParsePart, PartResult
 from pipeline.state import GraphState, KeptParse
 from record.pages import PageTranscription
@@ -1229,8 +1230,9 @@ def finish(state: GraphState) -> dict:
     decision_id = store.save_record(
         record, run_id=step.run.id, claim=step.run.claim, decision=decision
     )
-    end_state = "needs_review" if signals.needs_review(hits) else "checks_passed"
-    result = {"record": record, "signals": hits, "end_state": end_state}
+    # The record's marks give the status (pipeline/end_state.py): the same
+    # rule a person's resolution and a re-check use.
+    result = {"record": record, "signals": hits, "end_state": end_state(record)}
     output = _finish_output(result)
     if decision is not None:
         output["filing"] = {"decision_id": decision_id, **decision.summary()}

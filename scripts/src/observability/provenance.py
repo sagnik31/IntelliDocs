@@ -31,6 +31,12 @@ def _holders(model, path: str = ""):
             yield from _holders(value, f"{path}{{{i}}}")
 
 
+def holders(model):
+    """(path, model) for every item of a record that has a provenance: the
+    document, its header parts and its items, whatever the pack."""
+    return _holders(model)
+
+
 def stamp(model: BaseModel, provenance: Provenance, *, overwrite: bool = False) -> int:
     """
     Give every item in `model` (a record, an item, a list's owner) a copy of
