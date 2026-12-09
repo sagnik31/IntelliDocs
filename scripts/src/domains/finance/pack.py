@@ -107,6 +107,12 @@ class InvoicePack:
         # No finance check puts a whole invoice in doubt beyond its own items.
         return False
 
+    def mcp_tools(self):
+        """The pack's MCP server tools (imported on first use)."""
+        from domains.finance.mcp import MCP
+
+        return MCP
+
     def collect_signals(self, **facts):
         return signals.collect(**facts)
 

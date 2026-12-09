@@ -32,7 +32,7 @@ ALLOWED = {
 # The MCP server's instructions are text a client model reads, and they
 # change only with the folder tools: this one line may keep the name.
 ALLOWED_LINES = {
-    "scripts/src/intellidocs_mcp/tools.py": re.compile(r"holds hospital staff's"),
+    "scripts/src/domains/medical/mcp.py": re.compile(r"holds hospital staff's"),
 }
 
 

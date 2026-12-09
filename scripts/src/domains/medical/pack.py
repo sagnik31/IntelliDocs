@@ -107,6 +107,12 @@ class MedicalPack:
     def in_doubt(self, record) -> bool:
         return wrong_patient(record)
 
+    def mcp_tools(self):
+        """The pack's MCP server tools (imported on first use)."""
+        from domains.medical.mcp import MCP
+
+        return MCP
+
     def collect_signals(self, **facts):
         return signals.collect(**facts)
 

@@ -202,6 +202,13 @@ class DomainPack(Protocol):
         their stored records; None when the pack's checks need none.
         """
 
+    def mcp_tools(self) -> Any:
+        """
+        The pack's MCP server tools (intellidocs_mcp.shell.McpTools): those
+        that find its cases and documents, its tools over a case, and its
+        part of the server's instructions.
+        """
+
     # --- identifiers masked in what leaves the stores -----------------
     def expected_identifiers(self, state: Mapping) -> list: ...
 

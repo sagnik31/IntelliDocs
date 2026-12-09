@@ -669,7 +669,9 @@ def test_an_unknown_tool_s_name_is_not_logged():
 
 def test_a_patient_without_an_mrn_is_listed_with_none():
     # The MRN is optional (docs/adr/0015-patient-records-on-the-desktop.md).
-    entry = mcp_tools.PatientEntry(
+    from domains.medical.mcp import PatientEntry
+
+    entry = PatientEntry(
         patient_id="p", full_name="Asha Rao", mrn=None, date_of_birth=None,
         age_years=None, sex=None, cite="patient:p",
     )  # fmt: skip
