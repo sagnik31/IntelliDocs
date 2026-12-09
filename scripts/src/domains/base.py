@@ -210,6 +210,19 @@ class DomainPack(Protocol):
     def schema_files(self) -> dict[str, dict]:
         """The pack's JSON schemas by file name, committed under scripts/schemas/."""
 
+    def output_schemas(self) -> dict[str, dict]:
+        """
+        Every structured-output schema the pack's steps send the models, by
+        step name; a run stores their hash (observability/versions.py).
+        """
+
+    def case_expectation(self, cur, owner_id: str) -> Any:
+        """
+        What the pack's checks expect of the case a document was uploaded
+        to, read with `cur` when its run starts (validate's `expected`);
+        None when they expect nothing of it.
+        """
+
     def case_peers(self, records: list[Mapping]) -> list | None:
         """
         What validate's `peers` needs of the case's other documents, from

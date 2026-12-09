@@ -134,7 +134,7 @@ def start_run(
                 " pack, pack_version)"
                 " VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, trace_id",
                 (document_id, graph_version, commit, dirty,
-                 versions.output_schema_hash(), db_schema, pack, pack_version),
+                 versions.output_schema_hash(pack), db_schema, pack, pack_version),
             )  # fmt: skip
             run_id, trace_id = cur.fetchone()
     except BaseException:

@@ -5,8 +5,9 @@ result can be traced to the code and database that produced it:
 - code_version(): the git commit the code is at, and whether the working
   tree had changes. INTELLIDOCS_CODE_VERSION overrides it where there is no git
   checkout (a container image, say); unknown is None, never a guess.
-- output_schema_hash(): a SHA-256 of the JSON schemas the pipeline sends
-  as the models' structured output (the classifier's and each parse's).
+- output_schema_hash(pack): a SHA-256 of the JSON schemas a pack's run
+  sends as the models' structured output (the classifier's and each
+  parse's), which the pack lists.
 - db_schema_hash(cur): a SHA-256 of the database's own table structure
   (each public table and view, its columns, their types and nullability),
   read from pg_catalog so every role sees the same thing. Two runs with the
@@ -71,16 +72,11 @@ def run_code_version(environ=os.environ) -> tuple[str | None, bool | None]:
 
 
 @functools.cache
-def output_schema_hash() -> str:
-    """The SHA-256 of every structured-output schema the models are sent."""
-    from domains.medical.record.printed import (
-        PARSE_MODELS,
-    )  # here: record imports observability
-    from domains.medical.record.schemas import classifier_schema, parse_output_schema
+def output_schema_hash(pack: str) -> str:
+    """The SHA-256 of every structured-output schema a pack's run sends."""
+    import domains  # here: the packs import observability
 
-    schemas = {"classify": classifier_schema()}
-    for doc_type in sorted(PARSE_MODELS, key=lambda t: t.value):
-        schemas[f"parse_{doc_type.value}"] = parse_output_schema(doc_type)
+    schemas = domains.get(pack).output_schemas()
     text = json.dumps(schemas, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

@@ -97,7 +97,7 @@ def test_a_run_records_its_commit_output_schemas_and_database_structure(db, ran)
     found = versions.code_version()
     assert (commit, dirty) == (found["commit"], found["dirty"])
     assert re.fullmatch(r"[0-9a-f]{40}", commit)
-    assert schema == versions.output_schema_hash()
+    assert schema == versions.output_schema_hash("medical")
     assert re.fullmatch(r"[0-9a-f]{64}", schema)
     with db.cursor() as cur:
         assert db_schema == versions.db_schema_hash(cur)
@@ -106,14 +106,25 @@ def test_a_run_records_its_commit_output_schemas_and_database_structure(db, ran)
 def test_the_output_schema_hash_follows_what_the_models_are_sent(monkeypatch):
     from domains.medical.record import schemas
 
-    before = versions.output_schema_hash()
+    before = versions.output_schema_hash("medical")
     versions.output_schema_hash.cache_clear()
     real = schemas.classifier_schema
     monkeypatch.setattr(schemas, "classifier_schema", lambda: {**real(), "x": 1})
     try:
-        assert versions.output_schema_hash() != before
+        assert versions.output_schema_hash("medical") != before
     finally:
         versions.output_schema_hash.cache_clear()
+
+
+def test_each_pack_s_runs_store_the_hash_of_the_schemas_it_sends():
+    import domains
+
+    hashes = {name: versions.output_schema_hash(name) for name in domains.names()}
+    assert len(set(hashes.values())) == len(hashes)
+    for name in domains.names():
+        sent = domains.get(name).output_schemas()
+        assert "classify" in sent
+        assert all(key.startswith(("classify", "parse_")) for key in sent)
 
 
 def test_a_given_code_version_has_no_dirty_flag(db, document, monkeypatch):

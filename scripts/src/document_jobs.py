@@ -57,7 +57,6 @@ from pipeline import checkpoints, nodes
 from pipeline import graph as document_graph
 from pipeline.nodes import plain_text
 from pipeline.state import initial_state
-from domains.medical.validators import ExpectedPatient
 
 logger = logging.getLogger("intellidocs.jobs")
 
@@ -458,21 +457,17 @@ class JobClaim:
 
 def document_state(conn, document_id: str) -> dict:
     """
-    The graph's first state for a document: its file, who uploaded it, and
-    what it was uploaded to. A patient's document carries the patient
-    record, which the patient-match check compares the printed details with
-    (name, sex, date of birth or age, and the MRN). A case's document
-    carries its case's domain, which picks the pack that reads it, and what
-    that pack's checks need of the case's other documents (for invoices,
-    the duplicate check's). A deleted document is not processed.
-    See docs/adr/0018-domain-packs.md.
+    The graph's first state for a document: its file, who uploaded it, the
+    domain of what it was uploaded to (which picks the pack that reads it),
+    what that pack's checks expect of its case, and what they need of the
+    case's other documents. Both come from the pack. A deleted document is
+    not processed. See docs/adr/0018-domain-packs.md.
     """
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT d.storage_path, u.full_name, o.domain, o.case_id, p.full_name,"
-            " p.sex, p.date_of_birth, p.age_years, p.mrn"
+            "SELECT d.storage_path, u.full_name, o.domain,"
+            " COALESCE(o.case_id, o.patient_id)"
             " FROM documents d JOIN document_owners o ON o.document_id = d.id"
-            " LEFT JOIN patients p ON p.id = d.patient_id"
             " LEFT JOIN staff_users u ON u.id = d.uploaded_by"
             " WHERE d.id = %s AND d.deleted_at IS NULL AND o.deleted_at IS NULL",
             (document_id,),
@@ -480,30 +475,25 @@ def document_state(conn, document_id: str) -> dict:
         row = cur.fetchone()
         if row is None:
             raise LookupError("the document was deleted")
-        path, uploader, domain, case_id, name, sex, born, age, mrn = row
-        if case_id is None:
-            return initial_state(
-                document_id,
-                file_path=path,
-                uploaded_by=uploader,
-                expected_patient=ExpectedPatient(
-                    name=name, sex=sex, date_of_birth=born, age_years=age, mrn=mrn
-                ),
-            )
+        path, uploader, domain, owner_id = row
+        pack = domains.get(domain)
+        expected = pack.case_expectation(cur, owner_id)
         cur.execute(
             "SELECT r.record FROM document_records r"
             " JOIN documents o ON o.id = r.document_id"
-            " WHERE o.case_id = %s AND o.id <> %s AND o.deleted_at IS NULL"
+            " WHERE COALESCE(o.case_id, o.patient_id) = %s AND o.id <> %s"
+            " AND o.deleted_at IS NULL"
             " ORDER BY o.uploaded_at, o.id",
-            (case_id, document_id),
+            (owner_id, document_id),
         )
         records = [r[0] for r in cur.fetchall()]
     return initial_state(
         document_id,
         file_path=path,
         uploaded_by=uploader,
+        expected_patient=expected,
         domain=domain,
-        case_peers=domains.get(domain).case_peers(records),
+        case_peers=pack.case_peers(records),
     )
 
 

@@ -617,6 +617,8 @@ def test_the_expected_patient_is_the_patient_record(db):
     # Everything the patient-match check compares, not just a name.
     assert state["expected_patient"] == expected_patient("d02")
     assert state["uploaded_by"] == "Dr Test"
+    # A patient's documents are not compared with each other.
+    assert "case_peers" not in state
 
 
 def test_a_crashed_worker_s_run_is_resumed_by_the_next_and_its_late_write_refused(

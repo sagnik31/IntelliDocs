@@ -164,6 +164,25 @@ class MedicalPack:
     def schema_files(self) -> dict[str, dict]:
         return schemas.schema_files()
 
+    def output_schemas(self) -> dict[str, dict]:
+        return schemas.output_schemas()
+
+    def case_expectation(self, cur, owner_id):
+        """The patient record, which the patient-match check compares the
+        printed details with (name, sex, date of birth or age, and MRN)."""
+        from domains.medical.validators import ExpectedPatient
+
+        cur.execute(
+            "SELECT full_name, sex, date_of_birth, age_years, mrn"
+            " FROM patients WHERE id = %s",
+            (owner_id,),
+        )
+        row = cur.fetchone() or (None,) * 5
+        name, sex, born, age, mrn = row
+        return ExpectedPatient(
+            name=name, sex=sex, date_of_birth=born, age_years=age, mrn=mrn
+        )
+
     def case_peers(self, records) -> None:
         # A patient's documents are compared by the patient-match check,
         # against the patient record, not with each other.

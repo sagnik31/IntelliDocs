@@ -18,6 +18,11 @@ def parse_output_schema(doc_type=None) -> dict:
     return model_format(InvoiceParse)
 
 
+def output_schemas() -> dict[str, dict]:
+    """Every structured-output schema the models are sent, by step."""
+    return {"classify": classifier_schema(), "parse_invoice": parse_output_schema()}
+
+
 def record_schema() -> dict:
     return InvoiceRecord.model_json_schema()
 

@@ -155,6 +155,13 @@ class InvoicePack:
     def schema_files(self) -> dict[str, dict]:
         return schemas.schema_files()
 
+    def output_schemas(self) -> dict[str, dict]:
+        return schemas.output_schemas()
+
+    def case_expectation(self, cur, owner_id) -> None:
+        """A folder expects no party of its invoices."""
+        return None
+
     def case_peers(self, records) -> list:
         """The folder's other invoices, for the duplicate check."""
         return [validators.peer_of(self.load_record(r)) for r in records]
