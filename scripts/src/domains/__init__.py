@@ -6,6 +6,11 @@ are no entry points, no packs found at run time and none read from
 configuration, so what can run is what the repository holds and its tests
 cover. A case's pack is chosen when the case is created; a document uses
 its case's pack.
+
+Two names more resolve to a core stand-in, not a pack: `other`, a document
+no pack reads, and `undecided`, one whose domain waits for a person
+(domains/pages_only.py). `get` finds them; `names` and `packs` list the
+packs alone. See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 """
 
 from domains.base import Case, DomainPack
@@ -31,11 +36,23 @@ def names() -> list[str]:
     return list(packs())
 
 
+def stand_ins() -> dict[str, DomainPack]:
+    """The stand-ins for documents no pack reads, by name."""
+    from domains.pages_only import STAND_INS
+
+    return STAND_INS
+
+
 def get(name: str) -> DomainPack:
-    """The pack of that name; KeyError if unknown. There is no default pack."""
-    if name not in packs():
-        raise KeyError(f"no domain pack named {name!r}")
-    return packs()[name]
+    """
+    The pack of that name, or the stand-in; KeyError if unknown. There is
+    no default pack.
+    """
+    if name in packs():
+        return packs()[name]
+    if isinstance(name, str) and name in stand_ins():
+        return stand_ins()[name]
+    raise KeyError(f"no domain pack named {name!r}")
 
 
 def of_record(data) -> DomainPack:
@@ -76,4 +93,5 @@ __all__ = [
     "of_record",
     "of_state",
     "packs",
+    "stand_ins",
 ]

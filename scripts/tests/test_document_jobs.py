@@ -656,7 +656,8 @@ def test_a_crashed_worker_s_run_is_resumed_by_the_next_and_its_late_write_refuse
             "SELECT node FROM pipeline_steps WHERE run_id = %s ORDER BY seq", (run.id,)
         )
         assert [r[0] for r in cur.fetchall()] == [
-            "open", "transcribe", "classify", "parse", "validate", "render", "finish",
+            "open", "transcribe", "route", "classify", "parse", "validate", "render",
+            "finish",
         ]  # fmt: skip
         cur.execute("SELECT end_state FROM pipeline_runs WHERE id = %s", (run.id,))
         assert cur.fetchone() == ("checks_passed",)

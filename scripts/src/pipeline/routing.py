@@ -3,8 +3,10 @@ Where the graph goes after each node: small pure functions of the state,
 each returning the next node's name.
 
     open -> transcribe (one page per visit, until every page is done)
-         -> classify -> parse          (lab report, prescription)
-                     -> validate       (other: a record of its pages only)
+         -> route    -> classify       (a pack reads the document)
+                     -> validate       (other, mixed, undecided: its pages only)
+    classify -> parse                  (a type the pack parses)
+             -> validate               (its other type: a record of its pages only)
     parse -> parse                     (one part per visit, until every part has a reply)
     parse / repair -> validate         (every part's reply fit: they are merged)
                    -> retry            (a part's didn't, or was cut off)
@@ -36,7 +38,12 @@ MAX_PARSE_ATTEMPTS = 3
 def after_transcribe(state: GraphState) -> str:
     done = {p.page for p in state.get("transcriptions", [])}
     pending = [p for p in state.get("pages", []) if p.page not in done]
-    return "transcribe" if pending else "classify"
+    return "transcribe" if pending else "route"
+
+
+def after_route(state: GraphState) -> str:
+    """A pack's document is classified; one no pack reads keeps its pages."""
+    return "classify" if state["domain"] in domains.names() else "validate"
 
 
 def after_classify(state: GraphState) -> str:

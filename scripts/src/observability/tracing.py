@@ -310,6 +310,39 @@ class Run:
         with self._lock, self.conn.transaction(), self.conn.cursor() as cur:
             yield cur
 
+    def set_pack(self, pack: str, pack_version: str | None) -> None:
+        """
+        The pack that reads the document, once the route step has decided it
+        (a run routed by the pipeline starts as `undecided`), with the hash
+        of the schemas that pack's run sends. Checked against the claim.
+        """
+        with self._tx() as cur:
+            self.check_claim(cur)
+            cur.execute(
+                "UPDATE pipeline_runs SET pack = %(pack)s,"
+                " pack_version = %(version)s, schema_hash = %(schema)s"
+                " WHERE id = %(run)s AND ended_at IS NULL",
+                {
+                    "pack": pack,
+                    "version": pack_version,
+                    "schema": versions.output_schema_hash(pack),
+                    "run": self.id,
+                },
+            )
+            if cur.rowcount != 1:
+                raise RunError(f"pipeline run {self.id} has already ended")
+        logger.info(
+            "run pack set",
+            extra={
+                "obs": {
+                    "event": "run_pack_set",
+                    "run_id": self.id,
+                    "pack": pack,
+                    "pack_version": pack_version,
+                }
+            },
+        )
+
     # Ending ------------------------------------------------------------
     def finish(self, end_state: str, *, error: str | None = None) -> None:
         """

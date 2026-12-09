@@ -2,7 +2,8 @@
 The document pipeline as one LangGraph graph: the nodes of
 pipeline/nodes.py joined by the routing of pipeline/routing.py.
 
-    open -> transcribe (once per page) -> classify
+    open -> transcribe (once per page) -> route -> classify
+    route -> validate                   (no pack reads it, or none decided yet)
     classify -> parse (once per part) -> validate -> render -> finish -> end
     classify -> validate                (type other: its pages only)
     parse, repair -> repair | fallback  (the reply was refused or cut off)
@@ -25,7 +26,7 @@ from pipeline.nodes import NODES
 from pipeline.state import GraphState
 
 # Stored on every run; change it when the graph's shape changes.
-GRAPH_VERSION = "document-graph-4"
+GRAPH_VERSION = "document-graph-5"
 
 # Node visits a run may make: up to 20 pages, each model's round of parse
 # parts (a page or less each), three attempts per model with their
@@ -33,7 +34,8 @@ GRAPH_VERSION = "document-graph-4"
 RECURSION_LIMIT = 300
 
 _ROUTES = {
-    "transcribe": (routing.after_transcribe, ["transcribe", "classify"]),
+    "transcribe": (routing.after_transcribe, ["transcribe", "route"]),
+    "route": (routing.after_route, ["classify", "validate"]),
     "classify": (routing.after_classify, ["parse", "validate"]),
     "parse": (
         routing.after_parse,
@@ -73,7 +75,7 @@ def build(
     for name in names:
         builder.add_node(name, NODES[name])
     builder.add_edge(START, "open")
-    builder.add_edge("open", "classify" if from_transcriptions else "transcribe")
+    builder.add_edge("open", "route" if from_transcriptions else "transcribe")
     for name, (route, targets) in _ROUTES.items():
         if name in names:
             path_map = {t: t if t in names else END for t in targets}

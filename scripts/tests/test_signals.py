@@ -46,8 +46,9 @@ def finding(validator, severity, item_id=None, field=None):
 # The catalogue
 # -------------------------------------------------------------------
 def test_the_catalogue_is_the_documented_list():
-    # LC-01..24 are the medical pack's and the core's; LC-40..48 the invoice pack's.
-    routing = {f"LC-{n:02}" for n in [*range(1, 25), *range(40, 49)]}
+    # LC-01..24 are the medical pack's and the core's; LC-30, 31 and 33 the
+    # core's routing to a domain; LC-40..48 the invoice pack's.
+    routing = {f"LC-{n:02}" for n in [*range(1, 25), 30, 31, 33, *range(40, 49)]}
     info = {"LC-I1", "LC-I2", "LC-I3"}
     assert {s for s, v in SIGNALS.items() if v.kind is Kind.ROUTING} == routing
     assert {s for s, v in SIGNALS.items() if v.kind is Kind.INFO} == info
@@ -475,6 +476,13 @@ FROZEN = [
         "routing",
         "The result is read from a table's header, not a row of results.",
     ),
+    ("LC-30", "routing", "The domain was chosen by the embedding model; confirm it."),
+    (
+        "LC-31",
+        "routing",
+        "Pages of the document read as different domains; choose its domain.",
+    ),
+    ("LC-33", "routing", "The domain could not be decided; choose it."),
     ("LC-40", "routing", "Quantity times unit price is not the line's amount."),
     ("LC-41", "routing", "The line amounts don't add up to the subtotal."),
     (

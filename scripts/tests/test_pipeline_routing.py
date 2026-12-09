@@ -36,9 +36,20 @@ def test_transcribe_again_while_a_page_is_left():
     assert routing.after_transcribe(state) == "transcribe"
 
 
-def test_classify_once_every_page_is_transcribed():
+def test_route_once_every_page_is_transcribed():
     state = {"pages": [image(1), image(2)], "transcriptions": [page(2), page(1)]}
-    assert routing.after_transcribe(state) == "classify"
+    assert routing.after_transcribe(state) == "route"
+
+
+@pytest.mark.parametrize(
+    "domain, expected",
+    [("medical", "classify"), ("finance", "classify"), ("other", "validate"),
+     ("undecided", "validate")],
+)  # fmt: skip
+def test_a_pack_s_document_is_classified_and_one_no_pack_reads_keeps_its_pages(
+    domain, expected
+):
+    assert routing.after_route({"domain": domain}) == expected
 
 
 @pytest.mark.parametrize("doc_type, expected",

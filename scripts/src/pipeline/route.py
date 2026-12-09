@@ -21,9 +21,11 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from functools import cache
+from typing import Literal
 
 import domains
-from observability.decisions import MIXED, UNDECIDED, Evidence, PageOutcome
+from observability.decisions import MIXED, OTHER, UNDECIDED, Evidence, PageOutcome
+from record.common import Strict
 
 RULE, MODEL = "rule", "model"
 
@@ -62,6 +64,13 @@ class RouteInput:
 
     def text(self) -> str:
         return "\n".join(p.text() for p in self.pages)
+
+
+def input_of(transcriptions) -> RouteInput:
+    """What the router reads of a document's transcribed pages."""
+    return RouteInput(
+        tuple(PageText(tuple(p.lines), p.text_layer) for p in transcriptions)
+    )
 
 
 @dataclass(frozen=True)
@@ -132,6 +141,14 @@ class RouteDecision:
 Embedder = Callable[[str], "RouteDecision | None"]
 
 
+def embedder() -> Embedder | None:
+    """
+    The embedding step the route node uses, or None when there is none:
+    the cascade then goes from the rules straight to a person.
+    """
+    return None
+
+
 def pack_rules() -> dict[str, RuleFn]:
     """Each pack's routing rules, by domain (DomainPack.routing_rules)."""
     return {name: pack.routing_rules for name, pack in domains.packs().items()}
@@ -198,3 +215,26 @@ def decide(
         if answer is not None:
             return answer
     return RouteDecision(UNDECIDED, None, rules_outcome)
+
+
+class Routed(Strict):
+    """
+    The route a graph state holds once its route step has run: the outcome
+    (a domain, `other`, `mixed` or `undecided`), who decided, and the
+    evidence, as the decision trail has them.
+    """
+
+    outcome: str
+    decided_by: Literal["rule", "model", "user"]
+    evidence: Evidence = Evidence()
+
+
+def state_domain(outcome: str) -> str:
+    """
+    The domain a state names after routing: a pack's, or the stand-in that
+    keeps a document no pack reads (`other`, or `undecided`, which a
+    `mixed` document waits as too).
+    """
+    if outcome in domains.names() or outcome == OTHER:
+        return outcome
+    return UNDECIDED

@@ -77,6 +77,9 @@ CORE_SIGNALS = rows(
     ("LC-18", R, "A model's input may have been cut short; content may be missing."),
     ("LC-19", R, "This item is in the record twice, read from the same lines."),
     ("LC-21", R, "The page prints the end-of-page marker; its reading may stop early."),
+    ("LC-30", R, "The domain was chosen by the embedding model; confirm it."),
+    ("LC-31", R, "Pages of the document read as different domains; choose its domain."),
+    ("LC-33", R, "The domain could not be decided; choose it."),
     ("LC-I1", INFO, "No PDF text layer, so the reading has no independent check."),
     ("LC-I2", INFO, "Transcription lines that no extracted item uses."),
     ("OP-1", OP, "The fallback model produced the record."),
@@ -242,6 +245,26 @@ def run_hits(
         hits.append(SignalHit(signal="OP-2", details={"repairs": repairs}))
     hits += [SignalHit(signal="OP-3", details=dict(s)) for s in breaker_switches]
     return hits
+
+
+def route_hits(route) -> list[SignalHit]:
+    """
+    The hits on how the document's domain was decided (pipeline/route.py),
+    raised for every pack alike: LC-31 for pages read as different domains,
+    LC-33 for a domain no step could decide, LC-30 for one the embedding
+    model chose, which a person confirms. None for a domain decided by rule
+    or by a person, or a state with no route.
+    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    if route is None:
+        return []
+    if route.outcome == "mixed":
+        return [SignalHit(signal="LC-31")]
+    if route.outcome == "undecided":
+        return [SignalHit(signal="LC-33")]
+    if route.decided_by == "model":
+        return [SignalHit(signal="LC-30")]
+    return []
 
 
 def mark(holders: dict[str | None, Provenance | None], hits: list[SignalHit]) -> None:

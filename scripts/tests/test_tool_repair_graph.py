@@ -119,7 +119,7 @@ def test_a_fix_the_model_finds_with_a_tool(db, document, model_client, tools_rep
     assert final["record"].observations[0].provenance.node == "repair"
 
     run_id = run_row(db, state["document_id"])["id"]
-    assert nodes_run(db, run_id)[3:8] == [
+    assert nodes_run(db, run_id)[4:9] == [
         "parse", "validate", "repair", "tool", "validate",
     ]  # fmt: skip
     (step,) = tool_steps(db, run_id)

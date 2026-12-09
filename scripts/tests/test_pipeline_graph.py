@@ -156,7 +156,8 @@ def test_a_clean_prescription_passes_its_checks(db, document, model_client):
         "checks_passed", pipeline_graph.GRAPH_VERSION
     )  # fmt: skip
     assert nodes_run(db, row["id"]) == [
-        "open", "transcribe", "classify", "parse", "validate", "render", "finish",
+        "open", "transcribe", "route", "classify", "parse", "validate", "render",
+        "finish",
     ]  # fmt: skip
     record = saved(db, state["document_id"])
     assert record == final["record"]
@@ -329,7 +330,7 @@ def test_an_error_is_repaired(db, document, model_client):
 
     assert final["end_state"] == "checks_passed"
     assert final["repairs"] == 1
-    assert nodes_run(db, run_row(db, state["document_id"])["id"])[3:7] == [
+    assert nodes_run(db, run_row(db, state["document_id"])["id"])[4:8] == [
         "parse", "validate", "repair", "validate"
     ]  # fmt: skip
     first = final["record"].observations[0]

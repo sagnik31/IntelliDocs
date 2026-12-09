@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 from typing_extensions import NotRequired, TypedDict
 
 from pipeline.parts import PartResult
+from pipeline.route import Routed
 from pipeline.signals import SignalHit
 from pipeline.tool_repair import RepairRecord
 from record.common import Provenance, Strict
@@ -94,8 +95,10 @@ class KeptParse(Strict):
 class GraphState(TypedDict):
     # Given when the run starts -------------------------------------------
     document_id: str
-    # The domain pack of the document's case (docs/adr/0018-domain-packs.md);
-    # every state names it.
+    # The domain pack that reads the document (docs/adr/0018-domain-packs.md):
+    # its case's, or `undecided` until the route step decides it, which then
+    # names a pack or a stand-in for documents no pack reads (`other`,
+    # `undecided`). Every state names it.
     domain: NotRequired[str]
     # The stored upload (absolute path). A path, never file content; it is
     # stored in the checkpoint and never logged.
@@ -108,6 +111,10 @@ class GraphState(TypedDict):
     # What the pack's checks need of the case's other documents (a
     # duplicate check's, say); read when the run starts (document_jobs.py).
     case_peers: NotRequired[list[Peer]]
+
+    # route ---------------------------------------------------------------
+    # How the domain was decided, as the decision trail has it.
+    route: NotRequired[Routed | None]
 
     # classify ------------------------------------------------------------
     doc_type: NotRequired[AnyDocType | None]
@@ -203,8 +210,8 @@ def initial_state(
     case_peers: list[Peer] | None = None,
 ) -> GraphState:
     """
-    The state a run starts from. `domain` is the case's pack, which every
-    state names. `case_peers` are what the pack's checks need of the case's
+    The state a run starts from. `domain` is the case's pack, or
+    `undecided` for a document the route step is to route. `case_peers` are what the pack's checks need of the case's
     other documents (domains.DomainPack.case_peers).
     """
     state = GraphState(

@@ -33,6 +33,7 @@ CORE_FILES = (
     "replays.py",
     "reset_db.py",
     "domains/base.py",
+    "domains/pages_only.py",
     # The generic eval harness; the pack-specific eval modules are not core.
     "evals/cassettes.py",
     "evals/compare.py",

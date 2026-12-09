@@ -37,6 +37,19 @@ def test_every_pack_implements_the_protocol(name):
         assert path.is_file(), path
 
 
+@pytest.mark.parametrize("name", ["other", "undecided"])
+def test_the_stand_ins_implement_the_protocol_and_are_not_packs(name):
+    stand_in = domains.get(name)
+    assert isinstance(stand_in, DomainPack)
+    assert stand_in.name == name
+    assert stand_in.version
+    assert name not in domains.names()
+    assert stand_in.other_type in stand_in.document_types
+    assert not stand_in.parse_models and not stand_in.parse_prompts
+    assert not stand_in.signal_rows
+    assert domains.of_state({"domain": name}) is stand_in
+
+
 def test_prompt_names_never_clash_across_the_core_and_the_packs():
     seen = dict(prompts.FILES)
     for pack in domains.packs().values():

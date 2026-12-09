@@ -10,6 +10,9 @@ the current run. See docs/adr/0006-durable-traceable-runs.md.
                 prompt (same image hash) is used again, with no model call;
                 a page cut off by the output cap is read once more in two
                 overlapping halves (pipeline/reread.py)
+    route       which domain's pack reads the document (pipeline/route.py),
+                or the domain its case already names, as a person's
+                decision; written to the decision trail
     classify    the document type among the case's pack's types: the
                 model's label checked against the pack's keyword rule
     parse       the type's schema filled in from the transcription
@@ -51,11 +54,12 @@ import psycopg
 import domains
 import llm
 import model_health
-from observability import add_identifiers, current_step, stamp, traced
+from observability import add_identifiers, current_step, record_in_step, stamp, traced
+from observability.decisions import Decision, Evidence
 from observability.tracing import prompt_hash
 from observability.jsonable import jsonable
 from pipeline import pages as page_files
-from pipeline import parts, reread, signals, store, tool_repair
+from pipeline import parts, reread, route, signals, store, tool_repair
 from pipeline.prompts import (
     END_MARKER,
     MAX_TOKENS_PER_PAGE,
@@ -303,6 +307,83 @@ def _truncated_page(state: GraphState, step, calls_before: int, n: int) -> dict:
     if not _truncated(step, calls_before):
         return {}
     return {"truncated_pages": [*state.get("truncated_pages", []), n]}
+
+
+# -------------------------------------------------------------------
+# route
+# -------------------------------------------------------------------
+def _route_input(state: GraphState) -> dict:
+    return {"pages": _page_numbers(state), "domain": state.get("domain")}
+
+
+def _given(state: GraphState, found: route.RouteDecision) -> route.Routed:
+    """
+    A domain the state already names (its case's, or one a person chose,
+    `other` too):
+    a person's decision, with what the rules would have said, which costs
+    nothing to work out.
+    """
+    return route.Routed(
+        outcome=state["domain"],
+        decided_by="user",
+        evidence=Evidence(
+            source="owner",
+            rules_outcome=found.outcome,
+            rules=found.evidence.rules,
+            scores=found.evidence.scores,
+            pages=found.evidence.pages,
+        ),
+    )
+
+
+def _cascade(found: route.RouteDecision) -> route.Routed:
+    """
+    The cascade's decision as the trail records it. One left `undecided`
+    or found `mixed` was still decided by a step: by the embedding model
+    when its evidence names one (below its margin), else by the rules.
+    """
+    by = found.decided_by
+    if by is None:
+        by = route.MODEL if found.evidence.model is not None else route.RULE
+    return route.Routed(outcome=found.outcome, decided_by=by, evidence=found.evidence)
+
+
+@traced("route", input_of=_route_input)
+def route_document(state: GraphState) -> dict:
+    """
+    The document's domain: the one its state names, or the cascade's
+    (rules, then the embedding model, then a person). The decision is
+    written to the trail in this step, under the run's claim, and the run
+    takes the pack that reads the document. No document fails here. See
+    docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
+    step = _step()
+    read = route.input_of(state["transcriptions"])
+    given = state.get("domain")
+    if given != route.UNDECIDED:
+        routed = _given(state, route.decide(read))
+    else:
+        routed = _cascade(route.decide(read, embed=route.embedder()))
+    decision_id, summary = record_in_step(
+        step,
+        Decision(
+            document_id=state["document_id"],
+            kind="route",
+            outcome=routed.outcome,
+            decided_by=routed.decided_by,
+            evidence=routed.evidence,
+        ),
+    )
+    domain = route.state_domain(routed.outcome)
+    pack = domains.get(domain)
+    if domain != given:
+        step.run.set_pack(pack.name, pack.version)
+    step.set_output({**summary, "domain": domain})
+    out = {"route": routed, "domain": domain}
+    if domain not in domains.names():
+        # Nothing to classify: the pages are kept as they are.
+        out["doc_type"] = pack.other_type
+    return out
 
 
 # -------------------------------------------------------------------
@@ -1025,6 +1106,8 @@ def marked_record(state: GraphState, provenance) -> tuple:
         repairs=state.get("repairs", 0),
         breaker_switches=_breaker_switches(),
     )
+    # How the domain was decided raises the same hits for every pack.
+    hits += signals.route_hits(state.get("route"))
     if parsed:
         _stamp_by_part(record, state)
         stamp(record, state["parse_provenance"])
@@ -1126,6 +1209,7 @@ def finish(state: GraphState) -> dict:
 NODES = {
     "open": open_document,
     "transcribe": transcribe,
+    "route": route_document,
     "classify": classify,
     "parse": parse,
     "repair": repair,
