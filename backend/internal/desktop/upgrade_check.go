@@ -20,7 +20,7 @@ import (
 // a new data folder gets an older release's database from an upgrade
 // fixture, the launcher then starts as it would after an update (a backup,
 // then the pending migrations), and the API must list the fixture's
-// patients and documents. See docs/adr/0014-desktop-release.md.
+// folders and documents. See docs/adr/0014-desktop-release.md.
 
 // SeedFixture is an Options.BeforeMigrate that creates intellidocs and loads
 // fx into it at the fixture's version. It refuses a data folder that
@@ -52,8 +52,10 @@ func SeedFixture(fx migrate.Fixture) func(ctx context.Context, pg *Postgres) err
 
 // CheckUpgrade checks what the launcher's Migrate did for a fixture: a
 // backup first, and every migration after the fixture's version applied.
+// A fixture at the newest migration has nothing to apply, and the launcher
+// takes no backup then.
 func CheckUpgrade(res MigrateResult, fx migrate.Fixture, shipped int) error {
-	if res.Backup == "" {
+	if shipped > fx.Version && res.Backup == "" {
 		return fmt.Errorf("no backup was taken before the upgrade")
 	}
 	if want := shipped - fx.Version; len(res.Applied) != want {
@@ -63,7 +65,7 @@ func CheckUpgrade(res MigrateResult, fx migrate.Fixture, shipped int) error {
 }
 
 // CheckFixture signs in to the running API on port with a launch token,
-// as the app window does, and checks that the patient list and the
+// as the app window does, and checks that the folder list and the
 // documents list are exactly the fixture's.
 func CheckFixture(ctx context.Context, client *http.Client, port int, internalToken string, want migrate.FixtureExpect) error {
 	launch, err := MintLaunchURL(ctx, client, port, internalToken)
@@ -116,8 +118,8 @@ func CheckFixture(ctx context.Context, client *http.Client, port int, internalTo
 		return json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(out)
 	}
 
-	var patients []migrate.FixturePatient
-	if err := get("/patients", &patients); err != nil {
+	var folders []migrate.FixtureFolder
+	if err := get("/folders", &folders); err != nil {
 		return err
 	}
 	var docs struct {
@@ -126,8 +128,8 @@ func CheckFixture(ctx context.Context, client *http.Client, port int, internalTo
 	if err := get("/documents", &docs); err != nil {
 		return err
 	}
-	if got, exp := patientLines(patients), patientLines(want.Patients); got != exp {
-		return fmt.Errorf("the API lists these patients:\n%s\nwant:\n%s", got, exp)
+	if got, exp := folderLines(folders), folderLines(want.Folders); got != exp {
+		return fmt.Errorf("the API lists these folders:\n%s\nwant:\n%s", got, exp)
 	}
 	if got, exp := documentLines(docs.Documents), documentLines(want.Documents); got != exp {
 		return fmt.Errorf("the API lists these documents:\n%s\nwant:\n%s", got, exp)
@@ -135,14 +137,10 @@ func CheckFixture(ctx context.Context, client *http.Client, port int, internalTo
 	return nil
 }
 
-func patientLines(ps []migrate.FixturePatient) string {
+func folderLines(fs []migrate.FixtureFolder) string {
 	var out []string
-	for _, p := range ps {
-		mrn := "-"
-		if p.MRN != nil {
-			mrn = *p.MRN
-		}
-		out = append(out, p.ID+" "+p.FullName+" "+mrn)
+	for _, f := range fs {
+		out = append(out, fmt.Sprintf("%s %s %q %d", f.ID, f.Kind, f.Name, f.Documents))
 	}
 	sort.Strings(out)
 	return strings.Join(out, "\n")

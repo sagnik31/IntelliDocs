@@ -25,17 +25,19 @@ type Fixture struct {
 	Expect  FixtureExpect
 }
 
-// FixtureExpect is the fixture's .json beside its .sql: the live patients
-// and the live documents, with their status, that the upgraded API lists.
+// FixtureExpect is the fixture's .json beside its .sql: the folders the
+// upgraded API lists, each with how many live documents it holds, and the
+// live documents with their status.
 type FixtureExpect struct {
-	Patients  []FixturePatient  `json:"patients"`
+	Folders   []FixtureFolder   `json:"folders"`
 	Documents []FixtureDocument `json:"documents"`
 }
 
-type FixturePatient struct {
-	ID       string  `json:"id"`
-	FullName string  `json:"full_name"`
-	MRN      *string `json:"mrn"`
+type FixtureFolder struct {
+	ID        string `json:"id"`
+	Kind      string `json:"kind"`
+	Name      string `json:"name"`
+	Documents int    `json:"documents"`
 }
 
 type FixtureDocument struct {
@@ -64,8 +66,8 @@ func LoadFixture(path string) (Fixture, error) {
 	if err := json.Unmarshal(exp, &fx.Expect); err != nil {
 		return fx, fmt.Errorf("%s: %w", filepath.Base(strings.TrimSuffix(path, ".sql")+".json"), err)
 	}
-	if len(fx.Expect.Patients) == 0 || len(fx.Expect.Documents) == 0 {
-		return fx, fmt.Errorf("%s: expects no patients or no documents, so it would check nothing", filepath.Base(path))
+	if len(fx.Expect.Folders) == 0 || len(fx.Expect.Documents) == 0 {
+		return fx, fmt.Errorf("%s: expects no folders or no documents, so it would check nothing", filepath.Base(path))
 	}
 	return fx, nil
 }
@@ -73,7 +75,8 @@ func LoadFixture(path string) (Fixture, error) {
 // Seed brings an empty database to the fixture's version with files
 // (without the role scripts, which the upgrade runs) and loads its data in
 // one transaction. files are the shipped migrations; the fixture's version
-// must be one of them and not the newest, or there is nothing to upgrade.
+// must be one of them. A fixture at the newest one has nothing to upgrade
+// and still checks that this build opens an installed copy's data.
 func (fx Fixture) Seed(ctx context.Context, conn *pgx.Conn, files []File) error {
 	var upTo []File
 	for _, f := range files {
@@ -83,9 +86,6 @@ func (fx Fixture) Seed(ctx context.Context, conn *pgx.Conn, files []File) error 
 	}
 	if len(upTo) == 0 || upTo[len(upTo)-1].Version != fx.Version {
 		return fmt.Errorf("fixture %04d: no shipped migration has that number", fx.Version)
-	}
-	if len(upTo) == len(files) {
-		return fmt.Errorf("fixture %04d: the newest migration, so an upgrade applies nothing", fx.Version)
 	}
 	applied, err := History(ctx, conn)
 	if err == nil && len(applied) > 0 {

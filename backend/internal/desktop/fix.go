@@ -106,6 +106,7 @@ func FixFor(err error, l Layout) Fix {
 		return Fix{FixMigrationRefused, "This database belongs to another version of IntelliDocs",
 			"The database was set up or upgraded by a different release than this one (a newer one, or a changed file), so IntelliDocs stopped without changing it.",
 			[]string{"Install the newest IntelliDocs release: an older release can't open a newer database.",
+				"If the database is from a release before IntelliDocs' fresh start, this release can't upgrade it: keep a backup and start with a new data folder.",
 				"Or restore a backup made before the upgrade, from " + backups + ": see \"Upgrades and backups\" in IntelliDocs's documentation."}}
 	case FixMigrationFailed:
 		return Fix{FixMigrationFailed, "The database upgrade failed",

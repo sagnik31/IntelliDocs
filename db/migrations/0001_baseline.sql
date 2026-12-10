@@ -1,6 +1,8 @@
--- Migration 0001: the baseline, db/schema.sql as of the first desktop
--- release. Applied to an empty database by `medsumctl migrate`; never
--- edited once released. Later changes go in new numbered files. See
+-- Migration 0001: the baseline, db/schema.sql as of IntelliDocs' fresh
+-- start, when the migrations began again from one file. Applied to an empty
+-- database by `intellidocsctl migrate`; never edited once released. Later
+-- changes go in new numbered files. A database migrated by a release before
+-- the fresh start has a different 0001 and is refused. See
 -- docs/adr/0014-desktop-release.md.
 --
 -- Plain SQL with no psql commands, so it loads through psql or a driver.
@@ -17,9 +19,9 @@ CREATE TABLE organizations (
 );
 
 -- Staff accounts: clinicians and admins, created by an admin (or by
--- medsumctl), never by sign-up. An account sets its own password through
--- a one-time setup link. Staff are never patients: patients are records
--- of their own (below), with no account.
+-- intellidocsctl), never by sign-up. An account sets its own password through
+-- a one-time setup link. The people documents are about (a patient, say)
+-- are folders (below), with no account.
 CREATE TABLE staff_users (
     id                          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id                      uuid NOT NULL REFERENCES organizations (id),
@@ -91,7 +93,7 @@ CREATE TABLE audit_events (
     action      text NOT NULL CHECK (action ~ '^[a-z_]+$'),
     target_type text,
     target_id   text,
-    patient_id  uuid,
+    folder_id   uuid,           -- the folder an action was on
     outcome     text NOT NULL CHECK (outcome IN ('success', 'failure', 'denied')),
     ip          inet,
     user_agent  text,
@@ -99,7 +101,7 @@ CREATE TABLE audit_events (
 );
 CREATE INDEX audit_events_org_idx ON audit_events (org_id, id DESC);
 CREATE INDEX audit_events_actor_idx ON audit_events (actor_id, id DESC);
-CREATE INDEX audit_events_patient_idx ON audit_events (patient_id, id DESC);
+CREATE INDEX audit_events_folder_idx ON audit_events (folder_id, id DESC);
 
 CREATE FUNCTION audit_events_append_only() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -113,45 +115,60 @@ CREATE TRIGGER audit_events_no_update_or_delete
     FOR EACH ROW EXECUTE FUNCTION audit_events_append_only();
 
 -- -------------------------------------------------------------------
--- Patients: records, not accounts. A clinician creates one and uploads its
--- documents; every clinician of the organisation sees every patient of
--- it. The MRN (the hospital's patient ID) is required and unique within
--- the organisation, and is what the patient-match check compares a
--- document's printed ID with. A date of birth, or an age when that is all
--- that is known, never both. See docs/adr/0010-staff-access-and-security.md.
+-- Folders: the new model of whose a document is
 -- -------------------------------------------------------------------
-CREATE TABLE patients (
+-- Each document of the new model has one app-made folder, which says
+-- whose it is: an entity folder (a patient, medical; a vendor, finance),
+-- or a system folder (Unassigned when no name was read, Other documents
+-- for the other domain). Custom folders are labels: a document sits in any
+-- number of them (folder_documents). An entity folder carries the
+-- entity's optional details: a patient's MRN, date of birth or age and
+-- sex (the patient-match check compares a document with them), a vendor's
+-- GSTIN. A folder's name and details are case data: they stay out of logs
+-- and audit details. Deleting a folder is soft. See
+-- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+CREATE TABLE folders (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id        uuid NOT NULL REFERENCES organizations (id),
-    mrn           text NOT NULL CHECK (mrn <> '' AND mrn = btrim(mrn)),
-    full_name     text NOT NULL CHECK (full_name <> ''),
+    kind          text NOT NULL CONSTRAINT folders_kind_check CHECK (kind IN ('entity', 'custom', 'system')),
+    domain        text CONSTRAINT folders_domain_check CHECK (domain IN ('medical', 'finance')),
+    system_key    text CONSTRAINT folders_system_key_check CHECK (system_key IN ('unassigned', 'other')),
+    name          text NOT NULL CONSTRAINT folders_name_check
+                      CHECK (name <> '' AND name = btrim(name) AND length(name) <= 200),
+    mrn           text CONSTRAINT folders_mrn_check CHECK (mrn <> '' AND mrn = btrim(mrn)),
     date_of_birth date,
-    age_years     integer CHECK (age_years BETWEEN 0 AND 130),
-    sex           text CHECK (sex IN ('F', 'M', 'O')),
+    age_years     integer CONSTRAINT folders_age_years_check CHECK (age_years BETWEEN 0 AND 130),
+    sex           text CONSTRAINT folders_sex_check CHECK (sex IN ('F', 'M', 'O')),
+    gstin         text CONSTRAINT folders_gstin_check CHECK (gstin ~ '^[0-9A-Z]{15}$'),
     created_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
     created_at    timestamptz NOT NULL DEFAULT now(),
     updated_at    timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (org_id, mrn),
-    CHECK (date_of_birth IS NULL OR age_years IS NULL)
+    deleted_at    timestamptz,
+    deleted_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    CONSTRAINT folders_entity_has_domain CHECK ((kind = 'entity') = (domain IS NOT NULL)),
+    CONSTRAINT folders_system_has_key CHECK ((kind = 'system') = (system_key IS NOT NULL)),
+    CONSTRAINT folders_patient_details CHECK (
+        COALESCE(domain, '') = 'medical'
+        OR (mrn IS NULL AND date_of_birth IS NULL AND age_years IS NULL AND sex IS NULL)),
+    CONSTRAINT folders_vendor_details CHECK (COALESCE(domain, '') = 'finance' OR gstin IS NULL),
+    CONSTRAINT folders_birth_or_age CHECK (date_of_birth IS NULL OR age_years IS NULL),
+    CONSTRAINT folders_deleted_by CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
 );
--- Two MRNs that differ only in case or spacing are one: the patient-match
--- check reads them as the same ID, so a document of one patient would pass
--- as the other's (scripts/src/validators/patient.py, _id_key).
--- See docs/adr/0004-deterministic-checks-decide-routing.md.
-CREATE UNIQUE INDEX patients_org_id_mrn_key_idx
-    ON patients (org_id, lower(regexp_replace(mrn, '\s', '', 'g')));
-CREATE INDEX patients_org_id_name_idx ON patients (org_id, lower(full_name));
+-- One Unassigned and one Other documents folder per organisation.
+CREATE UNIQUE INDEX folders_org_system_key_idx ON folders (org_id, system_key) WHERE system_key IS NOT NULL;
+CREATE INDEX folders_org_kind_idx ON folders (org_id, kind, domain) WHERE deleted_at IS NULL;
 
--- A patient's cumulative summary, built by the AI service from the
--- patient's document records. No row until one is first asked for.
--- status 'processing' while a run holds the claim; the run's result and
--- failure are written only while updated_at still equals the claim it set.
--- A request that arrives while a run holds the claim sets rerun_requested:
--- that run read its inputs before the request (a review or a delete may
--- have changed them), so when it ends it claims the summary again and
--- builds it once more instead of finishing.
-CREATE TABLE patient_summaries (
-    patient_id      uuid PRIMARY KEY REFERENCES patients (id) ON DELETE CASCADE,
+-- A patient's or a vendor's folder summary, built by the AI service
+-- through the folder's pack from its documents' records: no row until
+-- one is first asked for; status 'processing' while a run holds the
+-- claim, whose result and failure are written only while updated_at still
+-- equals the claim it set. A request that arrives while a run holds the
+-- claim sets rerun_requested: that run read its inputs before the request
+-- (a review or a delete may have changed them), so when it ends it claims
+-- the summary again and builds it once more instead of finishing. Custom and system folders have none. See
+-- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+CREATE TABLE folder_summaries (
+    folder_id       uuid PRIMARY KEY REFERENCES folders (id) ON DELETE CASCADE,
     html            text,            -- the summary page, kept while a new one is built
     status          text NOT NULL CHECK (status IN ('processing', 'completed', 'failed')),
     error           text,            -- masked; set when status is failed
@@ -159,15 +176,50 @@ CREATE TABLE patient_summaries (
     updated_at      timestamptz NOT NULL DEFAULT now()
 );
 
+-- The names an entity folder files documents by. key is the pack's match
+-- key of a name (case, spacing, punctuation, titles or company suffixes
+-- left out), so one key files into one folder; name is the name as printed
+-- or typed, for display. added_by is null when filing added it.
+CREATE TABLE folder_names (
+    folder_id uuid NOT NULL REFERENCES folders (id) ON DELETE CASCADE,
+    org_id    uuid NOT NULL REFERENCES organizations (id),
+    domain    text NOT NULL CONSTRAINT folder_names_domain_check CHECK (domain IN ('medical', 'finance')),
+    key       text NOT NULL CONSTRAINT folder_names_key_check CHECK (key <> ''),
+    name      text NOT NULL CONSTRAINT folder_names_name_check CHECK (name <> '' AND length(name) <= 200),
+    added_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    added_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_id, domain, key)
+);
+CREATE INDEX folder_names_folder_idx ON folder_names (folder_id);
+
+-- A filing name belongs to an entity folder of the same organisation and
+-- domain.
+CREATE FUNCTION folder_names_match_folder() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM folders f
+                    WHERE f.id = NEW.folder_id AND f.kind = 'entity'
+                      AND f.org_id = NEW.org_id AND f.domain = NEW.domain) THEN
+        RAISE EXCEPTION 'a filing name needs an entity folder of its organisation and domain';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER folder_names_match_folder
+    BEFORE INSERT OR UPDATE ON folder_names
+    FOR EACH ROW EXECUTE FUNCTION folder_names_match_folder();
+
+
 -- -------------------------------------------------------------------
 -- Documents and their processing
 -- -------------------------------------------------------------------
--- A document belongs to a patient and records who uploaded it. Deleting
--- one is soft (deleted_at, deleted_by): the row and its file stay, and
+-- A document belongs to its organisation and records who uploaded it.
+-- Deleting one is soft (deleted_at, deleted_by): the row and its file stay, and
 -- every query that shows or uses documents leaves deleted ones out.
 CREATE TABLE documents (
     id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    patient_id         uuid NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    org_id             uuid NOT NULL REFERENCES organizations (id),
     uploaded_by        uuid REFERENCES staff_users (id) ON DELETE SET NULL,  -- null for rows made without an upload
     original_name      text NOT NULL,
     content_type       text NOT NULL,
@@ -175,17 +227,66 @@ CREATE TABLE documents (
     uploaded_at        timestamptz NOT NULL DEFAULT now(),
     updated_at         timestamptz NOT NULL DEFAULT now(),
     extracted_markdown text,                   -- the latest run's transcription, as plain text
-    -- SHA-256 of the uploaded file. The same file uploaded again for the
-    -- same patient is flagged as a duplicate of the first (not refused),
-    -- and the patient summary counts it once. Null for rows made without
+    -- SHA-256 of the uploaded file. The same file uploaded again to the
+    -- organisation is flagged as a duplicate of the first (not refused),
+    -- and a folder's summary counts it once. Null for rows made without
     -- an upload. See docs/adr/0008-patient-data-protection.md.
     sha256             text CHECK (sha256 ~ '^[0-9a-f]{64}$'),
     deleted_at         timestamptz,
     deleted_by         uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    -- The router sets its domain (null until routed, and while undecided
+    -- or mixed), filing sets its app-made folder, and hint_folder_id is
+    -- the patient chosen at upload ("for patient X"). placed: the
+    -- app-made folder was set by a person, by the hint or by a move, so a
+    -- correction never re-files it. See
+    -- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    domain             text CONSTRAINT documents_domain_check CHECK (domain IN ('medical', 'finance', 'other')),
+    folder_id          uuid REFERENCES folders (id),
+    hint_folder_id     uuid REFERENCES folders (id),
+    placed             boolean NOT NULL DEFAULT false,
     CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
 );
-CREATE INDEX documents_patient_id_idx ON documents (patient_id, uploaded_at);
-CREATE INDEX documents_patient_id_sha256_idx ON documents (patient_id, sha256, uploaded_at);
+CREATE INDEX documents_org_id_idx ON documents (org_id, uploaded_at);
+CREATE INDEX documents_org_id_sha256_idx ON documents (org_id, sha256, uploaded_at);
+CREATE INDEX documents_folder_id_idx ON documents (folder_id) WHERE deleted_at IS NULL;
+
+-- Who a document belongs to, for every query that scopes a document to an
+-- organisation: its organisation, the domain pack that reads it (null
+-- until routed) and its app-made folder.
+CREATE VIEW document_owners AS
+SELECT d.id        AS document_id,
+       d.org_id,
+       d.domain,
+       d.folder_id
+FROM documents d;
+
+-- A custom folder's members: any document of its organisation, of any
+-- domain.
+CREATE TABLE folder_documents (
+    folder_id   uuid NOT NULL REFERENCES folders (id) ON DELETE CASCADE,
+    document_id uuid NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+    added_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    added_at    timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (folder_id, document_id)
+);
+CREATE INDEX folder_documents_document_idx ON folder_documents (document_id);
+
+-- Only a custom folder has members, and only its organisation's documents.
+CREATE FUNCTION folder_documents_custom_only() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM folders f JOIN document_owners o ON o.org_id = f.org_id
+                    WHERE f.id = NEW.folder_id AND f.kind = 'custom'
+                      AND o.document_id = NEW.document_id) THEN
+        RAISE EXCEPTION 'only a custom folder of the document''s organisation has members';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER folder_documents_custom_only
+    BEFORE INSERT OR UPDATE ON folder_documents
+    FOR EACH ROW EXECUTE FUNCTION folder_documents_custom_only();
 
 -- Where a document's processing stands: at most one row per document, and
 -- its status is what the API reports; no row means not started. processing
@@ -207,24 +308,48 @@ CREATE TABLE insights (
 );
 CREATE INDEX insights_status_idx ON insights (status);
 
--- Deleting a document takes the patient's summary page with it: the page
--- shows the document's values, and a rebuild may fail or find no document
--- left. A build under way read the document, so it builds once more. The
--- API may not write patient_summaries, so the owner's function does.
--- See docs/adr/0010-staff-access-and-security.md.
-CREATE FUNCTION clear_summary_of_deleted_document() RETURNS trigger
+-- Deleting a document clears its folder's summary page, and so does moving
+-- a document into or out of a folder (a person's move, a merge or split,
+-- or filing again after a correction), in the same transaction: the page
+-- shows the documents' values. A build under way read them, so it builds
+-- once more. Deleting a folder clears its summary and stops a build under
+-- way: moving updated_at on takes the build's claim, so its result is
+-- never written, and nothing rebuilds a deleted folder's summary. The API may not write folder_summaries,
+-- so the owner's functions do. See
+-- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+CREATE FUNCTION clear_folder_summary_of_document() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
-    UPDATE public.patient_summaries
+    UPDATE public.folder_summaries
     SET html = NULL, rerun_requested = (status = 'processing')
-    WHERE patient_id = NEW.patient_id;
+    WHERE folder_id IN (OLD.folder_id, NEW.folder_id);
     RETURN NULL;
 END;
 $$;
-CREATE TRIGGER documents_deleted_clear_summary
+CREATE TRIGGER documents_deleted_clear_folder_summary
     AFTER UPDATE OF deleted_at ON documents
+    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
+                       AND NEW.folder_id IS NOT NULL)
+    EXECUTE FUNCTION clear_folder_summary_of_document();
+CREATE TRIGGER documents_moved_clear_folder_summary
+    AFTER UPDATE OF folder_id ON documents
+    FOR EACH ROW WHEN (OLD.folder_id IS DISTINCT FROM NEW.folder_id)
+    EXECUTE FUNCTION clear_folder_summary_of_document();
+
+CREATE FUNCTION clear_summary_of_deleted_folder() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+    UPDATE public.folder_summaries
+    SET html = NULL, status = 'completed', error = NULL,
+        rerun_requested = false, updated_at = clock_timestamp()
+    WHERE folder_id = NEW.id;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER folders_deleted_clear_summary
+    AFTER UPDATE OF deleted_at ON folders
     FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
-    EXECUTE FUNCTION clear_summary_of_deleted_document();
+    EXECUTE FUNCTION clear_summary_of_deleted_folder();
 
 -- -------------------------------------------------------------------
 -- Pipeline runs and steps: what produced what. See docs/adr/0006-durable-traceable-runs.md.
@@ -242,7 +367,10 @@ CREATE SCHEMA IF NOT EXISTS langgraph;
 
 CREATE TABLE pipeline_runs (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    trace_id      text NOT NULL UNIQUE DEFAULT replace(gen_random_uuid()::text, '-', ''),
+    -- The run's trace: the API request's that queued its job when the job
+    -- has a traceparent, so a trace can hold more than one run; else a new
+    -- one. See docs/adr/0006-durable-traceable-runs.md.
+    trace_id      text NOT NULL DEFAULT replace(gen_random_uuid()::text, '-', ''),
     document_id   uuid NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
     graph_version text NOT NULL,
     started_at    timestamptz NOT NULL DEFAULT now(),
@@ -253,17 +381,26 @@ CREATE TABLE pipeline_runs (
     error         text,
     -- What the run was made with: the git commit (null when unknown);
     -- whether the tree had changes (null when not known, e.g. a commit
-    -- given by MEDSUM_CODE_VERSION); a SHA-256 of the structured-output
+    -- given by INTELLIDOCS_CODE_VERSION); a SHA-256 of the structured-output
     -- schemas the models are sent; and one of the database's own table
     -- structure. See docs/adr/0006-durable-traceable-runs.md.
     code_version   text,
     code_dirty     boolean,
     schema_hash    text,
     db_schema_hash text,
+    -- The domain pack that read the document, and its version (null for
+    -- runs from before packs, all of them the medical pack's).
+    -- See docs/adr/0018-domain-packs.md.
+    pack           text NOT NULL DEFAULT 'medical',
+    pack_version   text,
     CHECK ((end_state IS NULL) = (ended_at IS NULL)),
-    CHECK (ended_at IS NULL OR ended_at >= started_at)
+    CHECK (ended_at IS NULL OR ended_at >= started_at),
+    -- The span the run's root is a child of: the API's call that queued
+    -- its job (null when nothing sent a traceparent).
+    parent_span_id text CHECK (parent_span_id ~ '^[0-9a-f]{16}$')
 );
 CREATE INDEX pipeline_runs_document_id_idx ON pipeline_runs (document_id, started_at);
+CREATE INDEX pipeline_runs_trace_id_idx ON pipeline_runs (trace_id);
 
 -- A run's checkpoints (its LangGraph thread, named by the run's id) are
 -- needed only while the run can still resume, and they hold the graph's
@@ -324,7 +461,7 @@ CREATE TABLE pipeline_steps (
     status            text NOT NULL DEFAULT 'running'
                       CHECK (status IN ('running', 'ok', 'failed')),
     model             text,
-    model_role        text CHECK (model_role IN ('primary', 'fallback')),
+    model_role        text CHECK (model_role IN ('primary', 'fallback', 'router')),
     prompt_name       text,
     prompt_hash       text,
     input             jsonb,
@@ -372,7 +509,7 @@ CREATE TABLE pipeline_model_calls (
     provider            text NOT NULL DEFAULT 'ollama',
     model               text NOT NULL,
     model_digest        text,                            -- null when the lookup failed
-    role                text NOT NULL CHECK (role IN ('primary', 'fallback')),
+    role                text NOT NULL CHECK (role IN ('primary', 'fallback', 'router')),
     -- The options sent (temperature, num_ctx, num_predict, think, stop,
     -- structured_output on/off); never the prompt or the schema itself.
     request             jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(request) = 'object'),
@@ -525,8 +662,10 @@ GROUP BY c.model;
 -- attempt (a repair is attempt 2 or more), model calls, and the validator
 -- findings that failed it (error or flag: validator, severity, item and
 -- field, never the message, which quotes the document). error is the
--- step's masked error text. runs counts every run of the document. The API
--- reads this view and none of the tables under it.
+-- step's masked error text. runs counts every run of the document.
+-- pages_in_file is the page count the run's open step found (null before
+-- it), for the "reading page 2 of 5" line. The API reads this view and
+-- none of the tables under it.
 -- See docs/adr/0006-durable-traceable-runs.md.
 CREATE VIEW document_processing_steps AS
 SELECT r.document_id,
@@ -557,7 +696,11 @@ SELECT r.document_id,
                  FROM jsonb_array_elements(s.findings) f
                  WHERE f ->> 'severity' IN ('error', 'flag')), '[]'::jsonb)
                                                               AS failures,
-       s.error
+       s.error,
+       (SELECT (o.output ->> 'pages_in_file')::integer FROM pipeline_steps o
+        WHERE o.run_id = r.id AND o.node = 'open' AND o.status = 'ok'
+          AND jsonb_typeof(o.output -> 'pages_in_file') = 'number'
+        ORDER BY o.seq DESC LIMIT 1)                          AS pages_in_file
 FROM pipeline_runs r
 JOIN pipeline_steps s ON s.run_id = r.id
 WHERE r.id = (SELECT o.id FROM pipeline_runs o
@@ -603,7 +746,7 @@ SELECT r.document_id,
         WHERE s.run_id = r.id AND s.status = 'failed')        AS failed_steps
 FROM pipeline_runs r
 JOIN documents d ON d.id = r.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE d.deleted_at IS NULL;
 
 -- replayable mirrors what pipeline.replay accepts: a model step (transcribe,
@@ -648,7 +791,7 @@ SELECT r.document_id,
 FROM pipeline_steps s
 JOIN pipeline_runs r ON r.id = s.run_id
 JOIN documents d ON d.id = r.document_id
-JOIN patients p ON p.id = d.patient_id
+JOIN document_owners p ON p.document_id = d.id
 WHERE d.deleted_at IS NULL;
 
 -- The text of every prompt a document's steps used, once per hash.
@@ -686,6 +829,13 @@ FROM document_trace_steps t;
 -- with its schema version (see docs/adr/0003-printed-and-derived-values.md). Reprocessing replaces
 -- it; earlier runs' outputs stay in pipeline_steps. Clinician corrections
 -- are inside the record, next to the values they correct.
+-- reviewed_document_date is the document date the reviewed view computes
+-- (scripts/src/record/review.py), stored by the API with each review, as
+-- only code in the AI service computes dates; document_date_reviewed says
+-- the document's own details carry corrections, so the documents list
+-- shows that date instead of the one read. A new run's record clears both.
+-- See docs/adr/0003-printed-and-derived-values.md and
+-- docs/adr/0011-clinician-review.md.
 -- -------------------------------------------------------------------
 CREATE TABLE document_records (
     document_id    uuid PRIMARY KEY REFERENCES documents (id) ON DELETE CASCADE,
@@ -694,7 +844,10 @@ CREATE TABLE document_records (
     run_id         uuid REFERENCES pipeline_runs (id) ON DELETE SET NULL,
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),
-    CHECK ((record ->> 'schema_version')::integer = schema_version)
+    reviewed_document_date date,
+    document_date_reviewed boolean NOT NULL DEFAULT false,
+    CHECK ((record ->> 'schema_version')::integer = schema_version),
+    CHECK (document_date_reviewed OR reviewed_document_date IS NULL)
 );
 
 -- One row per clinician review of a record item: a confirmation of its
@@ -730,7 +883,7 @@ CREATE INDEX record_reviews_document_idx ON record_reviews (document_id, reviewe
 -- nothing in them raised a signal, so only a sample checked value by
 -- value can tell how many errors get through unflagged. The AI service
 -- picks them when a run ends checks_passed, from a hash of the run's id (so a
--- resumed run picks the same way), at MEDSUM_AUDIT_SAMPLE_RATE. A sample
+-- resumed run picks the same way), at INTELLIDOCS_AUDIT_SAMPLE_RATE. A sample
 -- is open until a clinician finishes the audit; reviews made while it is
 -- open are stored with audit set. A reprocess makes a new run, and the
 -- queue shows only a sample of the document's current record.
@@ -745,6 +898,61 @@ CREATE TABLE audit_samples (
 );
 CREATE INDEX audit_samples_open_idx ON audit_samples (document_id) WHERE completed_at IS NULL;
 
+-- -------------------------------------------------------------------
+-- The decision trail: every routing and filing decision about a document,
+-- what it was, on what evidence and who made it (a rule, a model or a
+-- person), in which run and step. Append-only, as audit_events is: a later
+-- decision of the same kind supersedes the earlier one by a new row, and
+-- the current decision of a kind is its latest row. evidence holds rule
+-- names, scores, margins, model tags and digests, hashes and citations
+-- (page and lines), never a value or a name. target_id is the folder a
+-- filing decision chose, once folders exist. A document's hard delete
+-- takes its decisions with it, and a deleted run, step or account leaves
+-- its decisions with that reference cleared; nothing else may change or
+-- remove a row. See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+-- -------------------------------------------------------------------
+CREATE TABLE decisions (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    document_id uuid NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+    kind        text NOT NULL CHECK (kind IN ('route', 'file')),
+    outcome     text NOT NULL CHECK (outcome ~ '^[a-z_]+$'),
+    target_id   uuid CONSTRAINT decisions_target_id_fkey REFERENCES folders (id),
+    decided_by  text NOT NULL CHECK (decided_by IN ('rule', 'model', 'user')),
+    evidence    jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(evidence) = 'object'),
+    run_id      uuid REFERENCES pipeline_runs (id) ON DELETE SET NULL,
+    step_id     uuid REFERENCES pipeline_steps (id) ON DELETE SET NULL,
+    actor_id    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    supersedes  uuid REFERENCES decisions (id),
+    created_at  timestamptz NOT NULL DEFAULT clock_timestamp(),
+    CHECK (kind <> 'route' OR target_id IS NULL),
+    CHECK (decided_by = 'user' OR actor_id IS NULL)
+);
+CREATE INDEX decisions_document_idx ON decisions (document_id, kind, created_at);
+
+CREATE FUNCTION decisions_append_only() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        -- Only as part of deleting the document itself.
+        IF NOT EXISTS (SELECT 1 FROM documents WHERE id = OLD.document_id) THEN
+            RETURN OLD;
+        END IF;
+    ELSIF (to_jsonb(NEW) - ARRAY['run_id', 'step_id', 'actor_id'])
+              = (to_jsonb(OLD) - ARRAY['run_id', 'step_id', 'actor_id'])
+          AND (NEW.run_id IS NOT DISTINCT FROM OLD.run_id OR NEW.run_id IS NULL)
+          AND (NEW.step_id IS NOT DISTINCT FROM OLD.step_id OR NEW.step_id IS NULL)
+          AND (NEW.actor_id IS NOT DISTINCT FROM OLD.actor_id OR NEW.actor_id IS NULL) THEN
+        -- Only a deleted run, step or account clearing its reference.
+        RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'decisions is append-only: % refused', TG_OP;
+END;
+$$;
+
+CREATE TRIGGER decisions_no_update_or_delete
+    BEFORE UPDATE OR DELETE ON decisions
+    FOR EACH ROW EXECUTE FUNCTION decisions_append_only();
+
 -- How often each low-confidence signal was right, from review outcomes: an
 -- item raised by a signal that the clinician corrected (any field of it)
 -- was a true catch; one only confirmed was a false alarm. Each item counts
@@ -757,7 +965,7 @@ WITH outcomes AS (
     FROM record_reviews r
     CROSS JOIN LATERAL unnest(r.signals) AS s (signal)
     JOIN documents d ON d.id = r.document_id
-    JOIN patients p ON p.id = d.patient_id
+    JOIN document_owners p ON p.document_id = d.id
     WHERE NOT r.audit
     GROUP BY p.org_id, s.signal, r.document_id, r.run_id, r.item_id
 )
@@ -782,7 +990,7 @@ SELECT p.org_id, s.document_id, s.run_id, s.sampled_at, s.completed_at,
                  AND (s.completed_at IS NULL OR r.reviewed_at <= s.completed_at)) AS escaped
 FROM audit_samples s
 JOIN documents d ON d.id = s.document_id
-JOIN patients p ON p.id = d.patient_id;
+JOIN document_owners p ON p.document_id = d.id;
 
 -- -------------------------------------------------------------------
 -- Document jobs: the queue the AI service's worker takes documents from,
@@ -807,9 +1015,212 @@ CREATE TABLE jobs (
     error       text,
     created_at  timestamptz NOT NULL DEFAULT now(),
     updated_at  timestamptz NOT NULL DEFAULT now(),
-    CHECK ((status = 'running') = (claimed_by IS NOT NULL AND lease_until IS NOT NULL))
+    CHECK ((status = 'running') = (claimed_by IS NOT NULL AND lease_until IS NOT NULL)),
+    -- The W3C traceparent of the API request that queued the job; its run
+    -- joins that trace (docs/adr/0006-durable-traceable-runs.md).
+    traceparent text CHECK (traceparent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$'),
+    -- What the job does: process the document (a run of the graph), or
+    -- re-check it without a model after something its checks depend on
+    -- changed, for the reason given (a correction, a filing change, a
+    -- delete, a folder's details). See docs/how-it-works.md.
+    kind        text NOT NULL DEFAULT 'process' CONSTRAINT jobs_kind_check
+                CHECK (kind IN ('process', 'recheck')),
+    reason      text CONSTRAINT jobs_reason_check
+                CHECK (reason IN ('corrected', 'filed', 'deleted', 'details')),
+    CONSTRAINT jobs_reason_kind_check CHECK ((kind = 'recheck') = (reason IS NOT NULL))
 );
--- At most one open job per document.
+-- At most one open processing job per document, and one waiting re-check
+-- (a re-check queued while another runs still runs after it).
 CREATE UNIQUE INDEX jobs_open_document_idx ON jobs (document_id)
-    WHERE status IN ('queued', 'running');
+    WHERE kind = 'process' AND status IN ('queued', 'running');
+CREATE UNIQUE INDEX jobs_queued_recheck_idx ON jobs (document_id)
+    WHERE kind = 'recheck' AND status = 'queued';
 CREATE INDEX jobs_next_idx ON jobs (created_at) WHERE status IN ('queued', 'running');
+
+-- -------------------------------------------------------------------
+-- Questions about a folder's or picked documents (the chat). A
+-- conversation is about one folder, chosen by where it was opened, or the
+-- documents picked when it began, and belongs to the account that started
+-- it; it records the document it was opened on, if any. Questions and
+-- answers, and every model call a question makes, are case data, kept as
+-- a document run's are. Deleting a conversation hides it (soft delete);
+-- deleting the folder hides its conversations (trigger below). Not part
+-- of an export.
+-- See docs/adr/0017-questions-on-a-patients-records.md.
+-- -------------------------------------------------------------------
+CREATE TABLE chat_conversations (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    -- A conversation of an organisation, about one folder (folder_id),
+    -- or, with no folder, about the documents picked when it began
+    -- (chat_conversation_documents; at least one, which the API checks).
+    -- See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    org_id      uuid NOT NULL REFERENCES organizations (id),
+    folder_id   uuid REFERENCES folders (id) ON DELETE CASCADE,
+    -- The document page it was opened on; null on a folder's page.
+    document_id uuid REFERENCES documents (id) ON DELETE CASCADE,
+    started_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    updated_at  timestamptz NOT NULL DEFAULT now(),
+    deleted_at  timestamptz,
+    deleted_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
+);
+CREATE INDEX chat_conversations_folder_idx
+    ON chat_conversations (folder_id, started_by, updated_at)
+    WHERE deleted_at IS NULL;
+CREATE INDEX chat_conversations_org_idx
+    ON chat_conversations (org_id, started_by, updated_at)
+    WHERE deleted_at IS NULL;
+
+-- The documents a selection's conversation is about: picked when it
+-- began, all of its organisation.
+CREATE TABLE chat_conversation_documents (
+    conversation_id uuid NOT NULL REFERENCES chat_conversations (id) ON DELETE CASCADE,
+    document_id     uuid NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+    PRIMARY KEY (conversation_id, document_id)
+);
+CREATE INDEX chat_conversation_documents_document_idx
+    ON chat_conversation_documents (document_id);
+
+-- Only a selection's conversation picks documents, and only its
+-- organisation's.
+CREATE FUNCTION chat_selection_same_org() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM chat_conversations c
+                     JOIN documents d ON d.org_id = c.org_id
+                    WHERE c.id = NEW.conversation_id AND c.folder_id IS NULL
+                      AND d.id = NEW.document_id) THEN
+        RAISE EXCEPTION 'only a selection conversation picks documents, of its own organisation';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER chat_conversation_documents_same_org
+    BEFORE INSERT OR UPDATE ON chat_conversation_documents
+    FOR EACH ROW EXECUTE FUNCTION chat_selection_same_org();
+
+-- A chat conversation's owner, as document_owners gives a document's: its
+-- folder or its selection (owner_id is then the conversation's own id),
+-- its organisation, the folder's delete and the conversation's. The AI
+-- service resolves the packs of the documents it reads. See
+-- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+CREATE VIEW chat_conversation_owners AS
+SELECT c.id                                              AS conversation_id,
+       c.org_id,
+       c.deleted_at                                      AS conversation_deleted_at,
+       f.deleted_at                                      AS owner_deleted_at,
+       COALESCE(c.folder_id, c.id)                       AS owner_id,
+       CASE WHEN c.folder_id IS NOT NULL THEN 'folder'
+            ELSE 'selection' END                         AS owner_kind
+FROM chat_conversations c
+LEFT JOIN folders f ON f.id = c.folder_id;
+
+-- One question and its answer. The API adds the row (queued) and hands it
+-- to the AI service, which claims it (running), writes the code-built
+-- progress line while it works and its outcome when it ends; the page
+-- polls. answer holds the checked model text, shown only when status is
+-- answered; the other outcomes are fixed sentences shown by code.
+-- citations are built by code: each cited line range with its document,
+-- item and review state. documents_read and tool_calls are ids and counts
+-- for the chat_question audit row, which the API writes when it first
+-- returns the finished answer (delivered_at); no answer is returned unless
+-- that row is written.
+CREATE TABLE chat_turns (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    conversation_id  uuid NOT NULL REFERENCES chat_conversations (id) ON DELETE CASCADE,
+    seq              integer NOT NULL CHECK (seq >= 1),
+    -- The document page the question was asked on; null on the patient page.
+    document_id      uuid REFERENCES documents (id) ON DELETE CASCADE,
+    asked_by         uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    question         text NOT NULL CHECK (question <> '' AND length(question) <= 1000),
+    status           text NOT NULL DEFAULT 'queued'
+                     CHECK (status IN ('queued', 'running', 'answered', 'abstained',
+                                       'refused', 'failed', 'unavailable',
+                                       'timed_out', 'cancelled')),
+    answer           text,
+    citations        jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(citations) = 'array'),
+    progress         text,            -- written by code from the tool calls
+    -- How many of the patient's documents were left out: still processing,
+    -- failed or never started.
+    left_out         integer NOT NULL DEFAULT 0 CHECK (left_out >= 0),
+    documents_read   jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(documents_read) = 'array'),
+    tool_calls       jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(tool_calls) = 'object'),
+    failure          text,            -- why it failed: a kind, never content
+    cancel_requested boolean NOT NULL DEFAULT false,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    started_at       timestamptz,
+    ended_at         timestamptz,
+    updated_at       timestamptz NOT NULL DEFAULT now(),
+    delivered_at     timestamptz,
+    UNIQUE (conversation_id, seq),
+    CHECK ((status = 'answered') = (answer IS NOT NULL)),
+    CHECK ((status IN ('queued', 'running')) = (ended_at IS NULL)),
+    CHECK (delivered_at IS NULL OR ended_at IS NOT NULL),
+    -- The W3C traceparent of the API request that asked the question, kept
+    -- when the AI service claims it (docs/adr/0006-durable-traceable-runs.md).
+    traceparent      text CHECK (traceparent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$')
+);
+-- At most one open question per conversation.
+CREATE UNIQUE INDEX chat_turns_open_idx ON chat_turns (conversation_id)
+    WHERE status IN ('queued', 'running');
+CREATE INDEX chat_turns_waiting_idx ON chat_turns (created_at)
+    WHERE status IN ('queued', 'running');
+
+-- Every model call a question makes, in full, as a document run's calls are
+-- (docs/adr/0006-durable-traceable-runs.md): the options sent (with the
+-- seed), the messages sent and their hash, the reply and its tool calls,
+-- tokens and timings.
+CREATE TABLE chat_model_calls (
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    turn_id        uuid NOT NULL REFERENCES chat_turns (id) ON DELETE CASCADE,
+    seq            integer NOT NULL CHECK (seq >= 1),  -- order within the question
+    started_at     timestamptz NOT NULL,
+    ended_at       timestamptz NOT NULL,
+    provider       text NOT NULL,
+    model          text NOT NULL,
+    model_digest   text,
+    role           text NOT NULL CHECK (role IN ('primary', 'fallback')),
+    request        jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(request) = 'object'),
+    prompt_hash    text NOT NULL CHECK (prompt_hash ~ '^[0-9a-f]{64}$'),
+    messages       jsonb NOT NULL CHECK (jsonb_typeof(messages) = 'array'),
+    reply          text NOT NULL DEFAULT '',
+    reply_tool_calls jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(reply_tool_calls) = 'array'),
+    status         text NOT NULL CHECK (status IN ('ok', 'capped', 'failed')),
+    error_type     text,
+    input_tokens   integer CHECK (input_tokens >= 0),
+    output_tokens  integer CHECK (output_tokens >= 0),
+    total_ms       integer CHECK (total_ms >= 0),
+    load_ms        integer CHECK (load_ms >= 0),
+    prompt_eval_ms integer CHECK (prompt_eval_ms >= 0),
+    eval_ms        integer CHECK (eval_ms >= 0),
+    first_token_ms integer CHECK (first_token_ms >= 0),
+    wall_ms        integer NOT NULL CHECK (wall_ms >= 0),
+    UNIQUE (turn_id, seq),
+    CHECK (ended_at >= started_at),
+    CHECK ((status = 'failed') = (error_type IS NOT NULL))
+);
+
+-- Deleting a folder hides its conversations and cancels a question under
+-- way, so nothing about a deleted folder is answered or listed. The
+-- owner's function, so the folder delete needs no grant on the chat
+-- tables beyond the API's own.
+-- See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+CREATE FUNCTION hide_chats_of_deleted_folder() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+    UPDATE public.chat_turns t
+    SET cancel_requested = true, updated_at = clock_timestamp()
+    FROM public.chat_conversations c
+    WHERE t.conversation_id = c.id AND c.folder_id = NEW.id
+      AND t.status IN ('queued', 'running');
+    UPDATE public.chat_conversations
+    SET deleted_at = NEW.deleted_at, deleted_by = NEW.deleted_by
+    WHERE folder_id = NEW.id AND deleted_at IS NULL;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER folders_deleted_hide_chats
+    AFTER UPDATE OF deleted_at ON folders
+    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
+    EXECUTE FUNCTION hide_chats_of_deleted_folder();

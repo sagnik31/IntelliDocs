@@ -209,8 +209,9 @@ func main() {
 // data folder (unless --data-dir names one), checks that a launch token
 // the API mints signs the owner in, stops, and removes the folder it made. With --upgrade-from
 // the database starts as the fixture's older release left it: the start
-// must back it up and apply every later migration, and the API must then
-// list the fixture's patients and documents (docs/adr/0014-desktop-release.md).
+// must back it up and apply every later migration (none for a fixture at
+// the newest one), and the API must then list the fixture's folders and
+// documents (docs/adr/0014-desktop-release.md).
 func selftest(layout desktop.Layout, f flags) int {
 	var fx *migrate.Fixture
 	if f.upgradeFrom != "" {
@@ -246,8 +247,8 @@ func selftest(layout desktop.Layout, f flags) int {
 	if err == nil && fx != nil {
 		err = checkUpgrade(ctx, l, layout, *fx)
 		if err == nil {
-			logger.Printf("ok: the upgrade backed up the database, applied %d migrations and kept %d patients and %d documents",
-				len(l.Migrated().Applied), len(fx.Expect.Patients), len(fx.Expect.Documents))
+			logger.Printf("ok: the upgrade applied %d migrations and kept %d folders and %d documents",
+				len(l.Migrated().Applied), len(fx.Expect.Folders), len(fx.Expect.Documents))
 		}
 	}
 	if err == nil {

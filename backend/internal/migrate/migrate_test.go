@@ -227,6 +227,23 @@ func TestAnEditedAppliedFileIsRefused(t *testing.T) {
 	}
 }
 
+// A database migrated by a release before the fresh start has another
+// 0001: it is refused, and the message says why and what to do.
+func TestADatabaseFromBeforeTheFreshStartIsRefused(t *testing.T) {
+	conn := throwaway(t)
+	ctx := context.Background()
+	old := writeFiles(t, map[string]string{"0001_baseline.sql": "CREATE TABLE a (id int);", "0002_b.sql": "CREATE TABLE b ();"})
+	if _, err := Run(ctx, conn, mustLoad(t, old), nil); err != nil {
+		t.Fatal(err)
+	}
+	fresh := writeFiles(t, map[string]string{"0001_baseline.sql": "CREATE TABLE a (id bigint);"})
+	_, err := Run(ctx, conn, mustLoad(t, fresh), nil)
+	if !errors.Is(err, ErrHashMismatch) || !strings.Contains(err.Error(), "before IntelliDocs' fresh start") ||
+		!strings.Contains(err.Error(), "back it up") {
+		t.Errorf("err = %v", err)
+	}
+}
+
 func TestANewerDatabaseIsRefused(t *testing.T) {
 	conn := throwaway(t)
 	ctx := context.Background()

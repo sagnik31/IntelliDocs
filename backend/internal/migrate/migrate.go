@@ -190,6 +190,9 @@ func check(ctx context.Context, conn *pgx.Conn, files []File, applied []Applied)
 		if !ok {
 			return nil, fmt.Errorf("%w: it has migration %04d_%s, and this build ships up to %04d", ErrDowngrade, a.Version, a.Name, latest)
 		}
+		if f.SHA256 != a.SHA256 && a.Version == 1 {
+			return nil, fmt.Errorf("%w: this database is from before IntelliDocs' fresh start (its 0001_%s.sql has SHA-256 %s, this release's baseline %s); back it up and start with a new, empty database", ErrHashMismatch, a.Name, a.SHA256, f.SHA256)
+		}
 		if f.SHA256 != a.SHA256 {
 			return nil, fmt.Errorf("%w: %04d_%s.sql was applied with SHA-256 %s, the shipped file has %s", ErrHashMismatch, a.Version, f.Name, a.SHA256, f.SHA256)
 		}

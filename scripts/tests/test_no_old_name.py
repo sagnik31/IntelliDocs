@@ -16,14 +16,6 @@ OLD_NAME = re.compile(_OLD, re.IGNORECASE)
 
 # Each entry: a path prefix, and why it may still hold the old name.
 ALLOWED = {
-    "db/migrations/": (
-        "released migrations are never edited (their SHA-256 is checked); "
-        "the fresh migration baseline replaces them"
-    ),
-    "db/upgrade-fixtures/": (
-        "the upgrade fixtures are released databases; they restart with the "
-        "fresh migration baseline"
-    ),
     "docs/adr/0019-intellidocs-routing-filing-and-folders.md": (
         "the sentence recording the rename"
     ),

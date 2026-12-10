@@ -1,11 +1,19 @@
 {
-  "patients": [
-    {"id": "0f1e0000-0000-4000-8000-000000000101", "full_name": "Fixture Patient One", "mrn": "FX-0001"},
-    {"id": "0f1e0000-0000-4000-8000-000000000102", "full_name": "Fixture Patient Two", "mrn": "FX-0002"}
+  "folders": [
+    {"id": "0f1e0000-0000-4000-8000-000000000101", "kind": "entity", "name": "Fixture Patient One", "documents": 2},
+    {"id": "0f1e0000-0000-4000-8000-000000000102", "kind": "entity", "name": "Fixture Patient Two", "documents": 1},
+    {"id": "0f1e0000-0000-4000-8000-000000000103", "kind": "entity", "name": "Fixture Supplies Pvt Ltd", "documents": 1},
+    {"id": "0f1e0000-0000-4000-8000-000000000104", "kind": "custom", "name": "Fixture follow-up", "documents": 2},
+    {"id": "0f1e0000-0000-4000-8000-000000000105", "kind": "system", "name": "Unassigned", "documents": 1},
+    {"id": "0f1e0000-0000-4000-8000-000000000106", "kind": "system", "name": "Other documents", "documents": 1}
   ],
   "documents": [
     {"document_id": "0f1e0000-0000-4000-8000-000000000201", "status": "checks_passed"},
     {"document_id": "0f1e0000-0000-4000-8000-000000000202", "status": "needs_review"},
-    {"document_id": "0f1e0000-0000-4000-8000-000000000203", "status": "verified"}
+    {"document_id": "0f1e0000-0000-4000-8000-000000000203", "status": "verified"},
+    {"document_id": "0f1e0000-0000-4000-8000-000000000205", "status": "checks_passed"},
+    {"document_id": "0f1e0000-0000-4000-8000-000000000206", "status": "checks_passed"},
+    {"document_id": "0f1e0000-0000-4000-8000-000000000207", "status": "failed"},
+    {"document_id": "0f1e0000-0000-4000-8000-000000000208", "status": "not_started"}
   ]
 }
