@@ -5,6 +5,10 @@ needs a live model and a loaded database.
 """
 
 import json
+import re
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
 
 import anyio
 import httpx
@@ -12,7 +16,7 @@ import pytest
 from mcp import Client
 
 import llm
-from evals import mcp_eval
+from evals import keys, mcp_eval
 from evals.mcp_eval import Question, Session, score
 from intellidocs_mcp import server as mcp_server
 from intellidocs_mcp.api import ApiClient, Credentials
@@ -166,6 +170,20 @@ def test_an_uncited_answer_fails_even_when_right():
     assert not s.correct and not s.cited and not s.passed("value")
 
 
+@pytest.mark.parametrize(
+    "said,correct",
+    [
+        ("It was 1-0-1", True),
+        ("On 12-03-2025 it was 1-0-1", True),
+        ("It was 1-1-1, not 1-0-1", False),
+    ],
+)
+def test_a_dose_schedule_is_a_value_and_a_date_is_not(said, correct):
+    q = replace(HB, text="What frequency was prescribed in cbc.pdf?", expected="1-0-1")
+    row = "| Tab. A | 1-0-1 | 1-1-1 | 12-03-2025 |"
+    assert score(q, f"{said} ({LINE}).", session(LINE, text=(row,))).correct is correct
+
+
 def test_the_wrong_document_is_not_located():
     s = score(
         HB,
@@ -275,6 +293,112 @@ def test_tool_arguments_sent_as_json_text_are_read():
     )
     outcome, _ = exchange(script, HB)
     assert outcome.tool_calls == [{"name": "get_item", "ok": True}]
+
+
+# -------------------------------------------------------------------
+# The key's lines, found in the app's own text
+# -------------------------------------------------------------------
+ROWS = ["COMPLETE BLOOD COUNT", "| Haemoglobin | 10.4 L | g/dL |", "| MCV | 81 | fL |"]
+
+
+@pytest.mark.parametrize(
+    "lines,found",
+    [
+        (ROWS, (2, 2)),
+        (["", "", *ROWS], (4, 4)),  # numbered otherwise
+        ([r.replace("Haemoglobin", "Haemoglobln") for r in ROWS], (2, 2)),  # misread
+        ([r.replace("10.4", "10.9") for r in ROWS], None),  # another value
+        ([ROWS[0], ROWS[2]], None),  # not there
+        ([*ROWS, ROWS[1]], None),  # there twice
+    ],
+)
+def test_a_key_line_is_found_by_its_text(lines, found):
+    quote = "| Haemoglobin | 10.4 | L | g/dL |"
+    assert mcp_eval.find_lines(lines, quote, "10.4", 1) == found
+
+
+class App:
+    """The MCP server over the dataset's documents as another model read
+    them: the keys' pages without their empty lines, so numbered otherwise."""
+
+    def __init__(self, without=None):
+        self.docs = {}
+        for n, (doc_id, entry) in enumerate(keys.documents().items()):
+            name = Path(entry["file"]).name
+            if name == without:
+                continue
+            pages = {
+                p.page: [t for t in p.lines if t.strip()]
+                for p in keys.answer_key(doc_id).pages
+            }
+            self.docs[f"{n:08d}-0000-0000-0000-000000000000"] = (name, pages)
+
+    async def call_tool(self, name, args):
+        if name == "find_folders":
+            result, cites = {"folders": [{"folder_id": "all"}]}, []
+        elif name == "list_documents":
+            cites = [f"document:{i}" for i in self.docs]
+            result = {"documents": [
+                {"document_id": i, "original_name": n, "duplicate_of": None}
+                for i, (n, _) in self.docs.items()
+            ]}  # fmt: skip
+        else:
+            assert name == "get_lines"
+            page = self.docs[args["document_id"]][1][args["page"]]
+            first, last = args["first"], min(args["last"], len(page))
+            cite = f"document:{args['document_id']}#p{args['page']}:{first}-{last}"
+            cites = [cite]
+            result = {"page_lines": len(page), "cite": cite, "lines": [
+                {"number": i, "text": page[i - 1]} for i in range(first, last + 1)
+            ]}  # fmt: skip
+        body = {"citations": cites, "result": result}
+        text = SimpleNamespace(text=json.dumps(body))
+        return SimpleNamespace(is_error=False, structured_content=body, content=[text])
+
+
+def test_a_right_answer_to_every_value_question_passes():
+    app = App()
+    ids = {name: i for i, (name, _) in app.docs.items()}
+    questions = [q for q in mcp_eval.build_questions() if q.kind == "value"]
+
+    async def go():
+        names, placed = await mcp_eval.place(app, questions)
+        moved = 0
+        for q in questions:
+            first, last = placed[q.id].lines
+            moved += placed[q.id].lines != q.lines
+            at = {"document_id": ids[q.file], "page": q.page}
+            # The model reads the lines and never lists the documents.
+            script = [("get_lines", {**at, "first": first, "last": last})]
+            answer = (
+                f"In {q.file} it was {q.expected} "
+                f"(document:{ids[q.file]}#p{q.page}:{first})."
+            )
+            turns = [script, answer]
+
+            def chat(messages, *, tools, max_tokens, model_role, turns=turns):
+                step = turns.pop(0)
+                if isinstance(step, str):
+                    return llm.ToolTurn("m", model_role, step, ())
+                calls = tuple(llm.ToolCall(n, a) for n, a in step)
+                return llm.ToolTurn("m", model_role, "", calls)
+
+            done = await mcp_eval.ask(app, placed[q.id], [], "primary", chat, names)
+            assert done.passed, (q.id, done.answer, done.score)
+        assert moved  # or the test shows nothing
+
+    anyio.run(go)
+
+
+def test_a_run_whose_documents_are_not_all_there_never_starts():
+    questions = mcp_eval.build_questions()
+    q = next(q for q in questions if q.kind == "value")
+
+    async def go():
+        await mcp_eval.place(App(without=q.file), questions)
+
+    with pytest.raises(mcp_eval.NotPlaced, match=re.escape(f"{q.id} ({q.file}")):
+        anyio.run(go)
 
 
 # -------------------------------------------------------------------

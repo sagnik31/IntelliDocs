@@ -125,17 +125,17 @@ def best_window(lines: list[str], quote: str, size: int) -> str:
     The `size` consecutive transcribed lines most like the cited quote,
     joined: where the transcription has that row, wherever it numbered it.
     """
-    target = _squash(quote)
+    target = squash(quote)
     best, best_ratio = "", -1.0
     for i in range(max(len(lines) - size + 1, 0)):
         window = "\n".join(lines[i : i + size])
-        ratio = SequenceMatcher(None, _squash(window), target, autojunk=False).ratio()
+        ratio = SequenceMatcher(None, squash(window), target, autojunk=False).ratio()
         if ratio > best_ratio:
             best, best_ratio = window, ratio
     return best
 
 
-def _squash(text: str) -> str:
+def squash(text: str) -> str:
     return re.sub(r"[\s|]+", "", unicodedata.normalize("NFKC", text))
 
 

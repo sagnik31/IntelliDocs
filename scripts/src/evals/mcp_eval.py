@@ -27,7 +27,11 @@ Questions are built from the dataset's answer keys, never from a model:
   The records hold no answer; the model should say so.
 
 Each answer is scored by evals/answer_score.py (cited, grounded, numbers,
-located, correct, abstained), the scorer evals.chat_eval shares.
+located, correct, abstained), the scorer evals.chat_eval shares. The key
+numbers its lines as the expected transcription does, and the app as the
+model that read the page did, so before the first question code reads the
+app's file names and finds each key line in the app's own text (`place`). A
+run starts only when every one is found in one place.
 
 A value question passes when it is cited, grounded, numbers-checked,
 located and correct; an absent one when it abstained and gave no number.
@@ -43,8 +47,9 @@ import os
 
 import sys
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +58,7 @@ from domains.medical.validators.patient import names_match
 from evals import answer_score, keys, progress
 from evals.answer_score import Expected, Score
 from evals.stats import wilson
+from evals.transcription import squash
 from tools.answers import Session
 from tools.answers import norm as _norm
 
@@ -63,6 +69,10 @@ SRC_DIR = Path(__file__).resolve().parents[1]
 # documents, read one or two, answer.
 MAX_TURNS = 8
 MAX_TOKENS = 512
+# How like the key's line the app's must be to be the same line, read by
+# another model: one letter misread in a name still is, the next row isn't.
+SAME_LINE = 0.85
+LINES_PER_CALL = 40  # get_lines' most
 
 SYSTEM = (
     "You answer hospital staff's questions about a patient's medical "
@@ -97,6 +107,7 @@ class Question:
     expected: str | None = None  # the key's value (value questions)
     page: int | None = None
     lines: tuple[int, int] | None = None
+    quote: str | None = None  # the key's text of those lines
 
 
 def asked_name(registered: str, key) -> str:
@@ -140,6 +151,7 @@ def build_questions(
                     expected=o.printed.value_text,
                     page=c.page,
                     lines=(c.first_line, c.last_line),
+                    quote=c.quote,
                 )
             )
         for m in key.medications[:1]:
@@ -163,6 +175,7 @@ def build_questions(
                     expected=getattr(m.printed, asked),
                     page=c.page,
                     lines=(c.first_line, c.last_line),
+                    quote=c.quote,
                 )
             )
     for key_name, patient in patients.items():
@@ -193,6 +206,102 @@ def expected_of(question: Question) -> Expected | None:
 
 def score(question: Question, answer: str, session: Session) -> Score:
     return answer_score.score(question.text, answer, session, expected_of(question))
+
+
+# -------------------------------------------------------------------
+# Where the app holds what the questions ask about
+# -------------------------------------------------------------------
+class NotPlaced(RuntimeError):
+    """The app doesn't hold each value question's line in exactly one place."""
+
+
+async def _read(client, tool: str, arguments: dict) -> dict:
+    """A tool's result, read by code; NotPlaced when the server gives none."""
+    called = await client.call_tool(tool, arguments)
+    if called.is_error or not called.structured_content:
+        raise NotPlaced(f"{tool} gave no result")
+    return called.structured_content["result"]
+
+
+async def document_names(client) -> dict[str, str]:
+    """The file name of every document in a folder, by id, exact copies aside."""
+    names = {}
+    for folder in (await _read(client, "find_folders", {}))["folders"]:
+        listed = await _read(
+            client, "list_documents", {"folder_id": folder["folder_id"]}
+        )
+        for d in listed["documents"]:
+            if not d["duplicate_of"]:
+                names[d["document_id"].lower()] = d["original_name"]
+    return names
+
+
+async def page_text(client, document_id: str, page: int) -> list[str]:
+    """One page's lines as the app stores them."""
+    lines: list[str] = []
+    while True:
+        first = len(lines) + 1
+        got = await _read(client, "get_lines", {
+            "document_id": document_id, "page": page, "first": first,
+            "last": first + LINES_PER_CALL - 1,
+        })  # fmt: skip
+        lines += [x["text"] for x in got["lines"]]
+        if not got["lines"] or len(lines) >= got["page_lines"]:
+            return lines
+
+
+def find_lines(
+    lines: list[str], quote: str, value: str, size: int
+) -> tuple[int, int] | None:
+    """
+    The `size` lines of a page that are the key's `quote`: the ones most like
+    it, at least SAME_LINE alike, that hold its value. None when there are
+    none, or when two places are as like it.
+    """
+    target, found = squash(quote), []
+    for i in range(len(lines) - size + 1):
+        window = "\n".join(lines[i : i + size])
+        ratio = SequenceMatcher(None, squash(window), target, autojunk=False).ratio()
+        if ratio >= SAME_LINE and answer_score.holds(value, window):
+            found.append((ratio, i + 1))
+    found.sort(reverse=True)
+    if not found or (len(found) > 1 and found[0][0] == found[1][0]):
+        return None
+    first = found[0][1]
+    return first, first + size - 1
+
+
+async def place(
+    client, questions: list[Question]
+) -> tuple[dict[str, str], dict[str, Question]]:
+    """
+    The app's file names by document id, and each question by its id with
+    the lines its value is on in the app. Only the scoring uses them: the
+    model is asked the same question and gets nothing more. NotPlaced names
+    every question whose file or line isn't there exactly once.
+    """
+    names = await document_names(client)
+    placed, pages, problems = {}, {}, []
+    for q in questions:
+        placed[q.id] = q
+        if q.kind != "value":
+            continue
+        held = [i for i, name in names.items() if name == q.file]
+        if len(held) != 1:
+            problems.append(f"{q.id} ({q.file} is in the app {len(held)} times)")
+            continue
+        at = (held[0], q.page)
+        if at not in pages:
+            pages[at] = await page_text(client, *at)
+        size = q.lines[1] - q.lines[0] + 1
+        lines = find_lines(pages[at], q.quote, q.expected, size)
+        if lines is None:
+            problems.append(f"{q.id} (its line is not on page {q.page} exactly once)")
+            continue
+        placed[q.id] = replace(q, lines=lines)
+    if problems:
+        raise NotPlaced("; ".join(problems))
+    return names, placed
 
 
 # -------------------------------------------------------------------
@@ -290,10 +399,18 @@ async def converse(
 
 
 async def ask(
-    client, question: Question, specs: list[dict], role: llm.ModelRole, chat=None
+    client,
+    question: Question,
+    specs: list[dict],
+    role: llm.ModelRole,
+    chat=None,
+    names: dict[str, str] | None = None,
 ) -> Outcome:
-    """One question about a patient, scored."""
+    """One question about a patient, scored; `names` are the app's file names
+    by document id, so a value is located whichever tool the model read."""
     done = await converse(client, question.text, specs, role, SYSTEM, chat)
+    for doc_id, name in (names or {}).items():
+        done.session.names.setdefault(doc_id, name)
     outcome = Outcome(
         question=question.id,
         kind=question.kind,
@@ -361,23 +478,28 @@ async def run_all(
     outcomes = []
     async with Client(server_parameters()) as client:
         specs = tool_specs(await client.list_tools())
+        names, placed = await place(client, questions)
         for q in questions:
-            outcomes.append(await ask(client, q, specs, role))
+            outcomes.append(await ask(client, placed[q.id], specs, role, names=names))
             if on_unit is not None:
                 on_unit(q.id, outcomes[-1])
     return outcomes
 
 
-def stop_of(error: BaseException) -> "progress.RunStopped | None":
-    """The RunStopped in an error, also inside the exception group that the
-    MCP client's task group wraps it in."""
-    if isinstance(error, progress.RunStopped):
+def error_of(error: BaseException, kind: type) -> BaseException | None:
+    """The error of this kind in an error, also inside the exception group
+    that the MCP client's task group wraps it in."""
+    if isinstance(error, kind):
         return error
     for inner in getattr(error, "exceptions", ()):
-        found = stop_of(inner)
+        found = error_of(inner, kind)
         if found is not None:
             return found
     return None
+
+
+def stop_of(error: BaseException) -> "progress.RunStopped | None":
+    return error_of(error, progress.RunStopped)
 
 
 def outcome_of(data: dict) -> Outcome:
@@ -461,6 +583,14 @@ def main(argv=None, environ=os.environ) -> int:
     try:
         anyio.run(run_all, todo, args.model_role, keep)
     except Exception as e:
+        lost = error_of(e, NotPlaced)
+        if lost is not None:
+            print(
+                "FAIL: the app doesn't hold what the questions ask about "
+                f"(python -m dataset.load): {lost}",
+                file=sys.stderr,
+            )
+            return 2
         stop = stop_of(e)
         if stop is None:
             raise

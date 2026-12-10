@@ -49,8 +49,11 @@ from tools.answers import (
 NARROW_SLACK = 2
 # Where a claim ends (a full stop inside "8.9" doesn't).
 _CLAIM_END = re.compile(r"[.!?;]+(?:\s+|$)|\n+")
-# A date written in numbers ("12-03-2025", "2025/03/12"): not a value.
-_DATE = re.compile(r"\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}")
+# A date written in numbers ("12-03-2025", "2025/03/12", "12.3.25"): not a
+# value. Its year has two or four digits; "1-0-1" is when a medicine is taken.
+_DATE = re.compile(
+    r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2})"
+)
 
 
 @dataclass(frozen=True)
@@ -120,15 +123,15 @@ def _located_and_correct(
     answer: str, session: Session, expected: Expected
 ) -> tuple[bool, bool]:
     locating = [q for q in citations_in(answer) if locates(q, session, expected)]
-    correct = _holds(expected.value, without_citations(answer)) and any(
-        overlaps(q, cite) and _holds(expected.value, text)
+    correct = holds(expected.value, without_citations(answer)) and any(
+        overlaps(q, cite) and holds(expected.value, text)
         for q in locating
         for cite, text, _ in session.entries
     )
     return bool(locating), correct
 
 
-def _holds(value: str, text: str) -> bool:
+def holds(value: str, text: str) -> bool:
     """Whether `text` gives `value`: its numbers, read as the answer check
     reads them ("less than 0.5" is "< 0.5", and neither is "0.5"), or the
     value's words as a whole ("Nil", "Positive")."""
