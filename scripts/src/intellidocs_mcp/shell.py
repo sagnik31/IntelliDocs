@@ -96,12 +96,10 @@ def api_error(e: ApiError) -> ErrorAnswer:
 @dataclass(frozen=True)
 class McpTools:
     """
-    What a pack offers the server: `finders`, the tools that lead to a
-    document's id, listed before the core's document tools; `tools`, its
-    other tools, listed after them; and its part of the server's
-    instructions, in the registry's order.
+    What a pack offers the server: `tools`, its tools over a folder, listed
+    after the core's finders and document tools; and its part of the
+    server's instructions, after the core's, in the registry's order.
     """
 
-    finders: tuple[ServerTool, ...]
     tools: tuple[ServerTool, ...]
     instructions: str

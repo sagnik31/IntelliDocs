@@ -77,7 +77,6 @@ const toolHeader = "X-IntelliDocs-Tool"
 var mcpTools = map[string]bool{
 	"find_folders":         true,
 	"find_invoice_values":  true,
-	"find_patients":        true,
 	"find_values":          true,
 	"get_item":             true,
 	"get_lines":            true,

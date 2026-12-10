@@ -1131,7 +1131,7 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 			continue
 		}
 		e := db.DocumentEntry{DocumentID: id, Domain: "medical", OriginalName: d.OriginalName,
-			UploadedAt: d.UploadedAt, Flagged: f.flagged[id]}
+			UploadedAt: d.UploadedAt, Flagged: f.flagged[id], DuplicateOf: f.duplicateOf(d)}
 		if d.OrgID != nil {
 			if *d.OrgID != orgID {
 				continue

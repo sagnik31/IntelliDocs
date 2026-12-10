@@ -1,9 +1,10 @@
 """
-The MCP server's tools: the five read-only document tools of tools/ (the
-ones the repair step uses in-process), each with a `document_id` added to
-its input, and every pack's own server tools (its mcp_tools: the tools that
-find its cases and documents, and its tools over a case), assembled in the
-registry's order. The server's instructions are the packs' parts and the
+The MCP server's tools: the core's finders (find_folders and
+list_documents, intellidocs_mcp/folders.py), the five read-only document
+tools of tools/ (the ones the repair step uses in-process), each with a
+`document_id` added to its input, and every pack's own server tools (its
+mcp_tools: its tools over a folder), assembled in the registry's order.
+The server's instructions are the core's part, the packs' parts and the
 closing rules below.
 
 Each call is one GET to the Go API, labelled with the tool, so it is one
@@ -13,8 +14,9 @@ and only its error kind is logged.
 
 Every answer is {"citations": [...], "result": {...}}: where each value of
 the result comes from, and the result, in which every listed entry carries
-its own `cite`. Besides each pack's own (a case's), citations are
+its own `cite`. Citations are
 
+    folder:<id>                        the folder's name, as created
     document:<id>                      the document's upload (name, date)
     document:<id>#p2:7-9               lines of the document's transcription
     document:<id>#text-layer:p3:1-40   lines of the PDF's own text layer
@@ -32,6 +34,7 @@ from pydantic import Field, ValidationError, create_model
 
 import domains
 import tools as shared
+from intellidocs_mcp import folders
 from intellidocs_mcp.api import ApiClient, ApiError
 from intellidocs_mcp.shell import (
     UNAVAILABLE,
@@ -102,14 +105,18 @@ def _document_tool(tool: shared.Tool) -> ServerTool:
 
 
 def _assemble() -> tuple[dict[str, ServerTool], str]:
-    """Every pack's finders, the document tools, then every pack's tools."""
+    """The finders, the document tools, then every pack's tools."""
     kits: list[McpTools] = [p.mcp_tools() for p in domains.packs().values()]
     every = [
-        *(t for kit in kits for t in kit.finders),
+        *folders.FINDERS,
         *(_document_tool(t) for t in shared.TOOLS.values()),
         *(t for kit in kits for t in kit.tools),
     ]
-    instructions = "".join(kit.instructions for kit in kits) + CLOSING_INSTRUCTIONS
+    instructions = (
+        folders.INSTRUCTIONS
+        + "".join(kit.instructions for kit in kits)
+        + CLOSING_INSTRUCTIONS
+    )
     return {t.name: t for t in every}, instructions
 
 

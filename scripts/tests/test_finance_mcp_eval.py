@@ -162,3 +162,34 @@ def test_the_pack_is_chosen_on_the_mcp_evals_command_line(capsys):
 def test_it_runs_only_in_development(env, capsys):
     assert finance_mcp_eval.main(["--live"], environ={"INTELLIDOCS_ENV": env}) == 2
     assert "INTELLIDOCS_ENV=dev" in capsys.readouterr().err
+
+
+class Folders:
+    """An MCP client whose find_folders lists the given custom folders."""
+
+    def __init__(self, names):
+        self.names = names
+        self.calls = []
+
+    async def call_tool(self, name, arguments):
+        self.calls.append((name, arguments))
+        folders = [{"folder_id": f"id-{n}", "name": n} for n in self.names]
+
+        class Result:
+            structured_content = {"result": {"folders": folders}}
+
+        return Result()
+
+
+def test_each_dataset_folder_is_found_among_the_custom_folders():
+    names = sorted(finance_mcp_eval.folder_names().values())
+    client = Folders(names)
+    ids = anyio.run(finance_mcp_eval.folder_ids, client)
+    assert ids == {n: f"id-{n}" for n in names}
+    assert client.calls == [("find_folders", {"kind": "custom"})]
+
+
+def test_a_missing_dataset_folder_stops_the_run_naming_it():
+    names = sorted(finance_mcp_eval.folder_names().values())
+    with pytest.raises(finance_mcp_eval.MissingFolders, match=names[-1]):
+        anyio.run(finance_mcp_eval.folder_ids, Folders(names[:-1]))

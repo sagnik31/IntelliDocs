@@ -170,6 +170,21 @@ func TestTheListShowsEachDocumentsFolderAndRouteAndWhatItNeeds(t *testing.T) {
 	if counts, _ := s.CountNeeds(ctx, org); counts.Choose != 0 {
 		t.Errorf("after choosing = %+v", counts)
 	}
+	// An exact copy names the first upload; the first names none.
+	copied, err := s.CreateDocument(ctx, org, NewDocument{
+		UploadedBy: me.ID, OriginalName: "lab copy.pdf", ContentType: "application/pdf",
+		StoragePath: "/uploads/lab copy.pdf", SHA256: fileHash("lab.pdf"),
+	}, ev(org, me.ID, "document_uploaded"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	all = ids(DocumentFilter{})
+	if e := all[copied.ID]; e.DuplicateOf == nil || *e.DuplicateOf != byRule.ID {
+		t.Errorf("copy = %+v", e)
+	}
+	if e := all[byRule.ID]; e.DuplicateOf != nil {
+		t.Errorf("first = %+v", e)
+	}
 }
 
 func TestConfirmingTheModelsDomainIsOneWriteWithItsAudit(t *testing.T) {

@@ -55,7 +55,7 @@ from tools.answers import norm as _norm
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "evals" / "results"
 SRC_DIR = Path(__file__).resolve().parents[1]
 
-# Most model turns one question may take: find the patient, list the
+# Most model turns one question may take: find the folder, list the
 # documents, read one or two, answer.
 MAX_TURNS = 8
 MAX_TOKENS = 512

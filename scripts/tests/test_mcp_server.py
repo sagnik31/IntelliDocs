@@ -28,8 +28,7 @@ from domains.finance import chat as invoice_chat
 from test_invoice_pack import key as invoice_key
 from test_review import flagged_record, req
 
-PATIENT = "11111111-1111-4111-8111-111111111111"
-THEIR_PATIENT = "22222222-2222-4222-8222-222222222222"
+PATIENT = "11111111-1111-4111-8111-111111111111"  # a patient's folder
 DOC = "33333333-3333-4333-8333-333333333333"
 THEIR_DOC = "44444444-4444-4444-8444-444444444444"
 FOLDER = "55555555-5555-4555-8555-555555555555"
@@ -90,43 +89,33 @@ class FakeApi:
     def _read(self, path, params) -> httpx.Response:
         if path == "/environment":
             return httpx.Response(200, json={"environment": self.environment})
-        if path == "/patients":
+        if path == "/folders":
             rows = [
-                {"id": PATIENT, "full_name": "Asha Rao", "mrn": "SD-00417",
-                 "date_of_birth": None, "age_years": 52, "sex": "F"},
+                {"id": PATIENT, "kind": "entity", "domain": "medical",
+                 "name": "Asha Rao", "documents": 1, "attention": 1},
+                {"id": FOLDER, "kind": "custom", "domain": None,
+                 "name": "Q1 bills", "documents": 5, "attention": 1},
             ]  # fmt: skip
-            q = params.get("q", "")
+            kind = params.get("kind")
             return httpx.Response(
-                200, json=[r for r in rows if q.lower() in r["full_name"].lower()]
+                200, json=[r for r in rows if kind in (None, r["kind"])]
             )
-        if path == f"/patients/{PATIENT}/documents":
-            return httpx.Response(
-                200,
-                json=[{"id": DOC, "patient_id": PATIENT, "original_name": "cbc.pdf",
-                       "uploaded_at": "2025-03-04T09:00:00Z", "insight_status": "needs_review"}],
-            )  # fmt: skip
-        if path == "/cases" and params.get("domain") == "finance":
-            return httpx.Response(
-                200,
-                json=[{"id": FOLDER, "domain": "finance", "name": "Q1 bills",
-                       "created_by": None, "created_at": "2025-04-01T09:00:00Z",
-                       "documents": 4}],
-            )  # fmt: skip
-        if path == f"/cases/{FOLDER}/documents":
-            # Newest first, as the API lists them.
-            return httpx.Response(
-                200,
-                json=[
-                    {"id": PENDING, "case_id": FOLDER, "original_name": "d.pdf",
-                     "uploaded_at": "2025-04-04T09:00:00Z", "insight_status": "processing"},
-                    {"id": COPY, "case_id": FOLDER, "original_name": "a-again.pdf",
-                     "uploaded_at": "2025-04-03T09:00:00Z", "insight_status": "checks_passed",
-                     "duplicate_of": INVOICE},
-                    {"id": INVOICE2, "case_id": FOLDER, "original_name": "b.pdf",
-                     "uploaded_at": "2025-04-02T09:00:00Z", "insight_status": "needs_review"},
-                    {"id": INVOICE, "case_id": FOLDER, "original_name": "a.pdf",
-                     "uploaded_at": "2025-04-01T09:00:00Z", "insight_status": "checks_passed"},
-                ],
+        if path in (f"/folders/{PATIENT}/documents", "/documents"):
+            return listing([entry(DOC, "medical", "cbc.pdf",
+                                  "2025-03-04T09:00:00Z", "needs_review",
+                                  folder=PATIENT)])  # fmt: skip
+        if path == f"/folders/{FOLDER}/documents":
+            # Newest first, as the API lists them; a custom folder's, holding
+            # a medical report besides the invoices.
+            return listing(
+                [
+                    entry(PENDING, "finance", "d.pdf", "2025-04-04T09:00:00Z", "processing"),
+                    entry(COPY, "finance", "a-again.pdf", "2025-04-03T09:00:00Z",
+                          "checks_passed", duplicate_of=INVOICE),
+                    entry(DOC, "medical", "cbc.pdf", "2025-04-02T10:00:00Z", "needs_review"),
+                    entry(INVOICE2, "finance", "b.pdf", "2025-04-02T09:00:00Z", "needs_review"),
+                    entry(INVOICE, "finance", "a.pdf", "2025-04-01T09:00:00Z", "checks_passed"),
+                ]
             )  # fmt: skip
         if path.startswith("/documents/") and path.endswith("/record"):
             doc_id = path.split("/")[2]
@@ -145,6 +134,19 @@ class FakeApi:
         # Another organisation's patient or document: not found, as the API
         # answers whether or not it exists.
         return httpx.Response(404, text="not found")
+
+
+def entry(doc_id, domain, name, at, status, duplicate_of=None, folder=None):
+    """One row of the API's documents list."""
+    return {"document_id": doc_id, "domain": domain, "original_name": name,
+            "uploaded_at": at, "status": status, "duplicate_of": duplicate_of,
+            "document_type": None, "folder_id": folder}  # fmt: skip
+
+
+def listing(rows):
+    return httpx.Response(
+        200, json={"documents": rows, "next_before": None, "next_before_id": None}
+    )
 
 
 def invoice(document_id: str, source: str) -> dict:
@@ -190,15 +192,14 @@ def structured(result):
 
 
 ONE_CALL_EACH = {
-    "find_patients": {"query": "asha"},
-    "list_documents": {"patient_id": PATIENT},
+    "find_folders": {"kind": "entity"},
+    "list_documents": {"folder_id": PATIENT},
     "get_lines": {"document_id": DOC, "page": 1, "first": 8, "last": 9},
     "search_transcription": {"document_id": DOC, "text": "haemoglobin"},
     "get_text_layer": {"document_id": DOC, "page": 1, "first": 1, "last": 5},
     "list_items": {"document_id": DOC},
     "get_item": {"document_id": DOC, "item_id": "obs-1"},
-    "find_values": {"patient_id": PATIENT, "test": "Haemoglobin"},
-    "find_folders": {},
+    "find_values": {"folder_id": PATIENT, "test": "Haemoglobin"},
     "list_invoices": {"folder_id": FOLDER},
     "find_invoice_values": {"folder_id": FOLDER, "amount": "total"},
     "spend_over_time": {"folder_id": FOLDER, "group_by": "month"},
@@ -238,7 +239,10 @@ def test_every_tool_is_listed_with_its_schemas(fake):
         doc_id = tools[name].input_schema["properties"]["document_id"]
         assert name in tools and "document_id" in tools[name].input_schema["required"]
         assert re.fullmatch(doc_id["pattern"], DOC)
-    assert tools["list_documents"].input_schema["required"] == ["patient_id"]
+    listing = tools["list_documents"].input_schema
+    assert "required" not in listing and re.fullmatch(
+        listing["properties"]["folder_id"]["anyOf"][0]["pattern"], FOLDER
+    )
     assert tools["get_item"].input_schema["properties"]["item_id"]["maxLength"] == 40
 
 
@@ -256,14 +260,14 @@ def test_find_values_keeps_the_shared_tools_input():
 
     ours = mcp_tools.TOOLS["find_values"].input_schema()["properties"]
     theirs = PATIENT_TOOLS["find_values"].input_model.model_json_schema()
-    assert set(ours) == set(theirs["properties"]) | {"patient_id"}
+    assert set(ours) == set(theirs["properties"]) | {"folder_id"}
 
 
-def test_find_values_reads_the_patients_finished_documents_each_audited(fake):
+def test_find_values_reads_the_folders_finished_documents_each_audited(fake):
     result, _ = run(
         fake,
         lambda c: c.call_tool(
-            "find_values", {"patient_id": PATIENT, "test": "Haemoglobin"}
+            "find_values", {"folder_id": PATIENT, "test": "Haemoglobin"}
         ),
     )
     answer = structured(result)
@@ -272,7 +276,23 @@ def test_find_values_reads_the_patients_finished_documents_each_audited(fake):
     assert all(c.startswith(f"document:{DOC}#p") for c in answer["citations"])
     reads = [a for a in fake.audit if a["tool"] == "find_values"]
     assert [a["path"] for a in reads] == [
-        f"/patients/{PATIENT}/documents",
+        f"/folders/{PATIENT}/documents",
+        f"/documents/{DOC}/record",
+    ]
+
+
+def test_find_values_on_a_custom_folder_reads_only_its_medical_documents(fake):
+    result, _ = run(
+        fake,
+        lambda c: c.call_tool(
+            "find_values", {"folder_id": FOLDER, "test": "Haemoglobin"}
+        ),
+    )
+    answer = structured(result)
+    assert answer["result"]["documents_read"] == 1
+    assert answer["result"]["folder_id"] == FOLDER
+    assert [a["path"] for a in fake.audit] == [
+        f"/folders/{FOLDER}/documents",
         f"/documents/{DOC}/record",
     ]
 
@@ -292,7 +312,9 @@ def test_each_answer_fits_its_output_schema(fake):
         ("get_lines", {"document_id": DOC, "page": 0, "first": 1, "last": 2}),
         ("get_lines", {"document_id": "not-an-id", "page": 1, "first": 1, "last": 2}),
         ("get_item", {"item_id": "obs-1"}),  # no document_id
-        ("list_documents", {"patient_id": PATIENT, "extra": 1}),
+        ("list_documents", {"folder_id": PATIENT, "extra": 1}),
+        ("list_documents", {"folder_id": "not-an-id"}),
+        ("find_folders", {"kind": "patients"}),
         ("search_transcription", {"document_id": DOC, "text": "x"}),
     ],
 )
@@ -315,7 +337,7 @@ def test_an_unknown_tool_is_an_error_answer(fake):
 # Citations: no bare values
 # -------------------------------------------------------------------
 CITE = re.compile(
-    r"^(patient|folder|document):[0-9a-f-]{36}(#(text-layer:)?p(\d+):(\d+)(-(\d+))?)?$"
+    r"^(folder|document):[0-9a-f-]{36}(#(text-layer:)?p(\d+):(\d+)(-(\d+))?)?$"
 )
 
 
@@ -358,9 +380,9 @@ def test_every_answer_carries_citations_that_point_into_the_record(fake):
                     else pages[page - 1].lines
                 )
                 assert 1 <= first <= last <= len(text), (name, cite)
-        # Every listed entry (a patient, a document, an item, a hit) cites
+        # Every listed entry (a folder, a document, an item, a hit) cites
         # where it comes from.
-        for key in ("patients", "folders", "documents", "items", "hits"):
+        for key in ("folders", "documents", "items", "hits"):
             for entry in answer["result"].get(key, []):
                 assert entry["cite"] in answer["citations"], (name, entry)
 
@@ -474,7 +496,8 @@ def test_an_empty_search_has_no_values_and_no_citations(fake):
     [
         ("get_item", {"document_id": THEIR_DOC, "item_id": "obs-1"}),
         ("get_lines", {"document_id": THEIR_DOC, "page": 1, "first": 1, "last": 3}),
-        ("list_documents", {"patient_id": THEIR_PATIENT}),
+        ("list_documents", {"folder_id": THEIR_FOLDER}),
+        ("find_values", {"folder_id": THEIR_FOLDER, "test": "Haemoglobin"}),
     ],
 )
 def test_another_organisations_data_is_refused(fake, name, arguments):
@@ -667,26 +690,62 @@ def test_an_unknown_tool_s_name_is_not_logged():
     assert mcp_tools.log_fields(answer, 0.0)["tool"] == "unknown"
 
 
-def test_a_patient_without_an_mrn_is_listed_with_none():
-    # The MRN is optional (docs/adr/0015-patient-records-on-the-desktop.md).
-    from domains.medical.mcp import PatientEntry
-
-    entry = PatientEntry(
-        patient_id="p", full_name="Asha Rao", mrn=None, date_of_birth=None,
-        age_years=None, sex=None, cite="patient:p",
-    )  # fmt: skip
-    assert entry.model_dump()["mrn"] is None
-
-
 # -------------------------------------------------------------------
-# A folder of invoices
+# Folders
 # -------------------------------------------------------------------
-def test_find_folders_lists_the_organisations_folders_of_invoices(fake):
-    result, _ = run(fake, lambda c: c.call_tool("find_folders", {}))
-    answer = structured(result)
-    assert [f["folder_id"] for f in answer["result"]["folders"]] == [FOLDER]
-    assert answer["citations"] == [f"folder:{FOLDER}"]
-    assert fake.audit == [{"path": "/cases", "tool": "find_folders"}]
+def test_find_folders_lists_every_kind_and_filters_by_one(fake):
+    async def calls(c):
+        return (
+            await c.call_tool("find_folders", {}),
+            await c.call_tool("find_folders", {"kind": "custom"}),
+        )
+
+    (every, custom), _ = run(fake, calls)
+    answer = structured(every)
+    assert [f["folder_id"] for f in answer["result"]["folders"]] == [PATIENT, FOLDER]
+    assert answer["citations"] == [f"folder:{PATIENT}", f"folder:{FOLDER}"]
+    assert [f["folder_id"] for f in structured(custom)["result"]["folders"]] == [FOLDER]
+    assert [a["path"] for a in fake.audit] == ["/folders", "/folders"]
+    assert [p for p, _ in fake.requests if p != "/auth/login"] == [
+        "/folders",
+        "/folders",
+    ]
+
+
+def test_list_documents_lists_a_folders_or_the_organisations(fake):
+    async def calls(c):
+        return (
+            await c.call_tool("list_documents", {"folder_id": FOLDER}),
+            await c.call_tool("list_documents", {}),
+        )
+
+    (folder, org), _ = run(fake, calls)
+    listed = structured(folder)["result"]
+    assert listed["folder_id"] == FOLDER and listed["more"] is False
+    copy = next(d for d in listed["documents"] if d["document_id"] == COPY)
+    assert copy["duplicate_of"] == INVOICE and copy["domain"] == "finance"
+    assert {d["domain"] for d in listed["documents"]} == {"finance", "medical"}
+    assert structured(org)["result"]["folder_id"] is None
+    assert [a["path"] for a in fake.audit] == [
+        f"/folders/{FOLDER}/documents",
+        "/documents",
+    ]
+
+
+def test_a_long_list_says_there_is_more(fake):
+    real = fake._read
+
+    def read(path, params):
+        answer = real(path, params)
+        if path == "/documents":
+            body = json.loads(answer.content)
+            body["next_before"] = "2025-01-01T00:00:00Z"
+            return httpx.Response(200, json=body)
+        return answer
+
+    fake._read = read
+    result, _ = run(fake, lambda c: c.call_tool("list_documents", {}))
+    assert structured(result)["result"]["more"] is True
 
 
 @pytest.mark.parametrize(
@@ -696,9 +755,9 @@ def test_a_folder_tool_reads_the_folders_finished_invoices_each_audited(fake, na
     result, _ = run(fake, lambda c: c.call_tool(name, ONE_CALL_EACH[name]))
     structured(result)
     # The list, then each finished invoice once: not the copy, not the one
-    # still processing.
+    # still processing, not the medical report.
     assert fake.audit == [
-        {"path": f"/cases/{FOLDER}/documents", "tool": name},
+        {"path": f"/folders/{FOLDER}/documents", "tool": name},
         {"path": f"/documents/{INVOICE}/record", "tool": name},
         {"path": f"/documents/{INVOICE2}/record", "tool": name},
     ]
@@ -769,6 +828,5 @@ def test_the_medical_tools_descriptions_are_unchanged_by_the_folder_tools():
             tool.description + " Give the document's id as document_id."
         )
     assert mcp_tools.TOOLS["find_values"].description == (
-        PATIENT_TOOLS["find_values"].description
-        + " Give the patient's id as patient_id."
+        PATIENT_TOOLS["find_values"].description + " Give the folder's id as folder_id."
     )

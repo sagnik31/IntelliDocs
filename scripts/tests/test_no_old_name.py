@@ -29,11 +29,8 @@ ALLOWED = {
     ),
 }
 
-# The MCP server's instructions are text a client model reads, and they
-# change only with the folder tools: this one line may keep the name.
-ALLOWED_LINES = {
-    "scripts/src/domains/medical/mcp.py": re.compile(r"holds hospital staff's"),
-}
+# Single lines that may keep the name, each with its reason. None is left.
+ALLOWED_LINES: dict[str, re.Pattern] = {}
 
 
 def tracked_files():

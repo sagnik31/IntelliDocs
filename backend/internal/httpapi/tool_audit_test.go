@@ -25,8 +25,8 @@ func (e *testEnv) getAsTool(path, session, tool string) *httptest.ResponseRecord
 func TestEachReadTheMCPServerMakesIsOneAuditRowNamingItsTool(t *testing.T) {
 	re := newReviewEnv(t)
 	for _, c := range []struct{ tool, path string }{
-		{"find_patients", "/patients?q=SH"},
-		{"list_documents", "/patients/" + re.patient.ID + "/documents"},
+		{"find_folders", "/folders?kind=entity"},
+		{"list_documents", "/documents"},
 		{"get_lines", "/documents/" + re.doc + "/record"},
 	} {
 		before := len(re.store.audit)
@@ -46,9 +46,9 @@ func TestEachReadTheMCPServerMakesIsOneAuditRowNamingItsTool(t *testing.T) {
 func TestAToolLabelKeepsTheEventsOtherDetails(t *testing.T) {
 	re := newReviewEnv(t)
 	before := len(re.store.audit)
-	re.getAsTool("/patients?q=SH", re.auth, "find_patients")
+	re.getAsTool("/folders?kind=entity", re.auth, "find_folders")
 	ev := re.store.audit[before]
-	if ev.Details["tool"] != "find_patients" || ev.Details["results"] == nil {
+	if ev.Details["tool"] != "find_folders" || ev.Details["kind"] != "entity" {
 		t.Errorf("details = %v", ev.Details)
 	}
 }

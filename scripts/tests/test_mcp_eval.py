@@ -193,7 +193,7 @@ class Script:
         self.turns = [[llm.ToolCall(n, a) for n, a in calls], answer]
 
     def __call__(self, messages, *, tools, max_tokens, model_role):
-        assert {t["function"]["name"] for t in tools} >= {"find_patients", "get_item"}
+        assert {t["function"]["name"] for t in tools} >= {"find_folders", "get_item"}
         step = self.turns.pop(0)
         if isinstance(step, list):
             return llm.ToolTurn("m", model_role, "", tuple(step))
@@ -218,7 +218,7 @@ def exchange(script, question, fake=None):
 def test_an_exchange_reads_through_the_server_and_is_scored():
     script = Script(
         [
-            ("list_documents", {"patient_id": PATIENT}),
+            ("list_documents", {"folder_id": PATIENT}),
             ("get_item", {"document_id": DOC, "item_id": "obs-1"}),
         ],
         f"Asha Rao's haemoglobin was 10.4 g/dL ({LINE}).",

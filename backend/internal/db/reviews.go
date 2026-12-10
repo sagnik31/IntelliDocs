@@ -54,6 +54,10 @@ type DocumentEntry struct {
 	Status       string     `json:"status"`       // the insight's status; not_started before any
 	Flagged      int        `json:"flagged"`      // values still awaiting review
 	AuditOpen    bool       `json:"audit_open"`   // an open audit sample of its current record
+	// DuplicateOf is the earlier live upload this one is an exact copy of
+	// (as GET /documents/{id} gives it): a reader of a folder's values reads
+	// the first and leaves the copy out.
+	DuplicateOf *string `json:"duplicate_of"`
 	// A document uploaded to no case: the app-made folder it is filed in
 	// (null until filed), and its latest routing decision: who decided
 	// (rule, model or user) and the outcome (a domain, undecided or mixed).
@@ -151,7 +155,7 @@ SELECT d.id, COALESCE(o.domain, ''), d.patient_id, p.full_name, p.mrn, d.case_id
        d.uploaded_at, i.updated_at, COALESCE(i.status, 'not_started'),
        COALESCE(`+flaggedCount+`, 0),
        COALESCE(i.status = 'checks_passed' AND `+openAuditOf+`, false),
-       d.folder_id, f.name, rt.decided_by, rt.outcome
+       d.folder_id, f.name, rt.decided_by, rt.outcome, `+duplicateOf+`
 FROM documents d
 JOIN document_owners o ON o.document_id = d.id
 LEFT JOIN patients p ON p.id = d.patient_id
@@ -184,7 +188,8 @@ LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, 
 		if err := rows.Scan(&e.DocumentID, &e.Domain, &e.PatientID, &e.PatientName, &e.PatientMRN,
 			&e.CaseID, &e.CaseName, &e.OriginalName,
 			&e.DocumentType, &e.DocumentDate, &e.UploadedAt, &e.StatusSince, &e.Status, &e.Flagged,
-			&e.AuditOpen, &e.FolderID, &e.FolderName, &e.RouteDecidedBy, &e.RouteOutcome); err != nil {
+			&e.AuditOpen, &e.FolderID, &e.FolderName, &e.RouteDecidedBy, &e.RouteOutcome,
+			&e.DuplicateOf); err != nil {
 			return nil, err
 		}
 		out = append(out, e)

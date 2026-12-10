@@ -1,11 +1,11 @@
 """
-The finance pack's MCP server tools: find_folders, and the finance chat's
-folder tools (list_invoices, find_invoice_values, spend_over_time, from
-domains/finance/chat.py), each with a `folder_id` added to its input.
+The finance pack's MCP server tools: the finance chat's folder tools
+(list_invoices, find_invoice_values, spend_over_time, from
+domains/finance/chat.py), each with a `folder_id` added to its input: they
+read the finance documents of a folder (a vendor's, or a custom folder's).
 Their sums are worked out by code, as in the app's chat, and cited to
-every line they add.
-
-    folder:<id>                        the folder's name, as created
+every line they add. The core's find_folders and list_documents find the
+folder.
 
 See docs/adr/0012-shared-tool-layer.md.
 """
@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from domains.finance import chat as invoice_chat
 from intellidocs_mcp.api import ApiClient
+from intellidocs_mcp.folders import folder_documents, folder_listing
 from intellidocs_mcp.shell import (
     UUID_PATTERN,
     ErrorAnswer,
@@ -24,61 +25,14 @@ from intellidocs_mcp.shell import (
     answer_model,
     cited,
 )
-from tools.base import ToolInput, ToolOutput
 
 # The pack's part of the server's instructions (text a client model reads).
 INSTRUCTIONS = (
-    "For invoices, find the folder with find_folders, then list_invoices, "
-    "find_invoice_values or spend_over_time; sums are worked out for you. "
+    "For invoices, list_invoices, find_invoice_values or spend_over_time read "
+    "a folder's invoices; sums are worked out for you. "
 )
 
 FOLDER_DOMAIN = "finance"
-
-
-class FindFoldersInput(ToolInput):
-    pass
-
-
-class FolderEntry(ToolOutput):
-    folder_id: str
-    name: str
-    created_at: str
-    documents: int | None
-    cite: str
-
-
-class FindFoldersOutput(ToolOutput):
-    folders: list[FolderEntry]
-
-
-async def _find_folders(api: ApiClient, args: FindFoldersInput) -> dict:
-    rows = await api.get(
-        "/cases", tool="find_folders", params={"domain": FOLDER_DOMAIN}
-    )
-    folders = [
-        FolderEntry(
-            folder_id=f["id"],
-            name=f["name"],
-            created_at=f["created_at"],
-            documents=f.get("documents"),
-            cite=f"folder:{f['id']}",
-        )
-        for f in rows
-    ]
-    out = FindFoldersOutput(folders=folders)
-    return cited(out.model_dump(mode="json"), [f.cite for f in folders])
-
-
-FIND_FOLDERS = ServerTool(
-    name="find_folders",
-    description=(
-        "List your organisation's folders of invoices: each one's id, name, "
-        "creation time and number of documents."
-    ),
-    input_model=FindFoldersInput,
-    output_model=answer_model("FindFoldersAnswer", FindFoldersOutput),
-    run=_find_folders,
-)
 
 
 class FolderResult(BaseModel):
@@ -91,18 +45,19 @@ class FolderResult(BaseModel):
 async def _folder_scope(api: ApiClient, folder_id: str, tool: str):
     """The folder's finished invoices, each read once: an exact copy of an
     earlier upload is left out, as the app's chat leaves it out."""
-    listed = await api.get(f"/cases/{folder_id}/documents", tool=tool)
+    listed = folder_listing(await folder_documents(api, folder_id, tool), FOLDER_DOMAIN)
     rows = []
     # Oldest first, as the app's chat reads them.
-    for d in sorted(listed, key=lambda d: (d["uploaded_at"], d["id"])):
-        if d.get("duplicate_of"):
+    for doc_id, name, _at, status, copy_of in sorted(
+        listed, key=lambda d: (d[2], d[0])
+    ):
+        if copy_of:
             continue
-        status = d.get("insight_status") or "not_started"
         record = None
         if status in invoice_chat.FINISHED:
-            data = await api.get(f"/documents/{d['id']}/record", tool=tool)
+            data = await api.get(f"/documents/{doc_id}/record", tool=tool)
             record = data["record"]
-        rows.append((d["id"], d["original_name"], status, record, None))
+        rows.append((doc_id, name, status, record, None))
     return invoice_chat.scope_of(rows, folder_id, None)
 
 
@@ -159,6 +114,4 @@ FOLDER_TOOLS = (
 )
 
 
-MCP = McpTools(
-    finders=(), tools=(FIND_FOLDERS, *FOLDER_TOOLS), instructions=INSTRUCTIONS
-)
+MCP = McpTools(tools=FOLDER_TOOLS, instructions=INSTRUCTIONS)

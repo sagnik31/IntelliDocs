@@ -156,22 +156,40 @@ async def ask(
     }
 
 
+class MissingFolders(RuntimeError):
+    """The app has no custom folder for one of the dataset's folders."""
+
+
+async def folder_ids(client) -> dict[str, str]:
+    """
+    The id of each dataset folder, by name: a custom folder of that name
+    holding its invoices. dataset.load files each invoice by its vendor and
+    makes no custom folder, so a person makes these before a live run.
+    """
+    found = await client.call_tool("find_folders", {"kind": "custom"})
+    ids = {
+        f["name"]: f["folder_id"]
+        for f in (found.structured_content or {}).get("result", {}).get("folders", [])
+    }
+    missing = sorted(set(folder_names().values()) - set(ids))
+    if missing:
+        raise MissingFolders(
+            "make a custom folder for each of the dataset's folders, holding "
+            "its invoices, before a live run: " + ", ".join(missing)
+        )
+    return ids
+
+
 async def run_all(questions: list[Question], role: llm.ModelRole, on_unit=None):
     from mcp import Client
 
     results = []
     async with Client(mcp_eval.server_parameters()) as client:
         specs = mcp_eval.tool_specs(await client.list_tools())
-        folders = await client.call_tool("find_folders", {})
-        ids = {
-            f["name"]: f["folder_id"]
-            for f in (folders.structured_content or {})
-            .get("result", {})
-            .get("folders", [])
-        }
+        ids = await folder_ids(client)
         names = {}
         for key, name in folder_names().items():
-            names[key] = await names_of(client, ids[name]) if name in ids else {}
+            names[key] = await names_of(client, ids[name])
         for q in questions:
             results.append(await ask(client, q, specs, role, names[q.folder]))
             if on_unit is not None:
