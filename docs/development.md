@@ -75,7 +75,7 @@ scripts/
   evals/repair_cases.json    the repair eval's cases: one injected fault each (`python -m evals.repair_cases`)
   evals/finance/repair_cases.json  the finance pack's (`python -m evals.repair_cases --pack finance`)
   evals/finance/injection/  the finance pack's prompt-injection set (`python -m dataset.finance_injection`)
-  evals/routing/             the routing eval set: every dataset document by reference plus bills, discharge summaries, phone photos, letters and contracts, each with its domain (`python -m dataset.routing`)
+  evals/routing/             the routing eval set: every dataset document by reference plus bills, discharge summaries, phone photos, letters and contracts, each with its domain (`python -m dataset.routing`); and `heldout.json`, 30 more documents as page text that the rules, examples and thresholds are never tuned on (`python -m dataset.routing_heldout`)
   evals/routing_faultcheck_baseline.json   the routing fault check's committed coverage and safe rates (its gate)
   evals/filing/cases.json    the filing fault check's cases: every printed patient and vendor name in the datasets, by entity, with written variants (`python -m dataset.filing`)
   evals/filing_faultcheck_baseline.json    the filing fault check's committed rates (its gate)

@@ -642,6 +642,10 @@ baseline (`scripts/evals/routing_faultcheck_baseline.json`).
   another.
 - The labelled examples the embedding step compares with are kept apart
   (`scripts/routing/`) and share no text with this set.
+- `heldout.json` is a set of its own, not counted above: 30 more documents as
+  page text (`python -m dataset.routing_heldout`), 10 per domain, of kinds the
+  rules may not settle. The rules, the examples and the thresholds are never
+  tuned on it, and it is never edited to change a result.
 
 | ID | Domain | Kind | Source | Text layer | Recorded |
 | --- | --- | --- | --- | --- | --- |

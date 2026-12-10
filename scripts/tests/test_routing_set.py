@@ -2,19 +2,23 @@
 The routing eval set (dataset/routing.py): the committed files match the
 generator, every entry has its files and a domain the router knows, and no
 text is shared with the labelled examples the embedding step compares with.
+The held-out set (dataset/routing_heldout.py) shares no text with either.
 """
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
 import domains
-from dataset import routing
+from dataset import routing, routing_heldout
 from evals import routing_faultcheck as fc
 
 DIR = routing.ROUTING_DIR
 EVALS = routing.EVALS_DIR
+# Beside the generator's files: the held-out set, with its own generator.
+HELDOUT = "heldout.json"
 EXAMPLES = Path(__file__).resolve().parents[1] / "routing"
 
 
@@ -27,7 +31,7 @@ def test_the_committed_set_is_what_the_generator_writes(fresh_build):
     committed = {
         p.relative_to(DIR).as_posix()
         for p in DIR.rglob("*")
-        if p.is_file() and p.name != ".gitattributes"
+        if p.is_file() and p.name not in (".gitattributes", HELDOUT)
     }
     assert committed == set(fresh_build), (
         "scripts/evals/routing/ is out of date: run `python -m dataset.routing`"
@@ -94,6 +98,54 @@ def test_no_text_is_shared_with_the_embedding_examples():
             line = line.strip().lower()
             if len(line) >= 20:
                 assert line not in texts, f"{example.name}: {line!r}"
+
+
+def heldout() -> list[dict]:
+    return json.loads((DIR / HELDOUT).read_text(encoding="utf-8"))["documents"]
+
+
+def test_the_committed_held_out_set_is_what_its_generator_writes():
+    on_disk = (DIR / HELDOUT).read_bytes().replace(b"\r\n", b"\n")
+    assert on_disk == routing_heldout.output()
+
+
+def test_the_held_out_set_holds_ten_documents_of_each_domain():
+    documents = heldout()
+    ids = [d["id"] for d in documents]
+    assert len(set(ids)) == 30 and not set(ids) & {e["id"] for e in entries()}
+    domain_of = {d["kind"]: d["domain"] for d in documents}
+    assert Counter(d["domain"] for d in documents) == dict.fromkeys(
+        (*domains.names(), "other"), 10
+    )
+    # Two of each kind, worded differently.
+    assert Counter(d["kind"] for d in documents) == dict.fromkeys(domain_of, 2)
+    lines = [
+        {
+            line.strip().lower()
+            for p in d["pages"]
+            for line in p
+            if len(line) >= 20 and set(line) - set("|- ")
+        }
+        for d in documents
+    ]
+    assert len(set().union(*lines)) == sum(map(len, lines))
+
+
+def test_no_text_is_shared_with_the_held_out_set():
+    """No line of it is in the routing set or in the embedding examples, and
+    no line of theirs is in it."""
+    others = [
+        (EVALS / e["transcription"]).read_text(encoding="utf-8") for e in entries()
+    ]
+    others += [p.read_text(encoding="utf-8") for p in EXAMPLES.glob("*/*.txt")]
+    others += [line for lines in routing.DISTRACTORS.values() for line in lines]
+    theirs = "\n".join(others).lower()
+    ours = "\n".join("\n".join(p) for d in heldout() for p in d["pages"]).lower()
+    for text, where in ((ours, theirs), (theirs, ours)):
+        for line in text.splitlines():
+            line = line.strip()
+            if len(line) >= 20 and set(line) - set("|- "):
+                assert line not in where, line
 
 
 def test_the_router_reads_every_page():
