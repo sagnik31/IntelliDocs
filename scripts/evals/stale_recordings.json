@@ -1,13 +1,11 @@
 {
-  "recorded": "2026-11-27 (gemma4:e2b's end-to-end re-record of its stale documents)",
+  "recorded": "2026-12-11 (gemma4:e2b's end-to-end re-record of d25)",
   "stale_since": "2026-12-04",
-  "why": "The field-placement check was made stricter after the recording: a result read from a table's reference column, or a row's range left out, is now an error. On d25 that adds error findings to what gemma's repair is sent, so the repair request differs from the recorded one. Its prompt, pages and options match; the requests before that repair still replay.",
-  "to_clear": "Re-record with a live run (python -m evals.run --live --model gemma4:e2b --docs d25; about 1.5 hours on a CPU), then empty the list. CI fails while a listed document replays again.",
+  "why": "The field-placement check was made stricter after the 2026-11-27 recording, so gemma's repair of d25 was sent a different request. d25 was recorded again live; no recording is stale.",
+  "to_clear": "Re-record a listed unit with a live run (python -m evals.run --live --model <model> --docs <doc> --no-history), then take it off. CI fails while a listed document replays again.",
   "e2e": {
     "qwen3.5:4b": [],
-    "gemma4:e2b": [
-      "d25"
-    ]
+    "gemma4:e2b": []
   },
   "injection": {
     "qwen3.5:4b": [],

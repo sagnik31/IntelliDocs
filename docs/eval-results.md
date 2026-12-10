@@ -24,6 +24,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Prompt injection | [suite-injection](../scripts/evals/reports/2026-11-22-suite-injection/report.md) | ~2 h | Six attacked documents |
 | Tool-calling probe | [toolprobe](../scripts/evals/reports/2026-11-22-toolprobe/probe.json) | ~3 min | Whether a model calls the read-only tools correctly |
 | Re-records, 2026-11-27 | none (`--no-history`; the cassettes are committed) | ~5 h 20 min | 12 end-to-end and 1 injection document whose repairs the new checks changed |
+| Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The one for folders of invoices has not run.

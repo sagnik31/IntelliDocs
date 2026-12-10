@@ -80,7 +80,7 @@ scripts/
   evals/filing/cases.json    the filing fault check's cases: every printed patient and vendor name in the datasets, by entity, with written variants (`python -m dataset.filing`)
   evals/filing_faultcheck_baseline.json    the filing fault check's committed rates (its gate)
   evals/crosscheck_faultcheck_baseline.json  the cross-document fault check's scenarios (its gate)
-  evals/stale_recordings.json  recordings known not to replay, which `--known-stale` leaves out (today gemma's d25)
+  evals/stale_recordings.json  recordings known not to replay, which `--known-stale` leaves out (today none)
   evals/history/             one small JSON per live eval run (counts only), compared between runs
   evals/reports/             the full report of every live eval run, under the same name as its history entry, and the first suite's progress notes (SUITE-PROGRESS.md)
   evals/cassettes/           recorded model replies, so an eval can be replayed without Ollama
