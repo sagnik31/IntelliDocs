@@ -14,7 +14,7 @@ docs/adr/0017-questions-on-a-patients-records.md.
 Tool answers have the shape {"citations": [...], "result": {...}}, in which
 every listed entry of the result carries its own `cite`. Citations are
 
-    patient:<id>                       the patient's registration
+    folder:<id>                        the folder (name, kind, counts)
     document:<id>                      the document's upload (name, date)
     document:<id>#p2:7-9               lines of the document's transcription
     document:<id>#text-layer:p3:1-40   lines of the PDF's own text layer
@@ -29,7 +29,10 @@ from record.numbers import numbers
 from tools.base import cite as lines_cite
 
 CITATION = re.compile(
-    r"(patient|document):([0-9a-fA-F-]{36})(?:#(text-layer:)?p(\d+):(\d+)(?:-(\d+))?)?"
+    # No tool returns patient:<id> any more; one in an answer is still
+    # read as a citation, so it fails as one no tool returned.
+    r"(folder|patient|document):([0-9a-fA-F-]{36})"
+    r"(?:#(text-layer:)?p(\d+):(\d+)(?:-(\d+))?)?"
 )
 ABSTAIN = re.compile(
     r"records hold no answer|no (?:such )?(?:result|record|answer) in the records", re.I
@@ -107,7 +110,7 @@ def has_cite(value: Any) -> bool:
 # returned, not what the record says: a line or page number, a count, an
 # id. They are never evidence for a number in an answer. Ids are left out
 # whatever they hold; the others when they hold a number.
-IDS = frozenset({"cite", "item_id", "document_id", "documents_read"})
+IDS = frozenset({"cite", "item_id", "document_id", "folder_id", "documents_read"})
 STRUCTURAL = frozenset(
     "number page first last line page_lines layer_lines cut more left_out"
     " open lines_returned hits".split()

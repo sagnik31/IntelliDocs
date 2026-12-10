@@ -3,7 +3,7 @@
 import pytest
 
 from evals.answer_score import Expected, score
-from tools.answers import Cite, Session, citations_in, unknown_numbers
+from tools.answers import Cite, Session, _evidence, citations_in, unknown_numbers
 
 DOC = "11111111-1111-1111-1111-111111111111"
 
@@ -16,6 +16,7 @@ DOC = "11111111-1111-1111-1111-111111111111"
         f"document:{DOC}#p2:7-9",
         f"document:{DOC}#text-layer:p3:1-40",
         f"patient:{DOC}",
+        f"folder:{DOC}",
     ],
 )
 def test_a_citation_reads_back_as_written(text):
@@ -257,3 +258,8 @@ def test_a_qualified_value_is_correct_however_its_comparator_is_written(
     expected = Expected("< 0.5", "lab.pdf", 1, (37, 37), "CRP")
     got = score("q", answer.format(c=f"document:{DOC}#p1:37"), s, expected)
     assert got.correct is correct
+
+
+def test_a_folders_id_is_never_evidence_for_a_number():
+    entry = {"folder_id": DOC, "name": "Meera Iyer", "cite": f"folder:{DOC}"}
+    assert DOC not in _evidence(entry)
