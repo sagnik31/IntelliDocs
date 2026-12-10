@@ -10,7 +10,7 @@ from decimal import Decimal
 import psycopg.rows
 import pytest
 
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 
 Q, G = "qwen3.5:4b", "gemma4:e2b"
 
@@ -30,13 +30,7 @@ CALLS = [
 def calls(db) -> dict:
     """The rows of CALLS for one document over two runs; returns the ids."""
     with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type,"
-            " storage_path) VALUES (%s, 'a.pdf', 'application/pdf', '/x')"
-            " RETURNING id",
-            (add_patient(db),),
-        )
-        (document,) = cur.fetchone()
+        document = uuid.UUID(add_document(db, add_patient(db)))
         runs, steps = {}, {}
         for n in (1, 2):
             cur.execute(

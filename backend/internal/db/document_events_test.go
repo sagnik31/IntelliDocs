@@ -11,7 +11,6 @@ func TestDocumentEventsListOnlyEndedLiveDocumentsOfTheOrganisation(t *testing.T)
 	ctx := context.Background()
 	me := mustUser(t, s, "me@hospital.test")
 	p := mustPatient(t, s, me.OrgID, me.ID, "EV-1")
-	gone := mustPatient(t, s, me.OrgID, me.ID, "EV-2")
 	otherOrg, them := mustOtherOrg(t, s)
 	theirs := mustPatient(t, s, otherOrg, them.ID, "OT-1")
 
@@ -38,11 +37,6 @@ func TestDocumentEventsListOnlyEndedLiveDocumentsOfTheOrganisation(t *testing.T)
 	deleted := mustDocument(t, s, p, me, "g.pdf")
 	at(deleted.ID, "failed", since.Add(time.Minute))
 	if _, err := s.SoftDeleteDocument(ctx, me.OrgID, deleted.ID, me.ID, since, nil); err != nil {
-		t.Fatal(err)
-	}
-	ofDeleted := mustDocument(t, s, gone, me, "h.pdf")
-	at(ofDeleted.ID, "failed", since.Add(time.Minute))
-	if _, _, err := s.SoftDeletePatient(ctx, me.OrgID, gone.ID, me.ID, since, nil); err != nil {
 		t.Fatal(err)
 	}
 	other := mustDocument(t, s, theirs, them, "i.pdf")

@@ -136,7 +136,6 @@ var AllowedAttributes = map[string]bool{
 	"http.response.status_code": true,
 	"server.address":            true,
 	"intellidocs.document_id":   true,
-	"intellidocs.case_id":       true,
 	"intellidocs.run_id":        true,
 }
 

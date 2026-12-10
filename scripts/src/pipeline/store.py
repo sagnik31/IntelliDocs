@@ -40,8 +40,8 @@ def save_record(
     of the write: a worker that lost its job never replaces the record of
     the worker that took it over. See docs/adr/0006-durable-traceable-runs.md.
     `decision` (the document's filing decision, made from `filed` for a
-    document of `domain`) is written in the same transaction, and a document
-    uploaded to no case is filed by it there (`apply_filing`). Returns the
+    document of `domain`) is written in the same transaction, and the
+    document is filed by it there (`apply_filing`). Returns the
     decision's id and the decision as written; (None, None) without one.
     """
     with connect() as conn:
@@ -81,13 +81,13 @@ def save_record(
 
 def apply_filing(conn, decision: Decision, filed, *, domain: str | None) -> Decision:
     """
-    File a document uploaded to no case as `filed` says, in the caller's
+    File a document as `filed` says, in the caller's
     transaction, and return the decision with the folder it names: a
     person's placement keeps its folder (a hint not yet applied is applied
     and the document becomes placed); a new name makes its entity folder,
     or finds the one another run just made (the decision then says
     `folder`); no name files it into Unassigned and a document of no pack
-    into Other documents. A document uploaded to a case is not filed.
+    into Other documents.
     See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
     """
     row = conn.execute(
@@ -95,7 +95,7 @@ def apply_filing(conn, decision: Decision, filed, *, domain: str | None) -> Deci
         " WHERE id = %s FOR UPDATE",
         (decision.document_id,),
     ).fetchone()
-    if row is None or row[0] is None:
+    if row is None:
         return decision
     org_id, folder_id, hint_id = (None if v is None else str(v) for v in row)
     placed = False
@@ -125,16 +125,14 @@ def apply_filing(conn, decision: Decision, filed, *, domain: str | None) -> Deci
 
 def record_route(run, decision: Decision, domain: str | None) -> str:
     """
-    Write a routing decision under the run's claim and, for a document
-    uploaded to no case, its domain (None while undecided or mixed), in one
-    transaction. Returns the decision's id.
+    Write a routing decision under the run's claim and the document's
+    domain (None while undecided or mixed), in one transaction. Returns the decision's id.
     """
     with run._lock, run.conn.transaction(), run.conn.cursor() as cur:
         run.check_claim(cur)
         decision_id = record_decision(run.conn, decision)
         cur.execute(
-            "UPDATE documents SET domain = %s, updated_at = now()"
-            " WHERE id = %s AND org_id IS NOT NULL",
+            "UPDATE documents SET domain = %s, updated_at = now() WHERE id = %s",
             (domain, decision.document_id),
         )
     return decision_id

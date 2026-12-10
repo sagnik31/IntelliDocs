@@ -18,8 +18,8 @@ type DocumentRecord struct {
 	UpdatedAt     time.Time
 }
 
-// GetDocumentRecord returns the record of a live document of a live patient
-// of the organisation, or (nil, nil) when there is no such document or it
+// GetDocumentRecord returns the record of a live document of the
+// organisation, or (nil, nil) when there is no such document or it
 // has no record yet. The organisation is checked in the SQL, not only by the
 // caller's earlier GetDocument. See docs/adr/0008-patient-data-protection.md.
 func (s *Store) GetDocumentRecord(ctx context.Context, orgID, docID string) (*DocumentRecord, error) {
@@ -28,7 +28,7 @@ SELECT r.document_id, r.schema_version, r.record, r.run_id::text, r.updated_at
 FROM document_records r
 JOIN documents d ON d.id = r.document_id
 JOIN document_owners p ON p.document_id = d.id
-WHERE r.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL;
+WHERE r.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL;
 `
 	var r DocumentRecord
 	var raw []byte

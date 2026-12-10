@@ -35,11 +35,6 @@ class MedicalChat:
         "a person other than this patient: only this patient's records are read here"
     )
 
-    def load_scope(self, conn, owner_id, open_document_id):
-        from domains.medical.chat.scope import load_scope
-
-        return load_scope(conn, owner_id, open_document_id)
-
     def load_documents(
         self, conn, owner_id, org_id, document_ids, open_document_id, others=()
     ):

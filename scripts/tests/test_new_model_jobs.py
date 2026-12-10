@@ -320,20 +320,6 @@ def test_no_name_and_no_pack_file_into_the_system_folders(db, outcome, key):
     assert document_row(db, doc)[1:] == (system, False)
 
 
-def test_a_document_uploaded_to_a_case_is_not_filed(db):
-    from db_rows import add_patient  # noqa: PLC0415
-
-    doc = db.execute(
-        "INSERT INTO documents (patient_id, original_name, content_type,"
-        " storage_path) VALUES (%s, 'a', 'application/pdf', '/x') RETURNING id::text",
-        (add_patient(db),),
-    ).fetchone()[0]
-    filed = filing.Filed("unassigned", "rule", Evidence())
-    got = store.apply_filing(db, decision_for(doc), filed, domain="medical")
-    assert got.target_id is None
-    assert db.execute("SELECT count(*) FROM folders").fetchone()[0] == 0
-
-
 def test_two_documents_racing_to_the_same_new_name_make_one_folder(db, database_url):
     a = upload(db, invoice_file("i12"))
     b = upload(db, invoice_file("i13"))

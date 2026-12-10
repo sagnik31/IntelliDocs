@@ -97,14 +97,14 @@ func (s *Store) MoveDocument(ctx context.Context, orgID string, m MoveRequest, e
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		var domain string
 		var from *string
-		var orgDoc, processing bool
+		var processing bool
 		err := tx.QueryRow(ctx, `
-SELECT COALESCE(d.domain, ''), d.folder_id::text, d.org_id IS NOT NULL, COALESCE(i.status = 'processing', false)
+SELECT COALESCE(d.domain, ''), d.folder_id::text, COALESCE(i.status = 'processing', false)
 FROM documents d
 JOIN document_owners o ON o.document_id = d.id
 LEFT JOIN insights i ON i.document_id = d.id
-WHERE d.id = $1 AND o.org_id = $2 AND d.deleted_at IS NULL AND o.deleted_at IS NULL
-FOR UPDATE OF d`, m.DocumentID, orgID).Scan(&domain, &from, &orgDoc, &processing)
+WHERE d.id = $1 AND o.org_id = $2 AND d.deleted_at IS NULL
+FOR UPDATE OF d`, m.DocumentID, orgID).Scan(&domain, &from, &processing)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}
@@ -112,8 +112,6 @@ FOR UPDATE OF d`, m.DocumentID, orgID).Scan(&domain, &from, &orgDoc, &processing
 			return err
 		}
 		switch {
-		case !orgDoc:
-			return refuse("this document belongs to a patient or case of the old kind; it can't be moved")
 		case processing:
 			return refuse("the document is being processed; move it when it is done")
 		case domain == "" || domain == "other":

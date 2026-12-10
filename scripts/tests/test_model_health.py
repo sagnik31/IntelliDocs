@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 import insights_service as service
 import llm
 import model_health
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from domains.medical.record.printed import DocumentType
 from observability import start_run
 from pipeline import nodes
@@ -179,13 +179,7 @@ def test_after_the_cool_down_one_call_probes_and_a_success_closes_it(
 @pytest.fixture
 def run(db):
     """An open pipeline run on a fresh documents row."""
-    with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type, storage_path)"
-            " VALUES (%s, 'a.pdf', 'application/pdf', '/x') RETURNING id",
-            (add_patient(db),),
-        )
-        document_id = str(cur.fetchone()[0])
+    document_id = add_document(db, add_patient(db))
     with start_run(document_id, "test-breaker", pack="medical") as r:
         yield r
         if not r.ended:

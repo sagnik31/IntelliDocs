@@ -28,7 +28,7 @@ TOKEN = "test-internal-token"
 # Helpers
 # -------------------------------------------------------------------
 def add_user(db, email="clinician@hospital.test") -> str:
-    """A patient record (created by the account with that email)."""
+    """A patient's folder (created by the account with that email)."""
     return add_patient(db, email)
 
 
@@ -37,12 +37,14 @@ def add_document(db, patient_id, path, markdown=None, uploaded_at=None) -> str:
         cur.execute(
             """
             INSERT INTO documents
-                (patient_id, original_name, content_type, storage_path,
-                 extracted_markdown, uploaded_at)
-            VALUES (%s, 'report.pdf', 'application/pdf', %s, %s, COALESCE(%s, NOW()))
+                (org_id, domain, folder_id, original_name, content_type,
+                 storage_path, extracted_markdown, uploaded_at)
+            SELECT f.org_id, f.domain, f.id, 'report.pdf', 'application/pdf', %s, %s,
+                   COALESCE(%s, NOW())
+            FROM folders f WHERE f.id = %s
             RETURNING id
             """,
-            (patient_id, str(path), markdown, uploaded_at),
+            (str(path), markdown, uploaded_at, patient_id),
         )
         return str(cur.fetchone()[0])
 
@@ -51,7 +53,7 @@ def summary_row(db, patient_id):
     """The patient's summary (html, status, error); all None without a row."""
     with db.cursor() as cur:
         cur.execute(
-            "SELECT html, status, error FROM patient_summaries WHERE patient_id = %s",
+            "SELECT html, status, error FROM folder_summaries WHERE folder_id = %s",
             (patient_id,),
         )
         return cur.fetchone() or (None, None, None)
@@ -102,9 +104,9 @@ def summary_jobs(monkeypatch):
 
 def run_summary(user_id):
     """Claim the patient's summary, as the endpoint does, and build it."""
-    claim = service.claim_summary(service.owner_of("medical"), user_id)
+    claim = service.claim_summary(service.folder_owner("medical"), user_id)
     assert claim is not None
-    service.run_summary(service.owner_of("medical"), user_id, claim)
+    service.run_summary(service.folder_owner("medical"), user_id, claim)
 
 
 def request_summary(client, user_id):
@@ -128,7 +130,7 @@ def test_a_summary_request_claims_the_job(db, client, summary_jobs):
 def rerun_requested(db, patient_id) -> bool:
     with db.cursor() as cur:
         cur.execute(
-            "SELECT rerun_requested FROM patient_summaries WHERE patient_id = %s",
+            "SELECT rerun_requested FROM folder_summaries WHERE folder_id = %s",
             (patient_id,),
         )
         return cur.fetchone()[0]
@@ -152,9 +154,9 @@ def test_a_stale_summary_job_is_taken_over(db, client, summary_jobs):
     with db.cursor() as cur:
         cur.execute(
             """
-            UPDATE patient_summaries SET status = 'processing',
+            UPDATE folder_summaries SET status = 'processing',
                              updated_at = NOW() - interval '31 minutes'
-            WHERE patient_id = %s
+            WHERE folder_id = %s
             """,
             (user,),
         )
@@ -304,7 +306,7 @@ def test_the_summary_covers_one_patient_only(db, model_client):
 def test_no_summary_is_claimed_for_an_unknown_patient(db):
     assert (
         service.claim_summary(
-            service.owner_of("medical"), "00000000-0000-4000-8000-000000000000"
+            service.folder_owner("medical"), "00000000-0000-4000-8000-000000000000"
         )
         is None
     )
@@ -346,11 +348,11 @@ def take_over(db, user_id):
     """Another run claims the summary, as after STALE_PROCESSING_AFTER."""
     with db.cursor() as cur:
         cur.execute(
-            "UPDATE patient_summaries SET updated_at ="
-            " updated_at - interval '31 minutes' WHERE patient_id = %s",
+            "UPDATE folder_summaries SET updated_at ="
+            " updated_at - interval '31 minutes' WHERE folder_id = %s",
             (user_id,),
         )
-    newer = service.claim_summary(service.owner_of("medical"), user_id)
+    newer = service.claim_summary(service.folder_owner("medical"), user_id)
     assert newer is not None
     return newer
 
@@ -361,7 +363,7 @@ def test_a_run_that_lost_its_claim_does_not_write_its_summary(
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."]
-    old = service.claim_summary(service.owner_of("medical"), user)
+    old = service.claim_summary(service.folder_owner("medical"), user)
     real_build = service_build()
 
     def slow_build(inputs, **kwargs):
@@ -370,10 +372,10 @@ def test_a_run_that_lost_its_claim_does_not_write_its_summary(
 
     monkeypatch.setattr("domains.medical.summary.build.build_summary", slow_build)
 
-    service.run_summary(service.owner_of("medical"), user, old)
+    service.run_summary(service.folder_owner("medical"), user, old)
 
     assert summary_row(db, user) == (None, "processing", None)
-    assert line_with(json_log, "summary_claim_lost")["patient_id"] == user
+    assert line_with(json_log, "summary_claim_lost")["folder_id"] == user
 
 
 def test_a_live_run_s_heartbeat_keeps_its_claim_past_the_stale_time(
@@ -385,19 +387,19 @@ def test_a_live_run_s_heartbeat_keeps_its_claim_past_the_stale_time(
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."] * 2
     monkeypatch.setattr(service, "STALE_PROCESSING_AFTER", "300 milliseconds")
     monkeypatch.setattr(service, "SUMMARY_HEARTBEAT_S", 0.05)
-    claim = service.claim_summary(service.owner_of("medical"), user)
+    claim = service.claim_summary(service.folder_owner("medical"), user)
     real_build = service_build()
     asked = []
 
     def slow_build(inputs, **kwargs):
         if not asked:
             time.sleep(0.8)  # longer than the stale time, heartbeat running
-            asked.append(service.claim_summary(service.owner_of("medical"), user))
+            asked.append(service.claim_summary(service.folder_owner("medical"), user))
         return real_build(inputs, **kwargs)
 
     monkeypatch.setattr("domains.medical.summary.build.build_summary", slow_build)
 
-    service.run_summary(service.owner_of("medical"), user, claim)
+    service.run_summary(service.folder_owner("medical"), user, claim)
 
     assert asked == [None]  # not taken over: queued behind the live run
     html, status, error = summary_row(db, user)
@@ -406,17 +408,17 @@ def test_a_live_run_s_heartbeat_keeps_its_claim_past_the_stale_time(
 
 def test_a_heartbeat_stops_once_the_claim_is_taken_over(db):
     user = add_user(db)
-    claim = service.claim_summary(service.owner_of("medical"), user)
+    claim = service.claim_summary(service.folder_owner("medical"), user)
     newer = take_over(db, user)
     with service.SummaryHeartbeat(
-        service.owner_of("medical"), user, claim, every=0.02
+        service.folder_owner("medical"), user, claim, every=0.02
     ) as beat:
         beat._thread.join(timeout=2)
         assert not beat._thread.is_alive()  # stopped by itself
     assert beat.claim == claim  # never moved the newer run's claim
     with db.cursor() as cur:
         cur.execute(
-            "SELECT updated_at FROM patient_summaries WHERE patient_id = %s", (user,)
+            "SELECT updated_at FROM folder_summaries WHERE folder_id = %s", (user,)
         )
         assert cur.fetchone()[0] == newer
 
@@ -425,13 +427,13 @@ def test_a_run_that_lost_its_claim_does_not_mark_the_newer_one_failed(
     db, model_client, json_log
 ):
     user = add_user(db)  # no processed documents: the run fails
-    old = service.claim_summary(service.owner_of("medical"), user)
+    old = service.claim_summary(service.folder_owner("medical"), user)
     take_over(db, user)
 
-    service.run_summary(service.owner_of("medical"), user, old)
+    service.run_summary(service.folder_owner("medical"), user, old)
 
     assert summary_row(db, user) == (None, "processing", None)
-    assert line_with(json_log, "summary_claim_lost")["patient_id"] == user
+    assert line_with(json_log, "summary_claim_lost")["folder_id"] == user
 
 
 def test_the_run_holding_the_claim_still_writes_after_a_late_one_gave_up(
@@ -440,11 +442,11 @@ def test_the_run_holding_the_claim_still_writes_after_a_late_one_gave_up(
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."] * 2
-    old = service.claim_summary(service.owner_of("medical"), user)
+    old = service.claim_summary(service.folder_owner("medical"), user)
     newer = take_over(db, user)
-    service.run_summary(service.owner_of("medical"), user, old)  # refused
+    service.run_summary(service.folder_owner("medical"), user, old)  # refused
 
-    service.run_summary(service.owner_of("medical"), user, newer)
+    service.run_summary(service.folder_owner("medical"), user, newer)
 
     html, status, _ = summary_row(db, user)
     assert status == "completed" and "TSH" in html
@@ -471,7 +473,7 @@ def test_a_request_during_a_run_builds_the_summary_again_from_fresh_inputs(
             with db.cursor() as cur:
                 cur.execute("UPDATE documents SET deleted_at = NOW() WHERE id = %s",
                             (gone,))  # fmt: skip
-            assert service.claim_summary(service.owner_of("medical"), user) is None
+            assert service.claim_summary(service.folder_owner("medical"), user) is None
         return real_build(inputs, **kwargs)
 
     monkeypatch.setattr(
@@ -486,7 +488,7 @@ def test_a_request_during_a_run_builds_the_summary_again_from_fresh_inputs(
     assert (status, error) == ("completed", None)
     assert model_client.calls[-1]["messages"][1]["content"].startswith("Documents: 1 (")
     assert not rerun_requested(db, user)
-    assert line_with(json_log, "summary_rebuild")["patient_id"] == user
+    assert line_with(json_log, "summary_rebuild")["folder_id"] == user
 
 
 def test_a_request_during_a_failing_run_builds_the_summary_again(
@@ -502,7 +504,7 @@ def test_a_request_during_a_failing_run_builds_the_summary_again(
         loads.append(len(inputs))
         if len(loads) == 1:
             add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
-            assert service.claim_summary(service.owner_of("medical"), user) is None
+            assert service.claim_summary(service.folder_owner("medical"), user) is None
         return inputs
 
     monkeypatch.setattr(
@@ -536,9 +538,9 @@ def test_a_finished_run_is_not_built_again(db, model_client, monkeypatch):
 
 def test_a_takeover_clears_a_request_queued_behind_the_stale_run(db):
     user = add_user(db)
-    service.claim_summary(service.owner_of("medical"), user)
+    service.claim_summary(service.folder_owner("medical"), user)
     assert (
-        service.claim_summary(service.owner_of("medical"), user) is None
+        service.claim_summary(service.folder_owner("medical"), user) is None
     )  # queued behind it
 
     take_over(db, user)  # the new run reads fresh inputs
@@ -558,9 +560,9 @@ def service_build():
 def set_summary(db, user_id, status, html="old summary", minutes_ago=0):
     with db.cursor() as cur:
         cur.execute(
-            "INSERT INTO patient_summaries (patient_id, html, status, updated_at)"
+            "INSERT INTO folder_summaries (folder_id, html, status, updated_at)"
             " VALUES (%s, %s, %s, NOW() - make_interval(mins => %s))"
-            " ON CONFLICT (patient_id) DO UPDATE SET html = EXCLUDED.html,"
+            " ON CONFLICT (folder_id) DO UPDATE SET html = EXCLUDED.html,"
             " status = EXCLUDED.status, updated_at = EXCLUDED.updated_at",
             (user_id, html, status, minutes_ago),
         )
@@ -632,7 +634,7 @@ def test_a_summary_being_built_is_left_to_that_run(db, model_client, json_log):
     assert summary_row(db, user)[1] == "processing"
     assert model_client.calls == []
     assert rerun_requested(db, user)  # that run builds again when it ends
-    assert line_with(json_log, "summary_refresh_queued")["patient_id"] == user
+    assert line_with(json_log, "summary_refresh_queued")["folder_id"] == user
 
 
 def test_a_stale_summary_run_is_taken_over(db, model_client):
@@ -710,7 +712,7 @@ def test_a_document_deleted_during_a_build_is_not_shown_by_it(
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     doc = add_processed(db, user, "d11", "2024-10-06 10:00+05:30")
     set_summary(db, user, "completed")
-    claim = service.claim_summary(service.owner_of("medical"), user)
+    claim = service.claim_summary(service.folder_owner("medical"), user)
     model_client.replies[llm.PRIMARY_MODEL] = ["", ""]
     import domains.medical.summary.build as build_module
 
@@ -726,24 +728,17 @@ def test_a_document_deleted_during_a_build_is_not_shown_by_it(
         return real(inputs, **kw)
 
     monkeypatch.setattr(build_module, "build_summary", slow)
-    service.run_summary(service.owner_of("medical"), user, claim)
+    service.run_summary(service.folder_owner("medical"), user, claim)
 
     html, status, _ = summary_row(db, user)
     assert shown == [2, 1] and status == "completed"
     assert html is not None and doc not in html
 
 
-def delete_patient(db, patient_id):
-    """As the API deletes a patient: their documents, then them."""
+def delete_patient(db, folder_id):
+    """As the API deletes a patient's folder."""
     with db.cursor() as cur:
-        cur.execute(
-            "UPDATE documents SET deleted_at = now() WHERE patient_id = %s"
-            " AND deleted_at IS NULL",
-            (patient_id,),
-        )
-        cur.execute(
-            "UPDATE patients SET deleted_at = now() WHERE id = %s", (patient_id,)
-        )
+        cur.execute("UPDATE folders SET deleted_at = now() WHERE id = %s", (folder_id,))
 
 
 def test_a_deleted_patient_s_summary_is_cleared_and_never_rebuilt(db, model_client):
@@ -755,7 +750,7 @@ def test_a_deleted_patient_s_summary_is_cleared_and_never_rebuilt(db, model_clie
     delete_patient(db, user)
 
     assert summary_row(db, user) == (None, "completed", None)
-    assert service.claim_summary(service.owner_of("medical"), user) is None
+    assert service.claim_summary(service.folder_owner("medical"), user) is None
     with db.cursor() as cur:
         assert find_stale(cur) is False
     assert service.refresh_stale_summary() is False
@@ -767,7 +762,7 @@ def test_a_build_under_way_writes_nothing_once_its_patient_is_deleted(
 ):
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
-    claim = service.claim_summary(service.owner_of("medical"), user)
+    claim = service.claim_summary(service.folder_owner("medical"), user)
     import domains.medical.summary.build as build_module
 
     real = build_module.build_summary
@@ -779,7 +774,7 @@ def test_a_build_under_way_writes_nothing_once_its_patient_is_deleted(
 
     monkeypatch.setattr(build_module, "build_summary", deleted_meanwhile)
     model_client.replies[llm.PRIMARY_MODEL] = [""]
-    service.run_summary(service.owner_of("medical"), user, claim)
+    service.run_summary(service.folder_owner("medical"), user, claim)
 
     assert summary_row(db, user) == (None, "completed", None)
 
@@ -835,7 +830,7 @@ def test_a_summary_left_behind_a_correction_is_rebuilt(
 
 def find_stale(cur) -> bool:
     cur.execute(
-        service._stale_sql(service.owner_of("medical")),
+        service._stale_sql(service.folder_owner("medical")),
         {"stale": service.STALE_PROCESSING_AFTER},
     )
     return cur.fetchone() is not None

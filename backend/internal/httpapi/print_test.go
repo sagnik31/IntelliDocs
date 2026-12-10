@@ -68,7 +68,7 @@ func TestAnotherOrganisationsDocumentOrSummaryDoesNotPrint(t *testing.T) {
 	doc := e.store.addDocument(theirs, them.ID, "t.pdf")
 	e.store.records[doc] = &db.DocumentRecord{DocumentID: doc, SchemaVersion: 1, Record: []byte(`{}`)}
 	html := "<p>theirs</p>"
-	e.store.ff().summaries[theirs.ID] = &db.PatientSummary{HTML: &html}
+	e.store.ff().summaries[theirs.ID] = &db.Summary{HTML: &html}
 	for _, path := range []string{"/documents/" + doc + "/print", "/folders/" + theirs.ID + "/summary/print"} {
 		if rec := e.do(http.MethodGet, path, auth, nil, ""); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: %d", path, rec.Code)
@@ -92,7 +92,7 @@ func TestAClinicianPrintsTheSummaryWithEachDocumentsStateNow(t *testing.T) {
 	b := e.store.addDocument(p, me, "b.pdf")
 	e.store.insights[a] = &db.Insight{DocumentID: a, Status: "verified"}
 	html := "<!DOCTYPE html><body>\n<p>summary</p>"
-	e.store.ff().summaries[p.ID] = &db.PatientSummary{HTML: &html}
+	e.store.ff().summaries[p.ID] = &db.Summary{HTML: &html}
 	e.ai.respond = func(path string, raw []byte) (int, []byte) {
 		if path == "/internal/print-view/summary" {
 			return http.StatusOK, []byte(`{"html": "<p>printed summary</p>"}`)

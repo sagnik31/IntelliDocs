@@ -47,12 +47,15 @@ class Refused(RuntimeError):
 
 
 async def fetch(api: ApiClient, conversation_id: str) -> tuple[dict, dict, list]:
-    """The conversation with its questions, its patient and their documents."""
+    """The conversation with its questions, its patient's folder and the
+    documents filed in it."""
     await require_dev_api(api)
     conv = await api.get(f"/chat/{conversation_id}", tool="")
-    patient = await api.get(f"/patients/{conv['patient_id']}", tool="")
-    docs = await api.get(f"/patients/{conv['patient_id']}/documents", tool="")
-    return conv, patient, docs
+    if not conv.get("folder_id"):
+        raise Refused("the conversation is not about one patient's folder")
+    patient = await api.get(f"/folders/{conv['folder_id']}", tool="")
+    page = await api.get(f"/folders/{conv['folder_id']}/documents", tool="")
+    return conv, patient, page["documents"]
 
 
 def case_of(

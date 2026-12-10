@@ -28,11 +28,6 @@ OVERVIEW_PROMPT_FILE = (
 _CORRECTED = 'lax $.*.provenance.status ? (@ == "clinician_corrected")'
 
 
-# The documents' columns a summary's inputs are read by: the old model's
-# case, or the new model's app-made folder.
-_OWNER_COLUMNS = {"case_id": "case_id", "folder_id": "folder_id"}
-
-
 class NoDocumentsError(ValueError):
     """The folder has no document with a finished record yet."""
 
@@ -44,18 +39,17 @@ class Summary:
     overview: Overview
 
 
-def load_inputs(conn, case_id: str, *, by: str = "case_id") -> list[SummaryInput]:
+def load_inputs(conn, folder_id: str) -> list[SummaryInput]:
     """
-    Every live document of the case (by "case_id") or of the vendor's
-    folder (by "folder_id"), with its processing status and
-    record (if any), by the patient summary's rules: a deleted document is
+    Every live document of the vendor's folder, with its processing status
+    and record (if any), by the patient summary's rules: a deleted document is
     left out, and of a file uploaded again (the same SHA-256) one copy
     stands for it, a verified one first, then one that finished, then one
     holding a reviewer's correction, then the earliest.
     """
     with conn.cursor() as cur:
         cur.execute(
-            f"""
+            """
             SELECT id, original_name, uploaded_at, status, record FROM (
                 SELECT d.id::text AS id, d.original_name, d.uploaded_at,
                        i.status, r.record,
@@ -73,12 +67,12 @@ def load_inputs(conn, case_id: str, *, by: str = "case_id") -> list[SummaryInput
                 FROM documents d
                 LEFT JOIN insights i ON i.document_id = d.id
                 LEFT JOIN document_records r ON r.document_id = d.id
-                WHERE d.{_OWNER_COLUMNS[by]} = %s AND d.deleted_at IS NULL
+                WHERE d.folder_id = %s AND d.deleted_at IS NULL
             ) live
             WHERE copy = 1
             ORDER BY uploaded_at, id
             """,
-            (_CORRECTED, case_id),
+            (_CORRECTED, folder_id),
         )
         rows = cur.fetchall()
     return [
@@ -111,26 +105,15 @@ def build_summary(
 
 
 class FolderSummary:
-    """The finance pack's case summary, for the core's summary job."""
+    """The finance pack's vendor folder summary, for the core's summary job."""
 
     prompt_file = OVERVIEW_PROMPT_FILE
-    # Where the summaries are kept: one row per case (a folder).
-    table = "case_summaries"
-    key = "case_id"
-    owners = "cases"
-    label = "case summary"
 
-    def identifiers(self, cur, owner_id: str) -> list[str]:
-        return _case_summary_identifiers(cur, owner_id)
+    def identifiers(self, cur, folder_id: str) -> list[str]:
+        return _folder_identifiers(cur, folder_id)
 
-    def load_inputs(self, conn, owner_id: str) -> list[SummaryInput]:
-        return load_inputs(conn, owner_id)
-
-    def folder_identifiers(self, cur, folder_id: str) -> list[str]:
-        return _case_summary_identifiers(cur, folder_id, _FOLDER_IDENTIFIERS)
-
-    def load_folder_inputs(self, conn, folder_id: str) -> list[SummaryInput]:
-        return load_inputs(conn, folder_id, by="folder_id")
+    def load_inputs(self, conn, folder_id: str) -> list[SummaryInput]:
+        return load_inputs(conn, folder_id)
 
     def build(self, inputs, *, now: datetime) -> BuiltSummary:
         result = build_summary(inputs, now=now)
@@ -148,15 +131,7 @@ class FolderSummary:
         )
 
 
-_CASE_IDENTIFIERS = """
-SELECT c.domain, r.record, NULL, NULL FROM cases c
-JOIN documents d ON d.case_id = c.id
-JOIN document_records r ON r.document_id = d.id
-WHERE c.id = %(c)s
-"""
-
-
-# The same for a vendor's folder: what its documents print, and the
+# What a vendor's folder is masked by: what its documents print, and the
 # folder's own name and GSTIN (named "domain" null so the loop skips them
 # as records and keeps them as names).
 _FOLDER_IDENTIFIERS = """
@@ -168,18 +143,15 @@ WHERE d.folder_id = %(c)s
 """
 
 
-def _case_summary_identifiers(
-    cur, case_id: str, sql: str = _CASE_IDENTIFIERS
-) -> list[str]:
+def _folder_identifiers(cur, folder_id: str) -> list[str]:
     """
-    What a case summary's failure is masked with: the identifiers the
-    case's pack finds printed in each of its records (a vendor's and a
-    buyer's name, GSTIN and address). The case's own name is not read: this
-    service's role may not read it, and no record prints it. Empty if the
-    lookup fails.
+    What a vendor folder summary's failure is masked with: the folder's
+    name and GSTIN, and the identifiers the pack finds printed in each of
+    its records (a vendor's and a buyer's name, GSTIN and address). Empty
+    if the lookup fails.
     """
     try:
-        cur.execute(sql, {"c": case_id})
+        cur.execute(_FOLDER_IDENTIFIERS, {"c": folder_id})
         rows = cur.fetchall()
     except psycopg.Error:
         cur.connection.rollback()

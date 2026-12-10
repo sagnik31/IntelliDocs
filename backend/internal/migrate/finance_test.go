@@ -12,15 +12,9 @@ import (
 // and the medical rows are left as they were.
 func TestTheFinanceRenameReachesStoredFoldersRecordsAndRuns(t *testing.T) {
 	files := mustLoad(t, filepath.Join(repoDB(t), "migrations"))
-	var before []File
-	for _, f := range files {
-		if f.Version < 10 {
-			before = append(before, f)
-		}
-	}
 	conn := throwaway(t)
 	ctx := context.Background()
-	if _, err := Run(ctx, conn, before, nil); err != nil {
+	if _, err := Run(ctx, conn, before(files, 10), nil); err != nil {
 		t.Fatalf("migrate to 0009: %v", err)
 	}
 	// A folder with one invoice, its record and its run, and a patient's
@@ -44,7 +38,9 @@ VALUES ('00000000-0000-0000-0000-0000000000d1', 1, '{"schema_version": 1, "domai
 SET session_replication_role = DEFAULT;`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Run(ctx, conn, files, nil); err != nil {
+	// Migration 0020 deletes the old model's rows; the rename is checked
+	// on the migrations before it.
+	if _, err := Run(ctx, conn, before(files, oldModelRetired), nil); err != nil {
 		t.Fatalf("upgrade: %v", err)
 	}
 
@@ -85,4 +81,18 @@ SET session_replication_role = DEFAULT;`); err != nil {
 INSERT INTO cases (org_id, domain, name) VALUES (gen_random_uuid(), 'invoices', 'X')`); err == nil {
 		t.Error("a case of the old domain was stored after the upgrade")
 	}
+}
+
+// oldModelRetired is the migration that drops patients and cases.
+const oldModelRetired = 20
+
+// before is the migrations numbered below version.
+func before(files []File, version int) []File {
+	var out []File
+	for _, f := range files {
+		if f.Version < version {
+			out = append(out, f)
+		}
+	}
+	return out
 }

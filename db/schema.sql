@@ -24,8 +24,8 @@ CREATE TABLE organizations (
 
 -- Staff accounts: clinicians and admins, created by an admin (or by
 -- intellidocsctl), never by sign-up. An account sets its own password through
--- a one-time setup link. Staff are never patients: patients are records
--- of their own (below), with no account.
+-- a one-time setup link. The people documents are about (a patient, say)
+-- are folders (below), with no account.
 CREATE TABLE staff_users (
     id                          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id                      uuid NOT NULL REFERENCES organizations (id),
@@ -97,8 +97,7 @@ CREATE TABLE audit_events (
     action      text NOT NULL CHECK (action ~ '^[a-z_]+$'),
     target_type text,
     target_id   text,
-    patient_id  uuid,
-    folder_id   uuid,           -- the folder an action was on (new model)
+    folder_id   uuid,           -- the folder an action was on
     outcome     text NOT NULL CHECK (outcome IN ('success', 'failure', 'denied')),
     ip          inet,
     user_agent  text,
@@ -106,7 +105,6 @@ CREATE TABLE audit_events (
 );
 CREATE INDEX audit_events_org_idx ON audit_events (org_id, id DESC);
 CREATE INDEX audit_events_actor_idx ON audit_events (actor_id, id DESC);
-CREATE INDEX audit_events_patient_idx ON audit_events (patient_id, id DESC);
 CREATE INDEX audit_events_folder_idx ON audit_events (folder_id, id DESC);
 
 CREATE FUNCTION audit_events_append_only() RETURNS trigger
@@ -119,103 +117,6 @@ $$;
 CREATE TRIGGER audit_events_no_update_or_delete
     BEFORE UPDATE OR DELETE ON audit_events
     FOR EACH ROW EXECUTE FUNCTION audit_events_append_only();
-
--- -------------------------------------------------------------------
--- Patients: records, not accounts. A clinician creates one and uploads its
--- documents; every clinician of the organisation sees every patient of
--- it. The MRN (the hospital's patient ID) is required and unique within
--- the organisation, and is what the patient-match check compares a
--- document's printed ID with. A date of birth, or an age when that is all
--- that is known, never both. See docs/adr/0010-staff-access-and-security.md.
--- -------------------------------------------------------------------
-CREATE TABLE patients (
-    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    org_id        uuid NOT NULL REFERENCES organizations (id),
-    -- The hospital's patient ID, when there is one: optional, like the
-    -- date of birth or age and the sex. See
-    -- docs/adr/0015-patient-records-on-the-desktop.md.
-    mrn           text CHECK (mrn <> '' AND mrn = btrim(mrn)),
-    full_name     text NOT NULL CHECK (full_name <> ''),
-    date_of_birth date,
-    age_years     integer CHECK (age_years BETWEEN 0 AND 130),
-    sex           text CHECK (sex IN ('F', 'M', 'O')),
-    created_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    created_at    timestamptz NOT NULL DEFAULT now(),
-    updated_at    timestamptz NOT NULL DEFAULT now(),
-    -- Deleting a patient is soft, as deleting a document is: the row, their
-    -- documents and files stay, and every query that shows or uses
-    -- patients leaves deleted ones out. See
-    -- docs/adr/0015-patient-records-on-the-desktop.md.
-    deleted_at    timestamptz,
-    deleted_by    uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    CHECK (date_of_birth IS NULL OR age_years IS NULL),
-    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
-);
--- Two MRNs that differ only in case or spacing are one: the patient-match
--- check reads them as the same ID, so a document of one patient would pass
--- as the other's (scripts/src/validators/patient.py, _id_key).
--- See docs/adr/0004-deterministic-checks-decide-routing.md. Only patients
--- not deleted count, so a deleted patient's number can be given to a new
--- record (docs/adr/0015-patient-records-on-the-desktop.md).
-CREATE UNIQUE INDEX patients_org_id_mrn_key_idx
-    ON patients (org_id, lower(regexp_replace(mrn, '\s', '', 'g')))
-    WHERE deleted_at IS NULL AND mrn IS NOT NULL;
-CREATE INDEX patients_org_id_name_idx ON patients (org_id, lower(full_name));
-
--- A patient's cumulative summary, built by the AI service from the
--- patient's document records. No row until one is first asked for.
--- status 'processing' while a run holds the claim; the run's result and
--- failure are written only while updated_at still equals the claim it set.
--- A request that arrives while a run holds the claim sets rerun_requested:
--- that run read its inputs before the request (a review or a delete may
--- have changed them), so when it ends it claims the summary again and
--- builds it once more instead of finishing.
-CREATE TABLE patient_summaries (
-    patient_id      uuid PRIMARY KEY REFERENCES patients (id) ON DELETE CASCADE,
-    html            text,            -- the summary page, kept while a new one is built
-    status          text NOT NULL CHECK (status IN ('processing', 'completed', 'failed')),
-    error           text,            -- masked; set when status is failed
-    rerun_requested boolean NOT NULL DEFAULT false,
-    updated_at      timestamptz NOT NULL DEFAULT now()
-);
-
--- -------------------------------------------------------------------
--- Cases of the domain packs other than the medical one
--- -------------------------------------------------------------------
--- A case is what a pack's documents are uploaded to: a folder of invoices
--- and receipts for the finance pack. A patient stays the medical pack's
--- case, in its own table. The case's domain chooses the pack that reads
--- its documents, and is fixed when it is created. Deleting a case is soft,
--- as deleting a patient is, and takes its documents with it. Its name is the owner's
--- words: like a patient's, it stays out of logs and audit details.
--- See docs/adr/0018-domain-packs.md.
-CREATE TABLE cases (
-    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    org_id      uuid NOT NULL REFERENCES organizations (id),
-    domain      text NOT NULL CHECK (domain IN ('finance')),
-    name        text NOT NULL CHECK (name <> '' AND name = btrim(name) AND length(name) <= 200),
-    created_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    created_at  timestamptz NOT NULL DEFAULT now(),
-    deleted_at  timestamptz,
-    deleted_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
-);
-CREATE INDEX cases_org_id_idx ON cases (org_id, domain, created_at);
-
--- A case's summary (a folder's, for the finance pack), built by the AI
--- service through the case's pack, by the patient summary's rules: no row
--- until one is first asked for; status 'processing' while a run holds the
--- claim, whose result and failure are written only while updated_at still
--- equals the claim it set; rerun_requested when a request arrives during a
--- run. See docs/adr/0018-domain-packs.md.
-CREATE TABLE case_summaries (
-    case_id         uuid PRIMARY KEY REFERENCES cases (id) ON DELETE CASCADE,
-    html            text,            -- the summary page, kept while a new one is built
-    status          text NOT NULL CHECK (status IN ('processing', 'completed', 'failed')),
-    error           text,            -- masked; set when status is failed
-    rerun_requested boolean NOT NULL DEFAULT false,
-    updated_at      timestamptz NOT NULL DEFAULT now()
-);
 
 -- -------------------------------------------------------------------
 -- Folders: the new model of whose a document is
@@ -262,11 +163,13 @@ CREATE UNIQUE INDEX folders_org_system_key_idx ON folders (org_id, system_key) W
 CREATE INDEX folders_org_kind_idx ON folders (org_id, kind, domain) WHERE deleted_at IS NULL;
 
 -- A patient's or a vendor's folder summary, built by the AI service
--- through the folder's pack by the patient summary's rules: no row until
+-- through the folder's pack from its documents' records: no row until
 -- one is first asked for; status 'processing' while a run holds the
 -- claim, whose result and failure are written only while updated_at still
--- equals the claim it set; rerun_requested when a request arrives during a
--- run. Custom and system folders have none. See
+-- equals the claim it set. A request that arrives while a run holds the
+-- claim sets rerun_requested: that run read its inputs before the request
+-- (a review or a delete may have changed them), so when it ends it claims
+-- the summary again and builds it once more instead of finishing. Custom and system folders have none. See
 -- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 CREATE TABLE folder_summaries (
     folder_id       uuid PRIMARY KEY REFERENCES folders (id) ON DELETE CASCADE,
@@ -315,14 +218,12 @@ CREATE TRIGGER folder_names_match_folder
 -- -------------------------------------------------------------------
 -- Documents and their processing
 -- -------------------------------------------------------------------
--- A document belongs to exactly one patient or one case (another domain
--- pack's), and records who uploaded it. Deleting
--- one is soft (deleted_at, deleted_by): the row and its file stay, and
+-- A document belongs to its organisation and records who uploaded it.
+-- Deleting one is soft (deleted_at, deleted_by): the row and its file stay, and
 -- every query that shows or uses documents leaves deleted ones out.
 CREATE TABLE documents (
     id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    patient_id         uuid REFERENCES patients (id) ON DELETE CASCADE,
-    case_id            uuid REFERENCES cases (id) ON DELETE CASCADE,
+    org_id             uuid NOT NULL REFERENCES organizations (id),
     uploaded_by        uuid REFERENCES staff_users (id) ON DELETE SET NULL,  -- null for rows made without an upload
     original_name      text NOT NULL,
     content_type       text NOT NULL,
@@ -330,59 +231,38 @@ CREATE TABLE documents (
     uploaded_at        timestamptz NOT NULL DEFAULT now(),
     updated_at         timestamptz NOT NULL DEFAULT now(),
     extracted_markdown text,                   -- the latest run's transcription, as plain text
-    -- SHA-256 of the uploaded file. The same file uploaded again for the
-    -- same patient is flagged as a duplicate of the first (not refused),
-    -- and the patient summary counts it once. Null for rows made without
+    -- SHA-256 of the uploaded file. The same file uploaded again to the
+    -- organisation is flagged as a duplicate of the first (not refused),
+    -- and a folder's summary counts it once. Null for rows made without
     -- an upload. See docs/adr/0008-patient-data-protection.md.
     sha256             text CHECK (sha256 ~ '^[0-9a-f]{64}$'),
     deleted_at         timestamptz,
     deleted_by         uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    -- The new model (docs/adr/0019-intellidocs-routing-filing-and-folders.md):
-    -- a document uploaded with no patient or case belongs to its
-    -- organisation; the router sets its domain (null until routed, and
-    -- while undecided or mixed), filing sets its app-made folder, and
-    -- hint_folder_id is the patient chosen at upload ("for patient X").
-    -- placed: the app-made folder was set by a person, by the hint or by a
-    -- move, so a correction never re-files it.
-    org_id             uuid REFERENCES organizations (id),
+    -- The router sets its domain (null until routed, and while undecided
+    -- or mixed), filing sets its app-made folder, and hint_folder_id is
+    -- the patient chosen at upload ("for patient X"). placed: the
+    -- app-made folder was set by a person, by the hint or by a move, so a
+    -- correction never re-files it. See
+    -- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
     domain             text CONSTRAINT documents_domain_check CHECK (domain IN ('medical', 'finance', 'other')),
     folder_id          uuid REFERENCES folders (id),
     hint_folder_id     uuid REFERENCES folders (id),
     placed             boolean NOT NULL DEFAULT false,
-    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL),
-    CONSTRAINT documents_one_owner CHECK (num_nonnulls(patient_id, case_id) <= 1),
-    -- A document is of the old model (a patient or a case) or of the new
-    -- one (an organisation), never both.
-    CONSTRAINT documents_one_model CHECK ((num_nonnulls(patient_id, case_id) = 1) = (org_id IS NULL)),
-    CONSTRAINT documents_new_model_columns CHECK (
-        org_id IS NOT NULL
-        OR (domain IS NULL AND folder_id IS NULL AND hint_folder_id IS NULL AND NOT placed))
+    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
 );
-CREATE INDEX documents_patient_id_idx ON documents (patient_id, uploaded_at);
-CREATE INDEX documents_patient_id_sha256_idx ON documents (patient_id, sha256, uploaded_at);
-CREATE INDEX documents_case_id_idx ON documents (case_id, uploaded_at);
-CREATE INDEX documents_case_id_sha256_idx ON documents (case_id, sha256, uploaded_at);
-CREATE INDEX documents_org_id_idx ON documents (org_id, uploaded_at) WHERE org_id IS NOT NULL;
-CREATE INDEX documents_org_id_sha256_idx ON documents (org_id, sha256, uploaded_at) WHERE org_id IS NOT NULL;
+CREATE INDEX documents_org_id_idx ON documents (org_id, uploaded_at);
+CREATE INDEX documents_org_id_sha256_idx ON documents (org_id, sha256, uploaded_at);
 CREATE INDEX documents_folder_id_idx ON documents (folder_id) WHERE deleted_at IS NULL;
 
 -- Who a document belongs to, for every query that scopes a document to an
--- organisation: its patient's or its case's organisation (the old model)
--- or its own (the new one), whether that owner was deleted, the domain
--- pack that reads it (a patient's is the medical pack; a new-model
--- document's is its routed domain, null until routed), and its app-made
--- folder. Queries join it where they joined patients.
+-- organisation: its organisation, the domain pack that reads it (null
+-- until routed) and its app-made folder.
 CREATE VIEW document_owners AS
-SELECT d.id                                         AS document_id,
-       COALESCE(p.org_id, c.org_id, d.org_id)       AS org_id,
-       COALESCE(p.deleted_at, c.deleted_at)         AS deleted_at,
-       d.patient_id,
-       d.case_id,
-       COALESCE(c.domain, CASE WHEN d.patient_id IS NOT NULL THEN 'medical' END, d.domain) AS domain,
+SELECT d.id        AS document_id,
+       d.org_id,
+       d.domain,
        d.folder_id
-FROM documents d
-LEFT JOIN patients p ON p.id = d.patient_id
-LEFT JOIN cases c ON c.id = d.case_id;
+FROM documents d;
 
 -- A custom folder's members: any document of its organisation, of any
 -- domain.
@@ -432,86 +312,13 @@ CREATE TABLE insights (
 );
 CREATE INDEX insights_status_idx ON insights (status);
 
--- Deleting a document takes the patient's summary page with it: the page
--- shows the document's values, and a rebuild may fail or find no document
--- left. A build under way read the document, so it builds once more. The
--- API may not write patient_summaries, so the owner's function does.
--- See docs/adr/0010-staff-access-and-security.md.
-CREATE FUNCTION clear_summary_of_deleted_document() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
-BEGIN
-    UPDATE public.patient_summaries
-    SET html = NULL, rerun_requested = (status = 'processing')
-    WHERE patient_id = NEW.patient_id;
-    RETURN NULL;
-END;
-$$;
-CREATE TRIGGER documents_deleted_clear_summary
-    AFTER UPDATE OF deleted_at ON documents
-    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
-    EXECUTE FUNCTION clear_summary_of_deleted_document();
-
--- Deleting a patient clears their summary page and stops a build under
--- way: moving updated_at on takes the build's claim, so its result is
--- never written, and nothing rebuilds a deleted patient's summary (the AI
--- service won't claim it). Their documents are deleted in the same
--- transaction. The API may not write patient_summaries, so the owner's
--- function does. See docs/adr/0015-patient-records-on-the-desktop.md.
-CREATE FUNCTION clear_summary_of_deleted_patient() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
-BEGIN
-    UPDATE public.patient_summaries
-    SET html = NULL, status = 'completed', error = NULL,
-        rerun_requested = false, updated_at = clock_timestamp()
-    WHERE patient_id = NEW.id;
-    RETURN NULL;
-END;
-$$;
-CREATE TRIGGER patients_deleted_clear_summary
-    AFTER UPDATE OF deleted_at ON patients
-    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
-    EXECUTE FUNCTION clear_summary_of_deleted_patient();
-
--- Deleting a case's document takes the case's summary page with it, and
--- deleting a case clears its summary and stops a build under way, as for a
--- patient (above). The API may not write case_summaries, so the owner's
--- functions do. See docs/adr/0018-domain-packs.md.
-CREATE FUNCTION clear_case_summary_of_deleted_document() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
-BEGIN
-    UPDATE public.case_summaries
-    SET html = NULL, rerun_requested = (status = 'processing')
-    WHERE case_id = NEW.case_id;
-    RETURN NULL;
-END;
-$$;
-CREATE TRIGGER documents_deleted_clear_case_summary
-    AFTER UPDATE OF deleted_at ON documents
-    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
-                       AND NEW.case_id IS NOT NULL)
-    EXECUTE FUNCTION clear_case_summary_of_deleted_document();
-
-CREATE FUNCTION clear_summary_of_deleted_case() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
-BEGIN
-    UPDATE public.case_summaries
-    SET html = NULL, status = 'completed', error = NULL,
-        rerun_requested = false, updated_at = clock_timestamp()
-    WHERE case_id = NEW.id;
-    RETURN NULL;
-END;
-$$;
-CREATE TRIGGER cases_deleted_clear_summary
-    AFTER UPDATE OF deleted_at ON cases
-    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
-    EXECUTE FUNCTION clear_summary_of_deleted_case();
-
 -- Deleting a document clears its folder's summary page, and so does moving
 -- a document into or out of a folder (a person's move, a merge or split,
 -- or filing again after a correction), in the same transaction: the page
 -- shows the documents' values. A build under way read them, so it builds
 -- once more. Deleting a folder clears its summary and stops a build under
--- way, as for a patient (above). The API may not write folder_summaries,
+-- way: moving updated_at on takes the build's claim, so its result is
+-- never written, and nothing rebuilds a deleted folder's summary. The API may not write folder_summaries,
 -- so the owner's functions do. See
 -- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 CREATE FUNCTION clear_folder_summary_of_document() RETURNS trigger
@@ -1235,52 +1042,39 @@ CREATE UNIQUE INDEX jobs_queued_recheck_idx ON jobs (document_id)
 CREATE INDEX jobs_next_idx ON jobs (created_at) WHERE status IN ('queued', 'running');
 
 -- -------------------------------------------------------------------
--- Questions about a patient's records (the chat). A conversation is about
--- one patient, chosen by where it was opened, and belongs to the account
--- that started it; it records the document it was opened on, if any.
--- Questions and answers, and every model call a question makes, are
--- clinical, kept as a document run's are. Deleting a conversation hides
--- it (soft delete); deleting the patient hides their conversations
--- (trigger below); the purge at the database removes them with the
--- patient (cascade). Not part of a patient's export.
+-- Questions about a folder's or picked documents (the chat). A
+-- conversation is about one folder, chosen by where it was opened, or the
+-- documents picked when it began, and belongs to the account that started
+-- it; it records the document it was opened on, if any. Questions and
+-- answers, and every model call a question makes, are case data, kept as
+-- a document run's are. Deleting a conversation hides it (soft delete);
+-- deleting the folder hides its conversations (trigger below). Not part
+-- of an export.
 -- See docs/adr/0017-questions-on-a-patients-records.md.
 -- -------------------------------------------------------------------
 CREATE TABLE chat_conversations (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    -- What it is about: a patient, or another domain pack's case (a folder
-    -- of invoices; docs/adr/0018-domain-packs.md), exactly one of the two.
-    patient_id  uuid REFERENCES patients (id) ON DELETE CASCADE,
-    case_id     uuid REFERENCES cases (id) ON DELETE CASCADE,
-    -- The new model (docs/adr/0019-intellidocs-routing-filing-and-folders.md):
-    -- a conversation of an organisation, about one folder (folder_id), or,
-    -- with no folder, about the documents picked when it began
+    -- A conversation of an organisation, about one folder (folder_id),
+    -- or, with no folder, about the documents picked when it began
     -- (chat_conversation_documents; at least one, which the API checks).
-    org_id      uuid REFERENCES organizations (id),
+    -- See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    org_id      uuid NOT NULL REFERENCES organizations (id),
     folder_id   uuid REFERENCES folders (id) ON DELETE CASCADE,
-    -- The document page it was opened on; null on the patient's or case's page.
+    -- The document page it was opened on; null on a folder's page.
     document_id uuid REFERENCES documents (id) ON DELETE CASCADE,
     started_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
     created_at  timestamptz NOT NULL DEFAULT now(),
     updated_at  timestamptz NOT NULL DEFAULT now(),
     deleted_at  timestamptz,
     deleted_by  uuid REFERENCES staff_users (id) ON DELETE SET NULL,
-    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL),
-    CONSTRAINT chat_conversations_one_owner CHECK (
-        num_nonnulls(patient_id, case_id, folder_id) <= 1
-        AND (num_nonnulls(patient_id, case_id) = 1) = (org_id IS NULL))
+    CHECK (deleted_by IS NULL OR deleted_at IS NOT NULL)
 );
-CREATE INDEX chat_conversations_patient_idx
-    ON chat_conversations (patient_id, started_by, updated_at)
-    WHERE deleted_at IS NULL;
-CREATE INDEX chat_conversations_case_idx
-    ON chat_conversations (case_id, started_by, updated_at)
-    WHERE deleted_at IS NULL;
 CREATE INDEX chat_conversations_folder_idx
     ON chat_conversations (folder_id, started_by, updated_at)
     WHERE deleted_at IS NULL;
 CREATE INDEX chat_conversations_org_idx
     ON chat_conversations (org_id, started_by, updated_at)
-    WHERE deleted_at IS NULL AND org_id IS NOT NULL;
+    WHERE deleted_at IS NULL;
 
 -- The documents a selection's conversation is about: picked when it
 -- began, all of its organisation.
@@ -1311,27 +1105,19 @@ CREATE TRIGGER chat_conversation_documents_same_org
     FOR EACH ROW EXECUTE FUNCTION chat_selection_same_org();
 
 -- A chat conversation's owner, as document_owners gives a document's: its
--- patient (the medical pack), its case of another pack, its folder or its
--- selection (owner_id is then the conversation's own id), the owner's
--- organisation and delete, the conversation's delete, and the domain whose
--- chat answers it (null for a folder or a selection: the AI service
--- resolves their documents' packs). See docs/adr/0018-domain-packs.md and
+-- folder or its selection (owner_id is then the conversation's own id),
+-- its organisation, the folder's delete and the conversation's. The AI
+-- service resolves the packs of the documents it reads. See
 -- docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 CREATE VIEW chat_conversation_owners AS
 SELECT c.id                                              AS conversation_id,
-       COALESCE(p.org_id, k.org_id, c.org_id)            AS org_id,
+       c.org_id,
        c.deleted_at                                      AS conversation_deleted_at,
-       COALESCE(p.deleted_at, k.deleted_at, f.deleted_at) AS owner_deleted_at,
-       COALESCE(c.patient_id, c.case_id, c.folder_id, c.id) AS owner_id,
-       CASE WHEN c.patient_id IS NOT NULL THEN 'medical'
-            WHEN c.case_id IS NOT NULL THEN k.domain END AS domain,
-       CASE WHEN c.patient_id IS NOT NULL THEN 'patient'
-            WHEN c.case_id IS NOT NULL THEN 'case'
-            WHEN c.folder_id IS NOT NULL THEN 'folder'
+       f.deleted_at                                      AS owner_deleted_at,
+       COALESCE(c.folder_id, c.id)                       AS owner_id,
+       CASE WHEN c.folder_id IS NOT NULL THEN 'folder'
             ELSE 'selection' END                         AS owner_kind
 FROM chat_conversations c
-LEFT JOIN patients p ON p.id = c.patient_id
-LEFT JOIN cases k ON k.id = c.case_id
 LEFT JOIN folders f ON f.id = c.folder_id;
 
 -- One question and its answer. The API adds the row (queued) and hands it
@@ -1419,52 +1205,10 @@ CREATE TABLE chat_model_calls (
     CHECK ((status = 'failed') = (error_type IS NOT NULL))
 );
 
--- Deleting a patient hides their conversations and cancels a question
--- under way, so nothing about a deleted patient is answered or listed.
--- The owner's function, so the patient delete needs no grant on the chat
--- tables beyond the API's own. See
--- docs/adr/0017-questions-on-a-patients-records.md.
-CREATE FUNCTION hide_chats_of_deleted_patient() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
-BEGIN
-    UPDATE public.chat_turns t
-    SET cancel_requested = true, updated_at = clock_timestamp()
-    FROM public.chat_conversations c
-    WHERE t.conversation_id = c.id AND c.patient_id = NEW.id
-      AND t.status IN ('queued', 'running');
-    UPDATE public.chat_conversations
-    SET deleted_at = NEW.deleted_at, deleted_by = NEW.deleted_by
-    WHERE patient_id = NEW.id AND deleted_at IS NULL;
-    RETURN NULL;
-END;
-$$;
-CREATE TRIGGER patients_deleted_hide_chats
-    AFTER UPDATE OF deleted_at ON patients
-    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
-    EXECUTE FUNCTION hide_chats_of_deleted_patient();
-
--- Deleting a case does the same for the case's conversations.
--- See docs/adr/0018-domain-packs.md.
-CREATE FUNCTION hide_chats_of_deleted_case() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
-BEGIN
-    UPDATE public.chat_turns t
-    SET cancel_requested = true, updated_at = clock_timestamp()
-    FROM public.chat_conversations c
-    WHERE t.conversation_id = c.id AND c.case_id = NEW.id
-      AND t.status IN ('queued', 'running');
-    UPDATE public.chat_conversations
-    SET deleted_at = NEW.deleted_at, deleted_by = NEW.deleted_by
-    WHERE case_id = NEW.id AND deleted_at IS NULL;
-    RETURN NULL;
-END;
-$$;
-CREATE TRIGGER cases_deleted_hide_chats
-    AFTER UPDATE OF deleted_at ON cases
-    FOR EACH ROW WHEN (OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL)
-    EXECUTE FUNCTION hide_chats_of_deleted_case();
-
--- Deleting a folder does the same for the folder's conversations.
+-- Deleting a folder hides its conversations and cancels a question under
+-- way, so nothing about a deleted folder is answered or listed. The
+-- owner's function, so the folder delete needs no grant on the chat
+-- tables beyond the API's own.
 -- See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 CREATE FUNCTION hide_chats_of_deleted_folder() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$

@@ -7,7 +7,7 @@ Insights Generation Service (FastAPI)
     GET  /health
     POST /internal/generate-insights        (queue a document's job)
     POST /internal/reprocess-document       (queue it again, as a new run)
-    POST /internal/generate-summary         (background, per case of any pack)
+    POST /internal/generate-summary         (background, per entity folder)
     POST /internal/review-apply             (a person's review of a record)
     POST /internal/resolve                  (a person's decision clears a signal)
     POST /internal/recheck                  (re-check a document's checks across documents)
@@ -650,7 +650,7 @@ def chat_endpoint(
     """
     Answer a question about a patient's records, in the background.
 
-    Called by the Go backend (POST /patients/{id}/chat) after it stored the
+    Called by the Go backend (POST /folders/{id}/chats) after it stored the
     question and checked the patient's organisation; the question, its
     patient and its conversation are read from the database by id, never
     taken from the request. The page polls the API for the outcome.
@@ -674,15 +674,15 @@ def generate_summary_endpoint(
     traceparent: str | None = Depends(incoming_trace),
 ):
     """
-    Queue the summary of one case (a patient, a folder) across its processed
-    documents, built by its pack. Called by the Go backend (a summary asked
-    for, and after a document of the case is reviewed, signed off or
-    deleted), which checks the organisation. Plain `def` (not `async def`)
+    Queue the summary of one entity folder (a patient's, a vendor's) across
+    its processed documents, built by its pack. Called by the Go backend (a
+    summary asked for, and after a document of the folder is reviewed,
+    signed off or deleted), which checks the organisation. Plain `def` (not `async def`)
     on purpose: the DB call blocks, so FastAPI must run this in its
     threadpool or it freezes the event loop.
     """
     try:
-        owner = requested_owner(req.domain, req.owner_id)
+        owner = folder_owner(req.domain)
     except KeyError:
         raise HTTPException(status_code=422, detail="unknown domain") from None
     logger.info(
@@ -700,21 +700,24 @@ def generate_summary_endpoint(
 
 
 # -------------------------------------------------------------------
-# Summary jobs: one per case of any pack. The core owns the claim, the
+# Summary jobs: one per entity folder of any pack. The core owns the claim, the
 # heartbeat, the refresh and the store, built from where the pack keeps its
 # summaries; the case's pack builds the summary (domains/base.py's
 # CaseSummary). See docs/adr/0018-domain-packs.md.
 # -------------------------------------------------------------------
 @dataclasses.dataclass(frozen=True)
 class SummaryOwner:
-    """Where a pack keeps its cases' summaries, as its CaseSummary says."""
+    """
+    A pack's entity folders (a patient's, a vendor's), whose summaries every
+    pack stores in folder_summaries, keyed by the folder. See
+    docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    """
 
     domain: str
-    table: str  # the summaries' table
-    key: str  # its owner's id column, also the documents' and the log's
-    owners: str  # the owners' table
-    label: str  # in log messages
-    folder: bool = False  # an entity folder of the pack's domain
+    table: str = "folder_summaries"  # the summaries' table
+    key: str = "folder_id"  # its owner's id column, also the documents' and the log's
+    owners: str = "folders"  # the owners' table
+    label: str = "folder summary"  # in log messages
 
     def pack(self):
         """The pack that builds this owner's summary."""
@@ -723,72 +726,31 @@ class SummaryOwner:
     @property
     def only(self) -> str:
         """What else an owner must be, beyond live (an owner row `p`)."""
-        if not self.folder:
-            return ""
         return f" AND p.kind = 'entity' AND p.domain = '{self.domain}'"
 
     def identifiers(self, cur, owner_id: str) -> list[str]:
         """What a failure is masked with (the pack's CaseSummary.identifiers)."""
-        s = self.pack().summary
-        if self.folder:
-            return s.folder_identifiers(cur, owner_id)
-        return s.identifiers(cur, owner_id)
+        return self.pack().summary.identifiers(cur, owner_id)
 
     def load_inputs(self, conn, owner_id: str) -> list:
-        """The owner's documents, as the pack's summary reads them."""
-        s = self.pack().summary
-        if self.folder:
-            return s.load_folder_inputs(conn, owner_id)
-        return s.load_inputs(conn, owner_id)
-
-
-def owner_of(domain: str) -> SummaryOwner:
-    """
-    The old model's summary owner of a pack (a patient, a case); KeyError
-    for an unknown one. It goes when the old model does.
-    """
-    s = domains.get(domain).summary
-    return SummaryOwner(domain, s.table, s.key, s.owners, s.label)
+        """The folder's documents, as the pack's summary reads them."""
+        return self.pack().summary.load_inputs(conn, owner_id)
 
 
 def folder_owner(domain: str) -> SummaryOwner:
     """
-    The summary owner of a pack's entity folders (a patient's, a vendor's):
-    every pack stores them in folder_summaries, keyed by the folder. A pack
-    without a summary has none: KeyError, as for an unknown pack. See
-    docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+    The summary owner of a pack's entity folders. A pack without a summary
+    has none: KeyError, as for an unknown pack.
     """
     if domains.get(domain).summary is None:
         raise KeyError(domain)
-    return SummaryOwner(
-        domain, "folder_summaries", "folder_id", "folders", "folder summary", True
-    )
+    return SummaryOwner(domain)
 
 
 def summary_owners() -> list[SummaryOwner]:
-    """
-    Every summary owner: each pack's folders, then each pack's old-model
-    owner, in the registry's order.
-    """
+    """Every summary owner: each pack's folders, in the registry's order."""
     names = [n for n in domains.names() if domains.get(n).summary is not None]
-    return [folder_owner(n) for n in names] + [owner_of(n) for n in names]
-
-
-def requested_owner(domain: str, owner_id: str) -> SummaryOwner:
-    """
-    The owner a summary request names: an entity folder of the pack's
-    domain when the id is a folder's, else the pack's old-model owner.
-    KeyError for an unknown pack.
-    """
-    owner = folder_owner(domain)
-    conn = get_db_connection()
-    try:
-        with conn.cursor() as cur:
-            cur.execute("SELECT 1 FROM folders WHERE id = %s", (owner_id,))
-            is_folder = cur.fetchone() is not None
-    finally:
-        conn.close()
-    return owner if is_folder else owner_of(domain)
+    return [folder_owner(n) for n in names]
 
 
 # Whether a request may take the summary: no live run holds it, or the run
@@ -869,7 +831,7 @@ WHERE d.id = %s
 def refresh_after_document(job) -> None:
     """
     After a document job (the worker's after_job): rebuild the summary of
-    the document's patient or case, in this thread, if it already has one
+    the document's folder, in this thread, if it already has one
     and no other document of theirs is queued or running. A summary
     someone else is building is left to that run, which builds it once
     more when it ends.

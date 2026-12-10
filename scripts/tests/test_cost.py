@@ -6,7 +6,7 @@ from decimal import Decimal
 
 import pytest
 
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from observability.cost import PRICES, Price, cost_of, estimate_run_cost
 
 CLOUD = Price(date(2026, 1, 1), Decimal("0.30"), Decimal("0.075"), Decimal("2.50"))
@@ -45,13 +45,7 @@ def run_id(db) -> str:
     """A run with calls by a local model, a priced cloud model, a placeholder
     and an unpriced model."""
     with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type,"
-            " storage_path) VALUES (%s, 'a.pdf', 'application/pdf', '/x')"
-            " RETURNING id",
-            (add_patient(db),),
-        )
-        (document,) = cur.fetchone()
+        document = add_document(db, add_patient(db))
         cur.execute(
             "INSERT INTO pipeline_runs (document_id, graph_version)"
             " VALUES (%s, 'v1') RETURNING id",

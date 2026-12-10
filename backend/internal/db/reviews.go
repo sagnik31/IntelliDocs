@@ -34,18 +34,12 @@ const MaxDocumentList = 500
 const flaggedCount = `(SELECT count(*) FROM jsonb_path_query(r.record,
     'lax $.*.provenance.status ? (@ == "low_confidence")'))`
 
-// DocumentEntry is one document in the documents list, with its owner
-// and where it stands. The owner is a patient (the medical pack) or a case
-// of another pack, never both; the other's fields are null. See
-// docs/adr/0018-domain-packs.md.
+// DocumentEntry is one document in the documents list, with its folder
+// and where it stands. See
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 type DocumentEntry struct {
 	DocumentID   string     `json:"document_id"`
 	Domain       string     `json:"domain"` // the pack that reads it
-	PatientID    *string    `json:"patient_id"`
-	PatientName  *string    `json:"patient_name"`
-	PatientMRN   *string    `json:"patient_mrn"`
-	CaseID       *string    `json:"case_id"`
-	CaseName     *string    `json:"case_name"`
 	OriginalName string     `json:"original_name"`
 	DocumentType *string    `json:"document_type"`
 	DocumentDate *string    `json:"document_date"` // as derived (an invoice's date for finance); null when undated
@@ -58,7 +52,7 @@ type DocumentEntry struct {
 	// (as GET /documents/{id} gives it): a reader of a folder's values reads
 	// the first and leaves the copy out.
 	DuplicateOf *string `json:"duplicate_of"`
-	// A document uploaded to no case: the app-made folder it is filed in
+	// The app-made folder it is filed in
 	// (null until filed), and its latest routing decision: who decided
 	// (rule, model or user) and the outcome (a domain, undecided or mixed).
 	// See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
@@ -103,10 +97,8 @@ func needsOf(n string) string {
 
 // DocumentFilter narrows the documents list. Empty fields don't filter.
 type DocumentFilter struct {
-	PatientID string
-	CaseID    string
-	Domain    string // "medical" or one of CaseDomains
-	Status    string
+	Domain string // one of PackDomains, or "other"
+	Status string
 	// Attention keeps the documents that need attention: needs_review,
 	// which wait for a review and a sign-off, and failed, which wait for
 	// Try again. A checks_passed document is done and never needs it.
@@ -135,7 +127,7 @@ type DocumentCursor struct {
 }
 
 // ListDocuments lists the organisation's live documents, newest first,
-// across patients and cases, with the filter's narrowing, a page of at most
+// with the filter's narrowing, a page of at most
 // MaxDocumentList; f.Before gives the next page. See
 // docs/adr/0015-patient-records-on-the-desktop.md (one list of every
 // document) and docs/adr/0011-clinician-review.md (only flagged documents
@@ -147,7 +139,7 @@ func (s *Store) ListDocuments(ctx context.Context, orgID string, f DocumentFilte
 		beforeAt, beforeID = &f.Before.UploadedAt, &f.Before.DocumentID
 	}
 	rows, err := s.pool.Query(ctx, `
-SELECT d.id, COALESCE(o.domain, ''), d.patient_id, p.full_name, p.mrn, d.case_id, c.name, d.original_name,
+SELECT d.id, COALESCE(o.domain, ''), d.original_name,
        r.record -> 'document' ->> 'type',
        CASE WHEN r.document_date_reviewed THEN r.reviewed_document_date::text
             WHEN o.domain = 'finance' THEN r.record -> 'details' -> 'derived' ->> 'invoice_date'
@@ -158,26 +150,22 @@ SELECT d.id, COALESCE(o.domain, ''), d.patient_id, p.full_name, p.mrn, d.case_id
        d.folder_id, f.name, rt.decided_by, rt.outcome, `+duplicateOf+`
 FROM documents d
 JOIN document_owners o ON o.document_id = d.id
-LEFT JOIN patients p ON p.id = d.patient_id
-LEFT JOIN cases c ON c.id = d.case_id
 LEFT JOIN folders f ON f.id = d.folder_id AND f.org_id = $1 AND f.deleted_at IS NULL
 LEFT JOIN insights i ON i.document_id = d.id
 LEFT JOIN document_records r ON r.document_id = d.id`+latestRouteOf+`
-WHERE o.org_id = $1 AND d.deleted_at IS NULL AND o.deleted_at IS NULL
-  AND ($11 = '' OR d.folder_id::text = $11 OR EXISTS (
-       SELECT 1 FROM folder_documents fd WHERE fd.document_id = d.id AND fd.folder_id::text = $11))
-  AND `+needsOf("$12")+`
-  AND ($13 = '' OR strpos(lower(d.original_name), lower($13)) > 0)
-  AND ($3 = '' OR d.patient_id::text = $3)
-  AND ($9 = '' OR d.case_id::text = $9)
-  AND ($10 = '' OR o.domain = $10)
+WHERE o.org_id = $1 AND d.deleted_at IS NULL
+  AND ($9 = '' OR d.folder_id::text = $9 OR EXISTS (
+       SELECT 1 FROM folder_documents fd WHERE fd.document_id = d.id AND fd.folder_id::text = $9))
+  AND `+needsOf("$10")+`
+  AND ($11 = '' OR strpos(lower(d.original_name), lower($11)) > 0)
+  AND ($3 = '' OR o.domain = $3)
   AND ($4 = '' OR COALESCE(i.status, 'not_started') = $4)
   AND (NOT $5 OR i.status IN ('needs_review', 'failed'))
   AND (NOT $6 OR (i.status = 'checks_passed' AND `+openAuditOf+`))
   AND ($7::timestamptz IS NULL OR d.uploaded_at < $7 OR (d.uploaded_at = $7 AND d.id > $8::uuid))
 ORDER BY d.uploaded_at DESC, d.id
-LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, beforeAt, beforeID,
-		f.CaseID, f.Domain, f.FolderID, f.Needs, f.Query)
+LIMIT $2`, orgID, MaxDocumentList, f.Domain, f.Status, f.Attention, f.Audit, beforeAt, beforeID,
+		f.FolderID, f.Needs, f.Query)
 	if err != nil {
 		return nil, err
 	}
@@ -185,8 +173,7 @@ LIMIT $2`, orgID, MaxDocumentList, f.PatientID, f.Status, f.Attention, f.Audit, 
 	out := []DocumentEntry{}
 	for rows.Next() {
 		var e DocumentEntry
-		if err := rows.Scan(&e.DocumentID, &e.Domain, &e.PatientID, &e.PatientName, &e.PatientMRN,
-			&e.CaseID, &e.CaseName, &e.OriginalName,
+		if err := rows.Scan(&e.DocumentID, &e.Domain, &e.OriginalName,
 			&e.DocumentType, &e.DocumentDate, &e.UploadedAt, &e.StatusSince, &e.Status, &e.Flagged,
 			&e.AuditOpen, &e.FolderID, &e.FolderName, &e.RouteDecidedBy, &e.RouteOutcome,
 			&e.DuplicateOf); err != nil {
@@ -208,7 +195,7 @@ SELECT count(*) FILTER (WHERE `+needsOf("'confirm'")+`),
 FROM documents d
 JOIN document_owners o ON o.document_id = d.id
 LEFT JOIN insights i ON i.document_id = d.id`+latestRouteOf+`
-WHERE o.org_id = $1 AND d.deleted_at IS NULL AND o.deleted_at IS NULL`, orgID).Scan(&c.Confirm, &c.Choose, &c.Review)
+WHERE o.org_id = $1 AND d.deleted_at IS NULL`, orgID).Scan(&c.Confirm, &c.Choose, &c.Review)
 	return c, err
 }
 
@@ -452,7 +439,7 @@ FROM audit_samples a
 JOIN document_records r ON r.document_id = a.document_id AND r.run_id = a.run_id
 JOIN documents d ON d.id = a.document_id
 JOIN document_owners p ON p.document_id = d.id
-WHERE a.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
+WHERE a.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
   AND a.completed_at IS NULL`, docID, orgID).Scan(&a.SampledAt, &a.Unreviewed)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -553,7 +540,7 @@ SELECT d.id, i.status, i.updated_at
 FROM insights i
 JOIN documents d ON d.id = i.document_id
 JOIN document_owners p ON p.document_id = d.id
-WHERE p.org_id = $1 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
+WHERE p.org_id = $1 AND d.deleted_at IS NULL
   AND i.status IN ('checks_passed', 'needs_review', 'failed')
   AND i.updated_at > $2
 ORDER BY i.updated_at, d.id

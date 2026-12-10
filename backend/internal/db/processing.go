@@ -39,7 +39,7 @@ type ProcessingRun struct {
 
 // GetProcessing returns the latest run of a live document of the
 // organisation with its steps, or nil when it has never run or is not one
-// (another organisation's, or deleted with its patient or alone). The
+// (another organisation's, or deleted). The
 // organisation is checked in the SQL. See
 // docs/adr/0010-staff-access-and-security.md.
 func (s *Store) GetProcessing(ctx context.Context, orgID, docID string) (*ProcessingRun, error) {
@@ -50,7 +50,7 @@ SELECT v.run_id::text, v.graph_version, v.run_started_at, v.run_ended_at, v.end_
 FROM document_processing_steps v
 JOIN documents d ON d.id = v.document_id
 JOIN document_owners p ON p.document_id = d.id
-WHERE v.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL AND p.deleted_at IS NULL
+WHERE v.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
 ORDER BY v.seq`, docID, orgID)
 	if err != nil {
 		return nil, err

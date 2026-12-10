@@ -20,7 +20,7 @@ import document_jobs as jobs
 import insights_service as service
 import llm
 import reset_db
-from domains.medical.chat import scope as chat_scope
+from chat import scope as chat_scope
 from db_rows import add_patient
 from test_document_jobs import add_document, insight_row, replies_for
 from test_service_jobs import add_processed, add_user, summary_row
@@ -166,28 +166,33 @@ def test_the_patient_summary_runs_as_the_role(db, as_role, model_client):
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     model_client.replies[llm.PRIMARY_MODEL] = ["The latest report flags TSH."]
 
-    claim = service.claim_summary(service.owner_of("medical"), user)
-    service.run_summary(service.owner_of("medical"), user, claim)
+    claim = service.claim_summary(service.folder_owner("medical"), user)
+    service.run_summary(service.folder_owner("medical"), user, claim)
 
     html, status, error = summary_row(db, user)
     assert (status, error) == ("completed", None)
 
 
-def test_the_chat_reads_its_own_organisations_other_patients_as_the_role(db, as_role):
+def test_the_chat_reads_its_own_organisations_folders_as_the_role(db, as_role):
     me = add_patient(db, name="Arjun Menon")
     add_patient(db, name="Kabir Sethi")
     gone = add_patient(db, name="Meera Iyer")
     with db.cursor() as cur:
-        cur.execute("UPDATE patients SET deleted_at = now() WHERE id = %s", (gone,))
+        cur.execute("UPDATE folders SET deleted_at = now() WHERE id = %s", (gone,))
         cur.execute(
             "INSERT INTO organizations (name) VALUES ('Other Hospital') RETURNING id"
         )
         (org,) = cur.fetchone()
         cur.execute(
-            "INSERT INTO patients (org_id, full_name) VALUES (%s, 'Rohan Kulkarni')",
+            "INSERT INTO folders (org_id, kind, domain, name)"
+            " VALUES (%s, 'entity', 'medical', 'Rohan Kulkarni')",
             (org,),
         )
-    assert chat_scope.other_patients(as_role, me) == ("Kabir Sethi",)
+    (own_org,) = db.execute(
+        "SELECT org_id FROM folders WHERE id = %s", (me,)
+    ).fetchone()
+    names = {n for _, _, n in chat_scope._org_names(as_role, str(own_org))}
+    assert names == {"Arjun Menon", "Kabir Sethi"}
 
 
 def test_the_checkpoint_setup_runs_as_the_role(as_role, role):
@@ -206,14 +211,10 @@ def test_the_checkpoint_setup_runs_as_the_role(as_role, role):
         "SELECT * FROM audit_events",
         "SELECT * FROM organizations",
         "UPDATE staff_users SET full_name = 'x'",
-        "SELECT created_by FROM patients",
-        "UPDATE patients SET full_name = 'x'",
-        "INSERT INTO patients (org_id, mrn, full_name)"
-        " SELECT org_id, 'X', 'x' FROM patients LIMIT 1",
         "UPDATE documents SET deleted_at = now()",
         "UPDATE documents SET storage_path = '/elsewhere'",
-        "INSERT INTO documents (patient_id, original_name, content_type, storage_path)"
-        " VALUES (gen_random_uuid(), 'a', 'b', 'c')",
+        "INSERT INTO documents (org_id, original_name, content_type, storage_path)"
+        " SELECT org_id, 'a', 'b', 'c' FROM folders LIMIT 1",
         "DELETE FROM documents",
         "DELETE FROM pipeline_runs",
         "TRUNCATE jobs",
@@ -224,7 +225,8 @@ def test_the_checkpoint_setup_runs_as_the_role(as_role, role):
         "SELECT * FROM audit_samples",
         "UPDATE audit_samples SET completed_at = now()",
         "DELETE FROM audit_samples",
-        "INSERT INTO chat_conversations (patient_id) SELECT id FROM patients LIMIT 1",
+        "INSERT INTO chat_conversations (folder_id, org_id)"
+        " SELECT id, org_id FROM folders LIMIT 1",
         "UPDATE chat_conversations SET deleted_at = now()",
         "INSERT INTO chat_turns (conversation_id, seq, question)"
         " SELECT id, 1, 'x' FROM chat_conversations LIMIT 1",

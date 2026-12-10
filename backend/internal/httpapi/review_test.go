@@ -41,7 +41,7 @@ func newReviewEnv(t *testing.T) *reviewEnv {
 	e.store.insights[doc] = &db.Insight{DocumentID: doc, Status: "needs_review", UpdatedAt: &queued}
 	// The patient's folder has a summary, so a review that changes what it
 	// shows rebuilds it.
-	e.store.ff().summaries[p.ID] = &db.PatientSummary{HTML: strPtr("<p>s</p>"), Status: strPtr("completed")}
+	e.store.ff().summaries[p.ID] = &db.Summary{HTML: strPtr("<p>s</p>"), Status: strPtr("completed")}
 	re := &reviewEnv{testEnv: e, auth: auth, userID: me, doc: doc, patient: p,
 		applied: map[string]any{
 			"record":   json.RawMessage(`{"schema_version": 1, "reviewed": true}`),

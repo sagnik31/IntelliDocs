@@ -80,7 +80,7 @@ def test_the_admin_views_hold_no_content(db, request):
         ]
         cur.execute("SELECT * FROM org_pipeline_runs")
         runs = [dict(zip([c.name for c in cur.description], r)) for r in cur.fetchall()]
-        cur.execute("SELECT full_name, mrn FROM patients")
+        cur.execute("SELECT name, mrn FROM folders WHERE kind = 'entity'")
         identifiers = [v for row in cur.fetchall() for v in row]
     text = json.dumps({"steps": steps, "runs": runs}, default=str)
     columns = {c for row in steps + runs for c in row}

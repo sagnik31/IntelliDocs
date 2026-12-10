@@ -63,7 +63,7 @@ type Store interface {
 
 	// Folder summaries. Every method takes the caller's organisation and
 	// filters on it.
-	GetFolderSummary(ctx context.Context, orgID, folderID string) (*db.PatientSummary, error)
+	GetFolderSummary(ctx context.Context, orgID, folderID string) (*db.Summary, error)
 	FolderStatuses(ctx context.Context, orgID, folderID string) (map[string]string, error)
 
 	// Folders (the new model; docs/adr/0019-intellidocs-routing-filing-and-folders.md).

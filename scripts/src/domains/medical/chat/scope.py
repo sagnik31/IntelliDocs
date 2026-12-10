@@ -20,7 +20,6 @@ from typing import ClassVar
 from dataclasses import dataclass, field
 from datetime import date
 
-from domains.medical.chat.names import others_of
 from domains.medical.record.document import DocumentRecord
 from domains.medical.record.printed import DocumentType
 from domains.medical.chat.values import PatientDocument
@@ -109,37 +108,4 @@ def scope_of(
         left_out=left_out,
         open_document_id=open_document_id.lower() if open_document_id else None,
         other_patients=other_patients,
-    )
-
-
-# The other patients of the patient's own organisation, by the patient's
-# row: the organisation is never taken from the caller.
-OTHER_PATIENTS = """
-SELECT me.full_name AS own, other.full_name AS other
-  FROM patients me
-  LEFT JOIN patients other
-    ON other.org_id = me.org_id AND other.id <> me.id AND other.deleted_at IS NULL
- WHERE me.id = %(patient)s
-"""
-
-
-def other_patients(conn, patient_id: str) -> tuple[str, ...]:
-    """The names the other-patient rule checks for on this patient's page."""
-    with conn.cursor() as cur:
-        cur.execute(OTHER_PATIENTS, {"patient": patient_id})
-        rows = cur.fetchall()
-    if not rows:
-        return ()
-    own = rows[0][0]
-    return others_of(own, [r[1] for r in rows if r[1]])
-
-
-def load_scope(conn, patient_id: str, open_document_id: str | None) -> Scope:
-    from domains.medical.summary.build import load_inputs
-
-    return scope_of(
-        load_inputs(conn, patient_id),
-        patient_id,
-        open_document_id,
-        other_patients(conn, patient_id),
     )

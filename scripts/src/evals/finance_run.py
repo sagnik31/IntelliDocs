@@ -565,7 +565,6 @@ def _clear(db) -> None:
     the next model's run (or a later run in the same database) starts
     empty."""
     with psycopg.connect(db.url, autocommit=True) as conn, conn.transaction():
-        conn.execute("DELETE FROM cases WHERE domain = %s", (PACK,))
         conn.execute(
             "DELETE FROM documents WHERE org_id ="
             " (SELECT org_id FROM staff_users WHERE id = %s)",

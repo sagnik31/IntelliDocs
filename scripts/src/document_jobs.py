@@ -156,7 +156,7 @@ def enqueue(
     """
     Queue a job for the document. Returns what happened: "queued",
     "already_queued", "already_done" (an end state and not a reprocess),
-    or "no_such_document" (none, or deleted, or its patient or case deleted). The
+    or "no_such_document" (none, or deleted). The
     document's row is locked while it is checked and the job inserted, so
     a delete in between waits: a deleted document never gets a job.
     `traceparent`, the request's (already checked), is kept on the job.
@@ -166,9 +166,8 @@ def enqueue(
         with conn.transaction(), conn.cursor() as cur:
             cur.execute(
                 "SELECT d.id, i.status FROM documents d"
-                " JOIN document_owners p ON p.document_id = d.id"
                 " LEFT JOIN insights i ON i.document_id = d.id"
-                " WHERE d.id = %s AND d.deleted_at IS NULL AND p.deleted_at IS NULL"
+                " WHERE d.id = %s AND d.deleted_at IS NULL"
                 " FOR UPDATE OF d",
                 (document_id,),
             )
@@ -477,63 +476,33 @@ class JobClaim:
 
 def document_state(conn, document_id: str) -> dict:
     """
-    The graph's first state for a document: its file, who uploaded it, the
-    domain of what it was uploaded to (which picks the pack that reads it),
-    what that pack's checks expect of its case, and what they need of the
-    case's other documents. Both come from the pack. A deleted document is
-    not processed. See docs/adr/0018-domain-packs.md.
-
-    A document uploaded to no case (it has an organisation and no owner) is
-    routed and filed by the run: see `_new_model_state`.
+    The graph's first state for a document: its file, who uploaded it, and
+    what its run is told. Its domain is named only when a person chose it
+    (the latest routing decision is a person's); otherwise the route step
+    decides it. A "for <entity> X" hint gives what the hinted folder's pack
+    expects, and the document's placement says whether filing may move it.
+    What a pack's checks need of other documents is read for every pack
+    that needs any, from the organisation's live documents of that domain;
+    the route step keeps the one its domain needs. A deleted document is
+    not processed. See docs/adr/0018-domain-packs.md and
+    docs/adr/0019-intellidocs-routing-filing-and-folders.md.
     """
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT d.storage_path, u.full_name, o.domain,"
-            " COALESCE(o.case_id, o.patient_id), d.org_id"
-            " FROM documents d JOIN document_owners o ON o.document_id = d.id"
+            "SELECT d.storage_path, u.full_name FROM documents d"
             " LEFT JOIN staff_users u ON u.id = d.uploaded_by"
-            " WHERE d.id = %s AND d.deleted_at IS NULL AND o.deleted_at IS NULL",
+            " WHERE d.id = %s AND d.deleted_at IS NULL",
             (document_id,),
         )
         row = cur.fetchone()
         if row is None:
             raise LookupError("the document was deleted")
-        path, uploader, domain, owner_id, org_id = row
-        if owner_id is None and org_id is not None:
-            return _new_model_state(cur, document_id, path, uploader)
-        pack = domains.get(domain)
-        expected = pack.case_expectation(cur, owner_id)
-        cur.execute(
-            "SELECT r.record FROM document_records r"
-            " JOIN documents o ON o.id = r.document_id"
-            " WHERE COALESCE(o.case_id, o.patient_id) = %s AND o.id <> %s"
-            " AND o.deleted_at IS NULL"
-            " ORDER BY o.uploaded_at, o.id",
-            (owner_id, document_id),
-        )
-        records = [r[0] for r in cur.fetchall()]
-    return initial_state(
-        document_id,
-        file_path=path,
-        uploaded_by=uploader,
-        expected_patient=expected,
-        domain=domain,
-        case_peers=pack.case_peers(records),
-    )
+        path, uploader = row
+        return _first_state(cur, document_id, path, uploader)
 
 
-def _new_model_state(cur, document_id: str, path: str, uploader) -> dict:
-    """
-    The first state of a document uploaded to no case. Its domain is named
-    only when a person chose it (the latest routing decision is a person's);
-    otherwise the route step decides it. A "for <entity> X" hint gives what
-    the hinted folder's pack expects (the same expectation a case gives), and
-    the document's placement says whether filing may move it. What a pack's
-    checks need of other documents is read for every pack that needs any,
-    from the organisation's live documents of that domain; the route step
-    keeps the one its domain needs.
-    See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
-    """
+def _first_state(cur, document_id: str, path: str, uploader) -> dict:
+    """document_state() once the document is known to be live."""
     cur.execute(
         "SELECT d.org_id, d.domain, d.folder_id, d.hint_folder_id, d.placed,"
         " f.domain,"
@@ -594,10 +563,9 @@ def _new_model_state(cur, document_id: str, path: str, uploader) -> dict:
 
 def expectation(cur, document_id: str):
     """
-    What the pack's checks expect of a document uploaded to no case: a
-    person's placement (a move by hand, or a hint applied) its folder's
+    What the pack's checks expect of a document: a person's placement (a move by hand, or a hint applied) its folder's
     details, a hint not yet applied the hinted folder's, and nothing for a
-    document filed by its printed name. A document moved into a case's
+    document filed by its printed name. A document moved into a patient's
     folder is so checked against that folder's details, as one uploaded
     "for" it is.
     See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
@@ -626,7 +594,7 @@ def expectation(cur, document_id: str):
 
 def placement(*, placed: bool, folder_id, hint_folder_id) -> str | None:
     """
-    Where a person's placement of a document uploaded to no case came from
+    Where a person's placement of a document came from
     (pipeline/filing.PLACEMENTS), or None to file it by its printed name: a
     hint not yet applied, or applied, is the hint; any other placed folder
     was a move by hand.
@@ -833,8 +801,7 @@ def enqueue_recheck(
 @dataclass(frozen=True)
 class _Target:
     document_id: str
-    org_id: str | None
-    owner_id: str | None
+    org_id: str
     domain: str | None
     deleted: bool
     placed: bool
@@ -842,65 +809,43 @@ class _Target:
 
 def _target(cur, document_id: str) -> _Target | None:
     cur.execute(
-        "SELECT o.org_id, COALESCE(o.case_id, o.patient_id), o.domain,"
-        " d.deleted_at IS NOT NULL OR o.deleted_at IS NOT NULL, d.placed"
-        " FROM documents d JOIN document_owners o ON o.document_id = d.id"
-        " WHERE d.id = %s",
+        "SELECT d.org_id, d.domain, d.deleted_at IS NOT NULL, d.placed"
+        " FROM documents d WHERE d.id = %s",
         (document_id,),
     )
     row = cur.fetchone()
     if row is None:
         return None
-    org, owner, domain, deleted, placed = row
-    return _Target(
-        str(document_id), org and str(org), owner and str(owner), domain, deleted,
-        bool(placed),
-    )  # fmt: skip
+    org, domain, deleted, placed = row
+    return _Target(str(document_id), str(org), domain, deleted, bool(placed))
 
 
 def _scope(cur, t: _Target) -> list[tuple[str, dict]]:
     """
     The live documents whose records a context check of `t`'s pack reads
-    beside `t`'s: the case's for a document of the old model, the
-    organisation's of its domain otherwise. (id, record), oldest first.
+    beside `t`'s: the organisation's of its domain. (id, record), oldest
+    first.
     """
-    if t.owner_id is not None:
-        where, arg = "COALESCE(o.case_id, o.patient_id) = %s", t.owner_id
-    else:
-        where, arg = (
-            "o.org_id = %s AND o.case_id IS NULL AND o.patient_id IS NULL",
-            t.org_id,
-        )
     cur.execute(
         "SELECT d.id, r.record FROM documents d"
-        " JOIN document_owners o ON o.document_id = d.id"
         " JOIN document_records r ON r.document_id = d.id"
-        f" WHERE {where} AND o.domain = %s"
-        " AND d.deleted_at IS NULL AND o.deleted_at IS NULL"
+        " WHERE d.org_id = %s AND d.domain = %s AND d.deleted_at IS NULL"
         " ORDER BY d.uploaded_at, d.id",
-        (arg, t.domain),
+        (t.org_id, t.domain),
     )
     return [(str(i), rec) for i, rec in cur.fetchall()]
-
-
-def _expected(cur, pack, t: _Target):
-    if t.owner_id is not None:
-        return pack.case_expectation(cur, t.owner_id)
-    return expectation(cur, t.document_id)
 
 
 def _refile(cur, conn, pack, t: _Target, record) -> bool | None:
     """
     File a corrected document again by its corrected printed name, unless a
-    person placed it or it belongs to a case. Returns whether it now sits in
+    person placed it. Returns whether it now sits in
     Unassigned, or None when filing wasn't decided again. A changed folder
     is written to the trail as a rule's decision made after a correction.
     """
     from observability.decisions import record_decision
     from pipeline import store
 
-    if t.owner_id is not None:
-        return None
     filed = recheck.refiling(pack, record, domain=t.domain, placed=t.placed)
     if filed is None:
         return None
@@ -943,7 +888,7 @@ def _recheck_one(conn, job: Job, worker: str, t: _Target, scope, *, refile: bool
         if context is not None and context.by_peers:
             peers = pack.case_peers([r for i, r in scope if i != t.document_id])
         done = recheck.recheck(
-            pack, data, status=status, expected=_expected(cur, pack, t),
+            pack, data, status=status, expected=expectation(cur, t.document_id),
             peers=peers, unfiled=unfiled,
         )  # fmt: skip
         if not done.changed:

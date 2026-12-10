@@ -91,8 +91,7 @@ func (f *fakeStore) AskChat(_ context.Context, orgID string, owner db.ChatOwner,
 			return nil, "", nil
 		}
 		user := userID
-		c = &fakeChat{conv: db.ChatConversation{ID: f.newID(), PatientID: owner.PatientID, CaseID: owner.CaseID,
-			FolderID: owner.FolderID, DocumentID: documentID, StartedBy: &user, CreatedAt: now, UpdatedAt: now}}
+		c = &fakeChat{conv: db.ChatConversation{ID: f.newID(), FolderID: owner.FolderID, DocumentID: documentID, StartedBy: &user, CreatedAt: now, UpdatedAt: now}}
 		f.chats[c.conv.ID] = c
 	} else {
 		c = f.chatIn(orgID, *conversationID)

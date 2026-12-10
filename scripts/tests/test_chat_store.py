@@ -35,8 +35,9 @@ def ask(db, patient, question="What was the haemoglobin?", seq=1, conversation=N
     if conversation is None:
         (conversation,) = one(
             db,
-            "INSERT INTO chat_conversations (patient_id, started_by)"
-            " SELECT id, created_by FROM patients WHERE id = %s RETURNING id::text",
+            "INSERT INTO chat_conversations (folder_id, org_id, started_by)"
+            " SELECT id, org_id, created_by FROM folders WHERE id = %s"
+            " RETURNING id::text",
             (patient,),
         )
     (turn,) = one(
@@ -112,6 +113,7 @@ def test_a_question_ended_elsewhere_keeps_its_end_and_its_calls(
     db, connect, model_client
 ):
     patient = add_user(db)
+    add_processed(db, patient, "d01", "2025-06-01 10:00+05:30")
     _, turn = ask(db, patient)
 
     def chat(messages, **kw):
@@ -128,12 +130,12 @@ def test_a_question_ended_elsewhere_keeps_its_end_and_its_calls(
     assert turn_row(db, turn)[0] == "timed_out"
 
 
-def test_a_deleted_patients_question_is_not_claimed(db, connect, model_client):
+def test_a_deleted_folders_question_is_not_claimed(db, connect, model_client):
     patient = add_user(db)
     _, turn = ask(db, patient)
     one(
         db,
-        "UPDATE patients SET deleted_at = now() WHERE id = %s RETURNING id",
+        "UPDATE folders SET deleted_at = now() WHERE id = %s RETURNING id",
         (patient,),
     )
     assert store.run_turn(turn, connect) is None
@@ -142,6 +144,7 @@ def test_a_deleted_patients_question_is_not_claimed(db, connect, model_client):
 
 def test_a_cancel_mid_answer_ends_it_cancelled(db, connect, model_client):
     patient = add_user(db)
+    add_processed(db, patient, "d01", "2025-06-01 10:00+05:30")
     _, turn = ask(db, patient)
 
     def chat(messages, **kw):
@@ -183,6 +186,7 @@ def test_a_cancel_asked_before_the_outcome_is_written_wins(db, connect):
 
 def test_earlier_questions_of_the_conversation_are_context(db, connect, model_client):
     patient = add_user(db)
+    add_processed(db, patient, "d01", "2025-06-01 10:00+05:30")
     conversation, first = ask(db, patient, "first?")
     model_client.replies[PRIMARY] = [REFUSAL, REFUSAL]
     store.run_turn(first, connect)
@@ -206,6 +210,7 @@ def test_the_route_answers_the_question_it_is_given_by_id(
     monkeypatch.setattr(service, "INTERNAL_API_TOKEN", TOKEN)
     client = TestClient(service.app)
     patient = add_user(db)
+    add_processed(db, patient, "d01", "2025-06-01 10:00+05:30")
     _, turn = ask(db, patient)
     model_client.replies[PRIMARY] = [REFUSAL]
     headers = {"X-Internal-Token": TOKEN}

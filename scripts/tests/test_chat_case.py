@@ -33,7 +33,7 @@ def conversation(status="answered", answer=None):
     cite = f"document:{DB_DOC}#p1:12"
     return {
         "id": CONV,
-        "patient_id": PATIENT_ID,
+        "folder_id": PATIENT_ID,
         "turns": [
             {
                 "seq": 1,
@@ -137,10 +137,10 @@ def fake_api(environment: str):
             return httpx.Response(200, json={"environment": environment})
         if path == f"/chat/{CONV}":
             return httpx.Response(200, json=conversation())
-        if path == f"/patients/{PATIENT_ID}":
+        if path == f"/folders/{PATIENT_ID}":
             return httpx.Response(200, json=PATIENT)
-        if path == f"/patients/{PATIENT_ID}/documents":
-            return httpx.Response(200, json=DOCS)
+        if path == f"/folders/{PATIENT_ID}/documents":
+            return httpx.Response(200, json={"documents": DOCS})
         return httpx.Response(404)
 
     client = ApiClient(

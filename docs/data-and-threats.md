@@ -4,23 +4,21 @@ This page maps every place a document's content enters, is stored and is deleted
 
 ## Where content enters
 
-1. **Upload** (Go backend, `POST /patients/{id}/documents`). The file is written under `UPLOADS_DIR` with a random name, and a `documents` row records its path, its original name and its SHA-256. The path and the hash are never sent to clients. On Linux and macOS the directory is mode 0700 and each file 0600 (a wider directory left by an earlier version is narrowed at start), so the API and the AI service must run as the same account; on Windows the user profile's permissions do this.
+1. **Upload** (Go backend, `POST /documents`). The file is written under `UPLOADS_DIR` with a random name, and a `documents` row records its path, its original name and its SHA-256. The path and the hash are never sent to clients. On Linux and macOS the directory is mode 0700 and each file 0600 (a wider directory left by an earlier version is narrowed at start), so the API and the AI service must run as the same account; on Windows the user profile's permissions do this.
 2. **Processing** (AI service, a document job). Pages are rendered in memory and sent to the configured models with the prompts: local Ollama models by default, when nothing leaves the machine. A model configured off this machine is sent a document only when it is known to be synthetic, and the service won't start with one outside a declared synthetic development deployment (see [0005](adr/0005-local-models-with-fallback.md)).
 
 ## Where content is stored
 
 | Place | What it holds | Deleted |
 |---|---|---|
-| `UPLOADS_DIR` | the uploaded file | kept when its document is deleted in the app; with the patient's records when they are purged |
-| `patients` | the patient's MRN, name, date of birth or age, and sex | hidden on delete in the app, with their documents (soft delete); purged with the patient: the documents and everything below go too (cascade) |
-| `documents` | name, path, hash, the latest transcription (`extracted_markdown`) | hidden on delete in the app (soft delete); purged with its patient |
+| `UPLOADS_DIR` | the uploaded file | kept when its document is deleted in the app; with the document when it is purged |
+| `documents` | name, path, hash, the latest transcription (`extracted_markdown`) | hidden on delete in the app (soft delete); a document is its organisation's, filed in at most one folder |
 | `folders`, `folder_names`, `folder_documents` | the new model of whose a document is ([0019](adr/0019-intellidocs-routing-filing-and-folders.md)): an entity folder's name and a patient's or vendor's details (MRN, date of birth or age, sex; GSTIN), the names it files documents by and their match keys, a custom folder's name and its members | a folder hidden on delete in the app (soft delete); its names and members with it (cascade) |
 | `pipeline_steps` | each step's input, output, findings and error (transcriptions, parses, the record) | with its document (cascade) |
 | `document_records` | the structured record | with its document (cascade) |
 | `insights` | the rendered document page | with its document (cascade) |
 | `folder_summaries` | a patient's or vendor's folder summary page | cleared at once when one of its documents is deleted or moved into or out of the folder, then rebuilt; cleared for good when the folder is deleted; with its folder |
-| `patient_summaries` | the patient summary page | cleared at once when a document is deleted, then rebuilt from the remaining ones; cleared and never rebuilt when its patient is deleted; with its patient |
-| `chat_conversations`, `chat_turns` | conversations about one patient, or one case of another pack (a folder of invoices): each question, its checked answer, the citations code built and the progress line ([0017](adr/0017-questions-on-a-patients-records.md), [0018](adr/0018-domain-packs.md)) | a conversation hidden on delete in the app (soft delete), and all of a patient's or a case's when it is deleted; purged with the patient or case (cascade); not in the patient's export |
+| `chat_conversations`, `chat_turns` | conversations about one folder or about documents picked by hand: each question, its checked answer, the citations code built and the progress line ([0017](adr/0017-questions-on-a-patients-records.md), [0019](adr/0019-intellidocs-routing-filing-and-folders.md)) | a conversation hidden on delete in the app (soft delete), and all of a folder's when it is deleted; purged with the folder (cascade); not in a folder's export |
 | `chat_model_calls` | every model call a question made, in full: the messages sent, the reply and its tool calls, options, tokens and timings | with its question (cascade) |
 | `decisions` | every routing and filing decision about a document: its outcome, who made it (a rule, a model or a person), and evidence of rule names, scores, margins, model tags and digests, the hash of a name's match key and page-and-line citations; never a value or a name ([0019](adr/0019-intellidocs-routing-filing-and-folders.md)) | append-only; with its document (cascade) |
 | `langgraph` schema | checkpoints of the graph's state while a run is open | when the run ends, and when its document is deleted ([0008](adr/0008-patient-data-protection.md)) |

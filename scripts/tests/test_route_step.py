@@ -18,7 +18,7 @@ import domains
 import llm
 from dataset.build import DATASET_DIR
 from dataset_records import DOCS, expected_patient, key, parse_of
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from observability import versions
 from observability.decisions import MIXED, Evidence
 from pipeline import graph as pipeline_graph
@@ -50,14 +50,7 @@ def document(db):
     """A documents row and the state that runs it, routed or with its domain."""
 
     def make(path: Path, *, domain: str, expected=None) -> dict:
-        with db.cursor() as cur:
-            cur.execute(
-                "INSERT INTO documents (patient_id, original_name, content_type,"
-                " storage_path) VALUES (%s, 'a', 'application/pdf', '/x')"
-                " RETURNING id",
-                (add_patient(db),),
-            )
-            document_id = str(cur.fetchone()[0])
+        document_id = add_document(db, add_patient(db))
         return initial_state(
             document_id,
             file_path=str(path),

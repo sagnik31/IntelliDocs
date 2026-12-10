@@ -11,7 +11,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -177,14 +176,12 @@ func mustUser(t *testing.T, s *Store, email string) *User {
 	return u
 }
 
-// mustPatient creates a patient in the organisation, created by the account.
-func mustPatient(t *testing.T, s *Store, orgID, createdBy, mrn string) *Patient {
+// mustPatient creates a patient's folder (a medical entity folder) in the
+// organisation, created by the account.
+func mustPatient(t *testing.T, s *Store, orgID, createdBy, mrn string) *Folder {
 	t.Helper()
-	p, err := s.CreatePatient(context.Background(), orgID, createdBy, PatientFields{MRN: mrn, FullName: "Patient " + mrn}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return p
+	return mustFolder(t, s, orgID, createdBy, NewFolder{Kind: FolderEntity, Domain: "medical",
+		Name: "Patient " + mrn, Details: FolderDetails{MRN: &mrn}})
 }
 
 // mustOtherOrg returns a second organisation with a clinician in it.
@@ -203,16 +200,49 @@ func mustOtherOrg(t *testing.T, s *Store) (orgID string, clinician *User) {
 	return o.ID, u
 }
 
-func mustDocument(t *testing.T, s *Store, p *Patient, uploader *User, path string) *Document {
+// mustDocument uploads a document to the folder's organisation, routed to
+// the medical pack and filed into the folder.
+func mustDocument(t *testing.T, s *Store, p *Folder, uploader *User, path string) *Document {
 	t.Helper()
-	d, err := s.CreateDocument(context.Background(), p.OrgID, NewDocument{
-		PatientID: p.ID, UploadedBy: uploader.ID, OriginalName: "report.pdf",
+	ctx := context.Background()
+	d, err := s.CreateDocument(ctx, p.OrgID, NewDocument{
+		UploadedBy: uploader.ID, OriginalName: "report.pdf",
 		ContentType: "application/pdf", StoragePath: path, SHA256: fileHash(path),
 	}, nil)
 	if err != nil || d == nil {
 		t.Fatalf("CreateDocument = %+v, %v", d, err)
 	}
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET domain = 'medical', folder_id = $2 WHERE id = $1`,
+		d.ID, p.ID); err != nil {
+		t.Fatal(err)
+	}
+	if d, err = s.GetDocument(ctx, p.OrgID, d.ID); err != nil || d == nil {
+		t.Fatalf("GetDocument = %+v, %v", d, err)
+	}
 	return d
+}
+
+// mustInvoice uploads a document to the account's organisation, routed to
+// the finance pack and filed into a vendor's folder of that name.
+func mustInvoice(t *testing.T, s *Store, me *User, vendor, path string) *Document {
+	t.Helper()
+	f := mustFolder(t, s, me.OrgID, me.ID, NewFolder{Kind: FolderEntity, Domain: "finance", Name: vendor})
+	d := mustDocument(t, s, f, me, path)
+	if _, err := s.pool.Exec(context.Background(), `UPDATE documents SET domain = 'finance' WHERE id = $1`, d.ID); err != nil {
+		t.Fatal(err)
+	}
+	d.Domain = "finance"
+	return d
+}
+
+// folderOfDocument is the folder a document is filed in.
+func folderOfDocument(t *testing.T, s *Store, d *Document) *Folder {
+	t.Helper()
+	f, err := s.GetFolder(context.Background(), d.OrgID, *d.FolderID)
+	if err != nil || f == nil {
+		t.Fatalf("GetFolder = %+v, %v", f, err)
+	}
+	return f
 }
 
 // fileHash stands in for a file's SHA-256: a distinct one per path.
@@ -221,12 +251,12 @@ func fileHash(path string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// docOrg is the organisation of a document's patient.
+// docOrg is a document's organisation.
 func docOrg(t *testing.T, s *Store, docID string) string {
 	t.Helper()
 	var org string
 	if err := s.pool.QueryRow(context.Background(), `
-SELECT p.org_id FROM documents d JOIN patients p ON p.id = d.patient_id WHERE d.id = $1`, docID).Scan(&org); err != nil {
+SELECT org_id FROM documents WHERE id = $1`, docID).Scan(&org); err != nil {
 		t.Fatal(err)
 	}
 	return org
@@ -241,200 +271,6 @@ INSERT INTO insights (document_id, status, error_message) VALUES ($1, $2, $3)`, 
 	}
 }
 
-// ----- Patients -----
-
-func TestCreateAndUpdatePatient(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	me := mustUser(t, s, "me@hospital.test")
-	age := 54
-	p, err := s.CreatePatient(ctx, me.OrgID, me.ID, PatientFields{
-		MRN: "SH-1", FullName: "Meera Iyer", DateOfBirth: strPtr("1967-04-12"), Sex: strPtr("F"),
-	}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if p.ID == "" || p.OrgID != me.OrgID || p.MRN == nil || *p.MRN != "SH-1" || p.DateOfBirth == nil || *p.DateOfBirth != "1967-04-12" ||
-		p.Sex == nil || *p.Sex != "F" || p.AgeYears != nil || p.CreatedBy == nil || *p.CreatedBy != me.ID {
-		t.Errorf("patient = %+v", p)
-	}
-
-	if _, err := s.CreatePatient(ctx, me.OrgID, me.ID, PatientFields{MRN: "SH-1", FullName: "Someone"}, nil); err != ErrMRNTaken {
-		t.Errorf("same MRN again: err = %v, want ErrMRNTaken", err)
-	}
-	// Another organisation may use the same MRN.
-	otherOrg, them := mustOtherOrg(t, s)
-	if _, err := s.CreatePatient(ctx, otherOrg, them.ID, PatientFields{MRN: "SH-1", FullName: "Someone"}, nil); err != nil {
-		t.Errorf("same MRN in another organisation: %v", err)
-	}
-
-	up, err := s.UpdatePatient(ctx, me.OrgID, p.ID, p.UpdatedAt, PatientFields{MRN: "SH-1", FullName: "Meera R Iyer", AgeYears: &age}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if up.FullName != "Meera R Iyer" || up.DateOfBirth != nil || up.AgeYears == nil || *up.AgeYears != 54 || !up.UpdatedAt.After(p.UpdatedAt) {
-		t.Errorf("updated = %+v", up)
-	}
-	if got, err := s.UpdatePatient(ctx, otherOrg, p.ID, p.UpdatedAt, PatientFields{MRN: "X", FullName: "X"}, nil); err != nil || got != nil {
-		t.Errorf("update from another organisation = %+v, %v; want nil, nil", got, err)
-	}
-}
-
-func TestAPatientIsUpdatedOnlyAsItWasRead(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	me := mustUser(t, s, "a@hospital.test")
-	p, err := s.CreatePatient(ctx, me.OrgID, me.ID, PatientFields{MRN: "SYN-123", FullName: "A"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.UpdatePatient(ctx, me.OrgID, p.ID, p.UpdatedAt, PatientFields{MRN: "SYN-124", FullName: "A"}, nil); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.UpdatePatient(ctx, me.OrgID, p.ID, p.UpdatedAt, PatientFields{MRN: "SYN-123", FullName: "B"}, nil); !errors.Is(err, ErrPatientChanged) {
-		t.Errorf("an update from the older read: %v, want ErrPatientChanged", err)
-	}
-	if got, _ := s.GetPatient(ctx, me.OrgID, p.ID); got.MRN == nil || *got.MRN != "SYN-124" || got.FullName != "A" {
-		t.Errorf("patient = %+v", got)
-	}
-}
-
-func TestAnMRNThatDiffersOnlyInCaseOrSpacingIsTaken(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	me := mustUser(t, s, "a@hospital.test")
-	for _, mrn := range []string{"SYN-123", "SYN-124"} {
-		if _, err := s.CreatePatient(ctx, me.OrgID, me.ID, PatientFields{MRN: mrn, FullName: "A"}, nil); err != nil {
-			t.Fatal(err)
-		}
-	}
-	for _, mrn := range []string{"syn-123", "SYN -123", "Syn - 123"} {
-		if _, err := s.CreatePatient(ctx, me.OrgID, me.ID, PatientFields{MRN: mrn, FullName: "B"}, nil); !errors.Is(err, ErrMRNTaken) {
-			t.Errorf("%q: %v, want ErrMRNTaken", mrn, err)
-		}
-	}
-}
-
-func TestPatientDetailsAreChecked(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	me := mustUser(t, s, "me@hospital.test")
-	age := 30
-	bad := []PatientFields{
-		{MRN: " SH-2", FullName: "Padded MRN"},
-		{MRN: "SH-3", FullName: ""},
-		{MRN: "SH-4", FullName: "Both", DateOfBirth: strPtr("1990-01-01"), AgeYears: &age},
-		{MRN: "SH-5", FullName: "Bad sex", Sex: strPtr("female")},
-	}
-	for _, f := range bad {
-		if _, err := s.CreatePatient(ctx, me.OrgID, me.ID, f, nil); err == nil {
-			t.Errorf("accepted %+v", f)
-		}
-	}
-}
-
-func TestGetAndListPatientsStayInTheOrganisation(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	me := mustUser(t, s, "me@hospital.test")
-	meera, err := s.CreatePatient(ctx, me.OrgID, me.ID, PatientFields{MRN: "SH-100231", FullName: "Meera Iyer"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	rohan, err := s.CreatePatient(ctx, me.OrgID, me.ID, PatientFields{MRN: "SH-100232", FullName: "Rohan Kulkarni"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	otherOrg, them := mustOtherOrg(t, s)
-	theirs := mustPatient(t, s, otherOrg, them.ID, "OT-1")
-
-	if got, err := s.GetPatient(ctx, me.OrgID, meera.ID); err != nil || got == nil || got.ID != meera.ID {
-		t.Errorf("GetPatient = %+v, %v", got, err)
-	}
-	if got, err := s.GetPatient(ctx, me.OrgID, theirs.ID); err != nil || got != nil {
-		t.Errorf("another organisation's patient = %+v, %v; want nil, nil", got, err)
-	}
-
-	cases := map[string][]string{
-		"":          {meera.ID, rohan.ID}, // by name
-		"rohan":     {rohan.ID},
-		"KULK":      {rohan.ID},
-		"sh-100231": {meera.ID},
-		"100231":    {}, // the MRN matches from its start only
-		"OT-1":      {},
-		"%":         {},
-	}
-	for q, want := range cases {
-		got, err := s.ListPatients(ctx, me.OrgID, q)
-		if err != nil {
-			t.Fatal(err)
-		}
-		gotIDs := []string{}
-		for _, p := range got {
-			gotIDs = append(gotIDs, p.ID)
-		}
-		if fmt.Sprint(gotIDs) != fmt.Sprint(want) {
-			t.Errorf("ListPatients(%q) = %v, want %v", q, gotIDs, want)
-		}
-	}
-}
-
-func TestGetPatientSummaryOfANewPatientIsEmpty(t *testing.T) {
-	s := store(t)
-	me := mustUser(t, s, "me@hospital.test")
-	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
-
-	sum, err := s.GetPatientSummary(context.Background(), me.OrgID, p.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if sum.HTML != nil || sum.Status != nil || sum.Error != nil || sum.UpdatedAt != nil {
-		t.Errorf("summary = %+v, want all empty", sum)
-	}
-	_, err = s.pool.Exec(context.Background(),
-		`INSERT INTO patient_summaries (patient_id, html, status) VALUES ($1, '<p>s</p>', 'completed')`, p.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sum, err = s.GetPatientSummary(context.Background(), me.OrgID, p.ID)
-	if err != nil || sum.HTML == nil || *sum.HTML != "<p>s</p>" || sum.Status == nil || *sum.Status != "completed" {
-		t.Errorf("summary = %+v, %v", sum, err)
-	}
-}
-
-// A case's summary is the organisation's live case's only; deleting the
-// case clears it (db/schema.sql's trigger).
-func TestGetCaseSummaryIsScopedAndClearedWithTheCase(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	me := mustUser(t, s, "me@hospital.test")
-	c, err := s.CreateCase(ctx, me.OrgID, me.ID, "finance", "Home", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if sum, err := s.GetCaseSummary(ctx, me.OrgID, c.ID); err != nil || sum.Status != nil {
-		t.Fatalf("new case: %+v, %v", sum, err)
-	}
-	if _, err := s.pool.Exec(ctx,
-		`INSERT INTO case_summaries (case_id, html, status) VALUES ($1, '<p>s</p>', 'completed')`, c.ID); err != nil {
-		t.Fatal(err)
-	}
-	sum, err := s.GetCaseSummary(ctx, me.OrgID, c.ID)
-	if err != nil || sum.HTML == nil || *sum.HTML != "<p>s</p>" {
-		t.Fatalf("summary = %+v, %v", sum, err)
-	}
-	if sum, _ := s.GetCaseSummary(ctx, "00000000-0000-4000-8000-000000000000", c.ID); sum.HTML != nil {
-		t.Error("another organisation reads the summary")
-	}
-	if _, _, err := s.SoftDeleteCase(ctx, me.OrgID, c.ID, me.ID, time.Now(), nil); err != nil {
-		t.Fatal(err)
-	}
-	var html *string
-	if err := s.pool.QueryRow(ctx, `SELECT html FROM case_summaries WHERE case_id = $1`, c.ID).Scan(&html); err != nil || html != nil {
-		t.Errorf("after the delete: %v, %v", html, err)
-	}
-}
-
 // ----- Documents -----
 
 func TestCreateDocument(t *testing.T) {
@@ -444,7 +280,7 @@ func TestCreateDocument(t *testing.T) {
 
 	d := mustDocument(t, s, p, me, `D:\uploads\abc.pdf`)
 
-	if d.ID == "" || d.PatientID != p.ID || d.UploadedBy == nil || *d.UploadedBy != me.ID ||
+	if d.ID == "" || d.FolderID == nil || *d.FolderID != p.ID || d.OrgID != me.OrgID || d.UploadedBy == nil || *d.UploadedBy != me.ID ||
 		d.UploadedByName == nil || *d.UploadedByName != me.FullName || d.StoragePath != `D:\uploads\abc.pdf` {
 		t.Errorf("document = %+v", d)
 	}
@@ -453,35 +289,14 @@ func TestCreateDocument(t *testing.T) {
 	}
 }
 
-func TestCreateDocumentRefusesAnotherOrganisationsPatient(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	me := mustUser(t, s, "me@hospital.test")
-	otherOrg, them := mustOtherOrg(t, s)
-	theirs := mustPatient(t, s, otherOrg, them.ID, "OT-1")
-
-	d, err := s.CreateDocument(ctx, me.OrgID, NewDocument{
-		PatientID: theirs.ID, UploadedBy: me.ID, OriginalName: "a.pdf", ContentType: "application/pdf",
-		StoragePath: "a.pdf", SHA256: fileHash("a.pdf"),
-	}, nil)
-	if err != nil || d != nil {
-		t.Errorf("upload to another organisation's patient = %+v, %v; want nil, nil", d, err)
-	}
-	var n int
-	_ = s.pool.QueryRow(ctx, "SELECT count(*) FROM documents").Scan(&n)
-	if n != 0 {
-		t.Errorf("%d documents stored", n)
-	}
-}
-
-func TestListPatientDocuments(t *testing.T) {
+func TestListFolderDocuments(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
 	me := mustUser(t, s, "me@hospital.test")
 	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
 	other := mustPatient(t, s, me.OrgID, me.ID, "SH-2")
 
-	empty, err := s.ListPatientDocuments(ctx, me.OrgID, p.ID)
+	empty, err := s.ListFolderDocumentsForExport(ctx, me.OrgID, p.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -495,32 +310,31 @@ func TestListPatientDocuments(t *testing.T) {
 	_, _ = s.pool.Exec(ctx, "UPDATE documents SET uploaded_at = NOW() - interval '1 day' WHERE id = $1", older.ID)
 	setInsight(t, s, older.ID, "verified", nil)
 
-	docs, err := s.ListPatientDocuments(ctx, me.OrgID, p.ID)
+	docs, err := s.ListFolderDocumentsForExport(ctx, me.OrgID, p.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(docs) != 2 || docs[0].ID != newer.ID || docs[1].ID != older.ID {
-		t.Fatalf("listed %v, want newest first and only this patient's", ids(docs))
+		t.Fatalf("listed %v, want newest first and only this folder's", ids(docs))
 	}
 	if docs[0].InsightStatus != "not_started" || docs[1].InsightStatus != "verified" {
 		t.Errorf("insight statuses = %q, %q", docs[0].InsightStatus, docs[1].InsightStatus)
 	}
 	otherOrg, _ := mustOtherOrg(t, s)
-	if docs, err := s.ListPatientDocuments(ctx, otherOrg, p.ID); err != nil || len(docs) != 0 {
+	if docs, err := s.ListFolderDocumentsForExport(ctx, otherOrg, p.ID); err != nil || len(docs) != 0 {
 		t.Errorf("listed from another organisation: %v, %v", ids(docs), err)
 	}
 }
 
-func TestAnExactCopyIsFlaggedForTheSamePatientOnly(t *testing.T) {
+func TestAnExactCopyIsFlaggedInTheSameOrganisationOnly(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
 	me := mustUser(t, s, "me@hospital.test")
-	mine := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
-	other := mustPatient(t, s, me.OrgID, me.ID, "SH-2")
+	otherOrg, them := mustOtherOrg(t, s)
 	file := fileHash("the same file")
-	create := func(p *Patient, path string) *Document {
-		d, err := s.CreateDocument(ctx, me.OrgID, NewDocument{
-			PatientID: p.ID, UploadedBy: me.ID, OriginalName: "report.pdf",
+	create := func(org, by, path string) *Document {
+		d, err := s.CreateDocument(ctx, org, NewDocument{
+			UploadedBy: by, OriginalName: "report.pdf",
 			ContentType: "application/pdf", StoragePath: path, SHA256: file,
 		}, nil)
 		if err != nil {
@@ -529,44 +343,29 @@ func TestAnExactCopyIsFlaggedForTheSamePatientOnly(t *testing.T) {
 		return d
 	}
 
-	first := create(mine, "a.pdf")
+	first := create(me.OrgID, me.ID, "a.pdf")
 	if first.DuplicateOf != nil || first.SHA256 != file {
 		t.Fatalf("first upload = %+v, want no duplicate and its hash", first)
 	}
-	copy1 := create(mine, "b.pdf")
-	copy2 := create(mine, "c.pdf")
-	theirs := create(other, "d.pdf")
+	copy1 := create(me.OrgID, me.ID, "b.pdf")
+	copy2 := create(me.OrgID, me.ID, "c.pdf")
+	theirs := create(otherOrg, them.ID, "d.pdf")
 	for _, d := range []*Document{copy1, copy2} {
 		if d.DuplicateOf == nil || *d.DuplicateOf != first.ID {
 			t.Errorf("copy %s duplicate_of = %v, want %s", d.ID, d.DuplicateOf, first.ID)
 		}
 	}
 	if theirs.DuplicateOf != nil {
-		t.Errorf("another patient's copy is flagged: %v", *theirs.DuplicateOf)
-	}
-
-	docs, err := s.ListPatientDocuments(ctx, me.OrgID, mine.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	flagged := map[string]string{}
-	for _, d := range docs {
-		if d.DuplicateOf != nil {
-			flagged[d.ID] = *d.DuplicateOf
-		}
-	}
-	want := map[string]string{copy1.ID: first.ID, copy2.ID: first.ID}
-	if fmt.Sprint(flagged) != fmt.Sprint(want) {
-		t.Errorf("listed duplicates = %v, want %v", flagged, want)
+		t.Errorf("another organisation's copy is flagged: %v", *theirs.DuplicateOf)
 	}
 
 	// Once the first is deleted, the next copy is the original.
 	if ok, err := s.SoftDeleteDocument(ctx, me.OrgID, first.ID, me.ID, time.Now(), nil); err != nil || !ok {
 		t.Fatal(ok, err)
 	}
-	docs, err = s.ListPatientDocuments(ctx, me.OrgID, mine.ID)
-	if err != nil {
-		t.Fatal(err)
+	docs, err := s.ListDocumentsByID(ctx, me.OrgID, []string{copy1.ID, copy2.ID})
+	if err != nil || len(docs) != 2 {
+		t.Fatal(ids(docs), err)
 	}
 	for _, d := range docs {
 		dup := d.DuplicateOf != nil
@@ -595,7 +394,7 @@ func TestGetDocumentChecksTheOrganisation(t *testing.T) {
 
 	got, err := s.GetDocument(ctx, colleague.OrgID, d.ID)
 	if err != nil || got == nil || got.ID != d.ID {
-		t.Fatalf("a colleague's lookup = %+v, %v; every clinician sees every patient", got, err)
+		t.Fatalf("a colleague's lookup = %+v, %v; every account sees every document", got, err)
 	}
 	got, err = s.GetDocument(ctx, otherOrg, d.ID)
 	if err != nil || got != nil {
@@ -610,7 +409,7 @@ func TestSoftDeleteDocument(t *testing.T) {
 	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
 	d := mustDocument(t, s, p, me, "alone.pdf")
 	setInsight(t, s, d.ID, "verified", nil)
-	if _, err := s.pool.Exec(ctx, "INSERT INTO patient_summaries (patient_id, html, status) VALUES ($1, 'its values', 'completed')", p.ID); err != nil {
+	if _, err := s.pool.Exec(ctx, "INSERT INTO folder_summaries (folder_id, html, status) VALUES ($1, 'its values', 'completed')", p.ID); err != nil {
 		t.Fatal(err)
 	}
 	otherOrg, them := mustOtherOrg(t, s)
@@ -625,11 +424,11 @@ func TestSoftDeleteDocument(t *testing.T) {
 	if got, _ := s.GetDocument(ctx, me.OrgID, d.ID); got != nil {
 		t.Error("a deleted document is still found")
 	}
-	if docs, _ := s.ListPatientDocuments(ctx, me.OrgID, p.ID); len(docs) != 0 {
+	if docs, _ := s.ListFolderDocumentsForExport(ctx, me.OrgID, p.ID); len(docs) != 0 {
 		t.Errorf("a deleted document is still listed: %v", ids(docs))
 	}
 	// The summary page showed its values: it goes in the same transaction.
-	if sum, err := s.GetPatientSummary(ctx, me.OrgID, p.ID); err != nil || sum.HTML != nil {
+	if sum, err := s.GetFolderSummary(ctx, me.OrgID, p.ID); err != nil || sum.HTML != nil {
 		t.Errorf("summary after the delete = %+v, %v; want no page", sum, err)
 	}
 	// Soft: the row, its insight and who deleted it stay.
@@ -710,17 +509,15 @@ VALUES ($1, 1, '{"schema_version": 1, "observations": [{"id": "obs-1"}]}')`, d.I
 }
 
 // Record and insight content is read with the organisation in the SQL: a
-// document of another organisation, a deleted document and a document of a
-// deleted patient give nothing. See docs/adr/0008-patient-data-protection.md.
+// document of another organisation and a deleted document give nothing. See docs/adr/0008-patient-data-protection.md.
 func TestRecordAndInsightReadsAreScoped(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
 	me := mustUser(t, s, "me@hospital.test")
 	otherOrg, _ := mustOtherOrg(t, s)
 	p := mustPatient(t, s, me.OrgID, me.ID, "SH-1")
-	live, gone, ofGone := mustDocument(t, s, p, me, "a.pdf"), mustDocument(t, s, p, me, "b.pdf"),
-		mustDocument(t, s, mustPatient(t, s, me.OrgID, me.ID, "SH-2"), me, "c.pdf")
-	for _, d := range []*Document{live, gone, ofGone} {
+	live, gone := mustDocument(t, s, p, me, "a.pdf"), mustDocument(t, s, p, me, "b.pdf")
+	for _, d := range []*Document{live, gone} {
 		setInsight(t, s, d.ID, "checks_passed", nil)
 		if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record)
 VALUES ($1, 1, '{}')`, d.ID); err != nil {
@@ -730,10 +527,6 @@ VALUES ($1, 1, '{}')`, d.ID); err != nil {
 	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, gone.ID, me.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.pool.Exec(ctx, `UPDATE patients SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, ofGone.PatientID, me.ID); err != nil {
-		t.Fatal(err)
-	}
-
 	if rec, err := s.GetDocumentRecord(ctx, me.OrgID, live.ID); err != nil || rec == nil {
 		t.Errorf("own live record = %v, %v", rec, err)
 	}
@@ -743,7 +536,6 @@ VALUES ($1, 1, '{}')`, d.ID); err != nil {
 	for name, c := range map[string]struct{ org, doc string }{
 		"another organisation's": {otherOrg, live.ID},
 		"a deleted document's":   {me.OrgID, gone.ID},
-		"a deleted patient's":    {me.OrgID, ofGone.ID},
 	} {
 		if rec, err := s.GetDocumentRecord(ctx, c.org, c.doc); err != nil || rec != nil {
 			t.Errorf("%s record = %v, %v; want nil", name, rec, err)
@@ -779,8 +571,8 @@ func must[T any](v T, err error) T {
 	return v
 }
 
-// The patient summary, open audit and processing reads carry the
-// organisation in their SQL and see nothing of a deleted document or patient.
+// The folder summary, open audit and processing reads carry the
+// organisation in their SQL and see nothing of a deleted document or folder.
 func TestSummaryAuditAndProcessingReadsAreScoped(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
@@ -798,13 +590,13 @@ SELECT $2, 1, 'transcribe', 1, now(), now(), 'ok' FROM documents WHERE id = $1`,
 			t.Fatal(err)
 		}
 	}
-	if _, err := s.pool.Exec(ctx, `INSERT INTO patient_summaries (patient_id, html, status) VALUES ($1, '<p>s</p>', 'completed')`, d.PatientID); err != nil {
+	if _, err := s.pool.Exec(ctx, `INSERT INTO folder_summaries (folder_id, html, status) VALUES ($1, '<p>s</p>', 'completed')`, *d.FolderID); err != nil {
 		t.Fatal(err)
 	}
 	type reads struct{ summary, audit, processing bool }
 	read := func(org string) reads {
 		t.Helper()
-		sum, err := s.GetPatientSummary(ctx, org, d.PatientID)
+		sum, err := s.GetFolderSummary(ctx, org, *d.FolderID)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -833,10 +625,10 @@ SELECT $2, 1, 'transcribe', 1, now(), now(), 'ok' FROM documents WHERE id = $1`,
 	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = NULL, deleted_by = NULL WHERE id = $1`, d.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.pool.Exec(ctx, `UPDATE patients SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, d.PatientID, me.ID); err != nil {
+	if _, err := s.pool.Exec(ctx, `UPDATE folders SET deleted_at = now(), deleted_by = $2 WHERE id = $1`, *d.FolderID, me.ID); err != nil {
 		t.Fatal(err)
 	}
-	if got := read(me.OrgID); got != (reads{}) {
-		t.Errorf("a deleted patient: %+v", got)
+	if got := read(me.OrgID); got.summary {
+		t.Errorf("a deleted folder: %+v", got)
 	}
 }

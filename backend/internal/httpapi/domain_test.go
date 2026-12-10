@@ -70,7 +70,7 @@ func TestAnUploadToTheOrganisationIsProcessedWithItsHintAndAudited(t *testing.T)
 
 	doc := e.uploadToOrg(auth, folder.ID, pdfBytes)
 
-	if doc.OrgID != nil || doc.PatientID != "" || doc.CaseID != nil || deref(doc.HintFolderID) != folder.ID {
+	if doc.OrgID != "" || deref(doc.HintFolderID) != folder.ID {
 		t.Errorf("document = %+v", doc)
 	}
 	calls := e.ai.received()

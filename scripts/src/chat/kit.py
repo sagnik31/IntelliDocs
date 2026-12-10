@@ -31,8 +31,6 @@ class ChatKit(Protocol):
     # The pack's short part of the mixed prompt (chat/mixed.py).
     mixed_section: Path
 
-    def load_scope(self, conn, owner_id: str, open_document_id: str | None): ...
-
     def load_documents(
         self,
         conn,
@@ -44,8 +42,7 @@ class ChatKit(Protocol):
     ):
         """
         The pack's scope over documents of the organisation the core picked
-        (chat/scope.py): the same scope load_scope gives for the same
-        documents. `others`: the organisation's other names the pack's
+        (chat/scope.py). `others`: the organisation's other names the pack's
         names_another may look for.
         """
 

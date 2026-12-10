@@ -43,25 +43,25 @@ func TestAuditEventsCantBeChangedOrDeleted(t *testing.T) {
 	}
 }
 
-// The trail outlives what it names: purging a patient or an account
-// keeps their events.
-func TestAuditEventsOutliveTheirPatientAndActor(t *testing.T) {
+// The trail outlives what it names: purging a folder or an account keeps
+// their events.
+func TestAuditEventsOutliveTheirFolderAndActor(t *testing.T) {
 	s := store(t)
 	org := mustOrg(t, s)
 	u := mustUser(t, s, "a@hospital.test")
-	p, err := s.CreatePatient(context.Background(), org, u.ID, PatientFields{MRN: "SH-1", FullName: "Asha Verma"},
-		event(org, u.ID, "patient_created"))
+	p, err := s.CreateFolder(context.Background(), org, u.ID, NewFolder{Kind: FolderEntity, Domain: "medical", Name: "Asha Verma"},
+		event(org, u.ID, "folder_created"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.pool.Exec(context.Background(), `DELETE FROM patients WHERE id = $1`, p.ID); err != nil {
+	if _, err := s.pool.Exec(context.Background(), `DELETE FROM folders WHERE id = $1`, p.ID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.pool.Exec(context.Background(), `DELETE FROM staff_users WHERE id = $1`, u.ID); err != nil {
 		t.Fatal(err)
 	}
 	rows := auditRows(t, s, org)
-	if len(rows) != 1 || *rows[0].PatientID != p.ID || *rows[0].TargetID != p.ID || rows[0].ActorName != nil {
+	if len(rows) != 1 || *rows[0].FolderID != p.ID || *rows[0].TargetID != p.ID || rows[0].ActorName != nil {
 		t.Errorf("rows = %+v", rows)
 	}
 }
@@ -74,11 +74,12 @@ func TestAChangeRollsBackWhenItsEventFails(t *testing.T) {
 	u := mustUser(t, s, "a@hospital.test")
 	bad := event(org, u.ID, "Not A Valid Action") // refused by the action check
 
-	if _, err := s.CreatePatient(context.Background(), org, u.ID, PatientFields{MRN: "SH-1", FullName: "A"}, bad); err == nil {
-		t.Fatal("CreatePatient succeeded with a bad event")
+	if _, err := s.CreateFolder(context.Background(), org, u.ID, NewFolder{Kind: FolderCustom, Name: "A"}, bad); err == nil {
+		t.Fatal("CreateFolder succeeded with a bad event")
 	}
-	if got, _ := s.ListPatients(context.Background(), org, ""); len(got) != 0 {
-		t.Errorf("the patient was created: %+v", got)
+	var folders int
+	if err := s.pool.QueryRow(context.Background(), `SELECT count(*) FROM folders WHERE name = 'A'`).Scan(&folders); err != nil || folders != 0 {
+		t.Errorf("the folder was created: %d, %v", folders, err)
 	}
 
 	p := mustPatient(t, s, org, u.ID, "SH-2")
@@ -99,18 +100,18 @@ func TestMutationsWriteTheirEvent(t *testing.T) {
 	ctx := context.Background()
 	org := mustOrg(t, s)
 	u := mustUser(t, s, "a@hospital.test")
-	p, err := s.CreatePatient(ctx, org, u.ID, PatientFields{MRN: "SH-1", FullName: "A"}, event(org, u.ID, "patient_created"))
+	p, err := s.CreateFolder(ctx, org, u.ID, NewFolder{Kind: FolderEntity, Domain: "medical", Name: "A"}, event(org, u.ID, "folder_created"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	doc, err := s.CreateDocument(ctx, org, NewDocument{PatientID: p.ID, UploadedBy: u.ID, OriginalName: "a.pdf",
+	doc, err := s.CreateDocument(ctx, org, NewDocument{HintFolderID: p.ID, UploadedBy: u.ID, OriginalName: "a.pdf",
 		ContentType: "application/pdf", StoragePath: "a.pdf", SHA256: strings.Repeat("0", 64)}, event(org, u.ID, "document_uploaded"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	// Changes that find nothing write nothing.
-	if _, err := s.UpdatePatient(ctx, org, "00000000-0000-4000-8000-000000000000", time.Now(), PatientFields{MRN: "X", FullName: "X"},
-		event(org, u.ID, "patient_updated")); err != nil {
+	if _, err := s.SoftDeleteDocument(ctx, org, "00000000-0000-4000-8000-000000000000", u.ID, time.Now(),
+		event(org, u.ID, "document_deleted")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.SoftDeleteDocument(ctx, org, doc.ID, u.ID, time.Now(), event(org, u.ID, "document_deleted")); err != nil {
@@ -125,10 +126,10 @@ func TestMutationsWriteTheirEvent(t *testing.T) {
 	for _, r := range rows {
 		actions = append(actions, r.Action)
 	}
-	if strings.Join(actions, " ") != "document_deleted document_uploaded patient_created" {
+	if strings.Join(actions, " ") != "document_deleted document_uploaded folder_created" {
 		t.Fatalf("actions = %v", actions)
 	}
-	if up := rows[1]; *up.TargetID != doc.ID || *up.PatientID != p.ID || *up.ActorName != u.FullName ||
+	if up := rows[1]; *up.TargetID != doc.ID || up.FolderID != nil || up.Details["hint"] != true || *up.ActorName != u.FullName ||
 		up.IP != "192.0.2.7" {
 		t.Errorf("upload event = %+v", up)
 	}

@@ -37,7 +37,7 @@ func mustFolder(t *testing.T, s *Store, orgID, by string, nf NewFolder) *Folder 
 func checkViolation(t *testing.T, what string, err error) {
 	t.Helper()
 	var pe *pgconn.PgError
-	if !errors.As(err, &pe) || (pe.Code != "23514" && pe.Code != "P0001" && pe.Code != "23503") {
+	if !errors.As(err, &pe) || (pe.Code != "23514" && pe.Code != "P0001" && pe.Code != "23503" && pe.Code != "23502") {
 		t.Errorf("%s: err = %v, want a check refusal", what, err)
 	}
 }
@@ -116,7 +116,7 @@ func TestFoldersStayInTheOrganisation(t *testing.T) {
 	}
 	got, err := s.GetDocument(ctx, org, filed)
 	if err != nil || got == nil || got.FolderID == nil || *got.FolderID != patient.ID || got.Domain != "medical" ||
-		got.OrgID == nil || *got.OrgID != org || got.PatientID != "" {
+		got.OrgID != org {
 		t.Fatalf("GetDocument = %+v, %v", got, err)
 	}
 	if removed, err := s.RemoveFolderDocument(ctx, org, custom.ID, bill, nil); !removed || err != nil {
@@ -217,15 +217,9 @@ func TestTheFolderChecks(t *testing.T) {
 	_, err = s.pool.Exec(ctx, `INSERT INTO folder_names (folder_id, org_id, domain, key, name) VALUES ($1, $2, 'finance', 'k', 'K')`, entity.ID, org)
 	checkViolation(t, "a finance name on a medical folder", err)
 
-	// A document is of one model: an organisation or an owner, never both
-	// or neither; the new columns only on a new-model document.
-	p := mustPatient(t, s, org, me.ID, "SH-1")
+	// A document belongs to an organisation and has a known domain.
 	for what, q := range map[string]string{
-		"both models": `INSERT INTO documents (patient_id, org_id, original_name, content_type, storage_path)
-		                VALUES ('` + p.ID + `', '` + org + `', 'x', 'application/pdf', 'x')`,
-		"neither model": `INSERT INTO documents (original_name, content_type, storage_path) VALUES ('x', 'application/pdf', 'x')`,
-		"a folder on an old-model document": `INSERT INTO documents (patient_id, folder_id, original_name, content_type, storage_path)
-		                VALUES ('` + p.ID + `', '` + entity.ID + `', 'x', 'application/pdf', 'x')`,
+		"no organisation": `INSERT INTO documents (original_name, content_type, storage_path) VALUES ('x', 'application/pdf', 'x')`,
 		"an unknown domain": `INSERT INTO documents (org_id, domain, original_name, content_type, storage_path)
 		                VALUES ('` + org + `', 'legal', 'x', 'application/pdf', 'x')`,
 	} {
@@ -234,26 +228,22 @@ func TestTheFolderChecks(t *testing.T) {
 	}
 }
 
-// document_owners covers both models: an old-model document keeps its
-// patient's or case's organisation and domain; a new-model one has its
-// own, its routed domain (null until routed) and its folder.
-func TestDocumentOwnersCoversBothModels(t *testing.T) {
+// document_owners gives a document's organisation, its routed domain (null
+// until routed) and its folder.
+func TestDocumentOwnersGivesTheOrganisationDomainAndFolder(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
 	me := mustUser(t, s, "me@hospital.test")
 	org := me.OrgID
 	p := mustPatient(t, s, org, me.ID, "SH-1")
 	pd := mustDocument(t, s, p, me, "p.pdf")
-	c := mustCase(t, s, org, me.ID, "Home")
-	cd := mustCaseDocument(t, s, c, me, "c.pdf")
 	f := mustFolder(t, s, org, me.ID, NewFolder{Kind: FolderEntity, Domain: "finance", Name: "Acme", Key: "acme"})
 	routed := newModelDocument(t, s, org, me.ID, "n.pdf", strPtr("finance"), &f.ID)
 	unrouted := newModelDocument(t, s, org, me.ID, "u.pdf", nil, nil)
 
 	type owner struct{ org, domain, folder string }
 	want := map[string]owner{
-		pd.ID:    {org, "medical", ""},
-		cd.ID:    {org, "finance", ""},
+		pd.ID:    {org, "medical", p.ID},
 		routed:   {org, "finance", f.ID},
 		unrouted: {org, "", ""},
 	}

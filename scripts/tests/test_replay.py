@@ -13,7 +13,7 @@ import pytest
 import llm
 from dataset.build import DATASET_DIR
 from dataset_records import DOCS, expected_patient, key, parse_of
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from observability import prompt_hash, start_run, traced, versions
 from pipeline import graph as pipeline_graph
 from pipeline import replay as replay_mod
@@ -31,17 +31,11 @@ def document(db):
 
     def make(doc_id: str, *, stored_file: str | None = None) -> dict:
         path = str(DATASET_DIR / DOCS[doc_id]["file"])
-        with db.cursor() as cur:
-            cur.execute(
-                "INSERT INTO documents (patient_id, original_name, content_type,"
-                " storage_path) VALUES (%s, 'a', 'application/pdf', %s)"
-                " RETURNING id",
-                (
-                    add_patient(db, f"{uuid.uuid4().hex}@hospital.test"),
-                    stored_file or path,
-                ),
-            )
-            document_id = str(cur.fetchone()[0])
+        document_id = add_document(
+            db,
+            add_patient(db, f"{uuid.uuid4().hex}@hospital.test"),
+            stored_file or path,
+        )
         return initial_state(
             document_id,
             file_path=path,

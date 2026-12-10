@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 import domains
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from pipeline.state import initial_state
 from dataset_records import key
 from observability.decisions import Decision
@@ -185,14 +185,7 @@ def document(db):
     """A documents row and the state that runs it (as test_route_step's)."""
 
     def make(path, *, domain, expected=None):
-        with db.cursor() as cur:
-            cur.execute(
-                "INSERT INTO documents (patient_id, original_name, content_type,"
-                " storage_path) VALUES (%s, 'a', 'application/pdf', '/x')"
-                " RETURNING id",
-                (add_patient(db),),
-            )
-            document_id = str(cur.fetchone()[0])
+        document_id = add_document(db, add_patient(db))
         return initial_state(
             document_id, file_path=str(path), uploaded_by="Dr Test",
             expected_patient=expected, domain=domain,
@@ -233,18 +226,19 @@ def finish_output(db, run_id) -> dict:
         return cur.fetchone()[0]
 
 
-def test_a_document_uploaded_into_its_case_is_the_owner_s_and_ends_as_before(
-    db, document, model_client
-):
+def test_a_document_placed_by_its_owner_keeps_its_folder(db, document, model_client):
     state = prescription(document, domain="medical")
-    assert "placed" not in state  # every document of today's model
+    assert "placed" not in state  # the owner's placement, as replays run
     model_client.replies[PRIMARY] = prescription_replies()
 
     final = pipeline_graph.run_document(state)
 
     assert final["end_state"] == "checks_passed"
     [(outcome, by, evidence, target, node)] = file_decisions(db, state["document_id"])
-    assert (outcome, by, target, node) == ("folder", "user", None, "finish")
+    (folder,) = db.execute(
+        "SELECT folder_id FROM documents WHERE id = %s", (state["document_id"],)
+    ).fetchone()
+    assert (outcome, by, target, node) == ("folder", "user", folder, "finish")
     assert evidence == {"entity": "patient", "source": "owner"}
     assert "document_filed" not in audits(db, state["document_id"])
     row = run_row(db, state["document_id"])

@@ -98,13 +98,6 @@ func (s *Server) loadChatOwner(w http.ResponseWriter, r *http.Request, owner db.
 	return false
 }
 
-// ownsDocument reports whether the question may be asked on the
-// document's page: any of the organisation's documents (loadDocument
-// checked it), read only if it is in the scope.
-func ownsDocument(_ db.ChatOwner, doc *db.Document) bool {
-	return doc.OrgID != nil
-}
-
 // chatEvent is an audit event about a conversation's owner: the folder's
 // row for a folder, and for picked documents the conversation, with how
 // many were picked.
@@ -150,15 +143,11 @@ func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, owner db.
 	if !s.loadChatOwner(w, r, owner) {
 		return
 	}
-	if req.DocumentID != nil {
-		doc := s.loadDocument(w, r, *req.DocumentID)
-		if doc == nil {
-			return
-		}
-		if !ownsDocument(owner, doc) {
-			http.Error(w, "not found", http.StatusNotFound)
-			return
-		}
+	// The question may be asked on any of the organisation's document
+	// pages (loadDocument checks it); the document is read only if it is
+	// in the scope.
+	if req.DocumentID != nil && s.loadDocument(w, r, *req.DocumentID) == nil {
+		return
 	}
 	var conv *db.ChatConversation
 	var turnID string

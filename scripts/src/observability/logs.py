@@ -94,8 +94,6 @@ LOG_FIELDS = frozenset(
         "steps_left_running",
         "steps_interrupted",
         # The service's job lines (insights_service): ids and sizes only.
-        "patient_id",
-        "case_id",
         "folder_id",
         "documents",
         "rows",  # an organisation view's row count

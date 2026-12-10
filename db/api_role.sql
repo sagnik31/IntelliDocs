@@ -22,9 +22,6 @@
 --   sessions           reads, creates, touches and deletes sessions
 --   one_time_tokens    reads, creates, uses and replaces setup and reset links
 --   audit_events       adds rows and reads them; never changes or deletes one
---   patients           reads, creates and changes patients, and deletes softly
---   cases              reads and creates them (another domain pack's owner
---                      of documents, a folder of invoices), and deletes softly
 --   documents          reads and uploads them, and deletes softly
 --                      (deleted_at, deleted_by); never deletes a row;
 --                      sets a new-model document's domain, folder and
@@ -35,8 +32,8 @@
 --                      folder's filing names and a custom folder's members;
 --                      moves a name to another folder (a merge or a split)
 --   decisions          reads them, and adds a person's (append-only)
---   document_owners    reads it: each document's patient or case, its
---                      organisation and domain
+--   document_owners    reads it: each document's organisation, domain and
+--                      app-made folder
 --   insights, document_records  reads them (the AI service writes them);
 --                      stores a clinician's review: the reviewed record, the
 --                      page built from it and the verified status (a review
@@ -50,7 +47,7 @@
 --                      reads them: a document's runs in full, for clinicians
 --   org_pipeline_runs, org_pipeline_steps  reads them: the same runs with no
 --                      document content, for admins
---   patient_summaries, case_summaries, folder_summaries  reads them (the AI service writes them)
+--   folder_summaries   reads them (the AI service writes them)
 --   chat_conversations reads and starts conversations, and deletes softly
 --   chat_conversation_documents  reads and adds a selection's documents
 --   chat_turns         adds questions and reads them; cancels one, ends one
@@ -97,12 +94,6 @@ GRANT UPDATE (used_at) ON one_time_tokens TO intellidocs_api;
 
 GRANT SELECT, INSERT ON audit_events TO intellidocs_api;
 
-GRANT SELECT, INSERT ON patients TO intellidocs_api;
-GRANT UPDATE (mrn, full_name, date_of_birth, age_years, sex, updated_at, deleted_at, deleted_by) ON patients TO intellidocs_api;
-
-GRANT SELECT, INSERT ON cases TO intellidocs_api;
-GRANT UPDATE (deleted_at, deleted_by) ON cases TO intellidocs_api;
-
 GRANT SELECT, INSERT ON documents TO intellidocs_api;
 GRANT UPDATE (deleted_at, deleted_by, updated_at, domain, folder_id, placed) ON documents TO intellidocs_api;
 GRANT SELECT, INSERT ON folders TO intellidocs_api;
@@ -113,8 +104,7 @@ GRANT UPDATE (folder_id) ON folder_names TO intellidocs_api;
 GRANT SELECT, INSERT ON decisions TO intellidocs_api;
 GRANT SELECT ON document_owners TO intellidocs_api;
 
-GRANT SELECT ON insights, document_records, patient_summaries, case_summaries,
-    folder_summaries TO intellidocs_api;
+GRANT SELECT ON insights, document_records, folder_summaries TO intellidocs_api;
 GRANT UPDATE (html_insights, status, updated_at) ON insights TO intellidocs_api;
 GRANT UPDATE (record, updated_at, reviewed_document_date, document_date_reviewed) ON document_records TO intellidocs_api;
 

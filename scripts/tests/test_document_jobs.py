@@ -17,6 +17,7 @@ import document_jobs as jobs
 import llm
 from dataset.build import DATASET_DIR
 from dataset_records import DOCS, expected_patient, key, parse_of
+import domains
 from document_jobs import LostClaim
 from observability import context, resume_run, start_run
 from pipeline import checkpoints
@@ -24,6 +25,7 @@ from pipeline import graph as document_graph
 from test_service_logging import line_with
 
 PRIMARY, FALLBACK = llm.PRIMARY_MODEL, llm.FALLBACK_MODEL
+PATIENT = domains.get("medical").filing
 
 
 # -------------------------------------------------------------------
@@ -31,7 +33,7 @@ PRIMARY, FALLBACK = llm.PRIMARY_MODEL, llm.FALLBACK_MODEL
 # -------------------------------------------------------------------
 def add_document(db, doc_id: str = "d02") -> str:
     """
-    A dataset document, uploaded by a clinician to its patient's record,
+    A dataset document, uploaded by a clinician "for" its patient's folder,
     which holds the manifest's details (as dataset.load makes it).
     """
     patient = expected_patient(doc_id)
@@ -48,19 +50,28 @@ def add_document(db, doc_id: str = "d02") -> str:
         )
         (user,) = cur.fetchone()
         cur.execute(
-            "INSERT INTO patients (org_id, mrn, full_name, date_of_birth, sex)"
-            " VALUES (%s, %s, %s, %s, %s)"
-            " ON CONFLICT (org_id, lower(regexp_replace(mrn, '\\s', '', 'g')))"
-            " WHERE deleted_at IS NULL AND mrn IS NOT NULL"
-            " DO UPDATE SET mrn = EXCLUDED.mrn RETURNING id",
-            (org, patient.mrn, patient.name, patient.date_of_birth, patient.sex),
+            "SELECT id FROM folders WHERE org_id = %s AND domain = 'medical'"
+            " AND mrn = %s AND deleted_at IS NULL",
+            (org, patient.mrn),
         )
-        (patient_id,) = cur.fetchone()
+        row = cur.fetchone()
+        if row is None:
+            cur.execute(
+                "INSERT INTO folders (org_id, kind, domain, name, mrn, date_of_birth,"
+                " sex) VALUES (%s, 'entity', 'medical', %s, %s, %s, %s) RETURNING id",
+                (org, patient.name, patient.mrn, patient.date_of_birth, patient.sex),
+            )
+            row = cur.fetchone()
+            cur.execute(
+                "INSERT INTO folder_names (folder_id, org_id, domain, key, name)"
+                " VALUES (%s, %s, 'medical', %s, %s)",
+                (row[0], org, PATIENT.match_key(patient.name), patient.name),
+            )
         cur.execute(
-            "INSERT INTO documents (patient_id, uploaded_by, original_name,"
-            " content_type, storage_path) VALUES (%s, %s, 'a', 'image/png', %s)"
-            " RETURNING id",
-            (patient_id, user, str(DATASET_DIR / DOCS[doc_id]["file"])),
+            "INSERT INTO documents (org_id, hint_folder_id, uploaded_by,"
+            " original_name, content_type, storage_path)"
+            " VALUES (%s, %s, %s, 'a', 'image/png', %s) RETURNING id",
+            (org, row[0], user, str(DATASET_DIR / DOCS[doc_id]["file"])),
         )
         return str(cur.fetchone()[0])
 
@@ -156,20 +167,12 @@ def test_an_unknown_document_is_not_queued(db, doc):
     assert jobs.enqueue(db, doc) == "no_such_document"
 
 
-@pytest.mark.parametrize("deleted", ["documents", "patients"])
 @pytest.mark.parametrize("reprocess", [False, True])
-def test_a_deleted_document_is_not_queued(db, deleted, reprocess):
+def test_a_deleted_document_is_not_queued(db, reprocess):
     # Deleted after the API checked it, before the service queued it.
     doc = add_document(db)
     with db.cursor() as cur:
-        if deleted == "documents":
-            cur.execute("UPDATE documents SET deleted_at = now() WHERE id = %s", (doc,))
-        else:
-            cur.execute(
-                "UPDATE patients SET deleted_at = now()"
-                " WHERE id = (SELECT patient_id FROM documents WHERE id = %s)",
-                (doc,),
-            )
+        cur.execute("UPDATE documents SET deleted_at = now() WHERE id = %s", (doc,))
 
     assert jobs.enqueue(db, doc, reprocess=reprocess) == "no_such_document"
     assert job_row(db, doc) is None
@@ -558,9 +561,8 @@ def test_a_soft_deleted_document_is_not_processed(db, model_client):
     assert row["status"] == "failed" and row["error"] == "the document was deleted"
 
 
-@pytest.mark.parametrize("what", ["document", "patient"])
 def test_a_job_whose_document_is_deleted_mid_run_stops_without_writing(
-    db, model_client, what
+    db, model_client
 ):
     # docs/adr/0015-patient-records-on-the-desktop.md: every write checks
     # that the document is still shown, not only the job's start.
@@ -573,21 +575,9 @@ def test_a_job_whose_document_is_deleted_mid_run_stops_without_writing(
     def chat_and_delete(**kw):
         if len(model_client.calls) == 1:  # during the classify call
             with db.cursor() as cur:
-                if what == "patient":
-                    cur.execute(
-                        "UPDATE documents SET deleted_at = now() WHERE patient_id ="
-                        " (SELECT patient_id FROM documents WHERE id = %s)",
-                        (doc,),
-                    )
-                    cur.execute(
-                        "UPDATE patients SET deleted_at = now() WHERE id ="
-                        " (SELECT patient_id FROM documents WHERE id = %s)",
-                        (doc,),
-                    )
-                else:
-                    cur.execute(
-                        "UPDATE documents SET deleted_at = now() WHERE id = %s", (doc,)
-                    )
+                cur.execute(
+                    "UPDATE documents SET deleted_at = now() WHERE id = %s", (doc,)
+                )
         return chat(**kw)
 
     model_client.chat = chat_and_delete
@@ -611,7 +601,7 @@ def test_a_job_whose_document_is_deleted_mid_run_stops_without_writing(
     assert thread_rows(db, row["run_id"]) == 0
 
 
-def test_the_expected_patient_is_the_patient_record(db):
+def test_the_expected_patient_is_the_hinted_folders_details(db):
     doc = add_document(db, "d02")
     state = jobs.document_state(db, doc)
     # Everything the patient-match check compares, not just a name.
@@ -831,7 +821,17 @@ def test_deleting_a_document_leaves_no_row_that_names_it(db, model_client):
     with db.cursor() as cur:
         cur.execute("DELETE FROM documents WHERE id = %s", (doc,))
 
-    assert rows_naming(db, [doc, run.id]) == []
+    # The audit trail is append-only and keeps the document's id, as an id
+    # only (docs/adr/0008-patient-data-protection.md): its routing row.
+    assert rows_naming(db, [doc, run.id]) in ([], ["public.audit_events"])
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT action, details::text FROM audit_events WHERE target_id = %s",
+            (str(doc),),
+        )
+        for action, details in cur.fetchall():
+            assert action == "document_routed"
+            assert "Test" not in details and "/" not in details
     assert rows_naming(db, [keep]) != []
 
 

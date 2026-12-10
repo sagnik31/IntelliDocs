@@ -62,7 +62,7 @@ type fakeStore struct {
 	deleted    map[string]string // soft-deleted document ID -> who deleted it
 	insights   map[string]*db.Insight
 	records    map[string]*db.DocumentRecord
-	summaries  map[string]*db.PatientSummary
+	summaries  map[string]*db.Summary
 	flagged    map[string]int // document ID -> values awaiting review, for the queue
 	reviews    []db.RecordReview
 	processing map[string]*db.ProcessingRun
@@ -109,7 +109,7 @@ func newFakeStore() *fakeStore {
 		deleted:    map[string]string{},
 		insights:   map[string]*db.Insight{},
 		records:    map[string]*db.DocumentRecord{},
-		summaries:  map[string]*db.PatientSummary{},
+		summaries:  map[string]*db.Summary{},
 		flagged:    map[string]int{},
 		processing: map[string]*db.ProcessingRun{},
 		traces:     map[string]*db.DocumentTrace{},
@@ -578,7 +578,7 @@ func (f *fakeStore) duplicateOf(d *db.Document) *string {
 		if _, gone := f.deleted[o.ID]; gone {
 			continue
 		}
-		if o.PatientID == d.PatientID && deref(o.CaseID) == deref(d.CaseID) && deref(o.OrgID) == deref(d.OrgID) && o.SHA256 != "" && o.SHA256 == d.SHA256 && o.ID < d.ID &&
+		if o.OrgID == d.OrgID && o.SHA256 != "" && o.SHA256 == d.SHA256 && o.ID < d.ID &&
 			(first == nil || o.ID < *first) {
 			id := o.ID
 			first = &id
@@ -594,7 +594,7 @@ func (f *fakeStore) documentIn(orgID, docID string) *db.Document {
 	if !ok {
 		return nil
 	}
-	if d.OrgID == nil || *d.OrgID != orgID {
+	if d.OrgID != orgID {
 		return nil
 	}
 	if _, gone := f.deleted[docID]; gone {
@@ -876,7 +876,7 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 		}
 		e := db.DocumentEntry{DocumentID: id, Domain: "medical", OriginalName: d.OriginalName,
 			UploadedAt: d.UploadedAt, Flagged: f.flagged[id], DuplicateOf: f.duplicateOf(d)}
-		if d.OrgID == nil || *d.OrgID != orgID {
+		if d.OrgID != orgID {
 			continue
 		}
 		f.orgEntry(&e, d)

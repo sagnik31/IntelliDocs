@@ -10,49 +10,30 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// Questions about a patient's records (the chat). A conversation is about
-// one owner, a patient or another domain pack's case, a folder, or the
-// documents picked when it began (a selection), and belongs to the
-// account that started it; every query here finds it through its owner's
-// organisation (a folder's or a selection's conversation holds its own),
-// in SQL, and leaves out deleted conversations and owners.
-// The API stores questions and reads answers; the AI service writes the
-// answers. See docs/adr/0017-questions-on-a-patients-records.md and
-// docs/adr/0018-domain-packs.md.
+// Questions about a folder's or picked documents (the chat). A
+// conversation is about one folder, or the documents picked when it began
+// (a selection), and belongs to the account that started it; every query
+// here finds it through its organisation, in SQL, and leaves out deleted
+// conversations and folders. The API stores questions and reads answers;
+// the AI service writes the answers. See
+// docs/adr/0017-questions-on-a-patients-records.md and
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 
 // ErrChatBusy is returned when the conversation already has a question
 // being answered.
 var ErrChatBusy = errors.New("a question is already being answered")
 
-// ChatOwner is what a conversation is about: a patient, a case of another
-// domain pack, a folder, or picked documents (Selection). Exactly one is
-// set.
+// ChatOwner is what a conversation is about: a folder, or picked
+// documents (Selection). Exactly one is set.
 type ChatOwner struct {
-	PatientID string
-	CaseID    string
 	FolderID  string
 	Selection bool
 }
 
-// ownerColumn is the conversation column that holds the owner's id, and
-// ownerTable the table the owner is found in (constants, never input).
-// A selection has neither: it is the conversation itself.
-func (o ChatOwner) ownerColumn() (column, table, id string) {
-	switch {
-	case o.CaseID != "":
-		return "case_id", "cases", o.CaseID
-	case o.FolderID != "":
-		return "folder_id", "folders", o.FolderID
-	}
-	return "patient_id", "patients", o.PatientID
-}
-
 // ChatConversation is a conversation's row, without its turns.
 type ChatConversation struct {
-	ID        string `json:"id"`
-	PatientID string `json:"patient_id,omitempty"`
-	CaseID    string `json:"case_id,omitempty"`
-	FolderID  string `json:"folder_id,omitempty"`
+	ID       string `json:"id"`
+	FolderID string `json:"folder_id,omitempty"`
 	// A selection's picked documents (empty for any other owner).
 	DocumentIDs []string  `json:"document_ids,omitempty"`
 	DocumentID  *string   `json:"document_id"`
@@ -91,8 +72,7 @@ type ChatTurn struct {
 
 // Owner is what the conversation is about.
 func (c ChatConversation) Owner() ChatOwner {
-	return ChatOwner{PatientID: c.PatientID, CaseID: c.CaseID, FolderID: c.FolderID,
-		Selection: c.PatientID == "" && c.CaseID == "" && c.FolderID == ""}
+	return ChatOwner{FolderID: c.FolderID, Selection: c.FolderID == ""}
 }
 
 // Ended reports whether the question has its outcome.
@@ -105,13 +85,6 @@ func (t ChatTurn) Ended() bool { return t.EndedAt != nil }
 // organisation's; a conversation that isn't the caller's, or is of
 // another owner, is not found (nil, "", nil).
 func (s *Store) AskChat(ctx context.Context, orgID string, owner ChatOwner, userID string, conversationID, documentID *string, question string, now time.Time) (*ChatConversation, string, error) {
-	column, table, ownerID := owner.ownerColumn()
-	// A folder's conversation holds its organisation; a patient's or
-	// case's is found through its owner's.
-	orgColumn, orgValue := "", ""
-	if owner.FolderID != "" {
-		orgColumn, orgValue = ", org_id", ", o.org_id"
-	}
 	var conv *ChatConversation
 	var turnID string
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
@@ -121,13 +94,12 @@ func (s *Store) AskChat(ctx context.Context, orgID string, owner ChatOwner, user
 			}
 			c := ChatConversation{}
 			err := tx.QueryRow(ctx, `
-INSERT INTO chat_conversations (`+column+orgColumn+`, document_id, started_by, created_at, updated_at)
-SELECT o.id`+orgValue+`, $3, $4, $5, $5 FROM `+table+` o
-WHERE o.id = $1 AND o.org_id = $2 AND o.deleted_at IS NULL
-RETURNING id, coalesce(patient_id::text, ''), coalesce(case_id::text, ''),
-          coalesce(folder_id::text, ''), document_id, started_by, created_at, updated_at`,
-				ownerID, orgID, documentID, userID, now).
-				Scan(&c.ID, &c.PatientID, &c.CaseID, &c.FolderID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
+INSERT INTO chat_conversations (folder_id, org_id, document_id, started_by, created_at, updated_at)
+SELECT f.id, f.org_id, $3, $4, $5, $5 FROM folders f
+WHERE f.id = $1 AND f.org_id = $2 AND f.deleted_at IS NULL
+RETURNING id, folder_id::text, document_id, started_by, created_at, updated_at`,
+				owner.FolderID, orgID, documentID, userID, now).
+				Scan(&c.ID, &c.FolderID, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return nil
 			}
@@ -219,18 +191,12 @@ WHERE d.id = ANY($2::uuid[]) AND d.org_id = $3 AND d.deleted_at IS NULL`,
 // organisation's or is deleted.
 var errNotAll = errors.New("not every document was found")
 
-// chatOwners joins a conversation to its owner, a patient, a case or a
-// folder: o is the owner's organisation (a folder's or a selection's
-// conversation holds its own) and deletion.
+// chatOwners joins a conversation to its folder, if any: f.deleted_at is
+// the folder's deletion (null for a selection).
 const chatOwners = `chat_conversations c
-LEFT JOIN patients p ON p.id = c.patient_id
-LEFT JOIN cases k ON k.id = c.case_id
-LEFT JOIN folders f ON f.id = c.folder_id
-CROSS JOIN LATERAL (SELECT coalesce(p.org_id, k.org_id, c.org_id) AS org_id,
-                           coalesce(p.deleted_at, k.deleted_at, f.deleted_at) AS deleted_at) o`
+LEFT JOIN folders f ON f.id = c.folder_id`
 
-const chatConversationColumns = `c.id, coalesce(c.patient_id::text, ''), coalesce(c.case_id::text, ''),
-       coalesce(c.folder_id::text, ''),
+const chatConversationColumns = `c.id, coalesce(c.folder_id::text, ''),
        ARRAY(SELECT s.document_id::text FROM chat_conversation_documents s
              WHERE s.conversation_id = c.id ORDER BY s.document_id),
        c.document_id, c.started_by, c.created_at, c.updated_at`
@@ -246,8 +212,8 @@ func chatConversation(ctx context.Context, q pgx.Tx, orgID, id string, forUpdate
 	err := q.QueryRow(ctx, `
 SELECT `+chatConversationColumns+`
 FROM `+chatOwners+`
-WHERE c.id = $1 AND o.org_id = $2 AND c.deleted_at IS NULL AND o.deleted_at IS NULL`+lock,
-		id, orgID).Scan(&c.ID, &c.PatientID, &c.CaseID, &c.FolderID, &c.DocumentIDs, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
+WHERE c.id = $1 AND c.org_id = $2 AND c.deleted_at IS NULL AND f.deleted_at IS NULL`+lock,
+		id, orgID).Scan(&c.ID, &c.FolderID, &c.DocumentIDs, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -257,17 +223,20 @@ WHERE c.id = $1 AND o.org_id = $2 AND c.deleted_at IS NULL AND o.deleted_at IS N
 	return &c, nil
 }
 
-// ListChatConversations lists the caller's conversations about a patient
-// or case, newest first: ids, dates and counts only, no question text.
+// ListChatConversations lists the caller's conversations about a folder,
+// newest first: ids, dates and counts only, no question text. A selection
+// has no list: each one is its own conversation.
 func (s *Store) ListChatConversations(ctx context.Context, orgID string, owner ChatOwner, userID string) ([]ChatConversation, error) {
-	column, _, ownerID := owner.ownerColumn()
+	if owner.FolderID == "" {
+		return []ChatConversation{}, nil
+	}
 	rows, err := s.pool.Query(ctx, `
 SELECT `+chatConversationColumns+`,
        (SELECT count(*) FROM chat_turns t WHERE t.conversation_id = c.id)
 FROM `+chatOwners+`
-WHERE c.`+column+` = $1 AND o.org_id = $2 AND c.started_by = $3
-  AND c.deleted_at IS NULL AND o.deleted_at IS NULL
-ORDER BY c.updated_at DESC, c.id`, ownerID, orgID, userID)
+WHERE c.folder_id = $1 AND c.org_id = $2 AND c.started_by = $3
+  AND c.deleted_at IS NULL AND f.deleted_at IS NULL
+ORDER BY c.updated_at DESC, c.id`, owner.FolderID, orgID, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -275,7 +244,7 @@ ORDER BY c.updated_at DESC, c.id`, ownerID, orgID, userID)
 	out := []ChatConversation{}
 	for rows.Next() {
 		var c ChatConversation
-		if err := rows.Scan(&c.ID, &c.PatientID, &c.CaseID, &c.FolderID, &c.DocumentIDs, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt, &c.Questions); err != nil {
+		if err := rows.Scan(&c.ID, &c.FolderID, &c.DocumentIDs, &c.DocumentID, &c.StartedBy, &c.CreatedAt, &c.UpdatedAt, &c.Questions); err != nil {
 			return nil, err
 		}
 		out = append(out, c)
@@ -416,10 +385,7 @@ func (s *Store) SoftDeleteChatConversation(ctx context.Context, orgID, id, delet
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
 UPDATE chat_conversations c SET deleted_at = $4, deleted_by = $3, updated_at = $4
-WHERE c.id = $1 AND c.deleted_at IS NULL
-  AND $2 IN (SELECT org_id FROM patients WHERE id = c.patient_id
-             UNION ALL SELECT org_id FROM cases WHERE id = c.case_id
-             UNION ALL SELECT c.org_id WHERE c.org_id IS NOT NULL)`,
+WHERE c.id = $1 AND c.org_id = $2 AND c.deleted_at IS NULL`,
 			id, orgID, deletedBy, now)
 		if err != nil {
 			return err

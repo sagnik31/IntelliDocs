@@ -14,9 +14,7 @@ from psycopg.types.json import Jsonb
 
 import insights_service as service
 import llm
-from db_rows import add_case
 from evals.finance_faultcheck import answer_key
-from test_folder_summary import add_invoice
 from test_new_model_jobs import an_account, patient_folder, upload
 from test_service_logging import line_with
 
@@ -86,23 +84,6 @@ def test_a_vendor_folder_summary_is_built_from_the_invoices_filed_in_it(
     soup = BeautifulSoup(html, "html.parser")
     assert len(soup.select('[data-section="invoices"] tbody tr')) == 2
     assert line_with(json_log, "summary_completed")["folder_id"] == folder
-
-
-def test_a_folder_reads_the_same_inputs_a_case_did(db):
-    """The page builders are unchanged, so the same documents read the same."""
-    folder = vendor_folder(db)
-    case = add_case(db)
-    for doc_id in ("i02", "i06"):
-        filed_invoice(db, folder, doc_id)
-        add_invoice(db, case, doc_id)
-    pack = FINANCE.pack().summary
-
-    def shape(inputs):
-        return [(i.status, i.record.model_dump(exclude={"document"})) for i in inputs]
-
-    assert shape(pack.load_folder_inputs(db, folder)) == shape(
-        pack.load_inputs(db, case)
-    )
 
 
 def test_moving_a_document_clears_both_folders_and_the_refresh_rebuilds(

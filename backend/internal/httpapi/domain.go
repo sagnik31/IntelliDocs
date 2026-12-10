@@ -96,10 +96,6 @@ func (s *Server) handleDocumentDomain(w http.ResponseWriter, r *http.Request, do
 	if doc == nil {
 		return
 	}
-	if doc.OrgID == nil {
-		http.Error(w, "a patient's or case's document keeps its owner's domain", http.StatusConflict)
-		return
-	}
 	if req.Action == "confirm" {
 		s.confirmDomain(w, r, doc)
 		return

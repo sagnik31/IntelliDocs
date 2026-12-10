@@ -230,7 +230,7 @@ def test_both_packs_offer_a_case_summary():
 
 
 # -------------------------------------------------------------------
-# The job, for a case
+# The job, for a vendor's folder
 # -------------------------------------------------------------------
 def add_invoice(db, case_id, doc_id, status="checks_passed") -> str:
     doc = add_case_document(db, case_id, f"/x/{doc_id}")
@@ -251,17 +251,17 @@ def add_invoice(db, case_id, doc_id, status="checks_passed") -> str:
 def case_summary(db, case_id):
     with db.cursor() as cur:
         cur.execute(
-            "SELECT html, status, error, rerun_requested FROM case_summaries"
-            " WHERE case_id = %s",
+            "SELECT html, status, error, rerun_requested FROM folder_summaries"
+            " WHERE folder_id = %s",
             (case_id,),
         )
         return cur.fetchone() or (None, None, None, None)
 
 
 def build(case_id):
-    claim = service.claim_summary(service.owner_of("finance"), case_id)
+    claim = service.claim_summary(service.folder_owner("finance"), case_id)
     assert claim is not None
-    service.run_summary(service.owner_of("finance"), case_id, claim)
+    service.run_summary(service.folder_owner("finance"), case_id, claim)
 
 
 @pytest.mark.db
@@ -283,7 +283,7 @@ def test_a_folder_summary_is_built_from_its_live_invoices(db, model_client, json
     soup = BeautifulSoup(html, "html.parser")
     assert soup.select_one("p.overview").get_text() == overview
     assert len(soup.select('[data-section="invoices"] tbody tr')) == 2
-    assert line_with(json_log, "summary_completed")["case_id"] == folder
+    assert line_with(json_log, "summary_completed")["folder_id"] == folder
     [call] = model_client.calls
     assert call["messages"][1]["content"].startswith("Invoices and receipts: 2.")
 
@@ -314,9 +314,9 @@ def test_deleting_a_document_or_the_folder_clears_its_summary(db, model_client):
     html = case_summary(db, folder)[0]
     assert html is not None and "i02" not in html
     with db.cursor() as cur:
-        cur.execute("UPDATE cases SET deleted_at = NOW() WHERE id = %s", (folder,))
+        cur.execute("UPDATE folders SET deleted_at = NOW() WHERE id = %s", (folder,))
     assert case_summary(db, folder)[:2] == (None, "completed")
-    assert service.claim_summary(service.owner_of("finance"), folder) is None
+    assert service.claim_summary(service.folder_owner("finance"), folder) is None
 
 
 @pytest.mark.db
@@ -349,5 +349,5 @@ def test_a_case_summary_failure_is_masked_with_the_printed_parties(db):
     add_invoice(db, folder, "i02")
     vendor = answer_key("i02").vendor.printed.name.text
     with db.cursor() as cur:
-        known = service.owner_of("finance").identifiers(cur, folder)
+        known = service.folder_owner("finance").identifiers(cur, folder)
     assert vendor in known

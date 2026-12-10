@@ -301,7 +301,7 @@ func (s *Server) handleCreateFolder(w http.ResponseWriter, r *http.Request) {
 	}
 	nf := db.NewFolder{Kind: db.FolderCustom, Name: name}
 	if in.Domain != "" {
-		if in.Domain != "medical" && !db.KnownCaseDomain(in.Domain) {
+		if !db.KnownPackDomain(in.Domain) {
 			http.Error(w, "unknown domain", http.StatusBadRequest)
 			return
 		}

@@ -60,8 +60,8 @@ func TestAnUploadToTheOrganisationTakesOnlyItsOwnPatientFolderAsAHint(t *testing
 	patient := mustFolder(t, s, org, me.ID, NewFolder{Kind: FolderEntity, Domain: "medical", Name: "Asha Rao", Key: "asha rao"})
 
 	doc, err := orgUpload(t, s, org, me, "a.pdf", patient.ID)
-	if err != nil || doc == nil || *doc.OrgID != org || *doc.HintFolderID != patient.ID || doc.FolderID != nil ||
-		doc.PatientID != "" || doc.Domain != "" {
+	if err != nil || doc == nil || doc.OrgID != org || *doc.HintFolderID != patient.ID || doc.FolderID != nil ||
+		doc.Domain != "" {
 		t.Fatalf("CreateDocument = %+v, %v", doc, err)
 	}
 	again, err := orgUpload(t, s, org, me, "a.pdf", "")
@@ -282,11 +282,5 @@ func TestChoosingADomainClearsTheFolderAndIsRefusedWhileProcessing(t *testing.T)
 	}
 	if _, err := s.ChooseDomain(ctx, org, doc.ID, "other", me.ID, nil); !errors.Is(err, ErrDomainConflict) {
 		t.Errorf("while processing: %v", err)
-	}
-	// A patient's document keeps its owner's domain.
-	p := mustPatient(t, s, org, me.ID, "SH-1")
-	old := mustDocument(t, s, p, me, "old.pdf")
-	if _, err := s.ChooseDomain(ctx, org, old.ID, "finance", me.ID, nil); !errors.Is(err, ErrDomainConflict) {
-		t.Errorf("a patient's document: %v", err)
 	}
 }

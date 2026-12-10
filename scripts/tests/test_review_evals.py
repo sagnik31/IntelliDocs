@@ -21,8 +21,8 @@ AT = datetime(2025, 3, 5, 10, 0, tzinfo=timezone.utc)
 def org_of(db, document_id):
     with db.cursor() as cur:
         cur.execute(
-            "SELECT p.org_id::text, d.uploaded_by::text FROM documents d"
-            " JOIN patients p ON p.id = d.patient_id WHERE d.id = %s",
+            "SELECT d.org_id::text, d.uploaded_by::text FROM documents d"
+            " WHERE d.id = %s",
             (document_id,),
         )
         return cur.fetchone()

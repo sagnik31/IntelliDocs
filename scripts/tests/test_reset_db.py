@@ -6,7 +6,7 @@ only on this machine, and leaves a database built from db/schema.sql.
 import pytest
 
 import reset_db
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 
 
 def tables(db) -> set[str]:
@@ -34,21 +34,17 @@ def uploads(tmp_path):
 
 @pytest.fixture
 def filled(db):
-    with db.cursor() as cur:
-        user = add_patient(db)
-        cur.execute("INSERT INTO documents (patient_id, original_name, content_type, "
-                    "storage_path) VALUES (%s, 'a.pdf', 'application/pdf', '/x')",
-                    (user,))  # fmt: skip
+    add_document(db, add_patient(db))
     return db
 
 
 EXPECTED_TABLES = {
     "organizations", "staff_users", "sessions", "one_time_tokens", "audit_events",
-    "patients", "cases", "folders", "folder_names", "folder_documents",
-    "patient_summaries", "case_summaries", "documents",
+    "folders", "folder_names", "folder_documents", "folder_summaries", "documents",
     "insights", "pipeline_runs", "pipeline_steps", "pipeline_model_calls", "prompts",
     "document_records", "record_reviews", "audit_samples", "jobs",
-    "chat_conversations", "chat_turns", "chat_model_calls", "decisions",
+    "chat_conversations", "chat_conversation_documents", "chat_turns",
+    "chat_model_calls", "decisions",
 }  # fmt: skip
 
 

@@ -9,7 +9,7 @@ import uuid
 
 from psycopg.types.json import Jsonb
 
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from pipeline import store
 from domains.medical.record.document import DocumentRecord
 from record_examples import cbc_record
@@ -19,13 +19,7 @@ def test_a_new_runs_record_clears_the_reviewed_date(db, monkeypatch):
     monkeypatch.setattr(store, "check_provenance", lambda *a, **k: [])
     patient = add_patient(db)
     with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type,"
-            " storage_path) VALUES (%s, 'a.pdf', 'application/pdf', %s)"
-            " RETURNING id",
-            (patient, f"/x/{uuid.uuid4().hex}.pdf"),
-        )
-        (doc,) = cur.fetchone()
+        doc = add_document(db, patient, f"/x/{uuid.uuid4().hex}.pdf")
         cur.execute(
             "INSERT INTO pipeline_runs (document_id, graph_version)"
             " VALUES (%s, 'test') RETURNING id",

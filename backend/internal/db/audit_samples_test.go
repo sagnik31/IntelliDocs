@@ -134,7 +134,7 @@ func TestAnInvoiceAuditChecksEveryPart(t *testing.T) {
 	ctx := context.Background()
 	at := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC).Truncate(time.Microsecond)
 	me := mustUser(t, s, "me@hospital.test")
-	d := mustCaseDocument(t, s, mustCase(t, s, me.OrgID, me.ID, "Sharma purchases"), me, "/i01.pdf")
+	d := mustInvoice(t, s, me, "Sharma purchases", "/i01.pdf")
 	run := mustRun(t, s, d.ID)
 	invoice := `{"schema_version": 1, "domain": "finance",
   "document": {"provenance": {"status": "validated"}, "type": "tax_invoice"},

@@ -142,40 +142,22 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 	_, err = s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: u.ID, Roles: roles}, ev(org, admin.ID, "staff_updated"))
 	check("UpdateUser", err)
 
-	p, err := s.CreatePatient(ctx, org, u.ID, PatientFields{MRN: "SH-1", FullName: "A"}, ev(org, u.ID, "patient_created"))
-	check("CreatePatient", err)
-	_, err = s.UpdatePatient(ctx, org, p.ID, p.UpdatedAt, PatientFields{MRN: "SH-1", FullName: "B"}, ev(org, u.ID, "patient_updated"))
-	check("UpdatePatient", err)
-	_, err = s.GetPatient(ctx, org, p.ID)
-	check("GetPatient", err)
-	_, err = s.ListPatients(ctx, org, "b")
-	check("ListPatients", err)
-	_, err = s.GetPatientSummary(ctx, org, p.ID)
-	check("GetPatientSummary", err)
-	doc, err := s.CreateDocument(ctx, org, NewDocument{PatientID: p.ID, UploadedBy: u.ID, OriginalName: "a.pdf",
+	p, err := s.CreateFolder(ctx, org, u.ID, NewFolder{Kind: FolderEntity, Domain: "medical", Name: "A"},
+		ev(org, u.ID, "folder_created"))
+	check("CreateFolder (a patient's)", err)
+	doc, err := s.CreateDocument(ctx, org, NewDocument{UploadedBy: u.ID, OriginalName: "a.pdf",
 		ContentType: "application/pdf", StoragePath: "a.pdf", SHA256: strings.Repeat("0", 64)}, ev(org, u.ID, "document_uploaded"))
 	check("CreateDocument", err)
+	// Filing is the AI service's write (the owner here).
+	if _, err := owner.pool.Exec(ctx, `UPDATE documents SET domain = 'medical', folder_id = $2 WHERE id = $1`, doc.ID, p.ID); err != nil {
+		t.Fatal(err)
+	}
 	_, err = s.GetDocument(ctx, org, doc.ID)
 	check("GetDocument", err)
-	_, err = s.ListPatientDocuments(ctx, org, p.ID)
-	check("ListPatientDocuments", err)
-	c, err := s.CreateCase(ctx, org, u.ID, "finance", "Home", ev(org, u.ID, "case_created"))
-	check("CreateCase", err)
-	_, err = s.GetCase(ctx, org, c.ID)
-	check("GetCase", err)
-	_, err = s.ListCases(ctx, org, "finance")
-	check("ListCases", err)
-	_, err = s.GetCaseSummary(ctx, org, c.ID)
-	check("GetCaseSummary", err)
-	caseDoc, err := s.CreateDocument(ctx, org, NewDocument{CaseID: c.ID, UploadedBy: u.ID, OriginalName: "bill.pdf",
-		ContentType: "application/pdf", StoragePath: "bill.pdf", SHA256: strings.Repeat("1", 64)}, ev(org, u.ID, "document_uploaded"))
-	check("CreateDocument (case)", err)
-	_, err = s.ListCaseDocuments(ctx, org, c.ID)
-	check("ListCaseDocuments", err)
-	_, err = s.GetDocument(ctx, org, caseDoc.ID)
-	check("GetDocument (case)", err)
-	_, _, err = s.SoftDeleteCase(ctx, org, c.ID, u.ID, now, ev(org, u.ID, "case_deleted"))
-	check("SoftDeleteCase", err)
+	_, err = s.ListFolderDocumentsForExport(ctx, org, p.ID)
+	check("ListFolderDocumentsForExport", err)
+	_, err = s.ListDocumentsByID(ctx, org, []string{doc.ID})
+	check("ListDocumentsByID", err)
 	_, err = s.GetInsightByDocumentID(ctx, docOrg(t, s, doc.ID), doc.ID)
 	check("GetInsightByDocumentID", err)
 	_, err = s.GetDocumentRecord(ctx, docOrg(t, s, doc.ID), doc.ID)
@@ -223,9 +205,9 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 	}
 	check("CompleteAudit", s.CompleteAudit(ctx, org, doc.ID, u.ID, now, ev(org, u.ID, "audit_completed")))
 	// The chat: ask, list, open, end, deliver, cancel, delete.
-	conv, turn, err := s.AskChat(ctx, org, ChatOwner{PatientID: p.ID}, u.ID, nil, &doc.ID, "Hb?", now)
+	conv, turn, err := s.AskChat(ctx, org, ChatOwner{FolderID: p.ID}, u.ID, nil, &doc.ID, "Hb?", now)
 	check("AskChat", err)
-	_, err = s.ListChatConversations(ctx, org, ChatOwner{PatientID: p.ID}, u.ID)
+	_, err = s.ListChatConversations(ctx, org, ChatOwner{FolderID: p.ID}, u.ID)
 	check("ListChatConversations", err)
 	_, _, err = s.GetChatConversation(ctx, org, conv.ID)
 	check("GetChatConversation", err)
@@ -233,7 +215,7 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 	check("EndChatTurn", s.EndChatTurn(ctx, turn, "unavailable", "service_unreachable", now))
 	_, err = s.DeliverChatTurn(ctx, turn, now, ev(org, u.ID, "chat_question"))
 	check("DeliverChatTurn", err)
-	_, turn, err = s.AskChat(ctx, org, ChatOwner{PatientID: p.ID}, u.ID, &conv.ID, nil, "And before?", now)
+	_, turn, err = s.AskChat(ctx, org, ChatOwner{FolderID: p.ID}, u.ID, &conv.ID, nil, "And before?", now)
 	check("AskChat (follow-up)", err)
 	_, err = s.CancelChatTurn(ctx, conv.ID, turn, now)
 	check("CancelChatTurn", err)
@@ -244,14 +226,11 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 		t.Fatalf("SoftDeleteDocument: %v %v", ok, err)
 	}
 
-	check("RecordAudit", s.RecordAudit(ctx, *ev(org, u.ID, "patient_viewed")))
+	check("RecordAudit", s.RecordAudit(ctx, *ev(org, u.ID, "folder_viewed")))
 	events, err := s.ListAuditEvents(ctx, org, AuditFilter{ActorID: u.ID})
 	check("ListAuditEvents", err)
 	if len(events) == 0 {
 		t.Error("no audit events listed")
-	}
-	if _, ok, err := s.SoftDeletePatient(ctx, org, p.ID, u.ID, now, ev(org, u.ID, "patient_deleted")); err != nil || !ok {
-		t.Fatalf("SoftDeletePatient: %v %v", ok, err)
 	}
 	check("DeleteSession", s.DeleteSession(ctx, session, &AuditEvent{Action: "logout", Outcome: OutcomeSuccess}))
 
@@ -347,21 +326,19 @@ func TestTheAPIRoleIsRefusedTheRest(t *testing.T) {
 	for _, q := range []string{
 		`CREATE TABLE x (id int)`,
 		`DROP TABLE documents`,
-		`ALTER TABLE patients ADD COLUMN x int`,
+		`ALTER TABLE folders ADD COLUMN x int`,
 		`TRUNCATE audit_events`,
 		`UPDATE audit_events SET action = 'x'`,
 		`DELETE FROM audit_events`,
 		`DELETE FROM documents`,
-		`DELETE FROM patients`,
 		`DELETE FROM staff_users`,
 		`DELETE FROM organizations`,
 		`INSERT INTO organizations (name) VALUES ('x')`,
 		`UPDATE organizations SET name = 'x'`,
-		`UPDATE patients SET org_id = org_id`,
 		`UPDATE staff_users SET org_id = org_id`,
 		`UPDATE staff_users SET email = 'x@y.test'`,
 		`UPDATE documents SET extracted_markdown = 'x'`,
-		`UPDATE documents SET patient_id = patient_id`,
+		`UPDATE documents SET sha256 = sha256`,
 		`UPDATE insights SET error_message = 'x'`,
 		`UPDATE insights SET document_id = document_id`,
 		`UPDATE document_records SET run_id = NULL`,
@@ -372,7 +349,7 @@ func TestTheAPIRoleIsRefusedTheRest(t *testing.T) {
 		`DELETE FROM audit_samples`,
 		`SELECT * FROM review_signal_precision`,
 		`DELETE FROM document_records`,
-		`INSERT INTO patient_summaries (patient_id, status) SELECT id, 'failed' FROM patients`,
+		`INSERT INTO folder_summaries (folder_id, status) SELECT id, 'failed' FROM folders`,
 		`SELECT * FROM jobs`,
 		`SELECT * FROM pipeline_steps`,
 		`SELECT * FROM pipeline_model_calls`,
@@ -380,7 +357,7 @@ func TestTheAPIRoleIsRefusedTheRest(t *testing.T) {
 		`SELECT * FROM chat_model_calls`,
 		`DELETE FROM chat_conversations`,
 		`DELETE FROM chat_turns`,
-		`UPDATE chat_conversations SET patient_id = patient_id`,
+		`UPDATE chat_conversations SET folder_id = folder_id`,
 		`UPDATE chat_turns SET answer = 'x'`,
 		`UPDATE chat_turns SET citations = '[]'`,
 		`UPDATE chat_turns SET question = 'x'`,

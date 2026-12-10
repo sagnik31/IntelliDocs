@@ -19,6 +19,7 @@ import insights_service as service
 import llm
 from dataset.build import DATASET_DIR
 from dataset_records import DOCS
+import db_rows
 from db_rows import add_patient
 
 # Stands for document content: it must reach the database and never a log.
@@ -88,13 +89,14 @@ def test_importing_the_service_configures_no_logging(root_logger):
 # Jobs
 # -------------------------------------------------------------------
 def add_document(db) -> str:
-    with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type, storage_path)"
-            " VALUES (%s, %s, 'image/png', %s) RETURNING id",
-            (add_patient(db), f"{SECRET}.png", str(DATASET_DIR / DOCS["d17"]["file"])),
-        )
-        return str(cur.fetchone()[0])
+    doc = db_rows.add_document(
+        db, add_patient(db), str(DATASET_DIR / DOCS["d17"]["file"]),
+        content_type="image/png",
+    )  # fmt: skip
+    db.execute(
+        "UPDATE documents SET original_name = %s WHERE id = %s", (f"{SECRET}.png", doc)
+    )
+    return doc
 
 
 def run_one_job(db) -> str:
@@ -147,12 +149,7 @@ def test_a_failed_document_job_logs_the_error_type_and_stores_the_message(
 
 def test_a_failed_patient_summary_logs_the_error_type_only(db, monkeypatch, json_log):
     user = add_patient(db)
-    with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type, storage_path,"
-            " extracted_markdown) VALUES (%s, 'a.pdf', 'application/pdf', '/x', %s)",
-            (user, SECRET),
-        )
+    db_rows.add_document(db, user, extracted_markdown=SECRET)
 
     def fail(inputs, **kwargs):
         raise RuntimeError(f"bad output about {SECRET}")
@@ -160,13 +157,13 @@ def test_a_failed_patient_summary_logs_the_error_type_only(db, monkeypatch, json
     monkeypatch.setattr(summary_build, "build_summary", fail)
 
     service.run_summary(
-        service.owner_of("medical"),
+        service.folder_owner("medical"),
         user,
-        service.claim_summary(service.owner_of("medical"), user),
+        service.claim_summary(service.folder_owner("medical"), user),
     )
 
     assert events_of(json_log) == ["summary_started", "summary_failed"]
-    assert line_with(json_log, "summary_failed")["patient_id"] == user
+    assert line_with(json_log, "summary_failed")["folder_id"] == user
     assert SECRET not in json_log.getvalue()
 
 

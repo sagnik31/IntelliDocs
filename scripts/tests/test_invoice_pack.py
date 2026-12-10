@@ -346,20 +346,20 @@ def test_an_invoice_runs_through_the_graph_with_its_pack(db, model_client, monke
 
 
 # -------------------------------------------------------------------
-# A case's documents in the job queue
+# A finance document in the job queue
 # -------------------------------------------------------------------
 @pytest.mark.db
-def test_a_case_document_is_read_by_its_case_pack_with_its_peers(db):
+def test_a_finance_document_is_read_with_its_organisations_invoices_as_peers(db):
     import document_jobs as jobs
     from db_rows import add_case, add_case_document
 
-    case = add_case(db)
-    earlier = add_case_document(db, case)
-    other_case = add_case_document(db, add_case(db))
-    gone = add_case_document(db, case)
-    document_id = add_case_document(db, case)
+    folder = add_case(db)
+    earlier = add_case_document(db, folder)
+    other_folder = add_case_document(db, add_case(db))
+    gone = add_case_document(db, folder)
+    document_id = add_case_document(db, folder)
     with db.cursor() as cur:
-        for doc, source in ((earlier, "i02"), (other_case, "i03"), (gone, "i04")):
+        for doc, source in ((earlier, "i02"), (other_folder, "i03"), (gone, "i04")):
             data = key(source).model_dump(mode="json")
             data["document"]["document_id"] = doc
             cur.execute(
@@ -368,30 +368,22 @@ def test_a_case_document_is_read_by_its_case_pack_with_its_peers(db):
                 (doc, data["schema_version"], json.dumps(data)),
             )
         cur.execute("UPDATE documents SET deleted_at = now() WHERE id = %s", (gone,))
+        # A person chose the domain, so the run is told it.
+        cur.execute(
+            "INSERT INTO decisions (document_id, kind, outcome, decided_by)"
+            " VALUES (%s, 'route', 'finance', 'user')",
+            (document_id,),
+        )
 
     assert jobs.enqueue(db, document_id) == "queued"
     state = jobs.document_state(db, document_id)
     assert state["domain"] == "finance"
     assert state["expected_patient"] is None
-    # Only the same folder's live invoices are compared with it.
-    assert [p.document_id for p in state["case_peers"]] == [earlier]
+    # The organisation's live invoices are compared with it, in upload order.
+    assert [p.document_id for p in state["case_peers"]] == [earlier, other_folder]
     assert state["case_peers"][0] == peer_of(key("i02")).model_copy(
         update={"document_id": earlier}
     )
-
-
-@pytest.mark.db
-def test_a_deleted_cases_document_is_not_queued(db):
-    import document_jobs as jobs
-    from db_rows import add_case, add_case_document
-
-    case = add_case(db)
-    document_id = add_case_document(db, case)
-    with db.cursor() as cur:
-        cur.execute("UPDATE cases SET deleted_at = now() WHERE id = %s", (case,))
-    assert jobs.enqueue(db, document_id) == "no_such_document"
-    with pytest.raises(LookupError):
-        jobs.document_state(db, document_id)
 
 
 def test_the_medical_pack_compares_no_peers():

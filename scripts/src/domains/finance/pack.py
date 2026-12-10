@@ -168,10 +168,6 @@ class InvoicePack:
     def output_schemas(self) -> dict[str, dict]:
         return schemas.output_schemas()
 
-    def case_expectation(self, cur, owner_id) -> None:
-        """A folder expects no party of its invoices."""
-        return None
-
     def reviewed_page(self, view) -> str:
         return document_html(view, parsed=_parsed(view))
 

@@ -14,6 +14,7 @@ import pytest
 
 import llm
 from dataset_records import DOC_IDS, key
+import db_rows
 from db_rows import add_patient
 from observability import (
     RunError,
@@ -37,13 +38,7 @@ SECRET = "Asha Rao, Hb 13.2"  # stands in for patient content
 def add_document(db) -> str:
     """A document row to hang runs on."""
     user_id = add_patient(db)
-    with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type, storage_path)"
-            " VALUES (%s, 'report.pdf', 'application/pdf', '/tmp/x.pdf') RETURNING id",
-            (user_id,),
-        )
-        return str(cur.fetchone()[0])
+    return db_rows.add_document(db, user_id, "/tmp/x.pdf")
 
 
 @pytest.fixture

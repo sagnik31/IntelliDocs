@@ -26,7 +26,7 @@ func (s *Server) handleListFolders(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "kind is entity, custom or system", http.StatusBadRequest)
 		return
 	}
-	if domain != "" && domain != "medical" && !db.KnownCaseDomain(domain) {
+	if domain != "" && !db.KnownPackDomain(domain) {
 		http.Error(w, "unknown domain", http.StatusBadRequest)
 		return
 	}

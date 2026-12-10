@@ -250,10 +250,11 @@ def test_a_question_about_a_folder_is_answered_through_the_store(
             )
             docs.append(doc)
         cur.execute(
-            "INSERT INTO chat_conversations (case_id) VALUES (%s) RETURNING id",
+            "INSERT INTO chat_conversations (folder_id, org_id)"
+            " SELECT id, org_id FROM folders WHERE id = %s RETURNING id, org_id::text",
             (case,),
         )
-        (conversation,) = cur.fetchone()
+        conversation, org = cur.fetchone()
         cur.execute(
             "INSERT INTO chat_turns (conversation_id, seq, question)"
             " VALUES (%s, 1, 'What do the invoices total?') RETURNING id::text",
@@ -261,7 +262,9 @@ def test_a_question_about_a_folder_is_answered_through_the_store(
         )
         (turn,) = cur.fetchone()
 
-    scope = domains.get("finance").chat.load_scope(db, case, None)
+    from chat import scope as chat_scope
+
+    scope = chat_scope.load(db, org, "folder", case, None)
     done = invoice_chat.call(scope, "find_invoice_values", {"amount": "total"})
     result = done.structured["result"]
     cites = " ".join(f"({v['cite']})" for v in result["values"])
@@ -295,7 +298,7 @@ def test_a_question_about_a_folder_is_answered_through_the_store(
             (conversation,),
         )
         (again,) = cur.fetchone()
-        cur.execute("UPDATE cases SET deleted_at = now() WHERE id = %s", (case,))
+        cur.execute("UPDATE folders SET deleted_at = now() WHERE id = %s", (case,))
     assert store.run_turn(again, connect) is None
     assert ABSTENTION  # the core's sentence is the same for every pack
 

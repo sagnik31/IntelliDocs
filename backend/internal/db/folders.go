@@ -407,7 +407,7 @@ SELECT id FROM folders WHERE id = $1 AND org_id = $2 AND kind = 'custom' AND del
 INSERT INTO folder_documents (folder_id, document_id, added_by)
 SELECT $1, d.id, $4
 FROM documents d JOIN document_owners o ON o.document_id = d.id
-WHERE d.id = ANY($3::uuid[]) AND o.org_id = $2 AND d.deleted_at IS NULL AND o.deleted_at IS NULL
+WHERE d.id = ANY($3::uuid[]) AND o.org_id = $2 AND d.deleted_at IS NULL
 ON CONFLICT DO NOTHING`, folderID, orgID, docIDs, nullable(addedBy))
 		if err != nil {
 			return err
@@ -447,13 +447,13 @@ WHERE m.folder_id = $1 AND m.document_id = $3 AND f.id = m.folder_id AND f.org_i
 }
 
 // GetFolderSummary returns the summary of a live entity folder of the
-// organisation, as GetPatientSummary does a patient's: all fields nil when
+// organisation: all fields nil when
 // none was ever asked for, or the folder is another organisation's,
 // deleted, or a custom or system folder (which have none). The
 // organisation is checked in the SQL. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md.
-func (s *Store) GetFolderSummary(ctx context.Context, orgID, folderID string) (*PatientSummary, error) {
-	var p PatientSummary
+func (s *Store) GetFolderSummary(ctx context.Context, orgID, folderID string) (*Summary, error) {
+	var p Summary
 	err := s.pool.QueryRow(ctx, `
 SELECT fs.html, fs.status, fs.error, fs.updated_at
 FROM folder_summaries fs JOIN folders f ON f.id = fs.folder_id
@@ -461,7 +461,7 @@ WHERE fs.folder_id = $1 AND f.org_id = $2 AND f.deleted_at IS NULL AND f.kind = 
 		folderID, orgID,
 	).Scan(&p.HTML, &p.Status, &p.Error, &p.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return &PatientSummary{}, nil
+		return &Summary{}, nil
 	}
 	if err != nil {
 		return nil, err

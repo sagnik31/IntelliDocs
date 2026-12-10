@@ -16,7 +16,7 @@ import providers
 from dataset.build import DATASET_DIR
 from dataset.content import DOCUMENTS, PATIENTS
 from dataset_records import DOCS, expected_patient, key, part_replies
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from evals import redaction
 from observability import context, data_classes, logs
 from observability.data_classes import COLUMNS, LOG_FIELDS, OUTSIDE_CLINICAL, TELEMETRY
@@ -337,13 +337,9 @@ def replies(doc_id: str) -> list[str]:
 
 
 def run_doc(db, doc_id, model_client, expected=None):
-    with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type,"
-            " storage_path) VALUES (%s, 'a', 'application/pdf', '/x') RETURNING id",
-            (add_patient(db, f"{doc_id}-{len(model_client.calls)}@hospital.test"),),
-        )
-        document_id = str(cur.fetchone()[0])
+    document_id = add_document(
+        db, add_patient(db, f"{doc_id}-{len(model_client.calls)}@hospital.test")
+    )
     model_client.replies[PRIMARY] = replies(doc_id) * 3  # room for repairs
     model_client.replies[FALLBACK] = replies(doc_id) * 3
     state = initial_state(
@@ -467,7 +463,7 @@ def test_a_summary_failure_is_masked_with_the_patient_s_identifiers(db):
 
     patient = add_patient(db, name="Meera Iyer", mrn="UHID-4471")
     with db.cursor() as cur:
-        known = insights_service.owner_of("medical").identifiers(cur, patient)
+        known = insights_service.folder_owner("medical").identifiers(cur, patient)
     assert {"Meera Iyer", "UHID-4471"} <= set(known)
     assert redact("no record for Meera Iyer (UHID-4471)", known) == (
         f"no record for {PATIENT} ({PATIENT})"

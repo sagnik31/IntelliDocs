@@ -1,4 +1,4 @@
-// Uploads and the one-line progress of a document being processed. Plain
+// Uploads: which files are sent and what the upload line says. Plain
 // functions, so they are tested without a browser.
 
 // The file types the API accepts (backend/internal/httpapi/server.go,
@@ -65,29 +65,4 @@ export function uploadSummary({ uploaded = 0, failed = [], refused = [] }) {
   if (failed.length > 0) parts.push(`Not uploaded: ${failed.join(", ")}.`);
   if (refused.length > 0) parts.push(`Only PDF, JPEG and PNG files can be uploaded: ${refused.join(", ")}.`);
   return parts.join(" ");
-}
-
-const STEP_WORDS = {
-  open: "Opening the file",
-  route: "Working out its domain",
-  classify: "Working out what kind of document it is",
-  parse: "Picking out the values",
-  repair: "Picking out the values again",
-  fallback: "Picking out the values with the fallback model",
-  validate: "Checking the values",
-  render: "Building the page",
-  finish: "Building the page",
-};
-
-// The one line shown under a document being processed, from the latest
-// step of its run (the API's `progress`): "Reading page 2 of 5". Code
-// writes it from the step's name and page, never from model output.
-export function progressLine(doc) {
-  if (doc?.insight_status !== "processing" && doc?.insight_status !== "not_started") return "";
-  const p = doc.progress;
-  if (!p) return "Waiting to start";
-  const of = p.page && p.pages ? ` of ${p.pages}` : "";
-  if (p.step === "transcribe") return p.page ? `Reading page ${p.page}${of}` : "Reading the pages";
-  const words = STEP_WORDS[p.step] || "Processing";
-  return p.page && (p.step === "parse" || p.step === "repair") ? `${words} (page ${p.page}${of})` : words;
 }

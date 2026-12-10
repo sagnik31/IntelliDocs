@@ -54,7 +54,7 @@ func TestAVendorFoldersSummaryIsReadAskedForAndPrinted(t *testing.T) {
 
 	html := "<!DOCTYPE html><body>\n<p>vendor summary</p>"
 	e.store.mu.Lock()
-	e.store.ff().summaries[f.ID] = &db.PatientSummary{HTML: &html, Status: strPtr("completed")}
+	e.store.ff().summaries[f.ID] = &db.Summary{HTML: &html, Status: strPtr("completed")}
 	e.store.mu.Unlock()
 	resp = decodeJSON[folderSummaryResponse](t, e.do(http.MethodGet, path, auth, nil, ""))
 	if resp.Status != "completed" || deref(resp.InsightsHTML) != html {
@@ -136,7 +136,7 @@ func TestAMoveOrADeleteRebuildsTheFoldersSummaries(t *testing.T) {
 	e.store.mu.Lock()
 	e.store.documents[doc.ID].FolderID = &arjun.ID
 	for _, id := range []string{arjun.ID, ravi.ID} {
-		e.store.ff().summaries[id] = &db.PatientSummary{Status: strPtr("completed")}
+		e.store.ff().summaries[id] = &db.Summary{Status: strPtr("completed")}
 	}
 	e.store.mu.Unlock()
 
@@ -153,7 +153,7 @@ func TestAMoveOrADeleteRebuildsTheFoldersSummaries(t *testing.T) {
 		t.Errorf("Meera has no summary, Ravi had: %v", got)
 	}
 	e.store.mu.Lock()
-	e.store.ff().summaries[meera.ID] = &db.PatientSummary{Status: strPtr("completed")}
+	e.store.ff().summaries[meera.ID] = &db.Summary{Status: strPtr("completed")}
 	e.store.mu.Unlock()
 	if rec := e.do(http.MethodDelete, "/documents/"+doc.ID, auth, nil, ""); rec.Code != http.StatusNoContent {
 		t.Fatalf("delete = %d %s", rec.Code, rec.Body)

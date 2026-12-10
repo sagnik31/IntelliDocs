@@ -20,18 +20,9 @@
 --   folders, folder_names  reads them; creates entity and system folders and
 --                      their filing names (filing); never changes or deletes one
 --   folder_documents   reads a custom folder's members
---   patients           reads the details the patient-match check compares a
---                      document with (name, sex, date of birth or age, MRN),
---                      and whether they were deleted; and the organisation,
---                      so the chat's other-patient rule reads the names of
---                      the patient's own organisation only;
---                      never writes them
---   cases, document_owners  reads a document's case: its organisation,
---                      its domain (which picks the pack) and whether it
---                      was deleted; never a case's name, never writes
---   patient_summaries  reads and writes (claims, results and failures)
---   case_summaries     reads and writes, as patient_summaries
---   folder_summaries   reads and writes, as patient_summaries
+--   document_owners    reads a document's organisation, its domain (which
+--                      picks the pack) and its app-made folder
+--   folder_summaries   reads and writes (claims, results and failures)
 --   staff_users        reads id and full_name (who uploaded a document, kept
 --                      on its record); nothing else of an account
 --   insights, jobs, document_records, pipeline_runs, pipeline_steps,
@@ -46,7 +37,7 @@
 --                      ids for the review report; record_reviews itself,
 --                      which holds clinical values, is not granted)
 --   chat_conversations reads them (the API starts them), and
---   chat_conversation_owners  each one's case and domain
+--   chat_conversation_owners  each one's folder or selection
 --   chat_conversation_documents  reads a selection's documents
 --   chat_turns         reads them; claims a question, writes its progress
 --                      line and its outcome (answer, citations, the ids and
@@ -88,10 +79,8 @@ GRANT UPDATE (extracted_markdown, updated_at, domain, folder_id, placed) ON docu
 GRANT SELECT, INSERT ON folders, folder_names TO intellidocs_ai;
 GRANT SELECT ON folder_documents TO intellidocs_ai;
 
-GRANT SELECT (id, org_id, full_name, sex, date_of_birth, age_years, mrn, deleted_at) ON patients TO intellidocs_ai;
-GRANT SELECT (id, org_id, domain, deleted_at) ON cases TO intellidocs_ai;
 GRANT SELECT ON document_owners TO intellidocs_ai;
-GRANT SELECT, INSERT, UPDATE ON patient_summaries, case_summaries, folder_summaries TO intellidocs_ai;
+GRANT SELECT, INSERT, UPDATE ON folder_summaries TO intellidocs_ai;
 GRANT SELECT (id, full_name) ON staff_users TO intellidocs_ai;
 
 GRANT SELECT, INSERT, UPDATE

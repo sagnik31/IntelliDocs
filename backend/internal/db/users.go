@@ -130,7 +130,7 @@ SELECT ` + userColumns + ` FROM u JOIN organizations o ON o.id = u.org_id;
 		if err != nil {
 			return err
 		}
-		return writeAudit(ctx, tx, ev.about(u.ID, ""))
+		return writeAudit(ctx, tx, ev.about(u.ID))
 	})
 	if isUniqueViolation(err) {
 		return nil, ErrEmailTaken

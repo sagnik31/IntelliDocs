@@ -120,7 +120,7 @@ func TestAPatientsFolderIsExported(t *testing.T) {
 	}
 	e.store.fileByPerson(read, folder.ID, "someone")
 	summary := "<!DOCTYPE html><body>\n<p>summary</p>"
-	e.store.ff().summaries[folder.ID] = &db.PatientSummary{HTML: &summary}
+	e.store.ff().summaries[folder.ID] = &db.Summary{HTML: &summary}
 	e.ai.respond = exportAI
 	before := e.store.eventCount()
 

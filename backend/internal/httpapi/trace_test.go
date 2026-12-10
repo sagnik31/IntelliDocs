@@ -173,7 +173,7 @@ func TestAnAdminListsTheOrganisationsRunsAndTheListIsAudited(t *testing.T) {
 		t.Errorf("run fields = %s", got)
 	}
 	ev := e.store.audit[len(e.store.audit)-1]
-	if ev.Action != actRunsListed || ev.PatientID != nil || ev.Details["entries"] != 2 {
+	if ev.Action != actRunsListed || ev.FolderID != nil || ev.Details["entries"] != 2 {
 		t.Errorf("audit = %+v", ev)
 	}
 

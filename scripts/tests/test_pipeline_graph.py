@@ -19,7 +19,7 @@ from dataset_records import (
     part_replies,
     split_parse,
 )
-from db_rows import add_patient
+from db_rows import add_document, add_patient
 from observability import is_traced
 from pipeline import graph as pipeline_graph
 from domains.medical import parts
@@ -43,13 +43,7 @@ def document(db):
     """A documents row to run the graph for."""
 
     def make(doc_id: str) -> dict:
-        with db.cursor() as cur:
-            cur.execute(
-                "INSERT INTO documents (patient_id, original_name, content_type,"
-                " storage_path) VALUES (%s, 'a', 'image/png', '/x') RETURNING id",
-                (add_patient(db),),
-            )
-            document_id = str(cur.fetchone()[0])
+        document_id = add_document(db, add_patient(db))
         return initial_state(
             document_id,
             file_path=str(DATASET_DIR / DOCS[doc_id]["file"]),

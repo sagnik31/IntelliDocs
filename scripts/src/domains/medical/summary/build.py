@@ -24,11 +24,10 @@ OVERVIEW_PROMPT_FILE = (
 _CORRECTED = 'lax $.*.provenance.status ? (@ == "clinician_corrected")'
 
 
-# Which documents a summary's or a question's inputs are read from: the old
-# model's patient, the new model's app-made folder, or documents picked by
-# id within one organisation (the owner is then the organisation's id).
+# Which documents a summary's or a question's inputs are read from: an
+# app-made folder, or documents picked by id within one organisation (the
+# owner is then the organisation's id).
 _OWNER_CLAUSES = {
-    "patient_id": "d.patient_id = %(owner)s",
     "folder_id": "d.folder_id = %(owner)s",
     "documents": "d.org_id = %(owner)s AND d.id = ANY(%(ids)s::uuid[])",
 }
@@ -47,15 +46,15 @@ class Summary:
 
 def load_inputs(
     conn,
-    patient_id: str,
+    owner_id: str,
     *,
-    by: str = "patient_id",
+    by: str = "folder_id",
     document_ids: list[str] | tuple[str, ...] = (),
 ) -> list[SummaryInput]:
     """
-    Every live document of the patient (by "patient_id"), of the patient's
-    folder (by "folder_id"), or of `document_ids` within the organisation
-    `patient_id` then names (by "documents"), with its processing status and
+    Every live document of the patient's folder (by "folder_id"), or of
+    `document_ids` within the organisation `owner_id` then names (by
+    "documents"), with its processing status and
     record (if any). A deleted document is left out. A file uploaded again
     (the same SHA-256) is left out too, so its values don't count twice in
     trends: one copy stands for the file. A verified copy comes before one
@@ -92,7 +91,7 @@ def load_inputs(
             """,
             {
                 "corrected": _CORRECTED,
-                "owner": patient_id,
+                "owner": owner_id,
                 "ids": list(document_ids),
             },
         )

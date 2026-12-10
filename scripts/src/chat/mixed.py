@@ -159,9 +159,6 @@ class MixedChat:
     def entity_of(self, document_id: str) -> str | None:
         return self.scope.entity_of(document_id)
 
-    def load_scope(self, conn, owner_id, open_document_id):
-        raise TypeError("a mixed scope is loaded by chat.scope.load")
-
 
 def _tools(scope: MixedScope) -> dict[str, tuple]:
     """Exposed name -> (part, the pack's own name, spec), packs in order; a

@@ -32,9 +32,8 @@ type Decision struct {
 }
 
 // ErrDomainConflict is returned when a document's domain can't be confirmed
-// or changed now: it is being processed, it belongs to a patient or case
-// (whose domain is its owner's), or its latest routing decision isn't one a
-// person may confirm. Nothing is written.
+// or changed now: it is being processed, or its latest routing decision
+// isn't one a person may confirm. Nothing is written.
 var ErrDomainConflict = errors.New("the document's domain can't be changed now")
 
 const decisionColumns = `x.id, x.kind, x.outcome, x.target_id::text, x.decided_by, x.evidence,
@@ -53,7 +52,7 @@ func (s *Store) ListDecisions(ctx context.Context, orgID, docID string) ([]Decis
 	var found bool
 	err := s.pool.QueryRow(ctx, `
 SELECT true FROM documents d JOIN document_owners o ON o.document_id = d.id
-WHERE d.id = $1 AND o.org_id = $2 AND d.deleted_at IS NULL AND o.deleted_at IS NULL`,
+WHERE d.id = $1 AND o.org_id = $2 AND d.deleted_at IS NULL`,
 		docID, orgID).Scan(&found)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -95,25 +94,21 @@ ORDER BY x.created_at DESC, x.id DESC LIMIT 1`, docID))
 	return &d, nil
 }
 
-// lockUnplacedDocument locks a live document of the organisation uploaded
-// to no case, and returns its domain ("" when undecided) and whether it is
-// being processed; ErrDomainConflict for a patient's or case's document,
-// pgx.ErrNoRows for none.
-func lockUnplacedDocument(ctx context.Context, tx pgx.Tx, orgID, docID string) (string, bool, error) {
+// lockRoutedDocument locks a live document of the organisation, and
+// returns its domain ("" when undecided) and whether it is being
+// processed; pgx.ErrNoRows for none.
+func lockRoutedDocument(ctx context.Context, tx pgx.Tx, orgID, docID string) (string, bool, error) {
 	var domain string
-	var orgDoc, processing bool
+	var processing bool
 	err := tx.QueryRow(ctx, `
-SELECT COALESCE(d.domain, ''), d.org_id IS NOT NULL, COALESCE(i.status = 'processing', false)
+SELECT COALESCE(d.domain, ''), COALESCE(i.status = 'processing', false)
 FROM documents d
 JOIN document_owners o ON o.document_id = d.id
 LEFT JOIN insights i ON i.document_id = d.id
-WHERE d.id = $1 AND o.org_id = $2 AND d.deleted_at IS NULL AND o.deleted_at IS NULL
-FOR UPDATE OF d`, docID, orgID).Scan(&domain, &orgDoc, &processing)
+WHERE d.id = $1 AND o.org_id = $2 AND d.deleted_at IS NULL
+FOR UPDATE OF d`, docID, orgID).Scan(&domain, &processing)
 	if err != nil {
 		return "", false, err
-	}
-	if !orgDoc {
-		return "", false, ErrDomainConflict
 	}
 	return domain, processing, nil
 }
@@ -153,7 +148,7 @@ type DomainConfirmation struct {
 func (s *Store) ConfirmDomain(ctx context.Context, orgID, docID string, c DomainConfirmation, ev *AuditEvent) (*string, error) {
 	var out *string
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		_, processing, err := lockUnplacedDocument(ctx, tx, orgID, docID)
+		_, processing, err := lockRoutedDocument(ctx, tx, orgID, docID)
 		if err != nil {
 			return err
 		}
@@ -206,12 +201,11 @@ UPDATE insights SET status = $2, html_insights = $3, updated_at = now() WHERE do
 // document's domain, its folder and placement cleared (a folder of another
 // domain no longer fits; the next run files it again), and ev (with from,
 // to and the decision's id). Returns the decision's id, ErrDomainConflict
-// while the document is processed or for a patient's or case's document,
-// or nil and no error for no such document. The caller requests the run.
+// while the document is processed, or nil and no error for no such document. The caller requests the run.
 func (s *Store) ChooseDomain(ctx context.Context, orgID, docID, domain, actorID string, ev *AuditEvent) (*string, error) {
 	var out *string
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		from, processing, err := lockUnplacedDocument(ctx, tx, orgID, docID)
+		from, processing, err := lockRoutedDocument(ctx, tx, orgID, docID)
 		if err != nil {
 			return err
 		}

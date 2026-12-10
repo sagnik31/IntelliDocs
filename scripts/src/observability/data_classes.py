@@ -43,22 +43,6 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(PERSONAL, "email registration_no full_name"),
         **_cols(SECRET, "password_hash"),
     },  # fmt: skip
-    "patients": {
-        **_cols(
-            SAFE, "id org_id created_by created_at updated_at deleted_at deleted_by"
-        ),
-        **_cols(CLINICAL, "mrn full_name date_of_birth age_years sex"),
-    },
-    # Another domain pack's case (docs/adr/0018-domain-packs.md): its name
-    # is the owner's words, which can name a person, so it is kept as a
-    # patient's name is.
-    "cases": {
-        **_cols(
-            SAFE,
-            "id org_id domain created_by created_at deleted_at deleted_by",
-        ),
-        **_cols(CLINICAL, "name"),
-    },
     # Folders (docs/adr/0019-intellidocs-routing-filing-and-folders.md): an
     # entity folder's name and details are a patient's or a vendor's, and a
     # custom folder's name is the owner's words, so all are kept as a
@@ -76,16 +60,6 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(CLINICAL, "key name"),
     },
     "folder_documents": _cols(SAFE, "folder_id document_id added_by added_at"),
-    "patient_summaries": {
-        **_cols(SAFE, "patient_id status rerun_requested updated_at"),
-        **_cols(CLINICAL, "html"),
-        **_cols(TELEMETRY, "error"),
-    },
-    "case_summaries": {
-        **_cols(SAFE, "case_id status rerun_requested updated_at"),
-        **_cols(CLINICAL, "html"),
-        **_cols(TELEMETRY, "error"),
-    },
     "folder_summaries": {
         **_cols(SAFE, "folder_id status rerun_requested updated_at"),
         **_cols(CLINICAL, "html"),
@@ -104,7 +78,7 @@ COLUMNS: dict[str, dict[str, str]] = {
     "audit_events": {
         **_cols(
             SAFE,
-            "id at org_id actor_id action target_type target_id patient_id folder_id"
+            "id at org_id actor_id action target_type target_id folder_id"
             " outcome details",
         ),
         **_cols(PERSONAL, "ip user_agent"),
@@ -112,7 +86,7 @@ COLUMNS: dict[str, dict[str, str]] = {
     "documents": {
         **_cols(
             SAFE,
-            "id patient_id case_id uploaded_by content_type storage_path"
+            "id uploaded_by content_type storage_path"
             " uploaded_at updated_at deleted_at deleted_by org_id domain folder_id"
             " hint_folder_id placed",
         ),
@@ -152,7 +126,7 @@ COLUMNS: dict[str, dict[str, str]] = {
     # patient's records; documents_read and tool_calls are ids and counts.
     "chat_conversations": _cols(
         SAFE,
-        "id patient_id case_id org_id folder_id document_id started_by created_at"
+        "id org_id folder_id document_id started_by created_at"
         " updated_at deleted_at deleted_by",
     ),
     "chat_conversation_documents": _cols(SAFE, "conversation_id document_id"),
@@ -226,7 +200,7 @@ SCHEMAS = {"langgraph": CLINICAL}
 
 LOG_FIELDS: dict[str, str] = {
     **_cols(SAFE, "event run_id trace_id document_id step_id span_id parent_span_id"
-                  " model_call_id job_id patient_id case_id folder_id reused_from_step item_id"),
+                  " model_call_id job_id folder_id reused_from_step item_id"),
     **_cols(TELEMETRY, "node seq attempt attempts page status end_state duration_ms"
                        " graph_version pack pack_version model model_role model_calls models_used"
                        " model_digest prompt_name prompt_hash prompt_tokens"

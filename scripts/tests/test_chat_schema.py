@@ -1,7 +1,7 @@
 """
-The chat's tables (db/schema.sql, migration 0005): a deleted patient's
-conversations are hidden and a question under way is cancelled, a purge
-removes everything with the patient, and the rows keep their invariants.
+The chat's tables (db/schema.sql): a deleted folder's conversations are
+hidden and a question under way is cancelled, a purge removes everything
+with the folder, and the rows keep their invariants.
 See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
@@ -22,8 +22,8 @@ def one(db, query, params=()):
 def conversation(db, patient_id) -> str:
     (cid,) = one(
         db,
-        "INSERT INTO chat_conversations (patient_id, started_by)"
-        " SELECT id, created_by FROM patients WHERE id = %s RETURNING id",
+        "INSERT INTO chat_conversations (folder_id, org_id, started_by)"
+        " SELECT id, org_id, created_by FROM folders WHERE id = %s RETURNING id",
         (patient_id,),
     )
     return str(cid)
@@ -52,14 +52,14 @@ def model_call(db, turn_id, seq=1):
     )
 
 
-def test_deleting_a_patient_hides_their_conversations_and_cancels_a_question(db):
+def test_deleting_a_folder_hides_its_conversations_and_cancels_a_question(db):
     patient = add_patient(db)
     other = add_patient(db)
     mine, theirs = conversation(db, patient), conversation(db, other)
     open_turn = turn(db, mine, status="queued")
     one(
         db,
-        "UPDATE patients SET deleted_at = now(), deleted_by = created_by"
+        "UPDATE folders SET deleted_at = now(), deleted_by = created_by"
         " WHERE id = %s RETURNING id",
         (patient,),
     )
@@ -77,12 +77,12 @@ def test_deleting_a_patient_hides_their_conversations_and_cancels_a_question(db)
     assert hidden == (True,) and kept == (True,) and cancelled == (True,)
 
 
-def test_purging_a_patient_removes_their_conversations_turns_and_model_calls(db):
+def test_purging_a_folder_removes_its_conversations_turns_and_model_calls(db):
     patient = add_patient(db)
     c = conversation(db, patient)
     t = turn(db, c, status="answered", answer="10.4", ended_at="2026-12-04T10:00Z")
     model_call(db, t)
-    one(db, "DELETE FROM patients WHERE id = %s RETURNING id", (patient,))
+    one(db, "DELETE FROM folders WHERE id = %s RETURNING id", (patient,))
     for table in ("chat_conversations", "chat_turns", "chat_model_calls"):
         assert one(db, f"SELECT count(*) FROM {table}") == (0,), table
 
@@ -120,10 +120,12 @@ def test_a_model_call_is_numbered_within_its_question(db):
         model_call(db, t, 1)
 
 
-def test_a_conversation_belongs_to_a_patient_that_exists(db):
+def test_a_conversation_belongs_to_a_folder_that_exists(db):
+    patient = add_patient(db)
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         one(
             db,
-            "INSERT INTO chat_conversations (patient_id) VALUES (%s) RETURNING id",
-            (str(uuid.uuid4()),),
+            "INSERT INTO chat_conversations (folder_id, org_id)"
+            " SELECT %s, org_id FROM folders WHERE id = %s RETURNING id",
+            (str(uuid.uuid4()), patient),
         )

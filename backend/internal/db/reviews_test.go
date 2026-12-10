@@ -42,7 +42,7 @@ func TestTheDocumentsListCountsFlaggedValuesFiltersAndStaysInTheOrganisation(t *
 
 	// An older one of the same organisation, a verified one, and another
 	// organisation's.
-	p, _ := s.GetPatient(ctx, me.OrgID, d.PatientID)
+	p := folderOfDocument(t, s, d)
 	older := mustDocument(t, s, p, me, "b.pdf")
 	setInsight(t, s, older.ID, "needs_review", nil)
 	if _, err := s.pool.Exec(ctx, `UPDATE insights SET updated_at = $2 WHERE document_id = $1`, older.ID, at.Add(-time.Hour)); err != nil {
@@ -81,7 +81,7 @@ func TestTheDocumentsListCountsFlaggedValuesFiltersAndStaysInTheOrganisation(t *
 	e := queue[2]
 	// document, patient, obs-1 and med-1; a page line saying the same
 	// words doesn't count.
-	if e.Flagged != 4 || e.Status != "needs_review" || e.PatientMRN == nil || *e.PatientMRN != "SH-1" ||
+	if e.Flagged != 4 || e.Status != "needs_review" || e.FolderID == nil || *e.FolderID != p.ID || *e.FolderName != "Patient SH-1" ||
 		e.DocumentType == nil || *e.DocumentType != "lab_report" || *e.DocumentDate != "2025-03-03" ||
 		e.StatusSince == nil || !e.StatusSince.Equal(at) {
 		t.Errorf("entry = %+v", e)
@@ -98,11 +98,11 @@ func TestTheDocumentsListCountsFlaggedValuesFiltersAndStaysInTheOrganisation(t *
 	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Status: "checks_passed"}); len(got) != 1 || got[0].DocumentID != passed.ID {
 		t.Errorf("status filter = %+v", got)
 	}
-	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{PatientID: p.ID, Status: "verified"}); len(got) != 1 || got[0].DocumentID != done.ID {
-		t.Errorf("patient and status filter = %+v", got)
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{FolderID: p.ID, Status: "verified"}); len(got) != 1 || got[0].DocumentID != done.ID {
+		t.Errorf("folder and status filter = %+v", got)
 	}
-	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{PatientID: theirs.PatientID}); len(got) != 0 {
-		t.Errorf("another organisation's patient = %+v", got)
+	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{FolderID: *theirs.FolderID}); len(got) != 0 {
+		t.Errorf("another organisation's folder = %+v", got)
 	}
 	plain := mustDocument(t, s, p, me, "g.pdf")
 	if got, _ := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Status: "not_started"}); len(got) != 1 || got[0].DocumentID != plain.ID || got[0].StatusSince != nil {
@@ -183,7 +183,7 @@ func TestTheDocumentsListShowsTheReviewedDocumentDate(t *testing.T) {
 	ctx := context.Background()
 	at := time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC).Truncate(time.Microsecond)
 	me, d := reviewFixture(t, s, "needs_review", at)
-	p, _ := s.GetPatient(ctx, me.OrgID, d.PatientID)
+	p := folderOfDocument(t, s, d)
 	undated := mustDocument(t, s, p, me, "b.pdf")
 	setInsight(t, s, undated.ID, "needs_review", nil)
 	if _, err := s.pool.Exec(ctx, `INSERT INTO document_records (document_id, schema_version, record, updated_at)
@@ -358,13 +358,13 @@ func TestDocumentPagesListEveryDocumentThatNeedsAttention(t *testing.T) {
 	// uploaded at one moment, so the first page ends inside that group.
 	if _, err := s.pool.Exec(ctx, `
 WITH d AS (
-  INSERT INTO documents (patient_id, uploaded_by, original_name, content_type, storage_path, uploaded_at)
-  SELECT $1, $2, 'doc-' || i || '.pdf', 'application/pdf', '/nowhere/' || i,
+  INSERT INTO documents (org_id, folder_id, uploaded_by, original_name, content_type, storage_path, uploaded_at)
+  SELECT $5, $1, $2, 'doc-' || i || '.pdf', 'application/pdf', '/nowhere/' || i,
          CASE WHEN i <= 6 THEN $3::timestamptz ELSE $3::timestamptz + (i * interval '1 second') END
   FROM generate_series(1, $4::int) AS i
   RETURNING id)
 INSERT INTO insights (document_id, status) SELECT id, 'needs_review' FROM d`,
-		p.ID, me.ID, t0, MaxDocumentList+1); err != nil {
+		p.ID, me.ID, t0, MaxDocumentList+1, me.OrgID); err != nil {
 		t.Fatal(err)
 	}
 	seen := map[string]int{}
@@ -405,7 +405,7 @@ func TestAFlaggedInvoiceIsReviewedThenSignedOff(t *testing.T) {
 	ctx := context.Background()
 	at := time.Date(2026, 12, 6, 9, 0, 0, 0, time.UTC)
 	me := mustUser(t, s, "me@hospital.test")
-	d := mustCaseDocument(t, s, mustCase(t, s, me.OrgID, me.ID, "Sharma purchases"), me, "/i01.pdf")
+	d := mustInvoice(t, s, me, "Sharma purchases", "/i01.pdf")
 	invoice := `{"schema_version": 1, "domain": "finance",
   "document": {"provenance": {"status": "validated"}, "type": "tax_invoice"},
   "details": {"provenance": {"status": "validated"}, "derived": {"invoice_date": "2026-04-14"}},

@@ -57,7 +57,7 @@ func newAuditFixture(t *testing.T) *auditFixture {
 	e.store.mu.Unlock()
 	addRecord(e.store, d.ID, testRecord)
 	html, status := "<p>"+secretName+"</p>", "completed"
-	e.store.ff().summaries[folder.ID] = &db.PatientSummary{HTML: &html, Status: &status}
+	e.store.ff().summaries[folder.ID] = &db.Summary{HTML: &html, Status: &status}
 	e.ai.calls = nil
 	return &auditFixture{e: e, me: me, auth: auth, folder: folder, doc: d.ID}
 }

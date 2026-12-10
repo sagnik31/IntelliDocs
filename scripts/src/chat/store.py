@@ -38,7 +38,7 @@ WHERE t.id = %(turn)s AND t.conversation_id = o.conversation_id
   AND t.status = 'queued' AND NOT t.cancel_requested
   AND o.conversation_deleted_at IS NULL AND o.owner_deleted_at IS NULL
 RETURNING t.conversation_id::text, t.seq, t.question, t.document_id::text,
-          o.owner_id::text, o.domain, o.owner_kind, o.org_id::text
+          o.owner_id::text, o.owner_kind, o.org_id::text
 """
 
 _EARLIER = """
@@ -93,10 +93,9 @@ class Claimed:
     seq: int
     question: str
     document_id: str | None
-    owner_id: str  # the case's, folder's or (picked documents) conversation's id
-    domain: str | None  # the case's pack; None for a folder or picked documents
-    owner_kind: str = "patient"  # patient, case, folder or selection
-    org_id: str | None = None
+    owner_id: str  # the folder's or (picked documents) conversation's id
+    owner_kind: str  # folder or selection
+    org_id: str
 
 
 def claim(conn, turn_id: str, traceparent: str | None = None) -> Claimed | None:
@@ -109,22 +108,12 @@ def claim(conn, turn_id: str, traceparent: str | None = None) -> Claimed | None:
 
 
 def load_scope(conn, claimed: Claimed):
-    """What the question can read: its case's scope, or its folder's or
-    picked documents' (chat/scope.py)."""
-    if claimed.owner_kind in ("folder", "selection"):
-        from chat import scope
+    """What the question can read: its folder's or picked documents'
+    (chat/scope.py)."""
+    from chat import scope
 
-        return scope.load(
-            conn,
-            claimed.org_id,
-            claimed.owner_kind,
-            claimed.owner_id,
-            claimed.document_id,
-        )
-    import domains
-
-    return domains.get(claimed.domain).chat.load_scope(
-        conn, claimed.owner_id, claimed.document_id
+    return scope.load(
+        conn, claimed.org_id, claimed.owner_kind, claimed.owner_id, claimed.document_id
     )
 
 

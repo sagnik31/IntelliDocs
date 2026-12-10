@@ -66,35 +66,24 @@ class BuiltSummary:
 @runtime_checkable
 class CaseSummary(Protocol):
     """
-    A pack's summary of one case (a patient, a folder): facts built by code
-    from the case's live records, each cited, a model-written overview its
-    check decides on, and the page. The core owns the job that runs it (its
-    claim, heartbeat and refresh), the store and the print endpoint. See
+    A pack's summary of one entity folder (a patient's, a vendor's): facts
+    built by code from the folder's live records, each cited, a
+    model-written overview its check decides on, and the page. The core
+    owns the job that runs it (its claim, heartbeat and refresh), the store
+    (folder_summaries) and the print endpoint. See
     docs/adr/0018-domain-packs.md.
     """
 
-    # Where the summaries are kept: their table, its owner's id column (also
-    # the documents'), the owners' table, and the label in log lines.
-    table: str
-    key: str
-    owners: str
-    label: str
-
-    def identifiers(self, cur, owner_id: str) -> list[str]:
+    def identifiers(self, cur, folder_id: str) -> list[str]:
         """
         What a failed build's message is masked with before it is stored:
-        the case's identifiers as registered and as printed in its records.
-        Empty if the lookup fails. See docs/adr/0008-patient-data-protection.md.
+        the folder's name and details, and the identifiers printed in its
+        records. Empty if the lookup fails.
+        See docs/adr/0008-patient-data-protection.md.
         """
 
-    def load_inputs(self, conn, owner_id: str) -> list:
-        """The case's live documents, with their statuses and reviewed records."""
-
-    def folder_identifiers(self, cur, folder_id: str) -> list[str]:
-        """identifiers() for an entity folder: its name, details and records."""
-
-    def load_folder_inputs(self, conn, folder_id: str) -> list:
-        """load_inputs() for an entity folder: the documents filed in it."""
+    def load_inputs(self, conn, folder_id: str) -> list:
+        """The folder's live documents, with their statuses and reviewed records."""
 
     def build(self, inputs: list, *, now: datetime) -> BuiltSummary:
         """The summary of those documents; raises when there is nothing to sum up."""
@@ -266,13 +255,6 @@ class DomainPack(Protocol):
         """
         Every structured-output schema the pack's steps send the models, by
         step name; a run stores their hash (observability/versions.py).
-        """
-
-    def case_expectation(self, cur, owner_id: str) -> Any:
-        """
-        What the pack's checks expect of the case a document was uploaded
-        to, read with `cur` when its run starts (validate's `expected`);
-        None when they expect nothing of it.
         """
 
     def reviewed_page(self, view: BaseModel) -> str:

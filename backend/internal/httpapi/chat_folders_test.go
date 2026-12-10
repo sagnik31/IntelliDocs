@@ -42,7 +42,7 @@ func TestAQuestionAboutAFolderIsScopedAndAuditedAgainstTheFolder(t *testing.T) {
 	}
 	ev := e.store.newEvents(before)[0]
 	if ev.Action != actChatQuestion || ev.TargetType == nil || *ev.TargetType != targetFolder ||
-		*ev.TargetID != folder.ID || ev.FolderID == nil || ev.PatientID != nil {
+		*ev.TargetID != folder.ID || ev.FolderID == nil || *ev.FolderID != folder.ID {
 		t.Errorf("chat_question = %+v", ev)
 	}
 	e.noNames(before, "asha", "Hb")

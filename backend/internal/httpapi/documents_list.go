@@ -65,7 +65,7 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "q is too long", http.StatusBadRequest)
 		return
 	}
-	if f.Domain != "" && f.Domain != "medical" && f.Domain != "other" && !db.KnownCaseDomain(f.Domain) {
+	if f.Domain != "" && f.Domain != "other" && !db.KnownPackDomain(f.Domain) {
 		http.Error(w, "unknown domain", http.StatusBadRequest)
 		return
 	}

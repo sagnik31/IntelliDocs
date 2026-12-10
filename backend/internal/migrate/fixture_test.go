@@ -58,8 +58,11 @@ func TestAFixtureNeedsItsExpectationsAndAName(t *testing.T) {
 // migration with the role scripts, keeps its patients and documents: the
 // upgrade an installed copy makes, in every CI run rather than only in a
 // release build's self-test.
+//
+// Migration 0020 keeps only the new model and deletes the old one's rows,
+// so a fixture of patients is upgraded through the migrations before it.
 func TestTheUpgradeFixturesSurviveEveryLaterMigration(t *testing.T) {
-	files := mustLoad(t, filepath.Join(repoDB(t), "migrations"))
+	files := before(mustLoad(t, filepath.Join(repoDB(t), "migrations")), oldModelRetired)
 	for _, p := range fixturePaths(t) {
 		t.Run(filepath.Base(p), func(t *testing.T) {
 			fx, err := LoadFixture(p)

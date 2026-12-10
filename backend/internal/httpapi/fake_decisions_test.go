@@ -24,7 +24,7 @@ func (f *fakeStore) createOrgDocument(orgID string, nd db.NewDocument, ev *db.Au
 	now := time.Now()
 	org := orgID
 	d := &db.Document{
-		ID: f.newID(), OrgID: &org, OriginalName: nd.OriginalName, ContentType: nd.ContentType,
+		ID: f.newID(), OrgID: org, OriginalName: nd.OriginalName, ContentType: nd.ContentType,
 		StoragePath: nd.StoragePath, UploadedAt: now, UpdatedAt: now, SHA256: nd.SHA256,
 	}
 	if nd.HintFolderID != "" {
@@ -168,9 +168,6 @@ func (f *fakeStore) orgDocumentFor(orgID, docID string) (*db.Document, bool, err
 	d := f.documentIn(orgID, docID)
 	if d == nil {
 		return nil, false, nil
-	}
-	if d.OrgID == nil {
-		return nil, false, db.ErrDomainConflict
 	}
 	ins := f.insights[docID]
 	return d, ins != nil && ins.Status == "processing", nil

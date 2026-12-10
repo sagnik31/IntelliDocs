@@ -436,23 +436,16 @@ def test_a_deleted_folders_questions_are_not_answered(
 @pytest.mark.parametrize(
     "columns",
     [
-        "org_id, patient_id",  # an old model owner with an organisation
         "folder_id",  # a folder with no organisation
         "",  # no owner at all
     ],
 )
-def test_a_conversation_has_one_kind_of_owner(db, columns):
+def test_a_conversation_belongs_to_an_organisation(db, columns):
     org, user = an_account(db)
     folder = patient_folder(db, org)
-    (patient,) = one(
-        db,
-        "INSERT INTO patients (org_id, full_name, created_by) VALUES (%s, 'P', %s)"
-        " RETURNING id::text",
-        (org, user),
-    )
-    values = {"org_id": org, "patient_id": patient, "folder_id": folder}
+    values = {"folder_id": folder}
     names = [c.strip() for c in columns.split(",") if c.strip()]
-    with pytest.raises(psycopg.errors.CheckViolation):
+    with pytest.raises(psycopg.errors.NotNullViolation):
         with db.cursor() as cur:
             cur.execute(
                 "INSERT INTO chat_conversations ("

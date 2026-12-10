@@ -223,7 +223,7 @@ func TestDeleteRebuildsThePatientsSummary(t *testing.T) {
 	me, auth := e.login("me@hospital.test")
 	p := e.store.addPatient("org-1", "SH-1")
 	doc := e.store.addDocument(p, me, "a.pdf")
-	e.store.ff().summaries[p.ID] = &db.PatientSummary{HTML: strPtr("<p>s</p>"), Status: strPtr("completed")}
+	e.store.ff().summaries[p.ID] = &db.Summary{HTML: strPtr("<p>s</p>"), Status: strPtr("completed")}
 
 	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusNoContent {
 		t.Fatalf("status = %d, want 204", rec.Code)
@@ -239,7 +239,7 @@ func TestDeleteStandsWhenTheSummaryCantBeRebuilt(t *testing.T) {
 	me, auth := e.login("me@hospital.test")
 	p := e.store.addPatient("org-1", "SH-1")
 	doc := e.store.addDocument(p, me, "a.pdf")
-	e.store.ff().summaries[p.ID] = &db.PatientSummary{Status: strPtr("completed")}
+	e.store.ff().summaries[p.ID] = &db.Summary{Status: strPtr("completed")}
 	e.ai.status = http.StatusServiceUnavailable
 
 	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusNoContent {

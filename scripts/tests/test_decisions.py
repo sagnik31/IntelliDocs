@@ -7,6 +7,7 @@ import psycopg
 import pytest
 from pydantic import ValidationError
 
+import db_rows
 from db_rows import add_patient
 from observability import ClaimLost, start_run
 from observability.decisions import (
@@ -112,13 +113,7 @@ def test_a_decision_is_consistent():
 
 def add_document(db) -> str:
     patient = add_patient(db)
-    with db.cursor() as cur:
-        cur.execute(
-            "INSERT INTO documents (patient_id, original_name, content_type, storage_path)"
-            " VALUES (%s, 'report.pdf', 'application/pdf', '/tmp/x.pdf') RETURNING id",
-            (patient,),
-        )
-        return str(cur.fetchone()[0])
+    return db_rows.add_document(db, patient, "/tmp/x.pdf")
 
 
 def audit_rows(db, document_id) -> list[tuple]:

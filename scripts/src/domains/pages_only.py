@@ -142,9 +142,6 @@ class PagesOnly:
     def output_schemas(self) -> dict[str, dict]:
         return {}
 
-    def case_expectation(self, cur, owner_id):
-        return None
-
     def reviewed_page(self, view) -> str:
         return pages_html(view, reasons=_reasons(view))
 

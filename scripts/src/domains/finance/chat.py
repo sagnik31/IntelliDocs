@@ -126,18 +126,6 @@ class InvoiceScope:
         return self.document(self.open_document_id)
 
 
-_DOCUMENTS = """
-SELECT d.id::text, d.original_name, COALESCE(i.status, 'not_started'), r.record,
-       d.sha256
-  FROM documents d
-  JOIN cases c ON c.id = d.case_id
-  LEFT JOIN insights i ON i.document_id = d.id
-  LEFT JOIN document_records r ON r.document_id = d.id
- WHERE d.case_id = %(case)s AND d.deleted_at IS NULL AND c.deleted_at IS NULL
- ORDER BY d.uploaded_at, d.id
-"""
-
-
 # Picked documents of one organisation (chat/scope.py picked them).
 _PICKED = """
 SELECT d.id::text, d.original_name, COALESCE(i.status, 'not_started'), r.record,
@@ -175,13 +163,6 @@ def scope_of(rows, case_id: str, open_document_id: str | None) -> InvoiceScope:
         left_out=left_out,
         open_document_id=open_document_id.lower() if open_document_id else None,
     )
-
-
-def load_scope(conn, case_id: str, open_document_id: str | None) -> InvoiceScope:
-    with conn.cursor() as cur:
-        cur.execute(_DOCUMENTS, {"case": case_id})
-        rows = cur.fetchall()
-    return scope_of(rows, case_id, open_document_id)
 
 
 def load_documents(
@@ -673,9 +654,6 @@ class InvoiceChat:
         "someone whose records are not in this folder: only this folder's "
         "invoices are read here"
     )
-
-    def load_scope(self, conn, owner_id, open_document_id):
-        return load_scope(conn, owner_id, open_document_id)
 
     def load_documents(
         self, conn, owner_id, org_id, document_ids, open_document_id, others=()

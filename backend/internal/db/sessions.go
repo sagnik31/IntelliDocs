@@ -271,7 +271,7 @@ RETURNING org_id::text`, userID, passwordHash, now).Scan(&orgID)
 		if ev != nil {
 			ev.ActorID, ev.OrgID = &userID, &orgID
 		}
-		return writeAudit(ctx, tx, ev.about(userID, ""))
+		return writeAudit(ctx, tx, ev.about(userID))
 	})
 	if err != nil {
 		return "", err
