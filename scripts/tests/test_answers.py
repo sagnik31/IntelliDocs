@@ -148,6 +148,49 @@ def test_a_comparator_in_words_is_part_of_its_number(text, expected):
     assert numbers(text) == expected
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Rs. 2,748.00", {"2748.00"}),
+        ("₹1,83,210.29", {"183210.29"}),
+        ("183,210.29", {"183210.29"}),
+        ("1,50,000 /cumm", {"150000"}),
+        ("12,34,56,789", {"123456789"}),
+        ("less than 1,000", {"<1000"}),
+        ("a credit of -1,500.00", {"-1500.00"}),
+        ("2,748.0", {"2748.0"}),  # the decimals stay as written
+        ("items 1,2", {"1,2"}),  # not a grouped number: left as written
+        ("items 1,2,3", {"1,2,3"}),
+        ("0,123", {"0,123"}),
+        ("27,48.00", {"27,48.00"}),
+        ("1,8321,029", {"1,8321,029"}),
+        ("1,234,56", {"1,234,56"}),
+        ("2,748 and 3", {"2748", "3"}),
+    ],
+)
+def test_commas_that_group_digits_are_not_part_of_the_number(text, expected):
+    from record.numbers import numbers
+
+    assert numbers(text) == expected
+
+
+@pytest.mark.parametrize(
+    "said, unknown",
+    [
+        ("2748.00", []),
+        ("2,748.00", []),
+        ("2,784.00", ["2784.00"]),
+        ("27,480.00", ["27480.00"]),
+        ("274,800", ["274800"]),
+    ],
+)
+def test_an_amount_written_with_commas_is_held_to_its_lines(said, unknown):
+    cite = f"document:{DOC}#p1:3"
+    s = Session()
+    s.add({"citations": [cite], "result": {"sum": "2748.00", "cite": cite}}, "raw")
+    assert unknown_numbers("q", f"It comes to Rs. {said} ({cite}).", s) == unknown
+
+
 def _comparator_session() -> Session:
     s = Session()
     s.add(

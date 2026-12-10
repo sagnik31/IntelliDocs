@@ -2,7 +2,9 @@
 The numbers in a text, as a check of model-written text compares them with
 the facts or lines it cites: a comparator, a minus sign and a range belong
 to the number ("< 1.6", "-5" and "1-6" are each one number), and a
-comparator written in words is the same comparator ("less than 0.5").
+comparator written in words is the same comparator ("less than 0.5"). Commas
+that only group a number's digits are not part of it ("1,83,210.29" and
+"183,210.29" are 183210.29).
 Shared by every pack's overview check and the chat's answer check.
 """
 
@@ -18,6 +20,14 @@ _TOKEN = re.compile(r"(?:[<>≤≥\ue000](?=\d))?[^\W_]+(?:[.,'’\-][^\W_]+)*",
 # a space, "(", ":" or a quote, and not after another number ("1 -6" stays a
 # range). Inside a token it joins instead ("1-6", "11-04-2025").
 _SIGN = re.compile(r"(?:^|(?<=[\s(:\"]))[-\u2212\u2013](?=\d)")
+
+
+# A whole number with its digits grouped by commas, in threes ("183,210.29")
+# or the Indian way ("1,83,210.29"). Anything else with a comma is left as it
+# is written: "1,2" may be a list, and "0,123" a decimal.
+_GROUPED = re.compile(
+    r"[<>≤≥\-]?[1-9](?:\d{0,2}(?:,\d{3})+|\d?(?:,\d{2})*,\d{3})(?:\.\d+)?", re.ASCII
+)
 
 
 def _norm(text: str) -> str:
@@ -69,9 +79,10 @@ def _tokens(text: str) -> list[str]:
         _signed(_norm(text)).casefold(),
     )
     text = _WRITTEN_COMPARED.sub(lambda m: " " + _WRITTEN[" ".join(m[1].split())], text)
-    return [
+    tokens = (
         re.sub(r"['’]s$", "", t).replace(_SIGN_MARK, "-") for t in _TOKEN.findall(text)
-    ]
+    )
+    return [t.replace(",", "") if _GROUPED.fullmatch(t) else t for t in tokens]
 
 
 def _is_number(token: str) -> bool:
