@@ -22,6 +22,7 @@ type folderSummaryResponse struct {
 	InsightsHTML *string    `json:"insights_html,omitempty"` // the latest summary, kept while a new one is built
 	ErrorMessage *string    `json:"error_message,omitempty"` // present when failed
 	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+	TraceID      *string    `json:"trace_id,omitempty"` // the last finished build's trace
 }
 
 // loadSummaryFolder is loadFolder for the summary routes: an entity
@@ -49,7 +50,7 @@ func (s *Server) handleGetFolderSummary(w http.ResponseWriter, r *http.Request, 
 		internalError(w, "GetFolderSummary", err)
 		return
 	}
-	resp := folderSummaryResponse{FolderID: id, Status: "none", UpdatedAt: summary.UpdatedAt}
+	resp := folderSummaryResponse{FolderID: id, Status: "none", UpdatedAt: summary.UpdatedAt, TraceID: summary.TraceID}
 	if summary.HTML != nil && *summary.HTML != "" {
 		resp.InsightsHTML = summary.HTML
 	}

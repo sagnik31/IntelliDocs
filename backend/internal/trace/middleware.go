@@ -23,18 +23,22 @@ func Middleware(t *Tracer, next http.Handler) http.Handler {
 	})
 }
 
-// Route records the pattern the mux matched on the request's span (its
-// name and http.route). It wraps the mux itself, the only place the pattern
-// is known: ServeMux sets it on the request it is given.
-func Route(mux http.Handler) http.Handler {
+// Route records the pattern the mux matches on the request's span (its
+// name and http.route), and whether the route's spans are stored
+// (NotStored), before the request is served, so the calls it makes to the
+// AI service know it too.
+func Route(mux *http.ServeMux) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		mux.ServeHTTP(w, r)
-		if span := FromContext(r.Context()); span != nil && r.Pattern != "" {
-			span.Set("http.route", r.Pattern)
-			span.mu.Lock()
-			span.Name = r.Method + " " + r.Pattern
-			span.mu.Unlock()
+		if span := FromContext(r.Context()); span != nil {
+			if _, pattern := mux.Handler(r); pattern != "" {
+				span.Set("http.route", pattern)
+				span.mu.Lock()
+				span.Name = r.Method + " " + pattern
+				span.unstored = NotStored[span.Name]
+				span.mu.Unlock()
+			}
 		}
+		mux.ServeHTTP(w, r)
 	})
 }
 

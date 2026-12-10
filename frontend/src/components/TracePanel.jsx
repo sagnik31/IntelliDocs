@@ -9,6 +9,7 @@ import { fetchTrace } from "../api/client.js";
 import { stepRow } from "../record/processing.js";
 import { codeLine, findingLine, pretty, promptOf, runLine, tokenLine } from "../record/trace.js";
 import ReplayCommand from "./ReplayCommand.jsx";
+import TraceLink from "./TraceLink.jsx";
 
 function Block({ label, text }) {
   if (!text) return null;
@@ -121,6 +122,7 @@ function TracePanel({ documentId }) {
             <p className="text-muted mb-2">
               <span className="font-mono">{run.graph_version}</span> · code {codeLine(run)}
               {run.models_used?.length > 0 && ` · ${run.models_used.join(", ")}`}
+              <TraceLink traceId={run.trace_id} className="ml-2" />
             </p>
             {run.error && <p className="mb-2 text-danger">{run.error}</p>}
             {trace.steps.map((s) => (

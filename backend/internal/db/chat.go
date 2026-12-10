@@ -68,6 +68,8 @@ type ChatTurn struct {
 	// against the record as it is now.
 	CorrectedSince []string `json:"corrected_since"`
 	DeletedSince   []string `json:"deleted_since"`
+	// The trace its answer was made in; nil until the AI service takes it.
+	TraceID *string `json:"trace_id"`
 }
 
 // Owner is what the conversation is about.
@@ -262,7 +264,8 @@ const chatTurnColumns = `t.id, t.conversation_id, t.seq, t.document_id, t.questi
                              AND rr.reviewed_at > t.ended_at)),
        ARRAY(SELECT c ->> 'cite' FROM jsonb_array_elements(t.citations) c
              WHERE EXISTS (SELECT 1 FROM documents d
-                           WHERE d.id::text = c ->> 'document_id' AND d.deleted_at IS NOT NULL))`
+                           WHERE d.id::text = c ->> 'document_id' AND d.deleted_at IS NOT NULL)),
+       CASE WHEN t.started_at IS NOT NULL THEN trace_id_of(t.traceparent, t.id::text) END`
 
 func scanChatTurn(row pgx.Row) (ChatTurn, error) {
 	var t ChatTurn
@@ -270,7 +273,7 @@ func scanChatTurn(row pgx.Row) (ChatTurn, error) {
 	err := row.Scan(&t.ID, &t.ConversationID, &t.Seq, &t.DocumentID, &t.Question, &t.Status, &t.Answer,
 		&t.Citations, &t.Progress, &t.LeftOut, &read, &tools, &t.Failure,
 		&t.CancelRequested, &t.CreatedAt, &t.StartedAt, &t.EndedAt, &t.DeliveredAt,
-		&t.CorrectedSince, &t.DeletedSince)
+		&t.CorrectedSince, &t.DeletedSince, &t.TraceID)
 	if err != nil {
 		return t, err
 	}

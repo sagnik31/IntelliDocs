@@ -1,8 +1,9 @@
 """
 The AI service's spans, exported in OTLP JSON shape: a run and its steps
 and model calls (read from their rows when the run ends), a chat question
-and its model calls (when it ends), and a summary build (it has no rows of
-its own). Each joins the trace of the API request that started it.
+and its model calls (when it ends), and a summary build with its model calls
+and a re-check (they have no rows of their own). Each joins the trace of the
+API request that started it.
 
 - Span ids: a run's, a step's, a question's or a model call's is
   tracecontext.span_id_of(its row's uuid), so the tree can be rebuilt from
@@ -15,6 +16,9 @@ its own). Each joins the trace of the API request that started it.
   spans-ai.jsonl beside the service's log file; "off" for none), rotated at
   a size cap, and OTLP/HTTP JSON to INTELLIDOCS_OTLP_ENDPOINT, which must
   be on this machine: nothing leaves it.
+- The spans no row holds (a summary build's, a re-check's) also go to the
+  trace_spans table (DatabaseSink), with their organisation: the app's trace
+  view derives the others from their rows (db/schema.sql, trace_row_spans).
 - The metrics (observability/metrics.py) go through the same queue, to a
   file beside the spans file and to /v1/metrics of the same collector.
 - Export runs on its own thread through a bounded queue. A full queue drops
@@ -126,17 +130,18 @@ def _model_call_span(trace_id, parent_id, row) -> dict:
     (call_id, started, ended, provider, model, role, status, tokens_in, tokens_out) = (
         row
     )
+    operation = "embeddings" if role == "router" else "chat"
     return span(
         trace_id=trace_id,
         span_id=tracecontext.span_id_of(call_id),
         parent_id=parent_id,
-        name=f"chat {model}",
+        name=f"{operation} {model}",
         kind=KIND_CLIENT,
         start=started,
         end=ended,
         error=status == "failed",
         attributes={
-            "gen_ai.operation.name": "chat",
+            "gen_ai.operation.name": operation,
             "gen_ai.provider.name": provider,
             "gen_ai.request.model": model,
             "gen_ai.usage.input_tokens": tokens_in,
@@ -266,18 +271,31 @@ def chat_spans(cur, turn_id: str) -> list[dict]:
     return spans
 
 
-def summary_span(
+def _summary_span_id(pack: str, start: datetime) -> str:
+    return tracecontext.span_id_of(f"summary:{pack}:{start.isoformat()}")
+
+
+def summary_trace_id(traceparent: str | None, pack: str, start: datetime) -> str:
+    """The trace a summary build's spans are in, kept on the summary's row."""
+    return _trace_of(traceparent, _summary_span_id(pack, start))[0]
+
+
+def summary_spans(
     traceparent: str | None,
     *,
     pack: str,
     start: datetime,
     end: datetime,
     status: str,
-) -> dict:
-    """A summary build: one span in the trace of the request that asked."""
-    span_id = tracecontext.span_id_of(f"summary:{pack}:{start.isoformat()}")
+    calls=(),
+) -> list[dict]:
+    """
+    A summary build in the trace of the request that asked: its span, and
+    one for each model call it made (`calls`, observability.context.ModelCall).
+    """
+    span_id = _summary_span_id(pack, start)
     trace_id, parent = _trace_of(traceparent, span_id)
-    return span(
+    build = span(
         trace_id=trace_id,
         span_id=span_id,
         parent_id=parent,
@@ -287,6 +305,24 @@ def summary_span(
         error=status == "failed",
         attributes={"intellidocs.pack": pack, "intellidocs.status": status},
     )
+    return [build] + [
+        _model_call_span(
+            trace_id,
+            span_id,
+            (
+                c.id,
+                c.started_at,
+                c.ended_at,
+                c.provider,
+                c.model,
+                c.role,
+                c.status,
+                c.prompt_tokens,
+                c.completion_tokens,
+            ),
+        )  # fmt: skip
+        for c in calls
+    ]
 
 
 def recheck_span(
@@ -425,6 +461,68 @@ class HttpSink:
             pass
 
 
+class OrgSpans(list):
+    """A batch of spans no row holds, with the organisation they belong to."""
+
+    def __init__(self, spans, org_id: str):
+        super().__init__(spans)
+        self.org_id = org_id
+
+
+_KINDS = {KIND_INTERNAL: "internal", KIND_SERVER: "server", KIND_CLIENT: "client"}
+
+
+def _plain(value: dict):
+    """An OTLP attribute value as plain JSON."""
+    ((kind, v),) = value.items()
+    return int(v) if kind == "intValue" else v
+
+
+class DatabaseSink:
+    """
+    The OrgSpans batches, into trace_spans for the app's trace view; any
+    other batch is derived from its rows there, so it is left out. `connect`
+    opens a connection, used for one batch.
+    """
+
+    TIMEOUT_MS = 5000
+
+    def __init__(self, connect):
+        self.connect = connect
+
+    def write(self, spans: list[dict]) -> None:
+        if not isinstance(spans, OrgSpans):
+            return
+        rows = [
+            (
+                s["traceId"], s["spanId"], s.get("parentSpanId"), spans.org_id,
+                s["name"], _KINDS[s["kind"]],
+                int(s["startTimeUnixNano"]) / 1e9, int(s["endTimeUnixNano"]) / 1e9,
+                "failed" if "status" in s else "ok",
+                json.dumps({a["key"]: _plain(a["value"]) for a in s["attributes"]}),
+            )
+            for s in spans
+        ]  # fmt: skip
+        conn = self.connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(f"SET LOCAL statement_timeout = {self.TIMEOUT_MS}")
+                cur.executemany(
+                    "INSERT INTO trace_spans (trace_id, span_id, parent_span_id,"
+                    " org_id, service, name, kind, started_at, ended_at, status,"
+                    " attributes) VALUES (%s, %s, %s, %s, 'ai', %s, %s,"
+                    " to_timestamp(%s), to_timestamp(%s), %s, %s::jsonb)"
+                    " ON CONFLICT DO NOTHING",
+                    rows,
+                )
+            conn.commit()
+        finally:
+            conn.close()
+
+    def write_metrics(self, payload: dict) -> None:
+        """Metrics are not kept in the database: the metrics page counts rows."""
+
+
 class Exporter:
     """A bounded queue drained by one thread into the sinks."""
 
@@ -483,9 +581,12 @@ class Exporter:
 _EXPORTER: Exporter | None = None
 
 
-def configure(environ=os.environ, *, log_file: str | None = None) -> Exporter:
+def configure(
+    environ=os.environ, *, log_file: str | None = None, connect=None
+) -> Exporter:
     """
-    Start the service's exporter from its settings. A non-loopback OTLP
+    Start the service's exporter from its settings; `connect` opens a
+    database connection for the spans the app's trace view needs stored. A non-loopback OTLP
     endpoint raises ValueError, so the service refuses to start.
     """
     global _EXPORTER
@@ -501,6 +602,8 @@ def configure(environ=os.environ, *, log_file: str | None = None) -> Exporter:
     endpoint = environ.get(OTLP_ENDPOINT_ENV, "").strip()
     if endpoint:
         sinks.append(HttpSink(endpoint))
+    if connect is not None:
+        sinks.append(DatabaseSink(connect))
     if _EXPORTER is not None:
         _EXPORTER.close()
     _EXPORTER = Exporter(sinks)
@@ -540,11 +643,17 @@ def export_chat(cur, turn_id: str) -> None:
     _export(chat_spans, cur, turn_id)
 
 
-def export_summary(traceparent: str | None, **kw) -> None:
-    """Queue a summary build's span."""
-    _export(lambda: [summary_span(traceparent, **kw)])
+def _of_org(spans: list[dict], org_id: str | None) -> list[dict]:
+    """The batch marked with its organisation; unmarked, so not stored in the
+    database, when that isn't known (its owner's row is gone)."""
+    return OrgSpans(spans, org_id) if org_id else spans
 
 
-def export_recheck(traceparent: str | None, **kw) -> None:
+def export_summary(traceparent: str | None, *, org_id: str | None, **kw) -> None:
+    """Queue a summary build's spans."""
+    _export(lambda: _of_org(summary_spans(traceparent, **kw), org_id))
+
+
+def export_recheck(traceparent: str | None, *, org_id: str | None, **kw) -> None:
     """Queue a re-check job's span."""
-    _export(lambda: [recheck_span(traceparent, **kw)])
+    _export(lambda: _of_org([recheck_span(traceparent, **kw)], org_id))

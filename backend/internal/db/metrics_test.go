@@ -39,8 +39,9 @@ VALUES ($1, $2, $3, $4, $5, 'ok', $6::jsonb)`, run, seq, node, start, start.Add(
 
 func (m metricsSeed) call(run, step string, seq int, role, status string, at time.Time, ms int) {
 	m.id(`INSERT INTO pipeline_model_calls (id, step_id, run_id, seq, started_at, ended_at, model, role,
-    status, input_tokens, output_tokens, wall_ms, input_chars, output_chars)
-VALUES (gen_random_uuid(), $1, $2, $3, $4, $4, 'a-model', $5, $6, 100, 10, $7, 1, 1)`,
+    status, error_type, input_tokens, output_tokens, wall_ms, input_chars, output_chars)
+VALUES (gen_random_uuid(), $1, $2, $3, $4, $4, 'a-model', $5, $6, CASE WHEN $6 = 'failed' THEN 'TimeoutError' END,
+    CASE WHEN $6 <> 'failed' THEN 100 END, CASE WHEN $6 <> 'failed' THEN 10 END, $7, 1, 1)`,
 		step, run, seq, at, role, status, ms)
 }
 

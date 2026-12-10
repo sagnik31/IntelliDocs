@@ -8,6 +8,7 @@ import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 import HtmlFrame from "./HtmlFrame.jsx";
 import PrintButton from "./PrintButton.jsx";
+import TraceLink from "./TraceLink.jsx";
 import { citeLink } from "../record/recordView.js";
 import Button from "../ui/Button.jsx";
 import { EmptyState, Notice, Skeleton } from "../ui/Card.jsx";
@@ -155,6 +156,7 @@ function SummaryView({ id, title, api = API }) {
           {summary?.updated_at && status !== "none"
             ? `Last updated ${new Date(summary.updated_at).toLocaleString()}`
             : "Combines every processed document in this folder into one page."}
+          <TraceLink traceId={summary?.trace_id} className="ml-2" />
         </p>
         <span className="flex items-start gap-2">
           {summary?.insights_html && <PrintButton load={() => api.fetchPrint(id)} title={title} onBusyChange={setPrinting} />}

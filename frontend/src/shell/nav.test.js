@@ -11,7 +11,7 @@ const admin = { full_name: "Admin", permissions: ["staff.manage", "audit.read"] 
 test("items follow the permissions", () => {
   assert.deepEqual(
     navItems(reviewer, false).map((i) => i.id),
-    ["documents", "attention", "folders", "runs", "metrics", "audit"]
+    ["documents", "attention", "folders", "runs", "traces", "metrics", "audit"]
   );
   assert.deepEqual(
     navItems(admin, false).map((i) => i.id),
@@ -24,7 +24,7 @@ test("items follow the permissions", () => {
 test("Spend shows where the organisation has finance documents", () => {
   assert.ok(!navItems(reviewer, false).some((i) => i.id === "spend"));
   const ids = navItems({ ...reviewer, domains: ["finance", "medical"] }, false).map((i) => i.id);
-  assert.deepEqual(ids, ["documents", "attention", "folders", "spend", "runs", "metrics", "audit"]);
+  assert.deepEqual(ids, ["documents", "attention", "folders", "spend", "runs", "traces", "metrics", "audit"]);
   assert.ok(!navItems({ ...reviewer, domains: ["medical"] }, false).some((i) => i.id === "spend"));
   assert.equal(activeItem(navItems({ ...reviewer, domains: ["finance"] }, false), "/spend"), "spend");
 });
@@ -48,6 +48,7 @@ test("the active item covers nested pages", () => {
   assert.equal(activeItem(items, "/folders/1/summary"), "folders");
   assert.equal(activeItem(items, "/folders/2"), "folders");
   assert.equal(activeItem(items, "/admin/runs/9"), "runs");
+  assert.equal(activeItem(items, "/admin/traces/9"), "traces");
   assert.equal(activeItem(items, "/admin/metrics"), "metrics");
   assert.equal(activeItem(items, "/admin/audit"), "audit");
   assert.equal(activeItem(items, "/elsewhere"), "");

@@ -1,0 +1,16 @@
+{
+  "about": "Span and trace ids derived from row uuids. The database (trace_span_id, trace_id_of) and the AI service (observability/tracecontext.py, export.py) must both give these; a test on each side reads this file.",
+  "spans": {
+    "6f55a263-4d69-45e2-a802-7c5456864d46": "14135d262db68274",
+    "wait:6f55a263-4d69-45e2-a802-7c5456864d46": "08f4ca612003ad58",
+    "00000000-0000-4000-8000-000000000001": "11e594f481958c10",
+    "wait:00000000-0000-4000-8000-000000000001": "eb3e1ce5db636846",
+    "c6b22488-5c7c-4367-8250-899ad1e049ec": "cc3859e54bf1f750",
+    "wait:c6b22488-5c7c-4367-8250-899ad1e049ec": "6142ad997c53a8cf"
+  },
+  "traces": {
+    "6f55a263-4d69-45e2-a802-7c5456864d46": "3e5eb900ef8070452915aeea3793a72b",
+    "00000000-0000-4000-8000-000000000001": "78c64c85660e6aaa6096f204a5e59cc4",
+    "c6b22488-5c7c-4367-8250-899ad1e049ec": "cc62872184c8b0ad90e248d03a0915f7"
+  }
+}

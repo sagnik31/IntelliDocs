@@ -9,7 +9,7 @@ Why IntelliDocs is built the way it is: the decisions the rest of the design fol
 | [0003](0003-printed-and-derived-values.md) | Printed values from the model, derived values from code, in one versioned record | Built |
 | [0004](0004-deterministic-checks-decide-routing.md) | Deterministic checks decide what a clinician must review | Built |
 | [0005](0005-local-models-with-fallback.md) | Local models with a fallback and a circuit breaker; cloud only for synthetic documents | Built; superseded in part by 0019 |
-| [0006](0006-durable-traceable-runs.md) | Durable, traceable runs: LangGraph and a job queue in the application's Postgres | Built; amended 2026-11-30 (replay from the app), built; amended 2026-12-09 (one trace across the services, exported as spans), built; amended 2026-12-10 (metrics), built |
+| [0006](0006-durable-traceable-runs.md) | Durable, traceable runs: LangGraph and a job queue in the application's Postgres | Built; amended 2026-11-30 (replay from the app), built; amended 2026-12-09 (one trace across the services, exported as spans), built; amended 2026-12-10 (metrics; traces in the app), built |
 | [0007](0007-pages-built-by-code.md) | Document pages and the patient summary are built by code, with one checked model overview | Built |
 | [0008](0008-patient-data-protection.md) | Patient data: protected where it must live, masked where it leaves, deleted with its document | Built; its no-migrations rule ended by 0014 |
 | [0009](0009-measured-evals.md) | Evals measure the safety net, on a committed synthetic dataset, with honest uncertainty | Built; live suite run 2026-11-22, MCP client eval not run yet; amended 2026-11-29 (run tiers, incremental live runs) |

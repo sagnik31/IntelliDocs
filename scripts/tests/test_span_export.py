@@ -14,6 +14,7 @@ import pytest
 
 import llm
 from observability import export, start_run, traced, tracecontext
+from observability.context import ModelCall
 from test_model_calls_db import DONE
 from test_observability_db import GRAPH_VERSION, MESSAGES, add_document
 
@@ -110,16 +111,23 @@ def test_attributes_outside_the_allowed_keys_are_dropped():
 
 def test_a_summary_build_joins_the_request_s_trace():
     now = datetime.now(timezone.utc)
-    s = export.summary_span(
+    call = ModelCall("m", "primary", 10, 2, True)
+    s, model = export.summary_spans(
         f"00-{TRACE}-{SPAN}-01",
         pack="medical",
         start=now,
         end=now + timedelta(seconds=1),
         status="ok",
+        calls=[call],
     )
     assert (s["traceId"], s["parentSpanId"]) == (TRACE, SPAN)
-    alone = export.summary_span(None, pack="medical", start=now, end=now, status="ok")
-    assert "parentSpanId" not in alone and len(alone["traceId"]) == 32
+    assert (model["traceId"], model["parentSpanId"]) == (TRACE, s["spanId"])
+    assert model["spanId"] == tracecontext.span_id_of(call.id)
+    (alone,) = export.summary_spans(
+        None, pack="medical", start=now, end=now, status="ok"
+    )
+    assert "parentSpanId" not in alone
+    assert alone["traceId"] == export.summary_trace_id(None, "medical", now)
 
 
 def test_a_full_queue_drops_instead_of_blocking():

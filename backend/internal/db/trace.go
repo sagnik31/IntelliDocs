@@ -29,6 +29,7 @@ type TraceRun struct {
 	DBSchemaHash *string    `json:"db_schema_hash"`
 	Steps        int        `json:"steps"`
 	FailedSteps  int        `json:"failed_steps"`
+	TraceID      string     `json:"trace_id"`
 }
 
 // TraceStep is one step of a run in full: what went in, what came out, the
@@ -73,7 +74,7 @@ type DocumentTrace struct {
 }
 
 const traceRunColumns = `run_id::text, graph_version, started_at, ended_at, end_state, models_used, error,
-       code_version, code_dirty, schema_hash, db_schema_hash, steps, failed_steps`
+       code_version, code_dirty, schema_hash, db_schema_hash, steps, failed_steps, trace_id`
 
 // GetDocumentTrace returns a document's runs and, in full, the run with
 // runID (the latest when runID is ""). ok is false when runID names no run
@@ -90,7 +91,8 @@ ORDER BY started_at DESC, run_id DESC`, docID)
 	for rows.Next() {
 		var r TraceRun
 		if err := rows.Scan(&r.RunID, &r.GraphVersion, &r.StartedAt, &r.EndedAt, &r.EndState, &r.ModelsUsed,
-			&r.Error, &r.CodeVersion, &r.CodeDirty, &r.SchemaHash, &r.DBSchemaHash, &r.Steps, &r.FailedSteps); err != nil {
+			&r.Error, &r.CodeVersion, &r.CodeDirty, &r.SchemaHash, &r.DBSchemaHash, &r.Steps, &r.FailedSteps,
+			&r.TraceID); err != nil {
 			rows.Close()
 			return nil, false, err
 		}
@@ -179,6 +181,7 @@ type OrgRun struct {
 	CodeDirty    *bool      `json:"code_dirty"`
 	Steps        int        `json:"steps"`
 	FailedSteps  int        `json:"failed_steps"`
+	TraceID      string     `json:"trace_id"`
 }
 
 // OrgStep is a step as an admin sees it: how it went, never what it read
@@ -210,12 +213,12 @@ type OrgStep struct {
 const MaxRunsPage = 200
 
 const orgRunColumns = `run_id::text, graph_version, started_at, ended_at, end_state, models_used, has_error,
-       code_version, code_dirty, steps, failed_steps`
+       code_version, code_dirty, steps, failed_steps, trace_id`
 
 func scanOrgRun(row interface{ Scan(...any) error }) (OrgRun, error) {
 	var r OrgRun
 	err := row.Scan(&r.RunID, &r.GraphVersion, &r.StartedAt, &r.EndedAt, &r.EndState, &r.ModelsUsed,
-		&r.HasError, &r.CodeVersion, &r.CodeDirty, &r.Steps, &r.FailedSteps)
+		&r.HasError, &r.CodeVersion, &r.CodeDirty, &r.Steps, &r.FailedSteps, &r.TraceID)
 	return r, err
 }
 

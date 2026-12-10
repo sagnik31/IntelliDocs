@@ -10,6 +10,7 @@ import {
   pollChatTurn,
 } from "../api/client.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
+import TraceLink from "./TraceLink.jsx";
 import {
   CHECKED,
   OUTCOMES,
@@ -286,6 +287,7 @@ function Turn({ turn, documentId, words, onCancel }) {
         {!isOpen(turn) && leftOutNote(turn.left_out, words) && (
           <p className="mt-1 text-xs text-faint">{leftOutNote(turn.left_out, words)}</p>
         )}
+        {!isOpen(turn) && <TraceLink traceId={turn.trace_id} className="mt-1 inline-block text-xs" />}
       </div>
     </li>
   );

@@ -17,10 +17,11 @@ import (
 	"backend/internal/trace"
 )
 
-// spanExporter is the API's span and metric queue over their files (unless
-// "off") and the OTLP endpoint (when set). See docs/adr/0006-durable-traceable-runs.md.
-func spanExporter(cfg config) (*trace.Queue, error) {
-	var sinks []trace.Sink
+// spanExporter is the API's span and metric queue over the database (the
+// spans the app's trace view shows), their files (unless "off") and the OTLP
+// endpoint (when set). See docs/adr/0006-durable-traceable-runs.md.
+func spanExporter(cfg config, store trace.SpanStore) (*trace.Queue, error) {
+	sinks := []trace.Sink{&trace.DatabaseSink{Store: store}}
 	if cfg.spansFile != "" && cfg.spansFile != "off" {
 		sinks = append(sinks, &trace.FileSink{Path: cfg.spansFile, Service: trace.ServiceName})
 	}
@@ -63,7 +64,7 @@ func main() {
 		log.Fatalf("password hasher: %v", err)
 	}
 
-	spans, err := spanExporter(cfg)
+	spans, err := spanExporter(cfg, store)
 	if err != nil {
 		log.Fatalf("spans: %v", err)
 	}
@@ -96,6 +97,12 @@ func main() {
 	go func() {
 		for range time.Tick(time.Hour) {
 			api.PurgeExpiredSessions(ctx)
+		}
+	}()
+	api.PurgeOldSpans(ctx, cfg.traceRetention)
+	go func() {
+		for range time.Tick(24 * time.Hour) {
+			api.PurgeOldSpans(ctx, cfg.traceRetention)
 		}
 	}()
 

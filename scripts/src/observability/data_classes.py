@@ -61,7 +61,7 @@ COLUMNS: dict[str, dict[str, str]] = {
     },
     "folder_documents": _cols(SAFE, "folder_id document_id added_by added_at"),
     "folder_summaries": {
-        **_cols(SAFE, "folder_id status rerun_requested updated_at"),
+        **_cols(SAFE, "folder_id status rerun_requested updated_at trace_id"),
         **_cols(CLINICAL, "html"),
         **_cols(TELEMETRY, "error"),
     },
@@ -102,7 +102,7 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(
             SAFE,
             "id document_id status attempts claimed_by lease_until run_id"
-            " created_at updated_at traceparent kind reason",
+            " created_at updated_at traceparent kind reason claimed_at",
         ),
         **_cols(TELEMETRY, "error"),
     },  # fmt: skip
@@ -149,6 +149,11 @@ COLUMNS: dict[str, dict[str, str]] = {
         ),
         # What was sent and what came back: the case's records.
         **_cols(CLINICAL, "messages reply reply_tool_calls"),
+    },
+    # The spans no row holds; attributes has the exporters' allowed keys only.
+    "trace_spans": {
+        **_cols(SAFE, "trace_id span_id parent_span_id org_id"),
+        **_cols(TELEMETRY, "service name kind started_at ended_at status attributes"),
     },
     "pipeline_runs": {
         **_cols(SAFE, "id trace_id parent_span_id document_id"),

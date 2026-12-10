@@ -168,7 +168,7 @@ func TestAnAdminListsTheOrganisationsRunsAndTheListIsAudited(t *testing.T) {
 	if rec.Code != http.StatusOK || len(page.Runs) != 2 || page.NextBefore != nil {
 		t.Fatalf("runs: %d %s", rec.Code, rec.Body)
 	}
-	want := "code_dirty code_version end_state ended_at failed_steps graph_version has_error models_used run_id started_at steps"
+	want := "code_dirty code_version end_state ended_at failed_steps graph_version has_error models_used run_id started_at steps trace_id"
 	if got := strings.Join(keys(page.Runs[0]), " "); got != want {
 		t.Errorf("run fields = %s", got)
 	}

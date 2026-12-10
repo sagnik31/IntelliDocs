@@ -15,6 +15,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"backend/internal/trace"
 )
 
 // apiRoleStore creates a role with db/api_role.sql's grants (under a
@@ -180,6 +182,14 @@ VALUES ($1, 1, '{"schema_version": 1}', $2)`, doc.ID, now); err != nil {
 	check("ListOrgRuns", err)
 	_, err = s.GetMetrics(ctx, org, now.Add(-time.Hour))
 	check("GetMetrics", err)
+	check("InsertSpans", s.InsertSpans(ctx, []trace.StoredSpan{{TraceID: traceA, SpanID: "1111111111111111", OrgID: org,
+		Name: "x", Kind: "server", Start: now, End: now, Attributes: map[string]any{}}}))
+	_, _, err = s.GetTrace(ctx, org, traceA)
+	check("GetTrace", err)
+	_, _, err = s.ListTraces(ctx, org, TraceFilter{Since: now.Add(-time.Hour)})
+	check("ListTraces", err)
+	_, err = s.DeleteSpansBefore(ctx, now.Add(time.Hour))
+	check("DeleteSpansBefore", err)
 	_, _, err = s.GetOrgRun(ctx, org, "00000000-0000-0000-0000-000000000000")
 	check("GetOrgRun", err)
 	_, err = s.ListDocuments(ctx, org, DocumentFilter{Attention: true})

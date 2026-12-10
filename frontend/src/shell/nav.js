@@ -45,6 +45,7 @@ const ITEMS = [
     prefixes: ["/spend"],
   },
   { id: "runs", label: "Runs", to: "/admin/runs", icon: "activity", perm: PERM.runsRead, prefixes: ["/admin/runs"] },
+  { id: "traces", label: "Traces", to: "/admin/traces", icon: "clock", perm: PERM.runsRead, prefixes: ["/admin/traces"] },
   { id: "metrics", label: "Metrics", to: "/admin/metrics", icon: "chart", perm: PERM.runsRead, prefixes: ["/admin/metrics"] },
   { id: "audit", label: "Audit log", to: "/admin/audit", icon: "shield", perm: PERM.auditRead, prefixes: ["/admin/audit"] },
 ];

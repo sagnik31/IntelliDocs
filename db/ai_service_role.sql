@@ -48,6 +48,8 @@
 --                      append-only, so never changes or deletes one)
 --   audit_events       adds a row for each decision a rule or model made;
 --                      never reads, changes or deletes one
+--   trace_spans        adds the spans of summary builds and re-checks; never
+--                      reads, changes or deletes one
 --   langgraph schema   creates and migrates its checkpoint tables, and reads,
 --                      writes and deletes checkpoints
 -- Nothing on organizations, sessions, one_time_tokens or record_reviews,
@@ -99,6 +101,7 @@ GRANT SELECT, INSERT ON chat_model_calls TO intellidocs_ai;
 GRANT INSERT ON audit_samples TO intellidocs_ai;
 GRANT SELECT, INSERT ON decisions TO intellidocs_ai;
 GRANT INSERT ON audit_events TO intellidocs_ai;
+GRANT INSERT ON trace_spans TO intellidocs_ai;
 GRANT SELECT ON review_signal_precision, audit_sample_outcomes TO intellidocs_ai;
 
 GRANT SELECT

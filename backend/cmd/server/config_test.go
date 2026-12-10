@@ -140,6 +140,23 @@ func TestDesktopModeNeedsItsOwnerAndHosts(t *testing.T) {
 	}
 }
 
+func TestTheTraceRetention(t *testing.T) {
+	env := map[string]string{"DATABASE_URL": "postgres://x", "INTERNAL_API_TOKEN": goodToken}
+	if c, err := loadConfig(envOf(env)); err != nil || c.traceRetention != 30*24*time.Hour {
+		t.Errorf("default = %v, %v", c.traceRetention, err)
+	}
+	env["INTELLIDOCS_TRACE_RETENTION_DAYS"] = "7"
+	if c, err := loadConfig(envOf(env)); err != nil || c.traceRetention != 7*24*time.Hour {
+		t.Errorf("7 days = %v, %v", c.traceRetention, err)
+	}
+	for _, bad := range []string{"0", "-1", "a week", "99999"} {
+		env["INTELLIDOCS_TRACE_RETENTION_DAYS"] = bad
+		if _, err := loadConfig(envOf(env)); err == nil || !strings.Contains(err.Error(), "RETENTION") {
+			t.Errorf("%q: err = %v", bad, err)
+		}
+	}
+}
+
 func TestTheSpanFileAndTheOTLPEndpoint(t *testing.T) {
 	base := map[string]string{"DATABASE_URL": "postgres://x", "INTERNAL_API_TOKEN": goodToken}
 	with := func(extra map[string]string) (config, error) {

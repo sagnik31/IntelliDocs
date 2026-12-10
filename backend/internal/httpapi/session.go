@@ -11,6 +11,7 @@ import (
 
 	"backend/internal/auth"
 	"backend/internal/db"
+	"backend/internal/trace"
 )
 
 // Session rules.
@@ -218,6 +219,7 @@ func (s *Server) withSession(next http.HandlerFunc) http.HandlerFunc {
 			Roles:     sess.User.Roles,
 			tokenHash: hash,
 		}
+		trace.SetOrg(ctx, p.OrgID)
 		next.ServeHTTP(w, r.WithContext(context.WithValue(ctx, principalKey{}, p)))
 	}
 }

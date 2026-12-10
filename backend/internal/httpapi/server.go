@@ -96,6 +96,9 @@ type Store interface {
 	GetDocumentTrace(ctx context.Context, docID, runID string) (*db.DocumentTrace, bool, error)
 	StepOfDocument(ctx context.Context, docID, stepID string) (found, replayable bool, err error)
 	GetMetrics(ctx context.Context, orgID string, since time.Time) (*db.Metrics, error)
+	ListTraces(ctx context.Context, orgID string, f db.TraceFilter) ([]db.TraceSummary, bool, error)
+	GetTrace(ctx context.Context, orgID, traceID string) ([]db.TraceSpan, bool, error)
+	DeleteSpansBefore(ctx context.Context, before time.Time) (int64, error)
 	ListOrgRuns(ctx context.Context, orgID string, before *db.RunCursor) ([]db.OrgRun, error)
 	GetOrgRun(ctx context.Context, orgID, runID string) (*db.OrgRun, []db.OrgStep, error)
 
@@ -278,6 +281,12 @@ func NewServer(store Store, cfg Config) *Server {
 	s.mux.HandleFunc("/admin/metrics", s.withSession(s.byMethod(map[string]methodRoute{
 		http.MethodGet: {authz.RunsRead, s.handleMetrics},
 	})))
+
+	// The organisation's traces, without content (traces.go)
+	s.mux.HandleFunc("/admin/traces", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodGet: {authz.RunsRead, s.handleListTraces},
+	})))
+	s.mux.HandleFunc("/admin/traces/", s.withSession(s.handleTraceByID))
 
 	// App-made folders (folders.go, folder_actions.go): the list, a new
 	// folder, /folders/{id} and its /documents, /names, /merge, /split

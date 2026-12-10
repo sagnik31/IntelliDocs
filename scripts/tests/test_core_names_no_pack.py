@@ -79,7 +79,7 @@ NOUN_ALLOWED: dict[tuple[str, int], str] = {
     ("pipeline/state.py", 110): _STATE,
     ("pipeline/state.py", 222): _STATE,
     ("pipeline/state.py", 235): _STATE,
-    ("document_jobs.py", 530): _STATE,
+    ("document_jobs.py", 533): _STATE,
     ("observability/decisions.py", 138): "the closed list that keeps names out of"
     " a decision's evidence",
     ("chat/check.py", 166): _MODEL + " (the answer check's retry)",

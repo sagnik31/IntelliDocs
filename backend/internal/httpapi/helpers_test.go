@@ -69,6 +69,10 @@ type fakeStore struct {
 	traces     map[string]*db.DocumentTrace // document ID -> its runs and steps
 	metrics    map[string]*db.Metrics       // org ID -> its metrics
 	metricsAt  time.Time                    // the since GetMetrics was last asked for
+	spans      map[string][]db.TraceSpan    // org ID + "/" + trace ID -> its spans
+	traceList  map[string][]db.TraceSummary // org ID -> its traces
+	traceAsked db.TraceFilter               // what ListTraces was last asked for
+	spansSince time.Time                    // the time DeleteSpansBefore was last given
 	orgRuns    map[string][]db.OrgRun       // org ID -> its runs, newest first
 	orgSteps   map[string][]db.OrgStep      // run ID -> its steps
 	auditOpen  map[string]bool              // document ID -> an open audit sample
@@ -817,6 +821,29 @@ func (f *fakeStore) GetMetrics(_ context.Context, orgID string, since time.Time)
 		return m, nil
 	}
 	return &db.Metrics{}, nil
+}
+
+// ListTraces answers from traceList, and keeps the filter.
+func (f *fakeStore) ListTraces(_ context.Context, orgID string, filter db.TraceFilter) ([]db.TraceSummary, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.traceAsked = filter
+	return f.traceList[orgID], false, f.failWith
+}
+
+// GetTrace answers from spans.
+func (f *fakeStore) GetTrace(_ context.Context, orgID, traceID string) ([]db.TraceSpan, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.spans[orgID+"/"+traceID], false, f.failWith
+}
+
+// DeleteSpansBefore keeps the time it was given.
+func (f *fakeStore) DeleteSpansBefore(_ context.Context, before time.Time) (int64, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.spansSince = before
+	return 1, f.failWith
 }
 
 // ListOrgRuns answers from orgRuns, newest first, after before when set.

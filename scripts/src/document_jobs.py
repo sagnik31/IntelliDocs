@@ -125,6 +125,7 @@ class Job:
     # The traceparent of the API request that queued it (observability/
     # tracecontext.py); its run joins that trace.
     traceparent: str | None = None
+    org_id: str | None = None  # the document's organisation
     # process (a run of the graph) or recheck (pipeline/recheck.py), and a
     # re-check's reason.
     kind: str = "process"
@@ -210,13 +211,15 @@ def claim_next(conn, worker: str) -> Job | None:
             cur.execute(
                 "UPDATE jobs SET status = 'running', claimed_by = %(w)s,"
                 " lease_until = now() + %(lease)s::interval,"
-                " attempts = attempts + 1, updated_at = now()"
+                " attempts = attempts + 1, updated_at = now(),"
+                " claimed_at = COALESCE(claimed_at, now())"
                 " WHERE id = (SELECT id FROM jobs"
                 "   WHERE status = 'queued'"
                 "      OR (status = 'running' AND lease_until < now())"
                 "   ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)"
                 " RETURNING id, document_id, attempts, run_id, traceparent, kind,"
-                " reason",
+                " reason, (SELECT org_id FROM documents d"
+                " WHERE d.id = jobs.document_id)",
                 {"w": worker, "lease": LEASE},
             )
             row = cur.fetchone()
@@ -224,7 +227,7 @@ def claim_next(conn, worker: str) -> Job | None:
             return None
         job = Job(
             str(row[0]), str(row[1]), row[2], row[3] and str(row[3]), row[4],
-            kind=row[5], reason=row[6],
+            kind=row[5], reason=row[6], org_id=row[7] and str(row[7]),
         )  # fmt: skip
         if job.attempts <= MAX_ATTEMPTS:
             logger.info(
@@ -992,7 +995,7 @@ def recheck_job(job: Job, worker: str, *, heartbeat_s: float = HEARTBEAT_S) -> N
             except LostClaim:
                 pass
     export.export_recheck(
-        job.traceparent, job_id=job.id, document_id=job.document_id,
+        job.traceparent, org_id=job.org_id, job_id=job.id, document_id=job.document_id,
         reason=job.reason, start=started, end=datetime.now(timezone.utc),
         status=status,
     )  # fmt: skip

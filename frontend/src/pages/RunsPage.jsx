@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { fetchRuns } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
+import TraceLink from "../components/TraceLink.jsx";
 import { codeLine, runLine } from "../record/trace.js";
 
 function RunsPage() {
@@ -61,6 +62,7 @@ function RunsPage() {
                     {runLine(r)}
                   </Link>
                   {r.has_error && <span className="ml-2 text-danger">error</span>}
+                  <TraceLink traceId={r.trace_id} className="ml-2 text-xs" />
                 </td>
                 <td className="py-1.5 pr-3 font-mono text-xs">{r.graph_version}</td>
                 <td className="py-1.5 pr-3 text-xs">{(r.models_used || []).join(", ")}</td>

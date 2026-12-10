@@ -8,6 +8,7 @@ type Summary struct {
 	Status    *string // "processing", "completed" or "failed"; nil if never requested
 	Error     *string // set when Status is "failed"
 	UpdatedAt *time.Time
+	TraceID   *string // the last finished build's trace
 }
 
 // PackDomains are the domains a pack reads, and so the domains an entity

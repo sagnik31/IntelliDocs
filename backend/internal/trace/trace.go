@@ -93,9 +93,22 @@ type Span struct {
 	End      time.Time
 	Error    bool
 
-	mu    sync.Mutex
-	attrs map[string]any
-	ended bool
+	mu       sync.Mutex
+	attrs    map[string]any
+	ended    bool
+	orgID    string // the organisation the request acts for, once known
+	unstored bool   // of a request NotStored lists (store.go)
+}
+
+// SetOrg records the organisation the context's span acts for, which its
+// children started afterwards inherit. Only a span with one is stored in
+// the database.
+func SetOrg(ctx context.Context, orgID string) {
+	if s := FromContext(ctx); s != nil {
+		s.mu.Lock()
+		s.orgID = orgID
+		s.mu.Unlock()
+	}
 }
 
 // Set records an attribute; only the keys in AllowedAttributes are kept.
@@ -175,6 +188,9 @@ func (t *Tracer) Start(ctx context.Context, name string, kind Kind) (context.Con
 	s := &Span{SpanID: NewSpanID(), Name: name, Kind: kind, Start: t.clock()}
 	if parent := FromContext(ctx); parent != nil {
 		s.TraceID, s.ParentID = parent.TraceID, parent.SpanID
+		parent.mu.Lock()
+		s.orgID, s.unstored = parent.orgID, parent.unstored
+		parent.mu.Unlock()
 	} else {
 		s.TraceID = NewTraceID()
 	}

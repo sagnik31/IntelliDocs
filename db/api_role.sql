@@ -49,6 +49,9 @@
 --                      document content, for admins
 --   metrics_* views    reads them: jobs, steps, model calls, end states and
 --                      decisions without content, for the metrics page
+--   trace_spans        adds its own requests' spans, reads an organisation's and
+--                      deletes those past their retention; never changes one
+--   trace_row_spans    reads it: the spans derived from runs, jobs and questions
 --   folder_summaries   reads them (the AI service writes them)
 --   chat_conversations reads and starts conversations, and deletes softly
 --   chat_conversation_documents  reads and adds a selection's documents
@@ -125,3 +128,5 @@ GRANT SELECT ON document_trace_runs, document_trace_steps, document_trace_prompt
     org_pipeline_runs, org_pipeline_steps TO intellidocs_api;
 GRANT SELECT ON metrics_jobs, metrics_steps, metrics_model_calls, metrics_runs,
     metrics_decisions, metrics_rechecks TO intellidocs_api;
+GRANT SELECT, INSERT, DELETE ON trace_spans TO intellidocs_api;
+GRANT SELECT ON trace_row_spans TO intellidocs_api;

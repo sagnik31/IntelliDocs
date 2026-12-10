@@ -106,7 +106,7 @@ func (m *Metrics) Observe(s *Span) {
 			continue
 		}
 		if route, ok := v.(string); ok && k == "http.route" {
-			v = idSegment.ReplaceAllString(route, "{id}")
+			v = withoutIDs(route)
 		}
 		attrs[k] = v
 	}
@@ -195,3 +195,6 @@ func (m *Metrics) OTLP(service string, now time.Time, h Health) map[string]any {
 		"scopeMetrics": []any{map[string]any{"scope": map[string]any{"name": "intellidocs"}, "metrics": metrics}},
 	}}}
 }
+
+// withoutIDs is a path with each id in it as {id}.
+func withoutIDs(path string) string { return idSegment.ReplaceAllString(path, "{id}") }

@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -17,6 +18,9 @@ import (
 // minTokenLength is the shortest INTERNAL_API_TOKEN accepted: 32
 // characters, as from `openssl rand -hex 16` or longer.
 const minTokenLength = 32
+
+// defaultTraceRetentionDays is how many days stored spans are kept.
+const defaultTraceRetentionDays = 30
 
 // config is what the server reads from its environment.
 type config struct {
@@ -43,6 +47,9 @@ type config struct {
 	// machine that also receives them. See internal/trace.
 	spansFile    string
 	otlpEndpoint string
+	// INTELLIDOCS_TRACE_RETENTION_DAYS: how long the spans stored for the
+	// app's trace view are kept.
+	traceRetention time.Duration
 }
 
 // loadConfig reads the configuration and fails when a secret is missing
@@ -142,6 +149,11 @@ func loadConfig(getenv func(string) string) (config, error) {
 	default:
 		errs = append(errs, fmt.Errorf("INTELLIDOCS_MODE must be desktop or unset, not %q", c.mode))
 	}
+	days, err := strconv.Atoi(get("INTELLIDOCS_TRACE_RETENTION_DAYS", strconv.Itoa(defaultTraceRetentionDays)))
+	if err != nil || days < 1 || days > 3650 {
+		errs = append(errs, errors.New("INTELLIDOCS_TRACE_RETENTION_DAYS must be a number of days from 1 to 3650"))
+	}
+	c.traceRetention = time.Duration(days) * 24 * time.Hour
 	c.spansFile = get("INTELLIDOCS_SPANS_FILE", filepath.Join("logs", "spans-api.jsonl"))
 	if c.otlpEndpoint = get("INTELLIDOCS_OTLP_ENDPOINT", ""); c.otlpEndpoint != "" {
 		if err := trace.CheckLoopback(c.otlpEndpoint); err != nil {

@@ -182,6 +182,17 @@ export function fetchRun(id) {
   return apiRequest(`/admin/runs/${encodeURIComponent(id)}`);
 }
 
+// The organisation's traces over a window, newest first, by the work they
+// did ("work" is all but plain requests) and status: { window, traces, more }.
+export function fetchTraces({ window, kind, status }) {
+  return apiRequest(`/admin/traces?${new URLSearchParams({ window, kind, status })}`);
+}
+
+// One trace: { trace_id, at, spans, more }.
+export function fetchTraceSpans(id) {
+  return apiRequest(`/admin/traces/${encodeURIComponent(id)}`);
+}
+
 // The organisation's metrics over a window ("hour", "day" or "month"),
 // counts and timings only; `live` is null when the AI service is down.
 export function fetchMetrics(window) {

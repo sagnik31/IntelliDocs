@@ -8,6 +8,7 @@ import { Link, useParams } from "react-router";
 import { fetchRun } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import ReplayCommand from "../components/ReplayCommand.jsx";
+import TraceLink from "../components/TraceLink.jsx";
 import { stepRow } from "../record/processing.js";
 import { codeLine, runLine, tokenLine } from "../record/trace.js";
 
@@ -35,6 +36,7 @@ function RunPage() {
             <span className="font-mono">{run.graph_version}</span> · code {codeLine(run)}
             {run.models_used?.length > 0 && ` · ${run.models_used.join(", ")}`}
             {run.has_error && <span className="ml-2 text-danger">the run stopped on an error</span>}
+            <TraceLink traceId={run.trace_id} className="ml-2" />
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">

@@ -455,11 +455,11 @@ WHERE m.folder_id = $1 AND m.document_id = $3 AND f.id = m.folder_id AND f.org_i
 func (s *Store) GetFolderSummary(ctx context.Context, orgID, folderID string) (*Summary, error) {
 	var p Summary
 	err := s.pool.QueryRow(ctx, `
-SELECT fs.html, fs.status, fs.error, fs.updated_at
+SELECT fs.html, fs.status, fs.error, fs.updated_at, fs.trace_id
 FROM folder_summaries fs JOIN folders f ON f.id = fs.folder_id
 WHERE fs.folder_id = $1 AND f.org_id = $2 AND f.deleted_at IS NULL AND f.kind = 'entity'`,
 		folderID, orgID,
-	).Scan(&p.HTML, &p.Status, &p.Error, &p.UpdatedAt)
+	).Scan(&p.HTML, &p.Status, &p.Error, &p.UpdatedAt, &p.TraceID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return &Summary{}, nil
 	}

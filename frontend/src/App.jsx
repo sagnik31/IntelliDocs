@@ -10,6 +10,8 @@ import StaffPage from "./pages/StaffPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
 import RunsPage from "./pages/RunsPage.jsx";
 import MetricsPage from "./pages/MetricsPage.jsx";
+import TracePage from "./pages/TracePage.jsx";
+import TracesPage from "./pages/TracesPage.jsx";
 import RunPage from "./pages/RunPage.jsx";
 import DocumentsPage from "./pages/DocumentsPage.jsx";
 import FoldersPage from "./pages/FoldersPage.jsx";
@@ -75,6 +77,8 @@ function AppRoutes() {
       <Route path="/admin/runs" element={<RequireAuth perm={PERM.runsRead}><RunsPage /></RequireAuth>} />
       <Route path="/admin/runs/:id" element={<RequireAuth perm={PERM.runsRead}><RunPage /></RequireAuth>} />
       <Route path="/admin/metrics" element={<RequireAuth perm={PERM.runsRead}><MetricsPage /></RequireAuth>} />
+      <Route path="/admin/traces" element={<RequireAuth perm={PERM.runsRead}><TracesPage /></RequireAuth>} />
+      <Route path="/admin/traces/:id" element={<RequireAuth perm={PERM.runsRead}><TracePage /></RequireAuth>} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

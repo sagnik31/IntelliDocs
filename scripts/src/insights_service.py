@@ -61,6 +61,7 @@ import settings
 from document_jobs import LostClaim
 from observability import configure_logging
 from observability import export, metrics, tracecontext
+from observability.context import ModelCall, model_call_sink
 from observability.redact import redact
 from pipeline import checkpoints
 from pydantic import ValidationError
@@ -109,7 +110,7 @@ async def lifespan(app: FastAPI):
     configure_logging(log_file=config.LOG_FILE)
     # Spans go beside the log file, and to a collector only on this machine:
     # another endpoint stops the service here (observability/export.py).
-    spans = export.configure(log_file=config.LOG_FILE)
+    spans = export.configure(log_file=config.LOG_FILE, connect=get_db_connection)
     reporter = metrics.Reporter(spans, document_jobs.connect, export.SERVICE_NAME)
     reporter.start()
     logger.info("service started", extra=_obs("service_started"))
@@ -880,7 +881,7 @@ def refresh_after_document(job) -> None:
             "summary_refresh", **{owner.key: owner_id}, document_id=job.document_id
         ),
     )
-    run_summary(owner, owner_id, claim)
+    run_summary(owner, owner_id, claim, traceparent=job.traceparent)
 
 
 def _stale_sql(o: SummaryOwner) -> str:
@@ -967,6 +968,7 @@ def _finish_sql(o: SummaryOwner) -> str:
 UPDATE {o.table}
 SET html = CASE WHEN rerun_requested AND html IS NULL THEN NULL ELSE %(html)s END,
     status = CASE WHEN rerun_requested THEN 'processing' ELSE 'completed' END,
+    trace_id = %(trace)s,
     rerun_requested = false,
     updated_at = clock_timestamp()
 WHERE {o.key} = %({o.key})s
@@ -981,6 +983,7 @@ def _fail_sql(o: SummaryOwner) -> str:
 UPDATE {o.table}
 SET status = CASE WHEN rerun_requested THEN 'processing' ELSE 'failed' END,
     error = CASE WHEN rerun_requested THEN NULL ELSE %(error)s END,
+    trace_id = %(trace)s,
     rerun_requested = false,
     updated_at = clock_timestamp()
 WHERE {o.key} = %({o.key})s
@@ -1081,23 +1084,28 @@ def run_summary(
     claim over by the time this one ends, it writes nothing and logs
     summary_claim_lost. If a request came in while it ran, it builds the
     summary again (a request can't wait for it, so this run serves it).
-    Each build is exported as a span of the request's trace (`traceparent`,
-    carried here explicitly: this runs on another thread).
+    Each build and its model calls are exported as spans of the request's
+    trace (`traceparent`, carried here explicitly: this runs on another
+    thread).
     """
 
     def build(claim):
-        started, status = datetime.now(timezone.utc), "failed"
+        started = datetime.now(timezone.utc)
+        trace_id = export.summary_trace_id(traceparent, owner.domain, started)
+        done = SummaryBuild(trace_id)
+        token = model_call_sink.set(done.calls.append)
         try:
-            following = _build_summary(owner, owner_id, claim)
-            status = "ok"
-            return following
+            return _build_summary(owner, owner_id, claim, done)
         finally:
+            model_call_sink.reset(token)
             export.export_summary(
                 traceparent,
+                org_id=done.org_id,
                 pack=owner.domain,
                 start=started,
                 end=datetime.now(timezone.utc),
-                status=status,
+                status=done.status,
+                calls=done.calls,
             )
 
     next_claim = build(claim)
@@ -1109,8 +1117,18 @@ def run_summary(
         next_claim = build(next_claim)
 
 
+@dataclasses.dataclass
+class SummaryBuild:
+    """What one build leaves for its spans."""
+
+    trace_id: str
+    org_id: str | None = None
+    status: str = "failed"  # ok once the summary is stored
+    calls: list[ModelCall] = dataclasses.field(default_factory=list)
+
+
 def _build_summary(
-    owner: SummaryOwner, owner_id: str, claim: datetime
+    owner: SummaryOwner, owner_id: str, claim: datetime, done: SummaryBuild
 ) -> datetime | None:
     """
     One build under `claim`. Returns the new claim when a request came in
@@ -1123,6 +1141,10 @@ def _build_summary(
     beat = SummaryHeartbeat(owner, owner_id, claim)
     conn = get_db_connection()
     try:
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT org_id FROM {owner.owners} WHERE id = %s", (owner_id,))
+            row = cur.fetchone()
+            done.org_id = str(row[0]) if row else None
         with beat:  # renewed while the summary is built
             summary = owner.pack().summary
             inputs = owner.load_inputs(conn, owner_id)
@@ -1145,12 +1167,18 @@ def _build_summary(
         with conn.cursor() as cur:
             cur.execute(
                 _finish_sql(owner),
-                {"html": result.html, owner.key: owner_id, "claim": beat.claim},
+                {
+                    "html": result.html,
+                    owner.key: owner_id,
+                    "claim": beat.claim,
+                    "trace": done.trace_id,
+                },
             )
             if cur.rowcount == 0:
                 raise LostClaim(f"{owner.label} claim for {owner_id} was taken over")
             next_claim = _next_claim(cur.fetchone())
         conn.commit()
+        done.status = "ok"
         logger.info(
             f"{owner.label} completed",
             extra=_obs(
@@ -1179,7 +1207,8 @@ def _build_summary(
                 cur.execute(
                     _fail_sql(owner),
                     {"error": redact(str(e) or type(e).__name__, known),
-                     owner.key: owner_id, "claim": beat.claim},
+                     owner.key: owner_id, "claim": beat.claim,
+                     "trace": done.trace_id},
                 )  # fmt: skip
                 row = cur.fetchone() if cur.rowcount else None
             conn.commit()
