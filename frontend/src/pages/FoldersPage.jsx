@@ -3,7 +3,8 @@
 // The organisation's folders, in groups: patients and vendors (filed into
 // by their names), custom folders (labels), and Unassigned and Other
 // documents when they hold anything. Each shows how many documents it
-// holds and how many need attention. Search by name, and make a new
+// holds and how many need attention. Patients and vendors with no document
+// are folded away at their group's end. Search by name, and make a new
 // folder. See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -47,6 +48,35 @@ function FolderRow({ folder }) {
         </span>
       </Link>
     </li>
+  );
+}
+
+function FolderGroup({ group }) {
+  const [open, setOpen] = useState(false);
+  const { folders, empty } = group;
+  const shown = open ? [...folders, ...empty] : folders;
+  const listId = `folders-${group.id}`;
+  return (
+    <Card padded={false}>
+      <div className="border-b border-line px-4 py-3">
+        <h2 className="font-semibold text-fg">
+          {group.label} <span className="ml-1 text-sm font-normal text-muted">{folders.length}</span>
+        </h2>
+        <p className="text-xs text-muted">{GROUP_HINTS[group.id]}</p>
+      </div>
+      <ul id={listId} className="divide-y divide-line">
+        {shown.map((f) => (
+          <FolderRow key={f.id} folder={f} />
+        ))}
+      </ul>
+      {empty.length > 0 && (
+        <div className={`px-4 py-2 ${shown.length > 0 ? "border-t border-line" : ""}`}>
+          <Button size="sm" variant="quiet" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+            {open ? `Hide ${empty.length} empty` : `Show ${empty.length} empty`}
+          </Button>
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -115,19 +145,7 @@ function FoldersPage() {
         </Card>
       )}
       {groups.map((g) => (
-        <Card key={g.id} padded={false}>
-          <div className="border-b border-line px-4 py-3">
-            <h2 className="font-semibold text-fg">
-              {g.label} <span className="ml-1 text-sm font-normal text-muted">{g.folders.length}</span>
-            </h2>
-            <p className="text-xs text-muted">{GROUP_HINTS[g.id]}</p>
-          </div>
-          <ul className="divide-y divide-line">
-            {g.folders.map((f) => (
-              <FolderRow key={f.id} folder={f} />
-            ))}
-          </ul>
-        </Card>
+        <FolderGroup key={g.id} group={g} />
       ))}
       {making && (
         <NewFolderDialog

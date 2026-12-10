@@ -51,16 +51,39 @@ export function folderMatches(folder, q) {
   return !text || fold(folder?.name).includes(text);
 }
 
-// The folder list as its groups ({ id, label, folders }), each folder
-// matching the search; empty groups are left out, and system folders show
-// only when they hold a document (the API leaves the empty ones out too).
+// Whether a folder is a patient's or vendor's that holds no document, as a
+// merge, a move or a delete can leave one.
+function isEmptyEntity(folder) {
+  return folder.kind === ENTITY && !(folder.documents > 0);
+}
+
+// The folder list as its groups ({ id, label, folders, empty }), each
+// folder matching the search; a group with neither is left out, and system
+// folders show only when they hold a document (the API leaves the empty
+// ones out too). `empty` is the group's patients or vendors with no
+// document, which the page folds away; a search lists them with the others.
 export function groupFolders(folders, q = "") {
+  const list = Array.isArray(folders) ? folders : [];
+  const searching = q.trim() !== "";
+  return FOLDER_GROUPS.map((g) => {
+    const found = list
+      .filter((f) => groupOf(f) === g.id && folderMatches(f, q))
+      .filter((f) => f.kind !== SYSTEM || (f.documents || 0) > 0)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const folded = (f) => !searching && isEmptyEntity(f);
+    return { id: g.id, label: g.label, folders: found.filter((f) => !folded(f)), empty: found.filter(folded) };
+  }).filter((g) => g.folders.length + g.empty.length > 0);
+}
+
+// The groups the Documents page's folder filter offers: no empty patient or
+// vendor, which would filter to nothing, unless it is the one in use.
+export function filterGroups(folders, inUse = "") {
   const list = Array.isArray(folders) ? folders : [];
   return FOLDER_GROUPS.map((g) => ({
     id: g.id,
     label: g.label,
     folders: list
-      .filter((f) => groupOf(f) === g.id && folderMatches(f, q))
+      .filter((f) => groupOf(f) === g.id && (f.id === inUse || !isEmptyEntity(f)))
       .filter((f) => f.kind !== SYSTEM || (f.documents || 0) > 0)
       .sort((a, b) => a.name.localeCompare(b.name)),
   })).filter((g) => g.folders.length > 0);

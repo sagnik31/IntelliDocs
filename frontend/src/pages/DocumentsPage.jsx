@@ -34,7 +34,7 @@ import {
   tabChange,
   tabOf,
 } from "../record/documents.js";
-import { groupFolders } from "../record/folders.js";
+import { filterGroups } from "../record/folders.js";
 import { statusLabel } from "../record/review.js";
 import { UPLOADED_EVENT } from "../shell/UploadDialog.jsx";
 import Button from "../ui/Button.jsx";
@@ -199,7 +199,7 @@ function DocumentsPage() {
           {folders.length > 0 && (
             <Select value={filter.inFolder} onChange={(e) => update({ inFolder: e.target.value })} aria-label="Folder" className="w-auto">
               <option value="">Every folder</option>
-              {groupFolders(folders).map((g) => (
+              {filterGroups(folders, filter.inFolder).map((g) => (
                 <optgroup key={g.id} label={g.label}>
                   {g.folders.map((f) => (
                     <option key={f.id} value={f.id}>

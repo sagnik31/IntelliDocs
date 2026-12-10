@@ -7,6 +7,7 @@ import {
   detailClashes,
   detailsForm,
   detailsPayload,
+  filterGroups,
   folderActions,
   groupFolders,
   kindWord,
@@ -37,6 +38,27 @@ test("the folder list groups patients, vendors, custom and system folders, and s
   assert.equal(kindWord(all[0]), "Vendor");
   assert.equal(kindWord(all[3]), "Custom folder");
   assert.equal(kindWord(all[4]), "System folder");
+});
+
+test("empty patients and vendors are folded away, and a search shows them", () => {
+  const gone = { documents: 0 };
+  const all = [patient("p1", "Asha"), patient("p2", "Ravi", gone), vendor("v1", "Lotus", gone), custom("c1", "Tax"), system("s1", "Unassigned", 0)];
+  const ids = (groups) => groups.map((g) => [g.id, g.folders.map((f) => f.id), g.empty.map((f) => f.id)]);
+  // A group of only empty folders still appears; a custom folder is never folded.
+  assert.deepEqual(ids(groupFolders(all)), [["patients", ["p1"], ["p2"]], ["vendors", [], ["v1"]], ["custom", ["c1"], []]]);
+  assert.deepEqual(ids(groupFolders(all, "ravi")), [["patients", ["p2"], []]]);
+  assert.deepEqual(ids(groupFolders(all, "  ")), ids(groupFolders(all)));
+  // A merge or a move can still choose an empty one.
+  assert.deepEqual(mergeTargets(all, all[0]).map((f) => f.id), ["p2"]);
+  assert.deepEqual(moveTargets(all, { domain: "medical", folder_id: "p1", status: "verified" }).map((f) => f.id), ["p2"]);
+});
+
+test("the documents filter leaves empty patients and vendors out, unless in use", () => {
+  const all = [patient("p1", "Asha"), patient("p2", "Ravi", { documents: 0 }), vendor("v1", "Lotus", { documents: 0 }), custom("c1", "Tax")];
+  const ids = (groups) => groups.map((g) => [g.id, g.folders.map((f) => f.id)]);
+  assert.deepEqual(ids(filterGroups(all)), [["patients", ["p1"]], ["custom", ["c1"]]]);
+  assert.deepEqual(ids(filterGroups(all, "p2")), [["patients", ["p1", "p2"]], ["custom", ["c1"]]]);
+  assert.deepEqual(filterGroups(null), []);
 });
 
 test("each kind of folder allows its own actions", () => {
