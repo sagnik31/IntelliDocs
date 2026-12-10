@@ -389,6 +389,9 @@ type AuditIncompleteError struct {
 }
 
 func (e *AuditIncompleteError) Error() string {
+	if e.Unreviewed == 1 {
+		return "1 value is not yet confirmed or corrected"
+	}
 	return fmt.Sprintf("%d values are not yet confirmed or corrected", e.Unreviewed)
 }
 

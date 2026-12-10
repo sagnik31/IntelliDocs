@@ -301,3 +301,14 @@ WHERE org_id = $1 ORDER BY signal`, me.OrgID)
 		}
 	}
 }
+
+func TestAnIncompleteAuditCountsItsValues(t *testing.T) {
+	for n, want := range map[int]string{
+		1: "1 value is not yet confirmed or corrected",
+		2: "2 values are not yet confirmed or corrected",
+	} {
+		if got := (&AuditIncompleteError{Unreviewed: n}).Error(); got != want {
+			t.Errorf("%d: %q, want %q", n, got, want)
+		}
+	}
+}
