@@ -96,7 +96,7 @@ test("a document moves only into another folder of its own decided domain", () =
   const entry = { document_id: "d", domain: "medical", folder_id: "p1", status: "checks_passed" };
   assert.deepEqual(moveTargets(folders, entry).map((f) => f.id), ["p2"]);
   assert.deepEqual(moveTargets(folders, { ...entry, folder_id: "s" }).map((f) => f.id), ["p1", "p2"]);
-  for (const bad of [{ ...entry, domain: "" }, { ...entry, domain: "other" }, { ...entry, status: "processing" }, { ...entry, patient_id: "x" }]) {
+  for (const bad of [{ ...entry, domain: "" }, { ...entry, domain: "other" }, { ...entry, status: "processing" }]) {
     assert.equal(canMove(bad), false);
     assert.deepEqual(moveTargets(folders, bad), []);
   }

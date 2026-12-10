@@ -197,7 +197,7 @@ function DocumentsPage() {
             ))}
           </Select>
           {folders.length > 0 && (
-            <Select value={filter.inFolder} onChange={(e) => update({ inFolder: e.target.value, patient: "", folder: "" })} aria-label="Folder" className="w-auto">
+            <Select value={filter.inFolder} onChange={(e) => update({ inFolder: e.target.value })} aria-label="Folder" className="w-auto">
               <option value="">Every folder</option>
               {groupFolders(folders).map((g) => (
                 <optgroup key={g.id} label={g.label}>

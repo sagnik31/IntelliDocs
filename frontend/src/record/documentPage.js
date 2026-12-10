@@ -23,7 +23,7 @@ export function documentTabs(doc, status, user) {
   const tabs = [];
   if (PROCESSED.has(status)) tabs.push({ id: "record", label: valueListShown(doc) ? "Values" : "Pages" });
   if (PROCESSED.has(status)) tabs.push({ id: "page", label: "Page" });
-  if (doc && !doc.patient_id && !doc.case_id) tabs.push({ id: "decisions", label: "Decisions" });
+  if (doc) tabs.push({ id: "decisions", label: "Decisions" });
   if (status !== "checking") tabs.push({ id: "trace", label: "Trace" });
   if (doc && chatOwnerOf(doc) && can(user, PERM.documentRead)) tabs.push({ id: "chat", label: "Ask" });
   return tabs;
@@ -34,12 +34,10 @@ export function shownTab(tabs, asked) {
   return tabs.some((t) => t.id === asked) ? asked : tabs[0]?.id || "";
 }
 
-// Who a document's questions are about: its folder (a patient's or
-// vendor's takes their words), or its patient or case of the old kind.
+// Who a document's questions are about: the patient's or vendor's
+// folder it is filed in (which takes their words), or no one yet.
 export function chatOwnerOf(doc) {
   if (!doc) return null;
-  if (doc.case_id) return { caseId: doc.case_id };
-  if (doc.patient_id) return doc.domain === "medical" || !doc.domain ? { patientId: doc.patient_id } : null;
   if (doc.folder && doc.folder.kind === "entity") return { folderId: doc.folder.id, domain: doc.folder.domain };
   return null;
 }
@@ -50,15 +48,14 @@ export function chatOwnerOf(doc) {
 export function documentActions(doc, status, user, state = {}) {
   if (!doc) return [];
   const entry = entryOf(doc, status);
-  const fromOrg = !doc.patient_id && !doc.case_id;
   const out = [];
   const recordKnown = Boolean(state.record || state.recordError || state.noRecord);
   if (can(user, PERM.documentReprocess) && PROCESSED.has(status) && !state.reviewing) {
     out.push({ id: "reprocess", label: "Reprocess…", disabled: state.busy || !recordKnown });
   }
   if (can(user, PERM.documentReprocess) && status === "failed") out.push({ id: "retry", label: "Try again" });
-  if (fromOrg && can(user, PERM.folderWrite) && canMove(entry)) out.push({ id: "move", label: "Move to another folder…" });
-  if (fromOrg && can(user, PERM.folderWrite) && doc.domain) out.push({ id: "labels", label: "Add to custom folders…" });
+  if (can(user, PERM.folderWrite) && canMove(entry)) out.push({ id: "move", label: "Move to another folder…" });
+  if (can(user, PERM.folderWrite) && doc.domain) out.push({ id: "labels", label: "Add to custom folders…" });
   if (PROCESSED.has(status) && state.record) out.push({ id: "print", label: "Print" });
   if (state.auditing && can(user, PERM.reviewWrite)) {
     out.push({ id: "audit", label: "Finish the audit sample", disabled: state.busy || (state.auditLeft ?? 0) > 0 });

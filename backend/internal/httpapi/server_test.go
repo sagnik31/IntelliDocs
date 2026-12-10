@@ -34,14 +34,15 @@ func TestProtectedRoutesNeedASession(t *testing.T) {
 	routes := []struct{ method, path string }{
 		{http.MethodGet, "/auth/me"},
 		{http.MethodPost, "/auth/password"},
-		{http.MethodGet, "/patients"},
-		{http.MethodPost, "/patients"},
-		{http.MethodGet, "/patients/" + unknownID},
-		{http.MethodPatch, "/patients/" + unknownID},
-		{http.MethodGet, "/patients/" + unknownID + "/documents"},
-		{http.MethodPost, "/patients/" + unknownID + "/documents"},
-		{http.MethodGet, "/patients/" + unknownID + "/summary"},
-		{http.MethodPost, "/patients/" + unknownID + "/summary"},
+		{http.MethodGet, "/folders"},
+		{http.MethodPost, "/folders"},
+		{http.MethodGet, "/folders/" + unknownID},
+		{http.MethodPatch, "/folders/" + unknownID},
+		{http.MethodGet, "/folders/" + unknownID + "/documents"},
+		{http.MethodGet, "/documents"},
+		{http.MethodPost, "/documents"},
+		{http.MethodGet, "/folders/" + unknownID + "/summary"},
+		{http.MethodPost, "/folders/" + unknownID + "/summary"},
 		{http.MethodGet, "/documents/" + unknownID},
 		{http.MethodDelete, "/documents/" + unknownID},
 		{http.MethodGet, "/documents/" + unknownID + "/insight"},
@@ -95,7 +96,7 @@ func TestGetDocumentReturnsItWithoutServerSideFields(t *testing.T) {
 	rec := e.do(http.MethodGet, "/documents/"+doc, auth, nil, "")
 
 	got := decodeJSON[db.Document](t, rec)
-	if got.ID != doc || got.PatientID != p.ID || got.UploadedBy == nil || *got.UploadedBy != me ||
+	if got.ID != doc || got.UploadedBy == nil || *got.UploadedBy != me ||
 		got.UploadedByName == nil || *got.UploadedByName != "Dr me@hospital.test" {
 		t.Errorf("document = %+v", got)
 	}
@@ -180,8 +181,8 @@ func TestDeleteIsSoftAndKeepsTheFile(t *testing.T) {
 			t.Errorf("GET %s after delete = %d, want 404", path, rec.Code)
 		}
 	}
-	if docs := decodeJSON[[]db.Document](t, e.do(http.MethodGet, "/patients/"+p.ID+"/documents", auth, nil, "")); len(docs) != 0 {
-		t.Errorf("a deleted document is still listed: %+v", docs)
+	if page := decodeJSON[documentsPage](t, e.do(http.MethodGet, "/folders/"+p.ID+"/documents", auth, nil, "")); len(page.Documents) != 0 {
+		t.Errorf("a deleted document is still listed: %+v", page.Documents)
 	}
 	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusNotFound {
 		t.Errorf("second delete = %d, want 404", rec.Code)
@@ -222,7 +223,7 @@ func TestDeleteRebuildsThePatientsSummary(t *testing.T) {
 	me, auth := e.login("me@hospital.test")
 	p := e.store.addPatient("org-1", "SH-1")
 	doc := e.store.addDocument(p, me, "a.pdf")
-	e.store.summaries[p.ID] = &db.PatientSummary{HTML: strPtr("<p>s</p>"), Status: strPtr("completed")}
+	e.store.ff().summaries[p.ID] = &db.PatientSummary{HTML: strPtr("<p>s</p>"), Status: strPtr("completed")}
 
 	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusNoContent {
 		t.Fatalf("status = %d, want 204", rec.Code)
@@ -238,7 +239,7 @@ func TestDeleteStandsWhenTheSummaryCantBeRebuilt(t *testing.T) {
 	me, auth := e.login("me@hospital.test")
 	p := e.store.addPatient("org-1", "SH-1")
 	doc := e.store.addDocument(p, me, "a.pdf")
-	e.store.summaries[p.ID] = &db.PatientSummary{Status: strPtr("completed")}
+	e.store.ff().summaries[p.ID] = &db.PatientSummary{Status: strPtr("completed")}
 	e.ai.status = http.StatusServiceUnavailable
 
 	if rec := e.do(http.MethodDelete, "/documents/"+doc, auth, nil, ""); rec.Code != http.StatusNoContent {
@@ -396,10 +397,10 @@ func TestDatabaseErrorsAreInternalErrorsWithoutDetails(t *testing.T) {
 	e.store.failWith = os.ErrPermission
 
 	for _, r := range []struct{ method, path string }{
-		{http.MethodGet, "/patients"},
-		{http.MethodGet, "/patients/" + p.ID},
-		{http.MethodGet, "/patients/" + p.ID + "/documents"},
-		{http.MethodGet, "/patients/" + p.ID + "/summary"},
+		{http.MethodGet, "/folders"},
+		{http.MethodGet, "/folders/" + p.ID},
+		{http.MethodGet, "/folders/" + p.ID + "/documents"},
+		{http.MethodGet, "/folders/" + p.ID + "/summary"},
 		{http.MethodGet, "/documents/" + doc},
 		{http.MethodDelete, "/documents/" + doc},
 		{http.MethodGet, "/documents/" + doc + "/insight"},

@@ -73,8 +73,7 @@ const WORDS = {
   },
 };
 
-// owner is { patientId }, { caseId }, { folderId, domain } or
-// { documentIds }. A patient's folder takes the patient's words and a
+// owner is { folderId, domain } or { documentIds }. A patient's folder takes the patient's words and a
 // vendor's the invoices'; a custom folder and a selection may hold both.
 export function chatWords(owner) {
   if (owner?.folderId) {
@@ -83,7 +82,7 @@ export function chatWords(owner) {
     return WORDS.mixed;
   }
   if (owner?.documentIds) return WORDS.mixed;
-  return owner?.caseId ? WORDS.folder : WORDS.patient;
+  return WORDS.patient;
 }
 
 // A review state in the panel's words (chatWords; a patient's by default).

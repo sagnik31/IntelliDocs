@@ -27,7 +27,7 @@ function describeDetails(details) {
 }
 
 function AuditPage() {
-  const [filters, setFilters] = useState({ actor: "", patient: "", from: "", to: "" });
+  const [filters, setFilters] = useState({ actor: "", folder: "", from: "", to: "" });
   const [applied, setApplied] = useState(filters);
   const [events, setEvents] = useState([]);
   const [nextBefore, setNextBefore] = useState(null); // the next page's cursor
@@ -89,8 +89,8 @@ function AuditPage() {
           <input {...field("actor")} className={`${inputClass} font-mono`} size={36} />
         </label>
         <label className="flex flex-col">
-          <span className="text-fg mb-1">Patient id</span>
-          <input {...field("patient")} className={`${inputClass} font-mono`} size={36} />
+          <span className="text-fg mb-1">Folder id</span>
+          <input {...field("folder")} className={`${inputClass} font-mono`} size={36} />
         </label>
         <label className="flex flex-col">
           <span className="text-fg mb-1">From</span>
@@ -115,7 +115,7 @@ function AuditPage() {
               <th className="py-2 pr-3 font-medium">Who</th>
               <th className="py-2 pr-3 font-medium">Action</th>
               <th className="py-2 pr-3 font-medium">Record</th>
-              <th className="py-2 pr-3 font-medium">Patient</th>
+              <th className="py-2 pr-3 font-medium">Folder</th>
               <th className="py-2 pr-3 font-medium">Outcome</th>
               <th className="py-2 pr-3 font-medium">From</th>
               <th className="py-2 font-medium">Details</th>
@@ -132,8 +132,8 @@ function AuditPage() {
                 <td className="py-1.5 pr-3 font-mono text-xs" title={ev.target_id || ""}>
                   {ev.target_type && `${ev.target_type} ${shortId(ev.target_id)}`}
                 </td>
-                <td className="py-1.5 pr-3 font-mono text-xs" title={ev.patient_id || ""}>
-                  {shortId(ev.patient_id)}
+                <td className="py-1.5 pr-3 font-mono text-xs" title={ev.folder_id || ""}>
+                  {shortId(ev.folder_id)}
                 </td>
                 <td className="py-1.5 pr-3">
                   <span className={`text-xs font-medium px-2 py-0.5 rounded ${OUTCOME_BADGES[ev.outcome] || ""}`}>

@@ -148,7 +148,7 @@ func TestUploadSavesTheFileAndStartsProcessing(t *testing.T) {
 		t.Fatalf("status = %d, want 201: %s", rec.Code, rec.Body)
 	}
 	doc := decodeJSON[db.Document](t, rec)
-	if doc.UploadedBy == nil || *doc.UploadedBy != userID || doc.PatientID != e.patient.ID || doc.OriginalName != "cbc.pdf" {
+	if doc.ID == "" || doc.UploadedBy == nil || *doc.UploadedBy != userID || doc.OriginalName != "cbc.pdf" {
 		t.Errorf("document = %+v", doc)
 	}
 	if strings.Contains(rec.Body.String(), e.uploads) {

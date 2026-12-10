@@ -29,10 +29,9 @@ import {
 const MAX_QUESTION = 1000;
 const POLL_MS = 2000;
 
-// Questions about a patient's records, a folder's documents or documents
-// picked by hand, answered from them with a citation for every value, or
-// not at all. owner is { patientId }, { caseId }, { folderId, domain } or
-// { documentIds } (chatWords). On a document page the open document is
+// Questions about a folder's documents or documents picked by hand,
+// answered from them with a citation for every value, or not at all.
+// owner is { folderId, domain } or { documentIds } (chatWords). On a document page the open document is
 // searched first. Answers are plain text and code-built chips; over
 // several patients or vendors each chip names whose value it is. A
 // selection's conversations aren't listed: it is asked about where it was
@@ -43,7 +42,7 @@ const POLL_MS = 2000;
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 function ChatPanel({ owner, documentId = null, startOpen = false, onClose = null }) {
   const words = chatWords(owner);
-  const { caseId, patientId, folderId } = owner;
+  const { folderId } = owner;
   const listed = !owner.documentIds;
   const [open, setOpen] = useState(startOpen);
   const [conversations, setConversations] = useState(null);
@@ -63,11 +62,11 @@ function ChatPanel({ owner, documentId = null, startOpen = false, onClose = null
   const loadList = useCallback(async () => {
     if (!listed) return;
     try {
-      setConversations(await fetchChats({ caseId, patientId, folderId }));
+      setConversations(await fetchChats({ folderId }));
     } catch (err) {
       setError(err);
     }
-  }, [caseId, patientId, folderId, listed]);
+  }, [folderId, listed]);
 
   useEffect(() => {
     if (open && conversations === null) loadList();

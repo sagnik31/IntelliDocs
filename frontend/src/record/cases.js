@@ -1,32 +1,19 @@
-// Cases of the domain packs other than the medical one, and what a page
-// shows for a document of each pack. Plain functions, so they are tested
-// without a browser. A patient is the medical pack's case; a folder of
-// invoices and receipts is the finance pack's. See docs/adr/0018-domain-packs.md.
+// The domain packs, and what a page shows for a document of each pack.
+// Plain functions, so they are tested without a browser. See
+// docs/adr/0018-domain-packs.md.
 
 export const MEDICAL = "medical";
 export const FINANCE = "finance";
 
-// The longest case name the API takes (backend/internal/httpapi/cases.go).
-export const MAX_CASE_NAME = 200;
-
-// A document's pack: a patient's document from before packs names none.
-// A document uploaded to no patient or case names its pack once routed;
-// until then it is "undecided" (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
+// A document's pack, named once it is routed; until then it is
+// "undecided" (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
+// Before the document has loaded, the medical pack's words.
 export function domainOf(doc) {
   if (doc?.domain) return doc.domain;
-  return doc && !doc.patient_id && !doc.case_id ? "undecided" : MEDICAL;
+  return doc ? "undecided" : MEDICAL;
 }
 
 import { awaitsSignOff } from "./review.js";
-
-// Where the document page's way back goes: the document's folder or its
-// patient.
-export function ownerLink(doc) {
-  if (!doc) return { to: "/patients", label: "← Back to patients" };
-  if (doc.case_id) return { to: `/folders/${doc.case_id}`, label: "← Back to the folder" };
-  if (!doc.patient_id) return { to: "/documents", label: "← Back to documents" };
-  return { to: `/patients/${doc.patient_id}`, label: "← Back to the patient" };
-}
 
 // Which list of values, with its review controls, a document's page shows:
 // a medical record's items ("medical") or an invoice's parts ("invoice");
@@ -47,17 +34,6 @@ export function reviewerWord(doc) {
   return domainOf(doc) === MEDICAL ? "a clinician" : "a reviewer";
 }
 
-
-// The name a folder is saved with (spaces collapsed, as the API does), or
-// what is wrong with it.
-export function checkCaseName(raw) {
-  const name = String(raw ?? "").split(/\s+/).filter(Boolean).join(" ");
-  if (name === "") return { name, error: "Give the folder a name." };
-  if ([...name].length > MAX_CASE_NAME) {
-    return { name, error: `A folder's name can be at most ${MAX_CASE_NAME} characters.` };
-  }
-  return { name, error: "" };
-}
 
 // The count line of a folder in the list.
 export function folderCounts(folder) {

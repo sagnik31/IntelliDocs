@@ -135,18 +135,18 @@ test("a poll that fails for good says whether the question is gone or lost", () 
 });
 
 test("a folder's panel speaks of its invoices, with the finance pack's refusal", () => {
-  const folder = chatWords({ caseId: "c1" });
-  assert.match(folder.open, /folder's invoices/);
+  const folder = chatWords({ folderId: "v1", domain: "finance" });
+  assert.match(folder.open, /vendor's invoices/);
   assert.equal(folder.refused, "I only report what the invoices say, and can't give tax, legal or financial advice.");
   assert.doesNotMatch(folder.footer, /medical/);
-  const patient = chatWords({ patientId: "p1" });
+  const patient = chatWords({ folderId: "p1", domain: "medical" });
   assert.equal(patient.refused, OUTCOMES.refused);
   assert.equal(patient.footer, "Answers quote the records; they are not medical advice.");
 });
 
 test("a folder's chips and notes say reviewer and invoices, a patient's keep theirs", () => {
-  const folder = chatWords({ caseId: "c1" });
-  const patient = chatWords({ patientId: "p1" });
+  const folder = chatWords({ folderId: "v1", domain: "finance" });
+  const patient = chatWords({ folderId: "p1", domain: "medical" });
   for (const state of ["corrected", "confirmed", "signed_off", "awaiting", "unread"]) {
     assert.doesNotMatch(reviewLabel(state, folder), /clinician|patient/, state);
   }

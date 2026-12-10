@@ -50,7 +50,7 @@ test("every other method carries the CSRF header, an upload's FormData too", asy
   }
   const form = new FormData();
   form.append("file", new Blob(["%PDF"]), "a.pdf");
-  await apiRequest("/api", "/patients/p/documents", { method: "POST", body: form });
+  await apiRequest("/api", "/documents", { method: "POST", body: form });
 
   for (const req of sent) {
     assert.equal(req.headers.get("X-Requested-With"), "intellidocs", req.method);
@@ -133,7 +133,7 @@ test("a file answer is a blob with the name the API gave", async () => {
         "X-IntelliDocs-Missing-Originals": "2",
       },
     });
-  const out = await apiRequest("/api", "/patients/p/export", { file: true });
+  const out = await apiRequest("/api", "/folders/f/export", { file: true });
   assert.equal(out.name, "intellidocs-export-2026-12-01.zip");
   assert.equal(await out.blob.text(), "PK");
   assert.equal(out.headers.get("X-IntelliDocs-Missing-Originals"), "2");

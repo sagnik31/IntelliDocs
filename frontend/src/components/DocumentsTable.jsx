@@ -175,7 +175,7 @@ function RowActions({ entry, user, inCustom, onDone, onError }) {
   }));
   const more = [];
   if (write && canMove(entry)) more.push({ label: `Move to another ${entityWord(entry.domain)}…`, onSelect: () => setDialog("move") });
-  if (write && !entry.patient_id && !entry.case_id) more.push({ label: "Add to custom folders…", onSelect: () => setDialog("labels") });
+  if (write) more.push({ label: "Add to custom folders…", onSelect: () => setDialog("labels") });
   if (write && inCustom) {
     more.push({ label: "Remove from this folder", onSelect: () => run(() => unlabelDocument(inCustom, entry.document_id)) });
   }
@@ -255,7 +255,7 @@ export default function DocumentsTable({ entries, loading, empty, onChanged, onE
             ) : (
               <span className="text-muted">{owner.name}</span>
             )}
-            {owner.detail && <div className={`text-xs text-faint${e.case_id ? "" : " font-mono"}`}>{owner.detail}</div>}
+            {owner.detail && <div className="text-xs text-faint">{owner.detail}</div>}
           </div>
         );
       },

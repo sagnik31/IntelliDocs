@@ -26,7 +26,7 @@ type reviewEnv struct {
 	auth    string
 	userID  string
 	doc     string
-	patient *db.Patient
+	patient *db.Folder
 	applied map[string]any // what the fake review-apply answers
 }
 
@@ -39,6 +39,9 @@ func newReviewEnv(t *testing.T) *reviewEnv {
 	addRecord(e.store, doc, testRecord)
 	queued := recordTime
 	e.store.insights[doc] = &db.Insight{DocumentID: doc, Status: "needs_review", UpdatedAt: &queued}
+	// The patient's folder has a summary, so a review that changes what it
+	// shows rebuilds it.
+	e.store.ff().summaries[p.ID] = &db.PatientSummary{HTML: strPtr("<p>s</p>"), Status: strPtr("completed")}
 	re := &reviewEnv{testEnv: e, auth: auth, userID: me, doc: doc, patient: p,
 		applied: map[string]any{
 			"record":   json.RawMessage(`{"schema_version": 1, "reviewed": true}`),
@@ -138,7 +141,7 @@ func TestACorrectionIsAppliedByTheAIServiceAndStoredWithItsAuditRow(t *testing.T
 
 	// One audit row, with ids and names, never the values.
 	ev := re.store.audit[len(re.store.audit)-1]
-	if ev.Action != actFieldCorrected || ev.PatientID == nil || *ev.PatientID != re.patient.ID ||
+	if ev.Action != actFieldCorrected || deref(ev.FolderID) != re.patient.ID ||
 		ev.Details["item_id"] != "obs-2" || ev.Details["field"] != "value_text" {
 		t.Errorf("audit = %+v", ev)
 	}
@@ -170,7 +173,7 @@ func TestAConfirmationThatLeavesNothingFlaggedRebuildsTheSummaryAndAwaitsTheSign
 		}
 	}
 	if !rebuilt {
-		t.Error("the patient summary was not rebuilt")
+		t.Error("the folder summary was not rebuilt")
 	}
 	if got := re.ai.rechecks(); len(got) != 0 {
 		t.Errorf("a confirmation asked for a re-check: %v", got)
@@ -416,9 +419,10 @@ func TestTheDocumentsListFiltersWhatNeedsAttentionNewestFirst(t *testing.T) {
 	if ev.Action != actAllDocumentsListed || ev.Details["documents"] != 3 || ev.Details["attention"] != true {
 		t.Errorf("audit = %+v", ev)
 	}
-	// The documents are one patient's: listed once, by id, never by name.
-	if ids, _ := ev.Details["patient_ids"].([]string); len(ids) != 1 || ids[0] != re.patient.ID {
-		t.Errorf("patient_ids = %v", ev.Details["patient_ids"])
+	// The documents are one patient's: their folder listed once, by id,
+	// never by name.
+	if ids, _ := ev.Details["folder_ids"].([]string); len(ids) != 1 || ids[0] != re.patient.ID {
+		t.Errorf("folder_ids = %v", ev.Details["folder_ids"])
 	}
 	raw, _ := json.Marshal(ev.Details)
 	if strings.Contains(string(raw), "SH-1") {
@@ -432,10 +436,10 @@ func TestTheDocumentsListFiltersWhatNeedsAttentionNewestFirst(t *testing.T) {
 	if got = list("?status=checks_passed"); len(got) != 1 || got[0].DocumentID != passed {
 		t.Errorf("status = %+v", got)
 	}
-	if got = list("?patient=" + re.patient.ID + "&status=verified"); len(got) != 1 || got[0].DocumentID != done {
-		t.Errorf("patient and status = %+v", got)
+	if got = list("?folder=" + re.patient.ID + "&status=verified"); len(got) != 1 || got[0].DocumentID != done {
+		t.Errorf("folder and status = %+v", got)
 	}
-	for _, bad := range []string{"?status=done", "?patient=x", "?attention=yes", "?attention=1&audit=1"} {
+	for _, bad := range []string{"?status=done", "?folder=x", "?attention=yes", "?attention=1&audit=1"} {
 		if rec := re.do(http.MethodGet, "/documents"+bad, re.auth, nil, ""); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: status = %d", bad, rec.Code)
 		}
@@ -454,20 +458,18 @@ func TestTheDocumentsListFailsClosedWhenItCantBeAudited(t *testing.T) {
 	}
 }
 
-// A folder's invoice is reviewed through the same route: the AI service
-// applies it with the record's pack, the audit row names the case, and no
-// patient summary is asked for. See docs/adr/0018-domain-packs.md.
+// An invoice is reviewed through the same route: the AI service applies
+// it with the record's pack, the audit row names its vendor's folder, and
+// no patient summary is asked for. See docs/adr/0018-domain-packs.md.
 func TestAnInvoiceIsReviewedThroughTheSameRoute(t *testing.T) {
 	re := newReviewEnv(t)
-	c, err := re.store.CreateCase(context.Background(), re.patient.OrgID, re.userID, "finance", "Sharma purchases", nil)
+	c, err := re.store.CreateFolder(context.Background(), re.patient.OrgID, "", db.NewFolder{
+		Kind: db.FolderEntity, Domain: "finance", Name: "Sharma Traders", Key: "sharma traders"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	inv, err := re.store.CreateDocument(context.Background(), re.patient.OrgID, db.NewDocument{CaseID: c.ID,
-		UploadedBy: re.userID, OriginalName: "i01.pdf", ContentType: "application/pdf", StoragePath: "/x"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	inv := &db.Document{ID: re.store.addDocument(c, re.userID, "/x")}
+	re.store.documents[inv.ID].Domain = "finance"
 	addRecord(re.store, inv.ID, `{"schema_version": 1, "domain": "finance"}`)
 	queued := recordTime
 	re.store.insights[inv.ID] = &db.Insight{DocumentID: inv.ID, Status: "needs_review", UpdatedAt: &queued}
@@ -489,7 +491,7 @@ func TestAnInvoiceIsReviewedThroughTheSameRoute(t *testing.T) {
 		}
 	}
 	ev := re.store.audit[len(re.store.audit)-1]
-	if ev.Action != actFieldCorrected || ev.PatientID != nil || ev.Details["case_id"] != c.ID ||
+	if ev.Action != actFieldCorrected || deref(ev.FolderID) != c.ID ||
 		ev.Details["item_id"] != "totals" {
 		t.Errorf("audit = %+v", ev)
 	}

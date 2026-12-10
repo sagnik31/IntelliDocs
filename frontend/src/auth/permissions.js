@@ -4,12 +4,6 @@
 // uses them only to show or hide pages and buttons; the API enforces them.
 
 export const PERM = {
-  patientRead: "patient.read",
-  patientWrite: "patient.write",
-  patientDelete: "patient.delete",
-  caseRead: "case.read",
-  caseWrite: "case.write",
-  caseDelete: "case.delete",
   folderRead: "folder.read",
   folderWrite: "folder.write",
   folderDelete: "folder.delete",

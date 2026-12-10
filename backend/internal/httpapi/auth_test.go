@@ -397,7 +397,7 @@ func TestADisabledAccountLosesItsSession(t *testing.T) {
 	id, session := e.login("asha@hospital.test")
 	e.store.users[id].Status = db.StatusDisabled
 
-	if code := e.do(http.MethodGet, "/patients", session, nil, "").Code; code != http.StatusUnauthorized {
+	if code := e.do(http.MethodGet, "/folders", session, nil, "").Code; code != http.StatusUnauthorized {
 		t.Errorf("a disabled account's session was accepted: %d", code)
 	}
 	if e.store.sessionsOf(id) != 0 {
@@ -644,10 +644,10 @@ func TestStateChangingRequestsNeedTheCSRFHeader(t *testing.T) {
 		{http.MethodPost, "/auth/login"},
 		{http.MethodPost, "/auth/logout"},
 		{http.MethodPost, "/auth/setup"},
-		{http.MethodPost, "/patients"},
-		{http.MethodPatch, "/patients/" + unknownID},
-		{http.MethodPost, "/patients/" + unknownID + "/documents"},
-		{http.MethodPost, "/patients/" + unknownID + "/summary"},
+		{http.MethodPost, "/folders"},
+		{http.MethodPatch, "/folders/" + unknownID},
+		{http.MethodPost, "/documents"},
+		{http.MethodPost, "/folders/" + unknownID + "/summary"},
 		{http.MethodDelete, "/documents/" + unknownID},
 	} {
 		req := httptest.NewRequest(r.method, r.path, strings.NewReader("{}"))
@@ -669,7 +669,7 @@ func TestStateChangingRequestsNeedTheCSRFHeader(t *testing.T) {
 func TestRequestsFromOtherOriginsAreRefused(t *testing.T) {
 	e := newTestEnv(t)
 	_, session := e.login("asha@hospital.test")
-	summary := "/patients/" + e.store.addPatient("org-1", "SH-1").ID + "/summary"
+	summary := "/documents/" + e.store.addDocument(e.store.addPatient("org-1", "SH-1"), "", "a.pdf") + "/insight"
 	send := func(origin string) int {
 		req := httptest.NewRequest(http.MethodPost, summary, nil)
 		req.AddCookie(&http.Cookie{Name: sessionCookie, Value: session})

@@ -57,7 +57,7 @@ func TestDocumentEventsGiveIdsAndStatusesOnlyToTheLauncher(t *testing.T) {
 		t.Fatalf("events: %d %s", rec.Code, rec.Body.String())
 	}
 	body := rec.Body.String()
-	if strings.Contains(body, "EV-1") || strings.Contains(body, "report.pdf") || strings.Contains(body, p.FullName) {
+	if strings.Contains(body, "EV-1") || strings.Contains(body, "report.pdf") || strings.Contains(body, p.Name) {
 		t.Fatalf("an event names the patient or the document: %s", body)
 	}
 	out := decodeJSON[map[string]any](t, rec)

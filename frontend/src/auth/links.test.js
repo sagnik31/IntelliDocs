@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { safeNext, tokenFromHash } from "./links.js";
 
 test("safeNext keeps a path in this app", () => {
-  assert.equal(safeNext("/patients/p1?tab=docs"), "/patients/p1?tab=docs");
+  assert.equal(safeNext("/folders/f1?tab=docs"), "/folders/f1?tab=docs");
   assert.equal(safeNext("/"), "/");
 });
 

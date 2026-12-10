@@ -245,7 +245,7 @@ INSERT INTO audit_samples (run_id, document_id) SELECT id, $1 FROM r`, doc.ID); 
 	}
 
 	check("RecordAudit", s.RecordAudit(ctx, *ev(org, u.ID, "patient_viewed")))
-	events, err := s.ListAuditEvents(ctx, org, AuditFilter{PatientID: p.ID})
+	events, err := s.ListAuditEvents(ctx, org, AuditFilter{ActorID: u.ID})
 	check("ListAuditEvents", err)
 	if len(events) == 0 {
 		t.Error("no audit events listed")

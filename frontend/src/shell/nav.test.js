@@ -45,7 +45,7 @@ test("the active item covers nested pages", () => {
   const items = navItems(reviewer, false);
   assert.equal(activeItem(items, "/documents"), "documents");
   assert.equal(activeItem(items, "/documents/abc"), "documents");
-  assert.equal(activeItem(items, "/patients/1/summary"), "folders");
+  assert.equal(activeItem(items, "/folders/1/summary"), "folders");
   assert.equal(activeItem(items, "/folders/2"), "folders");
   assert.equal(activeItem(items, "/admin/runs/9"), "runs");
   assert.equal(activeItem(items, "/admin/audit"), "audit");

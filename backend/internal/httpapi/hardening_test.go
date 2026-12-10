@@ -96,11 +96,11 @@ func TestEveryResponseCarriesTheSecurityHeaders(t *testing.T) {
 	_, auth := e.login("me@hospital.test")
 	for name, rec := range map[string]*httptest.ResponseRecorder{
 		"health":          e.do(http.MethodGet, "/healthz", "", nil, ""),
-		"not logged in":   e.do(http.MethodGet, "/patients", "", nil, ""),
-		"json":            e.do(http.MethodGet, "/patients", auth, nil, ""),
+		"not logged in":   e.do(http.MethodGet, "/folders", "", nil, ""),
+		"json":            e.do(http.MethodGet, "/folders", auth, nil, ""),
 		"not found":       e.do(http.MethodGet, "/nowhere", auth, nil, ""),
 		"no csrf header":  e.do(http.MethodPost, "/auth/logout", "", nil, ""),
-		"preflight":       e.do(http.MethodOptions, "/patients", "", nil, ""),
+		"preflight":       e.do(http.MethodOptions, "/folders", "", nil, ""),
 		"too many logins": tooMany(e),
 	} {
 		h := rec.Header()

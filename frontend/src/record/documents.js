@@ -2,7 +2,7 @@
 //
 // The documents list's filters: read from the page's address, written back
 // to it, and turned into the API's query. One list of every document,
-// patients' and folders' alike, with a filter for what needs attention and
+// whatever folder it is in, with a filter for what needs attention and
 // one for the optional audit samples. See
 // docs/adr/0015-patient-records-on-the-desktop.md,
 // docs/adr/0011-clinician-review.md and docs/adr/0018-domain-packs.md.
@@ -30,13 +30,10 @@ export const MAX_QUERY = 200;
 const ID = /^[0-9a-fA-F-]{36}$/;
 
 // The filter in a page address's search part (a URLSearchParams); anything
-// unknown is dropped, so a bad link shows every document. A document is a
-// patient's or a case's (an invoice folder of the old kind), so a patient
-// chosen drops the case. `inFolder` is an app-made folder (the documents
-// it files), `needs` what a person must do, `q` part of the file name.
+// unknown is dropped, so a bad link shows every document. `inFolder` is a
+// folder (the documents filed or put in it), `needs` what a person must
+// do, `q` part of the file name.
 export function readFilter(params) {
-  const patient = ID.test(params.get("patient") || "") ? params.get("patient") : "";
-  const folder = ID.test(params.get("case") || "") ? params.get("case") : "";
   const inFolder = ID.test(params.get("folder") || "") ? params.get("folder") : "";
   const needs = params.get("needs") || "";
   const q = (params.get("q") || "").trim().slice(0, MAX_QUERY);
@@ -45,8 +42,6 @@ export function readFilter(params) {
   const attention = params.get("attention") === "1";
   const audit = !attention && params.get("audit") === "1";
   return {
-    patient,
-    folder: patient ? "" : folder,
     domain: domain in DOMAIN_LABELS ? domain : "",
     status: DOCUMENT_STATUSES.includes(status) ? status : "",
     attention,
@@ -61,8 +56,6 @@ export function readFilter(params) {
 // the page's address and the API's.
 export function filterSearch(filter) {
   const q = new URLSearchParams();
-  if (filter.patient) q.set("patient", filter.patient);
-  else if (filter.folder) q.set("case", filter.folder);
   if (filter.inFolder) q.set("folder", filter.inFolder);
   if (filter.needs) q.set("needs", filter.needs);
   if (filter.q) q.set("q", filter.q);
@@ -82,7 +75,7 @@ export function entryLabel(entry) {
     return `${statusLabel("checks_passed")} · Audit sample (optional): check every value`;
   }
   if (entry.status === "failed") return "Failed: try again";
-  if (!entry.domain && !entry.patient_id && !entry.case_id && entry.route_outcome) {
+  if (!entry.domain && entry.route_outcome) {
     return "Waiting for a person to choose its domain";
   }
   if (entry.status === "needs_review") {
@@ -110,24 +103,13 @@ export function needsTabs(counts) {
   return { parts, total: parts.reduce((n, p) => n + p.count, 0) };
 }
 
-// Who or what a document belongs to, as the list shows it: its patient
-// (with the MRN), its case, or the app-made folder it is filed in, and
-// where that opens (null where there is no page for it). A document not
-// filed yet says why.
+// The folder a document is filed in, as the list shows it, and where
+// that opens (null where there is no page for it). A document not filed
+// yet says why.
 export function entryOwner(entry) {
-  if (!entry.patient_id && !entry.case_id) {
-    if (entry.folder_id) return { to: `/folders/${encodeURIComponent(entry.folder_id)}`, name: entry.folder_name || "Folder", detail: "" };
-    const waiting = entry.route_outcome === "undecided" || entry.route_outcome === "mixed";
-    return { to: null, name: waiting ? "Not filed: choose its domain" : "Not filed yet", detail: "" };
-  }
-  if (entry.case_id) {
-    return { to: `/folders/${encodeURIComponent(entry.case_id)}`, name: entry.case_name || "Folder", detail: "Folder" };
-  }
-  return {
-    to: `/patients/${encodeURIComponent(entry.patient_id)}`,
-    name: entry.patient_name || "Patient",
-    detail: entry.patient_mrn || "",
-  };
+  if (entry.folder_id) return { to: `/folders/${encodeURIComponent(entry.folder_id)}`, name: entry.folder_name || "Folder", detail: "" };
+  const waiting = entry.route_outcome === "undecided" || entry.route_outcome === "mixed";
+  return { to: null, name: waiting ? "Not filed: choose its domain" : "Not filed yet", detail: "" };
 }
 
 const TYPE_LABELS = {
@@ -140,7 +122,7 @@ const TYPE_LABELS = {
 // document of no pack, or whose domain isn't chosen, says that.
 export function entryType(entry) {
   if (entry.domain === "other") return "Other document";
-  if (entry.domain === "" && !entry.patient_id && !entry.case_id) {
+  if (entry.domain === "") {
     return entry.route_outcome ? "Kind not chosen" : "Not yet read";
   }
   if (entry.document_type === "other") return "Type not supported yet";
@@ -157,16 +139,6 @@ export function uploadDay(iso, timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
-// The most patients the API lists unsearched: the first 200
-// (backend/internal/db: maxPatientList; see docs/api.md). A list this long
-// may have been cut off, so the page says so instead of presenting it as
-// complete. The documents list pages instead (nextPageSearch).
-export const PATIENT_LIST_LIMIT = 200;
-
-export function listCapped(list, limit) {
-  return Array.isArray(list) && list.length >= limit;
-}
-
 // The address of the documents list's next page: the filter's search with
 // the cursor the last page ended on (the last document's upload time and
 // id, so documents uploaded at the same moment are not skipped), or null
@@ -179,25 +151,14 @@ export function nextPageSearch(search, page) {
   return `?${q.toString()}`;
 }
 
-// The folder filter's options ({ id, label }), as patientOptions: a folder
-// chosen in the address but not loaded still gets an option, named from
-// the list's entries.
+// The folder filter's options ({ id, label }). A folder chosen in the
+// address but not loaded still gets an option, first, so the filter never
+// silently reads "Every folder"; it is named from the list's entries.
 export function folderOptions(folders, selected, entries) {
   const options = folders.map((f) => ({ id: f.id, label: f.name }));
   if (!selected || options.some((o) => o.id === selected)) return options;
-  const named = (entries || []).find((e) => e.case_id === selected)?.case_name;
+  const named = (entries || []).find((e) => e.folder_id === selected)?.folder_name;
   return [{ id: selected, label: named || "Selected folder" }, ...options];
-}
-
-// The patient filter's options ({ id, label }). A patient chosen in the
-// address but not among the loaded patients (past the cap) still gets an
-// option, first, so the filter never silently reads "Every patient"; it is
-// named from the list's entries when they are loaded.
-export function patientOptions(patients, selected, entries) {
-  const options = patients.map((p) => ({ id: p.id, label: p.mrn ? `${p.full_name} (${p.mrn})` : p.full_name }));
-  if (!selected || options.some((o) => o.id === selected)) return options;
-  const named = (entries || []).find((e) => e.patient_id === selected)?.patient_name;
-  return [{ id: selected, label: named || "Selected patient" }, ...options];
 }
 
 // Which of the list's tabs a filter shows: "needs" (a part of Needs you),

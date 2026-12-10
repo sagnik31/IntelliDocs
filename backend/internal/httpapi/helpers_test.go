@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"flag"
+	"fmt"
 	"io"
 	"log"
 	"mime/multipart"
@@ -50,35 +51,31 @@ func TestMain(m *testing.M) {
 
 // fakeStore is an in-memory Store. Users and documents are keyed by ID;
 // sessions and one-time tokens by their hash; insights by document ID;
-// patients and their summaries by patient ID.
+// folder summaries by folder ID.
 type fakeStore struct {
-	mu        sync.Mutex
-	nextID    int
-	users     map[string]*db.User
-	sessions  map[string]*db.Session
-	tokens    map[string]*fakeToken
-	patients  map[string]*db.Patient
-	documents map[string]*db.Document
-	deleted   map[string]string // soft-deleted document ID -> who deleted it
-	// deletedPatients: soft-deleted patient ID -> who deleted them
-	deletedPatients map[string]string
-	insights        map[string]*db.Insight
-	records         map[string]*db.DocumentRecord
-	summaries       map[string]*db.PatientSummary
-	caseSummaries   map[string]*db.PatientSummary
-	flagged         map[string]int // document ID -> values awaiting review, for the queue
-	reviews         []db.RecordReview
-	processing      map[string]*db.ProcessingRun
-	traces          map[string]*db.DocumentTrace // document ID -> its runs and steps
-	orgRuns         map[string][]db.OrgRun       // org ID -> its runs, newest first
-	orgSteps        map[string][]db.OrgStep      // run ID -> its steps
-	auditOpen       map[string]bool              // document ID -> an open audit sample
-	auditToGo       map[string]int               // document ID -> values not yet reviewed in its audit
-	auditLeft       map[string][]string          // document ID -> the holders GetOpenAudit names as not yet reviewed
-	auditSince      map[string]time.Time         // document ID -> when its open audit sample was taken
-	auditDone       map[string]time.Time         // document ID -> when CompleteAudit finished its audit
-	failWith        error                        // returned by every method when set
-	folderData      *fakeFolders                 // the new model's folders (fake_folders_test.go)
+	mu         sync.Mutex
+	nextID     int
+	users      map[string]*db.User
+	sessions   map[string]*db.Session
+	tokens     map[string]*fakeToken
+	documents  map[string]*db.Document
+	deleted    map[string]string // soft-deleted document ID -> who deleted it
+	insights   map[string]*db.Insight
+	records    map[string]*db.DocumentRecord
+	summaries  map[string]*db.PatientSummary
+	flagged    map[string]int // document ID -> values awaiting review, for the queue
+	reviews    []db.RecordReview
+	processing map[string]*db.ProcessingRun
+	traces     map[string]*db.DocumentTrace // document ID -> its runs and steps
+	orgRuns    map[string][]db.OrgRun       // org ID -> its runs, newest first
+	orgSteps   map[string][]db.OrgStep      // run ID -> its steps
+	auditOpen  map[string]bool              // document ID -> an open audit sample
+	auditToGo  map[string]int               // document ID -> values not yet reviewed in its audit
+	auditLeft  map[string][]string          // document ID -> the holders GetOpenAudit names as not yet reviewed
+	auditSince map[string]time.Time         // document ID -> when its open audit sample was taken
+	auditDone  map[string]time.Time         // document ID -> when CompleteAudit finished its audit
+	failWith   error                        // returned by every method when set
+	folderData *fakeFolders                 // the new model's folders (fake_folders_test.go)
 	// audit holds the events written, in order. failAudit fails every
 	// audit write; a change that comes with an event then changes nothing,
 	// as its transaction would roll back.
@@ -96,9 +93,6 @@ type fakeStore struct {
 	// chats: conversation ID -> the conversation and its turns
 	// (fake_chat_test.go); made on first use.
 	chats map[string]*fakeChat
-	// cases and deletedCases (case ID -> who deleted it): fake_cases_test.go
-	cases        map[string]*db.Case
-	deletedCases map[string]string
 }
 
 type fakeToken struct {
@@ -108,26 +102,23 @@ type fakeToken struct {
 
 func newFakeStore() *fakeStore {
 	return &fakeStore{
-		users:           map[string]*db.User{},
-		sessions:        map[string]*db.Session{},
-		tokens:          map[string]*fakeToken{},
-		patients:        map[string]*db.Patient{},
-		documents:       map[string]*db.Document{},
-		deleted:         map[string]string{},
-		deletedPatients: map[string]string{},
-		insights:        map[string]*db.Insight{},
-		records:         map[string]*db.DocumentRecord{},
-		summaries:       map[string]*db.PatientSummary{},
-		caseSummaries:   map[string]*db.PatientSummary{},
-		flagged:         map[string]int{},
-		processing:      map[string]*db.ProcessingRun{},
-		traces:          map[string]*db.DocumentTrace{},
-		orgRuns:         map[string][]db.OrgRun{},
-		orgSteps:        map[string][]db.OrgStep{},
-		auditOpen:       map[string]bool{},
-		auditToGo:       map[string]int{},
-		auditLeft:       map[string][]string{},
-		auditSince:      map[string]time.Time{},
+		users:      map[string]*db.User{},
+		sessions:   map[string]*db.Session{},
+		tokens:     map[string]*fakeToken{},
+		documents:  map[string]*db.Document{},
+		deleted:    map[string]string{},
+		insights:   map[string]*db.Insight{},
+		records:    map[string]*db.DocumentRecord{},
+		summaries:  map[string]*db.PatientSummary{},
+		flagged:    map[string]int{},
+		processing: map[string]*db.ProcessingRun{},
+		traces:     map[string]*db.DocumentTrace{},
+		orgRuns:    map[string][]db.OrgRun{},
+		orgSteps:   map[string][]db.OrgStep{},
+		auditOpen:  map[string]bool{},
+		auditToGo:  map[string]int{},
+		auditLeft:  map[string][]string{},
+		auditSince: map[string]time.Time{},
 	}
 }
 
@@ -533,8 +524,7 @@ func (f *fakeStore) ListAuditEvents(_ context.Context, orgID string, filter db.A
 		switch {
 		case e.OrgID == nil || *e.OrgID != orgID,
 			filter.ActorID != "" && (e.ActorID == nil || *e.ActorID != filter.ActorID),
-			filter.PatientID != "" && (e.PatientID == nil || *e.PatientID != filter.PatientID) &&
-				!listsPatient(e.Details, filter.PatientID),
+			filter.FolderID != "" && deref(e.FolderID) != filter.FolderID,
 			filter.From != nil && e.At.Before(*filter.From),
 			filter.To != nil && !e.At.Before(*filter.To),
 			filter.BeforeID > 0 && e.ID >= filter.BeforeID:
@@ -556,198 +546,29 @@ func (f *fakeStore) auditActions() []string {
 	return out
 }
 
-// ----- patients, documents and summaries -----
+// ----- documents and summaries -----
 //
 // Like the real store, every lookup goes through the patient's
 // organisation, so the handler tests see the same 404s for another
 // organisation's rows; deleted documents are kept but never returned.
 
 // addPatient stores a patient in the organisation and returns it.
-func (f *fakeStore) addPatient(orgID, mrn string) *db.Patient {
-	p, err := f.CreatePatient(context.Background(), orgID, "", db.PatientFields{MRN: mrn, FullName: "Patient " + mrn}, nil)
+// addPatient makes a patient's folder in the organisation, named
+// "Patient <mrn>", with the MRN as its detail.
+func (f *fakeStore) addPatient(orgID, mrn string) *db.Folder {
+	name := "Patient " + mrn
+	fo, err := f.CreateFolder(context.Background(), orgID, "", db.NewFolder{
+		Kind: db.FolderEntity, Domain: "medical", Name: name, Key: strings.ToLower(name),
+		Details: db.FolderDetails{MRN: &mrn},
+	}, nil)
 	if err != nil {
 		panic(err)
 	}
-	return p
-}
-
-// patientIn returns the stored patient if it is in the organisation;
-// call it holding f.mu.
-func (f *fakeStore) patientIn(orgID, patientID string) *db.Patient {
-	p, ok := f.patients[patientID]
-	if _, gone := f.deletedPatients[patientID]; !ok || gone || p.OrgID != orgID {
-		return nil
-	}
-	return p
-}
-
-// SoftDeletePatient follows the real method: the live patient and each of
-// their live documents are marked deleted, with the count in the event.
-func (f *fakeStore) SoftDeletePatient(_ context.Context, orgID, patientID, deletedBy string, _ time.Time, ev *db.AuditEvent) (int, bool, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.failWith != nil {
-		return 0, false, f.failWith
-	}
-	if ev != nil && f.failAudit != nil {
-		return 0, false, f.failAudit
-	}
-	if f.patientIn(orgID, patientID) == nil {
-		return 0, false, nil
-	}
-	n := 0
-	for id, d := range f.documents {
-		if _, gone := f.deleted[id]; d.PatientID == patientID && !gone {
-			f.deleted[id] = deletedBy
-			n++
-		}
-	}
-	f.deletedPatients[patientID] = deletedBy
-	delete(f.summaries, patientID)
-	if ev != nil {
-		ev.Details = map[string]any{"documents": n}
-	}
-	f.logAudit(ev)
-	return n, true, nil
+	return fo
 }
 
 // mrnKey is what the schema's unique index compares.
 func mrnKey(mrn string) string { return strings.ToLower(strings.Join(strings.Fields(mrn), "")) }
-
-func (f *fakeStore) CreatePatient(_ context.Context, orgID, createdBy string, pf db.PatientFields, ev *db.AuditEvent) (*db.Patient, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.failWith != nil {
-		return nil, f.failWith
-	}
-	if ev != nil && f.failAudit != nil {
-		return nil, f.failAudit
-	}
-	for _, p := range f.patients {
-		if _, gone := f.deletedPatients[p.ID]; !gone && pf.MRN != "" && p.OrgID == orgID && mrnKey(deref(p.MRN)) == mrnKey(pf.MRN) {
-			return nil, db.ErrMRNTaken
-		}
-	}
-	same := 0
-	for _, p := range f.patients {
-		if _, gone := f.deletedPatients[p.ID]; !gone && p.OrgID == orgID && pf.DateOfBirth != nil &&
-			p.DateOfBirth != nil && *p.DateOfBirth == *pf.DateOfBirth && strings.EqualFold(p.FullName, pf.FullName) {
-			same++
-		}
-	}
-	now := time.Now()
-	var mrn *string
-	if pf.MRN != "" {
-		mrn = &pf.MRN
-	}
-	p := &db.Patient{ID: f.newID(), OrgID: orgID, MRN: mrn, FullName: pf.FullName,
-		DateOfBirth: pf.DateOfBirth, AgeYears: pf.AgeYears, Sex: pf.Sex, CreatedAt: now, UpdatedAt: now}
-	if createdBy != "" {
-		p.CreatedBy = &createdBy
-	}
-	f.patients[p.ID] = p
-	if ev != nil {
-		ev.TargetID, ev.PatientID = &p.ID, &p.ID
-		f.logAudit(ev)
-	}
-	copied := *p
-	copied.SameNameAndBirth = same
-	return &copied, nil
-}
-
-func (f *fakeStore) UpdatePatient(_ context.Context, orgID, patientID string, readAt time.Time, pf db.PatientFields, ev *db.AuditEvent) (*db.Patient, error) {
-	if f.beforeWrite != nil {
-		f.beforeWrite()
-	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.failWith != nil {
-		return nil, f.failWith
-	}
-	if ev != nil && f.failAudit != nil {
-		return nil, f.failAudit
-	}
-	p := f.patientIn(orgID, patientID)
-	if p == nil {
-		return nil, nil
-	}
-	for _, o := range f.patients {
-		if _, gone := f.deletedPatients[o.ID]; !gone && pf.MRN != "" && o.ID != p.ID && o.OrgID == orgID && mrnKey(deref(o.MRN)) == mrnKey(pf.MRN) {
-			return nil, db.ErrMRNTaken
-		}
-	}
-	if !p.UpdatedAt.Equal(readAt) {
-		return nil, db.ErrPatientChanged
-	}
-	p.MRN, p.FullName, p.DateOfBirth, p.AgeYears, p.Sex = nil, pf.FullName, pf.DateOfBirth, pf.AgeYears, pf.Sex
-	if pf.MRN != "" {
-		mrn := pf.MRN
-		p.MRN = &mrn
-	}
-	p.UpdatedAt = p.UpdatedAt.Add(time.Second)
-	f.logAudit(ev)
-	copied := *p
-	return &copied, nil
-}
-
-func (f *fakeStore) GetPatient(_ context.Context, orgID, patientID string) (*db.Patient, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.failWith != nil {
-		return nil, f.failWith
-	}
-	p := f.patientIn(orgID, patientID)
-	if p == nil {
-		return nil, nil
-	}
-	copied := *p
-	return &copied, nil
-}
-
-func (f *fakeStore) ListPatients(_ context.Context, orgID, query string) ([]db.Patient, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.failWith != nil {
-		return nil, f.failWith
-	}
-	q := strings.ToLower(strings.TrimSpace(query))
-	out := []db.Patient{}
-	for _, p := range f.patients {
-		if _, gone := f.deletedPatients[p.ID]; gone || p.OrgID != orgID {
-			continue
-		}
-		if q == "" || strings.Contains(strings.ToLower(p.FullName), q) || strings.HasPrefix(strings.ToLower(deref(p.MRN)), q) {
-			listed := *p
-			n := 0
-			for id, d := range f.documents {
-				_, gone := f.deleted[id]
-				if ins := f.insights[id]; d.PatientID == p.ID && !gone && ins != nil &&
-					(ins.Status == "needs_review" || ins.Status == "failed") {
-					n++
-				}
-			}
-			listed.Attention = &n
-			out = append(out, listed)
-		}
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].FullName < out[j].FullName })
-	return out, nil
-}
-
-// GetPatientSummary follows the real method: a live patient of the
-// organisation, else an empty summary.
-func (f *fakeStore) GetPatientSummary(_ context.Context, orgID, patientID string) (*db.PatientSummary, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.failWith != nil {
-		return nil, f.failWith
-	}
-	if s, ok := f.summaries[patientID]; ok && f.patientIn(orgID, patientID) != nil {
-		copied := *s
-		return &copied, nil
-	}
-	return &db.PatientSummary{}, nil
-}
 
 // duplicateOf is the first other live document of d's patient with d's
 // file hash (IDs increase, so the smallest earlier ID); call it holding f.mu.
@@ -766,23 +587,14 @@ func (f *fakeStore) duplicateOf(d *db.Document) *string {
 	return first
 }
 
-// documentIn returns the stored live document if its live patient or
-// case is in the organisation; call it holding f.mu.
+// documentIn returns the stored live document if it is the
+// organisation's; call it holding f.mu.
 func (f *fakeStore) documentIn(orgID, docID string) *db.Document {
 	d, ok := f.documents[docID]
 	if !ok {
 		return nil
 	}
-	if d.OrgID != nil {
-		// A new-model document belongs to its organisation.
-		if *d.OrgID != orgID {
-			return nil
-		}
-	} else if d.CaseID != nil {
-		if f.caseIn(orgID, *d.CaseID) == nil {
-			return nil
-		}
-	} else if f.patientIn(orgID, d.PatientID) == nil {
+	if d.OrgID == nil || *d.OrgID != orgID {
 		return nil
 	}
 	if _, gone := f.deleted[docID]; gone {
@@ -803,52 +615,7 @@ func (f *fakeStore) CreateDocument(_ context.Context, orgID string, nd db.NewDoc
 	if f.failCreateDocument != nil {
 		return nil, f.failCreateDocument
 	}
-	if nd.PatientID == "" && nd.CaseID == "" {
-		return f.createOrgDocument(orgID, nd, ev)
-	}
-	domain := "medical"
-	var caseID *string
-	if nd.CaseID != "" {
-		c := f.caseIn(orgID, nd.CaseID)
-		if c == nil {
-			return nil, nil
-		}
-		domain, caseID = c.Domain, &c.ID
-	} else if f.patientIn(orgID, nd.PatientID) == nil {
-		return nil, nil
-	}
-	now := time.Now()
-	d := &db.Document{
-		ID:           f.newID(),
-		PatientID:    nd.PatientID,
-		CaseID:       caseID,
-		Domain:       domain,
-		OriginalName: nd.OriginalName,
-		ContentType:  nd.ContentType,
-		StoragePath:  nd.StoragePath,
-		UploadedAt:   now,
-		UpdatedAt:    now,
-		SHA256:       nd.SHA256,
-	}
-	if nd.UploadedBy != "" {
-		by := nd.UploadedBy
-		d.UploadedBy = &by
-		if u, ok := f.users[by]; ok {
-			name := u.FullName
-			d.UploadedByName = &name
-		}
-	}
-	f.documents[d.ID] = d
-	if ev != nil {
-		ev.TargetID = &d.ID
-		if d.PatientID != "" {
-			ev.PatientID = &d.PatientID
-		}
-		f.logAudit(ev)
-	}
-	copied := *d
-	copied.DuplicateOf = f.duplicateOf(d)
-	return &copied, nil
+	return f.createOrgDocument(orgID, nd, ev)
 }
 
 func (f *fakeStore) GetDocument(_ context.Context, orgID, docID string) (*db.Document, error) {
@@ -864,29 +631,6 @@ func (f *fakeStore) GetDocument(_ context.Context, orgID, docID string) (*db.Doc
 	copied := *d
 	copied.DuplicateOf = f.duplicateOf(d)
 	return &copied, nil
-}
-
-func (f *fakeStore) ListPatientDocuments(_ context.Context, orgID, patientID string) ([]db.Document, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.failWith != nil {
-		return nil, f.failWith
-	}
-	docs := []db.Document{}
-	for id, d := range f.documents {
-		if d.PatientID != patientID || f.documentIn(orgID, id) == nil {
-			continue
-		}
-		copied := *d
-		copied.DuplicateOf = f.duplicateOf(d)
-		copied.InsightStatus = "not_started"
-		if ins, ok := f.insights[d.ID]; ok {
-			copied.InsightStatus = ins.Status
-		}
-		docs = append(docs, copied)
-	}
-	sort.Slice(docs, func(i, j int) bool { return docs[i].ID > docs[j].ID })
-	return docs, nil
 }
 
 func (f *fakeStore) SoftDeleteDocument(_ context.Context, orgID, docID, deletedBy string, _ time.Time, ev *db.AuditEvent) (bool, error) {
@@ -1132,32 +876,16 @@ func (f *fakeStore) ListDocuments(_ context.Context, orgID string, filter db.Doc
 		}
 		e := db.DocumentEntry{DocumentID: id, Domain: "medical", OriginalName: d.OriginalName,
 			UploadedAt: d.UploadedAt, Flagged: f.flagged[id], DuplicateOf: f.duplicateOf(d)}
-		if d.OrgID != nil {
-			if *d.OrgID != orgID {
-				continue
-			}
-			f.orgEntry(&e, d)
-		} else if d.CaseID != nil {
-			c := f.caseIn(orgID, *d.CaseID)
-			if c == nil {
-				continue
-			}
-			e.Domain, e.CaseID, e.CaseName = c.Domain, &c.ID, &c.Name
-		} else {
-			p := f.patients[d.PatientID]
-			if _, gone := f.deletedPatients[d.PatientID]; gone || p == nil || p.OrgID != orgID {
-				continue
-			}
-			e.PatientID, e.PatientName, e.PatientMRN = &p.ID, &p.FullName, p.MRN
+		if d.OrgID == nil || *d.OrgID != orgID {
+			continue
 		}
+		f.orgEntry(&e, d)
 		e.Status = "not_started"
 		if ins := f.insights[id]; ins != nil {
 			e.Status, e.StatusSince = ins.Status, ins.UpdatedAt
 		}
 		e.AuditOpen = e.Status == "checks_passed" && f.auditOpen[id]
-		if (filter.PatientID != "" && deref(e.PatientID) != filter.PatientID) ||
-			(filter.CaseID != "" && deref(e.CaseID) != filter.CaseID) ||
-			(filter.Domain != "" && e.Domain != filter.Domain) ||
+		if (filter.Domain != "" && e.Domain != filter.Domain) ||
 			(filter.Status != "" && filter.Status != e.Status) ||
 			(filter.Attention && e.Status != "needs_review" && e.Status != "failed") ||
 			(filter.Audit && !e.AuditOpen) ||
@@ -1213,9 +941,18 @@ func (f *fakeStore) ApplyReview(_ context.Context, orgID, docID string, recordUp
 
 // addDocument stores a document of the patient directly, bypassing the
 // upload route, as uploaded by the account.
-func (f *fakeStore) addDocument(p *db.Patient, uploadedBy, storagePath string) string {
-	d, _ := f.CreateDocument(context.Background(), p.OrgID, db.NewDocument{PatientID: p.ID, UploadedBy: uploadedBy,
+// addDocument uploads a medical document to the folder's organisation,
+// filed in the folder as a run would file it.
+func (f *fakeStore) addDocument(fo *db.Folder, uploadedBy, storagePath string) string {
+	d, err := f.CreateDocument(context.Background(), fo.OrgID, db.NewDocument{UploadedBy: uploadedBy,
 		OriginalName: "report.pdf", ContentType: "application/pdf", StoragePath: storagePath}, nil)
+	if err != nil || d == nil {
+		panic(fmt.Sprintf("addDocument: %v", err))
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.documents[d.ID].Domain = "medical"
+	f.documents[d.ID].FolderID = &fo.ID
 	return d.ID
 }
 
@@ -1304,20 +1041,14 @@ type testEnv struct {
 	store   *fakeStore
 	ai      *fakeAI
 	uploads string
-	patient *db.Patient // the default patient of uploadPath
 
 	mu    sync.Mutex
 	clock time.Time
 }
 
-// uploadPath is the upload route of a patient in the test organisation,
-// created on first use.
-func (e *testEnv) uploadPath() string {
-	if e.patient == nil {
-		e.patient = e.store.addPatient("org-1", "SH-UPLOAD")
-	}
-	return "/patients/" + e.patient.ID + "/documents"
-}
+// uploadPath is the upload route: every file is uploaded to the
+// organisation, and its run routes and files it.
+func (e *testEnv) uploadPath() string { return "/documents" }
 
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
@@ -1476,20 +1207,6 @@ var (
 	jpegBytes = []byte("\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00")
 )
 
-// listsPatient reports whether an event's details list the patient among
-// patient_ids, as ListAuditEvents's patient filter matches them.
-func listsPatient(details map[string]any, patientID string) bool {
-	switch ids := details["patient_ids"].(type) {
-	case []string:
-		for _, id := range ids {
-			if id == patientID {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // DocumentEvents follows the real method: the organisation's live
 // documents whose insight ended (checks_passed, needs_review, failed)
 // after since, oldest first, with the fake's clock as now.
@@ -1500,12 +1217,9 @@ func (f *fakeStore) DocumentEvents(_ context.Context, orgID string, since time.T
 		return nil, time.Time{}, f.failWith
 	}
 	out := []db.DocumentEvent{}
-	for id, d := range f.documents {
-		p := f.patients[d.PatientID]
-		_, gone := f.deleted[id]
-		_, patientGone := f.deletedPatients[d.PatientID]
+	for id := range f.documents {
 		ins := f.insights[id]
-		if gone || patientGone || p == nil || p.OrgID != orgID || ins == nil || ins.UpdatedAt == nil ||
+		if f.documentIn(orgID, id) == nil || ins == nil || ins.UpdatedAt == nil ||
 			!ins.UpdatedAt.After(since) {
 			continue
 		}

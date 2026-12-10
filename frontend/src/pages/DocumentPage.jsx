@@ -52,7 +52,7 @@ import PrintButton from "../components/PrintButton.jsx";
 import InvoiceRecordView from "../components/InvoiceRecordView.jsx";
 import RecordView from "../components/RecordView.jsx";
 import { LabelsDialog, MoveDialog } from "../components/DocumentsTable.jsx";
-import { ownerLink, reviewerWord, signOffOffered, valueList, valueListShown } from "../record/cases.js";
+import { reviewerWord, signOffOffered, valueList, valueListShown } from "../record/cases.js";
 import { afterDelete, chatOwnerOf, documentActions, documentTabs, pillStatus, shownTab } from "../record/documentPage.js";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 import { DomainBadge, StatusPill } from "../ui/Badge.jsx";
@@ -384,7 +384,7 @@ function DocumentPage() {
     setDocLoads((n) => n + 1);
   };
   const folderNames = Object.fromEntries([doc?.folder, ...(doc?.labels || [])].filter(Boolean).map((f) => [f.id, f.name]));
-  const back = doc?.folder ? { to: `/folders/${encodeURIComponent(doc.folder.id)}`, label: `← ${doc.folder.name}` } : doc?.patient_id || doc?.case_id ? { ...ownerLink(doc), label: `← ${ownerLink(doc).label}` } : { to: "/documents", label: "← All documents" };
+  const back = doc?.folder ? { to: `/folders/${encodeURIComponent(doc.folder.id)}`, label: `← ${doc.folder.name}` } : { to: "/documents", label: "← All documents" };
 
   return (
     <div className="flex flex-col gap-4">
@@ -437,7 +437,7 @@ function DocumentPage() {
         </Card>
       )}
 
-      {doc && !doc.patient_id && !doc.case_id && (
+      {doc && (
         <DomainBanner documentId={id} status={status === "generating" ? "processing" : status} onChanged={() => setAttempt((n) => n + 1)} />
       )}
 

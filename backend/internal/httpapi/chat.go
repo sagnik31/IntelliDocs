@@ -83,49 +83,37 @@ func (s *Server) chatRoutes(owner db.ChatOwner) map[string]methodRoute {
 	}
 }
 
-// loadChatOwner checks the patient or case is the caller's organisation's
-// and live, or answers 404 (or 500) and returns false.
+// loadChatOwner checks the folder is the caller's organisation's and live
+// (a selection's conversation is found in the organisation), or answers
+// 404 (or 500) and returns false. A conversation of the old model, about
+// a patient or a case, is not found.
 func (s *Server) loadChatOwner(w http.ResponseWriter, r *http.Request, owner db.ChatOwner) bool {
 	switch {
-	case owner.CaseID != "":
-		return s.loadCase(w, r, owner.CaseID) != nil
 	case owner.FolderID != "":
 		return s.permit(w, r, authz.FolderRead) && s.loadFolder(w, r, owner.FolderID) != nil
 	case owner.Selection:
-		return true // its conversation is found in the organisation
+		return true
 	}
-	return s.loadPatient(w, r, owner.PatientID) != nil
+	http.Error(w, "not found", http.StatusNotFound)
+	return false
 }
 
 // ownsDocument reports whether the question may be asked on the
-// document's page: a patient's or case's own document; for a folder or
-// picked documents, any of the organisation's (loadDocument checked it),
-// read only if it is in the scope.
-func ownsDocument(owner db.ChatOwner, doc *db.Document) bool {
-	switch {
-	case owner.CaseID != "":
-		return doc.CaseID != nil && *doc.CaseID == owner.CaseID
-	case owner.FolderID != "" || owner.Selection:
-		return doc.OrgID != nil
-	}
-	return doc.PatientID != "" && doc.PatientID == owner.PatientID
+// document's page: any of the organisation's documents (loadDocument
+// checked it), read only if it is in the scope.
+func ownsDocument(_ db.ChatOwner, doc *db.Document) bool {
+	return doc.OrgID != nil
 }
 
-// chatEvent is an audit event about a conversation's owner: the patient's
-// row for a patient, the case's for a case, the folder's for a folder,
-// and for picked documents the conversation, with how many were picked.
+// chatEvent is an audit event about a conversation's owner: the folder's
+// row for a folder, and for picked documents the conversation, with how
+// many were picked.
 func (s *Server) chatEvent(r *http.Request, action string, conv *db.ChatConversation) *db.AuditEvent {
-	owner := conv.Owner()
-	switch {
-	case owner.CaseID != "":
-		return s.caseEvent(r, action, owner.CaseID)
-	case owner.FolderID != "":
+	if owner := conv.Owner(); owner.FolderID != "" {
 		return s.folderEvent(r, action, owner.FolderID)
-	case owner.Selection:
-		return with(on(s.auditEvent(r, action), targetChat, conv.ID),
-			map[string]any{"documents": len(conv.DocumentIDs)})
 	}
-	return s.patientEvent(r, action, owner.PatientID)
+	return with(on(s.auditEvent(r, action), targetChat, conv.ID),
+		map[string]any{"documents": len(conv.DocumentIDs)})
 }
 
 func (s *Server) handleAskChat(w http.ResponseWriter, r *http.Request, owner db.ChatOwner) {

@@ -14,18 +14,20 @@ import (
 // service: asking stores the question and hands its id to the AI service;
 // polling returns the outcome once, with its chat_question audit row, and
 // never without it; only the account that started a conversation reaches
-// it; a deleted patient's routes answer 404.
+// it; a deleted folder's routes answer 404.
 
-func chatEnv(t *testing.T) (*testEnv, *db.Patient, string, string) {
+func chatEnv(t *testing.T) (*testEnv, *db.Folder, string, string) {
 	e := newTestEnv(t)
 	userID, session := e.login("asker@hospital.test")
-	p := e.store.addPatient("org-1", "SH-CHAT")
+	p := e.patientFolder("org-1", "chat patient")
 	return e, p, userID, session
 }
 
-func ask(t *testing.T, e *testEnv, p *db.Patient, session string, body map[string]any) chatAskResponse {
+func chatPath(f *db.Folder) string { return "/folders/" + f.ID + "/chats" }
+
+func ask(t *testing.T, e *testEnv, p *db.Folder, session string, body map[string]any) chatAskResponse {
 	t.Helper()
-	rec := e.postJSON("/patients/"+p.ID+"/chat", session, body)
+	rec := e.postJSON(chatPath(p), session, body)
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("ask: %d %s", rec.Code, rec.Body.String())
 	}
@@ -96,7 +98,7 @@ func TestAPollReturnsTheProgressThenTheOutcomeOnceWithItsAuditRow(t *testing.T) 
 		t.Fatalf("chat_question rows = %d, want 1", n)
 	}
 	ev := e.store.audit[len(e.store.audit)-1]
-	if ev.PatientID == nil || *ev.PatientID != p.ID || ev.Details["outcome"] != "answered" {
+	if deref(ev.FolderID) != p.ID || ev.Details["outcome"] != "answered" {
 		t.Errorf("chat_question = %+v", ev)
 	}
 	for k, v := range ev.Details {
@@ -149,7 +151,7 @@ func TestAFollowUpContinuesTheConversationOnlyWhenTheLastQuestionEnded(t *testin
 	e, p, _, session := chatEnv(t)
 	first := ask(t, e, p, session, map[string]any{"question": "Hb?"})
 	body := map[string]any{"question": "And before?", "conversation_id": first.ConversationID}
-	if rec := e.postJSON("/patients/"+p.ID+"/chat", session, body); rec.Code != http.StatusConflict {
+	if rec := e.postJSON(chatPath(p), session, body); rec.Code != http.StatusConflict {
 		t.Fatalf("a second open question: %d", rec.Code)
 	}
 	e.store.answerChat(first.TurnID, "abstained", nil, nil)
@@ -174,50 +176,37 @@ func TestAnotherAccountsConversationIsNotFound(t *testing.T) {
 		}
 	}
 	body := map[string]any{"question": "x", "conversation_id": got.ConversationID}
-	if rec := e.postJSON("/patients/"+p.ID+"/chat", other, body); rec.Code != http.StatusNotFound {
+	if rec := e.postJSON(chatPath(p), other, body); rec.Code != http.StatusNotFound {
 		t.Errorf("continuing another account's conversation: %d", rec.Code)
 	}
-	list := decodeJSON[[]any](t, e.do(http.MethodGet, "/patients/"+p.ID+"/chat", other, nil, ""))
+	list := decodeJSON[[]any](t, e.do(http.MethodGet, chatPath(p), other, nil, ""))
 	if len(list) != 0 {
 		t.Errorf("another account lists %d conversations", len(list))
 	}
 }
 
-func TestAnotherOrganisationsOrADeletedPatientIsNotFound(t *testing.T) {
-	e, p, userID, session := chatEnv(t)
-	theirs := e.store.addPatient("org-2", "SH-THEIRS")
-	if rec := e.postJSON("/patients/"+theirs.ID+"/chat", session, map[string]any{"question": "x"}); rec.Code != http.StatusNotFound {
-		t.Errorf("another organisation's patient: %d", rec.Code)
+func TestAnotherOrganisationsOrADeletedFolderIsNotFound(t *testing.T) {
+	e, p, _, session := chatEnv(t)
+	theirs := e.patientFolder("org-2", "their patient")
+	if rec := e.postJSON(chatPath(theirs), session, map[string]any{"question": "x"}); rec.Code != http.StatusNotFound {
+		t.Errorf("another organisation's folder: %d", rec.Code)
 	}
 	got := ask(t, e, p, session, map[string]any{"question": "Hb?"})
-	e.store.deletedPatients[p.ID] = userID
-	if rec := e.postJSON("/patients/"+p.ID+"/chat", session, map[string]any{"question": "x"}); rec.Code != http.StatusNotFound {
-		t.Errorf("a deleted patient: %d", rec.Code)
+	e.store.mu.Lock()
+	e.store.ff().deleted[p.ID] = true
+	e.store.mu.Unlock()
+	if rec := e.postJSON(chatPath(p), session, map[string]any{"question": "x"}); rec.Code != http.StatusNotFound {
+		t.Errorf("a deleted folder: %d", rec.Code)
 	}
 	if rec := e.do(http.MethodGet, "/chat/"+got.ConversationID, session, nil, ""); rec.Code != http.StatusNotFound {
-		t.Errorf("a deleted patient's conversation: %d", rec.Code)
-	}
-}
-
-func TestADocumentOfAnotherPatientIsRefused(t *testing.T) {
-	e, p, userID, session := chatEnv(t)
-	other := e.store.addPatient("org-1", "SH-OTHER")
-	doc := e.store.addDocument(other, userID, "/x/a.pdf")
-	body := map[string]any{"question": "x", "document_id": doc}
-	if rec := e.postJSON("/patients/"+p.ID+"/chat", session, body); rec.Code != http.StatusNotFound {
-		t.Errorf("another patient's document: %d", rec.Code)
-	}
-	mine := e.store.addDocument(p, userID, "/x/b.pdf")
-	got := ask(t, e, p, session, map[string]any{"question": "x", "document_id": mine})
-	if got.TurnID == "" {
-		t.Error("no question stored on the patient's own document page")
+		t.Errorf("a deleted folder's conversation: %d", rec.Code)
 	}
 }
 
 func TestABadQuestionIsRefused(t *testing.T) {
 	e, p, _, session := chatEnv(t)
 	for _, q := range []string{"", "   ", strings.Repeat("x", maxChatQuestion+1)} {
-		if rec := e.postJSON("/patients/"+p.ID+"/chat", session, map[string]any{"question": q}); rec.Code != http.StatusBadRequest {
+		if rec := e.postJSON(chatPath(p), session, map[string]any{"question": q}); rec.Code != http.StatusBadRequest {
 			t.Errorf("question of %d chars: %d", len(q), rec.Code)
 		}
 	}
@@ -258,65 +247,5 @@ func TestCancelAndDelete(t *testing.T) {
 	}
 	if rec := e.do(http.MethodGet, "/chat/"+got.ConversationID, session, nil, ""); rec.Code != http.StatusNotFound {
 		t.Errorf("a deleted conversation: %d", rec.Code)
-	}
-}
-
-// A folder of invoices (a case of another domain pack) is asked about the
-// same way, under /cases/{id}/chat: scoped to its organisation, its own
-// documents only, and audited against the case with ids and counts, never
-// a patient. See docs/adr/0018-domain-packs.md.
-func TestAQuestionAboutACaseIsScopedAndAuditedAgainstTheCase(t *testing.T) {
-	e := newTestEnv(t)
-	userID, session := e.login("asker@hospital.test")
-	rec := e.postJSON("/cases", session, map[string]any{"domain": "finance", "name": "Office"})
-	c := decodeJSON[db.Case](t, rec)
-	path := "/cases/" + c.ID + "/chat"
-
-	// A patient's document is not the case's.
-	p := e.store.addPatient("org-1", "SH-NOT-THE-CASE")
-	theirs := e.store.addDocument(p, userID, "/x/a.pdf")
-	if rec := e.postJSON(path, session, map[string]any{"question": "x", "document_id": theirs}); rec.Code != http.StatusNotFound {
-		t.Errorf("a patient's document on the case's chat: %d", rec.Code)
-	}
-	doc, _ := e.store.CreateDocument(t.Context(), "org-1", db.NewDocument{CaseID: c.ID, UploadedBy: userID,
-		OriginalName: "inv.pdf", ContentType: "application/pdf", StoragePath: "/x/inv.pdf"}, nil)
-
-	rec = e.postJSON(path, session, map[string]any{"question": "What do they total?", "document_id": doc.ID})
-	if rec.Code != http.StatusAccepted {
-		t.Fatalf("ask: %d %s", rec.Code, rec.Body.String())
-	}
-	got := decodeJSON[chatAskResponse](t, rec)
-	if calls := e.ai.received(); len(calls) != 1 || calls[0].Body["turn_id"] != got.TurnID {
-		t.Fatalf("AI calls = %+v", calls)
-	}
-	list := decodeJSON[[]map[string]any](t, e.do(http.MethodGet, path, session, nil, ""))
-	if len(list) != 1 || list[0]["case_id"] != c.ID || list[0]["patient_id"] != nil {
-		t.Fatalf("list = %v", list)
-	}
-	// The patient's chat doesn't list the case's conversation.
-	if mine := decodeJSON[[]any](t, e.do(http.MethodGet, "/patients/"+p.ID+"/chat", session, nil, "")); len(mine) != 0 {
-		t.Errorf("the patient lists %d conversations", len(mine))
-	}
-
-	answer := "They total 1180.00 (document:x#p1:9)."
-	e.store.answerChat(got.TurnID, "answered", &answer, []string{doc.ID})
-	done := decodeJSON[map[string]any](t, e.do(http.MethodGet, "/chat/"+got.ConversationID+"/turns/"+got.TurnID, session, nil, ""))
-	if done["answer"] != answer {
-		t.Fatalf("poll = %v", done)
-	}
-	ev := e.store.audit[len(e.store.audit)-1]
-	if ev.Action != actChatQuestion || ev.PatientID != nil || ev.TargetType == nil || *ev.TargetType != targetCase ||
-		ev.TargetID == nil || *ev.TargetID != c.ID {
-		t.Errorf("chat_question = %+v", ev)
-	}
-
-	// Another organisation's case, and a deleted case, are not found.
-	elsewhere, _ := e.store.CreateCase(t.Context(), "org-2", "", "finance", "Theirs", nil)
-	if rec := e.postJSON("/cases/"+elsewhere.ID+"/chat", session, map[string]any{"question": "x"}); rec.Code != http.StatusNotFound {
-		t.Errorf("another organisation's case: %d", rec.Code)
-	}
-	e.store.deletedCases = map[string]string{c.ID: userID}
-	if rec := e.do(http.MethodGet, "/chat/"+got.ConversationID, session, nil, ""); rec.Code != http.StatusNotFound {
-		t.Errorf("a deleted case's conversation: %d", rec.Code)
 	}
 }

@@ -193,16 +193,13 @@ func (in detailsInput) details(domain string, today time.Time) (db.FolderDetails
 		if in.GSTIN != nil {
 			return d, "a patient's folder has no GSTIN"
 		}
-		f := db.PatientFields{FullName: "x", DateOfBirth: tidy(in.DateOfBirth), AgeYears: in.AgeYears, Sex: tidy(in.Sex)}
-		if m := tidy(in.MRN); m != nil {
-			f.MRN = *m
-		}
-		if msg := checkPatientFields(f, today); msg != "" {
+		dateOfBirth, sex := tidy(in.DateOfBirth), tidy(in.Sex)
+		if msg := checkMedicalDetails(deref(tidy(in.MRN)), dateOfBirth, in.AgeYears, sex, today); msg != "" {
 			return d, msg
 		}
-		d.MRN, d.AgeYears, d.Sex = tidy(in.MRN), in.AgeYears, f.Sex
-		if f.DateOfBirth != nil {
-			dob, _ := time.ParseInLocation("2006-01-02", *f.DateOfBirth, time.UTC)
+		d.MRN, d.AgeYears, d.Sex = tidy(in.MRN), in.AgeYears, sex
+		if dateOfBirth != nil {
+			dob, _ := time.ParseInLocation("2006-01-02", *dateOfBirth, time.UTC)
 			d.DateOfBirth = &dob
 		}
 	case "finance":

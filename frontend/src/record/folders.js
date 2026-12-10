@@ -150,12 +150,11 @@ export function moveTargets(folders, entry) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// Whether a document can be moved at all: one uploaded to the organisation
-// (no patient or case of the old kind), of a decided domain a pack reads,
-// not being processed.
+// Whether a document can be moved at all: one of a decided domain a pack
+// reads, not being processed.
 export function canMove(entry) {
   return Boolean(
-    entry && !entry.patient_id && !entry.case_id && (entry.domain === MEDICAL || entry.domain === FINANCE) && entry.status !== "processing"
+    entry && (entry.domain === MEDICAL || entry.domain === FINANCE) && entry.status !== "processing"
   );
 }
 

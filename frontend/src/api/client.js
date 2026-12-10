@@ -182,49 +182,9 @@ export function fetchRun(id) {
   return apiRequest(`/admin/runs/${encodeURIComponent(id)}`);
 }
 
-// ---------- Patients API ----------
-//
-// Patients are records, not accounts. Every clinician of the organisation
-// sees every patient of it; another organisation's patient answers 404.
-
 const enc = encodeURIComponent;
 
-// q matches part of the name or the start of the MRN; "" lists everyone.
-export function fetchPatients(q = "") {
-  return apiRequest(q ? `/patients?q=${enc(q)}` : "/patients");
-}
-
-// details: { mrn, full_name, date_of_birth?, age_years?, sex? }
-export function createPatient(details) {
-  return apiRequest("/patients", { method: "POST", json: details });
-}
-
-export function fetchPatient(id) {
-  return apiRequest(`/patients/${enc(id)}`);
-}
-
-// changes: any of the details; null clears date_of_birth, age_years or sex.
-export function updatePatient(id, changes) {
-  return apiRequest(`/patients/${enc(id)}`, { method: "PATCH", json: changes });
-}
-
-// Delete a patient softly, with their documents (404 once deleted).
-export function deletePatient(id) {
-  return apiRequest(`/patients/${enc(id)}`, { method: "DELETE" });
-}
-
-// `{ background: true }` for a poll the page makes on its own.
-export function fetchPatientDocuments(patientId, { background = false } = {}) {
-  return apiRequest(`/patients/${enc(patientId)}/documents`, { background });
-}
-
-export function uploadDocument(patientId, file) {
-  const formData = new FormData();
-  formData.append("file", file);
-  return apiRequest(`/patients/${enc(patientId)}/documents`, { method: "POST", body: formData });
-}
-
-// A file uploaded to the organisation, with no patient or case: its run
+// A file uploaded to the organisation: its run
 // routes and files it. `forFolder` is the patient folder it is uploaded
 // for, or "" (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
 export function uploadToOrganisation(file, forFolder = "") {
@@ -318,36 +278,6 @@ export function chooseDomain(documentId, domain) {
   return apiRequest(`/documents/${enc(documentId)}/domain`, { method: "POST", json: { action: "choose", domain } });
 }
 
-// Cases of the domain packs other than the medical one: a folder of
-// invoices is a case of the "finance" domain (docs/adr/0018-domain-packs.md).
-export function fetchCases(domain) {
-  return apiRequest(`/cases?domain=${enc(domain)}`);
-}
-
-export function createCase(domain, name) {
-  return apiRequest("/cases", { method: "POST", json: { domain, name } });
-}
-
-export function fetchCase(id) {
-  return apiRequest(`/cases/${enc(id)}`);
-}
-
-// Delete a case softly, with its documents (404 once deleted).
-export function deleteCase(id) {
-  return apiRequest(`/cases/${enc(id)}`, { method: "DELETE" });
-}
-
-// `{ background: true }` for a poll the page makes on its own.
-export function fetchCaseDocuments(caseId, { background = false } = {}) {
-  return apiRequest(`/cases/${enc(caseId)}/documents`, { background });
-}
-
-export function uploadCaseDocument(caseId, file) {
-  const formData = new FormData();
-  formData.append("file", file);
-  return apiRequest(`/cases/${enc(caseId)}/documents`, { method: "POST", body: formData });
-}
-
 // A patient's or vendor's folder summary: {status, insights_html,
 // error_message, updated_at}. `{ background: true }` for a poll the page
 // makes on its own. Each read is audited. See
@@ -367,17 +297,14 @@ export function fetchFolderSummaryPrint(folderId) {
   return apiRequest(`/folders/${enc(folderId)}/summary/print`);
 }
 
-// ---------- Questions about a patient's records (the chat) ----------
+// ---------- Questions about a folder's or picked documents (the chat) ----------
 // See docs/adr/0017-questions-on-a-patients-records.md.
 
-// What a conversation is about: { patientId }, { caseId } for a folder of
-// invoices of the old kind (docs/adr/0018-domain-packs.md), { folderId }
-// for a folder, or { documentIds } for documents picked by hand
+// What a conversation is about: { folderId } for a folder, or
+// { documentIds } for documents picked by hand
 // (docs/adr/0019-intellidocs-routing-filing-and-folders.md).
 function chatOwnerPath(owner) {
-  if (owner.documentIds) return "/chats";
-  if (owner.folderId) return `/folders/${enc(owner.folderId)}/chats`;
-  return owner.caseId ? `/cases/${enc(owner.caseId)}/chat` : `/patients/${enc(owner.patientId)}/chat`;
+  return owner.documentIds ? "/chats" : `/folders/${enc(owner.folderId)}/chats`;
 }
 
 // Ask a question: a new conversation, or the next question of one. A
@@ -421,7 +348,7 @@ export function deleteChat(id) {
 
 // ---------- Documents API ----------
 
-// One document: { id, patient_id, uploaded_by, uploaded_by_name, original_name, ... }
+// One document: { id, domain, folder, labels, uploaded_by, uploaded_by_name, original_name, ... }
 export function fetchDocument(id) {
   return apiRequest(`/documents/${enc(id)}`);
 }
@@ -512,9 +439,6 @@ export function fetchTrace(documentId, runId) {
 
 // ---------- Clinician review API ----------
 
-// The organisation's documents waiting for review, longest waiting first:
-// { documents: [{ document_id, patient_id, patient_name, patient_mrn,
-// original_name, document_type, document_date, queued_at, flagged, reason }] }.
 // Every document of the organisation, newest first; search is the
 // filter's search string from record/documents.js.
 // `{ background: true }` for a poll the page makes on its own.

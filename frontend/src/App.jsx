@@ -1,6 +1,6 @@
 // src/App.jsx
 import React from "react";
-import { Link, Routes, Route, Navigate, useParams } from "react-router";
+import { Routes, Route, Navigate, useParams } from "react-router";
 import LoginPage from "./pages/LoginPage.jsx";
 import SetPasswordPage from "./pages/SetPasswordPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
@@ -22,7 +22,7 @@ import { useAuth } from "./auth/context.js";
 import { PERM, homePath, multiUserScreensShown } from "./auth/permissions.js";
 import AppShell from "./shell/AppShell.jsx";
 import Button from "./ui/Button.jsx";
-import { Card, Notice, PageHeader } from "./ui/Card.jsx";
+import { Card } from "./ui/Card.jsx";
 
 // "/" goes to the start page for the user's roles.
 function Home() {
@@ -46,21 +46,6 @@ function OldDocumentLink() {
   return <Navigate to={`/documents/${encodeURIComponent(id)}${window.location.search}`} replace />;
 }
 
-function OldPatientNotice() {
-  return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Patients are folders now" />
-      <Notice title="This patient is of the old kind">
-        Its records stay where they were until the database is reset. Patients filed from new uploads are on the{" "}
-        <Link to="/folders" className="text-link underline">
-          Folders
-        </Link>{" "}
-        page.
-      </Notice>
-    </div>
-  );
-}
-
 function AppRoutes() {
   const { desktop } = useAuth();
   return (
@@ -71,9 +56,6 @@ function AppRoutes() {
       {multiUserScreensShown(desktop) && (
         <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
       )}
-      <Route path="/patients" element={<Navigate to="/folders" replace />} />
-      <Route path="/patients/:id" element={<RequireAuth perm={PERM.folderRead}><OldPatientNotice /></RequireAuth>} />
-      <Route path="/patients/:id/summary" element={<RequireAuth perm={PERM.folderRead}><OldPatientNotice /></RequireAuth>} />
       <Route path="/folders" element={<RequireAuth perm={PERM.folderRead}><FoldersPage /></RequireAuth>} />
       <Route path="/folders/:id" element={<RequireAuth perm={PERM.folderRead}><FolderPage /></RequireAuth>} />
       <Route path="/folders/:id/summary" element={<RequireAuth perm={PERM.folderRead}><FolderSummaryLink /></RequireAuth>} />

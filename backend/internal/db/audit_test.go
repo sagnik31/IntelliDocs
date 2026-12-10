@@ -191,35 +191,6 @@ func TestLogoutAndPasswordSetupNameTheAccount(t *testing.T) {
 	}
 }
 
-func TestAPatientFilterFindsTheListingsThatShowedThem(t *testing.T) {
-	s := store(t)
-	ctx := context.Background()
-	org := mustOrg(t, s)
-	a := mustUser(t, s, "a@hospital.test")
-	p := mustPatient(t, s, org, a.ID, "SH-1")
-	q := mustPatient(t, s, org, a.ID, "SH-2")
-	queue := event(org, a.ID, "review_queue_viewed")
-	queue.Details = map[string]any{"documents": 3, "patient_ids": []string{p.ID}}
-	if err := s.RecordAudit(ctx, *queue); err != nil {
-		t.Fatal(err)
-	}
-	// The unsearched patient list, as the API writes it.
-	list := event(org, a.ID, "patients_listed")
-	list.Details = map[string]any{"results": 2, "searched": false, "patient_ids": []string{p.ID, q.ID}}
-	if err := s.RecordAudit(ctx, *list); err != nil {
-		t.Fatal(err)
-	}
-	for id, want := range map[string]int{p.ID: 2, q.ID: 1} {
-		got, err := s.ListAuditEvents(ctx, org, AuditFilter{PatientID: id})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(got) != want {
-			t.Errorf("patient %s: %d events, want %d", id, len(got), want)
-		}
-	}
-}
-
 func TestListAuditEventsFiltersAndPages(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
@@ -227,7 +198,7 @@ func TestListAuditEventsFiltersAndPages(t *testing.T) {
 	a := mustUser(t, s, "a@hospital.test")
 	b := mustUser(t, s, "b@hospital.test")
 	otherOrg, them := mustOtherOrg(t, s)
-	p := mustPatient(t, s, org, a.ID, "SH-1")
+	f := mustFolder(t, s, org, a.ID, NewFolder{Kind: FolderCustom, Name: "Tax"})
 	day := time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC)
 
 	write := func(ev *AuditEvent, at time.Time) {
@@ -236,12 +207,12 @@ func TestListAuditEventsFiltersAndPages(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	viewed := event(org, a.ID, "patient_viewed")
-	viewed.PatientID = &p.ID
+	viewed := event(org, a.ID, "folder_viewed")
+	viewed.FolderID = &f.ID
 	write(viewed, day)
-	write(event(org, b.ID, "patients_listed"), day.Add(24*time.Hour))
+	write(event(org, b.ID, "folders_listed"), day.Add(24*time.Hour))
 	write(event(org, a.ID, "logout"), day.Add(48*time.Hour))
-	write(event(otherOrg, them.ID, "patients_listed"), day)
+	write(event(otherOrg, them.ID, "folders_listed"), day)
 
 	count := func(f AuditFilter) int {
 		t.Helper()
@@ -258,7 +229,7 @@ func TestListAuditEventsFiltersAndPages(t *testing.T) {
 	}{
 		"all of the organisation": {AuditFilter{}, 3},
 		"by actor":                {AuditFilter{ActorID: a.ID}, 2},
-		"by patient":              {AuditFilter{PatientID: p.ID}, 1},
+		"by folder":               {AuditFilter{FolderID: f.ID}, 1},
 		"from":                    {AuditFilter{From: &from}, 2},
 		"to (exclusive)":          {AuditFilter{To: &to}, 2},
 		"a page":                  {AuditFilter{Limit: 2}, 2},
@@ -268,7 +239,7 @@ func TestListAuditEventsFiltersAndPages(t *testing.T) {
 		}
 	}
 	all := auditRows(t, s, org)
-	if all[0].Action != "logout" || all[2].Action != "patient_viewed" {
+	if all[0].Action != "logout" || all[2].Action != "folder_viewed" {
 		t.Errorf("not newest first: %+v", all)
 	}
 	if got := count(AuditFilter{BeforeID: all[1].ID}); got != 1 {

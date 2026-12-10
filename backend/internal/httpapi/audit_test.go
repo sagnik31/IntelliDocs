@@ -25,13 +25,13 @@ func (f *fakeStore) eventCount() int {
 	return len(f.audit)
 }
 
-// auditFixture is a clinician's patient with one document of theirs, with
-// a record, a summary and a patient name and file name that must never
-// reach the audit log.
+// auditFixture is a patient's folder with one document filed in it, with
+// a record, a summary and a patient name, MRN and file name that must
+// never reach the audit log.
 type auditFixture struct {
 	e        *testEnv
 	me, auth string
-	patient  *db.Patient
+	folder   *db.Folder
 	doc      string
 }
 
@@ -45,19 +45,21 @@ func newAuditFixture(t *testing.T) *auditFixture {
 	t.Helper()
 	e := newTestEnv(t)
 	me, auth := e.login("me@hospital.test")
-	p, err := e.store.CreatePatient(t.Context(), "org-1", me, db.PatientFields{MRN: secretMRN, FullName: secretName}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	d, err := e.store.CreateDocument(t.Context(), "org-1", db.NewDocument{PatientID: p.ID, UploadedBy: me,
-		OriginalName: secretFile, ContentType: "application/pdf", StoragePath: "a.pdf"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	folder := e.patientFolder("org-1", secretName)
+	mrn := secretMRN
+	folder.MRN = &mrn
+	e.store.ff().folders[folder.ID].MRN = &mrn
+	d := e.uploadToOrg(auth, "", pdfBytes)
+	e.store.mu.Lock()
+	e.store.documents[d.ID].OriginalName = secretFile
+	e.store.documents[d.ID].Domain = "medical"
+	e.store.documents[d.ID].FolderID = &folder.ID
+	e.store.mu.Unlock()
 	addRecord(e.store, d.ID, testRecord)
 	html, status := "<p>"+secretName+"</p>", "completed"
-	e.store.summaries[p.ID] = &db.PatientSummary{HTML: &html, Status: &status}
-	return &auditFixture{e: e, me: me, auth: auth, patient: p, doc: d.ID}
+	e.store.ff().summaries[folder.ID] = &db.PatientSummary{HTML: &html, Status: &status}
+	e.ai.calls = nil
+	return &auditFixture{e: e, me: me, auth: auth, folder: folder, doc: d.ID}
 }
 
 // assertNoClinicalContent fails when an event carries the patient's name,
@@ -73,30 +75,28 @@ func assertNoClinicalContent(t *testing.T, events []db.AuditEvent) {
 }
 
 // Every route that reads or changes patient data writes exactly one event,
-// naming the actor, the organisation, the target and the patient.
-func TestEachPatientRouteWritesOneAuditEvent(t *testing.T) {
+// naming the actor, the organisation, the target and the folder.
+func TestEachPatientDataRouteWritesOneAuditEvent(t *testing.T) {
 	type call struct {
 		name, method, path string
 		body               any
 		action, target     string
 	}
 	calls := func(fx *auditFixture) []call {
-		p, d := fx.patient.ID, fx.doc
+		f, d := fx.folder.ID, fx.doc
 		return []call{
-			{"list", http.MethodGet, "/patients?q=asha", nil, actPatientsListed, ""},
-			{"create", http.MethodPost, "/patients", map[string]any{"mrn": "SH-NEW", "full_name": secretName + " II"}, actPatientCreated, "patient"},
-			{"view", http.MethodGet, "/patients/" + p, nil, actPatientViewed, "patient"},
-			{"update", http.MethodPatch, "/patients/" + p, map[string]any{"full_name": secretName + " K"}, actPatientUpdated, "patient"},
-			{"documents", http.MethodGet, "/patients/" + p + "/documents", nil, actDocumentsListed, "patient"},
-			{"summary", http.MethodGet, "/patients/" + p + "/summary", nil, actSummaryViewed, "patient"},
-			{"build summary", http.MethodPost, "/patients/" + p + "/summary", nil, actSummaryRequested, "patient"},
+			{"folders", http.MethodGet, "/folders", nil, actFoldersListed, ""},
+			{"documents", http.MethodGet, "/documents", nil, actAllDocumentsListed, ""},
+			{"folder", http.MethodGet, "/folders/" + f, nil, actFolderViewed, "folder"},
+			{"rename", http.MethodPatch, "/folders/" + f, map[string]any{"name": secretName + " K"}, actFolderRenamed, "folder"},
+			{"summary", http.MethodGet, "/folders/" + f + "/summary", nil, actSummaryViewed, "folder"},
+			{"build summary", http.MethodPost, "/folders/" + f + "/summary", nil, actSummaryRequested, "folder"},
 			{"document", http.MethodGet, "/documents/" + d, nil, actDocumentViewed, "document"},
 			{"insight", http.MethodGet, "/documents/" + d + "/insight", nil, actInsightViewed, "document"},
 			{"process", http.MethodPost, "/documents/" + d + "/insight", nil, actInsightRequested, "document"},
 			{"record", http.MethodGet, "/documents/" + d + "/record", nil, actRecordViewed, "document"},
 			{"reprocess", http.MethodPost, "/documents/" + d + "/reprocess", nil, actDocumentReprocess, "document"},
 			{"delete", http.MethodDelete, "/documents/" + d, nil, actDocumentDeleted, "document"},
-			{"delete patient", http.MethodDelete, "/patients/" + p, nil, actPatientDeleted, "patient"},
 		}
 	}
 	for _, c := range calls(newAuditFixture(t)) {
@@ -121,8 +121,8 @@ func TestEachPatientRouteWritesOneAuditEvent(t *testing.T) {
 			if c.target != "" && ev.TargetID == nil {
 				t.Error("the event names no target")
 			}
-			if c.name != "list" && c.name != "create" && deref(ev.PatientID) != fx.patient.ID {
-				t.Errorf("patient = %q, want %q", deref(ev.PatientID), fx.patient.ID)
+			if c.target != "" && deref(ev.FolderID) != fx.folder.ID {
+				t.Errorf("folder = %q, want %q", deref(ev.FolderID), fx.folder.ID)
 			}
 			assertNoClinicalContent(t, events)
 		})
@@ -131,46 +131,46 @@ func TestEachPatientRouteWritesOneAuditEvent(t *testing.T) {
 
 func TestUploadWritesOneAuditEvent(t *testing.T) {
 	fx := newAuditFixture(t)
-	body, ct := multipartFile(t, "file", secretFile, pdfBytes)
+	body, ct := multipartFile(t, "file", secretFile, anotherPDF(1))
 	before := fx.e.store.eventCount()
 
-	rec := fx.e.do(http.MethodPost, "/patients/"+fx.patient.ID+"/documents", fx.auth, body, ct)
+	rec := fx.e.do(http.MethodPost, "/documents", fx.auth, body, ct)
 
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body)
 	}
 	events := fx.e.store.newEvents(before)
 	doc := decodeJSON[db.Document](t, rec)
-	if len(events) != 1 || events[0].Action != actDocumentUploaded || deref(events[0].TargetID) != doc.ID ||
-		deref(events[0].PatientID) != fx.patient.ID {
+	if len(events) != 1 || events[0].Action != actDocumentUploaded || deref(events[0].TargetID) != doc.ID {
 		t.Errorf("events = %+v", events)
 	}
 	assertNoClinicalContent(t, events)
 }
 
-func TestAPatientUpdateNamesTheChangedFieldsOnly(t *testing.T) {
+func TestAFolderDetailsChangeCarriesNoValues(t *testing.T) {
 	fx := newAuditFixture(t)
 	before := fx.e.store.eventCount()
 
-	fx.e.sendJSON(http.MethodPatch, "/patients/"+fx.patient.ID, fx.auth,
-		map[string]any{"full_name": "Asha V. Verma", "sex": "F", "mrn": secretMRN})
-
+	rec := fx.e.sendJSON(http.MethodPatch, "/folders/"+fx.folder.ID, fx.auth,
+		map[string]any{"details": map[string]any{"sex": "F", "mrn": secretMRN}})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", rec.Code, rec.Body)
+	}
 	events := fx.e.store.newEvents(before)
-	got, _ := json.Marshal(events[0].Details["fields"])
-	if string(got) != `["full_name","sex"]` {
-		t.Errorf("fields = %s", got)
+	if len(events) != 1 || events[0].Action != actFolderDetailsChanged {
+		t.Fatalf("events = %+v", events)
 	}
 	assertNoClinicalContent(t, events)
 }
 
 // A read that can't be recorded is refused: the data is never sent.
 func TestAReadThatCantBeAuditedIsRefused(t *testing.T) {
-	for _, path := range []string{"/patients", "/patients/%p", "/patients/%p/documents", "/patients/%p/summary",
-		"/documents/%d", "/documents/%d/insight", "/documents/%d/record"} {
+	for _, path := range []string{"/folders", "/folders/%f", "/folders/%f/documents", "/folders/%f/summary",
+		"/documents", "/documents/%d", "/documents/%d/insight", "/documents/%d/record"} {
 		t.Run(path, func(t *testing.T) {
 			fx := newAuditFixture(t)
 			fx.e.store.failAudit = errors.New("audit table unavailable")
-			path := strings.NewReplacer("%p", fx.patient.ID, "%d", fx.doc).Replace(path)
+			path := strings.NewReplacer("%f", fx.folder.ID, "%d", fx.doc).Replace(path)
 
 			rec := fx.e.do(http.MethodGet, path, fx.auth, nil, "")
 
@@ -190,20 +190,20 @@ func TestAChangeThatCantBeAuditedDoesNotHappen(t *testing.T) {
 	fx := newAuditFixture(t)
 	e := fx.e
 	e.store.failAudit = errors.New("audit table unavailable")
-	patients := len(e.store.patients)
+	folders := len(e.store.ff().folders)
 
 	checks := []struct {
 		name string
 		rec  func() int
 	}{
-		{"create", func() int {
-			return e.postJSON("/patients", fx.auth, map[string]any{"mrn": "SH-NEW", "full_name": "N"}).Code
+		{"custom folder", func() int {
+			return e.postJSON("/folders", fx.auth, map[string]any{"name": "N"}).Code
 		}},
-		{"update", func() int {
-			return e.sendJSON(http.MethodPatch, "/patients/"+fx.patient.ID, fx.auth, map[string]any{"full_name": "N"}).Code
+		{"rename", func() int {
+			return e.sendJSON(http.MethodPatch, "/folders/"+fx.folder.ID, fx.auth, map[string]any{"name": "N"}).Code
 		}},
 		{"delete", func() int { return e.do(http.MethodDelete, "/documents/"+fx.doc, fx.auth, nil, "").Code }},
-		{"summary", func() int { return e.do(http.MethodPost, "/patients/"+fx.patient.ID+"/summary", fx.auth, nil, "").Code }},
+		{"summary", func() int { return e.do(http.MethodPost, "/folders/"+fx.folder.ID+"/summary", fx.auth, nil, "").Code }},
 		{"reprocess", func() int { return e.do(http.MethodPost, "/documents/"+fx.doc+"/reprocess", fx.auth, nil, "").Code }},
 	}
 	for _, c := range checks {
@@ -211,13 +211,13 @@ func TestAChangeThatCantBeAuditedDoesNotHappen(t *testing.T) {
 			t.Errorf("%s: status = %d, want 500", c.name, code)
 		}
 	}
-	body, ct := multipartFile(t, "file", "b.pdf", pdfBytes)
-	if rec := e.do(http.MethodPost, "/patients/"+fx.patient.ID+"/documents", fx.auth, body, ct); rec.Code != http.StatusInternalServerError {
+	body, ct := multipartFile(t, "file", "b.pdf", anotherPDF(2))
+	if rec := e.do(http.MethodPost, "/documents", fx.auth, body, ct); rec.Code != http.StatusInternalServerError {
 		t.Errorf("upload: status = %d, want 500", rec.Code)
 	}
 
-	if len(e.store.patients) != patients || e.store.patients[fx.patient.ID].FullName != secretName {
-		t.Error("a patient was created or changed")
+	if len(e.store.ff().folders) != folders || e.store.ff().folders[fx.folder.ID].Name != secretName {
+		t.Error("a folder was created or changed")
 	}
 	if len(e.store.deleted) != 0 || len(e.store.documents) != 1 {
 		t.Error("a document was deleted or added")
@@ -246,7 +246,7 @@ func TestAMissingPermissionIsAudited(t *testing.T) {
 	admin, auth := e.loginWith("admin@hospital.test", db.RoleAdmin)
 	before := e.store.eventCount()
 
-	rec := e.do(http.MethodGet, "/patients", auth, nil, "")
+	rec := e.do(http.MethodGet, "/folders", auth, nil, "")
 
 	events := e.store.newEvents(before)
 	if rec.Code != http.StatusForbidden || len(events) != 1 {
@@ -254,7 +254,7 @@ func TestAMissingPermissionIsAudited(t *testing.T) {
 	}
 	ev := events[0]
 	if ev.Action != actAccessDenied || ev.Outcome != db.OutcomeDenied || deref(ev.ActorID) != admin ||
-		ev.Details["permission"] != "patient.read" || ev.Details["path"] != "/patients" {
+		ev.Details["permission"] != "folder.read" || ev.Details["path"] != "/folders" {
 		t.Errorf("event = %+v", ev)
 	}
 }
@@ -395,10 +395,10 @@ func TestPasswordChangesAreAudited(t *testing.T) {
 func TestAdminsReadTheirOrganisationsAuditLog(t *testing.T) {
 	fx := newAuditFixture(t)
 	e := fx.e
-	e.do(http.MethodGet, "/patients/"+fx.patient.ID, fx.auth, nil, "")
+	e.do(http.MethodGet, "/folders/"+fx.folder.ID, fx.auth, nil, "")
 	them := e.store.addUserIn("org-2", "them@other.test", db.StatusActive)
 	other := "org-2"
-	e.store.audit = append(e.store.audit, db.AuditEvent{ID: 999, OrgID: &other, ActorID: &them.ID, Action: "patient_viewed", Outcome: "success"})
+	e.store.audit = append(e.store.audit, db.AuditEvent{ID: 999, OrgID: &other, ActorID: &them.ID, Action: "folder_viewed", Outcome: "success"})
 	_, admin := e.loginWith("admin@hospital.test", db.RoleAdmin)
 
 	rec := e.do(http.MethodGet, "/admin/audit", admin, nil, "")
@@ -429,12 +429,12 @@ func TestAdminsReadTheirOrganisationsAuditLog(t *testing.T) {
 func TestTheAuditLogFilters(t *testing.T) {
 	fx := newAuditFixture(t)
 	e := fx.e
-	e.do(http.MethodGet, "/patients/"+fx.patient.ID, fx.auth, nil, "")
+	e.do(http.MethodGet, "/folders/"+fx.folder.ID, fx.auth, nil, "")
 	_, admin := e.loginWith("admin@hospital.test", db.RoleAdmin)
 
-	byPatient := decodeJSON[auditPage](t, e.do(http.MethodGet, "/admin/audit?patient="+fx.patient.ID, admin, nil, ""))
-	if len(byPatient.Events) != 1 || byPatient.Events[0].Action != actPatientViewed {
-		t.Errorf("by patient = %+v", byPatient.Events)
+	byFolder := decodeJSON[auditPage](t, e.do(http.MethodGet, "/admin/audit?folder="+fx.folder.ID, admin, nil, ""))
+	if len(byFolder.Events) != 1 || byFolder.Events[0].Action != actFolderViewed {
+		t.Errorf("by folder = %+v", byFolder.Events)
 	}
 	byActor := decodeJSON[auditPage](t, e.do(http.MethodGet, "/admin/audit?actor="+fx.me, admin, nil, ""))
 	for _, ev := range byActor.Events {
@@ -458,7 +458,7 @@ func TestTheAuditLogFilters(t *testing.T) {
 	if got := decodeJSON[auditPage](t, e.do(http.MethodGet, "/admin/audit?from="+tomorrow, admin, nil, "")); len(got.Events) != 0 {
 		t.Errorf("from tomorrow = %+v", got.Events)
 	}
-	for _, q := range []string{"actor=x", "patient=1", "from=12/11/2026", "before=-1", "before=abc"} {
+	for _, q := range []string{"actor=x", "folder=1", "from=12/11/2026", "before=-1", "before=abc"} {
 		if rec := e.do(http.MethodGet, "/admin/audit?"+q, admin, nil, ""); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: status = %d", q, rec.Code)
 		}

@@ -6,8 +6,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgtype"
-
 	"backend/internal/db"
 )
 
@@ -19,7 +17,7 @@ var documentStatuses = map[string]bool{
 	"verified": true, "needs_review": true, "failed": true,
 }
 
-// ----- GET /documents[?patient=|case=|folder=][&domain=][&status=][&needs=][&q=][&attention=1|audit=1][&before=&before_id=] -----
+// ----- GET /documents[?folder=][&domain=][&status=][&needs=][&q=][&attention=1|audit=1][&before=&before_id=] -----
 
 type documentsPage struct {
 	Documents []db.DocumentEntry `json:"documents"`
@@ -41,8 +39,8 @@ var needsValues = map[string]bool{db.NeedsConfirm: true, db.NeedsChoose: true, d
 const maxQuery = 200
 
 // handleListDocuments lists every document of the organisation, newest
-// first, across patients and cases (a folder of invoices, say), filtered
-// by patient, by case, by domain (the pack), by status, by "needs
+// first, across every folder, filtered by folder (filed in it, or put in
+// a custom folder), by domain (the pack), by status, by "needs
 // attention" (flagged documents waiting for a review and a sign-off, and
 // failed ones), or by an open audit sample (optional work). See
 // docs/adr/0015-patient-records-on-the-desktop.md: one list of every
@@ -52,23 +50,11 @@ const maxQuery = 200
 func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 	p, _ := principalFromContext(r.Context())
 	q := r.URL.Query()
-	f := db.DocumentFilter{PatientID: q.Get("patient"), CaseID: q.Get("case"),
-		Domain: q.Get("domain"), Status: q.Get("status"),
+	f := db.DocumentFilter{Domain: q.Get("domain"), Status: q.Get("status"),
 		Attention: q.Get("attention") == "1", Audit: q.Get("audit") == "1",
 		FolderID: q.Get("folder"), Needs: q.Get("needs"), Query: strings.TrimSpace(q.Get("q"))}
-	for _, by := range [][2]string{{"patient", f.PatientID}, {"case", f.CaseID}, {"folder", f.FolderID}} {
-		name, v := by[0], by[1]
-		if v == "" {
-			continue
-		}
-		var id pgtype.UUID
-		if err := id.Scan(v); err != nil {
-			http.Error(w, "invalid "+name+" id", http.StatusBadRequest)
-			return
-		}
-	}
-	if f.PatientID != "" && f.CaseID != "" {
-		http.Error(w, "a document belongs to a patient or a case: filter by one", http.StatusBadRequest)
+	if f.FolderID != "" && !validUUID(f.FolderID) {
+		http.Error(w, "invalid folder id", http.StatusBadRequest)
 		return
 	}
 	if f.Needs != "" && !needsValues[f.Needs] {
@@ -114,34 +100,21 @@ func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	// The list shows patients' and cases' names without a search, so the
-	// audit row keeps the patients and cases it showed (ids only), for the
-	// audit log's filters. See docs/adr/0010-staff-access-and-security.md.
-	patients, cases, folders := []string{}, []string{}, []string{}
+	// The list shows folders' names without a search, so the audit row
+	// keeps the folders it showed (ids only). See
+	// docs/adr/0010-staff-access-and-security.md.
+	folders := []string{}
 	seen := map[string]bool{}
 	for _, e := range entries {
-		switch {
-		case e.PatientID != nil && !seen[*e.PatientID]:
-			seen[*e.PatientID] = true
-			patients = append(patients, *e.PatientID)
-		case e.CaseID != nil && !seen[*e.CaseID]:
-			seen[*e.CaseID] = true
-			cases = append(cases, *e.CaseID)
-		case e.FolderID != nil && !seen[*e.FolderID]:
+		if e.FolderID != nil && !seen[*e.FolderID] {
 			seen[*e.FolderID] = true
 			folders = append(folders, *e.FolderID)
 		}
 	}
-	details := map[string]any{"documents": len(entries), "patient_ids": patients,
-		"case_ids": cases, "folder_ids": folders, "attention": f.Attention, "audit": f.Audit}
+	details := map[string]any{"documents": len(entries), "folder_ids": folders,
+		"attention": f.Attention, "audit": f.Audit}
 	if f.Status != "" {
 		details["status"] = f.Status
-	}
-	if f.PatientID != "" {
-		details["patient_id"] = f.PatientID
-	}
-	if f.CaseID != "" {
-		details["case_id"] = f.CaseID
 	}
 	if f.Domain != "" {
 		details["domain"] = f.Domain

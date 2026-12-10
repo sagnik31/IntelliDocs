@@ -61,22 +61,10 @@ type Store interface {
 	RecordAudit(ctx context.Context, ev db.AuditEvent) error
 	ListAuditEvents(ctx context.Context, orgID string, f db.AuditFilter) ([]db.AuditEvent, error)
 
-	// Patients, documents and summaries. Every method that finds a patient
-	// or a document takes the caller's organisation and filters on it.
-	CreatePatient(ctx context.Context, orgID, createdBy string, f db.PatientFields, ev *db.AuditEvent) (*db.Patient, error)
-	SoftDeletePatient(ctx context.Context, orgID, patientID, deletedBy string, now time.Time, ev *db.AuditEvent) (int, bool, error)
-	UpdatePatient(ctx context.Context, orgID, patientID string, readAt time.Time, f db.PatientFields, ev *db.AuditEvent) (*db.Patient, error)
-	GetPatient(ctx context.Context, orgID, patientID string) (*db.Patient, error)
-	ListPatients(ctx context.Context, orgID, query string) ([]db.Patient, error)
-	GetPatientSummary(ctx context.Context, orgID, patientID string) (*db.PatientSummary, error)
-	CreateCase(ctx context.Context, orgID, createdBy, domain, name string, ev *db.AuditEvent) (*db.Case, error)
-	GetCase(ctx context.Context, orgID, caseID string) (*db.Case, error)
-	GetCaseSummary(ctx context.Context, orgID, caseID string) (*db.PatientSummary, error)
+	// Folder summaries. Every method takes the caller's organisation and
+	// filters on it.
 	GetFolderSummary(ctx context.Context, orgID, folderID string) (*db.PatientSummary, error)
 	FolderStatuses(ctx context.Context, orgID, folderID string) (map[string]string, error)
-	ListCases(ctx context.Context, orgID, domain string) ([]db.Case, error)
-	SoftDeleteCase(ctx context.Context, orgID, caseID, deletedBy string, now time.Time, ev *db.AuditEvent) (int, bool, error)
-	ListCaseDocuments(ctx context.Context, orgID, caseID string) ([]db.Document, error)
 
 	// Folders (the new model; docs/adr/0019-intellidocs-routing-filing-and-folders.md).
 	// Each takes the caller's organisation and filters on it.
@@ -98,7 +86,6 @@ type Store interface {
 	DeleteFolder(ctx context.Context, orgID, folderID, actorID string, now time.Time, ev *db.AuditEvent) (bool, error)
 	CreateDocument(ctx context.Context, orgID string, nd db.NewDocument, ev *db.AuditEvent) (*db.Document, error)
 	GetDocument(ctx context.Context, orgID, docID string) (*db.Document, error)
-	ListPatientDocuments(ctx context.Context, orgID, patientID string) ([]db.Document, error)
 	SoftDeleteDocument(ctx context.Context, orgID, docID, deletedBy string, now time.Time, ev *db.AuditEvent) (bool, error)
 	PlacedDocuments(ctx context.Context, orgID, folderID string) ([]string, error)
 	GetInsightByDocumentID(ctx context.Context, orgID, docID string) (*db.Insight, error)
@@ -124,7 +111,7 @@ type Store interface {
 	CompleteAudit(ctx context.Context, orgID, docID, userID string, at time.Time, ev *db.AuditEvent) error
 	SignOff(ctx context.Context, orgID, docID string, recordUpdatedAt, at time.Time, ev *db.AuditEvent) error
 
-	// Questions about a patient's records (chat.go)
+	// Questions about a folder's or picked documents (chat.go)
 	AskChat(ctx context.Context, orgID string, owner db.ChatOwner, userID string, conversationID, documentID *string, question string, now time.Time) (*db.ChatConversation, string, error)
 	StartChatSelection(ctx context.Context, orgID, userID string, documentIDs []string, question string, now time.Time) (*db.ChatConversation, string, error)
 	ListChatConversations(ctx context.Context, orgID string, owner db.ChatOwner, userID string) ([]db.ChatConversation, error)
@@ -282,20 +269,6 @@ func NewServer(store Store, cfg Config) *Server {
 	})))
 	s.mux.HandleFunc("/admin/runs/", s.withSession(s.handleRunByID))
 
-	// Patients (patients.go): /patients, /patients/{id}, and the patient's
-	// /documents (list, upload) and /summary (fetch, build)
-	s.mux.HandleFunc("/patients", s.withSession(s.byMethod(map[string]methodRoute{
-		http.MethodGet:  {authz.PatientRead, s.handleListPatients},
-		http.MethodPost: {authz.PatientWrite, s.handleCreatePatient},
-	})))
-	s.mux.HandleFunc("/patients/", s.withSession(s.handlePatientByID))
-	// Cases of the other domain packs (cases.go): /cases, /cases/{id} and
-	// the case's /documents (list, upload)
-	s.mux.HandleFunc("/cases", s.withSession(s.byMethod(map[string]methodRoute{
-		http.MethodGet:  {authz.CaseRead, s.handleListCases},
-		http.MethodPost: {authz.CaseWrite, s.handleCreateCase},
-	})))
-	s.mux.HandleFunc("/cases/", s.withSession(s.handleCaseByID))
 	// App-made folders (folders.go, folder_actions.go): the list, a new
 	// folder, /folders/{id} and its /documents, /names, /merge, /split
 	s.mux.HandleFunc("/folders", s.withSession(s.byMethod(map[string]methodRoute{
@@ -315,7 +288,7 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.DocumentUpload, s.handleUploadOrgDocument},
 	})))
 	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
-	// Questions about a patient's records (chat.go): /chat/{id} and its turns
+	// Questions about a folder's or picked documents (chat.go): /chat/{id} and its turns
 	s.mux.HandleFunc("/chat/", s.withSession(s.handleChatByID))
 	s.mux.HandleFunc("/export", s.withSession(s.byMethod(map[string]methodRoute{
 		http.MethodPost: {authz.DocumentRead, s.handleExportSelection},
@@ -388,7 +361,7 @@ func (s *Server) handleEnvironment(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// ----- Upload: POST /patients/{id}/documents -----
+// ----- Upload: POST /documents -----
 
 const (
 	maxUploadSize = 20 << 20 // the file, 20 MB
@@ -397,21 +370,10 @@ const (
 	maxUploadOverhead = 1 << 20
 )
 
-// handleUploadDocument stores a file as a document of the patient, uploaded
-// by the caller, and starts its processing.
-func (s *Server) handleUploadDocument(w http.ResponseWriter, r *http.Request, patientID string) {
-	if s.loadPatient(w, r, patientID) == nil {
-		return
-	}
-	s.upload(w, r, db.NewDocument{PatientID: patientID},
-		forPatient(on(s.auditEvent(r, actDocumentUploaded), targetDocument, ""), patientID))
-}
-
-// upload stores a file uploaded for the owner `to` names (a patient or a
-// case, loaded by the caller), or with neither for the organisation (the
-// form's optional for_folder is then the patient folder it is uploaded
-// for), records it with ev, and starts processing.
-func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocument, ev *db.AuditEvent) {
+// upload stores a file uploaded to the organisation (the form's optional
+// for_folder is the patient folder it is uploaded for), records it with
+// ev, and starts processing.
+func (s *Server) upload(w http.ResponseWriter, r *http.Request, ev *db.AuditEvent) {
 	p, _ := principalFromContext(r.Context())
 
 	// ParseMultipartForm's argument only limits memory and spills the rest
@@ -427,13 +389,10 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocumen
 		return
 	}
 
-	toOrg := to.PatientID == "" && to.CaseID == ""
-	if toOrg {
-		to.HintFolderID = strings.TrimSpace(r.FormValue("for_folder"))
-		if to.HintFolderID != "" && !validUUID(to.HintFolderID) {
-			http.Error(w, "for_folder is not a folder id", http.StatusUnprocessableEntity)
-			return
-		}
+	hint := strings.TrimSpace(r.FormValue("for_folder"))
+	if hint != "" && !validUUID(hint) {
+		http.Error(w, "for_folder is not a folder id", http.StatusUnprocessableEntity)
+		return
 	}
 
 	file, header, err := r.FormFile("file")
@@ -481,9 +440,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocumen
 	}
 
 	doc, err := s.db.CreateDocument(r.Context(), p.OrgID, db.NewDocument{
-		PatientID:    to.PatientID,
-		CaseID:       to.CaseID,
-		HintFolderID: to.HintFolderID,
+		HintFolderID: hint,
 		UploadedBy:   p.UserID,
 		OriginalName: cleanFileName(header.Filename),
 		ContentType:  contentType, // the type the content was checked to be
@@ -504,7 +461,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, to db.NewDocumen
 			log.Printf("CreateDocument error: %v", err)
 			http.Error(w, "internal error", http.StatusInternalServerError)
 		} else {
-			http.Error(w, "not found", http.StatusNotFound) // the patient or case went away meanwhile
+			http.Error(w, "not found", http.StatusNotFound)
 		}
 		return
 	}
@@ -883,26 +840,9 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 	}
 	// Another document's duplicate finding may have named this one.
 	s.requestRecheck(r.Context(), docID, recheckDeleted)
-	// The patient's or the case's summary still shows the document's
-	// values: rebuild it if they have one. The deletion stands if that
-	// fails.
-	if doc.OrgID != nil {
-		s.refreshFolderSummaries(r, *doc.OrgID, deref(doc.FolderID))
-	} else if doc.CaseID != nil {
-		summary, err := s.db.GetCaseSummary(r.Context(), callerOrg(r.Context()), *doc.CaseID)
-		if err == nil && summary.Status != nil {
-			if err := s.requestCaseSummary(r, doc.Domain, *doc.CaseID); err != nil {
-				log.Printf("could not rebuild the summary after deleting document %s: %v", docID, err)
-			}
-		}
-	} else {
-		summary, err := s.db.GetPatientSummary(r.Context(), callerOrg(r.Context()), doc.PatientID)
-		if err == nil && summary.Status != nil {
-			if err := s.requestPatientSummary(r, doc.PatientID); err != nil {
-				log.Printf("could not rebuild the summary after deleting document %s: %v", docID, err)
-			}
-		}
-	}
+	// The folder's summary still shows the document's values: rebuild it
+	// if it has one. The deletion stands if that fails.
+	s.refreshFolderSummaries(r, callerOrg(r.Context()), deref(doc.FolderID))
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -1014,13 +954,11 @@ func (s *Server) handleReprocessDocument(w http.ResponseWriter, r *http.Request,
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "accepted", "document_id": docID})
 }
 
-// documentEvent is an audit event about one document, and so its patient
-// (a case's document names its case in the details).
+// documentEvent is an audit event about one document, and so the folder
+// it is filed in.
 func (s *Server) documentEvent(r *http.Request, action string, doc *db.Document) *db.AuditEvent {
-	ev := forPatient(on(s.auditEvent(r, action), targetDocument, doc.ID), doc.PatientID)
-	if doc.CaseID != nil {
-		ev = with(ev, map[string]any{"case_id": *doc.CaseID})
-	}
+	ev := on(s.auditEvent(r, action), targetDocument, doc.ID)
+	ev.FolderID = doc.FolderID
 	return ev
 }
 

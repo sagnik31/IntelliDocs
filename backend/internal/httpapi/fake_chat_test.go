@@ -31,18 +31,13 @@ func (f *fakeStore) chatIn(orgID, id string) *fakeChat {
 	return c
 }
 
-// ownerIn reports whether the patient or case is the organisation's and
-// live; call it holding f.mu.
+// ownerIn reports whether the folder is the organisation's and live, or
+// the conversation is over picked documents; call it holding f.mu.
 func (f *fakeStore) ownerIn(orgID string, owner db.ChatOwner) bool {
-	switch {
-	case owner.CaseID != "":
-		return f.caseIn(orgID, owner.CaseID) != nil
-	case owner.FolderID != "":
+	if owner.FolderID != "" {
 		return f.folderIn(orgID, owner.FolderID) != nil
-	case owner.Selection:
-		return true
 	}
-	return f.patientIn(orgID, owner.PatientID) != nil
+	return owner.Selection
 }
 
 func (f *fakeStore) StartChatSelection(_ context.Context, orgID, userID string, documentIDs []string, question string, now time.Time) (*db.ChatConversation, string, error) {

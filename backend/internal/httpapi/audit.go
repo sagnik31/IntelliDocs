@@ -28,12 +28,6 @@ const (
 	actAccessDenied    = "access_denied"
 	actRateLimited     = "rate_limited"
 
-	actPatientsListed    = "patients_listed"
-	actPatientCreated    = "patient_created"
-	actPatientViewed     = "patient_viewed"
-	actPatientUpdated    = "patient_updated"
-	actPatientDeleted    = "patient_deleted"
-	actDocumentsListed   = "patient_documents_listed"
 	actDocumentUploaded  = "document_uploaded"
 	actDocumentViewed    = "document_viewed"
 	actDocumentDeleted   = "document_deleted"
@@ -46,13 +40,6 @@ const (
 	actSummaryPrinted    = "summary_printed"
 	actDocumentPrinted   = "document_printed"
 	actAuditViewed       = "audit_viewed"
-	actCasesListed       = "cases_listed"
-	actCaseCreated       = "case_created"
-	actCaseViewed        = "case_viewed"
-	actCaseDeleted       = "case_deleted"
-	actCaseDocsListed    = "case_documents_listed"
-	targetPatient        = "patient"
-	targetCase           = "case"
 	targetDocument       = "document"
 	targetStaff          = "staff_user"
 	targetSession        = "session"
@@ -161,12 +148,6 @@ func on(ev *db.AuditEvent, targetType, targetID string) *db.AuditEvent {
 	return ev
 }
 
-// forPatient sets the patient the event concerns and returns it.
-func forPatient(ev *db.AuditEvent, patientID string) *db.AuditEvent {
-	ev.PatientID = optStr(patientID)
-	return ev
-}
-
 // with adds details (counts, field names, reasons; never content) to
 // those the event has.
 func with(ev *db.AuditEvent, details map[string]any) *db.AuditEvent {
@@ -199,15 +180,15 @@ type auditPage struct {
 }
 
 // handleListAudit returns the organisation's audit log, newest first,
-// filtered by ?actor=, ?patient=, ?from= and ?to= (UTC dates, YYYY-MM-DD,
+// filtered by ?actor=, ?folder=, ?from= and ?to= (UTC dates, YYYY-MM-DD,
 // both inclusive, or times, RFC 3339, the last exclusive: the page sends
 // the days of its own time zone as times) and paged with ?before=.
 func (s *Server) handleListAudit(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	f := db.AuditFilter{ActorID: q.Get("actor"), PatientID: q.Get("patient")}
-	for _, id := range []string{f.ActorID, f.PatientID} {
+	f := db.AuditFilter{ActorID: q.Get("actor"), FolderID: q.Get("folder")}
+	for _, id := range []string{f.ActorID, f.FolderID} {
 		if id != "" && !validUUID(id) {
-			http.Error(w, "actor and patient must be ids", http.StatusBadRequest)
+			http.Error(w, "actor and folder must be ids", http.StatusBadRequest)
 			return
 		}
 	}

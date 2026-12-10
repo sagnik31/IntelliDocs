@@ -31,7 +31,7 @@ function RequireAuth({ children, perm }) {
       </div>
     );
   }
-  // Keyed by the account and by the page's record (/patients/:id), so that
+  // Keyed by the account and by the page's record (/folders/:id), so that
   // another login (in another tab) or another record starts a new page:
   // nothing loaded, chosen or on its way for the one before shows under it.
   return <React.Fragment key={`${user.id} ${id ?? ""}`}>{children}</React.Fragment>;

@@ -54,7 +54,7 @@ func TestAnAuditSampleIsListedUntilItsAuditIsFinished(t *testing.T) {
 		}
 	}
 	if !rebuilt {
-		t.Error("the patient summary was not rebuilt")
+		t.Error("the folder summary was not rebuilt")
 	}
 	ev := re.store.audit[len(re.store.audit)-1]
 	if ev.Action != actAuditCompleted || ev.TargetID == nil || *ev.TargetID != re.doc {

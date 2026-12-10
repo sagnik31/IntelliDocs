@@ -1,52 +1,33 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  checkCaseName,
   deleteFolderDocumentQuestion,
   deleteFolderQuestion,
   domainOf,
   folderCounts,
-  MAX_CASE_NAME,
-  ownerLink,
   reviewerWord,
   signOffOffered,
   valueList,
   valueListShown,
 } from "./cases.js";
 
-const invoice = { id: "d1", case_id: "c1", domain: "finance", original_name: "bill.pdf" };
-const report = { id: "d2", patient_id: "p1", domain: "medical", original_name: "cbc.pdf" };
+const invoice = { id: "d1", domain: "finance", original_name: "bill.pdf" };
+const report = { id: "d2", domain: "medical", original_name: "cbc.pdf" };
 
-test("a document from before packs is the medical pack's", () => {
-  assert.equal(domainOf({ patient_id: "p1" }), "medical");
+test("a document's pack is its domain, undecided until it is routed", () => {
   assert.equal(domainOf(invoice), "finance");
+  assert.equal(domainOf({ id: "d3" }), "undecided");
   assert.equal(domainOf(null), "medical");
-});
-
-test("the way back goes to the document's folder or patient", () => {
-  assert.deepEqual(ownerLink(invoice), { to: "/folders/c1", label: "← Back to the folder" });
-  assert.deepEqual(ownerLink(report), { to: "/patients/p1", label: "← Back to the patient" });
-  assert.equal(ownerLink(null).to, "/patients");
 });
 
 test("each pack lists its own values, and the chat its own case's", () => {
   assert.equal(valueListShown(report), true);
   assert.equal(valueListShown(invoice), true);
   assert.equal(valueList(report), "medical");
-  assert.equal(valueList({ patient_id: "p1" }), "medical"); // from before packs
   assert.equal(valueList(invoice), "invoice");
   assert.equal(valueList({ domain: "recipes" }), null);
   assert.equal(reviewerWord(report), "a clinician");
   assert.equal(reviewerWord(invoice), "a reviewer");
-});
-
-test("a folder's name is collapsed and checked as the API does", () => {
-  assert.deepEqual(checkCaseName("  Sharma   household "), { name: "Sharma household", error: "" });
-  assert.match(checkCaseName("   ").error, /name/);
-  assert.equal(checkCaseName("a".repeat(MAX_CASE_NAME)).error, "");
-  assert.match(checkCaseName("a".repeat(MAX_CASE_NAME + 1)).error, /at most 200/);
-  // Characters, not UTF-16 units, as the API counts them.
-  assert.equal(checkCaseName("😀".repeat(MAX_CASE_NAME)).error, "");
 });
 
 test("a folder's counts read in words", () => {
@@ -79,12 +60,11 @@ test("an invoice is offered a sign-off once nothing in it awaits review", () => 
   assert.equal(signOffOffered(report, "needs_review", medical), true);
 });
 
-test("a document uploaded to no patient or case shows no value list until it is routed", () => {
-  const routed = (domain) => ({ id: "d1", domain, patient_id: undefined, case_id: undefined });
+test("a document shows no value list until it is routed", () => {
+  const routed = (domain) => ({ id: "d1", domain });
   assert.equal(domainOf(routed("")), "undecided");
   assert.equal(valueList(routed("")), null);
   assert.equal(valueList(routed("other")), null);
   assert.equal(valueList(routed("medical")), "medical");
   assert.equal(valueList(routed("finance")), "invoice");
-  assert.deepEqual(ownerLink(routed("finance")), { to: "/documents", label: "← Back to documents" });
 });

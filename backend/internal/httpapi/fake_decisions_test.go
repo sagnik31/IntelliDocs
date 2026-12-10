@@ -34,6 +34,10 @@ func (f *fakeStore) createOrgDocument(orgID string, nd db.NewDocument, ev *db.Au
 	if nd.UploadedBy != "" {
 		by := nd.UploadedBy
 		d.UploadedBy = &by
+		if u, ok := f.users[by]; ok {
+			name := u.FullName
+			d.UploadedByName = &name
+		}
 	}
 	f.documents[d.ID] = d
 	copied := *d

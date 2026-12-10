@@ -36,7 +36,7 @@ var chosenDomains = map[string]bool{"medical": true, "finance": true, "other": t
 // an optional "for" patient folder (the form's for_folder), and starts its
 // processing. POST /documents.
 func (s *Server) handleUploadOrgDocument(w http.ResponseWriter, r *http.Request) {
-	s.upload(w, r, db.NewDocument{}, on(s.auditEvent(r, actDocumentUploaded), targetDocument, ""))
+	s.upload(w, r, on(s.auditEvent(r, actDocumentUploaded), targetDocument, ""))
 }
 
 // GET /documents/{id}/decisions: the document's decision trail, oldest

@@ -61,13 +61,14 @@ func TestClinicalRoutesAreForbiddenToAdmins(t *testing.T) {
 	body, ct := multipartFile(t, "file", "report.pdf", pdfBytes)
 
 	for _, tc := range []struct{ method, path string }{
-		{http.MethodGet, "/patients"},
-		{http.MethodPost, "/patients"},
-		{http.MethodGet, "/patients/" + p.ID},
-		{http.MethodPatch, "/patients/" + p.ID},
-		{http.MethodGet, "/patients/" + p.ID + "/documents"},
-		{http.MethodGet, "/patients/" + p.ID + "/summary"},
-		{http.MethodPost, "/patients/" + p.ID + "/summary"},
+		{http.MethodGet, "/folders"},
+		{http.MethodPost, "/folders"},
+		{http.MethodGet, "/folders/" + p.ID},
+		{http.MethodPatch, "/folders/" + p.ID},
+		{http.MethodGet, "/folders/" + p.ID + "/documents"},
+		{http.MethodGet, "/folders/" + p.ID + "/summary"},
+		{http.MethodPost, "/folders/" + p.ID + "/summary"},
+		{http.MethodGet, "/documents"},
 		{http.MethodGet, "/documents/" + doc},
 		{http.MethodGet, "/documents/" + doc + "/insight"},
 		{http.MethodPost, "/documents/" + doc + "/insight"},
@@ -80,7 +81,7 @@ func TestClinicalRoutesAreForbiddenToAdmins(t *testing.T) {
 			t.Errorf("%s %s: status = %d, want 403", tc.method, tc.path, rec.Code)
 		}
 	}
-	if rec := e.do(http.MethodPost, "/patients/"+p.ID+"/documents", admin, body, ct); rec.Code != http.StatusForbidden {
+	if rec := e.do(http.MethodPost, "/documents", admin, body, ct); rec.Code != http.StatusForbidden {
 		t.Errorf("upload: status = %d, want 403", rec.Code)
 	}
 	if len(e.ai.received()) != 0 {
@@ -94,7 +95,7 @@ func TestClinicalRoutesAreForbiddenToAdmins(t *testing.T) {
 func TestAnAdminWhoIsAlsoAClinicianCanDoBoth(t *testing.T) {
 	e := newTestEnv(t)
 	_, both := e.loginWith(testAdmin, db.RoleAdmin, db.RoleClinician)
-	if rec := e.do(http.MethodGet, "/patients", both, nil, ""); rec.Code != http.StatusOK {
+	if rec := e.do(http.MethodGet, "/folders", both, nil, ""); rec.Code != http.StatusOK {
 		t.Errorf("patients: status = %d", rec.Code)
 	}
 	if rec := e.do(http.MethodGet, "/admin/users", both, nil, ""); rec.Code != http.StatusOK {
@@ -300,14 +301,14 @@ func TestDisablingAUserEndsTheirLiveSession(t *testing.T) {
 	docID, doc := e.login("doc@hospital.test")
 	e.store.addToken(docID, db.PurposeReset, e.now().Add(time.Hour))
 
-	if rec := e.do(http.MethodGet, "/patients", doc, nil, ""); rec.Code != http.StatusOK {
+	if rec := e.do(http.MethodGet, "/folders", doc, nil, ""); rec.Code != http.StatusOK {
 		t.Fatalf("before: status = %d", rec.Code)
 	}
 	rec := e.sendJSON(http.MethodPatch, "/admin/users/"+docID, admin, map[string]any{"status": "disabled"})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
 	}
-	if rec := e.do(http.MethodGet, "/patients", doc, nil, ""); rec.Code != http.StatusUnauthorized {
+	if rec := e.do(http.MethodGet, "/folders", doc, nil, ""); rec.Code != http.StatusUnauthorized {
 		t.Errorf("after: status = %d, want 401", rec.Code)
 	}
 	if n := e.store.sessionsOf(docID); n != 0 {
@@ -363,7 +364,7 @@ func TestAdminsCantLockThemselvesOut(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("add clinician: status = %d: %s", rec.Code, rec.Body)
 	}
-	if rec := e.do(http.MethodGet, "/patients", admin, nil, ""); rec.Code != http.StatusOK {
+	if rec := e.do(http.MethodGet, "/folders", admin, nil, ""); rec.Code != http.StatusOK {
 		t.Errorf("the admin's own session ended, or the new role didn't apply: %d", rec.Code)
 	}
 }

@@ -33,7 +33,7 @@ const ITEMS = [
     to: "/folders",
     icon: "folder",
     perm: PERM.folderRead,
-    prefixes: ["/folders", "/patients"],
+    prefixes: ["/folders"],
   },
   {
     id: "spend",

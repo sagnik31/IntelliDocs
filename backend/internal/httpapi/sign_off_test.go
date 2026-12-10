@@ -39,7 +39,7 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	}
 	ev := re.store.audit[len(re.store.audit)-1]
 	if ev.Action != actDocumentSignedOff || ev.TargetID == nil || *ev.TargetID != re.doc ||
-		ev.PatientID == nil || *ev.PatientID != re.patient.ID {
+		deref(ev.FolderID) != re.patient.ID {
 		t.Errorf("audit = %+v", ev)
 	}
 	var rebuilt bool
@@ -49,7 +49,7 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 		}
 	}
 	if !rebuilt {
-		t.Error("the patient summary was not rebuilt")
+		t.Error("the folder summary was not rebuilt")
 	}
 	resp = decodeJSON[struct {
 		Documents []db.DocumentEntry `json:"documents"`

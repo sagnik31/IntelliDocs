@@ -52,7 +52,7 @@ func TestTheServerServesTheBuiltAppWithItsPolicy(t *testing.T) {
 		"/index.html":          "<div id=root>",
 		"/assets/app-1a2b.js":  "console.log",
 		"/favicon.svg":         "<svg/>",
-		"/patients/123":        "<div id=root>", // an app route: index.html
+		"/folders/123":         "<div id=root>", // an app route: index.html
 		"/documents/abc/audit": "<div id=root>",
 	} {
 		rec := get(t, e.server, path, "")
@@ -90,7 +90,7 @@ func TestAMissingAssetOrAPathOutsideTheAppIsNotServed(t *testing.T) {
 	if rec := get(t, e.server, "/assets/missing.js", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("missing asset = %d", rec.Code)
 	}
-	req := httptest.NewRequest(http.MethodPost, "/patients", nil)
+	req := httptest.NewRequest(http.MethodPost, "/folders", nil)
 	rec := httptest.NewRecorder()
 	e.server.ServeHTTP(rec, req)
 	if rec.Code != http.StatusMethodNotAllowed {

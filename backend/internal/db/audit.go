@@ -110,11 +110,11 @@ func (s *Store) RecordAudit(ctx context.Context, ev AuditEvent) error {
 
 // AuditFilter narrows ListAuditEvents. Empty fields don't filter.
 type AuditFilter struct {
-	ActorID   string
-	PatientID string
-	From, To  *time.Time
-	BeforeID  int64 // for the next page: only events older than this id
-	Limit     int
+	ActorID  string
+	FolderID string // the folder the event concerns
+	From, To *time.Time
+	BeforeID int64 // for the next page: only events older than this id
+	Limit    int
 }
 
 // MaxAuditPage is the most events ListAuditEvents returns at once.
@@ -132,12 +132,8 @@ func (s *Store) ListAuditEvents(ctx context.Context, orgID string, f AuditFilter
 	if f.ActorID != "" {
 		add("e.actor_id = $%d", f.ActorID)
 	}
-	if f.PatientID != "" {
-		// The event's patient, or one of the patients a listing showed
-		// (details.patient_ids, as the review queue writes it).
-		args = append(args, f.PatientID, f.PatientID)
-		where = append(where, fmt.Sprintf(
-			"(e.patient_id = $%d OR e.details->'patient_ids' ? $%d::text)", len(args)-1, len(args)))
+	if f.FolderID != "" {
+		add("e.folder_id = $%d", f.FolderID)
 	}
 	if f.From != nil {
 		add("e.at >= $%d", *f.From)

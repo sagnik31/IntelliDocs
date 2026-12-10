@@ -86,7 +86,7 @@ func TestAClinicianSeesTheFullTraceAndTheViewIsAudited(t *testing.T) {
 		t.Errorf("prompts = %v", resp.Prompts)
 	}
 	ev := e.store.audit[len(e.store.audit)-1]
-	if ev.Action != actTraceViewed || deref(ev.TargetID) != doc || ev.PatientID == nil || ev.Details["run_id"] != run2 {
+	if ev.Action != actTraceViewed || deref(ev.TargetID) != doc || ev.FolderID == nil || ev.Details["run_id"] != run2 {
 		t.Errorf("audit = %+v", ev)
 	}
 
