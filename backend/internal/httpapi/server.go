@@ -95,6 +95,7 @@ type Store interface {
 	GetProcessing(ctx context.Context, orgID, docID string) (*db.ProcessingRun, error)
 	GetDocumentTrace(ctx context.Context, docID, runID string) (*db.DocumentTrace, bool, error)
 	StepOfDocument(ctx context.Context, docID, stepID string) (found, replayable bool, err error)
+	GetMetrics(ctx context.Context, orgID string, since time.Time) (*db.Metrics, error)
 	ListOrgRuns(ctx context.Context, orgID string, before *db.RunCursor) ([]db.OrgRun, error)
 	GetOrgRun(ctx context.Context, orgID, runID string) (*db.OrgRun, []db.OrgStep, error)
 
@@ -164,6 +165,9 @@ type Config struct {
 	Version      string
 	// Where the API's spans go (internal/trace); nil discards them.
 	SpanExporter trace.Exporter
+	// ExportHealth is the exporter's queue and losses, for the metrics page;
+	// nil when there is no exporter.
+	ExportHealth func() trace.Health
 }
 
 // DefaultReviewApplyTimeout is the review-apply call's timeout unless
@@ -193,6 +197,7 @@ type Server struct {
 	version        string
 	launch         *launchTokens
 	tracer         *trace.Tracer
+	exportHealth   func() trace.Health
 }
 
 func NewServer(store Store, cfg Config) *Server {
@@ -218,6 +223,7 @@ func NewServer(store Store, cfg Config) *Server {
 		version:        cfg.Version,
 		launch:         newLaunchTokens(),
 		tracer:         trace.New(cfg.SpanExporter),
+		exportHealth:   cfg.ExportHealth,
 	}
 	if s.now == nil {
 		s.now = time.Now
@@ -268,6 +274,10 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodGet: {authz.RunsRead, s.handleListRuns},
 	})))
 	s.mux.HandleFunc("/admin/runs/", s.withSession(s.handleRunByID))
+	// The organisation's metrics over a window, without content (metrics.go)
+	s.mux.HandleFunc("/admin/metrics", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodGet: {authz.RunsRead, s.handleMetrics},
+	})))
 
 	// App-made folders (folders.go, folder_actions.go): the list, a new
 	// folder, /folders/{id} and its /documents, /names, /merge, /split

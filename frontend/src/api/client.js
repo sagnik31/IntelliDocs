@@ -182,6 +182,12 @@ export function fetchRun(id) {
   return apiRequest(`/admin/runs/${encodeURIComponent(id)}`);
 }
 
+// The organisation's metrics over a window ("hour", "day" or "month"),
+// counts and timings only; `live` is null when the AI service is down.
+export function fetchMetrics(window) {
+  return apiRequest(`/admin/metrics?window=${encodeURIComponent(window)}`);
+}
+
 const enc = encodeURIComponent;
 
 // A file uploaded to the organisation: its run

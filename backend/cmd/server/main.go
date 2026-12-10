@@ -17,8 +17,8 @@ import (
 	"backend/internal/trace"
 )
 
-// spanExporter is the API's span queue over the span file (unless "off")
-// and the OTLP endpoint (when set). See docs/adr/0006-durable-traceable-runs.md.
+// spanExporter is the API's span and metric queue over their files (unless
+// "off") and the OTLP endpoint (when set). See docs/adr/0006-durable-traceable-runs.md.
 func spanExporter(cfg config) (*trace.Queue, error) {
 	var sinks []trace.Sink
 	if cfg.spansFile != "" && cfg.spansFile != "off" {
@@ -68,6 +68,7 @@ func main() {
 		log.Fatalf("spans: %v", err)
 	}
 	defer spans.Close()
+	go spans.ReportEvery(ctx, trace.MetricsInterval)
 
 	api := httpapi.NewServer(store, httpapi.Config{
 		UploadsDir:     cfg.uploadsDir,
@@ -88,6 +89,7 @@ func main() {
 		DataDir:            cfg.dataDir,
 		Version:            cfg.version,
 		SpanExporter:       spans,
+		ExportHealth:       spans.Health,
 	})
 
 	api.PurgeExpiredSessions(ctx)

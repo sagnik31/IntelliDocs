@@ -15,6 +15,8 @@ its own). Each joins the trace of the API request that started it.
   spans-ai.jsonl beside the service's log file; "off" for none), rotated at
   a size cap, and OTLP/HTTP JSON to INTELLIDOCS_OTLP_ENDPOINT, which must
   be on this machine: nothing leaves it.
+- The metrics (observability/metrics.py) go through the same queue, to a
+  file beside the spans file and to /v1/metrics of the same collector.
 - Export runs on its own thread through a bounded queue. A full queue drops
   spans and counts them, and an export never fails a run, a question or a
   request. Nothing is exported until the service configures the exporter
@@ -34,7 +36,7 @@ import urllib.request
 from datetime import datetime
 from urllib.parse import urlparse
 
-from observability import tracecontext
+from observability import metrics, tracecontext
 
 logger = logging.getLogger("intellidocs.export")
 
@@ -340,15 +342,40 @@ class FileSink:
         self.path, self.max_bytes = path, max_bytes
 
     def write(self, spans: list[dict]) -> None:
-        line = json.dumps(otlp(spans), separators=(",", ":")) + "\n"
-        os.makedirs(os.path.dirname(os.path.abspath(self.path)), exist_ok=True)
+        self._append(self.path, otlp(spans))
+
+    def write_metrics(self, payload: dict) -> None:
+        self._append(metrics_path(self.path), payload)
+
+    def _append(self, path: str, payload: dict) -> None:
+        line = json.dumps(payload, separators=(",", ":")) + "\n"
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         try:
-            if os.path.getsize(self.path) + len(line) > self.max_bytes:
-                os.replace(self.path, self.path + ".1")
+            if os.path.getsize(path) + len(line) > self.max_bytes:
+                os.replace(path, path + ".1")
         except OSError:
             pass  # no file yet
-        with open(self.path, "a", encoding="utf-8") as f:
+        with open(path, "a", encoding="utf-8") as f:
             f.write(line)
+
+
+def metrics_path(spans_path: str) -> str:
+    """The metrics file beside a spans file: "spans" in its name becomes
+    "metrics"; any other name gets a metrics- prefix."""
+    folder, name = os.path.split(spans_path)
+    if "spans" in name:
+        name = name.replace("spans", "metrics", 1)
+    else:
+        name = f"metrics-{name}"
+    return os.path.join(folder, name)
+
+
+def metrics_endpoint(traces_endpoint: str) -> str | None:
+    """The metrics URL beside a traces URL: /v1/traces at the end becomes
+    /v1/metrics. None for a URL with another path, which gets spans only."""
+    if not traces_endpoint.endswith("/v1/traces"):
+        return None
+    return traces_endpoint.removesuffix("/v1/traces") + "/v1/metrics"
 
 
 def check_loopback(endpoint: str) -> None:
@@ -380,9 +407,17 @@ class HttpSink:
         self.endpoint, self.timeout = endpoint, timeout
 
     def write(self, spans: list[dict]) -> None:
+        self._post(self.endpoint, otlp(spans))
+
+    def write_metrics(self, payload: dict) -> None:
+        endpoint = metrics_endpoint(self.endpoint)
+        if endpoint is not None:
+            self._post(endpoint, payload)
+
+    def _post(self, endpoint: str, payload: dict) -> None:
         req = urllib.request.Request(
-            self.endpoint,
-            data=json.dumps(otlp(spans)).encode(),
+            endpoint,
+            data=json.dumps(payload).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
@@ -398,6 +433,7 @@ class Exporter:
         self.queue: queue.Queue = queue.Queue(maxsize=size)
         self.dropped = 0
         self.failed = 0
+        self.metrics = metrics.Registry()
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
 
@@ -405,10 +441,19 @@ class Exporter:
         """Queue a batch, or drop it when the queue is full; never blocks."""
         if not spans:
             return
+        self.metrics.observe(spans)
         try:
             self.queue.put_nowait(spans)
         except queue.Full:
             self.dropped += len(spans)
+
+    def submit_metrics(self, payload: dict) -> None:
+        """Queue a metrics report, or skip it when the queue is full: the
+        counts are cumulative, so the next report has them."""
+        try:
+            self.queue.put_nowait(payload)
+        except queue.Full:
+            pass
 
     def _run(self) -> None:
         while True:
@@ -418,7 +463,10 @@ class Exporter:
                 return
             for sink in self.sinks:
                 try:
-                    sink.write(batch)
+                    if isinstance(batch, dict):  # a metrics report
+                        sink.write_metrics(batch)
+                    else:
+                        sink.write(batch)
                 except Exception:
                     self.failed += 1
             self.queue.task_done()

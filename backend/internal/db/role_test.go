@@ -178,6 +178,8 @@ VALUES ($1, 1, '{"schema_version": 1}', $2)`, doc.ID, now); err != nil {
 	check("StepOfDocument", err)
 	_, err = s.ListOrgRuns(ctx, org, nil)
 	check("ListOrgRuns", err)
+	_, err = s.GetMetrics(ctx, org, now.Add(-time.Hour))
+	check("GetMetrics", err)
 	_, _, err = s.GetOrgRun(ctx, org, "00000000-0000-0000-0000-000000000000")
 	check("GetOrgRun", err)
 	_, err = s.ListDocuments(ctx, org, DocumentFilter{Attention: true})

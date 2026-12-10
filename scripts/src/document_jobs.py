@@ -1022,6 +1022,9 @@ class Worker:
         self.after_job = after_job
         self.idle = idle
         self.replays = replays
+        # What the thread is doing, for the metrics page: a job's kind,
+        # "replay", "idle_work", or None while it waits.
+        self.running: str | None = None
         self._idle_at = float("-inf")  # time.monotonic() of the last idle()
         self.wake = threading.Event()
         self._stop = threading.Event()
@@ -1054,6 +1057,7 @@ class Worker:
         if self.idle is None or time.monotonic() - self._idle_at < IDLE_S:
             return
         self._idle_at = time.monotonic()
+        self.running = "idle_work"
         try:
             self.idle()
         except Exception:
@@ -1065,6 +1069,7 @@ class Worker:
             try:
                 with connect() as conn:
                     job = claim_next(conn, self.name)
+                self.running = job.kind if job is not None else None
                 if job is not None and job.kind == "recheck":
                     recheck_job(job, self.name)
                     continue
@@ -1078,11 +1083,15 @@ class Worker:
                     continue
                 # One replay at a time: a document queued while it ran goes
                 # before the next. See docs/adr/0006-durable-traceable-runs.md.
-                if self.replays is not None and self.replays.run_pending(limit=1):
-                    continue
+                if self.replays is not None:
+                    self.running = "replay"
+                    if self.replays.run_pending(limit=1):
+                        continue
+                    self.running = None
                 self._idle()
             except Exception:
                 logger.exception("the job worker hit an error",
                                  extra=_obs("worker_error"))  # fmt: skip
+            self.running = None
             self.wake.wait(self.poll_s)
             self.wake.clear()

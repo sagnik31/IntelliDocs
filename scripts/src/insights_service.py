@@ -60,7 +60,7 @@ import replays
 import settings
 from document_jobs import LostClaim
 from observability import configure_logging
-from observability import export, tracecontext
+from observability import export, metrics, tracecontext
 from observability.redact import redact
 from pipeline import checkpoints
 from pydantic import ValidationError
@@ -110,6 +110,8 @@ async def lifespan(app: FastAPI):
     # Spans go beside the log file, and to a collector only on this machine:
     # another endpoint stops the service here (observability/export.py).
     spans = export.configure(log_file=config.LOG_FILE)
+    reporter = metrics.Reporter(spans, document_jobs.connect, export.SERVICE_NAME)
+    reporter.start()
     logger.info("service started", extra=_obs("service_started"))
     worker = None
     queue = None
@@ -130,6 +132,7 @@ async def lifespan(app: FastAPI):
     finally:
         if worker is not None:
             worker.stop(timeout=5)
+        reporter.stop()
         spans.close()
         export.set_exporter(None)
 
@@ -482,6 +485,18 @@ async def health():
     probed). A model appears once it has been called.
     """
     return {"status": "ok", "model_health": model_health.snapshot()}
+
+
+@app.get("/internal/metrics/live", dependencies=[Depends(require_internal_token)])
+def live_metrics_endpoint(request: Request):
+    """
+    This process's state now, for the API's metrics page: each model's
+    circuit breaker, what the job worker is doing and the span exporter's
+    queue (observability/metrics.py).
+    See docs/adr/0006-durable-traceable-runs.md.
+    """
+    worker = getattr(request.app.state, "worker", None)
+    return metrics.live(worker, export.exporter())
 
 
 EVALUATED_MODELS_FILE = "evaluated-models.json"

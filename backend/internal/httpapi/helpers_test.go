@@ -67,6 +67,8 @@ type fakeStore struct {
 	reviews    []db.RecordReview
 	processing map[string]*db.ProcessingRun
 	traces     map[string]*db.DocumentTrace // document ID -> its runs and steps
+	metrics    map[string]*db.Metrics       // org ID -> its metrics
+	metricsAt  time.Time                    // the since GetMetrics was last asked for
 	orgRuns    map[string][]db.OrgRun       // org ID -> its runs, newest first
 	orgSteps   map[string][]db.OrgStep      // run ID -> its steps
 	auditOpen  map[string]bool              // document ID -> an open audit sample
@@ -801,6 +803,20 @@ func (f *fakeStore) StepOfDocument(_ context.Context, docID, stepID string) (boo
 		}
 	}
 	return false, false, nil
+}
+
+// GetMetrics answers from metrics, and keeps the window's start.
+func (f *fakeStore) GetMetrics(_ context.Context, orgID string, since time.Time) (*db.Metrics, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, f.failWith
+	}
+	f.metricsAt = since
+	if m := f.metrics[orgID]; m != nil {
+		return m, nil
+	}
+	return &db.Metrics{}, nil
 }
 
 // ListOrgRuns answers from orgRuns, newest first, after before when set.

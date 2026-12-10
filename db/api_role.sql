@@ -47,6 +47,8 @@
 --                      reads them: a document's runs in full, for reviewers
 --   org_pipeline_runs, org_pipeline_steps  reads them: the same runs with no
 --                      document content, for admins
+--   metrics_* views    reads them: jobs, steps, model calls, end states and
+--                      decisions without content, for the metrics page
 --   folder_summaries   reads them (the AI service writes them)
 --   chat_conversations reads and starts conversations, and deletes softly
 --   chat_conversation_documents  reads and adds a selection's documents
@@ -121,3 +123,5 @@ GRANT UPDATE (status, failure, cancel_requested, ended_at, updated_at, delivered
 GRANT SELECT ON document_processing_steps TO intellidocs_api;
 GRANT SELECT ON document_trace_runs, document_trace_steps, document_trace_prompts,
     org_pipeline_runs, org_pipeline_steps TO intellidocs_api;
+GRANT SELECT ON metrics_jobs, metrics_steps, metrics_model_calls, metrics_runs,
+    metrics_decisions, metrics_rechecks TO intellidocs_api;

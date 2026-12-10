@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -31,17 +32,31 @@ type Sink interface {
 	Write(spans []*Span) error
 }
 
+// MetricsSink is a Sink that also writes the process's metrics, an OTLP
+// export request (metrics.go).
+type MetricsSink interface {
+	WriteMetrics(payload map[string]any) error
+}
+
+// item is one entry of the queue: a span, or a metrics report.
+type item struct {
+	span    *Span
+	metrics map[string]any
+}
+
 // Queue is the Exporter the server uses: Export hands the span to a bounded
 // queue and returns at once; one goroutine drains it into the sinks. A full
-// queue drops the span and counts it. A sink's error is counted, never
+// queue drops the span and counts it. Metrics reports go through the same
+// queue. A sink's error is counted, never
 // returned: an export never fails a request.
 type Queue struct {
-	ch      chan *Span
+	ch      chan item
 	sinks   []Sink
 	dropped atomic.Int64
 	failed  atomic.Int64
 	done    chan struct{}
 	once    sync.Once
+	metrics *Metrics
 }
 
 // NewQueue starts the exporter goroutine over the sinks.
@@ -49,15 +64,17 @@ func NewQueue(size int, sinks ...Sink) *Queue {
 	if size <= 0 {
 		size = DefaultQueue
 	}
-	q := &Queue{ch: make(chan *Span, size), sinks: sinks, done: make(chan struct{})}
+	q := &Queue{ch: make(chan item, size), sinks: sinks, done: make(chan struct{}), metrics: NewMetrics(time.Now())}
 	go q.run()
 	return q
 }
 
-// Export queues the span, or drops it when the queue is full.
+// Export counts the span in the metrics and queues it, or drops it when the
+// queue is full.
 func (q *Queue) Export(s *Span) {
+	q.metrics.Observe(s)
 	select {
-	case q.ch <- s:
+	case q.ch <- item{span: s}:
 	default:
 		q.dropped.Add(1)
 	}
@@ -77,8 +94,17 @@ func (q *Queue) Close() {
 
 func (q *Queue) run() {
 	defer close(q.done)
-	for s := range q.ch {
-		batch := []*Span{s}
+	for it := range q.ch {
+		var batch []*Span
+		var reports []map[string]any
+		add := func(it item) {
+			if it.span != nil {
+				batch = append(batch, it.span)
+			} else {
+				reports = append(reports, it.metrics)
+			}
+		}
+		add(it)
 	more:
 		for len(batch) < 256 {
 			select {
@@ -86,14 +112,25 @@ func (q *Queue) run() {
 				if !ok {
 					break more
 				}
-				batch = append(batch, next)
+				add(next)
 			default:
 				break more
 			}
 		}
 		for _, sink := range q.sinks {
-			if err := sink.Write(batch); err != nil {
-				q.failed.Add(1)
+			if len(batch) > 0 {
+				if err := sink.Write(batch); err != nil {
+					q.failed.Add(1)
+				}
+			}
+			ms, ok := sink.(MetricsSink)
+			if !ok {
+				continue
+			}
+			for _, m := range reports {
+				if err := ms.WriteMetrics(m); err != nil {
+					q.failed.Add(1)
+				}
 			}
 		}
 	}
@@ -150,6 +187,7 @@ func otlpAttributes(attrs map[string]any) []any {
 
 // FileSink appends each batch as one line of OTLP JSON to a file, rotating
 // it at MaxBytes. It is on by default (logs/spans-api.jsonl).
+// Metrics go to a file of their own beside it (MetricsPath).
 type FileSink struct {
 	Path     string
 	MaxBytes int64
@@ -157,21 +195,41 @@ type FileSink struct {
 }
 
 func (f *FileSink) Write(spans []*Span) error {
-	line, err := json.Marshal(OTLP(f.Service, spans))
+	return f.appendLine(f.Path, OTLP(f.Service, spans))
+}
+
+// WriteMetrics appends a metrics report as one line of the metrics file.
+func (f *FileSink) WriteMetrics(payload map[string]any) error {
+	return f.appendLine(MetricsPath(f.Path), payload)
+}
+
+// MetricsPath is the metrics file beside a spans file: spans in its name
+// becomes metrics (logs/metrics-api.jsonl); any other name gets a metrics-
+// prefix.
+func MetricsPath(spans string) string {
+	dir, name := filepath.Split(spans)
+	if strings.Contains(name, "spans") {
+		return dir + strings.Replace(name, "spans", "metrics", 1)
+	}
+	return dir + "metrics-" + name
+}
+
+func (f *FileSink) appendLine(path string, payload map[string]any) error {
+	line, err := json.Marshal(payload)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(f.Path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
 	max := f.MaxBytes
 	if max <= 0 {
 		max = DefaultMaxFileBytes
 	}
-	if st, err := os.Stat(f.Path); err == nil && st.Size()+int64(len(line)) > max {
-		_ = os.Rename(f.Path, f.Path+".1")
+	if st, err := os.Stat(path); err == nil && st.Size()+int64(len(line)) > max {
+		_ = os.Rename(path, path+".1")
 	}
-	file, err := os.OpenFile(f.Path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
 	}
@@ -182,6 +240,7 @@ func (f *FileSink) Write(spans []*Span) error {
 
 // HTTPSink posts each batch as OTLP/HTTP JSON to a collector on this
 // machine (INTELLIDOCS_OTLP_ENDPOINT, e.g. http://127.0.0.1:4318/v1/traces).
+// Metrics go to the same collector's /v1/metrics (MetricsEndpoint).
 type HTTPSink struct {
 	Endpoint string
 	Service  string
@@ -198,11 +257,36 @@ func NewHTTPSink(endpoint, service string) (*HTTPSink, error) {
 }
 
 func (h *HTTPSink) Write(spans []*Span) error {
-	body, err := json.Marshal(OTLP(h.Service, spans))
+	return h.post(h.Endpoint, OTLP(h.Service, spans))
+}
+
+// WriteMetrics posts a metrics report, when the endpoint names a collector
+// whose metrics path is known.
+func (h *HTTPSink) WriteMetrics(payload map[string]any) error {
+	endpoint := MetricsEndpoint(h.Endpoint)
+	if endpoint == "" {
+		return nil
+	}
+	return h.post(endpoint, payload)
+}
+
+// MetricsEndpoint is the metrics URL beside a traces URL: /v1/traces at the
+// end becomes /v1/metrics. "" for a URL with another path, which gets spans
+// only.
+func MetricsEndpoint(traces string) string {
+	base, ok := strings.CutSuffix(traces, "/v1/traces")
+	if !ok {
+		return ""
+	}
+	return base + "/v1/metrics"
+}
+
+func (h *HTTPSink) post(endpoint string, payload map[string]any) error {
+	body, err := json.Marshal(payload)
 	if err != nil {
 		return err
 	}
-	resp, err := h.Client.Post(h.Endpoint, "application/json", bytes.NewReader(body))
+	resp, err := h.Client.Post(endpoint, "application/json", bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
