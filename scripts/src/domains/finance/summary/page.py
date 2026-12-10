@@ -7,8 +7,9 @@ See docs/adr/0007-pages-built-by-code.md.
 
 Layout:
   header      invoices included, dates, what is flagged or left out
-  totals      every invoice total added up; then by vendor, by month and
-              by tax head, each sum with the lines it was worked out from
+  totals      every invoice total added up, and how much of it is possible
+              duplicates; then by vendor, by month and by tax head, each
+              sum with the lines it was worked out from
   invoices    every invoice in date order, with its state
   overview    the checked model-written sentences
   footer      that amounts are as printed, and this is not advice
@@ -39,6 +40,10 @@ TEXT = {
     "no_total": "Invoices whose total wasn't read as a number (left out of every sum)",
     "totals": "Totals",
     "all": "All invoice totals",
+    "repeated_one": "Includes {amount} from 1 possible duplicate of another "
+    "invoice here. Spend leaves it out.",
+    "repeated_many": "Includes {amount} from {count} possible duplicates of other "
+    "invoices here. Spend leaves them out.",
     "by_vendor": "By vendor",
     "by_month": "By month",
     "by_tax": "By tax head",
@@ -135,6 +140,18 @@ def _header(facts: Facts, generated_at: datetime) -> str:
     return f'<section data-section="header"><dl>{body}</dl></section>'
 
 
+def _repeated(group: Group) -> str:
+    """What the total holds that Spend leaves out; nothing when they agree."""
+    if not group.amounts:
+        return ""
+    text = TEXT["repeated_one" if group.count == 1 else "repeated_many"]
+    text = text.format(amount=money(group.total), count=group.count)
+    return (
+        f'<p data-item="repeated">{esc(text)} '
+        f'<span class="src">{_sources(group)}</span></p>'
+    )
+
+
 def _totals(facts: Facts) -> str:
     if not facts.total.amounts:
         return f'<section data-section="totals"><h2>{_t("totals")}</h2><p>{_t("none")}</p></section>'
@@ -144,7 +161,7 @@ def _totals(facts: Facts) -> str:
         f'<p data-item="all">{_t("all")}: <span class="derived"><span class="v">'
         f'{esc(money(t.total))}</span> <span class="tag">{_t("derived")}</span>'
         f"</span> ({t.count} {_t('invoices').lower()}) "
-        f'<span class="src">{_sources(t)}</span></p>',
+        f'<span class="src">{_sources(t)}</span></p>' + _repeated(facts.repeated),
         _group_table("by_vendor", "vendor", facts.by_vendor),
     ]
     if facts.by_month:

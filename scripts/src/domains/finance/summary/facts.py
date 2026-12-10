@@ -16,7 +16,9 @@ Rules:
   (CGST, SGST, IGST, cess).
 - An invoice awaiting review is included, and counted as flagged. One the
   duplicate check flagged (LC-48) is included and counted: whether it is a
-  real second invoice is for a person to decide, not code.
+  real second invoice is for a person to decide, not code. Spend leaves
+  out the later uploads of such a pair, so what they add to the total is
+  worked out apart, by the same rule (domains/finance/duplicates.py).
 - A file uploaded twice counts once (the database query keeps one copy).
 """
 
@@ -24,12 +26,11 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 
+from domains.finance.duplicates import flagged, later_duplicates
 from domains.finance.record import InvoiceRecord, InvoiceType
 from record.common import Citation
-from record.review import signal_ids
 
 FINISHED = ("checks_passed", "needs_review", "verified")
-DUPLICATE_SIGNAL = "LC-48"
 TAX_HEADS = (("cgst", "CGST"), ("sgst", "SGST"), ("igst", "IGST"), ("cess", "Cess"))
 NO_VENDOR = "Vendor not read"
 
@@ -130,6 +131,9 @@ class Facts:
     by_vendor: list[Group]
     by_month: list[Group]
     by_tax: list[Group]
+    # The part of `total` that repeats an earlier upload here: Spend leaves
+    # it out.
+    repeated: Group
 
     @property
     def invoices(self) -> list[Entry]:
@@ -217,10 +221,7 @@ def _entry(number: int, item: SummaryInput) -> Entry:
         amount = _amount(entry, key)
         if amount is not None:
             entry.taxes[key] = amount
-    p = record.document.provenance
-    entry.duplicate = p is not None and DUPLICATE_SIGNAL in signal_ids(
-        p.low_confidence_reasons
-    )
+    entry.duplicate = flagged(record)
     return entry
 
 
@@ -233,6 +234,20 @@ def _order(inputs: list[SummaryInput]) -> list[SummaryInput]:
         return (on is None, on or date.min, i.uploaded_at, i.document_id)
 
     return sorted(inputs, key=key)
+
+
+def _repeated(usable: list[SummaryInput], documents: list[Entry]) -> Group:
+    """The totals of the later uploads of each flagged pair, in date order."""
+    uploads = sorted(usable, key=lambda i: (i.uploaded_at, i.document_id))
+    later = later_duplicates(
+        (i.document_id, i.record)
+        for i in uploads
+        if i.record.document.type is not InvoiceType.OTHER
+    )
+    return Group(
+        "Possible duplicates",
+        [d.total for d in documents if d.document_id in later and d.total],
+    )
 
 
 def build_facts(inputs: list[SummaryInput]) -> Facts:
@@ -263,4 +278,5 @@ def build_facts(inputs: list[SummaryInput]) -> Facts:
         by_vendor=sorted(vendors.values(), key=lambda g: (-g.total, g.label)),
         by_month=[months[k] for k in sorted(months)],
         by_tax=[g for g in taxes.values() if g.amounts],
+        repeated=_repeated(usable, documents),
     )

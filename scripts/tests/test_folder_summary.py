@@ -5,7 +5,7 @@ check; the page and its print layout; and the core's summary job run for
 a case against a throwaway database.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -17,11 +17,14 @@ import domains
 import insights_service as service
 import llm
 from db_rows import add_case, add_case_document
+from domains.finance.filing import FILING
+from domains.finance.spend import SpendInput, spend
 from domains.finance.summary.facts import SummaryInput, build_facts, money
 from domains.finance.summary.overview import Overview, check, facts_text
 from domains.finance.summary.page import summary_html, summary_print_html
 from evals.finance_faultcheck import answer_key, documents
 from test_service_logging import line_with
+from test_spend import flagged
 
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
 TOKEN = "test-internal-token"
@@ -109,6 +112,138 @@ def test_an_invoice_the_duplicate_check_flagged_is_counted_and_marked():
     assert facts.duplicates == 1
     html = summary_html(facts, Overview(None, "no_model"), generated_at=NOW)
     assert "possible duplicate" in html
+
+
+# -------------------------------------------------------------------
+# What the total holds that Spend leaves out
+# -------------------------------------------------------------------
+def copy_of(doc_id, name, day, *, flag=True, **changes) -> SummaryInput:
+    """An invoice of the dataset as another document, uploaded on `day`."""
+    record = answer_key(doc_id).model_copy(deep=True)
+    record.document.document_id = name
+    if flag:
+        flagged(record)
+    if "dated" in changes:
+        record.details.derived.invoice_date = changes["dated"]
+    if changes.get("no_total"):
+        record.totals.derived.total = None
+    uploaded = NOW + timedelta(days=day)
+    return SummaryInput(name, f"{name}.pdf", uploaded, "needs_review", record)
+
+
+def repeated(rows) -> list[str]:
+    return [a.source.document_id for a in build_facts(rows).repeated.amounts]
+
+
+def spend_of(rows) -> Decimal:
+    view = spend(
+        [
+            SpendInput(
+                r.document_id, r.name, r.uploaded_at, r.status, "f", "F", r.record
+            )
+            for r in rows
+        ],
+        group="vendor",
+    )
+    return sum((Decimal(r["sum"]) for r in view["rows"]), Decimal("0"))
+
+
+EARLY, LATE = date(2026, 1, 5), date(2026, 3, 5)
+PAIRS = {
+    # The later upload counts, whichever invoice date comes first.
+    "dates-as-uploaded": (
+        lambda: [
+            copy_of("i12", "a", 0, dated=EARLY),
+            copy_of("i12", "b", 1, dated=LATE),
+        ],
+        ["b"],
+    ),
+    "dates-the-other-way": (
+        lambda: [
+            copy_of("i12", "a", 0, dated=LATE),
+            copy_of("i12", "b", 1, dated=EARLY),
+        ],
+        ["b"],
+    ),
+    "given-in-another-order": (
+        lambda: [copy_of("i12", "b", 1), copy_of("i12", "a", 0)],
+        ["b"],
+    ),
+    "only-the-later-flagged": (
+        lambda: [copy_of("i12", "a", 0, flag=False), copy_of("i12", "b", 1)],
+        ["b"],
+    ),
+    "only-the-earlier-flagged": (
+        lambda: [copy_of("i12", "a", 0), copy_of("i12", "b", 1, flag=False)],
+        [],
+    ),
+    "three-copies": (
+        lambda: [copy_of("i12", n, d) for d, n in enumerate("abc")],
+        ["b", "c"],
+    ),
+    "the-later-has-no-total": (
+        lambda: [copy_of("i12", "a", 0), copy_of("i12", "b", 1, no_total=True)],
+        [],
+    ),
+    "its-twin-is-elsewhere": (
+        lambda: [copy_of("i12", "a", 0), copy_of("i01", "b", 1, flag=False)],
+        [],
+    ),
+}
+
+
+@pytest.mark.parametrize("case", PAIRS)
+def test_the_later_uploads_of_a_pair_are_what_spend_leaves_out(case):
+    make, expected = PAIRS[case]
+    rows = make()
+    facts = build_facts(rows)
+    assert repeated(rows) == expected
+    assert facts.total.total - facts.repeated.total == spend_of(rows)
+
+
+def test_the_dataset_s_vendor_with_a_pair_agrees_with_spend():
+    vendor = FILING.match_key(answer_key("i13").vendor.printed.name.text)
+    rows = []
+    for n, doc_id in enumerate(sorted(documents())):
+        name = answer_key(doc_id).vendor
+        if name and FILING.match_key(name.printed.name.text) == vendor:
+            rows.append(copy_of(doc_id, doc_id, n, flag=doc_id in ("i12", "i13")))
+    facts = build_facts(rows)
+    assert len(rows) > 2 and repeated(rows) == ["i13"]
+    assert facts.duplicates == 2  # both are flagged; one is left out
+    assert (money(facts.total.total), money(spend_of(rows))) == ("59643.00", "52811.00")
+    assert facts.total.total - facts.repeated.total == spend_of(rows)
+
+
+def repeated_line(rows):
+    html = summary_html(build_facts(rows), Overview(None, "no_model"), generated_at=NOW)
+    return BeautifulSoup(html, "html.parser").find(attrs={"data-item": "repeated"})
+
+
+def test_the_page_says_what_spend_leaves_out_and_cites_it():
+    line = repeated_line([copy_of("i13", "a", 0), copy_of("i13", "b", 1)])
+    cites = [c.extract() for c in line.find_all("cite")]
+    assert line.get_text(strip=True) == (
+        "Includes 6832.00 from 1 possible duplicate of another invoice here."
+        " Spend leaves it out."
+    )
+    assert [c["data-document-id"] for c in cites] == ["b"]
+
+    line = repeated_line([copy_of("i13", n, d) for d, n in enumerate("abc")])
+    cites = [c.extract() for c in line.find_all("cite")]
+    assert line.get_text(strip=True).rstrip(" ,") == (
+        "Includes 13664.00 from 2 possible duplicates of other invoices here."
+        " Spend leaves them out."
+    )
+    assert [c["data-document-id"] for c in cites] == ["b", "c"]
+
+
+def test_without_a_pair_the_page_and_the_model_s_facts_are_as_before():
+    assert repeated_line(inputs("home")) is None
+    # The overview's facts are text a model reads: the pair adds nothing there.
+    rows = [copy_of("i13", "a", 0), copy_of("i13", "b", 1)]
+    text = facts_text(build_facts(rows)).text
+    assert "Spend" not in text and "Possible duplicates flagged: 2." in text
 
 
 # -------------------------------------------------------------------

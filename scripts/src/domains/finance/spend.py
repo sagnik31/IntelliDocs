@@ -38,13 +38,11 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from domains.finance.derive import currency_code
+from domains.finance.duplicates import later_duplicates
 from domains.finance.record import InvoiceRecord, InvoiceType
 from domains.finance.review import reviewed_view
-from domains.finance.validators import _key, peer_of, same_vendor
-from record.review import signal_ids
 
 FINISHED = ("checks_passed", "needs_review", "verified")
-DUPLICATE_SIGNAL = "LC-48"
 GROUPS = ("month", "vendor", "tax")
 TAX_HEADS = (("cgst", "CGST"), ("sgst", "SGST"), ("igst", "IGST"), ("cess", "Cess"))
 UNTAXED = ("untaxed", "Untaxed")
@@ -74,11 +72,6 @@ def _amount(record: InvoiceRecord, which: str):
     if printed is None or value is None:
         return None
     return value, printed.citation
-
-
-def _flagged_duplicate(record: InvoiceRecord) -> bool:
-    p = record.document.provenance
-    return p is not None and DUPLICATE_SIGNAL in signal_ids(p.low_confidence_reasons)
 
 
 def _money(value: Decimal) -> str:
@@ -112,48 +105,25 @@ def spend(
     ]
     usable.sort(key=lambda i: (i.uploaded_at, i.document_id))
 
-    counted: list[SpendInput] = []
-    left_out: list[dict] = []
-    no_total = undated = 0
-    for item in usable:
-        record = item.record
-        details = record.details
-        on = details.derived.invoice_date if details else None
-        if not _in_range(on, start, end):
-            continue
-        if _flagged_duplicate(record):
-            me = peer_of(record)
-            earlier = next(
-                (
-                    c
-                    for c in counted
-                    if _key(me.invoice_number) is not None
-                    and _key(peer_of(c.record).invoice_number)
-                    == _key(me.invoice_number)
-                    and same_vendor(
-                        me.vendor_gstin,
-                        me.vendor_name,
-                        peer_of(c.record).vendor_gstin,
-                        peer_of(c.record).vendor_name,
-                    )
-                ),
-                None,
-            )
-            if earlier is not None:
-                left_out.append(
-                    {
-                        "document_id": item.document_id,
-                        "name": item.name,
-                        "reason": "duplicate",
-                        "duplicate_of": earlier.document_id,
-                    }
-                )
-                continue
-        counted.append(item)
-        if _amount(record, "total") is None:
-            no_total += 1
-        if on is None:
-            undated += 1
+    def dated(item: SpendInput) -> date | None:
+        details = item.record.details
+        return details.derived.invoice_date if details else None
+
+    within = [i for i in usable if _in_range(dated(i), start, end)]
+    repeats = later_duplicates((i.document_id, i.record) for i in within)
+    counted = [i for i in within if i.document_id not in repeats]
+    left_out = [
+        {
+            "document_id": i.document_id,
+            "name": i.name,
+            "reason": "duplicate",
+            "duplicate_of": repeats[i.document_id],
+        }
+        for i in within
+        if i.document_id in repeats
+    ]
+    no_total = sum(_amount(i.record, "total") is None for i in counted)
+    undated = sum(dated(i) is None for i in counted)
 
     rows: dict[tuple, dict] = {}
 
