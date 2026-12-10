@@ -476,17 +476,18 @@ export function fetchDocumentPrint(documentId) {
   return apiRequest(`/documents/${enc(documentId)}/print`);
 }
 
-// The patient's records as a zip, as {blob, name}: originals, pages and
-// summary in print layout, reviewed records. Audited. See
+// A folder's documents as a zip, as {blob, name}: originals, pages in
+// print layout, reviewed records and decision trails, and a patient's or
+// vendor's details and summary. Audited. See
 // docs/adr/0015-patient-records-on-the-desktop.md.
-export function fetchPatientExport(patientId) {
-  return apiRequest(`/patients/${enc(patientId)}/export`, { file: true });
+export function fetchFolderExport(folderId) {
+  return apiRequest(`/folders/${enc(folderId)}/export`, { file: true });
 }
 
-// A folder's documents as a zip, as {blob, name}: originals, pages and
-// summary in print layout, reviewed records. Audited.
-export function fetchCaseExport(caseId) {
-  return apiRequest(`/cases/${enc(caseId)}/export`, { file: true });
+// Picked documents as a zip, as {blob, name}, by fetchFolderExport's
+// layout without the folder's details. Audited.
+export function fetchSelectionExport(documentIds) {
+  return apiRequest("/export", { method: "POST", json: { document_ids: documentIds }, file: true });
 }
 
 // Replay a step of the document's trace (the AI service runs it in the

@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  EXPORT_WARNING,
   FOLDER_EXPORT_WARNING,
+  SELECTION_EXPORT_WARNING,
   exportDialog,
   chooseSaveTarget,
   exportFileName,
@@ -31,18 +31,21 @@ test("the export is named by the local date, never the patient", () => {
 });
 
 test("the warning says the file leaves the app's protection", () => {
-  assert.match(EXPORT_WARNING, /outside IntelliDocs's protection/);
   assert.match(FOLDER_EXPORT_WARNING, /outside IntelliDocs's protection/);
+  assert.match(SELECTION_EXPORT_WARNING, /outside IntelliDocs's protection/);
 });
 
-test("a folder's export speaks of the folder, a patient's of the patient", () => {
-  assert.deepEqual(exportDialog({ caseId: "c1" }), {
+test("a folder's export speaks of the folder, a selection's of the picked documents", () => {
+  assert.deepEqual(exportDialog({ folderId: "f1" }), {
     title: "Export this folder's documents",
     warning: FOLDER_EXPORT_WARNING,
   });
-  assert.equal(exportDialog({ patientId: "p1" }).warning, EXPORT_WARNING);
-  assert.match(exportDialog({ patientId: "p1" }).title, /patient/);
-  assert.doesNotMatch(FOLDER_EXPORT_WARNING, /patient/);
+  assert.deepEqual(exportDialog({ documentIds: ["a", "b"] }), {
+    title: "Export 2 picked documents",
+    warning: SELECTION_EXPORT_WARNING,
+  });
+  assert.equal(exportDialog({ documentIds: ["a"] }).title, "Export 1 picked document");
+  assert.doesNotMatch(SELECTION_EXPORT_WARNING, /folder's|summary/);
 });
 
 test("the save dialog: a handle, null on cancel, undefined without one", async () => {

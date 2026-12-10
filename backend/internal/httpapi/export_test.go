@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -38,63 +37,42 @@ func unzip(t *testing.T, body []byte) map[string]string {
 	return out
 }
 
-// A clinician exports a patient: the originals, the pages and summary in
-// print layout and the reviewed records, with no deleted document, and the
-// export is audited with counts only.
-func TestAClinicianExportsAPatientsRecords(t *testing.T) {
-	e := newTestEnv(t)
-	me, auth := e.login("me@hospital.test")
-	p := e.store.addPatient("org-1", "SH-1")
+// filedDoc uploads a document to the organisation and files it in folder
+// ("" for none), as a run would, with its record and status when status
+// is not "".
+func (e *testEnv) filedDoc(auth, folder string, n byte, status string) string {
+	e.t.Helper()
+	doc := e.uploadToOrg(auth, "", anotherPDF(n))
+	e.store.mu.Lock()
+	defer e.store.mu.Unlock()
+	d := e.store.documents[doc.ID]
+	d.Domain = "medical"
+	if folder != "" {
+		d.FolderID = &folder
+	}
+	if status != "" {
+		e.store.records[doc.ID] = &db.DocumentRecord{DocumentID: doc.ID, SchemaVersion: 1,
+			Record: []byte(`{"schema_version": 1, "document": {"corrections": [{"field": "x"}]}, "value": 1.50}`)}
+		e.store.insights[doc.ID] = &db.Insight{DocumentID: doc.ID, Status: status}
+	}
+	return doc.ID
+}
 
-	// read: a record, a page and its original.
-	readPath := filepath.Join(e.uploads, "read.pdf")
-	if err := os.WriteFile(readPath, pdfBytes, 0o644); err != nil {
-		t.Fatal(err)
+// exportAI answers the AI service's print and reviewed-view calls.
+func exportAI(path string, raw []byte) (int, []byte) {
+	switch path {
+	case "/internal/print-view/document":
+		return http.StatusOK, []byte(`{"html": "<p>page</p>"}`)
+	case "/internal/print-view/summary":
+		return http.StatusOK, []byte(`{"html": "<p>printed summary</p>"}`)
+	case "/internal/reviewed-view":
+		return http.StatusOK, []byte(`{"record": {"schema_version": 1, "value": 1.50, "reviewed": true}}`)
 	}
-	read := e.store.addDocument(p, me, readPath)
-	e.store.records[read] = &db.DocumentRecord{DocumentID: read, SchemaVersion: 1,
-		Record: []byte(`{"schema_version": 1, "document": {"corrections": [{"field": "x"}]}, "value": 1.50}`)}
-	e.store.insights[read] = &db.Insight{DocumentID: read, Status: "verified"}
-	// unread: its original only. missing: nothing but its index line.
-	unreadPath := filepath.Join(e.uploads, "unread.png")
-	if err := os.WriteFile(unreadPath, pngBytes, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	unread := e.store.addDocument(p, me, unreadPath)
-	missing := e.store.addDocument(p, me, filepath.Join(e.uploads, "gone.pdf"))
-	// deleted: never in the export.
-	gonePath := filepath.Join(e.uploads, "deleted.pdf")
-	if err := os.WriteFile(gonePath, pdfBytes, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	deleted := e.store.addDocument(p, me, gonePath)
-	if rec := e.do(http.MethodDelete, "/documents/"+deleted, auth, nil, ""); rec.Code != http.StatusNoContent {
-		t.Fatalf("delete: %d", rec.Code)
-	}
-	summary := "<!DOCTYPE html><body>\n<p>summary</p>"
-	e.store.summaries[p.ID] = &db.PatientSummary{HTML: &summary}
+	return 0, nil
+}
 
-	e.ai.respond = func(path string, raw []byte) (int, []byte) {
-		switch path {
-		case "/internal/print-view/document":
-			return http.StatusOK, []byte(`{"html": "<p>page</p>"}`)
-		case "/internal/print-view/summary":
-			return http.StatusOK, []byte(`{"html": "<p>printed summary</p>"}`)
-		case "/internal/reviewed-view":
-			return http.StatusOK, []byte(`{"record": {"schema_version": 1, "value": 1.50, "reviewed": true}}`)
-		}
-		return 0, nil
-	}
-	rec := e.do(http.MethodGet, "/patients/"+p.ID+"/export", auth, nil, "")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("export: %d %s", rec.Code, rec.Body)
-	}
-	if rec.Header().Get("Content-Type") != "application/zip" ||
-		rec.Header().Get("Content-Disposition") != `attachment; filename="intellidocs-export-2026-11-08.zip"` {
-		t.Errorf("headers = %v", rec.Header())
-	}
-	files := unzip(t, rec.Body.Bytes())
-
+func exportIndex(t *testing.T, files map[string]string) map[string]exportEntry {
+	t.Helper()
 	var index []exportEntry
 	if err := json.Unmarshal([]byte(files["documents.json"]), &index); err != nil {
 		t.Fatal(err)
@@ -103,43 +81,14 @@ func TestAClinicianExportsAPatientsRecords(t *testing.T) {
 	for _, en := range index {
 		byID[en.DocumentID] = en
 	}
-	if len(index) != 3 || byID[deleted].DocumentID != "" {
-		t.Fatalf("index = %+v", index)
+	if len(byID) != len(index) {
+		t.Fatalf("index repeats a document: %+v", index)
 	}
-	r, u, m := byID[read], byID[unread], byID[missing]
-	if files[r.Folder+"/original.pdf"] != string(pdfBytes) || files[r.Folder+"/page.html"] != "<p>page</p>" ||
-		!strings.Contains(files[r.Folder+"/record.json"], `"value": 1.50`) ||
-		!strings.Contains(files[r.Folder+"/record.json"], `"reviewed": true`) || r.Status != "verified" {
-		t.Errorf("read document: %+v", r)
-	}
-	if files[u.Folder+"/original.png"] != string(pngBytes) || u.Page != "" || u.Record != "" {
-		t.Errorf("unread document: %+v", u)
-	}
-	if m.Original != "" || m.Page != "" || !m.OriginalMissing || r.OriginalMissing || u.OriginalMissing {
-		t.Errorf("missing document: %+v", m)
-	}
-	if !strings.Contains(files["documents.json"], `"original_missing": true`) ||
-		!strings.Contains(files["README.txt"], "original_missing") {
-		t.Errorf("the missing original isn't marked: %s / %s", files["documents.json"], files["README.txt"])
-	}
-	if got := rec.Header().Get(missingOriginalsHeader); got != "1" {
-		t.Errorf("%s = %q, want 1", missingOriginalsHeader, got)
-	}
-	for name := range files {
-		if strings.HasPrefix(name, m.Folder+"/") {
-			t.Errorf("missing document has %s", name)
-		}
-	}
-	if files["summary.html"] != "<p>printed summary</p>" || !strings.Contains(files["patient.json"], `"SH-1"`) ||
-		!strings.Contains(files["README.txt"], "outside IntelliDocs") {
-		t.Errorf("files = %v", files)
-	}
+	return byID
+}
 
-	ev := e.store.audit[len(e.store.audit)-1]
-	if ev.Action != actPatientExported || deref(ev.TargetID) != p.ID || deref(ev.PatientID) != p.ID {
-		t.Fatalf("audit = %+v", ev)
-	}
-	want := map[string]any{"documents": 3, "originals": 2, "pages": 1, "records": 1, "missing_files": 1, "summary": true}
+func wantCounts(t *testing.T, ev db.AuditEvent, want map[string]any) {
+	t.Helper()
 	for k, v := range want {
 		if ev.Details[k] != v {
 			t.Errorf("details[%s] = %v, want %v", k, ev.Details[k], v)
@@ -150,15 +99,182 @@ func TestAClinicianExportsAPatientsRecords(t *testing.T) {
 	}
 }
 
+// A patient's folder exports its filed documents: each one's original,
+// page in print layout, reviewed record and decision trail, the folder's
+// details and its summary in print layout, no deleted document, a missing
+// original marked, and one audit row with counts only.
+func TestAPatientsFolderIsExported(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	folder := e.patientFolder("org-1", "Asha Rao")
+	read := e.filedDoc(auth, folder.ID, 1, "verified")
+	unread := e.filedDoc(auth, folder.ID, 2, "")
+	missing := e.filedDoc(auth, folder.ID, 3, "")
+	deleted := e.filedDoc(auth, folder.ID, 4, "")
+	elsewhere := e.filedDoc(auth, "", 5, "")
+	if err := os.Remove(e.store.documents[missing].StoragePath); err != nil {
+		t.Fatal(err)
+	}
+	if rec := e.do(http.MethodDelete, "/documents/"+deleted, auth, nil, ""); rec.Code != http.StatusNoContent {
+		t.Fatalf("delete: %d", rec.Code)
+	}
+	e.store.fileByPerson(read, folder.ID, "someone")
+	summary := "<!DOCTYPE html><body>\n<p>summary</p>"
+	e.store.ff().summaries[folder.ID] = &db.PatientSummary{HTML: &summary}
+	e.ai.respond = exportAI
+	before := e.store.eventCount()
+
+	rec := e.do(http.MethodGet, "/folders/"+folder.ID+"/export", auth, nil, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("export: %d %s", rec.Code, rec.Body)
+	}
+	if rec.Header().Get("Content-Type") != "application/zip" ||
+		rec.Header().Get("Content-Disposition") != `attachment; filename="intellidocs-export-2026-11-08.zip"` ||
+		rec.Header().Get(missingOriginalsHeader) != "1" {
+		t.Errorf("headers = %v", rec.Header())
+	}
+	files := unzip(t, rec.Body.Bytes())
+	byID := exportIndex(t, files)
+	if len(byID) != 3 || byID[deleted].DocumentID != "" || byID[elsewhere].DocumentID != "" {
+		t.Fatalf("index = %+v", byID)
+	}
+	r, u, m := byID[read], byID[unread], byID[missing]
+	if files[r.Folder+"/original.pdf"] == "" || files[r.Folder+"/page.html"] != "<p>page</p>" ||
+		!strings.Contains(files[r.Folder+"/record.json"], `"value": 1.50`) ||
+		!strings.Contains(files[r.Folder+"/record.json"], `"reviewed": true`) || r.Status != "verified" || r.Domain != "medical" {
+		t.Errorf("read document: %+v", r)
+	}
+	if !strings.Contains(files[r.Folder+"/decisions.json"], `"decided_by": "user"`) {
+		t.Errorf("decisions = %s", files[r.Folder+"/decisions.json"])
+	}
+	if files[u.Folder+"/original.pdf"] == "" || u.Page != "" || u.Record != "" ||
+		strings.TrimSpace(files[u.Folder+"/decisions.json"]) != "[]" {
+		t.Errorf("unread document: %+v", u)
+	}
+	if m.Original != "" || !m.OriginalMissing || r.OriginalMissing || u.OriginalMissing {
+		t.Errorf("missing document: %+v", m)
+	}
+	if _, ok := files[m.Folder+"/original.pdf"]; ok {
+		t.Error("the missing document has an original")
+	}
+	if files["summary.html"] != "<p>printed summary</p>" || !strings.Contains(files["folder.json"], `"name": "Asha Rao"`) ||
+		!strings.Contains(files["folder.json"], `"kind": "entity"`) ||
+		!strings.Contains(files["README.txt"], "one folder's documents") || !strings.Contains(files["README.txt"], "decisions.json") {
+		t.Errorf("files = %v", files)
+	}
+
+	events := e.store.newEvents(before)
+	if len(events) != 1 || events[0].Action != actFolderExported || deref(events[0].TargetID) != folder.ID {
+		t.Fatalf("audit = %+v", events)
+	}
+	wantCounts(t, events[0], map[string]any{"documents": 3, "originals": 2, "pages": 1, "records": 1, "missing_files": 1, "summary": true})
+	e.noNames(before, "Asha Rao")
+}
+
+// A custom folder exports the documents put in it, of any domain, and has
+// no summary.
+func TestACustomFolderExportsItsMembers(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	e.ai.respond = exportAI
+	patient := e.patientFolder("org-1", "asha rao")
+	lab := e.filedDoc(auth, patient.ID, 1, "checks_passed")
+	invoice := e.filedDoc(auth, "", 2, "")
+	e.store.documents[invoice].Domain = "finance"
+	other := e.filedDoc(auth, patient.ID, 3, "")
+	label := e.folderVia(auth, map[string]any{"name": "Tax 2026"})
+	if rec := e.postJSON("/folders/"+label.ID+"/documents", auth, map[string]any{"document_ids": []string{lab, invoice}}); rec.Code >= 300 {
+		t.Fatalf("label: %d %s", rec.Code, rec.Body)
+	}
+	rec := e.do(http.MethodGet, "/folders/"+label.ID+"/export", auth, nil, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("export: %d %s", rec.Code, rec.Body)
+	}
+	files := unzip(t, rec.Body.Bytes())
+	byID := exportIndex(t, files)
+	if len(byID) != 2 || byID[other].DocumentID != "" || byID[invoice].Domain != "finance" {
+		t.Fatalf("index = %+v", byID)
+	}
+	if _, ok := files["summary.html"]; ok || !strings.Contains(files["folder.json"], `"kind": "custom"`) {
+		t.Errorf("files = %v", files)
+	}
+}
+
+// Picked documents export with no folder file and no summary, audited as
+// documents_exported with counts only.
+func TestPickedDocumentsAreExported(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	e.ai.respond = exportAI
+	a := e.filedDoc(auth, "", 1, "needs_review")
+	b := e.filedDoc(auth, "", 2, "")
+	left := e.filedDoc(auth, "", 3, "")
+	before := e.store.eventCount()
+	rec := e.postJSON("/export", auth, map[string]any{"document_ids": []string{a, b}})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("export: %d %s", rec.Code, rec.Body)
+	}
+	files := unzip(t, rec.Body.Bytes())
+	byID := exportIndex(t, files)
+	if len(byID) != 2 || byID[left].DocumentID != "" || byID[a].Page != "page.html" {
+		t.Fatalf("index = %+v", byID)
+	}
+	for _, name := range []string{"folder.json", "summary.html"} {
+		if _, ok := files[name]; ok {
+			t.Errorf("a selection has %s", name)
+		}
+	}
+	if !strings.Contains(files["README.txt"], "documents picked") {
+		t.Errorf("README = %s", files["README.txt"])
+	}
+	events := e.store.newEvents(before)
+	if len(events) != 1 || events[0].Action != actDocumentsExported {
+		t.Fatalf("audit = %+v", events)
+	}
+	wantCounts(t, events[0], map[string]any{"documents": 2, "originals": 2, "pages": 1, "records": 1, "missing_files": 0})
+}
+
+// A selection is checked before anything is read: none, too many, an id
+// twice or not an id is a bad request; another organisation's document is
+// not found, and nothing is audited.
+func TestASelectionExportIsCheckedAndScoped(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	mine := e.filedDoc(auth, "", 1, "")
+	e.store.addUserIn("org-2", "them@other.test", db.StatusActive)
+	theirAuth := e.loginAs("them@other.test", testPassword)
+	theirs := e.uploadToOrg(theirAuth, "", anotherPDF(9)).ID
+	many := make([]string, maxExportSelection+1)
+	for i := range many {
+		many[i] = fmt.Sprintf("00000000-0000-4000-8000-%012d", i)
+	}
+	before := e.store.eventCount()
+	for name, c := range map[string]struct {
+		ids  []string
+		want int
+	}{
+		"none":      {[]string{}, http.StatusBadRequest},
+		"too many":  {many, http.StatusBadRequest},
+		"twice":     {[]string{mine, mine}, http.StatusBadRequest},
+		"not an id": {[]string{"x"}, http.StatusBadRequest},
+		"theirs":    {[]string{mine, theirs}, http.StatusNotFound},
+	} {
+		if rec := e.postJSON("/export", auth, map[string]any{"document_ids": c.ids}); rec.Code != c.want {
+			t.Errorf("%s: %d, want %d", name, rec.Code, c.want)
+		}
+	}
+	if e.store.eventCount() != before {
+		t.Errorf("a refused export was audited: %+v", e.store.newEvents(before))
+	}
+}
+
 // A record saved again while the export is being made: the page and the
 // record.json of one document come from the same revision, read once.
 func TestAnExportUsesOneRevisionOfEachRecord(t *testing.T) {
 	e := newTestEnv(t)
-	me, auth := e.login("me@hospital.test")
-	p := e.store.addPatient("org-1", "SH-1")
-	doc := e.store.addDocument(p, me, filepath.Join(e.uploads, "a.pdf"))
+	_, auth := e.login("me@hospital.test")
+	doc := e.filedDoc(auth, "", 1, "needs_review")
 	e.store.records[doc] = &db.DocumentRecord{DocumentID: doc, SchemaVersion: 1, Record: []byte(`{"revision": 1}`)}
-	e.store.insights[doc] = &db.Insight{DocumentID: doc, Status: "needs_review"}
 	reads := 0
 	e.store.afterRecordRead = func(id string) {
 		reads++
@@ -180,7 +296,7 @@ func TestAnExportUsesOneRevisionOfEachRecord(t *testing.T) {
 		return 0, nil
 	}
 
-	rec := e.do(http.MethodGet, "/patients/"+p.ID+"/export", auth, nil, "")
+	rec := e.postJSON("/export", auth, map[string]any{"document_ids": []string{doc}})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("export: %d %s", rec.Code, rec.Body)
 	}
@@ -191,158 +307,34 @@ func TestAnExportUsesOneRevisionOfEachRecord(t *testing.T) {
 	if got := files["documents/01/record.json"]; !strings.Contains(got, `"revision": 1`) {
 		t.Errorf("record.json = %s, want revision 1", got)
 	}
-	if !strings.Contains(files["documents.json"], `"status": "needs_review"`) {
-		t.Errorf("index = %s", files["documents.json"])
-	}
 	if reads != 1 {
 		t.Errorf("the record was read %d times, want once", reads)
 	}
 }
 
-// The AI service down: nothing is sent and nothing audited.
-func TestAnExportThatCantBeMadeSendsAndRecordsNothing(t *testing.T) {
-	e := newTestEnv(t)
-	me, auth := e.login("me@hospital.test")
-	p := e.store.addPatient("org-1", "SH-1")
-	doc := e.store.addDocument(p, me, "a.pdf")
-	e.store.records[doc] = &db.DocumentRecord{DocumentID: doc, SchemaVersion: 1, Record: []byte(`{}`)}
-	e.ai.status = http.StatusInternalServerError
-	n := len(e.store.audit)
-	rec := e.do(http.MethodGet, "/patients/"+p.ID+"/export", auth, nil, "")
-	if rec.Code != http.StatusServiceUnavailable || len(e.store.audit) != n || rec.Header().Get("Content-Type") == "application/zip" {
-		t.Fatalf("export: %d, audit rows %d -> %d", rec.Code, n, len(e.store.audit))
-	}
-}
-
-// A patient with no documents and no summary still exports: its details.
-func TestAnotherOrganisationsPatientDoesNotExportAndAnEmptyOneDoes(t *testing.T) {
-	e := newTestEnv(t)
-	_, auth := e.login("me@hospital.test")
-	theirs := e.store.addPatient("org-2", "OT-1")
-	if rec := e.do(http.MethodGet, "/patients/"+theirs.ID+"/export", auth, nil, ""); rec.Code != http.StatusNotFound {
-		t.Fatalf("theirs: %d", rec.Code)
-	}
-	mine := e.store.addPatient("org-1", "SH-2")
-	rec := e.do(http.MethodGet, "/patients/"+mine.ID+"/export", auth, nil, "")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("empty: %d %s", rec.Code, rec.Body)
-	}
-	files := unzip(t, rec.Body.Bytes())
-	if _, ok := files["summary.html"]; ok || strings.TrimSpace(files["documents.json"]) != "[]" {
-		t.Errorf("files = %v", files)
-	}
-	if len(e.ai.received()) != 0 {
-		t.Error("the AI service was asked")
-	}
-}
-
-// A folder exports by the patient export's rules: each live document's
-// original, page and reviewed record, the folder's details, no deleted
-// document, a missing original marked, and one audit row with counts.
-func TestAFoldersDocumentsAreExported(t *testing.T) {
-	e := newTestEnv(t)
-	_, auth := e.login("me@hospital.test")
-	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "Home"}))
-	upload := func(name string) db.Document {
-		t.Helper()
-		body, contentType := multipartFile(t, "file", name, pdfBytes)
-		rec := e.do(http.MethodPost, "/cases/"+c.ID+"/documents", auth, body, contentType)
-		if rec.Code != http.StatusCreated {
-			t.Fatalf("upload %s = %d: %s", name, rec.Code, rec.Body)
-		}
-		return decodeJSON[db.Document](t, rec)
-	}
-	read, missing, deleted := upload("bill.pdf"), upload("lost.pdf"), upload("gone.pdf")
-	e.store.records[read.ID] = &db.DocumentRecord{DocumentID: read.ID, SchemaVersion: 1,
-		Record: []byte(`{"schema_version": 1, "domain": "finance", "totals": {"corrections": [{"field": "total"}]}}`)}
-	e.store.insights[read.ID] = &db.Insight{DocumentID: read.ID, Status: "needs_review"}
-	if err := os.Remove(e.store.documents[missing.ID].StoragePath); err != nil {
-		t.Fatal(err)
-	}
-	if rec := e.do(http.MethodDelete, "/documents/"+deleted.ID, auth, nil, ""); rec.Code != http.StatusNoContent {
-		t.Fatalf("delete: %d", rec.Code)
-	}
-	e.ai.respond = func(path string, raw []byte) (int, []byte) {
-		switch path {
-		case "/internal/print-view/document":
-			return http.StatusOK, []byte(`{"html": "<p>invoice page</p>"}`)
-		case "/internal/reviewed-view":
-			return http.StatusOK, []byte(`{"record": {"domain": "finance", "total": "10470.00", "reviewed": true}}`)
-		}
-		return 0, nil
-	}
-	before := e.store.eventCount()
-
-	rec := e.do(http.MethodGet, "/cases/"+c.ID+"/export", auth, nil, "")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("export: %d %s", rec.Code, rec.Body)
-	}
-	if rec.Header().Get("Content-Type") != "application/zip" ||
-		rec.Header().Get("Content-Disposition") != `attachment; filename="intellidocs-export-2026-11-08.zip"` ||
-		rec.Header().Get(missingOriginalsHeader) != "1" {
-		t.Errorf("headers = %v", rec.Header())
-	}
-	files := unzip(t, rec.Body.Bytes())
-	var index []exportEntry
-	if err := json.Unmarshal([]byte(files["documents.json"]), &index); err != nil {
-		t.Fatal(err)
-	}
-	byID := map[string]exportEntry{}
-	for _, en := range index {
-		byID[en.DocumentID] = en
-	}
-	if len(index) != 2 || byID[deleted.ID].DocumentID != "" {
-		t.Fatalf("index = %+v", index)
-	}
-	r, m := byID[read.ID], byID[missing.ID]
-	if files[r.Folder+"/original.pdf"] != string(pdfBytes) || files[r.Folder+"/page.html"] != "<p>invoice page</p>" ||
-		!strings.Contains(files[r.Folder+"/record.json"], `"reviewed": true`) || r.Status != "needs_review" {
-		t.Errorf("read invoice: %+v", r)
-	}
-	if !m.OriginalMissing || m.Original != "" || m.Page != "" {
-		t.Errorf("missing invoice: %+v", m)
-	}
-	if !strings.Contains(files["folder.json"], `"name": "Home"`) || !strings.Contains(files["folder.json"], `"domain": "finance"`) ||
-		!strings.Contains(files["README.txt"], "one folder's documents") || !strings.Contains(files["README.txt"], "reviewers' corrections") {
-		t.Errorf("folder.json / README = %s / %s", files["folder.json"], files["README.txt"])
-	}
-	for _, name := range []string{"patient.json", "summary.html"} {
-		if _, ok := files[name]; ok {
-			t.Errorf("a folder export has %s", name)
-		}
-	}
-
-	events := e.store.newEvents(before)
-	if len(events) != 1 || events[0].Action != actCaseExported || deref(events[0].TargetID) != c.ID || events[0].PatientID != nil {
-		t.Fatalf("audit = %+v", events)
-	}
-	want := map[string]any{"documents": 2, "originals": 1, "pages": 1, "records": 1, "missing_files": 1, "summary": false}
-	for k, v := range want {
-		if events[0].Details[k] != v {
-			t.Errorf("details[%s] = %v, want %v", k, events[0].Details[k], v)
-		}
-	}
-	if len(events[0].Details) != len(want) {
-		t.Errorf("details = %v", events[0].Details)
-	}
-}
-
-// Another organisation's folder is not found, and a folder the AI service
-// can't build a page for sends and records nothing.
+// The AI service down: nothing is sent and nothing audited. Another
+// organisation's folder is not found; an empty folder still exports; an
+// account without folder.read is refused.
 func TestAFolderExportIsScopedAndAllOrNothing(t *testing.T) {
 	e := newTestEnv(t)
 	_, auth := e.login("me@hospital.test")
-	other, _ := e.store.CreateCase(t.Context(), "org-2", "", "finance", "Theirs", nil)
-	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "Home"}))
-	if rec := e.do(http.MethodGet, "/cases/"+other.ID+"/export", auth, nil, ""); rec.Code != http.StatusNotFound {
+	theirs := e.patientFolder("org-2", "their patient")
+	if rec := e.do(http.MethodGet, "/folders/"+theirs.ID+"/export", auth, nil, ""); rec.Code != http.StatusNotFound {
 		t.Errorf("another organisation: %d", rec.Code)
 	}
-	body, contentType := multipartFile(t, "file", "bill.pdf", pdfBytes)
-	doc := decodeJSON[db.Document](t, e.do(http.MethodPost, "/cases/"+c.ID+"/documents", auth, body, contentType))
-	e.store.records[doc.ID] = &db.DocumentRecord{DocumentID: doc.ID, SchemaVersion: 1, Record: []byte(`{}`)}
+	empty := e.patientFolder("org-1", "nobody yet")
+	rec := e.do(http.MethodGet, "/folders/"+empty.ID+"/export", auth, nil, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("empty: %d %s", rec.Code, rec.Body)
+	}
+	if files := unzip(t, rec.Body.Bytes()); strings.TrimSpace(files["documents.json"]) != "[]" {
+		t.Errorf("empty = %v", files)
+	}
+	folder := e.patientFolder("org-1", "asha rao")
+	e.filedDoc(auth, folder.ID, 1, "checks_passed")
 	e.ai.status = http.StatusInternalServerError
 	n := e.store.eventCount()
-	rec := e.do(http.MethodGet, "/cases/"+c.ID+"/export", auth, nil, "")
+	rec = e.do(http.MethodGet, "/folders/"+folder.ID+"/export", auth, nil, "")
 	if rec.Code != http.StatusServiceUnavailable || e.store.eventCount() != n || rec.Header().Get("Content-Type") == "application/zip" {
 		t.Fatalf("export: %d, audit rows %d -> %d", rec.Code, n, e.store.eventCount())
 	}

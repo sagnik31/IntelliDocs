@@ -115,6 +115,8 @@ type Store interface {
 	ListDocuments(ctx context.Context, orgID string, f db.DocumentFilter) ([]db.DocumentEntry, error)
 	CountNeeds(ctx context.Context, orgID string) (db.NeedsCounts, error)
 	ListDecisions(ctx context.Context, orgID, docID string) ([]db.Decision, error)
+	ListFolderDocumentsForExport(ctx context.Context, orgID, folderID string) ([]db.Document, error)
+	ListDocumentsByID(ctx context.Context, orgID string, ids []string) ([]db.Document, error)
 	ConfirmDomain(ctx context.Context, orgID, docID string, c db.DomainConfirmation, ev *db.AuditEvent) (*string, error)
 	ChooseDomain(ctx context.Context, orgID, docID, domain, actorID string, ev *db.AuditEvent) (*string, error)
 	DocumentEvents(ctx context.Context, orgID string, since time.Time) ([]db.DocumentEvent, time.Time, error)
@@ -315,6 +317,9 @@ func NewServer(store Store, cfg Config) *Server {
 	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
 	// Questions about a patient's records (chat.go): /chat/{id} and its turns
 	s.mux.HandleFunc("/chat/", s.withSession(s.handleChatByID))
+	s.mux.HandleFunc("/export", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodPost: {authz.DocumentRead, s.handleExportSelection},
+	})))
 	s.mux.HandleFunc("/chats", s.withSession(s.byMethod(map[string]methodRoute{
 		http.MethodPost: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) {
 			s.handleAskChat(w, r, db.ChatOwner{Selection: true})

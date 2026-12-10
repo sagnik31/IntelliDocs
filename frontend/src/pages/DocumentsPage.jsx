@@ -38,6 +38,7 @@ import { groupFolders } from "../record/folders.js";
 import { statusLabel } from "../record/review.js";
 import { UPLOADED_EVENT } from "../shell/UploadDialog.jsx";
 import Button from "../ui/Button.jsx";
+import ExportButton from "../components/ExportButton.jsx";
 import { Card, PageHeader } from "../ui/Card.jsx";
 import { Input, Select } from "../ui/Field.jsx";
 import Tabs from "../ui/Tabs.jsx";
@@ -229,6 +230,7 @@ function DocumentsPage() {
             <Button size="sm" variant="primary" disabled={picked.length > MAX_SELECTION} onClick={() => setAsking([...picked])}>
               {askAboutLabel(picked.length)}
             </Button>
+            <ExportButton owner={{ documentIds: picked }} disabled={picked.length > MAX_SELECTION} />
             <Button size="sm" onClick={() => setPicked([])}>
               Clear
             </Button>

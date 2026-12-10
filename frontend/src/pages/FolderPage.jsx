@@ -18,6 +18,7 @@ import { PERM, can } from "../auth/permissions.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import DocumentsTable from "../components/DocumentsTable.jsx";
+import ExportButton from "../components/ExportButton.jsx";
 import SummaryView from "../components/SummaryView.jsx";
 import {
   AddNameDialog,
@@ -240,6 +241,8 @@ function FolderPage() {
   // A patient's, vendor's or custom folder can be asked about; a system
   // folder holds documents no one is filed under yet, or no pack reads.
   const askable = folder.kind !== SYSTEM && can(user, PERM.documentRead);
+  // Every folder's documents can be exported by whoever may read them.
+  const exportable = can(user, PERM.documentRead) && can(user, PERM.folderRead);
   const asked = params.get("tab");
   const tab = summarised && asked === "summary" ? "summary" : askable && asked === "ask" ? "ask" : "documents";
   const subtitle =
@@ -256,7 +259,18 @@ function FolderPage() {
       <Link to="/folders" className="text-sm text-link hover:underline">
         ← All folders
       </Link>
-      <PageHeader title={folder.name} subtitle={subtitle} actions={items.length > 0 && <Menu label="Actions" items={items} />}>
+      <PageHeader
+        title={folder.name}
+        subtitle={subtitle}
+        actions={
+          (exportable || items.length > 0) && (
+            <div className="flex items-center gap-2">
+              {exportable && <ExportButton owner={{ folderId: folder.id }} />}
+              {items.length > 0 && <Menu label="Actions" items={items} />}
+            </div>
+          )
+        }
+      >
         <div className="mt-2 flex items-center gap-2 text-sm text-muted">
           <span>{kindWord(folder)}</span>
           {folder.domain && <DomainBadge domain={folder.domain} />}

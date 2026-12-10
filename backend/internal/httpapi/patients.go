@@ -29,7 +29,6 @@ import (
 //	GET  /patients/{id}/summary     the patient summary and its status
 //	POST /patients/{id}/summary     (re)build it in the background
 //	GET  /patients/{id}/summary/print  the summary in its print layout (print.go)
-//	GET  /patients/{id}/export      the patient's records as a zip (export.go)
 
 func (s *Server) handlePatientByID(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/patients/"), "/")
@@ -57,10 +56,6 @@ func (s *Server) handlePatientByID(w http.ResponseWriter, r *http.Request) {
 		}
 	case len(parts) == 2 && parts[1] == "chat":
 		routes = s.chatRoutes(db.ChatOwner{PatientID: id})
-	case len(parts) == 2 && parts[1] == "export":
-		routes = map[string]methodRoute{
-			http.MethodGet: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleExportPatient(w, r, id) }},
-		}
 	case len(parts) == 3 && parts[1] == "summary" && parts[2] == "print":
 		routes = map[string]methodRoute{
 			http.MethodGet: {authz.SummaryRead, func(w http.ResponseWriter, r *http.Request) { s.handlePrintSummary(w, r, id) }},

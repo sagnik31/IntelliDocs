@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"errors"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -403,5 +404,57 @@ func TestDocumentFoldersNamesTheFolderAndLabels(t *testing.T) {
 	other, _ := mustOtherOrg(t, s)
 	if filed, labels, err := s.DocumentFolders(ctx, other, doc); err != nil || filed != nil || len(labels) != 0 {
 		t.Fatalf("another organisation: %+v %+v %v", filed, labels, err)
+	}
+}
+
+func TestAnExportListsAFoldersDocumentsOrPickedOnesInTheOrganisation(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	org := mustOrg(t, s)
+	u := mustUser(t, s, "x@hospital.test")
+	medical := "medical"
+	f := mustFolder(t, s, org, u.ID, NewFolder{Kind: FolderEntity, Domain: medical, Name: "Asha Rao", Key: "asha rao"})
+	filed := newModelDocument(t, s, org, u.ID, "/x/filed", &medical, &f.ID)
+	loose := newModelDocument(t, s, org, u.ID, "/x/loose", &medical, nil)
+	gone := newModelDocument(t, s, org, u.ID, "/x/gone", &medical, &f.ID)
+	if _, err := s.pool.Exec(ctx, `UPDATE documents SET deleted_at = now() WHERE id = $1`, gone); err != nil {
+		t.Fatal(err)
+	}
+	tax := mustFolder(t, s, org, u.ID, NewFolder{Kind: FolderCustom, Name: "Tax"})
+	if ok, _, err := s.AddFolderDocuments(ctx, org, tax.ID, []string{filed, loose}, u.ID, nil); err != nil || !ok {
+		t.Fatalf("label: %v %v", ok, err)
+	}
+	ids := func(docs []Document, err error) []string {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := []string{}
+		for _, d := range docs {
+			if d.InsightStatus != "not_started" {
+				t.Errorf("%s status = %q", d.ID, d.InsightStatus)
+			}
+			out = append(out, d.ID)
+		}
+		sort.Strings(out)
+		return out
+	}
+	both := []string{filed, loose}
+	sort.Strings(both)
+	if got := ids(s.ListFolderDocumentsForExport(ctx, org, f.ID)); len(got) != 1 || got[0] != filed {
+		t.Errorf("entity folder = %v", got)
+	}
+	if got := ids(s.ListFolderDocumentsForExport(ctx, org, tax.ID)); strings.Join(got, ",") != strings.Join(both, ",") {
+		t.Errorf("custom folder = %v", got)
+	}
+	if got := ids(s.ListDocumentsByID(ctx, org, []string{filed, loose, gone})); strings.Join(got, ",") != strings.Join(both, ",") {
+		t.Errorf("picked = %v", got)
+	}
+	other, _ := mustOtherOrg(t, s)
+	if got := ids(s.ListFolderDocumentsForExport(ctx, other, tax.ID)); len(got) != 0 {
+		t.Errorf("another organisation's folder = %v", got)
+	}
+	if got := ids(s.ListDocumentsByID(ctx, other, both)); len(got) != 0 {
+		t.Errorf("another organisation's picks = %v", got)
 	}
 }

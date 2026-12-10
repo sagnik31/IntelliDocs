@@ -419,3 +419,40 @@ func sameDir(a, b string) bool {
 	}
 	return a == b
 }
+
+// exportDocumentsQuery is the select of an export's documents: live ones
+// of the organisation's live owners, newest first, each with its status.
+// The caller adds which ones.
+const exportDocumentsQuery = `SELECT ` + documentColumns + `, COALESCE(i.status, 'not_started'),
+       NULL::text, NULL::int, NULL::int` + documentFrom + `
+LEFT JOIN insights i ON i.document_id = d.id
+WHERE p.org_id = $1 AND d.deleted_at IS NULL AND p.deleted_at IS NULL AND `
+
+// ListFolderDocumentsForExport lists the live documents a folder of the
+// organisation holds: those filed in it and those put in it as a custom
+// folder, newest first, with their status. Callers load the folder first;
+// the organisation is checked here as well. See
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+func (s *Store) ListFolderDocumentsForExport(ctx context.Context, orgID, folderID string) ([]Document, error) {
+	rows, err := s.pool.Query(ctx, exportDocumentsQuery+`(d.folder_id = $2 OR EXISTS (
+    SELECT 1 FROM folder_documents fd JOIN folders f ON f.id = fd.folder_id
+    WHERE fd.document_id = d.id AND fd.folder_id = $2 AND f.org_id = $1))
+ORDER BY d.uploaded_at DESC, d.id`, orgID, folderID)
+	if err != nil {
+		return nil, err
+	}
+	return scanDocumentList(rows)
+}
+
+// ListDocumentsByID lists the live documents of the organisation among
+// ids, newest first, with their status. An id of another organisation's
+// document, or of a deleted one, is left out: the caller compares the
+// counts.
+func (s *Store) ListDocumentsByID(ctx context.Context, orgID string, ids []string) ([]Document, error) {
+	rows, err := s.pool.Query(ctx, exportDocumentsQuery+`d.id = ANY($2::uuid[])
+ORDER BY d.uploaded_at DESC, d.id`, orgID, ids)
+	if err != nil {
+		return nil, err
+	}
+	return scanDocumentList(rows)
+}

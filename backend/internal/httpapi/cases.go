@@ -27,7 +27,6 @@ import (
 //	POST   /cases/{id}/documents    upload one (multipart, field "file")
 //	GET    /cases/{id}/chat         questions about the case (chat.go)
 //	POST   /cases/{id}/chat
-//	GET    /cases/{id}/export       its documents as a zip (export.go)
 //	GET    /cases/{id}/summary      the case's summary and its status
 //	POST   /cases/{id}/summary      (re)build it in the background
 //	GET    /cases/{id}/summary/print  the summary in its print layout
@@ -69,10 +68,6 @@ func (s *Server) handleCaseByID(w http.ResponseWriter, r *http.Request) {
 		routes = map[string]methodRoute{
 			http.MethodGet:  {authz.SummaryRead, func(w http.ResponseWriter, r *http.Request) { s.handleGetCaseSummary(w, r, id) }},
 			http.MethodPost: {authz.SummaryGenerate, func(w http.ResponseWriter, r *http.Request) { s.handleGenerateCaseSummary(w, r, id) }},
-		}
-	case len(parts) == 2 && parts[1] == "export":
-		routes = map[string]methodRoute{
-			http.MethodGet: {authz.DocumentRead, func(w http.ResponseWriter, r *http.Request) { s.handleExportCase(w, r, id) }},
 		}
 	default:
 		w.WriteHeader(http.StatusNotFound)

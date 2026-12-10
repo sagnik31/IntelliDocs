@@ -1,11 +1,12 @@
 // src/components/ExportButton.jsx
 //
 // Export: says first that the file leaves the app's protection, then asks
-// where to save it and saves the zip of a patient's records or a folder's
-// documents there. The API audits it.
+// where to save it and saves the zip of a folder's documents, or of
+// documents picked on the documents list, there. The API audits it.
 // See docs/adr/0015-patient-records-on-the-desktop.md.
 import React, { useState } from "react";
-import { fetchCaseExport, fetchPatientExport } from "../api/client.js";
+import { fetchFolderExport, fetchSelectionExport } from "../api/client.js";
+import Button from "../ui/Button.jsx";
 import {
   exportDialog,
   chooseSaveTarget,
@@ -16,8 +17,8 @@ import {
 } from "../record/download.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";
 
-// `owner` is { patientId } or { caseId }.
-function ExportButton({ owner }) {
+// `owner` is { folderId } or { documentIds }; size is the button's.
+function ExportButton({ owner, size = "sm", disabled = false }) {
   const dialog = exportDialog(owner);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,7 @@ function ExportButton({ owner }) {
       const handle = await chooseSaveTarget(window, name);
       if (handle === null) return; // cancelled in the save dialog
       setBusy(true);
-      const out = owner.caseId ? await fetchCaseExport(owner.caseId) : await fetchPatientExport(owner.patientId);
+      const out = owner.documentIds ? await fetchSelectionExport(owner.documentIds) : await fetchFolderExport(owner.folderId);
       await saveFile(handle, out.blob, handle ? name : out.name, document);
       setSaved(exportSavedMessage(missingOriginalsOf(out.headers?.get("X-IntelliDocs-Missing-Originals"))));
       setOpen(false);
@@ -46,16 +47,17 @@ function ExportButton({ owner }) {
 
   return (
     <>
-      <button
-        type="button"
+      <Button
+        size={size}
+        disabled={disabled}
         onClick={() => {
           setError(null);
+          setSaved(null);
           setOpen(true);
         }}
-        className="text-sm text-link hover:underline"
       >
         Export
-      </button>
+      </Button>
       {saved && !open && (
         <span role="status" className={`text-sm ${saved === "Export saved." ? "text-success" : "text-warning"}`}>
           {saved}

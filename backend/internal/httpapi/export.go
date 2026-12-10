@@ -14,12 +14,14 @@ import (
 	"strings"
 	"time"
 
+	"backend/internal/authz"
 	"backend/internal/db"
 )
 
 const (
-	actPatientExported = "patient_exported"
-	actCaseExported    = "case_exported"
+	actFolderExported    = "folder_exported"
+	actDocumentsExported = "documents_exported"
+	maxExportSelection   = 200
 )
 
 // missingOriginalsHeader carries how many documents' originals couldn't be
@@ -27,16 +29,21 @@ const (
 // the export is not complete.
 const missingOriginalsHeader = "X-IntelliDocs-Missing-Originals"
 
-// ----- GET /patients/{id}/export -----
+// ----- GET /folders/{id}/export and POST /export {document_ids} -----
 //
-// One patient's records as a zip the person saves where they choose: each
-// live document's original file, its page and the patient summary in their
-// print layouts (self-contained HTML, every value with its page and lines),
-// each reviewed record as JSON (the clinicians' corrections applied), and
-// an index. Deleted documents are left out. Once saved, the file is outside
-// the app's protection (no audit, no delete), which the app says before it
-// asks for it. The export is audited with counts, never names or values,
-// before a byte is sent. See docs/adr/0015-patient-records-on-the-desktop.md.
+// A folder's documents (filed in it, or put in it as a custom folder), or
+// documents a person picked, as a zip the person saves where they choose:
+// each live document's original file, its page in its print layout (self-
+// contained HTML, every value with its page and lines), its reviewed record
+// as JSON (the corrections applied) and its decision trail (how its domain
+// was decided and how it was filed: rule names, scores, hashes and lines,
+// never text), an index, and for a patient's or vendor's folder its details
+// and its summary in print layout, if one was built. Deleted documents are
+// left out. Once saved, the file is outside the app's protection (no audit,
+// no delete), which the app says before it asks for it. The export is
+// audited with counts, never names or values, before a byte is sent. See
+// docs/adr/0015-patient-records-on-the-desktop.md and
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 
 // exportEntry is one document's line in the export's index.
 type exportEntry struct {
@@ -45,6 +52,7 @@ type exportEntry struct {
 	OriginalName string    `json:"original_name"`
 	ContentType  string    `json:"content_type"`
 	UploadedAt   time.Time `json:"uploaded_at"`
+	Domain       string    `json:"domain"` // the pack that reads it; "" while undecided
 	Status       string    `json:"status"`
 	Original     string    `json:"original,omitempty"` // file names inside the folder; empty when absent
 	// OriginalMissing marks a document whose original file couldn't be read
@@ -52,88 +60,101 @@ type exportEntry struct {
 	OriginalMissing bool   `json:"original_missing,omitempty"`
 	Page            string `json:"page,omitempty"`
 	Record          string `json:"record,omitempty"`
+	Decisions       string `json:"decisions"`
 }
 
 // exportDoc is a document ready to be written: its open original (nil when
-// the file is missing) and its page and record, when it has a record.
+// the file is missing), its page and record when it has a record, and its
+// decision trail.
 type exportDoc struct {
-	entry  exportEntry
-	file   *os.File
-	ext    string
-	page   string
-	record json.RawMessage
+	entry     exportEntry
+	file      *os.File
+	ext       string
+	page      string
+	record    json.RawMessage
+	decisions []db.Decision
 }
 
-func (s *Server) handleExportPatient(w http.ResponseWriter, r *http.Request, id string) {
-	p, _ := principalFromContext(r.Context())
-	patient := s.loadPatient(w, r, id)
-	if patient == nil {
+func (s *Server) handleExportFolder(w http.ResponseWriter, r *http.Request, id string) {
+	if !s.permit(w, r, authz.FolderRead) {
+		return
+	}
+	f := s.loadFolder(w, r, id)
+	if f == nil {
 		return
 	}
 	ctx := r.Context()
-	docs, err := s.db.ListPatientDocuments(ctx, p.OrgID, id)
+	what := "folder " + id
+	docs, err := s.db.ListFolderDocumentsForExport(ctx, f.OrgID, id)
 	if err != nil {
-		log.Printf("export of patient %s: %v", id, err)
+		log.Printf("export of %s: %v", what, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	prepared, counts, ok := s.prepareExport(w, r, "patient "+id, docs)
+	prepared, counts, ok := s.prepareExport(w, r, what, docs)
 	defer closeExport(prepared)
 	if !ok {
 		return
 	}
-	summary, err := s.summaryPrintHTML(ctx, p.OrgID, id)
-	if err != nil && !errors.Is(err, errNothingToPrint) {
-		exportFailed(w, "patient "+id, err)
-		return
+	summary := ""
+	if f.Kind == db.FolderEntity && f.Domain != nil {
+		summary, err = s.folderSummaryPrintHTML(ctx, f)
+		if err != nil && !errors.Is(err, errNothingToPrint) {
+			exportFailed(w, what, err)
+			return
+		}
 	}
 	counts["summary"] = summary != ""
-
-	if !s.recordAudit(w, r, with(s.patientEvent(r, actPatientExported, id), counts)) {
+	if !s.recordAudit(w, r, with(s.folderEvent(r, actFolderExported, id), counts)) {
 		return
 	}
-	s.sendExport(w, "patient "+id, counts, exportContents{
-		readme: patientReadme, ownerFile: "patient.json", owner: patient, docs: prepared, summary: summary,
+	s.sendExport(w, what, counts, exportContents{
+		readme: folderReadme, ownerFile: "folder.json", owner: f,
+		docs: prepared, summary: summary,
 	})
 }
 
-// ----- GET /cases/{id}/export -----
-//
-// One case's documents (a folder's invoices and receipts) as a zip, by the
-// patient export's rules: each live document's original, its page in its
-// print layout and its reviewed record, an index, the folder's details and
-// its summary in its print layout, if it has one.
-// Audited as case_exported, with counts, before a byte is sent. See
-// docs/adr/0015-patient-records-on-the-desktop.md.
-func (s *Server) handleExportCase(w http.ResponseWriter, r *http.Request, id string) {
+func (s *Server) handleExportSelection(w http.ResponseWriter, r *http.Request) {
 	p, _ := principalFromContext(r.Context())
-	c := s.loadCase(w, r, id)
-	if c == nil {
+	var in struct {
+		DocumentIDs []string `json:"document_ids"`
+	}
+	if !decodeBody(w, r, &in) {
 		return
 	}
-	docs, err := s.db.ListCaseDocuments(r.Context(), p.OrgID, id)
+	if len(in.DocumentIDs) == 0 || len(in.DocumentIDs) > maxExportSelection {
+		http.Error(w, "pick 1 to 200 documents", http.StatusBadRequest)
+		return
+	}
+	seen := map[string]bool{}
+	for _, id := range in.DocumentIDs {
+		if !validUUID(id) || seen[strings.ToLower(id)] {
+			http.Error(w, "invalid or repeated document id", http.StatusBadRequest)
+			return
+		}
+		seen[strings.ToLower(id)] = true
+	}
+	docs, err := s.db.ListDocumentsByID(r.Context(), p.OrgID, in.DocumentIDs)
 	if err != nil {
-		log.Printf("export of case %s: %v", id, err)
+		log.Printf("export of a selection: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	prepared, counts, ok := s.prepareExport(w, r, "case "+id, docs)
+	if len(docs) != len(in.DocumentIDs) {
+		// Another organisation's, a deleted one, or none at all: not found,
+		// whichever it was.
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	prepared, counts, ok := s.prepareExport(w, r, "a selection", docs)
 	defer closeExport(prepared)
 	if !ok {
 		return
 	}
-	summary, err := s.caseSummaryPrintHTML(r.Context(), c)
-	if err != nil && !errors.Is(err, errNothingToPrint) {
-		exportFailed(w, "case "+id, err)
+	if !s.recordAudit(w, r, with(s.auditEvent(r, actDocumentsExported), counts)) {
 		return
 	}
-	counts["summary"] = summary != ""
-	if !s.recordAudit(w, r, with(s.caseEvent(r, actCaseExported, id), counts)) {
-		return
-	}
-	s.sendExport(w, "case "+id, counts, exportContents{
-		readme: caseReadme, ownerFile: "folder.json", owner: c, docs: prepared, summary: summary,
-	})
+	s.sendExport(w, "a selection", counts, exportContents{readme: selectionReadme, docs: prepared})
 }
 
 // prepareExport opens each document's original and builds its page and
@@ -150,7 +171,8 @@ func (s *Server) prepareExport(w http.ResponseWriter, r *http.Request, what stri
 		doc := &docs[i]
 		d := &exportDoc{entry: exportEntry{
 			Folder: fmt.Sprintf("documents/%02d", i+1), DocumentID: doc.ID, OriginalName: doc.OriginalName,
-			ContentType: doc.ContentType, UploadedAt: doc.UploadedAt, Status: doc.InsightStatus,
+			ContentType: doc.ContentType, UploadedAt: doc.UploadedAt, Domain: doc.Domain,
+			Status: doc.InsightStatus, Decisions: "decisions.json",
 		}}
 		prepared = append(prepared, d)
 		if f := s.openUpload(doc); f != nil {
@@ -161,6 +183,13 @@ func (s *Server) prepareExport(w http.ResponseWriter, r *http.Request, what stri
 			d.entry.OriginalMissing = true
 			inc("missing_files")
 		}
+		trail, err := s.db.ListDecisions(ctx, callerOrg(ctx), doc.ID)
+		if err != nil {
+			log.Printf("export of %s: decisions of %s: %v", what, doc.ID, err)
+			http.Error(w, "internal error", http.StatusInternalServerError)
+			return prepared, counts, false
+		}
+		d.decisions = trail
 		rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), doc.ID)
 		if err != nil {
 			log.Printf("export of %s: record of %s: %v", what, doc.ID, err)
@@ -233,60 +262,47 @@ func exportFailed(w http.ResponseWriter, what string, err error) {
 	http.Error(w, "the export can't be made right now; try again shortly", http.StatusServiceUnavailable)
 }
 
-// patientReadme opens every patient export: what it holds, and what it no
-// longer has.
-const patientReadme = `IntelliDocs export
-==============
-
-This file holds one patient's records, saved from IntelliDocs %s on %s.
-
+// exportReadmeLayout is what every export holds, after its first lines.
+const exportReadmeLayout = `
 Once saved, it is outside IntelliDocs: no audit log records who opens it,
-and deleting the patient in the app does not delete it. Keep it where
-patient records may be kept, and delete it when it is no longer needed.
+and deleting a document or folder in the app does not delete it. Keep it
+where these records may be kept, and delete it when it is no longer needed.
 
-  patient.json        the patient's details
-  summary.html        the patient summary, if one was generated
-  documents.json      every document: its folder, name, upload time and state
-  documents/NN/       one folder per document:
-    original.*          the file as it was uploaded
-    page.html           the document's page, every value with its page and lines
-    record.json         the record as read, with clinicians' corrections applied
-
-A document that has not been read, or could not be read, has only its
-original. A document marked "original_missing": true in documents.json
-had no readable original file when this was exported, so its folder has
-no original.*. Values a model read and no person checked are marked so on
-each page. IntelliDocs is not a medical device.
-`
-
-// caseReadme opens every folder export.
-const caseReadme = `IntelliDocs export
-==============
-
-This file holds one folder's documents, saved from IntelliDocs %s on %s.
-
-Once saved, it is outside IntelliDocs: no audit log records who opens it,
-and deleting the folder in the app does not delete it. Keep it where
-these records may be kept, and delete it when it is no longer needed.
-
-  folder.json         the folder's name and kind
-  summary.html        the folder summary, if one was generated
-  documents.json      every document: its folder, name, upload time and state
+%s  documents.json      every document: its folder, name, upload time, kind and state
   documents/NN/       one folder per document:
     original.*          the file as it was uploaded
     page.html           the document's page, every value with its page and lines
     record.json         the record as read, with reviewers' corrections applied
+    decisions.json      how its kind was decided and how it was filed, by the
+                        rules, a model or a person, and when
 
 A document that has not been read, or could not be read, has only its
-original. A document marked "original_missing": true in documents.json
-had no readable original file when this was exported, so its folder has
-no original.*. Values a model read and no person checked are marked so on
-each page. IntelliDocs gives no tax, legal or financial advice.
+original and its decisions. A document marked "original_missing": true in
+documents.json had no readable original file when this was exported, so
+its folder has no original.*. Values a model read and no person checked
+are marked so on each page. IntelliDocs gives no medical, tax, legal or
+financial advice.
 `
 
+// folderReadme opens every folder export.
+var folderReadme = `IntelliDocs export
+==================
+
+This file holds one folder's documents, saved from IntelliDocs %s on %s.
+` + fmt.Sprintf(exportReadmeLayout, `  folder.json         the folder's name and kind, and a patient's or vendor's details
+  summary.html        the folder's summary, if one was built
+`)
+
+// selectionReadme opens every export of picked documents.
+var selectionReadme = `IntelliDocs export
+==================
+
+This file holds documents picked in IntelliDocs %s, saved on %s.
+` + fmt.Sprintf(exportReadmeLayout, "")
+
 // exportContents is what one zip holds: its README (a format with the
-// version and the time), its owner's details as ownerFile, the documents
-// and the summary's print layout ("" for none).
+// version and the time), its owner's details as ownerFile ("" for none),
+// the documents and the summary's print layout ("" for none).
 type exportContents struct {
 	readme    string
 	ownerFile string
@@ -320,8 +336,10 @@ func (s *Server) writeExport(w io.Writer, now time.Time, c exportContents) error
 	if err := text("README.txt", fmt.Sprintf(c.readme, s.printVersion(), now.UTC().Format("2006-01-02 15:04 UTC"))); err != nil {
 		return err
 	}
-	if err := jsonFile(c.ownerFile, c.owner); err != nil {
-		return err
+	if c.ownerFile != "" {
+		if err := jsonFile(c.ownerFile, c.owner); err != nil {
+			return err
+		}
 	}
 	if c.summary != "" {
 		if err := text("summary.html", c.summary); err != nil {
@@ -340,6 +358,9 @@ func (s *Server) writeExport(w io.Writer, now time.Time, c exportContents) error
 			if err := add(d.entry.Folder+"/"+d.entry.Original, func(f io.Writer) error { _, err := io.Copy(f, d.file); return err }); err != nil {
 				return err
 			}
+		}
+		if err := jsonFile(d.entry.Folder+"/decisions.json", d.decisions); err != nil {
+			return err
 		}
 		if d.entry.Page != "" {
 			if err := text(d.entry.Folder+"/page.html", d.page); err != nil {

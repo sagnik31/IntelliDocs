@@ -1,30 +1,36 @@
 // src/record/download.js
 //
-// Saving a file the API sends (a patient's export) where the person
+// Saving a file the API sends (an export) where the person
 // chooses. The app window and Chromium browsers offer the save dialog
 // (showSaveFilePicker); elsewhere the browser's own download is used.
 // See docs/adr/0015-patient-records-on-the-desktop.md.
 
-// What the export dialog says before anything is fetched: a patient's
-// export, and a folder's.
+// What the export dialog says before anything is fetched: a folder's
+// export, and picked documents'.
+const LEAVES =
+  "Once saved, the file is outside IntelliDocs's protection: nothing records who opens it, and deleting a " +
+  "document or folder here doesn't delete it. Save it only where these records may be kept.";
+
 export const FOLDER_EXPORT_WARNING =
   "The export is one zip file with this folder's documents: each document's original file, its page as a " +
-  "printable page with every value's page and lines, and the records as JSON. Once saved, the file is outside " +
-  "IntelliDocs's protection: nothing records who opens it, and deleting the folder here doesn't delete it. Save it " +
-  "only where these records may be kept.";
+  "printable page with every value's page and lines, its record as JSON and how it was filed, and for a " +
+  "patient's or vendor's folder its details and summary. " +
+  LEAVES;
 
-// The dialog's title and warning for an export's owner ({ patientId } or
-// { caseId }).
+export const SELECTION_EXPORT_WARNING =
+  "The export is one zip file with the picked documents: each document's original file, its page as a " +
+  "printable page with every value's page and lines, its record as JSON and how it was filed. " +
+  LEAVES;
+
+// The dialog's title and warning for an export's owner ({ folderId } or
+// { documentIds }).
 export function exportDialog(owner) {
-  if (owner?.caseId) return { title: "Export this folder's documents", warning: FOLDER_EXPORT_WARNING };
-  return { title: "Export this patient's records", warning: EXPORT_WARNING };
+  if (owner?.documentIds) {
+    const n = owner.documentIds.length;
+    return { title: n === 1 ? "Export 1 picked document" : `Export ${n} picked documents`, warning: SELECTION_EXPORT_WARNING };
+  }
+  return { title: "Export this folder's documents", warning: FOLDER_EXPORT_WARNING };
 }
-
-export const EXPORT_WARNING =
-  "The export is one zip file with this patient's records: each document's original file, its page and the " +
-  "summary as printable pages with every value's page and lines, and the records as JSON. Once saved, the file " +
-  "is outside IntelliDocs's protection: nothing records who opens it, and deleting the patient here doesn't delete " +
-  "it. Save it only where patient records may be kept.";
 
 // How many originals the export lacked, from its X-IntelliDocs-Missing-Originals
 // header (a count, never a name); 0 when absent or unreadable.

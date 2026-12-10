@@ -97,6 +97,9 @@ func (s *Server) handleFolderByID(w http.ResponseWriter, r *http.Request) {
 		}
 	case len(parts) == 3 && parts[1] == "summary" && parts[2] == "print":
 		routes = map[string]methodRoute{http.MethodGet: {authz.SummaryRead, h(s.handlePrintFolderSummary)}}
+	case len(parts) == 2 && parts[1] == "export":
+		// document.read here, folder.read in handleExportFolder.
+		routes = map[string]methodRoute{http.MethodGet: {authz.DocumentRead, h(s.handleExportFolder)}}
 	case len(parts) == 2 && parts[1] == "chats":
 		// document.read here, folder.read in loadChatOwner.
 		routes = s.chatRoutes(db.ChatOwner{FolderID: id})

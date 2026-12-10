@@ -640,3 +640,53 @@ func (f *fakeStore) DocumentFolders(_ context.Context, orgID, docID string) (*db
 	sort.Slice(labels, func(i, j int) bool { return labels[i].Name < labels[j].Name })
 	return filed, labels, nil
 }
+
+// exportDocs lists the organisation's live documents that keep says to,
+// newest first, with their status, as the store's export queries do.
+func (f *fakeStore) exportDocs(orgID string, keep func(id string, d *db.Document) bool) []db.Document {
+	docs := []db.Document{}
+	for id, d := range f.documents {
+		if f.documentIn(orgID, id) == nil || !keep(id, d) {
+			continue
+		}
+		copied := *d
+		copied.DuplicateOf = f.duplicateOf(d)
+		copied.InsightStatus = "not_started"
+		if ins, ok := f.insights[id]; ok {
+			copied.InsightStatus = ins.Status
+		}
+		docs = append(docs, copied)
+	}
+	sort.Slice(docs, func(i, j int) bool {
+		if !docs[i].UploadedAt.Equal(docs[j].UploadedAt) {
+			return docs[i].UploadedAt.After(docs[j].UploadedAt)
+		}
+		return docs[i].ID < docs[j].ID
+	})
+	return docs
+}
+
+func (f *fakeStore) ListFolderDocumentsForExport(_ context.Context, orgID, folderID string) ([]db.Document, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, f.failWith
+	}
+	return f.exportDocs(orgID, func(id string, d *db.Document) bool {
+		_, member := f.ff().members[folderID][id]
+		return member || (d.FolderID != nil && *d.FolderID == folderID)
+	}), nil
+}
+
+func (f *fakeStore) ListDocumentsByID(_ context.Context, orgID string, ids []string) ([]db.Document, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.failWith != nil {
+		return nil, f.failWith
+	}
+	want := map[string]bool{}
+	for _, id := range ids {
+		want[id] = true
+	}
+	return f.exportDocs(orgID, func(id string, _ *db.Document) bool { return want[id] }), nil
+}

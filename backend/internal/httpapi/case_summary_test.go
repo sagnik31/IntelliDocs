@@ -116,31 +116,3 @@ func TestDeletingAFoldersDocumentRebuildsItsSummary(t *testing.T) {
 		t.Errorf("AI calls = %+v", calls)
 	}
 }
-
-// A folder export holds its summary's print layout when it has one.
-func TestAFolderExportHoldsItsSummary(t *testing.T) {
-	e := newTestEnv(t)
-	_, auth := e.login("me@hospital.test")
-	c := decodeJSON[db.Case](t, e.postJSON("/cases", auth, map[string]any{"domain": "finance", "name": "Home"}))
-	html := "<!DOCTYPE html><body>\n<p>folder summary</p>"
-	e.store.caseSummaries[c.ID] = &db.PatientSummary{HTML: &html, Status: strPtr("completed")}
-	e.ai.respond = func(path string, raw []byte) (int, []byte) {
-		if path == "/internal/print-view/summary" {
-			return http.StatusOK, []byte(`{"html": "<p>printed folder</p>"}`)
-		}
-		return 0, nil
-	}
-	before := e.store.eventCount()
-	rec := e.do(http.MethodGet, "/cases/"+c.ID+"/export", auth, nil, "")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("export: %d %s", rec.Code, rec.Body)
-	}
-	files := unzip(t, rec.Body.Bytes())
-	if files["summary.html"] != "<p>printed folder</p>" || !strings.Contains(files["README.txt"], "the folder summary") {
-		t.Errorf("summary.html = %q", files["summary.html"])
-	}
-	events := e.store.newEvents(before)
-	if len(events) != 1 || events[0].Details["summary"] != true {
-		t.Errorf("audit = %+v", events)
-	}
-}
