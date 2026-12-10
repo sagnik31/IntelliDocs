@@ -82,8 +82,8 @@ NOUN_ALLOWED: dict[tuple[str, int], str] = {
     ("document_jobs.py", 533): _STATE,
     ("observability/decisions.py", 138): "the closed list that keeps names out of"
     " a decision's evidence",
-    ("chat/check.py", 166): _MODEL + " (the answer check's retry)",
-    ("chat/check.py", 167): _MODEL + " (the answer check's retry)",
+    ("chat/check.py", 195): _MODEL + " (the answer check's retry)",
+    ("chat/check.py", 196): _MODEL + " (the answer check's retry)",
     ("tools/answers.py", 32): _OLD_CITE,
     ("tools/answers.py", 34): _OLD_CITE,
     ("tools/record.py", 54): _MODEL + " (a tool's description)",

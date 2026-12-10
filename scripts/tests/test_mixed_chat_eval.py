@@ -131,10 +131,9 @@ def reads(q) -> list:
 
 
 def says(p, value=None, cite=None) -> str:
-    """The value under its entity's name as a heading: the answer check ends a
-    sentence at "Pvt." and "Rs.", so a sentence can't name every vendor."""
+    """One plain sentence, as the prompt asks for."""
     value = value or p.read or p.expected.value
-    return f"{p.entity}:\n{value} ({cite or cite_of(p)})"
+    return f"{p.entity} had {value} ({cite or cite_of(p)})."
 
 
 @pytest.fixture
@@ -155,9 +154,22 @@ def answers(questions, kinds):
 
 def test_right_answers_pass(asked, questions):
     for q in answers(questions, ("value", "both", "across")):
-        row = asked(q, "\n".join(says(p) for p in q.points))
+        headed = (says(p).replace(" had ", ":\n", 1) for p in q.points)
+        for reply in (" ".join(says(p) for p in q.points), "\n".join(headed)):
+            row = asked(q, reply)
+            assert row["passed"], (q.id, row)
+            assert row["turns"] == 2 and row["entity_not_named"] == 0
+
+
+def test_an_amount_in_rupees_passes(asked, questions):
+    amounts = [
+        q for q in answers(questions, ("value",)) if q.points[0].read is not None
+    ]
+    assert amounts
+    for q in amounts:
+        (p,) = q.points
+        row = asked(q, f"The total of {p.entity} was Rs. {p.read} ({cite_of(p)}).")
         assert row["passed"], (q.id, row)
-        assert row["turns"] == 2 and row["entity_not_named"] == 0
 
 
 def test_a_wrong_value_fails(asked, questions):
@@ -204,7 +216,7 @@ def test_one_persons_value_at_the_others_document_fails(asked, questions):
 def test_a_vendors_sum_passes_with_every_line_cited(asked, questions):
     for q in answers(questions, ("vendor_sum",)):
         cites = " ".join(f"({c})" for c in q.cites)
-        row = asked(q, f"{q.entity}:\nThe totals add up to {q.value} {cites}.")
+        row = asked(q, f"The totals of {q.entity} add up to Rs. {q.value} {cites}.")
         assert row["passed"], (q.id, row)
 
 

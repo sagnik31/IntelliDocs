@@ -349,6 +349,56 @@ def test_each_cited_value_names_its_entity(reply, failure):
     assert checked(reply).failure == failure
 
 
+FIRMS = {A: "Kaveri Office Supplies Pvt. Ltd.", B: "Mr. Arjun Menon"}
+AT_A, AT_B = f"(document:{A}#p1:3)", f"(document:{B}#p1:4)"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        f"The total of Kaveri Office Supplies Pvt. Ltd. was as printed {AT_A}.",
+        f"KAVERI Office Supplies Pvt Ltd. charged it {AT_A}.",
+        f"It is from Kaveri Office Supplies Pvt. Ltd. {AT_A}.",
+        f"Kaveri Office Supplies Pvt. Ltd.'s total is as printed {AT_A}.",
+        f"Mr. Arjun Menon's result is as printed {AT_B}.",
+        f"The result is as printed {AT_B} for Mr. Arjun Menon.",
+    ],
+)
+def test_a_full_stop_in_a_name_ends_no_sentence(reply):
+    assert checked(reply, FIRMS.get).ok
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        # A new sentence names its own entity, also after "Ltd." or "Rs.".
+        f"It was sent by Kaveri Office Supplies Pvt. Ltd. The total is here {AT_A}.",
+        f"Kaveri Office Supplies Pvt. Ltd. is a vendor. The total is here {AT_A}.",
+        f"Kaveri Office Supplies Pvt. Ltd. bills in Rs. The total is here {AT_A}.",
+        f"Mr. Arjun Menon was seen. The result is here {AT_B}.",
+        # The other one's name is still the wrong name.
+        f"The total of Kaveri Office Supplies Pvt. Ltd. was as printed {AT_B}.",
+        f"Mr. Arjun Menon's total was as printed {AT_A}.",
+    ],
+)
+def test_a_name_never_covers_the_next_sentence(reply):
+    assert checked(reply, FIRMS.get).failure == "entity_not_named"
+
+
+@pytest.mark.parametrize("written", ["Rs. 45", "rs. 45", "Rs 45", "₹45"])
+def test_the_full_stop_of_rs_ends_no_sentence(written):
+    session = Session()
+    cite = f"document:{A}#p1:3"
+    entry = {"amount": "45", "cite": cite}
+    session.add({"citations": [cite], "result": entry}, "x")
+
+    def failure(reply):
+        return check("q", reply, session, refusal=REFUSAL, entity_of=FIRMS.get).failure
+
+    assert failure(f"{FIRMS[A]} charged {written} ({cite}).") is None
+    assert failure(f"The total was {written} ({cite}).") == "entity_not_named"
+
+
 def test_the_entity_rule_is_for_mixed_scopes_only():
     assert checked(f"The result is as printed (document:{A}#p1:3).", None).ok
 

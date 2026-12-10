@@ -115,8 +115,35 @@ def check(
 
 
 # A sentence ends at a full stop, question or exclamation mark before a
-# space ("6.2%" or "p2:7" don't end one).
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+# space ("6.2%" or "p2:7" don't end one), but not between "Rs." and its amount.
+_SENTENCE_END = re.compile(r"(?<=[.!?])(?<!\bRs\.)\s+|(?<=\bRs\.)\s+(?!\d)", re.I)
+
+
+def _name_pattern(name: str) -> re.Pattern:
+    """`name` as written, its full stops optional ("Pvt. Ltd", "Pvt Ltd.")."""
+    words = [re.escape(w).replace(r"\.", r"\.?") for w in name.split()]
+    return re.compile(r"(?<!\w)" + r"\s+".join(words), re.I)
+
+
+def _sentences(line: str, entities: set[str]) -> list[str]:
+    """
+    The line's sentences. A full stop inside one of the entities' names
+    ("Mr. Arjun Menon", "Pvt. Ltd.") ends none. One that ends the name ends
+    the sentence too, unless what follows plainly goes on with it: a small
+    letter or a bracket. So a new sentence still has to name its own entity.
+    """
+    spans = [m.span() for e in entities for m in _name_pattern(e).finditer(line)]
+    out, start = [], 0
+    for end in _SENTENCE_END.finditer(line):
+        at, after = end.start(), line[end.end() : end.end() + 1]
+        if any(
+            a < at < b or (at == b and (after.islower() or after == "("))
+            for a, b in spans
+        ):
+            continue
+        out.append(line[start:at])
+        start = end.end()
+    return [*out, line[start:]]
 
 
 def _entity_unnamed(reply: str, entity_of: Callable[[str], str | None]) -> bool:
@@ -124,13 +151,15 @@ def _entity_unnamed(reply: str, entity_of: Callable[[str], str | None]) -> bool:
     entity, itself or in the last line above with no citation."""
     from chat.scope import names
 
+    cited = {entity_of(q.target) for q in citations_in(reply) if q.kind == "document"}
+    entities = {e for e in cited if e and e.strip()}
     heading = ""
     for line in reply.splitlines():
         if not citations_in(line):
             if line.strip():
                 heading = line
             continue
-        for sentence in _SENTENCE_END.split(line):
+        for sentence in _sentences(line, entities):
             for q in citations_in(sentence):
                 if q.kind != "document" or q.page is None:
                     continue
