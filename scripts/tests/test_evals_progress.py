@@ -1,13 +1,16 @@
 """Checkpointed eval runs (evals/progress.py): the parts that need no run."""
 
 import errno
+import subprocess
+from pathlib import Path
 
 import httpx
 import psycopg
 import pytest
 
 import llm
-from evals import progress
+from evals import finance_run, history, progress, routing_eval
+from evals import run as runner
 
 
 def run(**changes) -> dict:
@@ -145,6 +148,8 @@ def test_the_code_fingerprint_ignores_eval_outputs(monkeypatch):
     status = " M scripts/src/llm.py\n?? scripts/evals/cassettes/m/d01.json\n"
     outputs_only = (
         "?? scripts/evals/cassettes/m/d01.json\n?? scripts/evals/reports/x/\n"
+        "?? scripts/evals/finance/cassettes/m/f01.json\n"
+        "?? scripts/evals/routing/cassettes/m/r01.json\n"
     )
 
     def git(status_text):
@@ -162,6 +167,46 @@ def test_the_code_fingerprint_ignores_eval_outputs(monkeypatch):
     assert progress.code_fingerprint() == clean
     monkeypatch.setattr(progress, "_git", git(status))
     assert progress.code_fingerprint()["dirty"] is True
+
+
+def test_every_folder_an_eval_writes_to_is_an_output():
+    """A run that records into a folder left out could never be resumed."""
+    root = Path(progress.__file__).resolve().parents[3]
+    written = [
+        runner.CASSETTE_DIR, history.HISTORY_DIR, history.REPORTS_DIR,
+        finance_run.CASSETTE_DIR, finance_run.HISTORY_DIR, finance_run.REPORTS_DIR,
+        routing_eval.CASSETTE_DIR, routing_eval.REPORT_DIR,
+    ]  # fmt: skip
+    for folder in written:
+        path = folder.resolve().relative_to(root).as_posix() + "/"
+        assert progress.is_output(path), path
+    for path in (
+        "scripts/evals/dataset/manifest.json", "scripts/evals/routing/heldout.json",
+        "scripts/src/evals/history.py", "scripts/evals/cassettes.json",
+    ):  # fmt: skip
+        assert not progress.is_output(path), path
+
+
+def test_git_s_diff_leaves_the_same_folders_out(tmp_path, monkeypatch):
+    """The pathspecs, read by git itself, agree with is_output."""
+    files = ["a.py", "scripts/evals/cassettes/m/d01.json",
+             "scripts/evals/finance/cassettes/m/i01.json",
+             "scripts/evals/finance/history/h.jsonl",
+             "scripts/evals/finance/dataset/i01.json"]  # fmt: skip
+    for f in files:
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("1")
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "."], check=True, capture_output=True)
+    subprocess.run([*git, "commit", "-qm", "x"], check=True)
+    for f in files:
+        (tmp_path / f).write_text("2")
+    out = subprocess.run(
+        [*git, "diff", "--name-only", "HEAD", "--", ".", *progress._EXCLUDES],
+        check=True, capture_output=True, text=True,
+    ).stdout.split()  # fmt: skip
+    assert out == [f for f in sorted(files) if not progress.is_output(f)]
 
 
 def test_both_models_unreachable_raise_models_down(model_client):

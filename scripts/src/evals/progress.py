@@ -38,6 +38,7 @@ import errno
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -56,14 +57,21 @@ PROGRESS_VERSION = 1
 # What an eval writes inside the repository: never a change to the code a
 # run is made with, so the fingerprint leaves it out (a live run's cassettes
 # would otherwise make the tree look changed between a start and a resume).
-OUTPUT_PATHS = (
-    "scripts/evals/cassettes/",
-    "scripts/evals/reports/",
-    "scripts/evals/history/",
-    "scripts/evals/results/",
-)
+# Each set of documents may have its own output folders (scripts/evals/<set>/).
+_OUTPUT_FOLDERS = ("cassettes", "reports", "history", "results")
+_OUTPUT_PATH = re.compile(rf"scripts/evals/([^/]+/)?({'|'.join(_OUTPUT_FOLDERS)})/")
+_EXCLUDES = [
+    f":(exclude,glob)scripts/evals/{under}{folder}/**"
+    for under in ("", "*/")
+    for folder in _OUTPUT_FOLDERS
+]
 
 _SRC_DIR = Path(__file__).resolve().parents[1]
+
+
+def is_output(path: str) -> bool:
+    """Whether a path in the repository is one an eval writes."""
+    return _OUTPUT_PATH.match(path) is not None
 
 
 class RunStopped(RuntimeError):
@@ -133,12 +141,11 @@ def code_fingerprint() -> dict | None:
     if commit is None or status is None:
         return None
     root = (_git("rev-parse", "--show-toplevel") or "").strip()
-    excludes = [f":(exclude){p}" for p in OUTPUT_PATHS]
-    diff = _git("-C", root, "diff", "HEAD", "--", ".", *excludes) if root else None
+    diff = _git("-C", root, "diff", "HEAD", "--", ".", *_EXCLUDES) if root else None
     changed = sorted(
         line
         for line in status.splitlines()
-        if line[3:] and not line[3:].strip('"').startswith(OUTPUT_PATHS)
+        if line[3:] and not is_output(line[3:].strip('"'))
     )
     digest = hashlib.sha256(
         ((diff or "") + "\n".join(changed)).encode("utf-8")
