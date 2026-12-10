@@ -15,7 +15,9 @@ leave an *error* finding the clean document doesn't have are cases (only
 errors send a parse to repair): an amount, a tax or a GSTIN misread, the
 CGST and SGST halves read unequal, a line or the vendor's name dropped.
 `duplicate_number` is not one: it is another invoice in the folder, not
-the parse.
+the parse. Nor is any fault in an invoice that prints a mistake of its own
+(a total that doesn't add up): its error is there after a right repair too,
+so it could end repaired only by a value the page doesn't print.
 
 Each case is named <doc>-<fault>-<n> and carries a fingerprint of its
 faulted parse, so the committed list
@@ -55,14 +57,15 @@ __all__ = ["SUBSETS", "in_subset", "build", "case_parse", "load"]
 def _walk(dataset_dir: Path) -> Iterator[tuple[RepairCase, fc.Case]]:
     for doc_id, entry in fc.documents(dataset_dir).items():
         clean_case = fc.clean_case(doc_id, dataset_dir)
-        before = _errors(fc.outcome(clean_case).findings)
+        if _errors(fc.outcome(clean_case).findings):
+            continue  # the page's own error: no repair removes it
         seen: dict[str, int] = {}
         for mutant in fc.mutants(clean_case):
             if mutant.fault in NOT_REPAIRABLE:
                 continue
             # The parse misread; the pages print what the key holds.
             case = replace(mutant.case, pages=clean_case.pages)
-            new = _errors(fc.outcome(case).findings) - before
+            new = _errors(fc.outcome(case).findings)
             if not new:
                 continue
             seen[mutant.fault] = seen.get(mutant.fault, 0) + 1

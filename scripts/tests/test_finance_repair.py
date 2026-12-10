@@ -11,9 +11,16 @@ from conftest import ToolReply
 
 import llm
 from domains.finance import parts
+from domains.finance.validators import Severity
 from evals import finance_repair, finance_repair_cases, finance_run, repair
 from evals import repair_cases
-from evals.finance_faultcheck import answer_key, clean_case, documents, parse_of
+from evals.finance_faultcheck import (
+    answer_key,
+    clean_case,
+    documents,
+    outcome,
+    parse_of,
+)
 
 PRIMARY = llm.PRIMARY_MODEL
 
@@ -55,6 +62,13 @@ def test_every_case_has_an_error_to_repair_and_a_fault_a_parse_can_fix(built):
     # The arithmetic and the GSTIN checks are both among what is repaired.
     errors = {e for c in built for e in c.errors}
     assert {"grand_total", "gstin"} <= errors, errors
+
+
+def test_a_right_repair_leaves_no_error_in_any_case(built):
+    """The parse as the page prints it, which a right repair gives back."""
+    for doc_id in {c.doc_id for c in built}:
+        findings = outcome(clean_case(doc_id)).findings
+        assert not [f for f in findings if f.severity is Severity.ERROR], doc_id
 
 
 def test_a_case_misreads_the_parse_alone(built):

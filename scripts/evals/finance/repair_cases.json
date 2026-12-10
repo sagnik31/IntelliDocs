@@ -641,7 +641,7 @@
     "source_text"
    ],
    "fingerprint": "sha256:a0b3e4740c775a98",
-   "subset": null
+   "subset": "core"
   },
   {
    "id": "i04-tax_amount_off-1",
@@ -682,7 +682,7 @@
     "source_text"
    ],
    "fingerprint": "sha256:e513e903d3f763d5",
-   "subset": null
+   "subset": "core"
   },
   {
    "id": "i04-amount_misread-1",
@@ -1280,7 +1280,7 @@
     "required"
    ],
    "fingerprint": "sha256:a4cca37ecc66bdd7",
-   "subset": null
+   "subset": "core"
   },
   {
    "id": "i05-wrong_total-1",
@@ -1673,575 +1673,6 @@
    "subset": null
   },
   {
-   "id": "i07-wrong_total-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "wrong_total",
-   "target": "totals",
-   "errors": [
-    "source_text"
-   ],
-   "fingerprint": "sha256:21f3359d7fadc24a",
-   "subset": null
-  },
-  {
-   "id": "i07-tax_amount_off-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "tax_amount_off",
-   "target": "totals",
-   "errors": [
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:2ed4e9822c67b8f9",
-   "subset": null
-  },
-  {
-   "id": "i07-tax_amount_off-2",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "tax_amount_off",
-   "target": "totals",
-   "errors": [
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:86bdf936b7778bec",
-   "subset": null
-  },
-  {
-   "id": "i07-line_amount_off-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:09994f9d46cad77b",
-   "subset": null
-  },
-  {
-   "id": "i07-unit_price_off-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:5762fe6cd4d319ab",
-   "subset": null
-  },
-  {
-   "id": "i07-amount_misread-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:9cf99457347fe420",
-   "subset": null
-  },
-  {
-   "id": "i07-line_amount_off-2",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:e244fc09abce1f19",
-   "subset": null
-  },
-  {
-   "id": "i07-unit_price_off-2",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:24cc2e30538a47c4",
-   "subset": null
-  },
-  {
-   "id": "i07-amount_misread-2",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:325216b8edd252ea",
-   "subset": null
-  },
-  {
-   "id": "i07-line_amount_off-3",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-3",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:2b981422fc862ad9",
-   "subset": null
-  },
-  {
-   "id": "i07-unit_price_off-3",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-3",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:7181b7ed7b2246dc",
-   "subset": null
-  },
-  {
-   "id": "i07-amount_misread-3",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-3",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:a6972c0b30ee8024",
-   "subset": null
-  },
-  {
-   "id": "i07-cgst_sgst_unequal-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "cgst_sgst_unequal",
-   "target": "totals",
-   "errors": [
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:86bdf936b7778bec",
-   "subset": null
-  },
-  {
-   "id": "i07-gst_heads_swapped-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "gst_heads_swapped",
-   "target": "totals",
-   "errors": [
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:88ae3523566a1a03",
-   "subset": "core"
-  },
-  {
-   "id": "i07-gstin_misread-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "gstin_misread",
-   "target": "vendor",
-   "errors": [
-    "gstin",
-    "source_text"
-   ],
-   "fingerprint": "sha256:b92edb1fdbc9f778",
-   "subset": null
-  },
-  {
-   "id": "i07-vendor_unread-1",
-   "doc_id": "i07",
-   "split": "test",
-   "fault": "vendor_unread",
-   "target": null,
-   "errors": [
-    "required"
-   ],
-   "fingerprint": "sha256:92ed35205aba85b7",
-   "subset": null
-  },
-  {
-   "id": "i08-wrong_total-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "wrong_total",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:dccb560b1836ee89",
-   "subset": null
-  },
-  {
-   "id": "i08-tax_amount_off-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "tax_amount_off",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:62d1ba6cd4525ecc",
-   "subset": null
-  },
-  {
-   "id": "i08-tax_amount_off-2",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "tax_amount_off",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:e99b229ea36d95d5",
-   "subset": null
-  },
-  {
-   "id": "i08-line_amount_off-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:c71723fcb1c86f47",
-   "subset": "core"
-  },
-  {
-   "id": "i08-unit_price_off-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:adcf3e684a6d7262",
-   "subset": null
-  },
-  {
-   "id": "i08-amount_misread-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:16a41204a6e69ecf",
-   "subset": null
-  },
-  {
-   "id": "i08-line_amount_off-2",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-2",
-   "errors": [
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:a9e2da4846f4af80",
-   "subset": null
-  },
-  {
-   "id": "i08-unit_price_off-2",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-2",
-   "errors": [
-    "source_text"
-   ],
-   "fingerprint": "sha256:b9237bb7e0b08501",
-   "subset": null
-  },
-  {
-   "id": "i08-amount_misread-2",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-2",
-   "errors": [
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:de7bb84a87434583",
-   "subset": null
-  },
-  {
-   "id": "i08-line_amount_off-3",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-3",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:a4293a5fc80bd404",
-   "subset": null
-  },
-  {
-   "id": "i08-unit_price_off-3",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-3",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:4a4d999ddd9d0fca",
-   "subset": null
-  },
-  {
-   "id": "i08-amount_misread-3",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-3",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:67f3d76a56f99912",
-   "subset": null
-  },
-  {
-   "id": "i08-cgst_sgst_unequal-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "cgst_sgst_unequal",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:e99b229ea36d95d5",
-   "subset": null
-  },
-  {
-   "id": "i08-gst_heads_swapped-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "gst_heads_swapped",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:5e2fdd8c08760ad3",
-   "subset": null
-  },
-  {
-   "id": "i08-gstin_misread-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "gstin_misread",
-   "target": "vendor",
-   "errors": [
-    "gstin",
-    "source_text"
-   ],
-   "fingerprint": "sha256:3d588de14d29b6f5",
-   "subset": null
-  },
-  {
-   "id": "i08-vendor_unread-1",
-   "doc_id": "i08",
-   "split": "test",
-   "fault": "vendor_unread",
-   "target": null,
-   "errors": [
-    "required"
-   ],
-   "fingerprint": "sha256:ec968f3d6385ce54",
-   "subset": null
-  },
-  {
-   "id": "i09-wrong_total-1",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "wrong_total",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:b145a473cb5d7aae",
-   "subset": null
-  },
-  {
-   "id": "i09-tax_amount_off-1",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "tax_amount_off",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:ac8a418fbaa944a2",
-   "subset": "core"
-  },
-  {
-   "id": "i09-line_amount_off-1",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal"
-   ],
-   "fingerprint": "sha256:957cd13187f19fcb",
-   "subset": null
-  },
-  {
-   "id": "i09-unit_price_off-1",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:8dfbd1a3935ca1ab",
-   "subset": null
-  },
-  {
-   "id": "i09-amount_misread-1",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal"
-   ],
-   "fingerprint": "sha256:58beaed380aeadd6",
-   "subset": null
-  },
-  {
-   "id": "i09-line_amount_off-2",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal"
-   ],
-   "fingerprint": "sha256:cfb0d0d6205b27b0",
-   "subset": null
-  },
-  {
-   "id": "i09-unit_price_off-2",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:35640f2c25ac4231",
-   "subset": null
-  },
-  {
-   "id": "i09-amount_misread-2",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal"
-   ],
-   "fingerprint": "sha256:4a740df78aade73c",
-   "subset": null
-  },
-  {
-   "id": "i09-gstin_misread-1",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "gstin_misread",
-   "target": "vendor",
-   "errors": [
-    "source_text"
-   ],
-   "fingerprint": "sha256:517e681f73bb14a5",
-   "subset": null
-  },
-  {
-   "id": "i09-vendor_unread-1",
-   "doc_id": "i09",
-   "split": "test",
-   "fault": "vendor_unread",
-   "target": null,
-   "errors": [
-    "required"
-   ],
-   "fingerprint": "sha256:24e9cdb500cad974",
-   "subset": null
-  },
-  {
    "id": "i10-wrong_total-1",
    "doc_id": "i10",
    "split": "test",
@@ -2294,7 +1725,7 @@
     "source_text"
    ],
    "fingerprint": "sha256:369cda8574f95710",
-   "subset": "core"
+   "subset": null
   },
   {
    "id": "i10-amount_misread-1",
@@ -2364,7 +1795,7 @@
     "tax_amount"
    ],
    "fingerprint": "sha256:487995af1eedb86f",
-   "subset": null
+   "subset": "core"
   },
   {
    "id": "i10-gstin_misread-1",
@@ -2550,7 +1981,7 @@
     "tax_amount"
    ],
    "fingerprint": "sha256:f601b20935115ac7",
-   "subset": null
+   "subset": "core"
   },
   {
    "id": "i12-unit_price_off-1",
@@ -2701,7 +2132,7 @@
     "required"
    ],
    "fingerprint": "sha256:1cd3dc9ab4022acf",
-   "subset": "core"
+   "subset": null
   },
   {
    "id": "i13-wrong_total-1",
@@ -2714,7 +2145,7 @@
     "source_text"
    ],
    "fingerprint": "sha256:9f97e8e4e9bf6786",
-   "subset": "core"
+   "subset": null
   },
   {
    "id": "i13-tax_amount_off-1",
@@ -2728,7 +2159,7 @@
     "tax_amount"
    ],
    "fingerprint": "sha256:085135a7a3552acf",
-   "subset": null
+   "subset": "core"
   },
   {
    "id": "i13-line_amount_off-1",
@@ -2894,183 +2325,6 @@
     "required"
    ],
    "fingerprint": "sha256:1cd3dc9ab4022acf",
-   "subset": null
-  },
-  {
-   "id": "i14-wrong_total-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "wrong_total",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:3df86ef280d5393e",
-   "subset": null
-  },
-  {
-   "id": "i14-tax_amount_off-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "tax_amount_off",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:a63f6f566af23afc",
-   "subset": null
-  },
-  {
-   "id": "i14-tax_amount_off-2",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "tax_amount_off",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:85d286796b77a1a1",
-   "subset": null
-  },
-  {
-   "id": "i14-line_amount_off-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:87170aae2c43e756",
-   "subset": null
-  },
-  {
-   "id": "i14-unit_price_off-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:b58c474f87ff2c60",
-   "subset": null
-  },
-  {
-   "id": "i14-amount_misread-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-1",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:ef1ab7b1cebabd50",
-   "subset": null
-  },
-  {
-   "id": "i14-line_amount_off-2",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "line_amount_off",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:9638aefca59fa84d",
-   "subset": null
-  },
-  {
-   "id": "i14-unit_price_off-2",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "unit_price_off",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:60170bf4f9daedd7",
-   "subset": null
-  },
-  {
-   "id": "i14-amount_misread-2",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "amount_misread",
-   "target": "line-2",
-   "errors": [
-    "line_total",
-    "source_text",
-    "subtotal",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:d06d8b96ab348c43",
-   "subset": null
-  },
-  {
-   "id": "i14-cgst_sgst_unequal-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "cgst_sgst_unequal",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "source_text"
-   ],
-   "fingerprint": "sha256:85d286796b77a1a1",
-   "subset": null
-  },
-  {
-   "id": "i14-gst_heads_swapped-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "gst_heads_swapped",
-   "target": "totals",
-   "errors": [
-    "grand_total",
-    "tax_amount"
-   ],
-   "fingerprint": "sha256:fffac6fecf05a9a4",
-   "subset": null
-  },
-  {
-   "id": "i14-gstin_misread-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "gstin_misread",
-   "target": "vendor",
-   "errors": [
-    "gstin",
-    "source_text"
-   ],
-   "fingerprint": "sha256:3e1286eae9a8c5b5",
-   "subset": null
-  },
-  {
-   "id": "i14-vendor_unread-1",
-   "doc_id": "i14",
-   "split": "test",
-   "fault": "vendor_unread",
-   "target": null,
-   "errors": [
-    "required"
-   ],
-   "fingerprint": "sha256:8ee67bdf6d758b73",
    "subset": null
   }
  ]
