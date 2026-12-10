@@ -8,7 +8,8 @@ log), as evals/mcp_eval.py does for the patients.
                              [--out DIR] [--label NAME | --resume NAME]
 
 A run saves its progress after each question and carries on with
---resume <name>; an outage of the model stops it (evals/progress.py).
+--resume <name>; an outage of the model, the MCP server or the API stops it
+(evals/progress.py).
 
 Before a run: the synthetic invoices loaded into the development database
 (python -m dataset.load --pack finance --yes) and processed, their folders
@@ -124,7 +125,7 @@ async def names_of(client, folder_id: str) -> dict[str, str]:
     """The folder's file names by document id, read by code through the
     server, so a value cited to an invoice is located by its file as the
     chat eval locates it."""
-    result = await client.call_tool("list_invoices", {"folder_id": folder_id})
+    result = await mcp_eval.call_tool(client, "list_invoices", {"folder_id": folder_id})
     if result.is_error or not result.structured_content:
         return {}
     docs = result.structured_content["result"]["documents"]
@@ -177,7 +178,7 @@ async def folder_ids(client) -> dict[str, str]:
     read one copy of a file). The app files each invoice by its vendor, so
     python -m dataset.load --folders makes these before a live run.
     """
-    found = await client.call_tool("find_folders", {"kind": "custom"})
+    found = await mcp_eval.call_tool(client, "find_folders", {"kind": "custom"})
     ids = {
         f["name"]: f["folder_id"]
         for f in (found.structured_content or {}).get("result", {}).get("folders", [])
@@ -187,7 +188,9 @@ async def folder_ids(client) -> dict[str, str]:
         if name not in ids:
             problems.append(f"{name} (no such folder)")
             continue
-        listed = await client.call_tool("list_documents", {"folder_id": ids[name]})
+        listed = await mcp_eval.call_tool(
+            client, "list_documents", {"folder_id": ids[name]}
+        )
         documents = (listed.structured_content or {}).get("result", {})
         held = [
             d["original_name"]

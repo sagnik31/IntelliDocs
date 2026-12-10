@@ -8,7 +8,8 @@ through the Go API, its organisation scope and its audit log).
     python -m evals.mcp_eval --pack finance ...   # the finance pack's
 
 A run saves its progress after each question and carries on with
---resume <name>; an outage of the model stops it (evals/progress.py).
+--resume <name>; an outage of the model, the MCP server or the API stops it
+(evals/progress.py), so it is never scored as the model's answer.
 
 Before a run: the synthetic dataset loaded into the development database
 (python -m dataset.load --yes) and processed, the API running, and
@@ -215,9 +216,28 @@ class NotPlaced(RuntimeError):
     """The app doesn't hold each value question's line in exactly one place."""
 
 
+async def call_tool(client, name: str, arguments: dict):
+    """
+    A tool call's result. RunStopped when the server is gone or says the API
+    could not be read ("unavailable"): that is the setup's failure, and the
+    question is asked again on --resume. Any other error is the answer to
+    what the model asked for, and goes back to it.
+    """
+    try:
+        result = await client.call_tool(name, arguments)
+    except Exception as e:
+        raise progress.RunStopped(
+            f"the MCP server did not answer {name} ({type(e).__name__})"
+        ) from e
+    raw = result.content[0].text if result.is_error and result.content else ""
+    if result.is_error and _json_object(raw).get("error") == "unavailable":
+        raise progress.RunStopped(f"the API could not be read ({name})")
+    return result
+
+
 async def _read(client, tool: str, arguments: dict) -> dict:
     """A tool's result, read by code; NotPlaced when the server gives none."""
-    called = await client.call_tool(tool, arguments)
+    called = await call_tool(client, tool, arguments)
     if called.is_error or not called.structured_content:
         raise NotPlaced(f"{tool} gave no result")
     return called.structured_content["result"]
@@ -387,7 +407,7 @@ async def converse(
                 if isinstance(c.arguments, dict)
                 else _json_object(c.arguments)
             )
-            result = await client.call_tool(c.name, args)
+            result = await call_tool(client, c.name, args)
             raw = result.content[0].text if result.content else ""
             session.add(None if result.is_error else result.structured_content, raw)
             outcome.tool_calls.append({"name": c.name, "ok": not result.is_error})

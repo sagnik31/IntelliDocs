@@ -10,7 +10,7 @@ import pytest
 from mcp import Client
 
 from domains.finance import chat as invoice_chat
-from evals import finance_mcp_eval, mcp_eval
+from evals import finance_mcp_eval, mcp_eval, progress
 from evals.answer_score import Expected
 from evals.finance_chat_eval import Question
 from intellidocs_mcp import server as mcp_server
@@ -187,6 +187,7 @@ class Folders:
             result = {"documents": rows}
 
         class Result:
+            is_error = False
             structured_content = {"result": result}
 
         return Result()
@@ -233,6 +234,19 @@ def test_an_exact_copy_in_a_folder_is_ignored():
     files = [*HELD, {"original_name": HELD[0], "duplicate_of": "x"}]
     ids = anyio.run(finance_mcp_eval.folder_ids, Folders(names, {HOME: files}))
     assert set(ids) == set(names)
+
+
+def test_an_outage_while_the_folders_are_read_stops_the_run():
+    class Down:
+        async def call_tool(self, name, arguments):
+            raise anyio.ClosedResourceError
+
+    for read in (
+        finance_mcp_eval.folder_ids,
+        lambda c: finance_mcp_eval.names_of(c, FOLDER),
+    ):
+        with pytest.raises(progress.RunStopped):
+            anyio.run(read, Down())
 
 
 def test_a_missing_dataset_folder_stops_the_run_naming_it():

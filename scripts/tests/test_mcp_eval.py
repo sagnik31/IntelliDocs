@@ -435,6 +435,50 @@ def test_an_outage_of_the_model_stops_the_run_instead_of_scoring():
     assert mcp_eval.stop_of(ValueError("not one")) is None
 
 
+class Gone(FakeApi):
+    """An API that stops answering reads after the login."""
+
+    def _read(self, path, params):
+        raise httpx.ConnectError("refused")
+
+
+class Failing(FakeApi):
+    def _read(self, path, params):
+        return httpx.Response(502)
+
+
+@pytest.mark.parametrize("api", [Gone, Failing])
+def test_an_outage_of_the_api_stops_the_run_instead_of_scoring(api):
+    from evals import progress
+
+    script = Script([("find_folders", {})], "The records hold no answer.")
+    with pytest.raises(Exception) as info:
+        exchange(script, ABSENT, api(flagged_record()))
+    assert isinstance(mcp_eval.stop_of(info.value), progress.RunStopped)
+
+
+def test_a_server_that_is_gone_stops_the_run():
+    from evals import progress
+
+    class NoServer:
+        async def call_tool(self, name, arguments):
+            raise anyio.ClosedResourceError
+
+    with pytest.raises(progress.RunStopped, match="did not answer find_folders"):
+        anyio.run(mcp_eval.call_tool, NoServer(), "find_folders", {})
+
+
+def test_a_call_the_model_got_wrong_goes_back_to_it():
+    other = "00000000-0000-4000-8000-000000000000"
+    script = Script(
+        [("get_item", {"document_id": other, "item_id": "obs-1"}), ("get_item", {})],
+        "The records hold no answer.",
+    )
+    outcome, _ = exchange(script, ABSENT)
+    assert [c["ok"] for c in outcome.tool_calls] == [False, False]
+    assert outcome.passed
+
+
 class Killed(BaseException):
     pass
 
