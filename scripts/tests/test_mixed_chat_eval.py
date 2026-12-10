@@ -5,6 +5,7 @@ the tools, asked through the chat's engine on the fake model and judged by
 kind, and a recorded exchange replayed with no model.
 """
 
+import json
 from collections import Counter
 from dataclasses import replace
 
@@ -19,6 +20,7 @@ from domains.finance.chat import REFUSAL as INVOICE_REFUSAL
 from domains.medical.chat import REFUSAL
 from evals import chat_eval
 from evals import mixed_chat_eval as me
+from tools.answers import citations_in
 
 PRIMARY = llm.PRIMARY_MODEL
 
@@ -105,6 +107,47 @@ def test_what_is_asked_as_absent_is_printed_nowhere():
         for d in documents:
             text = "\n".join(line for p in d.record.pages for line in p.lines)
             assert "troponin" not in text.lower() and me.ABSENT_AMOUNT not in text
+
+
+# -------------------------------------------------------------------
+# Whose a sum is
+# -------------------------------------------------------------------
+def result_of(scope, name, arguments) -> dict:
+    done = MixedChat(scope).call(scope, name, arguments)
+    assert done.ok
+    # What the model reads is what the answer is checked against.
+    assert json.loads(done.for_model) == done.structured
+    return done.structured["result"]
+
+
+def test_a_sum_over_several_vendors_names_them_all(scopes):
+    scope = scopes["two-vendors"]
+    result = result_of(scope, "find_invoice_values", {"amount": "total"})
+    assert "entity" not in result["sum"]
+    assert sorted(result["sum"]["entities"]) == sorted(scope.entity_names)
+    for row in result["values"]:
+        assert row["entity"] == scope.entity_of(row["document_id"])
+        assert "entities" not in row
+
+
+def test_a_sum_over_one_vendor_names_it_alone(scopes):
+    scope = scopes["two-vendors"]
+    for vendor in scope.entity_names:
+        asked_for = {"amount": "total", "vendor": vendor}
+        total = result_of(scope, "find_invoice_values", asked_for)["sum"]
+        assert total["entity"] == vendor and "entities" not in total
+
+
+@pytest.mark.parametrize("group_by", ["month", "vendor"])
+def test_each_group_of_spend_names_whose_invoices_it_adds(scopes, group_by):
+    scope = scopes["two-vendors"]
+    result = result_of(scope, "spend_over_time", {"group_by": group_by})
+    assert result["groups"]
+    for group in result["groups"]:
+        whose = {scope.entity_of(c.target) for c in citations_in(group["cite"])}
+        named = group["entities"] if "entities" in group else [group["entity"]]
+        assert set(named) == whose and len(named) == len(whose)
+        assert ("entity" in group) != ("entities" in group)
 
 
 # -------------------------------------------------------------------

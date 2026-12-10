@@ -11,7 +11,8 @@ whose documents are in the scope:
   A name two packs share is given with its pack's name in front
   ("<pack>_get_lines"), a tool whose own text speaks of one case has the
   pack's text for a mixed scope (mixed_descriptions); every result row that names a document also
-  names its entity (`entity`);
+  names its entity (`entity`), and one worked out from several entities'
+  documents (a sum over them) names them all (`entities`);
 - the answer check adds one rule (check.py's entity_of): a sentence that
   cites a value names the entity of the cited document, or the heading
   above it does;
@@ -180,7 +181,9 @@ def _tools(scope: MixedScope) -> dict[str, tuple]:
 
 
 def _tag(value, scope: MixedScope) -> None:
-    """Put `entity` on every dict that names a document (its id or a cite)."""
+    """Put `entity` on every dict that names a document (its id or a cite),
+    or `entities` on one that cites several entities' documents: a sum over
+    them is no one's alone."""
     if isinstance(value, list):
         for v in value:
             _tag(v, scope)
@@ -189,10 +192,14 @@ def _tag(value, scope: MixedScope) -> None:
         return
     for v in list(value.values()):
         _tag(v, scope)
-    doc = value.get("document_id")
-    if not isinstance(doc, str) and isinstance(value.get("cite"), str):
+    doc, docs = value.get("document_id"), []
+    if isinstance(doc, str):
+        docs = [doc]
+    elif isinstance(value.get("cite"), str):
         quoted = citations_in(value["cite"])
-        doc = quoted[0].target if quoted and quoted[0].kind == "document" else None
-    entity = scope.entity_of(doc) if isinstance(doc, str) else None
-    if entity:
-        value["entity"] = entity
+        docs = [q.target for q in quoted if q.kind == "document"]
+    entities = list(dict.fromkeys(e for d in docs if (e := scope.entity_of(d))))
+    if len(entities) == 1:
+        value["entity"] = entities[0]
+    elif entities:
+        value["entities"] = entities
