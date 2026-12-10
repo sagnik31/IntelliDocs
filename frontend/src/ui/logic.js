@@ -1,7 +1,8 @@
 // src/ui/logic.js
 //
 // The components' plain decisions, kept out of React so Node's test runner
-// covers them: table sorting and selection, and menu keys.
+// covers them: table sorting and selection, menu keys, and a form control's
+// classes.
 
 // The next sort after a click on a column: a new column sorts ascending,
 // the same one flips.
@@ -88,4 +89,16 @@ export function menuPlace(button, menu, screen, align = "right", gap = 4) {
   const above = button.top - gap - menu.height;
   const top = below + menu.height > screen.height && above >= 0 ? above : below;
   return { left, top };
+}
+
+const CONTROL =
+  "max-w-full rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg placeholder:text-faint disabled:opacity-60";
+
+// A form control's classes: as wide as its container, unless the caller
+// gives a width (w-*). Both can't be listed: the stylesheet's order, not the
+// list's, decides between two widths, and w-full comes last there. A width
+// for one screen size only (sm:w-64) adds to the full width.
+export function controlClass(className = "") {
+  const own = className.split(/\s+/).some((c) => c.startsWith("w-"));
+  return [own ? "" : "w-full", CONTROL, className].filter(Boolean).join(" ");
 }

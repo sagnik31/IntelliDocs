@@ -3,9 +3,7 @@
 // A form control with its label, an optional hint and an error, tied
 // together for screen readers.
 import React, { useId } from "react";
-
-export const controlClasses =
-  "w-full rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg placeholder:text-faint disabled:opacity-60";
+import { controlClass } from "./logic.js";
 
 export function Field({ label, hint, error, children, className = "" }) {
   const id = useId();
@@ -38,19 +36,19 @@ export function Field({ label, hint, error, children, className = "" }) {
 }
 
 export function Input({ className = "", ...rest }) {
-  return <input className={`${controlClasses} ${className}`} {...rest} />;
+  return <input className={controlClass(className)} {...rest} />;
 }
 
 export function Select({ className = "", children, ...rest }) {
   return (
-    <select className={`${controlClasses} ${className}`} {...rest}>
+    <select className={controlClass(className)} {...rest}>
       {children}
     </select>
   );
 }
 
 export function Textarea({ className = "", ...rest }) {
-  return <textarea className={`${controlClasses} ${className}`} {...rest} />;
+  return <textarea className={controlClass(className)} {...rest} />;
 }
 
 export function Checkbox({ label, className = "", ...rest }) {

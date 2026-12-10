@@ -2,7 +2,7 @@
 // tokens.js. See docs/development.md ("Frontend design").
 export { default as Button, IconButton } from "./Button.jsx";
 export { buttonClasses } from "./classes.js";
-export { Field, Input, Select, Textarea, Checkbox, controlClasses } from "./Field.jsx";
+export { Field, Input, Select, Textarea, Checkbox } from "./Field.jsx";
 export { Badge, StatusPill, DomainBadge } from "./Badge.jsx";
 export { Card, PageHeader, EmptyState, Spinner, Skeleton, Notice, cardClasses } from "./Card.jsx";
 export { default as Table } from "./Table.jsx";

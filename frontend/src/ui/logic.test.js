@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ariaSort, menuKey, menuPlace, nextSort, selectionState, sortRows, toggleAll, toggleOne } from "./logic.js";
+import { ariaSort, controlClass, menuKey, menuPlace, nextSort, selectionState, sortRows, toggleAll, toggleOne } from "./logic.js";
 
 test("a click sorts a new column ascending and flips the same one", () => {
   assert.deepEqual(nextSort(null, "name"), { key: "name", dir: "asc" });
@@ -59,4 +59,14 @@ test("a menu opens under its button, above it at the screen's foot, and never of
   assert.equal(menuPlace(at(580, 100), menu, screen).left, 396);
   // No room above either: stay below, where the page can scroll to it.
   assert.equal(menuPlace(at(480, 50), menu, { width: 600, height: 150 }).top, 84);
+});
+
+test("a form control is full width unless it is given a width", () => {
+  const widths = (c) => controlClass(c).split(" ").filter((x) => /(^|:)w-/.test(x));
+  assert.deepEqual(widths(), ["w-full"]);
+  assert.deepEqual(widths("mt-2 max-w-sm"), ["w-full"]);
+  assert.deepEqual(widths("w-auto"), ["w-auto"]);
+  assert.deepEqual(widths("mt-2 w-64"), ["w-64"]);
+  assert.deepEqual(widths("sm:w-64"), ["w-full", "sm:w-64"]);
+  assert.ok(controlClass("w-auto").includes("max-w-full"));
 });
