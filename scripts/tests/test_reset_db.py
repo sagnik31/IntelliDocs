@@ -45,6 +45,7 @@ EXPECTED_TABLES = {
     "document_records", "record_reviews", "audit_samples", "jobs",
     "chat_conversations", "chat_conversation_documents", "chat_turns",
     "chat_model_calls", "decisions",
+    "trace_spans",
 }  # fmt: skip
 
 
