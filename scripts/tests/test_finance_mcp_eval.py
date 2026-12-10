@@ -165,18 +165,29 @@ def test_it_runs_only_in_development(env, capsys):
 
 
 class Folders:
-    """An MCP client whose find_folders lists the given custom folders."""
+    """An MCP client whose find_folders lists the given custom folders, each
+    holding its dataset invoices unless `files` says otherwise."""
 
-    def __init__(self, names):
+    def __init__(self, names, files=None):
         self.names = names
+        self.files = {**finance_mcp_eval.folder_files(), **(files or {})}
         self.calls = []
 
     async def call_tool(self, name, arguments):
         self.calls.append((name, arguments))
-        folders = [{"folder_id": f"id-{n}", "name": n} for n in self.names]
+        if name == "find_folders":
+            rows = [{"folder_id": f"id-{n}", "name": n} for n in self.names]
+            result = {"folders": rows}
+        else:
+            held = self.files[arguments["folder_id"].removeprefix("id-")]
+            rows = [
+                f if isinstance(f, dict) else {"original_name": f, "duplicate_of": None}
+                for f in sorted(held, key=str)
+            ]
+            result = {"documents": rows}
 
         class Result:
-            structured_content = {"result": {"folders": folders}}
+            structured_content = {"result": result}
 
         return Result()
 
@@ -186,7 +197,42 @@ def test_each_dataset_folder_is_found_among_the_custom_folders():
     client = Folders(names)
     ids = anyio.run(finance_mcp_eval.folder_ids, client)
     assert ids == {n: f"id-{n}" for n in names}
-    assert client.calls == [("find_folders", {"kind": "custom"})]
+    assert client.calls == [
+        ("find_folders", {"kind": "custom"}),
+        *(("list_documents", {"folder_id": f"id-{n}"}) for n in names),
+    ]
+
+
+HOME = "Household receipts"
+HELD = ["i02_receipt.png", "i06_receipt.pdf"]
+
+
+@pytest.mark.parametrize(
+    "files, said",
+    [
+        (HELD[:1], "lacks i06_receipt.pdf"),
+        ([*HELD, "i01_tax_invoice.pdf"], "also holds i01_tax_invoice.pdf"),
+        ([*HELD, HELD[0]], "holds i02_receipt.png twice"),
+        # A copy alone isn't read by the tools, so the invoice is missing.
+        (
+            [HELD[0], {"original_name": HELD[1], "duplicate_of": "x"}],
+            "lacks i06_receipt.pdf",
+        ),
+    ],
+)
+def test_a_folder_with_the_wrong_content_stops_the_run(files, said):
+    names = finance_mcp_eval.folder_names().values()
+    with pytest.raises(finance_mcp_eval.MissingFolders) as e:
+        anyio.run(finance_mcp_eval.folder_ids, Folders(names, {HOME: files}))
+    assert f"{HOME} ({said})" in str(e.value)
+    assert "Sharma" not in str(e.value)
+
+
+def test_an_exact_copy_in_a_folder_is_ignored():
+    names = finance_mcp_eval.folder_names().values()
+    files = [*HELD, {"original_name": HELD[0], "duplicate_of": "x"}]
+    ids = anyio.run(finance_mcp_eval.folder_ids, Folders(names, {HOME: files}))
+    assert set(ids) == set(names)
 
 
 def test_a_missing_dataset_folder_stops_the_run_naming_it():

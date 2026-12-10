@@ -11,8 +11,8 @@ A run saves its progress after each question and carries on with
 --resume <name>; an outage of the model stops it (evals/progress.py).
 
 Before a run: the synthetic invoices loaded into the development database
-(python -m dataset.load --pack finance --yes) and processed, the API
-running, and scripts/mcp.env.local filled in (see the "MCP server" section
+(python -m dataset.load --pack finance --yes) and processed, their folders
+made (python -m dataset.load --folders --yes), the API running, and scripts/mcp.env.local filled in (see the "MCP server" section
 of docs/api.md). The server starts only under INTELLIDOCS_ENV=dev.
 
 The questions are the finance chat eval's (evals/finance_chat_eval.py),
@@ -62,7 +62,7 @@ SYSTEM = (
 
 
 def folder_names() -> dict[str, str]:
-    """The dataset folders' names, by key, as dataset.load creates them."""
+    """The dataset folders' names, by key, as dataset.load --folders makes them."""
     return {f["key"]: f["name"] for f in manifest()["folders"]}
 
 
@@ -157,25 +157,53 @@ async def ask(
 
 
 class MissingFolders(RuntimeError):
-    """The app has no custom folder for one of the dataset's folders."""
+    """A dataset folder has no custom folder in the app, or one that doesn't
+    hold exactly its invoices."""
+
+
+def folder_files() -> dict[str, set[str]]:
+    """The file names of each dataset folder's invoices, by the folder's name."""
+    names = folder_names()
+    out: dict[str, set[str]] = {name: set() for name in names.values()}
+    for d in manifest()["documents"]:
+        out[names[d["folder"]]].add(Path(d["file"]).name)
+    return out
 
 
 async def folder_ids(client) -> dict[str, str]:
     """
     The id of each dataset folder, by name: a custom folder of that name
-    holding its invoices. dataset.load files each invoice by its vendor and
-    makes no custom folder, so a person makes these before a live run.
+    holding its invoices and nothing else, exact copies aside (the tools
+    read one copy of a file). The app files each invoice by its vendor, so
+    python -m dataset.load --folders makes these before a live run.
     """
     found = await client.call_tool("find_folders", {"kind": "custom"})
     ids = {
         f["name"]: f["folder_id"]
         for f in (found.structured_content or {}).get("result", {}).get("folders", [])
     }
-    missing = sorted(set(folder_names().values()) - set(ids))
-    if missing:
+    problems = []
+    for name, files in sorted(folder_files().items()):
+        if name not in ids:
+            problems.append(f"{name} (no such folder)")
+            continue
+        listed = await client.call_tool("list_documents", {"folder_id": ids[name]})
+        documents = (listed.structured_content or {}).get("result", {})
+        held = [
+            d["original_name"]
+            for d in documents.get("documents", [])
+            if not d.get("duplicate_of")
+        ]
+        wrong = [f"lacks {f}" for f in sorted(files - set(held))]
+        wrong += [f"also holds {f}" for f in sorted(set(held) - files)]
+        wrong += [f"holds {f} twice" for f in sorted(files) if held.count(f) > 1]
+        if wrong:
+            problems.append(f"{name} ({', '.join(wrong)})")
+    if problems:
         raise MissingFolders(
-            "make a custom folder for each of the dataset's folders, holding "
-            "its invoices, before a live run: " + ", ".join(missing)
+            "the dataset's folders must each be a custom folder holding its "
+            "invoices and nothing else; python -m dataset.load --folders --yes "
+            "makes them from the invoices in the app: " + "; ".join(problems)
         )
     return ids
 

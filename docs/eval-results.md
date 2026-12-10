@@ -44,7 +44,7 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 
 Two more measurements need a live run, and neither has an eval command yet: the embedding model's routing on documents outside the set its margin was chosen on, and the chat over several patients and vendors, whose answer check is measured without a model (`evals.chat_faultcheck --scope mixed`).
 
-The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
 
 ## Headlines (2026-11-22)
 

@@ -9,12 +9,20 @@ scripts/src:
     python -m dataset.load            # show what would be uploaded
     python -m dataset.load --yes      # upload both datasets
     python -m dataset.load --pack finance [--yes]   # one dataset only
+    python -m dataset.load --folders [--yes]        # the invoice folders
 
 Uploading starts processing on the AI service at once, so --yes means
 model runs (minutes per page on a CPU, or none with offline replies:
 INTELLIDOCS_OFFLINE_REPLIES=1, docs/setup.md) and writes to whatever
 database the backend uses. A second load uploads every file again, each
-kept as a copy of the first. See
+kept as a copy of the first.
+
+--folders uploads nothing: from the invoices already in the app it makes
+the invoice dataset's folders as custom folders, each holding its
+invoices, which the MCP client eval reads (evals/finance_mcp_eval.py).
+Without --yes it reads the app's lists and says what it would do. It stops
+before writing anything unless every invoice is there exactly once, exact
+copies aside; run twice, it changes nothing more. See
 docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 
 The reviewer account comes from `intellidocsctl seed-dev` (backend/cmd/intellidocsctl),
@@ -139,12 +147,147 @@ def load(
     return created
 
 
+class FoldersRefused(RuntimeError):
+    """The app doesn't hold what the invoice folders need; nothing written."""
+
+
+@dataclass
+class FolderPlan:
+    name: str
+    folder_id: str | None  # None: to be made
+    documents: list[str]  # the backend's ids of its invoices, in order
+
+
+def _get(client: httpx.Client, headers: dict, path: str, **params):
+    response = client.get(path, headers=headers, params=params)
+    response.raise_for_status()
+    return response.json()
+
+
+def _post(client: httpx.Client, headers: dict, path: str, body: dict) -> dict:
+    response = client.post(path, headers=headers, json=body)
+    response.raise_for_status()
+    return response.json()
+
+
+def live_documents(client: httpx.Client, headers: dict) -> list[dict]:
+    """The organisation's live documents, every page of the list."""
+    out, cursor = [], {}
+    while True:
+        page = _get(client, headers, "/documents", **cursor)
+        out += page["documents"]
+        if page.get("next_before") is None:
+            return out
+        cursor = {"before": page["next_before"], "before_id": page["next_before_id"]}
+
+
+def plan_folders(
+    client: httpx.Client, headers: dict, dataset_dir: Path | None = None
+) -> list[FolderPlan]:
+    """Each folder of the invoice manifest, with the app's own ids. Reads only."""
+    folders, uploads = invoice_plan(dataset_dir or invoice_dataset.DATASET_DIR)
+    by_name: dict[str, list[str]] = {}
+    for d in live_documents(client, headers):
+        if not d.get("duplicate_of"):  # an exact copy of an earlier upload
+            by_name.setdefault(d["original_name"], []).append(d["document_id"])
+    found = {u.document: by_name.get(u.file.name, []) for u in uploads}
+    problems = []
+    for words, ids in (
+        ("not in the app", [i for i, f in found.items() if not f]),
+        ("there more than once", [i for i, f in found.items() if len(f) > 1]),
+    ):
+        if ids:
+            problems.append(f"{words}: {', '.join(ids)}")
+    existing: dict[str, list[str]] = {}
+    for f in _get(client, headers, "/folders", kind="custom"):
+        existing.setdefault(f["name"], []).append(f["id"])
+    for f in folders.values():
+        if len(existing.get(f["name"], [])) > 1:
+            problems.append(f'more than one custom folder named "{f["name"]}"')
+    if problems:
+        raise FoldersRefused("; ".join(problems))
+    return [
+        FolderPlan(
+            f["name"],
+            next(iter(existing.get(f["name"], [])), None),
+            [found[u.document][0] for u in uploads if u.patient == key],
+        )
+        for key, f in folders.items()
+    ]
+
+
+def make_folders(
+    client: httpx.Client,
+    password: str,
+    write: bool,
+    dataset_dir: Path | None = None,
+) -> list[str]:
+    """Make the invoice folders, or only say how (write=False); one line each."""
+    session = log_in(client, REVIEWER_EMAIL, password)
+    headers = {**CSRF_HEADERS, "Cookie": f"{SESSION_COOKIE}={session}"}
+    lines = []
+    for p in plan_folders(client, headers, dataset_dir):
+        made = p.folder_id is None
+        n = len(p.documents)
+        if not write:
+            verb = "would make" if made else "would reuse"
+            lines.append(f'{verb} "{p.name}" and put its {n} invoices in it')
+            continue
+        folder_id = (
+            p.folder_id or _post(client, headers, "/folders", {"name": p.name})["id"]
+        )
+        added = _post(
+            client,
+            headers,
+            f"/folders/{folder_id}/documents",
+            {"document_ids": p.documents},
+        )["added"]
+        verb = "made" if made else "reused"
+        lines.append(f'{verb} "{p.name}": {added} of its {n} invoices added')
+    return lines
+
+
+def folders_main(base_url: str, yes: bool) -> None:
+    password = dev_password()
+    with httpx.Client(base_url=base_url, timeout=60) as client:
+        try:
+            lines = make_folders(client, password, write=yes)
+        except FoldersRefused as e:
+            sys.exit(
+                f"Nothing written. The invoices must each be in the app once "
+                f"(python -m dataset.load --pack finance --yes): {e}"
+            )
+    print("\n".join(lines))
+    if not yes:
+        print("\nNothing written; pass --yes to go ahead.")
+
+
+def dev_password() -> str:
+    password = os.environ.get("INTELLIDOCS_DEV_PASSWORD")
+    if not password:
+        sys.exit(
+            "INTELLIDOCS_DEV_PASSWORD is not set (the password intellidocsctl seed-dev used)"
+        )
+    return password
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base-url", default="http://localhost:8080")
-    parser.add_argument("--yes", action="store_true", help="really upload")
+    parser.add_argument("--yes", action="store_true", help="really write")
     parser.add_argument("--pack", choices=("all", "medical", "finance"), default="all")
+    parser.add_argument(
+        "--folders",
+        action="store_true",
+        help="upload nothing; make the invoice dataset's folders from the "
+        "invoices already in the app",
+    )
     args = parser.parse_args(argv)
+    if args.folders:
+        if args.pack == "medical":
+            parser.error("--folders is for the invoices: the medical set has none")
+        folders_main(args.base_url, args.yes)
+        return
 
     owners, uploads = uploads_of(args.pack)
     for upload in uploads:
@@ -156,11 +299,7 @@ def main(argv: list[str] | None = None) -> None:
             "and writes to the backend's database; pass --yes to go ahead."
         )
         return
-    password = os.environ.get("INTELLIDOCS_DEV_PASSWORD")
-    if not password:
-        sys.exit(
-            "INTELLIDOCS_DEV_PASSWORD is not set (the password intellidocsctl seed-dev used)"
-        )
+    password = dev_password()
     with httpx.Client(base_url=args.base_url, timeout=60) as client:
         for doc_id, backend_id in load(client, password, pack=args.pack).items():
             print(f"uploaded {doc_id} as {backend_id}")
