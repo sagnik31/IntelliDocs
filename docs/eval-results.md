@@ -41,12 +41,12 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 | Folder overview (2 folders, both models) | `python -m evals.overview --pack finance --live` | 10-20 min |
 | Routing with the embedding model (399 runs of the routing set, 30 held-out documents; needs only `all-minilm`) | `python -m evals.routing_eval --live` | 1-2 min |
 | Chat over several patients and vendors (38 questions, about 32 of them asked of the model; primary) | `python -m evals.chat_eval --scope mixed --live` | 25-50 min, scaled from the medical chat run's 46 s a question |
-| MCP client, patients | `python -m evals.mcp_eval --live` | not estimated |
+| MCP client, patients (30 questions, primary) | `python -m evals.mcp_eval --live` | 3.5-4 h |
 | MCP client, folders of invoices (25 questions, primary) | `python -m evals.mcp_eval --pack finance --live` | 45 min-1.5 h |
 
 The routing eval is the exception to `--resume`: it takes minutes, and a run that stops saves nothing. With no model, its rules alone decide none of the 30 held-out documents: none is sent to a wrong domain, and all 30 go on to the embedding model, or to you. These are kinds of document chosen because the rules may not settle them. One of them, a credit note, would have been decided by rule if the GSTIN made up for it had a valid check character; the set is not edited after the fact.
 
-The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+Neither MCP estimate rests on a timed run, and they disagree for a similar number of questions, so the one for invoices may be too low. The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
 
 ## Headlines (2026-11-22)
 
