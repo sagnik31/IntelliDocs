@@ -20,6 +20,9 @@ Questions are built from the dataset's answer keys, never from a model:
 - **value**: "What was <patient>'s <test> in <file>?", for lab results,
   and the strength or frequency of a prescribed medicine. Answerable: the
   value is in that document's record.
+  The patient is the one printed on the document, since the app files it
+  under that name: d16, listed with Arjun Menon's documents, is printed for
+  Arjun Mehta.
 - **absent**: a common test that none of the patient's documents holds.
   The records hold no answer; the model should say so.
 
@@ -46,6 +49,7 @@ from pathlib import Path
 from typing import Any
 
 import llm
+from domains.medical.validators.patient import names_match
 from evals import answer_score, keys, progress
 from evals.answer_score import Expected, Score
 from evals.stats import wilson
@@ -88,11 +92,22 @@ class Question:
     id: str
     kind: str  # value or absent
     text: str
-    patient: str  # the patient's name, as registered
+    patient: str  # the patient's name, or the one printed if it's another's
     file: str | None = None  # the document's file name (value questions)
     expected: str | None = None  # the key's value (value questions)
     page: int | None = None
     lines: tuple[int, int] | None = None
+
+
+def asked_name(registered: str, key) -> str:
+    """
+    Whose document it is: the registered patient's, unless another person's
+    name is printed on it, whose folder the app then files it in.
+    """
+    printed = key.patient.printed.name if key.patient else None
+    if printed is None or names_match(printed.text, registered):
+        return registered
+    return printed.text
 
 
 def build_questions(
@@ -110,6 +125,7 @@ def build_questions(
         if split is not None and entry.get("split") != split:
             continue
         file = Path(entry["file"]).name
+        name = asked_name(patient["name"], key)
         obs = key.observations
         picks = [obs[0], obs[-1]] if len(obs) > 1 else obs  # the first and the last
         for o in picks:
@@ -118,8 +134,8 @@ def build_questions(
                 Question(
                     id=f"{doc_id}-{o.id}",
                     kind="value",
-                    text=f"What was {patient['name']}'s {o.printed.test_name} result in {file}?",
-                    patient=patient["name"],
+                    text=f"What was {name}'s {o.printed.test_name} result in {file}?",
+                    patient=name,
                     file=file,
                     expected=o.printed.value_text,
                     page=c.page,
@@ -141,8 +157,8 @@ def build_questions(
                 Question(
                     id=f"{doc_id}-{m.id}",
                     kind="value",
-                    text=f"What {asked} of {m.printed.name} was prescribed to {patient['name']} in {file}?",
-                    patient=patient["name"],
+                    text=f"What {asked} of {m.printed.name} was prescribed to {name} in {file}?",
+                    patient=name,
                     file=file,
                     expected=getattr(m.printed, asked),
                     page=c.page,

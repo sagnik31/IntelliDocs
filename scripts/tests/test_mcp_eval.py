@@ -61,6 +61,22 @@ def test_questions_come_from_the_keys_in_a_fixed_order():
             assert q.patient in q.text and q.file in q.text
 
 
+def test_a_question_names_the_person_the_document_is_printed_for():
+    from evals import keys
+
+    registered = {p["key"]: p["name"] for p in keys.manifest()["patients"]}
+    documents = keys.documents()
+    values = [q for q in mcp_eval.build_questions(None) if q.kind == "value"]
+    others = {}
+    for q in values:
+        doc_id = q.id.split("-")[0]
+        if q.patient != registered[documents[doc_id]["patient"]]:
+            others.setdefault(doc_id, set()).add(q.patient)
+    # d16 is the dataset's one report printed for someone else; a title before
+    # the patient's own name ("Mr. Arjun Menon") changes nothing.
+    assert others == {"d16": {"Arjun Mehta"}}
+
+
 def test_an_absent_question_asks_for_a_test_none_of_the_patients_documents_holds():
     from evals import keys
 
