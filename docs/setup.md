@@ -14,7 +14,7 @@ This page is for running IntelliDocs from a checkout. To use it on one Windows c
 | [Node.js](https://nodejs.org/) | 22+ | includes npm |
 | [Python](https://www.python.org/downloads/) | 3.10+ | |
 | [PostgreSQL](https://www.postgresql.org/download/) | 17+ | the examples assume user `postgres`, password `postgres` |
-| [Ollama](https://ollama.com/download) | 0.30.9+ | the two models need about 8 GB of disk; they run on a CPU, but a GPU is much faster |
+| [Ollama](https://ollama.com/download) | 0.30.9+ | the three models need about 8 GB of disk; they run on a CPU, but a GPU is much faster |
 
 ### 1. Clone the repository
 
@@ -130,7 +130,7 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 2. **Folders** lists a folder for each person or vendor the app has filed documents for, and the folders you made yourself. You don't need one before uploading: the app files each document by the name printed on it.
 3. Choose **Upload** at the top of any page and drop a lab report, prescription or invoice (PDF, JPG or PNG), optionally "for" a patient folder. Processing starts straight away: the app works out the document's kind (medical, finance or other) and files it into a folder by the name printed on it. **Documents** shows its status and updates itself; a domain the app wasn't sure of waits under **Needs you** to be confirmed or chosen. On a CPU each page takes a few minutes.
 4. Open the document once it shows **Passed every check, not read by a person** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and waits for a reviewer to review them and sign it off. One that passed every check is done; read it against the upload before relying on it. **Processing details** and **Full trace** below show how it was produced.
-5. Open a folder's **Summary** and choose **Generate summary** to combine every processed document in it.
+5. Open a folder's **Summary** and choose **Build summary** to combine every processed document in it.
 6. To load the synthetic datasets (the medical documents, then the invoices), run `python -m dataset.load --yes` from `scripts/src` (with `INTELLIDOCS_DEV_PASSWORD` set and the three services running; `--pack medical` or `--pack finance` for one); without `--yes` it only lists what it would upload. It uploads every file to the organisation into no folder, so the app files each one itself. Uploading starts model runs, live unless the AI service runs with offline replies (below).
 7. On a folder (its **Ask** tab) or a document page (its **Ask** tab), ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
 
@@ -197,14 +197,14 @@ A cloud model gets only documents known to be synthetic. The evals mark their ow
 
 ## Database roles
 
-The development setup connects as `postgres`, a superuser. Anywhere else, give the AI service its own role, `intellidocs_ai`, with only the privileges it uses ([`db/ai_service_role.sql`](../db/ai_service_role.sql)). It can read documents and write their transcription, read and write processing state (insights, jobs, records, pipeline runs and steps, model calls) and its checkpoints, and read the patient details the checks and the summary need (and the names of the other patients of the same organisation, for the chat's other-patient rule), plus the uploader's name. It cannot read emails, password hashes, sessions or setup links, delete or truncate rows, or create, alter or drop tables in `public`. Create it once per database, as a superuser, after loading the schema, then give it a password:
+The development setup connects as `postgres`, a superuser. Anywhere else, give the AI service its own role, `intellidocs_ai`, with only the privileges it uses ([`db/ai_service_role.sql`](../db/ai_service_role.sql)). It can read documents and write their transcription, read and write processing state (insights, jobs, records, pipeline runs and steps, model calls) and its checkpoints, file documents into folders and record each decision, read the folders' names and details the checks, the summaries and the chat need, and add its own trace spans and audit rows, plus read the uploader's name. It cannot read emails, password hashes, sessions or setup links, delete or truncate rows, or create, alter or drop tables in `public`. Create it once per database, as a superuser, after loading the schema, then give it a password:
 
 ```bash
 psql -U postgres -d intellidocs -f db/ai_service_role.sql
 psql -U postgres -d intellidocs -c "\password intellidocs_ai"
 ```
 
-Then start the AI service with `DATABASE_URL="postgres://intellidocs_ai:<password>@localhost:5432/intellidocs?sslmode=disable"`. The script is safe to run again, and `python -m reset_db` runs it after a reset when the role exists, since dropping the tables drops their grants. `scripts/tests/test_ai_service_role.py` runs a document job and a patient summary as the role and checks what it is refused.
+Then start the AI service with `DATABASE_URL="postgres://intellidocs_ai:<password>@localhost:5432/intellidocs?sslmode=disable"`. The script is safe to run again, and `python -m reset_db` runs it after a reset when the role exists, since dropping the tables drops their grants. `scripts/tests/test_ai_service_role.py` runs a document job and a folder summary as the role and checks what it is refused.
 
 The Go API has its own role, `intellidocs_api` ([`db/api_role.sql`](../db/api_role.sql)), created and given a password the same way:
 
@@ -213,4 +213,4 @@ psql -U postgres -d intellidocs -f db/api_role.sql
 psql -U postgres -d intellidocs -c "\password intellidocs_api"
 ```
 
-It reads and writes accounts, sessions, links, patients and documents, adds and reads audit rows, and reads the AI service's results. It can't delete a patient, a document or an account (deleting a document in the app is an update), change or delete an audit row, change an organisation, read the jobs, prompts or pipeline tables, or create, alter or drop a table. `reset_db` grants it again after a reset when it exists, and `backend/internal/db/role_test.go` runs every query the API makes as the role and checks what it is refused. The admin tools (`reset_db`, `intellidocsctl`) connect as the schema's owner.
+It reads and writes accounts, sessions, links, folders and documents, adds and reads audit rows, writes, reads and expires trace spans, and reads the AI service's results. It can't delete a document or an account (deleting a document in the app is an update), change or delete an audit row, change an organisation, read the jobs, prompts or pipeline tables themselves (views give it the runs, steps, metrics and spans), or create, alter or drop a table. `reset_db` grants it again after a reset when it exists, and `backend/internal/db/role_test.go` runs every query the API makes as the role and checks what it is refused. The admin tools (`reset_db`, `intellidocsctl`) connect as the schema's owner.

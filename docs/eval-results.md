@@ -6,6 +6,8 @@ This page gives the headline numbers and what they show. Each run's full report 
 
 The code has changed since these runs ([ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)): two more checks (validators 11 and 12), an overview check for allergies and the latest prescription, no fallback model for the overview, and no auto-verification, so a document that passes every check now ends `checks_passed` (since 2026-11-30 done without a sign-off, labelled as read by no person; [ADR 0011](adr/0011-clinician-review.md)). The end-to-end and injection evals have been measured again under those changes, in [Under the current code](#under-the-current-code). The vision, reasoning, overview and tool-probe numbers are still from before them.
 
+The re-architecture into IntelliDocs (2026-12-09 and 2026-12-10: routing, filing, folders) changed none of these numbers. The medical evals were not run again, because their recordings still replay to the same requests, replies and scores, with every recorded document routed to the medical pack by rule ([ADR 0019](adr/0019-intellidocs-routing-filing-and-folders.md)).
+
 The chat ([ADR 0017](adr/0017-questions-on-a-patients-records.md)) first ran live on 2026-12-05 (`qwen3.5:4b`, 67 questions): no wrong value shown, no injection followed, 6/6 abstentions on tests the documents don't hold, advice refused 5/6 (the sixth abstained), values 14/14 on the patient page and 14/14 on a document's page, trends 0/4 for stating no direction, so it stayed Experimental. After the fixes that followed, a second full live run the same day met all four targets: no wrong value, advice refused 6/6, no injection followed, absent tests abstained 6/6; values 14/14 and 13/14, other documents 6/6, trends 4/4. The label was removed; the details are in ADR 0017's status. Its answer check is also measured with no model by `evals.chat_faultcheck` ([Development](development.md#evals)).
 
 Every count comes with a 95% Wilson interval in its report. With 25 documents, or 6 patients, most intervals are wide, so a gap of a few points between the models is not a difference.
@@ -28,7 +30,7 @@ The MCP client eval was not run. It needs the API, the AI service and the datase
 
 ## Pending live runs
 
-These evals are built and tested with a fake model, and their replays pass in CI with nothing recorded, but no model has run them yet. They are deferred to a later session; until they run, how well a model reads an invoice, answers about a folder or serves an MCP client is unknown ([Limitations](limitations.md)). Each is resumable with `--resume`, and nothing should be committed while one runs, since a run's fingerprint includes the code. The times are estimates for this laptop's CPU, from the medical suite's per-document times; invoices are one page, so the ranges are wide.
+These evals are built and tested with a fake model, and the replays CI runs pass with nothing recorded, but no model has run them yet. They are deferred to a later session; until they run, how well a model reads an invoice, answers about a folder or serves an MCP client is unknown ([Limitations](limitations.md)). Each is resumable with `--resume`, and nothing should be committed while one runs, since a run's fingerprint includes the code. The times are estimates for this laptop's CPU, from the medical suite's per-document times; invoices are one page, so the ranges are wide.
 
 | Eval | Command (from `scripts/src`) | Estimate |
 |---|---|---|
@@ -39,6 +41,8 @@ These evals are built and tested with a fake model, and their replays pass in CI
 | Folder overview (2 folders, both models) | `python -m evals.overview --pack finance --live` | 10-20 min |
 | MCP client, patients | `python -m evals.mcp_eval --live` | not estimated |
 | MCP client, folders of invoices (25 questions, primary) | `python -m evals.mcp_eval --pack finance --live` | 45 min-1.5 h |
+
+Two more measurements need a live run, and neither has an eval command yet: the embedding model's routing on documents outside the set its margin was chosen on, and the chat over several patients and vendors, whose answer check is measured without a model (`evals.chat_faultcheck --scope mixed`).
 
 The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
 

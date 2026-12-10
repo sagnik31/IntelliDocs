@@ -11,9 +11,9 @@ It is the same research demo as the server build, **not a medical device**: a do
 | Windows | 10 or 11, 64-bit. No administrator rights needed |
 | Memory | 16 GB recommended; the models run on the CPU unless Ollama finds a GPU |
 | Disk | about 1 GB for the program, 2 GB free for the data at first run, and about 8 GB for the three models (in Ollama's own folder; the router model is 45 MB of it) |
-| [Ollama](https://ollama.com/download) | 0.30.9+, installed for your Windows account. IntelliDocs uses `qwen3.5:4b` and `gemma4:e2b` through it |
+| [Ollama](https://ollama.com/download) | 0.30.9+, installed for your Windows account. IntelliDocs uses `qwen3.5:4b`, `gemma4:e2b` and `all-minilm` through it |
 
-Ollama is not bundled: it is your own install, with your own settings and model folder. IntelliDocs starts it if it is installed but not running, and uses `OLLAMA_HOST` when you have set it, but only when it names this computer. An Ollama elsewhere is refused, so a document never leaves the machine ([ADR 0005](adr/0005-local-models-with-fallback.md)). The launcher never reads IntelliDocs's other settings from the environment: whatever `INTELLIDOCS_*` variables are set, the desktop app always runs its models (the two that read documents, and `all-minilm`, which routes the ones the rules can't place) on local Ollama.
+Ollama is not bundled: it is your own install, with your own settings and model folder. IntelliDocs starts it if it is installed but not running, and uses `OLLAMA_HOST` when you have set it, but only when it names this computer. An Ollama elsewhere is refused, so no document is sent to another machine to be read ([ADR 0005](adr/0005-local-models-with-fallback.md)). The launcher never reads IntelliDocs's other settings from the environment: whatever `INTELLIDOCS_*` variables are set, the desktop app always runs its models (the two that read documents, and `all-minilm`, which routes the ones the rules can't place) on local Ollama.
 
 ## Install
 
@@ -34,8 +34,8 @@ A silent install is `IntelliDocs-Setup-<version>.exe /VERYSILENT /CURRENTUSER`.
 
 Start **IntelliDocs** from the Start menu. The first start takes a minute or two: it creates the database, sets it up, and makes your account. If that first start is cut short after the account was made, the next start finishes setting it up. Then it checks Ollama:
 
-- **Every model there:** the app opens in its own window, signed in.
-- **A model missing:** the status page opens with a **Download** button for each. IntelliDocs downloads a model only when you click it, through your Ollama, and shows the progress.
+- **All three models there:** the app opens in its own window, signed in.
+- **A model missing:** the status page opens with a **Download** button for each. IntelliDocs downloads a model only when you click it, through your Ollama, and shows the progress. `all-minilm`, the small router model, only places documents the rules can't.
 - **Ollama not installed, or not answering:** the status page says so and what to do; **Check again** retries.
 
 The app has a window of its own: Microsoft Edge WebView2, the engine Windows 10 and 11 carry, with its own browser profile in the data folder (`webview\`), so your session lives there and in no browser that other sites or extensions share. The status page (model downloads, fixes) shows in the same window. Links within the app stay in it; any other link opens in your default browser. If the WebView2 runtime is missing (only on an older Windows 10), setup installs it for your account with Microsoft's own installer, which needs the internet; if that fails, IntelliDocs opens in your default browser instead, as the first release did.
@@ -50,7 +50,7 @@ When something fails (a port taken, a damaged data folder, an upgrade that can't
 
 ## Your data
 
-Everything is in `%LOCALAPPDATA%\IntelliDocs`, and nothing in it is sent anywhere:
+Everything is in `%LOCALAPPDATA%\IntelliDocs`, and the app sends none of it anywhere. The few times it goes online, and what for, are under [What goes online](data-and-threats.md#what-goes-online):
 
 | | |
 |---|---|
@@ -59,7 +59,7 @@ Everything is in `%LOCALAPPDATA%\IntelliDocs`, and nothing in it is sent anywher
 | `backups\` | your backups (`manual-<time>\`, each a database dump, a copy of `uploads\` and a `backup.json`), and the database dumps taken before each upgrade |
 | `updates\` | an update's installer while it is checked and installed; emptied at the next start |
 | `webview\` | the app window's browser profile: its cookies (your session) and cache |
-| `logs\` | the launcher's, the database's and each service's logs. They hold ids, counts and field names, never a document's values or a patient's name ([ADR 0008](adr/0008-patient-data-protection.md)) |
+| `logs\` | the launcher's, the database's and each service's logs, spans and metrics. They hold ids, counts and field names, never a document's values or a patient's name ([ADR 0008](adr/0008-patient-data-protection.md)) |
 | `secrets.json` | the generated database passwords and the token between the services. Like the rest of your profile, only your Windows account (and an administrator) can read it. Keep it with `pgdata\` |
 | `state.json` | the ports and the last version that ran |
 
@@ -69,7 +69,7 @@ Nothing is encrypted at rest beyond what Windows does for your profile; use BitL
 
 ## Upgrades and backups
 
-**From the app:** **Settings › Check for updates** (or **Check for updates** on the status page) asks GitHub for the latest published release. IntelliDocs contacts GitHub at no other time. When a newer release is out, the status page offers **Install IntelliDocs <version>**, with a link to what's new. Installing it:
+**From the app:** **Settings › Check for updates** (or **Check for updates** on the status page) asks GitHub for the latest published release. The app contacts GitHub at no other time. When a newer release is out, the status page offers **Install IntelliDocs <version>**, with a link to what's new. Installing it:
 
 1. downloads `SHA256SUMS`, `SHA256SUMS.sig` and the installer into the data folder's `updates\`. A download that sends nothing for a minute, or takes more than 30 minutes in all, is given up and its partial file deleted, so a stalled connection never holds up a backup or restore,
 2. checks the signature with the project's public key, which IntelliDocs carries, and then checks the installer against the signed checksum. Anything that fails a check is deleted and never run.
@@ -111,7 +111,7 @@ The desktop app has every [limitation](limitations.md) of IntelliDocs, and these
 - **A restore replaces everything.** It can't merge a backup with what is there; the backup it makes first is the way back. Backups and exports aren't encrypted, and the app never deletes a backup: delete old backup folders yourself.
 - **Notifications need the installed app.** Windows shows them only for the Start menu shortcut's app id, so a development run logs them instead; a click opens the page through the `intellidocs:` link the installer registers.
 - **The models are yours, so they may differ from the evaluated ones.** Ollama can update a model under the same name. The Settings page compares each model's digest with the one the evals measured, and says which differ.
-- **Slow on a CPU.** A document takes minutes without a GPU. A question to **Ask about the records** waits for the model too, and goes before the next document's model call ([ADR 0017](adr/0017-questions-on-a-patients-records.md)).
+- **Slow on a CPU.** A document takes minutes without a GPU. A question waits for the model too, and goes before the next document's model call ([ADR 0017](adr/0017-questions-on-a-patients-records.md)).
 - **The chat has been measured on synthetic records only.** It answers only from the records, with a citation for every value, and met its eval's targets on 67 questions about synthetic patients ([Limitations](limitations.md)).
 
 ## Building the installer

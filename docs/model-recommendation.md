@@ -8,6 +8,8 @@ All of recommendations 1 to 6 are built; ADR 0013's status names each commit. Th
 
 **The chat (2026-12-04).** Questions about a patient's records ([ADR 0017](adr/0017-questions-on-a-patients-records.md)) use `qwen3.5:4b` with no fallback, for the same reason as the overview: what it writes is read as it is. Two full live runs of `evals.chat_eval` on 2026-12-05 measured `qwen3.5:4b` only; the second met all of the chat's targets, and neither gave a reason for a fallback, so `gemma4:e2b` is not used for the chat.
 
+**The router model (2026-12-09).** A third model, the embedding model `all-minilm`, was added after these recommendations and isn't part of them. It only helps choose a document's domain when the rules can't; it never reads or parses a value. It was chosen on the routing set over `nomic-embed-text`, which decided the same number of documents at six times the size ([ADR 0019](adr/0019-intellidocs-routing-filing-and-folders.md)).
+
 These are recommendations, not measurements. Each one names the numbers it rests on, and most of those numbers come from 25 documents or 6 patients.
 
 ## In short

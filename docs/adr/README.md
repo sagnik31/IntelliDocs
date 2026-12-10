@@ -24,7 +24,7 @@ Why IntelliDocs is built the way it is: the decisions the rest of the design fol
 | [0018](0018-domain-packs.md) | One agentic core with domain packs: medicine is one pack, finance the second | Accepted, 2026-12-05, delegated by the owner; to be reviewed; built 2026-12-05, not yet run live; the invoice pack renamed finance 2026-12-07; invoice review built 2026-12-07; superseded in part by 0019 |
 | [0019](0019-intellidocs-routing-filing-and-folders.md) | IntelliDocs: documents routed by rules, filed into folders by name, and asked about by folder | Accepted, 2026-12-09, by the owner; built 2026-12-10, not yet run live |
 
-Where patient data lives and the threats considered are on the [data-flow page](../data-and-threats.md).
+Where document data lives, what goes online and the threats considered are on the [data-flow page](../data-and-threats.md).
 
 ## How these records are kept
 

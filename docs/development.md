@@ -1,6 +1,6 @@
 # Development
 
-The layout of the repository, the checks and tests, the synthetic dataset and the evals.
+The layout of the repository, the frontend's design, changing the schema, the checks and tests, the synthetic datasets and the evals.
 
 ## Project structure
 
@@ -15,8 +15,11 @@ backend/
   internal/httpapi/      handlers, sessions, CORS and CSRF checks, forwarding to the AI service
   internal/db/           PostgreSQL data access (pgx)
   internal/migrate/      the schema migration runner behind `intellidocsctl migrate`
+  internal/trace/        spans and metrics: the request middleware, the export queue, and its database, file and OTLP sinks
 db/schema.sql            the whole current database schema (see Changing the schema)
 db/migrations/           numbered, forward-only migrations that upgrade an installed database
+db/upgrade-fixtures/     synthetic data at a released migration, which later migrations must keep
+db/trace-ids.json        row ids and the span and trace ids both the SQL and the Python must derive from them
 db/ai_service_role.sql   the AI service's least-privilege role (see Database roles)
 db/api_role.sql          the Go API's least-privilege role
 docs/adr/                architecture decision records: why the system is built this way
@@ -28,7 +31,7 @@ frontend/
   src/components/        shared components (sandboxed HTML viewer, record view and source page, processing and trace panels, sessions list, idle warning)
   src/record/            what the record view, processing and trace panels show: values, derived values, citations, steps (with tests)
   src/auth/              the logged-in account (AuthProvider), permissions, the route guard, and the login links (with tests)
-  src/pages/             login, set password, account, staff, audit log, pipeline runs, patients, patient, documents list, document, patient summary
+  src/pages/             login, set password, documents, document, folders, folder (documents, summary, questions), spend, pipeline runs, traces, metrics, audit log, staff, account, settings (desktop)
 scripts/
   src/insights_service.py    FastAPI service; starts the document worker
   src/document_jobs.py       the document job queue: claims, leases, the worker
@@ -38,12 +41,13 @@ scripts/
     record/                  the structured record of a medical document and the schemas the model fills in
     derive/                  values computed from the printed text: numbers, ranges, flags, unit table, dose schedules, dates
     validators/              deterministic checks of a record against its transcription and PDF text
+    routing.py, filing.py    the pack's routing rules, and the name it files a document by
     views/                   HTML built by code from records: the document page and the patient summary
     summary/                 the patient summary: facts from the records, the overview and its check
     chat/                    questions about a patient's records: the scope, the tools, chips, trend lines, and the advice and other-patient rules
-  src/domains/finance/      the finance pack (docs/finance.md): pack.py, its record, derived values, checks, signals, page and schemas
-  src/pipeline/              the document graph: nodes, routing, the one table of low-confidence signals, the parse parts every pack shares, checkpoints, step replay; the nodes ask the case's pack for everything domain-specific
-  src/chat/                  questions about a case's records, the same for every pack: the tool loop, the answer check, the store, what a pack's chat provides (kit.py) and its tools share (calls.py)
+  src/domains/finance/      the finance pack (docs/finance.md): pack.py, its record, derived values, checks, signals, routing rules, filing name, page, folder summary, spend view, chat tools and schemas
+  src/pipeline/              the document graph: nodes and the edges between them (routing.py), choosing the domain (route.py), filing (filing.py), the checks across documents (recheck.py), the one table of low-confidence signals, the parse parts every pack shares, checkpoints, step replay; the nodes ask the document's pack for everything domain-specific
+  src/chat/                  questions over a folder or picked documents, the same for every pack: the scope (scope.py), the tool loop, the answer check, the chat over several patients and vendors (mixed.py), the store, what a pack's chat provides (kit.py) and its tools share (calls.py)
   src/tools/                 read-only tools over one document (lines, search, text layer, record items), typed and citing where each answer is from
   src/intellidocs_mcp/            the stdio MCP server over those tools, reading through the Go API
   src/model_health.py        the circuit breaker per model
@@ -51,12 +55,14 @@ scripts/
   src/providers.py           where each model runs: Ollama or an OpenAI-compatible server
   src/record/                the core's record parts every pack uses: verbatim text, citations, provenance, page transcriptions, finding severities, the JSON schema export
   src/views/                 the HTML helpers every pack's pages share: escaping, numbers, the page wrapper and stylesheet
-  src/observability/         pipeline runs and steps in the database, run versions, provenance checks, JSON logs
+  src/observability/         pipeline runs and steps in the database, the decision trail, run versions, provenance checks, data classes, JSON logs, the span and metrics export
+  src/replays.py             replays asked for on the trace screen, run in the worker's turn
   src/reset_db.py            resets the development database and uploads
   schemas/                   those schemas exported as JSON (regenerate: `python -m record.schemas` in src/)
   src/dataset/               synthetic dataset generator and loader; invoices.py generates the invoice dataset
   src/evals/                 eval runner (by stage: vision, reasoning, e2e), scoring against the answer keys, fault check, injection eval, overview eval and its judge, model choice, the chat's eval, fault check and regression cases, reports
   src/demo/                  `python -m demo`: two documents through the real graph from recorded replies
+  routing/                   the labelled examples the embedding model compares a document with, by domain
   evals/dataset/             the generated dataset: fictional documents, answer keys, transcriptions
   evals/injection/           attacked copies of six dataset documents, the injection eval's own split
   evals/faultcheck_baseline.json   the fault check's committed detection counts (its gate)
@@ -114,7 +120,7 @@ Rules:
 
 `TestTheSchemaFileAndTheMigrationsBuildTheSameDatabase` (`backend/internal/migrate`) loads `schema.sql` into one throwaway database, applies every migration to another, and compares their catalogs: tables, columns, types, defaults, constraints, indexes, triggers, functions, views and grants. A change to one without the other fails it, and its message lists the difference. The runner's own table, `intellidocs_meta.schema_migrations`, is left out of the comparison and out of the AI service's hash of the table structure.
 
-The catalog test checks the schema but not data. Data is checked with the **upgrade fixtures** in `db/upgrade-fixtures/`. `0001_baseline.sql` holds synthetic data for a database at migration 0001: an owner; folders of every kind (two patients' and a vendor's, a custom folder, both system folders, one deleted folder); documents in every state and domain (one deleted, one not started with no domain yet); runs, the invoice's route and filing decisions, a record, a review, an audit sample, jobs, a folder summary, a conversation about a folder and one about picked documents, and an audit row. `0001_baseline.json` beside it lists the folders the API lists, each with its count of live documents, and the live documents with their status. `TestTheUpgradeFixturesSurviveEveryLaterMigration` loads each fixture at its version, applies every later migration (none, while 0001 is the only one) and the role scripts, and compares. The release's self-test does the same through the real launcher and API (`intellidocs.exe --selftest --upgrade-from <fixture>`, [desktop](desktop.md#building-the-installer)). So a new migration that fails on existing rows, or loses them, fails in CI. A fixture needs no change when a migration is added. When a migration changes data in a way the expectations should show (a new status, a dropped row), update the `.json` in the same commit. A fixture for a later version is a new `NNNN_<name>.sql` and `.json` pair named after that migration. Fixtures hold synthetic data only.
+The catalog test checks the schema but not data. Data is checked with the **upgrade fixtures** in `db/upgrade-fixtures/`. `0001_baseline.sql` holds synthetic data for a database at migration 0001: an owner; folders of every kind (two patients' and a vendor's, a custom folder, both system folders, one deleted folder); documents in every state and domain (one deleted, one not started with no domain yet); runs, the invoice's route and filing decisions, a record, a review, an audit sample, jobs, a folder summary, a conversation about a folder and one about picked documents, and an audit row. `0001_baseline.json` beside it lists the folders the API lists, each with its count of live documents, and the live documents with their status. `TestTheUpgradeFixturesSurviveEveryLaterMigration` loads each fixture at its version, applies every later migration and the role scripts, and compares. The release's self-test does the same through the real launcher and API (`intellidocs.exe --selftest --upgrade-from <fixture>`, [desktop](desktop.md#building-the-installer)). So a new migration that fails on existing rows, or loses them, fails in CI. A fixture needs no change when a migration is added. When a migration changes data in a way the expectations should show (a new status, a dropped row), update the `.json` in the same commit. A fixture for a later version is a new `NNNN_<name>.sql` and `.json` pair named after that migration. Fixtures hold synthetic data only.
 
 To apply the migrations by hand (as a superuser, since the role scripts create roles):
 
@@ -144,13 +150,28 @@ Checks and tests for each part:
 (cd frontend && npm run lint && npm test && npm run build)
 ```
 
+The fault checks need no model and no database, and CI runs each of them (what they measure is under [Evals](#evals)):
+
+```bash
+cd scripts/src
+python -m evals.faultcheck
+python -m evals.faultcheck --pack finance
+python -m evals.chat_faultcheck
+python -m evals.chat_faultcheck --pack finance
+python -m evals.chat_faultcheck --scope mixed
+python -m evals.overview_faultcheck --pack finance
+python -m evals.routing_faultcheck
+python -m evals.filing_faultcheck
+python -m evals.crosscheck_faultcheck
+```
+
 The tests never call a model: model calls are replaced with fakes, so Ollama need not be running. The database tests create a throwaway database (`intellidocs_test_go` for Go, `intellidocs_test_py` for Python) from `db/schema.sql`, and drop it afterwards; your `intellidocs` database is not touched. The Go tests need `psql` on the `PATH`. Both connect as `postgres:postgres@localhost:5432` unless `INTELLIDOCS_TEST_ADMIN_URL` says otherwise. When Postgres can't be reached they are skipped; set `INTELLIDOCS_REQUIRE_DB=1` to make that a failure. `pytest -m "not db"` runs only the tests that need no database.
 
-**CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the same checks on GitHub Actions on each push to `main` and each pull request, with a Postgres service so the database tests run rather than skip, plus the fault check and `npm audit --omit=dev --audit-level=high`, which fails on a high or critical advisory in the frontend's runtime dependencies. A fourth job replays the evals (the main set and the injection set, and the finance pack's end-to-end, injection, repair, chat and overview evals, each of which says it has no recordings yet and passes until a live run makes them) from the recorded replies and compares the result with the last live run. It fails when a reply no longer matches its request, so a change to a prompt, or to the problems a repair is sent, needs a live run to re-record the replies (see [Limitations](limitations.md)). No job calls a model or holds a secret.
+**CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the same checks on GitHub Actions on each push to `main` and each pull request, with a Postgres service so the database tests run rather than skip, plus the fault checks and `npm audit --omit=dev --audit-level=high`, which fails on a high or critical advisory in the frontend's runtime dependencies. A fourth job replays the evals (the main set and the injection set, and the finance pack's end-to-end, injection, repair, chat and overview evals, each of which says it has no recordings yet and passes until a live run makes them) from the recorded replies and compares the result with the last live run. It fails when a reply no longer matches its request, so a change to a prompt, or to the problems a repair is sent, needs a live run to re-record the replies (see [Limitations](limitations.md)). No job calls a model or holds a secret.
 
 ### Synthetic dataset
 
-[`scripts/evals/dataset/`](../scripts/evals/dataset/README.md) holds 25 fictional documents (lab reports and prescriptions for 6 patients) with an answer key and expected transcription for each. Regenerate it with `python -m dataset.build` from `scripts/src`. `python -m dataset.load` shows what it would upload through the backend; `--yes` uploads it, which starts processing on the AI service. It logs in as the development clinician and uploads every document of the medical dataset, then of the invoice dataset ([Finance](finance.md#the-dataset)), to the organisation with no patient named (`POST /documents`), so the app routes and files each one itself; run `intellidocsctl seed-dev` first and set `INTELLIDOCS_DEV_PASSWORD`. `--pack medical` or `--pack finance` loads one. With the AI service started with `INTELLIDOCS_OFFLINE_REPLIES=1` ([Setup](setup.md#configuration)) no model runs: the medical documents are answered from their recorded replies and the invoices from their answer keys, so every screen can be walked with processed documents.
+[`scripts/evals/dataset/`](../scripts/evals/dataset/README.md) holds 25 fictional documents (lab reports and prescriptions for 6 patients) with an answer key and expected transcription for each. Regenerate it with `python -m dataset.build` from `scripts/src`. `python -m dataset.load` shows what it would upload through the backend; `--yes` uploads it, which starts processing on the AI service. It logs in as the development reviewer and uploads every document of the medical dataset, then of the invoice dataset ([Finance](finance.md#the-dataset)), to the organisation (`POST /documents`), for no folder, so the app routes and files each one itself; run `intellidocsctl seed-dev` first and set `INTELLIDOCS_DEV_PASSWORD`. `--pack medical` or `--pack finance` loads one. With the AI service started with `INTELLIDOCS_OFFLINE_REPLIES=1` ([Setup](setup.md#configuration)) no model runs: the medical documents are answered from their recorded replies and the invoices from their answer keys, so every screen can be walked with processed documents. Embedding calls are refused, so a document the rules can't place waits for you to choose, and most summary overviews and chat questions have no recorded reply. Walk a changed screen this way in both themes and at a wide and a narrow width before committing it.
 
 Each document in the manifest also says how it should end (`expected_end_state`, and the routing signals it is built to raise: an undated prescription, a report printed for another patient, an unsupported document type) and which split it belongs to. d02 and d09 are `dev`: every prompt check so far ran on them. d18-d24 are `held_out`: two further patients, printed in layouts the other documents don't use (results as lines rather than a table, patient details in a key-value table or several to a line, the range before the unit, flags as words or arrows, two columns, numbered medicine lines, the strength in its own column, a table continued on the next page, dates with the month in words). No prompt or check is changed because of them; they show whether the numbers hold on layouts the pipeline wasn't built on. The other 16 are `test`, and reports show the three apart. One of them, d25, is a 60-result check-up with 27 results on each of its first two pages, so each of those pages is parsed in two parts. Its fourth page is the laboratory's test menu in small print, built to run past a page call's output cap (about 5,200 tokens), so it is read again in halves. The held-out keys first showed three reading gaps: "Glycated Haemoglobin (HbA1c)" and "TSH (Ultrasensitive)" weren't recognised as HbA1c and TSH, and "Allergy: None known" wasn't read as no known allergies. They were closed as general rules, each with test cases of its own on other names and phrasings (a trailing qualifier in brackets is ignored when it names only a method or a blood specimen; more ways of printing "no known allergies"), and a test lists any remaining difference between the code and the held-out keys (none today).
 
