@@ -9,7 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// The trace screen: a document's pipeline runs in full for clinicians, and
+// The trace screen: a document's pipeline runs in full for reviewers, and
 // an organisation's runs without content for admins. Both read views
 // (document_trace_*, org_pipeline_*), never the pipeline tables.
 // See docs/adr/0006-durable-traceable-runs.md.

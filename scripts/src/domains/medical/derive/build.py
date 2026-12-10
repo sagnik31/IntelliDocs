@@ -221,7 +221,7 @@ def allergy(item_id: str, printed: PrintedAllergy) -> Allergy:
     """
     An allergy, and whether it says there are none. A statement with a
     named substance is never "no known allergies", even when its text
-    still reads "NKDA": a clinician who corrects the substance in review
+    still reads "NKDA": a reviewer who corrects the substance in review
     corrects what the statement says (the view derives it again).
     """
     return Allergy(

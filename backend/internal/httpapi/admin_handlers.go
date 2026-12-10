@@ -198,7 +198,7 @@ func (s *Server) handleCreateStaff(w http.ResponseWriter, r *http.Request) {
 // ----- PATCH /admin/users/{id} and POST /admin/users/{id}/reset-link -----
 
 func (s *Server) handleStaffByID(w http.ResponseWriter, r *http.Request) {
-	// The permission comes first, so a clinician learns nothing about
+	// The permission comes first, so a reviewer learns nothing about
 	// which ids exist.
 	if !s.permit(w, r, authz.StaffManage) {
 		return

@@ -1,14 +1,14 @@
 // src/record/review.js
 //
 // What the review screen needs from a record: the fields of each item a
-// clinician can correct, and what has been reviewed so far. Plain
+// reviewer can correct, and what has been reviewed so far. Plain
 // functions, so `npm test` checks them.
 //
 // A correction never replaces what was read: the record keeps the model's
 // reading in `printed` and each correction beside it, with who and when.
 // See docs/adr/0011-clinician-review.md.
 
-// The readings of each kind of item a clinician can correct, in the order
+// The readings of each kind of item a reviewer can correct, in the order
 // shown. Labels from fixed lists (a remark's kind, a condition's kind) and
 // citations are not readings, so they aren't here.
 const CORRECTABLE = {
@@ -62,7 +62,7 @@ function textOf(value) {
   return typeof value === "object" ? value.text ?? null : String(value);
 }
 
-// The fields of one clinical item a clinician can correct:
+// The fields of one clinical item a reviewer can correct:
 // [{ field, label, value }], value being what was read (null when the
 // model read nothing for a plain text field). A printed-text field that
 // was not read (a date nobody printed) can't be corrected and is left out.
@@ -87,7 +87,7 @@ const DOCUMENT_DATES = [
   ["prescription_date", "Prescription date"],
 ];
 
-// The dates a clinician may add to the document: [{ field, label, value }],
+// The dates a reviewer may add to the document: [{ field, label, value }],
 // value null. An undated document goes to review so that it can be dated
 // there (docs/adr/0003-printed-and-derived-values.md), so when no date was
 // read each date nobody printed is offered; a date added earlier stays
@@ -104,7 +104,7 @@ export function addableDates(document) {
 
 // Document-level signals a review must acknowledge by name: a plain
 // confirm doesn't clear them (docs/adr/0011-clinician-review.md). Each is
-// the statement the clinician ticks.
+// the statement the reviewer ticks.
 const ACKNOWLEDGED_BY_NAME = {
   "LC-13": "I have checked that this document belongs to this patient.",
   "LC-17": "I have checked the results table on the original: no result is missing from the list.",
@@ -134,7 +134,7 @@ export function headerTarget(key) {
 }
 
 // The corrections of an item (or the patient, or the document), oldest
-// first: [{ field, original, corrected, clinician, date, note }].
+// first: [{ field, original, corrected, reviewer, date, note }].
 export function correctionsOf(holder) {
   return (holder?.corrections || []).map((c) => ({
     field: c.field,
@@ -214,7 +214,7 @@ export function needsAttention(status) {
 // verified, "checks_passed" (every check passed; done, but read by no
 // person), "needs_review", or null for one with nothing to show yet. No
 // run ends verified until the models pass the safety gate, so only a
-// clinician makes a document "ready"
+// reviewer makes a document "ready"
 // (docs/adr/0013-model-choice-after-the-first-live-evals.md).
 export function pageStatus(status) {
   if (status === "verified") return "ready";
@@ -222,7 +222,7 @@ export function pageStatus(status) {
   return null;
 }
 
-// Whether a clinician can sign the document off: it passed every check, or
+// Whether a reviewer can sign the document off: it passed every check, or
 // every value flagged in it has been reviewed. Either way the values nothing
 // flagged are unread until then. Only a flagged document needs the
 // sign-off; for one that passed every check it is optional
@@ -240,7 +240,7 @@ export function statusAfterReview(result, status) {
   return pageStatus(result?.status) ?? status;
 }
 
-// How many values of the record a clinician has confirmed or corrected
+// How many values of the record a reviewer has confirmed or corrected
 // (the document's and the patient's details count once each).
 export function reviewedCount(record) {
   if (!record) return 0;

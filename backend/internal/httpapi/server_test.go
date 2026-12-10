@@ -105,7 +105,7 @@ func TestGetDocumentReturnsItWithoutServerSideFields(t *testing.T) {
 	}
 }
 
-// Every clinician of the organisation sees every patient's documents.
+// Every reviewer of the organisation sees every patient's documents.
 func TestAColleagueSeesTheDocument(t *testing.T) {
 	e := newTestEnv(t)
 	me, _ := e.login("me@hospital.test")
@@ -196,9 +196,9 @@ func TestDeleteIsSoftAndKeepsTheFile(t *testing.T) {
 	}
 }
 
-// Any clinician of the organisation deletes any of its documents, not
+// Any reviewer of the organisation deletes any of its documents, not
 // only the uploader (docs/adr/0010-staff-access-and-security.md).
-func TestAnyClinicianCanDeleteADocument(t *testing.T) {
+func TestAnyReviewerCanDeleteADocument(t *testing.T) {
 	e := newTestEnv(t)
 	me, _ := e.login("me@hospital.test")
 	colleagueID, colleague := e.login("colleague@hospital.test")

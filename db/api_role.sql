@@ -35,7 +35,7 @@
 --   document_owners    reads it: each document's organisation, domain and
 --                      app-made folder
 --   insights, document_records  reads them (the AI service writes them);
---                      stores a clinician's review: the reviewed record, the
+--                      stores a review: the reviewed record, the
 --                      page built from it and the verified status (a review
 --                      or a sign-off)
 --   record_reviews     adds review rows and reads them; never changes one
@@ -44,7 +44,7 @@
 --   document_processing_steps  reads it (the latest run's steps, with no
 --                      document content); none of the pipeline tables under it
 --   document_trace_runs, document_trace_steps, document_trace_prompts
---                      reads them: a document's runs in full, for clinicians
+--                      reads them: a document's runs in full, for reviewers
 --   org_pipeline_runs, org_pipeline_steps  reads them: the same runs with no
 --                      document content, for admins
 --   folder_summaries   reads them (the AI service writes them)

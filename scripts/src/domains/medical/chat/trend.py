@@ -9,7 +9,7 @@ the oldest cited value to the latest, beneath the model's text:
 A direction is a derived value, so the model never decides it
 (docs/adr/0003-printed-and-derived-values.md): it reads and cites the
 values, and code compares them. The values are the record's, at the lines
-the answer cites, as printed (and as corrected, when a clinician
+the answer cites, as printed (and as corrected, when a reviewer
 corrected one); a result only counts when what is printed is a plain
 number ("11.2", not "<5" or "12-14") and its document has a date. A test is one
 analyte across documents (or one printed name, when no analyte is known).

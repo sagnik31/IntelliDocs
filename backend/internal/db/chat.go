@@ -63,7 +63,7 @@ type ChatTurn struct {
 	StartedAt       *time.Time      `json:"-"`
 	EndedAt         *time.Time      `json:"ended_at"`
 	DeliveredAt     *time.Time      `json:"-"`
-	// Citations whose item a clinician corrected after the answer, or
+	// Citations whose item a reviewer corrected after the answer, or
 	// whose document was deleted since: the stored chip is checked
 	// against the record as it is now.
 	CorrectedSince []string `json:"corrected_since"`

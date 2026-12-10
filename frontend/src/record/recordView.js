@@ -5,14 +5,14 @@
 // Plain functions, no React, so `npm test` can check them with Node's test
 // runner.
 //
-// The page shows the record as clinicians reviewed it (reviewedRecordOf):
-// printed values are what the model read off the page, or a clinician's
+// The page shows the record as reviewers left it (reviewedRecordOf):
+// printed values are what the model read off the page, or a reviewer's
 // correction of one, and derived values were computed by code from them
 // and are always labelled as such. A corrected value's derived values are
 // computed again by the AI service; this module never computes one.
 // See docs/adr/0003-printed-and-derived-values.md. Every printed value has
 // a citation into the page transcriptions (docs/adr/0002-two-model-steps.md),
-// and the page shows those lines next to it so a clinician can check the
+// and the page shows those lines next to it so a reviewer can check the
 // reading against the source.
 
 // The record a document page shows: the reviewed view from
@@ -45,9 +45,9 @@ const STATUS_LABELS = {
 };
 
 // A plain-words label for an item's review status; null without one.
-// `who` reviews it: a clinician a patient's document, a reviewer an
-// invoice (the stored status names a clinician for every pack).
-export function statusLabel(status, who = "a clinician") {
+// `who` reviews it (the stored status keeps its old name,
+// clinician_confirmed or clinician_corrected, for every pack).
+export function statusLabel(status, who = "a reviewer") {
   if (!status) return null;
   const label = STATUS_LABELS[status];
   if (!label) return status.replaceAll("_", " ");

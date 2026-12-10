@@ -5,7 +5,7 @@ See docs/adr/0003-printed-and-derived-values.md.
 Each clinical item keeps three things apart:
 - `printed`: what the model read, verbatim, with its citation (printed.py);
 - `derived`: what code computed from it (numbers, dates, flags, schedules);
-- `provenance` and `corrections`: what produced it, and any clinician edits.
+- `provenance` and `corrections`: what produced it, and any reviewer edits.
 
 The names follow FHIR resources so a later mapping is easy, but this is not
 FHIR and carries no codes: a small model's mapping to codes would be
@@ -224,7 +224,7 @@ class SourceDocument(Strict):
     printed: PrintedDocumentDetails
     derived: DocumentDates = Field(default_factory=DocumentDates)
     provenance: Provenance | None = None
-    # Clinician corrections of the header values (facility, clinicians,
+    # Reviewers' corrections of the header values (facility, clinicians,
     # dates), next to what was read, as on every item.
     corrections: list[Correction] = []
 

@@ -1,7 +1,7 @@
 """
 Validators 3, 4 and 7: units and ranges (with the range-bound check),
 printed against computed flags, and dates. They check what the document
-says, so what they find is a flag for a clinician, not something a
+says, so what they find is a flag for a reviewer, not something a
 re-parse can fix.
 """
 
@@ -89,7 +89,7 @@ def check_range_bounds(record: DocumentRecord) -> list[Finding]:
     it (the number is on the line), and only a printed flag could catch it.
     A value that really equals a bound ("40" with "15 - 40") is printed in
     its own cell as well, so it isn't flagged. A flag, not an error: a
-    clinician reads the row, since a re-parse would read it the same way.
+    reviewer reads the row, since a re-parse would read it the same way.
     """
     findings = []
     for o in record.observations:
@@ -120,7 +120,7 @@ def check_range_bounds(record: DocumentRecord) -> list[Finding]:
 
 # -------------------------------------------------------------------
 # 4: printed flag against computed flag; the document is never corrected,
-# a disagreement goes to a clinician (see docs/adr/0003-printed-and-derived-values.md)
+# a disagreement goes to a reviewer (see docs/adr/0003-printed-and-derived-values.md)
 # -------------------------------------------------------------------
 ABNORMAL = "abnormal"  # a printed flag with no direction, such as "*"
 PRINTED_FLAGS = {
@@ -148,7 +148,7 @@ def read_printed_flag(text: str | None):
 def check_flag_agreement(record: DocumentRecord) -> list[Finding]:
     """
     The document is never corrected: a disagreement keeps both flags and
-    goes to a clinician. Nothing is compared without a computed flag.
+    goes to a reviewer. Nothing is compared without a computed flag.
     """
     findings = []
     for o in record.observations:

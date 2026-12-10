@@ -14,7 +14,7 @@ var all = []Permission{
 // The permission matrix, written out in full so a
 // change to rolePermissions has to change this test too.
 func TestPermissionMatrix(t *testing.T) {
-	want := map[Permission][2]bool{ // clinician, admin
+	want := map[Permission][2]bool{ // reviewer, admin
 		FolderRead:        {true, false},
 		FolderWrite:       {true, false},
 		FolderDelete:      {true, false},
@@ -33,14 +33,14 @@ func TestPermissionMatrix(t *testing.T) {
 		t.Fatalf("the matrix covers %d permissions, want %d", len(want), len(all))
 	}
 	for _, p := range all {
-		if got := Can([]string{RoleClinician}, p); got != want[p][0] {
-			t.Errorf("clinician %s = %v, want %v", p, got, want[p][0])
+		if got := Can([]string{RoleReviewer}, p); got != want[p][0] {
+			t.Errorf("reviewer %s = %v, want %v", p, got, want[p][0])
 		}
 		if got := Can([]string{RoleAdmin}, p); got != want[p][1] {
 			t.Errorf("admin %s = %v, want %v", p, got, want[p][1])
 		}
-		if !Can([]string{RoleAdmin, RoleClinician}, p) {
-			t.Errorf("admin + clinician lacks %s", p)
+		if !Can([]string{RoleAdmin, RoleReviewer}, p) {
+			t.Errorf("admin + reviewer lacks %s", p)
 		}
 	}
 }
@@ -59,7 +59,7 @@ func TestNoRoleOrUnknownRoleGrantsNothing(t *testing.T) {
 }
 
 func TestPermissionsAreSortedAndUnique(t *testing.T) {
-	got := Permissions([]string{RoleClinician, RoleAdmin, RoleClinician})
+	got := Permissions([]string{RoleReviewer, RoleAdmin, RoleReviewer})
 	if len(got) != len(all) {
 		t.Fatalf("got %d permissions, want %d", len(got), len(all))
 	}
@@ -71,7 +71,7 @@ func TestPermissionsAreSortedAndUnique(t *testing.T) {
 }
 
 func TestKnownRole(t *testing.T) {
-	if !KnownRole(RoleClinician) || !KnownRole(RoleAdmin) || KnownRole("doctor") {
+	if !KnownRole(RoleReviewer) || !KnownRole(RoleAdmin) || KnownRole("doctor") || KnownRole("clinician") {
 		t.Error("KnownRole is wrong")
 	}
 }

@@ -16,7 +16,7 @@ from pipeline.state import initial_state
 from test_pipeline_nodes import file_of
 
 
-def new_document(db, email: str = "clinician@hospital.test") -> str:
+def new_document(db, email: str = "reviewer@hospital.test") -> str:
     return add_document(db, add_patient(db, email))
 
 

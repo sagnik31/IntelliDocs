@@ -294,7 +294,7 @@ func TestAReviewedDocumentIsQueuedUntilSignedOff(t *testing.T) {
 
 // No run ends verified: a document that passed every check stays
 // checks_passed, needs no attention, and becomes verified only when a
-// clinician signs it off.
+// reviewer signs it off.
 func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	s := store(t)
 	ctx := context.Background()
@@ -320,7 +320,7 @@ func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 		t.Errorf("another organisation: err = %v", err)
 	}
 	done := at.Add(time.Hour)
-	// A clinician who read the record before that review, or before a
+	// A reviewer who read the record before that review, or before a
 	// reprocess, has not read what they would sign off.
 	if err := s.SignOff(ctx, me.OrgID, d.ID, at, done, ev(me.OrgID, me.ID, "document_signed_off")); !errors.Is(err, ErrReviewConflict) {
 		t.Errorf("a stale sign-off: err = %v", err)

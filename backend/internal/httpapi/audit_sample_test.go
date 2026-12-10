@@ -10,7 +10,7 @@ import (
 )
 
 // A checks_passed document sampled for an audit is listed under the audit
-// filter, not as needing attention, until a clinician finishes the audit,
+// filter, not as needing attention, until a reviewer finishes the audit,
 // which verifies it.
 func TestAnAuditSampleIsListedUntilItsAuditIsFinished(t *testing.T) {
 	re := newReviewEnv(t)

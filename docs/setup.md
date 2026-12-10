@@ -110,7 +110,7 @@ npm run dev
 
 ### 6. Create the development accounts
 
-There is no sign-up and there are no default passwords. For local development, `intellidocsctl seed-dev` creates an organisation ("Dev Hospital"), an admin (`dev-admin@intellidocs.test`), and a clinician (`dev-clinician@intellidocs.test`), both with the password you choose (at least 12 characters):
+There is no sign-up and there are no default passwords. For local development, `intellidocsctl seed-dev` creates an organisation ("Dev Hospital"), an admin (`dev-admin@intellidocs.test`), and a reviewer (`dev-reviewer@intellidocs.test`), both with the password you choose (at least 12 characters):
 
 ```bash
 cd backend
@@ -126,13 +126,13 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 
 ### 7. Try it out
 
-1. Open http://localhost:5173 and log in as `dev-clinician@intellidocs.test` with your `INTELLIDOCS_DEV_PASSWORD`.
-2. On **Patients**, choose **New patient** and give at least a name (an MRN, the hospital's patient ID, is optional) (synthetic ones: see [Synthetic dataset](development.md#synthetic-dataset)), or open an existing patient.
+1. Open http://localhost:5173 and log in as `dev-reviewer@intellidocs.test` with your `INTELLIDOCS_DEV_PASSWORD`.
+2. **Folders** lists a folder for each person or vendor the app has filed documents for, and the folders you made yourself. You don't need one before uploading: the app files each document by the name printed on it.
 3. Choose **Upload** at the top of any page and drop a lab report, prescription or invoice (PDF, JPG or PNG), optionally "for" a patient folder. Processing starts straight away: the app works out the document's kind (medical, finance or other) and files it into a folder by the name printed on it. **Documents** shows its status and updates itself; a domain the app wasn't sure of waits under **Needs you** to be confirmed or chosen. On a CPU each page takes a few minutes.
-4. Open the document once it shows **Passed every check, not read by a person** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and waits for a clinician to review them and sign it off. One that passed every check is done; read it against the upload before relying on it. **Processing details** and **Full trace** below show how it was produced.
-5. Open the patient's **Patient summary** and choose **Generate summary** to combine every processed document.
-6. To load the synthetic datasets (the medical documents, then the invoices), run `python -m dataset.load --yes` from `scripts/src` (with `INTELLIDOCS_DEV_PASSWORD` set and the three services running; `--pack medical` or `--pack finance` for one); without `--yes` it only lists what it would upload. It uploads every file to the organisation with no patient named, so the app files each one itself. Uploading starts model runs, live unless the AI service runs with offline replies (below).
-6. On a patient's folder (its **Ask** tab) or a document page (its **Ask** tab), ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
+4. Open the document once it shows **Passed every check, not read by a person** or **Needs review** to read the values extracted from it; a document that needs review says which values to check and why, and waits for a reviewer to review them and sign it off. One that passed every check is done; read it against the upload before relying on it. **Processing details** and **Full trace** below show how it was produced.
+5. Open a folder's **Summary** and choose **Generate summary** to combine every processed document in it.
+6. To load the synthetic datasets (the medical documents, then the invoices), run `python -m dataset.load --yes` from `scripts/src` (with `INTELLIDOCS_DEV_PASSWORD` set and the three services running; `--pack medical` or `--pack finance` for one); without `--yes` it only lists what it would upload. It uploads every file to the organisation into no folder, so the app files each one itself. Uploading starts model runs, live unless the AI service runs with offline replies (below).
+7. On a folder (its **Ask** tab) or a document page (its **Ask** tab), ask a question, such as "What was the last haemoglobin?". The answer cites each value's page and lines, or says the records hold no answer ([How it works](how-it-works.md)).
 
 ## Configuration
 
@@ -143,7 +143,7 @@ The API stops gracefully on Ctrl+C or SIGTERM: it takes no new requests and give
 | `HTTP_ADDRESS` | Backend | `:8080` (`backend/.env.example` uses `127.0.0.1:8080`) |
 | `UPLOADS_DIR` | Backend | `./uploads` (resolved to an absolute path) |
 | `INSIGHTS_SERVICE_URL` | Backend | `http://localhost:9000` |
-| `REVIEW_APPLY_TIMEOUT` | Backend | `60s`; how long saving a clinician's review waits for the AI service (a Go duration, at most `10m`; the server's write timeout, 2 minutes, is lengthened when this needs it). The queue calls keep 10 s |
+| `REVIEW_APPLY_TIMEOUT` | Backend | `60s`; how long saving a review waits for the AI service (a Go duration, at most `10m`; the server's write timeout, 2 minutes, is lengthened when this needs it). The queue calls keep 10 s |
 | `ALLOWED_ORIGINS` | Backend | `http://localhost:5173`; comma-separated browser origins that may call the API |
 | `TRUSTED_PROXIES` | Backend | empty (`backend/.env.example` sets `127.0.0.1,::1`, the Vite proxy); comma-separated IP addresses of the proxies in front of the API. A request from one counts as coming from the last address in `X-Forwarded-For` that isn't a trusted proxy, for the login limit, sessions and the audit log; the header is ignored from anyone else. Without it, behind a proxy every user shares one login limit |
 | `INTELLIDOCS_MODE` | Backend, AI service | unset; `desktop` in the desktop build, which the launcher starts. The API then signs its owner in by launch token and turns password login and links off, and needs `INTELLIDOCS_DESKTOP_OWNER` and `ALLOWED_HOSTS`. The AI service then refuses to start unless both roles run `qwen3.5:4b` and `gemma4:e2b` on Ollama on this machine, whatever the provider settings say |

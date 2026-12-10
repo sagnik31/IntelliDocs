@@ -34,7 +34,9 @@ class ReviewAction(str, Enum):
 class ReviewRequest(Strict):
     action: ReviewAction
     item_id: str  # an item id, or a header part's name ("document", ...)
-    field: str | None = None  # for a correction: e.g. value_text, clinicians[0]
+    field: str | None = (
+        None  # for a correction: e.g. value_text, or a list field and index
+    )
     value: str | None = None  # for a correction: the right value
     note: str | None = None
     # Signal ids the reviewer acknowledges by name (the pack's list).

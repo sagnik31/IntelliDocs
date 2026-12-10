@@ -23,8 +23,8 @@ export const OUTCOMES = {
   lost: "Lost track of this question. Open the conversation again to see whether it was answered.",
 };
 
-// What a cited value's review state says, by who reviews it: a clinician
-// for a patient's records, a reviewer for a folder's invoices.
+// What a cited value's review state says; a reviewer reviews every pack's
+// values.
 function reviewWords(who) {
   return {
     corrected: `corrected by ${who}`,
@@ -38,8 +38,7 @@ function reviewWords(who) {
 // The panel's words for what it is asked about: a patient's records, or a
 // folder of invoices (a case of the finance pack). The refusal is the
 // pack's fixed sentence (scripts/src/domains/finance/chat.py), shown for
-// a question code refused. Medical screens keep the clinical words; an
-// invoice's say "reviewer". See docs/adr/0018-domain-packs.md.
+// a question code refused. See docs/adr/0018-domain-packs.md.
 const WORDS = {
   patient: {
     open: "Ask about this patient's records",
@@ -47,7 +46,7 @@ const WORDS = {
     onDocument: "Ask about this document or the patient's other records",
     footer: FOOTER,
     refused: OUTCOMES.refused,
-    review: reviewWords("a clinician"),
+    review: reviewWords("a reviewer"),
     documents: "of the patient's documents",
   },
   folder: {

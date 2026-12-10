@@ -34,7 +34,7 @@ func (s *Server) printVersion() string {
 }
 
 // documentPrintHTML is a live document's page in its print layout, from
-// its stored record as clinicians reviewed it; errNothingToPrint when it
+// its stored record as reviewers left it; errNothingToPrint when it
 // has no record yet.
 func (s *Server) documentPrintHTML(ctx context.Context, doc *db.Document) (string, error) {
 	rec, err := s.db.GetDocumentRecord(ctx, callerOrg(ctx), doc.ID)

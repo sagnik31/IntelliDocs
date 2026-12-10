@@ -1,7 +1,7 @@
 """
 Re-checking a document without a model after something its checks depend
 on, outside the document itself, changed: a person corrected a value, the
-document was moved, merged or split into another folder, a patient
+document was moved, merged or split into another folder, an entity
 folder's details changed, or another document was deleted.
 
 Each pack names its context checks (domains.DomainPack.context_checks): the
@@ -143,7 +143,7 @@ def recheck(
 ) -> Rechecked:
     """
     Re-check one document's stored record `data` with its pack's context
-    checks. `expected` is what the patient-match check expects (the hinted
+    checks. `expected` is what the entity-match check expects (the hinted
     or placed folder's details), `peers` what the pack's checks need of the
     other documents, `status` the document's status now. `unfiled`, when
     filing was decided again (a corrected name), says whether it now sits

@@ -24,7 +24,7 @@ of the pages alone, and the document goes to review (signal LC-08).
 
 Only error findings (validators 1, 5 and 6) send a parse back: a flag is
 about the document itself, which a re-parse can't change, so it goes to a
-clinician at once. See docs/adr/0002-two-model-steps.md and docs/adr/0004-deterministic-checks-decide-routing.md.
+reviewer at once. See docs/adr/0002-two-model-steps.md and docs/adr/0004-deterministic-checks-decide-routing.md.
 """
 
 import domains

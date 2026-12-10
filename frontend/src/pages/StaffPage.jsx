@@ -9,7 +9,7 @@ import { useAuth } from "../auth/context.js";
 import { inputClass } from "./LoginPage.jsx";
 
 const ROLES = [
-  { id: "clinician", label: "Clinician", hint: "patients, documents and summaries" },
+  { id: "reviewer", label: "Reviewer", hint: "documents, folders and summaries" },
   { id: "admin", label: "Admin", hint: "staff accounts; no clinical data" },
 ];
 
@@ -71,7 +71,7 @@ function InviteForm({ onCreated }) {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [registrationNo, setRegistrationNo] = useState("");
-  const [roles, setRoles] = useState(["clinician"]);
+  const [roles, setRoles] = useState(["reviewer"]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -92,7 +92,7 @@ function InviteForm({ onCreated }) {
       setEmail("");
       setFullName("");
       setRegistrationNo("");
-      setRoles(["clinician"]);
+      setRoles(["reviewer"]);
       onCreated(created);
     } catch (err) {
       setError(err.message || "Could not create the account.");

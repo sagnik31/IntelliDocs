@@ -18,7 +18,7 @@ var errTest = errors.New("test failure")
 // recordTime is the updated_at addRecord gives a record.
 var recordTime = time.Date(2026, 11, 12, 10, 0, 0, 0, time.UTC)
 
-// reviewEnv is a clinician with one document of a patient in needs_review,
+// reviewEnv is a reviewer with one document of a patient in needs_review,
 // its record stored, and a fake AI service that applies reviews by
 // answering what the test sets.
 type reviewEnv struct {
@@ -102,7 +102,7 @@ func TestACorrectionIsAppliedByTheAIServiceAndStoredWithItsAuditRow(t *testing.T
 		t.Errorf("response = %+v", resp)
 	}
 
-	// The AI service got the stored record and the clinician's name.
+	// The AI service got the stored record and the reviewer's name.
 	var sent struct {
 		Record json.RawMessage `json:"record"`
 		Review map[string]any  `json:"review"`

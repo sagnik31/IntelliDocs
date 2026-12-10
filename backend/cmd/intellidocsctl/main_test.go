@@ -11,9 +11,9 @@ import (
 
 func TestParseRoles(t *testing.T) {
 	good := map[string]string{
-		"clinician":              "clinician",
-		"admin, clinician":       "admin clinician",
-		"clinician,clinician,  ": "clinician",
+		"reviewer":             "reviewer",
+		"admin, reviewer":      "admin reviewer",
+		"reviewer,reviewer,  ": "reviewer",
 	}
 	for in, want := range good {
 		got, err := parseRoles(in)
@@ -31,7 +31,7 @@ func TestParseRoles(t *testing.T) {
 // The dataset loader (scripts/src/dataset/load.py) logs in with these
 // addresses; they must be valid account emails.
 func TestDevAccountEmailsAreValid(t *testing.T) {
-	for _, email := range []string{devAdminEmail, devClinicianEmail} {
+	for _, email := range []string{devAdminEmail, devReviewerEmail} {
 		if got, err := auth.NormalizeEmail(email); err != nil || got != email {
 			t.Errorf("%s: NormalizeEmail = %q, %v", email, got, err)
 		}

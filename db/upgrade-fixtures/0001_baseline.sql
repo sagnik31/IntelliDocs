@@ -17,7 +17,7 @@ INSERT INTO organizations (id, name, created_at) VALUES
 INSERT INTO staff_users (id, org_id, email, full_name, roles, status, password_hash,
                          password_changed_at, created_at) VALUES
     ('0f1e0000-0000-4000-8000-000000000002', '0f1e0000-0000-4000-8000-000000000001',
-     'owner@desktop.invalid', 'Owner', '{clinician,admin}', 'active',
+     'owner@desktop.invalid', 'Owner', '{reviewer,admin}', 'active',
      '$argon2id$v=19$m=65536,t=3,p=4$Zml4dHVyZS1zYWx0LTAwMQ$Zml4dHVyZS1oYXNoLW5vdC1hLXJlYWwtcGFzc3dvcmQ',
      '2026-12-10 09:00:00+00', '2026-12-10 09:00:00+00');
 

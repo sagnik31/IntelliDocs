@@ -3,12 +3,12 @@ The class of every database column and every log field: what each may
 hold, and so how it is protected. A test fails when a column or log field
 has no class, so a new one can't be added without deciding.
 
-- clinical: patient data, on purpose. Protected by access control and
+- clinical: case data, on purpose. Protected by access control and
   deletion with its document, never masked.
 - personal: staff and account details that aren't clinical (an e-mail
   address, a session's IP address).
 - secret: credentials, stored hashed.
-- telemetry: about runs, calls and jobs. Must never hold patient data:
+- telemetry: about runs, calls and jobs. Must never hold case data:
   text written into it is masked (observability.redact), and the leak test
   checks it over the whole dataset.
 - safe: ids, timestamps, statuses, counts and the pipeline's own
@@ -39,14 +39,14 @@ COLUMNS: dict[str, dict[str, str]] = {
             " locked_until created_by created_at last_login_at",
         ),
         # A staff member's name is personal, not clinical: staff are never
-        # patients.
+        # the entities of a case.
         **_cols(PERSONAL, "email registration_no full_name"),
         **_cols(SECRET, "password_hash"),
     },  # fmt: skip
     # Folders (docs/adr/0019-intellidocs-routing-filing-and-folders.md): an
-    # entity folder's name and details are a patient's or a vendor's, and a
-    # custom folder's name is the owner's words, so all are kept as a
-    # patient's are. A filing key is a normalised name: clinical too.
+    # entity folder's name and details are its entity's, and a
+    # custom folder's name is the owner's words, so all are kept as case
+    # data is. A filing key is a normalised name: clinical too.
     "folders": {
         **_cols(
             SAFE,
@@ -90,7 +90,7 @@ COLUMNS: dict[str, dict[str, str]] = {
             " uploaded_at updated_at deleted_at deleted_by org_id domain folder_id"
             " hint_folder_id placed",
         ),
-        # A file name can name the patient; the hash fingerprints the file.
+        # A file name can name the entity; the hash fingerprints the file.
         **_cols(CLINICAL, "original_name extracted_markdown sha256"),
     },
     "insights": {
@@ -123,7 +123,7 @@ COLUMNS: dict[str, dict[str, str]] = {
     },
     # The chat (docs/adr/0017-questions-on-a-patients-records.md): the
     # questions, answers, citations and progress lines quote or describe the
-    # patient's records; documents_read and tool_calls are ids and counts.
+    # case's records; documents_read and tool_calls are ids and counts.
     "chat_conversations": _cols(
         SAFE,
         "id org_id folder_id document_id started_by created_at"
@@ -147,7 +147,7 @@ COLUMNS: dict[str, dict[str, str]] = {
             " prompt_hash status error_type input_tokens output_tokens total_ms"
             " load_ms prompt_eval_ms eval_ms first_token_ms wall_ms",
         ),
-        # What was sent and what came back: the patient's records.
+        # What was sent and what came back: the case's records.
         **_cols(CLINICAL, "messages reply reply_tool_calls"),
     },
     "pipeline_runs": {

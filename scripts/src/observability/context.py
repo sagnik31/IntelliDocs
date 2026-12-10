@@ -22,7 +22,7 @@ current_step: ContextVar = ContextVar("intellidocs_current_step", default=None)
 # (the eval dataset): the one case where llm.chat may send text to a cloud
 # model. Set it with synthetic_documents().
 synthetic_only: ContextVar = ContextVar("intellidocs_synthetic_only", default=False)
-# Set while a question about a patient's records is answered (chat/engine.py):
+# Set while a question about a case's records is answered (chat/engine.py):
 # every model call is handed to it too, to be stored in full with the
 # question. See docs/adr/0017-questions-on-a-patients-records.md.
 model_call_sink: ContextVar = ContextVar("intellidocs_model_call_sink", default=None)

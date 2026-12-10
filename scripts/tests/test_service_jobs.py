@@ -27,7 +27,7 @@ TOKEN = "test-internal-token"
 # -------------------------------------------------------------------
 # Helpers
 # -------------------------------------------------------------------
-def add_user(db, email="clinician@hospital.test") -> str:
+def add_user(db, email="reviewer@hospital.test") -> str:
     """A patient's folder (created by the account with that email)."""
     return add_patient(db, email)
 

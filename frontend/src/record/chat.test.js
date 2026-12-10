@@ -64,7 +64,7 @@ test("a chip says what changed since the answer", () => {
 
 test("another document's chip is labelled with its type and date", () => {
   const notes = chipNotes({ ...CHIP, review: "corrected" }, OTHER);
-  assert.deepEqual(notes, ["From another document: lab report, 12 Oct 2026", "corrected by a clinician"]);
+  assert.deepEqual(notes, ["From another document: lab report, 12 Oct 2026", "corrected by a reviewer"]);
 });
 
 test("whether a chip is from another document depends on the page it is shown on", () => {
@@ -144,14 +144,14 @@ test("a folder's panel speaks of its invoices, with the finance pack's refusal",
   assert.equal(patient.footer, "Answers quote the records; they are not medical advice.");
 });
 
-test("a folder's chips and notes say reviewer and invoices, a patient's keep theirs", () => {
+test("every chip says reviewer; a folder of invoices says invoices", () => {
   const folder = chatWords({ folderId: "v1", domain: "finance" });
   const patient = chatWords({ folderId: "p1", domain: "medical" });
   for (const state of ["corrected", "confirmed", "signed_off", "awaiting", "unread"]) {
     assert.doesNotMatch(reviewLabel(state, folder), /clinician|patient/, state);
   }
   assert.equal(reviewLabel("signed_off", folder), "signed off by a reviewer");
-  assert.equal(reviewLabel("signed_off", patient), "signed off by a clinician");
+  assert.equal(reviewLabel("signed_off", patient), "signed off by a reviewer");
   assert.equal(reviewLabel("nonsense", folder), "read by no person");
   assert.deepEqual(chipNotes({ ...CHIP, review: "corrected" }, null, folder), ["corrected by a reviewer"]);
   assert.equal(leftOutNote(1, folder), "1 of the folder's invoices is still being read or failed, and wasn't searched.");

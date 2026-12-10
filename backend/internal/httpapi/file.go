@@ -16,7 +16,7 @@ const (
 
 // ----- The original upload: GET /documents/{id}/file -----
 
-// handleGetDocumentFile serves a document's stored file, so a clinician
+// handleGetDocumentFile serves a document's stored file, so a reviewer
 // can check values against the original: images show directly, PDFs in
 // the browser's own viewer (the app opens it at the cited page with
 // #page=N). The type comes from the stored file's extension, which the

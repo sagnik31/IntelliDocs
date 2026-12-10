@@ -1,6 +1,6 @@
 """
 The core's chat over a mixed scope (chat/scope.py): documents of more than
-one patient or vendor, or of more than one pack, in one folder or
+one entity, or of more than one pack, in one folder or
 selection. It is a kit like a pack's (chat/kit.py), built from the packs
 whose documents are in the scope:
 
@@ -10,12 +10,12 @@ whose documents are in the scope:
 - the tools are every pack's, each run on its pack's own documents here.
   A name two packs share is given with its pack's name in front
   ("<pack>_get_lines"); every result row that names a document also
-  names its patient or vendor (`entity`);
+  names its entity (`entity`);
 - the answer check adds one rule (check.py's entity_of): a sentence that
   cites a value names the entity of the cited document, or the heading
   above it does;
-- a question or reply that names one of the organisation's patients or
-  vendors outside the scope is abstained or never shown, as a pack's
+- a question or reply that names one of the organisation's entities
+  outside the scope is abstained or never shown, as a pack's
   rule against naming another of its cases does;
 - a question any pack here reads as asking for advice is refused before
   any model is asked. The refusal is the first pack's in the registry's

@@ -72,7 +72,7 @@ def document_dates(
     prescription is dated by its own date only; one with only another date
     is undated, and flagged (validator 7).
     A printed date that can't be read is skipped (validator 7 reports it).
-    `entered` holds dates a clinician added in review where none was
+    `entered` holds dates a reviewer added in review where none was
     printed (field -> text); they count as that field's date, by the same
     rule. See docs/adr/0003-printed-and-derived-values.md.
     """

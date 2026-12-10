@@ -36,7 +36,7 @@ test("a corrected value is shown as reviewed, with what was read kept", () => {
   assert.equal(vendor.fields.find((f) => f.field === "name").value, "Kaveri Office Supplies Private Limited");
   assert.equal(vendor.holder.corrections[0].original, "Kaveri Office Supplies Pvt. Ltd.");
   assert.equal(statusLabel(vendor.status, "a reviewer"), "corrected by a reviewer");
-  assert.equal(statusLabel(vendor.status), "corrected by a clinician");
+  assert.equal(statusLabel(vendor.status), "corrected by a reviewer");
   assert.deepEqual(
     vendor.derived.map((d) => d.label),
     ["GSTIN", "State code"]

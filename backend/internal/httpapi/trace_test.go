@@ -53,7 +53,7 @@ type traceResp struct {
 	Prompts map[string]db.TracePrompt `json:"prompts"`
 }
 
-func TestAClinicianSeesTheFullTraceAndTheViewIsAudited(t *testing.T) {
+func TestAReviewerSeesTheFullTraceAndTheViewIsAudited(t *testing.T) {
 	e := newTestEnv(t)
 	me, auth := e.login("me@hospital.test")
 	doc := e.store.addDocument(e.store.addPatient("org-1", "SH-1"), me, "a.pdf")
@@ -218,7 +218,7 @@ func TestAnAdminSeesARunsStepsWithoutContent(t *testing.T) {
 func TestRunsAreTheOrganisationsAndOnlyForAdmins(t *testing.T) {
 	e := newTestEnv(t)
 	_, admin := e.loginWith("admin@hospital.test", db.RoleAdmin)
-	_, clinician := e.login("me@hospital.test")
+	_, reviewer := e.login("me@hospital.test")
 	addOrgRuns(e)
 	if rec := e.do(http.MethodGet, "/admin/runs/66666666-6666-6666-6666-666666666666", admin, nil, ""); rec.Code != http.StatusNotFound {
 		t.Errorf("another organisation's run: %d", rec.Code)
@@ -227,8 +227,8 @@ func TestRunsAreTheOrganisationsAndOnlyForAdmins(t *testing.T) {
 		t.Errorf("malformed id: %d", rec.Code)
 	}
 	for _, path := range []string{"/admin/runs", "/admin/runs/" + run2} {
-		if rec := e.do(http.MethodGet, path, clinician, nil, ""); rec.Code != http.StatusForbidden {
-			t.Errorf("clinician %s: %d", path, rec.Code)
+		if rec := e.do(http.MethodGet, path, reviewer, nil, ""); rec.Code != http.StatusForbidden {
+			t.Errorf("reviewer %s: %d", path, rec.Code)
 		}
 	}
 	e.store.failAudit = errTest

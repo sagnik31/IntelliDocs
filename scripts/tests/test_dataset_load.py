@@ -41,7 +41,7 @@ class FakeBackend:
             )
         if (
             request.headers.get("Cookie")
-            != f"intellidocs_session=session-{load.CLINICIAN_EMAIL}"
+            != f"intellidocs_session=session-{load.REVIEWER_EMAIL}"
         ):
             return httpx.Response(401)
         if path == "/patients" and request.method == "POST":
@@ -83,7 +83,7 @@ def test_every_document_is_uploaded_to_the_organisation_in_order():
     created = load.load(client_for(backend), PASSWORD)
 
     logins = [r for r in backend.requests if r.url.path == "/auth/login"]
-    assert [json.loads(r.content)["email"] for r in logins] == [load.CLINICIAN_EMAIL]
+    assert [json.loads(r.content)["email"] for r in logins] == [load.REVIEWER_EMAIL]
     # No patient or case is made: the app files each document itself.
     assert all(r.url.path in ("/auth/login", "/documents") for r in backend.requests)
     posted = [r for r in backend.requests if r.url.path == "/documents"]

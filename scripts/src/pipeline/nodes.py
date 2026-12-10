@@ -115,7 +115,7 @@ def state_identifiers(state) -> list:
     return found
 
 
-def _note_expected_patient(state: GraphState) -> None:
+def _note_expected_entity(state: GraphState) -> None:
     """
     Who the document should be for, noted on the run so stored findings
     and errors mask it (observability.redact).
@@ -123,7 +123,7 @@ def _note_expected_patient(state: GraphState) -> None:
     add_identifiers(*expected_identifiers(state))
 
 
-def _note_printed_patient(state: GraphState, parsed) -> None:
+def _note_printed_entity(state: GraphState, parsed) -> None:
     """Who the parse read, noted like the expected one."""
     add_identifiers(*printed_identifiers(parsed, state))
 
@@ -139,7 +139,7 @@ def _step():
 # -------------------------------------------------------------------
 @traced("open", input_of=lambda s: {"document_id": s["document_id"]})
 def open_document(state: GraphState) -> dict:
-    _note_expected_patient(state)
+    _note_expected_entity(state)
     path = state["file_path"]
     n = page_files.page_count(path)
     images = [
@@ -562,7 +562,7 @@ def _fitted(
 ) -> PartResult:
     """A part whose reply fit its schema."""
     step = _step()
-    _note_printed_patient(state, parsed)
+    _note_printed_entity(state, parsed)
     return PartResult(
         index=part.index,
         reply=reply,
@@ -944,7 +944,7 @@ def content_ref(value) -> dict | None:
 
 
 def _validate_input(state: GraphState) -> dict:
-    # The parse is in the parse steps' replies, the patient in the account:
+    # The parse is in the parse steps' replies, the entity in the account:
     # references only.
     return {
         "doc_type": state.get("doc_type"),
@@ -1071,7 +1071,7 @@ def empty_pages(state: GraphState) -> list[int]:
 
     An empty reply can't be told apart from a page the model failed to
     read, so it never counts as a page read in full: it raises LC-02 and
-    the document goes to a clinician, who can see the page image. See
+    the document goes to a reviewer, who can see the page image. See
     docs/adr/0004-deterministic-checks-decide-routing.md.
     """
     capped = set(state.get("capped_pages", []))
@@ -1220,7 +1220,7 @@ def finish(state: GraphState) -> dict:
     checks_passed. Every item must trace back to the step that produced it;
     a gap is a bug, so the record is not saved and the run fails.
 
-    A run never ends verified: only a clinician's sign-off makes a document
+    A run never ends verified: only a reviewer's sign-off makes a document
     verified, until an eval run passes the safety gate. The first live evals
     found unsafe errors in documents that passed every check. See
     docs/adr/0013-model-choice-after-the-first-live-evals.md.

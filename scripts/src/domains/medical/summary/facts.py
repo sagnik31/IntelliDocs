@@ -19,7 +19,7 @@ Rules:
   not match the patient it was uploaded to) has every one of its values
   awaiting review with the document's reasons: marked, counted, left out
   of trends, and never "the latest" of a test or a prescription. The
-  patient header is never taken from it. Until a clinician confirms the
+  patient header is never taken from it. Until a reviewer confirms the
   document, nothing it says is the patient's. Other document-level
   reasons (a row or page possibly missing, undated) leave its values,
   each checked on its own line, in place, with the reason shown at the
@@ -83,7 +83,7 @@ class DocEntry:
     awaiting: int = 0  # items and header values awaiting review
     reasons: list[PlainReason] = field(default_factory=list)  # document-level
     # Printed for another patient (LC-13), or its pages print different
-    # patient details or dates (LC-20); not yet resolved by a clinician.
+    # patient details or dates (LC-20); not yet resolved by a reviewer.
     in_doubt: bool = False
 
     @property
@@ -196,7 +196,7 @@ def _reasons(p: Provenance | None) -> list[PlainReason]:
 
 
 # Document signals that put every value of the document in doubt until a
-# clinician resolves them: it is printed for another patient (LC-13), or
+# reviewer resolves them: it is printed for another patient (LC-13), or
 # its pages print different patient details or dates (LC-20), so a page may
 # be another patient's. See docs/adr/0007-pages-built-by-code.md.
 IN_DOUBT = frozenset({"LC-13", "LC-20"})
@@ -441,7 +441,7 @@ def build_facts(inputs: list[SummaryInput]) -> Facts:
 
 def allergy_text(item: Allergy) -> tuple[str, str | None]:
     """
-    An allergy's statement, and what was read when a clinician corrected a
+    An allergy's statement, and what was read when a reviewer corrected a
     part of it: the printed text still holds the old substance or reaction,
     so the corrected parts are given in its place.
     """

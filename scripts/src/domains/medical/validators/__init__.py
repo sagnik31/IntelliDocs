@@ -1,7 +1,7 @@
 """
 The validators (see docs/adr/0004-deterministic-checks-decide-routing.md): deterministic checks of a built record,
 never the model. Each returns findings (findings.py) for the pipeline to
-store per run and route on: errors go to repair, flags to a clinician,
+store per run and route on: errors go to repair, flags to a reviewer,
 info to the review screen.
 
 - source.py: 1 values on their cited lines, 2 values in the PDF text layer

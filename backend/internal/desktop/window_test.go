@@ -76,7 +76,7 @@ func TestShellOpensTheAppSignedInOrTheStatusPage(t *testing.T) {
 
 	down := &fakeWindow{}
 	s, _ = testShell(down, errors.New("api down"))
-	s.OpenApp(context.Background(), "/patients")
+	s.OpenApp(context.Background(), "/folders")
 	if down.last() != "http://127.0.0.1:9/start/key" {
 		t.Fatalf("with the API down showed %q, not the status page", down.last())
 	}
@@ -114,14 +114,14 @@ func TestShellSignsInAgainOnlyForTheAppsOwnPage(t *testing.T) {
 	win := &fakeWindow{}
 	s, minted := testShell(win, nil)
 	app := "http://127.0.0.1:8"
-	s.OnMessage(context.Background(), "https://example.com/x", app, SignInMessage+" /patients")
+	s.OnMessage(context.Background(), "https://example.com/x", app, SignInMessage+" /folders")
 	s.OnMessage(context.Background(), "http://127.0.0.1:9/", app, SignInMessage)
-	s.OnMessage(context.Background(), app+"/patients", app, "something else")
+	s.OnMessage(context.Background(), app+"/folders", app, "something else")
 	if len(win.shown) != 0 {
 		t.Fatalf("showed %v for a message it should ignore", win.shown)
 	}
-	s.OnMessage(context.Background(), app+"/patients/p1", app, SignInMessage+" /patients/p1")
-	if win.last() != app+"/patients/p1#launch=tok" {
+	s.OnMessage(context.Background(), app+"/folders/p1", app, SignInMessage+" /folders/p1")
+	if win.last() != app+"/folders/p1#launch=tok" {
 		t.Fatalf("showed %q", win.last())
 	}
 	s.OnMessage(context.Background(), app+"/x", app, SignInMessage+" //evil.example")
@@ -146,7 +146,7 @@ func TestTheAppsPageMayAskForTheStatusPage(t *testing.T) {
 
 func TestAppPath(t *testing.T) {
 	for in, want := range map[string]string{
-		"": "/", "/": "/", "/patients/p1": "/patients/p1", "/documents?status=failed": "/documents?status=failed",
+		"": "/", "/": "/", "/folders/p1": "/folders/p1", "/documents?status=failed": "/documents?status=failed",
 		"/x#launch=old": "/x", "//evil.example": "/", `/\evil`: "/", "https://evil.example/": "/",
 		"patients": "/", "/a b": "/", "/a\nb": "/", "/" + strings.Repeat("a", 600): "/",
 	} {
@@ -162,7 +162,7 @@ func TestInWindowKeepsOnlyTheAppAndTheStatusPage(t *testing.T) {
 		t.Fatalf("origins %v", origins)
 	}
 	for u, want := range map[string]bool{
-		"http://127.0.0.1:58080/patients":                 true,
+		"http://127.0.0.1:58080/folders":                  true,
 		"http://localhost:58080/#launch=x":                true,
 		"http://127.0.0.1:58090/start/key":                true,
 		"about:blank":                                     true,

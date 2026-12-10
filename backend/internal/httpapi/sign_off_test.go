@@ -16,7 +16,7 @@ func (re *reviewEnv) signOff(recordUpdatedAt time.Time) *httptest.ResponseRecord
 }
 
 // No run ends verified: a document that passed every check is done, needs
-// no attention, and stays checks_passed until a clinician signs it off,
+// no attention, and stays checks_passed until a reviewer signs it off,
 // if anyone does. See docs/adr/0013-model-choice-after-the-first-live-evals.md
 // and docs/adr/0011-clinician-review.md.
 func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
@@ -87,8 +87,8 @@ func TestAReviewDoesNotVerifyADocumentThatPassedItsChecks(t *testing.T) {
 	}
 }
 
-// The sign-off is of the record the clinician read: after a reprocess, or
-// another clinician's correction, the page they have open shows another.
+// The sign-off is of the record the reviewer read: after a reprocess, or
+// another reviewer's correction, the page they have open shows another.
 func TestARecordThatChangedSinceItWasReadIsNotSignedOff(t *testing.T) {
 	re := newReviewEnv(t)
 	re.store.insights[re.doc].Status = "checks_passed"
@@ -97,7 +97,7 @@ func TestARecordThatChangedSinceItWasReadIsNotSignedOff(t *testing.T) {
 		t.Fatalf("stale sign-off: status = %d", rec.Code)
 	}
 	if re.store.insights[re.doc].Status != "checks_passed" {
-		t.Error("a record the clinician never saw was verified")
+		t.Error("a record the reviewer never saw was verified")
 	}
 	// A sign-off that doesn't say what was read is refused.
 	if rec := re.postJSON("/documents/"+re.doc+"/sign-off", re.auth, map[string]any{}); rec.Code != http.StatusBadRequest {

@@ -17,7 +17,7 @@ import (
 func endedSpan(t *testing.T) *Span {
 	t.Helper()
 	tr := New(nil)
-	ctx, root := tr.Start(context.Background(), "POST /patients/", KindServer)
+	ctx, root := tr.Start(context.Background(), "POST /folders/", KindServer)
 	root.Set("http.request.method", "POST")
 	root.Set("http.response.status_code", 201)
 	_, child := tr.Start(ctx, "POST /internal/generate-insights", KindClient)

@@ -30,15 +30,15 @@ const (
 
 // Roles.
 const (
-	RoleClinician = "clinician"
-	RoleAdmin     = "admin"
+	RoleReviewer = "reviewer"
+	RoleAdmin    = "admin"
 )
 
 // rolePermissions is the permission matrix. Admins manage staff and read
 // the audit log but see no clinical data (least privilege); a person who
 // needs both holds both roles.
 var rolePermissions = map[string][]Permission{
-	RoleClinician: {
+	RoleReviewer: {
 		FolderRead, FolderWrite, FolderDelete,
 		DocumentUpload, DocumentRead, DocumentDelete, DocumentReprocess,
 		ReviewWrite, SummaryRead, SummaryGenerate,

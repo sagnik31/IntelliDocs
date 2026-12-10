@@ -13,18 +13,13 @@ import (
 	"backend/internal/db"
 )
 
-// Questions about a patient's records (the chat), or about a case of
-// another domain pack (a folder of invoices). The API holds the
-// conversation and the AI service answers; the browser never calls the AI
+// Questions about a folder's documents or about picked ones (the chat).
+// The API holds the conversation and the AI service answers; the browser never calls the AI
 // service. A question is stored, handed to the AI service with the
 // internal token, and the page polls its turn until it has an outcome.
 //
-//	POST   /patients/{id}/chat                 ask (a new conversation, or the next question of one)
-//	GET    /patients/{id}/chat                 the caller's conversations about the patient (dates and counts)
-//	POST   /cases/{id}/chat                    the same, about a case
-//	GET    /cases/{id}/chat
-//	POST   /folders/{id}/chats                 the same, about a folder (also needs folder.read)
-//	GET    /folders/{id}/chats
+//	POST   /folders/{id}/chats                 ask (a new conversation, or the next question of one; also needs folder.read)
+//	GET    /folders/{id}/chats                 the caller's conversations about the folder (dates and counts)
 //	POST   /chats                              ask about picked documents ({document_ids, question}): a new conversation
 //	                                           (its next questions: conversation_id with the same body, no document_ids)
 //	GET    /chat/{id}                          a conversation with its questions (chat_conversation_read)
@@ -32,16 +27,15 @@ import (
 //	GET    /chat/{id}/turns/{turn}             poll a question; its answer once it has one (chat_question)
 //	POST   /chat/{id}/turns/{turn}/cancel      stop a question
 //
-// Every route needs document.read and finds the owner (patient, case or
-// folder), the picked documents or the conversation in the caller's
-// organisation in SQL; a deleted owner answers 404. Only
+// Every route needs document.read and finds the folder,
+// the picked documents or the conversation in the caller's
+// organisation in SQL; a deleted folder answers 404. Only
 // the account that started a conversation may open, continue, cancel or
 // delete it, checked against the loaded row. Every question writes one
 // chat_question audit row, with ids and counts only, when its outcome is
 // first returned (or its conversation next opened); if the row can't be
-// written, the answer isn't returned. A case's rows name the case where a
-// patient's name the patient, a folder's the folder, and a selection's
-// the conversation, with how many documents were picked. See
+// written, the answer isn't returned. A folder's rows name the folder, and
+// a selection's the conversation, with how many documents were picked. See
 // docs/adr/0017-questions-on-a-patients-records.md and
 // docs/adr/0018-domain-packs.md.
 

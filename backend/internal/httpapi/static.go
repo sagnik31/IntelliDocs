@@ -17,12 +17,12 @@ const AppPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsa
 	"base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 
 // apiPrefix is where the API is reached when the server also serves the
-// app, as the Vite dev server proxies it: /api/patients is /patients.
+// app, as the Vite dev server proxies it: /api/folders is /folders.
 const apiPrefix = "/api"
 
 // withApp serves the built frontend from dir at / and sends everything
 // under /api/ to api with the prefix stripped. A path with no file behind
-// it and no extension is one of the app's own routes (/patients/123), so
+// it and no extension is one of the app's own routes (/folders/123), so
 // it gets index.html; a missing asset (/assets/x.js) is a 404. Only the
 // API's routes are under /api, so an app route never reaches a handler.
 // See docs/adr/0014-desktop-release.md.

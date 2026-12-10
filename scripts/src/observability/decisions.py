@@ -44,8 +44,8 @@ ROUTE_STATES = (OTHER, UNDECIDED, MIXED)
 # A filing decision's outcome.
 FILE_OUTCOMES = ("folder", "new_folder", "unassigned", OTHER)
 
-# Where a person's decision came from: the patient or case a document was
-# uploaded into, the "for patient X" hint at upload, a move by hand, or a
+# Where a person's decision came from: the folder a document was
+# uploaded into, the "for X" hint at upload, a move by hand, or a
 # domain chosen for a document routing couldn't decide, or the embedding
 # model's domain confirmed.
 SOURCES = ("owner", "hint", "moved", "chosen", "confirmed")

@@ -10,7 +10,7 @@ caller can count it, send the error back to the model and go on.
 
 Results are data for the model; what may be logged about a call is
 ToolResult.log_fields(): the tool, the outcome and sizes, never arguments
-that could carry text or what the tool returned (the pages hold patient
+that could carry text or what the tool returned (the pages hold case
 content). See docs/adr/0008-patient-data-protection.md.
 """
 

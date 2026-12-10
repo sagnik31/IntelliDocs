@@ -2,7 +2,7 @@
 //
 // A session ends after 30 minutes without a request (or 12 hours after
 // login). Every API response says how many seconds are left; two minutes
-// before the end this asks whether to stay signed in, so a clinician
+// before the end this asks whether to stay signed in, so a reviewer
 // reading a long record isn't logged out mid-page without warning.
 import React, { useEffect, useState } from "react";
 import { onSessionExpiry } from "../api/client.js";

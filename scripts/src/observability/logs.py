@@ -5,7 +5,7 @@ Every line carries the ids of the run and step it was written in (from
 observability.context), so any log call inside a node, llm.chat's
 included, can be matched to its pipeline_steps row.
 
-Never patient content: a line holds the timestamp, level, logger, the
+Never case content: a line holds the timestamp, level, logger, the
 message (written by code), the current ids and only the fields named in
 LOG_FIELDS from `extra={"obs": {...}}`; anything else passed there is
 dropped. An exception is logged as its type and stack, without its
@@ -60,11 +60,11 @@ LOG_FIELDS = frozenset(
         "failures",
         "breaker",
         "cooldown_s",
-        # A clinician review applied (record.review): ids and counts only.
+        # A review applied (record.review): ids and counts only.
         "item_id",
         "action",
         "flagged",
-        "audit_sampled",  # a checks_passed run picked for a clinician's audit
+        "audit_sampled",  # a checks_passed run picked for a reviewer's audit
         "quality_kind",
         "quality_failures",
         # One model round trip (model_call_ended): counts and timings only.
@@ -99,7 +99,7 @@ LOG_FIELDS = frozenset(
         "rows",  # an organisation view's row count
         "markdown_chars",
         "html_chars",
-        # The patient summary (summary/): counts and outcomes only.
+        # A folder's summary (a pack's summary/): counts and outcomes only.
         "not_included",
         "awaiting",
         "overview",
@@ -190,7 +190,7 @@ def configure_logging(
         root.addHandler(handler)
     root.setLevel(level)
     # HTTP clients log each request's URL at INFO, and a URL can carry a
-    # patient search (the MCP server's "?q=<name>"): warnings only.
+    # folder search (the MCP server's "?q=<name>"): warnings only.
     for name in QUIET_LOGGERS:
         logging.getLogger(name).setLevel(max(level, logging.WARNING))
     return handlers

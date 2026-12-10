@@ -1,10 +1,10 @@
 // src/components/ReviewControls.jsx
 //
-// A clinician's review of one item (or the patient's or the document's
+// A reviewer's review of one item (or the patient's or the document's
 // header values): confirm the reading, or correct one field. A corrected
 // value that fails a check (its flag no longer agrees with its range, a
 // date that isn't one) is shown with what failed and saved only when the
-// clinician saves it again: that exact correction, never one edited since. Nothing is confirmed unless the value's source
+// reviewer saves it again: that exact correction, never one edited since. Nothing is confirmed unless the value's source
 // (its lines and its page of the original) is on screen: the first press
 // of Confirm shows it, the next one confirms. Opening "Correct…" shows it
 // too, and a correction is sent only while it is on screen. See docs/adr/0011-clinician-review.md.

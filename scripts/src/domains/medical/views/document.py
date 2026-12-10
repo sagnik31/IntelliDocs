@@ -6,7 +6,7 @@ What it shows, and what it never does:
 - values code computed from the printed text (the document date, a flag
   from the printed range, a unit conversion, a dose count) next to them,
   each marked "derived";
-- for an item, header value or document that awaits a clinician's review,
+- for an item, header value or document that awaits review,
   the reasons in plain words, from the signal table;
 - no judgement the record doesn't hold: no "abnormal", no severity, no
   interpretation. A flag is shown only as printed, or as computed from the
@@ -44,7 +44,7 @@ TEXT = {
     "imaging_report": "Imaging report",
     "derived": "derived",
     "awaiting": "Awaiting review",
-    "banner": "Some values in this document await review by a clinician.",
+    "banner": "Some values in this document await review.",
     "banner_document": "About the whole document:",
     "patient": "Patient (as printed)",
     "name": "Name",
@@ -181,7 +181,7 @@ def review_note(holder) -> str | None:
     """
     "corrected by Dr X on 2025-03-04 (value_text, read as '10.4')" or
     "confirmed by Dr X on 2025-03-04", from the holder's review; None when
-    no clinician has reviewed it. The corrected values are already in place
+    no reviewer has reviewed it. The corrected values are already in place
     (record.review.reviewed_view); this says so, and what was read.
     See docs/adr/0011-clinician-review.md.
     """

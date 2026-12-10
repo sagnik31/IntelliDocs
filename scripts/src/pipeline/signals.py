@@ -144,7 +144,9 @@ class SignalHit(Strict):
     """One signal raised for one item, field or document in a run."""
 
     signal: str
-    item_id: str | None = None  # an item id, "patient", or None for the document
+    item_id: str | None = (
+        None  # an item id, a header part's id, or None for the document
+    )
     field: str | None = None
     finding: int | None = Field(
         default=None, description="Index of the finding behind it, if any."

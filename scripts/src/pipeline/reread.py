@@ -16,7 +16,7 @@ Each half may also have a few lines cut through by its edge, read
 differently or not at all, so the run may sit up to EDGE_LINES non-blank
 lines from the top half's end and the bottom half's start. No such run,
 or more than one, and the page is not joined: it keeps the capped
-reading's signal (LC-02) for a clinician. Repair still never re-reads a
+reading's signal (LC-02) for a reviewer. Repair still never re-reads a
 page: this is only for a reading that is known to be incomplete.
 See docs/adr/0002-two-model-steps.md.
 """

@@ -1,7 +1,7 @@
 // src/record/trace.js
 //
 // The trace screen: how the pipeline produced a document's record. A
-// clinician sees a run in full (what each step read and wrote, its prompt,
+// reviewer sees a run in full (what each step read and wrote, its prompt,
 // the checks' findings with their messages); an admin sees the
 // organisation's runs with no content at all. Neither can run anything: a
 // step that can be replayed shows the command an operator runs.
@@ -48,7 +48,7 @@ export function pretty(value) {
   return JSON.stringify(value, null, 2);
 }
 
-// A finding, message included (clinicians only).
+// A finding, message included (reviewers only).
 export function findingLine(f) {
   const on = f.item_id ? ` on ${f.item_id}` : "";
   const field = f.field ? `, ${f.field}` : "";

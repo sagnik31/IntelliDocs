@@ -25,8 +25,8 @@ const (
 
 // Roles.
 const (
-	RoleClinician = "clinician"
-	RoleAdmin     = "admin"
+	RoleReviewer = "reviewer"
+	RoleAdmin    = "admin"
 )
 
 // User maps to the `staff_users` table: a staff account.

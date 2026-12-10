@@ -1,11 +1,11 @@
 """
-Masking patient identifiers in text that leaves the clinical stores:
+Masking a case's identifiers in text that leaves the clinical stores:
 validator findings and error text stored on telemetry rows (pipeline_steps,
 pipeline_runs), job and summary errors, and log messages.
 
 Two layers, strongest first:
 
-1. Known values: the identifiers a run has seen (the expected patient's
+1. Known values: the identifiers a run has seen (the expected entity's
    name and ID, and the name, ID and date of birth printed on the
    document). Each is removed whole, and a name's parts too, so "Mrs.
    Iyer" goes as well as "Meera Iyer".
@@ -83,7 +83,7 @@ FINDING_FIELDS = ("validator", "severity", "item_id", "field", "page", "lines")
 STRUCTURAL_DETAILS = frozenset({"same_as", "part"})
 VALUE = "[value]"
 # A quoted value, as a message prints it with !r: the quote must open after
-# a non-word character, so "patient's" is not a quote.
+# a non-word character, so "it's" is not a quote.
 _QUOTED = re.compile(r"""(?<!\w)(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')(?!\w)""")
 # A number, with its sign, decimals and a range or date's separators; not
 # one inside a word or an index ("o12", "reference_ranges[1]").

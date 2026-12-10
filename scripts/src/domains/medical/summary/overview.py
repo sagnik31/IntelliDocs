@@ -33,7 +33,7 @@ So a test, medicine or diagnosis that isn't in the facts can't get
 through, whatever it is called, and neither can "improving", "worsening",
 "abnormal" or a confidence label.
 
-The check also rejects an overview that leaves out what a clinician must
+The check also rejects an overview that leaves out what a reviewer must
 read (REQUIRED): every recorded allergy to a named substance, by its
 substance, and every medicine on the latest prescription, by its name. A
 recorded "NKDA" or "No known allergies" is not one of them. See
@@ -624,7 +624,7 @@ def write_overview(facts: Facts, system_prompt: str, *, chat=None) -> Overview:
     Only the primary model writes it: the fallback model never does. When
     the primary can't (down, switched off by its breaker, or out of
     tokens), the summary is shown without an overview. The overview is the
-    one model text a clinician reads as written, and the fallback's one
+    one model text a reviewer reads as written, and the fallback's one
     overview the check showed in the first live evals left out a recorded
     allergy; the page built by code holds every value either way. See
     docs/adr/0013-model-choice-after-the-first-live-evals.md.

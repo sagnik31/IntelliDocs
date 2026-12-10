@@ -1,6 +1,6 @@
 """
 The MCP server's client of the Go API: a password login as the server's
-clinician account, and GETs that carry the tool they are made for.
+reviewer account, and GETs that carry the tool they are made for.
 
 The session token is kept from the login's Set-Cookie and sent as a Cookie
 header, so a Secure cookie works over http://localhost too. When the

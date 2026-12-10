@@ -22,7 +22,7 @@ type recordResponse struct {
 	RunID         *string         `json:"run_id"`
 	UpdatedAt     time.Time       `json:"updated_at"`
 	Record        json.RawMessage `json:"record"`
-	// Reviewed is the record as clinicians reviewed it, sent only for
+	// Reviewed is the record as reviewers left it, sent only for
 	// ?view=reviewed: every correction applied and each corrected item's
 	// derived values computed again by the AI service. The review screen
 	// shows it; Record keeps what the model read.
@@ -141,7 +141,7 @@ func (s *Server) handleGetDocumentRecord(w http.ResponseWriter, r *http.Request,
 	})
 }
 
-// reviewedRecord is a stored record with its clinicians' corrections
+// reviewedRecord is a stored record with its reviewers' corrections
 // applied, from the AI service; a record without corrections as it is.
 func (s *Server) reviewedRecord(ctx context.Context, raw json.RawMessage) (json.RawMessage, error) {
 	corrected, err := hasCorrections(raw)

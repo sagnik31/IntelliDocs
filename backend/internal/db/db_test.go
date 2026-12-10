@@ -164,11 +164,11 @@ func mustOrg(t *testing.T, s *Store) string {
 	return o.ID
 }
 
-// mustUser creates an invited clinician account.
+// mustUser creates an invited reviewer account.
 func mustUser(t *testing.T, s *Store, email string) *User {
 	t.Helper()
 	u, err := s.CreateUser(context.Background(), NewUser{
-		OrgID: mustOrg(t, s), Email: email, FullName: "Dr " + email, Roles: []string{RoleClinician},
+		OrgID: mustOrg(t, s), Email: email, FullName: "Dr " + email, Roles: []string{RoleReviewer},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -184,15 +184,15 @@ func mustPatient(t *testing.T, s *Store, orgID, createdBy, mrn string) *Folder {
 		Name: "Patient " + mrn, Details: FolderDetails{MRN: &mrn}})
 }
 
-// mustOtherOrg returns a second organisation with a clinician in it.
-func mustOtherOrg(t *testing.T, s *Store) (orgID string, clinician *User) {
+// mustOtherOrg returns a second organisation with a reviewer in it.
+func mustOtherOrg(t *testing.T, s *Store) (orgID string, reviewer *User) {
 	t.Helper()
 	o, err := s.CreateOrganization(context.Background(), "Other Hospital")
 	if err != nil {
 		t.Fatal(err)
 	}
 	u, err := s.CreateUser(context.Background(), NewUser{
-		OrgID: o.ID, Email: "elsewhere@other.test", FullName: "Dr Elsewhere", Roles: []string{RoleClinician},
+		OrgID: o.ID, Email: "elsewhere@other.test", FullName: "Dr Elsewhere", Roles: []string{RoleReviewer},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)

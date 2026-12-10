@@ -29,9 +29,10 @@ export function valueListShown(doc) {
   return valueList(doc) !== null;
 }
 
-// Who reviews a document's values, as its page says.
-export function reviewerWord(doc) {
-  return domainOf(doc) === MEDICAL ? "a clinician" : "a reviewer";
+// Who reviews a document's values, as its page says: a reviewer, in every
+// pack.
+export function reviewerWord() {
+  return "a reviewer";
 }
 
 

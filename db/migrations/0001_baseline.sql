@@ -18,7 +18,7 @@ CREATE TABLE organizations (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
--- Staff accounts: clinicians and admins, created by an admin (or by
+-- Staff accounts: reviewers and admins, created by an admin (or by
 -- intellidocsctl), never by sign-up. An account sets its own password through
 -- a one-time setup link. The people documents are about (a patient, say)
 -- are folders (below), with no account.
@@ -29,9 +29,9 @@ CREATE TABLE staff_users (
                                 CHECK (email = lower(email) AND email LIKE '_%@_%'),
     full_name                   text NOT NULL CHECK (full_name <> ''),
     registration_no             text,          -- licence number as entered; not verified
-    roles                       text[] NOT NULL DEFAULT '{clinician}'
+    roles                       text[] NOT NULL DEFAULT '{reviewer}'
                                 CHECK (cardinality(roles) >= 1
-                                       AND roles <@ ARRAY['clinician', 'admin']),
+                                       AND roles <@ ARRAY['reviewer', 'admin']),
     status                      text NOT NULL DEFAULT 'invited'
                                 CHECK (status IN ('invited', 'active', 'disabled')),
     password_hash               text,          -- argon2id, PHC format; null until setup
@@ -293,7 +293,7 @@ CREATE TRIGGER folder_documents_custom_only
 -- while a job is queued or running (see jobs), then the run's end state.
 -- No run ends verified: a checks_passed document, and a needs_review one
 -- whose flagged values have all been reviewed, becomes verified only when
--- a clinician signs it off (or finishes its audit). See
+-- a reviewer signs it off (or finishes its audit). See
 -- docs/adr/0013-model-choice-after-the-first-live-evals.md.
 CREATE TABLE insights (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -712,7 +712,7 @@ WHERE r.id = (SELECT o.id FROM pipeline_runs o
 -- The trace screen. Two audiences, one source:
 --
 -- document_trace_runs, document_trace_steps and document_trace_prompts are
--- a document's runs in full, for clinicians of its organisation (the API
+-- a document's runs in full, for reviewers of its organisation (the API
 -- checks the document and audits every view): each step's input, output,
 -- findings with their messages, masked error, prompt and model, and
 -- whether `python -m pipeline.replay <step_id>` can rebuild it. They hold
@@ -827,7 +827,7 @@ FROM document_trace_steps t;
 -- -------------------------------------------------------------------
 -- The structured record of a document: one JSONB value per document,
 -- with its schema version (see docs/adr/0003-printed-and-derived-values.md). Reprocessing replaces
--- it; earlier runs' outputs stay in pipeline_steps. Clinician corrections
+-- it; earlier runs' outputs stay in pipeline_steps. Reviewers' corrections
 -- are inside the record, next to the values they correct.
 -- reviewed_document_date is the document date the reviewed view computes
 -- (scripts/src/record/review.py), stored by the API with each review, as
@@ -850,13 +850,13 @@ CREATE TABLE document_records (
     CHECK (document_date_reviewed OR reviewed_document_date IS NULL)
 );
 
--- One row per clinician review of a record item: a confirmation of its
+-- One row per review of a record item: a confirmation of its
 -- reading, or a correction of one field. The review itself also goes into
 -- the record (provenance and corrections, next to what was read); these
 -- rows are the trail that outlives a reprocess, and what signal precision
 -- is counted from. signals are the item's low-confidence signal ids when
 -- it was reviewed (ids only, e.g. LC-04); findings are the names of the
--- value checks a correction failed, which the clinician acknowledged.
+-- value checks a correction failed, which the reviewer acknowledged.
 -- original and corrected hold the reading and the entered value (clinical
 -- data, like the record). See docs/adr/0011-clinician-review.md.
 CREATE TABLE record_reviews (
@@ -879,12 +879,12 @@ CREATE TABLE record_reviews (
 CREATE INDEX record_reviews_document_idx ON record_reviews (document_id, reviewed_at);
 
 -- A share of the documents that passed every check go back to a
--- clinician as an audit, every value checked before it is finished:
+-- reviewer as an audit, every value checked before it is finished:
 -- nothing in them raised a signal, so only a sample checked value by
 -- value can tell how many errors get through unflagged. The AI service
 -- picks them when a run ends checks_passed, from a hash of the run's id (so a
 -- resumed run picks the same way), at INTELLIDOCS_AUDIT_SAMPLE_RATE. A sample
--- is open until a clinician finishes the audit; reviews made while it is
+-- is open until a reviewer finishes the audit; reviews made while it is
 -- open are stored with audit set. A reprocess makes a new run, and the
 -- queue shows only a sample of the document's current record.
 -- See docs/adr/0011-clinician-review.md.
@@ -954,7 +954,7 @@ CREATE TRIGGER decisions_no_update_or_delete
     FOR EACH ROW EXECUTE FUNCTION decisions_append_only();
 
 -- How often each low-confidence signal was right, from review outcomes: an
--- item raised by a signal that the clinician corrected (any field of it)
+-- item raised by a signal that the reviewer corrected (any field of it)
 -- was a true catch; one only confirmed was a false alarm. Each item counts
 -- once per run, whatever number of reviews it took. Audit reviews are left
 -- out (their items raised no signal). Counts only, no values.

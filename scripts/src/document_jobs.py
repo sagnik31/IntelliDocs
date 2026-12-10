@@ -24,7 +24,7 @@ thread per AI service process, one document at a time.
   they now belong to the worker that took the job over.
 - Each of those writes also checks that the job's document is still shown,
   locking it so a delete waits for the write: a document deleted (or its
-  patient deleted) mid-run gets DocumentDeleted, and the job ends without
+  folder deleted) mid-run gets DocumentDeleted, and the job ends without
   writing anything of the document's (no step, record, result or failure).
   See docs/adr/0015-patient-records-on-the-desktop.md.
 - A run that ends checks_passed is picked for an optional audit at
@@ -32,7 +32,7 @@ thread per AI service process, one document at a time.
   result: see audit_sampled. No run ends verified
   (docs/adr/0013-model-choice-after-the-first-live-evals.md): a
   checks_passed document is done, labelled as read by no person, and only a
-  clinician's sign-off or a finished audit verifies it
+  reviewer's sign-off or a finished audit verifies it
   (docs/adr/0011-clinician-review.md).
 
 Log lines carry ids, counts and statuses only; error messages go to the
@@ -81,14 +81,14 @@ def _sample_rate(raw: str) -> float:
     return rate
 
 
-# The share of checks_passed documents that go back to a clinician as an
+# The share of checks_passed documents that go back to a reviewer as an
 # audit: every value checked before the sign-off.
 AUDIT_SAMPLE_RATE = _sample_rate(
     os.environ.get("INTELLIDOCS_AUDIT_SAMPLE_RATE", "0.10")
 )
 
 # Insight statuses a document stays in until it is reprocessed: the
-# run's end states, and verified (a clinician signed it off).
+# run's end states, and verified (a reviewer signed it off).
 END_STATES = ("checks_passed", "verified", "needs_review")
 PARKED = "stopped after {n} attempts: the worker died each time"
 
@@ -99,7 +99,7 @@ class LostClaim(ClaimLost):
 
 class DocumentDeleted(LostClaim):
     """
-    The job's document was deleted (or its patient was) while it ran: the
+    The job's document was deleted (or its folder was) while it ran: the
     job ends and writes nothing more of the document's.
     """
 
@@ -312,7 +312,7 @@ def set_run(conn, job: Job, worker: str, run_id: str) -> None:
 
 def audit_sampled(run_id: str, rate: float | None = None) -> bool:
     """
-    Whether a checks_passed run goes back to a clinician as an audit. The
+    Whether a checks_passed run goes back to a reviewer as an audit. The
     pick comes from a hash of the run's id, not a random draw, so a run
     resumed by another worker is picked the same way; over many runs it
     picks the given share (default AUDIT_SAMPLE_RATE). Nothing in such a
@@ -565,7 +565,7 @@ def expectation(cur, document_id: str):
     """
     What the pack's checks expect of a document: a person's placement (a move by hand, or a hint applied) its folder's
     details, a hint not yet applied the hinted folder's, and nothing for a
-    document filed by its printed name. A document moved into a patient's
+    document filed by its printed name. A document moved into an entity's
     folder is so checked against that folder's details, as one uploaded
     "for" it is.
     See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
@@ -679,7 +679,7 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
     makes the graph from a checkpointer (default: pipeline.graph.build).
     """
     llm.forget_digests()  # a model may have been pulled again since the last run
-    known: list[str] = []  # the patient's identifiers, once known
+    known: list[str] = []  # the entity's identifiers, once known
     with connect() as conn:
         try:
             state = document_state(conn, job.document_id)
@@ -695,7 +695,7 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                     run = _open_run(conn, job, worker, claim, state)
                     run.add_identifiers(*nodes.expected_identifiers(state))
                     # A failure from here on is masked with every identifier
-                    # the run has noted, the printed patient's included.
+                    # the run has noted, the printed entity's included.
                     known = run.identifiers
                     saver.claim = claim
                     with run:

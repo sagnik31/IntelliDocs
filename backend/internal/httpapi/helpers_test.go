@@ -140,7 +140,7 @@ func leftPad(n int) string {
 // ----- accounts -----
 
 // addUser stores an account in the test organisation, "org-1". An active
-// account gets testPassword. With no roles it is a clinician.
+// account gets testPassword. With no roles it is a reviewer.
 func (f *fakeStore) addUser(email, status string, roles ...string) *db.User {
 	return f.addUserIn("org-1", email, status, roles...)
 }
@@ -150,7 +150,7 @@ func (f *fakeStore) addUserIn(orgID, email, status string, roles ...string) *db.
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if len(roles) == 0 {
-		roles = []string{db.RoleClinician}
+		roles = []string{db.RoleReviewer}
 	}
 	orgName := "Test Hospital"
 	if orgID != "org-1" {

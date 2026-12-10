@@ -1,8 +1,8 @@
 """
-Export a clinician-reviewed document as a candidate eval case: a copy of
+Export a reviewed document as a candidate eval case: a copy of
 the uploaded file, a key built from the reviewed record (every correction
 applied, as the summary reads it) and a case file saying where it came
-from and what the clinician changed (items, fields and signals; never the
+from and what the reviewer changed (items, fields and signals; never the
 values themselves, which are in the key).
 
     python -m evals.export_review <document_id> <out_dir> [--database-url URL]
@@ -66,7 +66,7 @@ def _load(conn, document_id: str) -> dict:
             for i, f, a, s, au, at in cur.fetchall()
         ]  # fmt: skip
     if not reviews:
-        raise ExportError("no clinician has reviewed this document's record")
+        raise ExportError("no reviewer has reviewed this document's record")
     return {"path": Path(path), "record": record, "run_id": run_id, "reviews": reviews}
 
 

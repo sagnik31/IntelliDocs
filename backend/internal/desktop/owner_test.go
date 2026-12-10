@@ -117,7 +117,7 @@ func TestAnInterruptedOwnerSetupIsFinished(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := store.CreateUser(ctx, db.NewUser{OrgID: org.ID, Email: "owner@this.computer", FullName: "Owner",
-		Roles: []string{db.RoleClinician, db.RoleAdmin}}, nil); err != nil {
+		Roles: []string{db.RoleReviewer, db.RoleAdmin}}, nil); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Now()

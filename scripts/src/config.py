@@ -54,7 +54,7 @@ ROUTER_MODEL = os.environ.get("INTELLIDOCS_ROUTER_MODEL", "all-minilm")
 NUM_CTX = int(os.environ.get("INTELLIDOCS_NUM_CTX", "16384"))
 
 # Structured JSON log file (observability.configure_logging). Logs hold ids,
-# statuses and timings only, never patient content; it is gitignored.
+# statuses and timings only, never case content; it is gitignored.
 LOG_FILE = os.environ.get(
     "INTELLIDOCS_LOG_FILE", os.path.join(SCRIPTS_DIR, "logs", "intellidocs.jsonl")
 )

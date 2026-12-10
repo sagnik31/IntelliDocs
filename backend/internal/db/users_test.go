@@ -33,7 +33,7 @@ func TestCreateUserThenFindIt(t *testing.T) {
 	org := mustOrg(t, s)
 
 	u, err := s.CreateUser(ctx, NewUser{OrgID: org, Email: "asha@hospital.test", FullName: "Dr Asha Rao",
-		RegistrationNo: &reg, Roles: []string{RoleClinician, RoleAdmin}}, nil)
+		RegistrationNo: &reg, Roles: []string{RoleReviewer, RoleAdmin}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +67,7 @@ func TestCreateUserRefusesADuplicateEmail(t *testing.T) {
 	mustUser(t, s, "asha@hospital.test")
 
 	_, err := s.CreateUser(context.Background(), NewUser{OrgID: mustOrg(t, s), Email: "asha@hospital.test",
-		FullName: "Someone Else", Roles: []string{RoleClinician}}, nil)
+		FullName: "Someone Else", Roles: []string{RoleReviewer}}, nil)
 
 	if !errors.Is(err, ErrEmailTaken) {
 		t.Errorf("error = %v, want ErrEmailTaken", err)
@@ -87,11 +87,13 @@ func TestUserConstraints(t *testing.T) {
 	ctx := context.Background()
 	org := mustOrg(t, s)
 	bad := map[string]NewUser{
-		"upper-case email": {OrgID: org, Email: "Asha@hospital.test", FullName: "A", Roles: []string{RoleClinician}},
-		"not an email":     {OrgID: org, Email: "asha", FullName: "A", Roles: []string{RoleClinician}},
-		"empty name":       {OrgID: org, Email: "a@hospital.test", FullName: "", Roles: []string{RoleClinician}},
+		"upper-case email": {OrgID: org, Email: "Asha@hospital.test", FullName: "A", Roles: []string{RoleReviewer}},
+		"not an email":     {OrgID: org, Email: "asha", FullName: "A", Roles: []string{RoleReviewer}},
+		"empty name":       {OrgID: org, Email: "a@hospital.test", FullName: "", Roles: []string{RoleReviewer}},
 		"no roles":         {OrgID: org, Email: "b@hospital.test", FullName: "B", Roles: []string{}},
 		"unknown role":     {OrgID: org, Email: "c@hospital.test", FullName: "C", Roles: []string{"superuser"}},
+		// The role was renamed reviewer; the old name is refused.
+		"the old role name": {OrgID: org, Email: "e@hospital.test", FullName: "E", Roles: []string{"clinician"}},
 	}
 	for name, nu := range bad {
 		t.Run(name, func(t *testing.T) {

@@ -3,7 +3,7 @@
 // accounts. It talks to the database directly (DATABASE_URL).
 //
 //	intellidocsctl create-org   --name "Sunrise Hospital"
-//	intellidocsctl create-user  --email a@b.in --name "Dr A" [--roles clinician,admin] [--org ID] [--registration-no X]
+//	intellidocsctl create-user  --email a@b.in --name "Dr A" [--roles reviewer,admin] [--org ID] [--registration-no X]
 //	intellidocsctl create-admin --email a@b.in --name "A"    [--org ID]
 //	intellidocsctl reset-link   --email a@b.in
 //	intellidocsctl seed-dev
@@ -150,8 +150,8 @@ func parseRoles(v string) ([]string, error) {
 		if r == "" || seen[r] {
 			continue
 		}
-		if r != db.RoleClinician && r != db.RoleAdmin {
-			return nil, fmt.Errorf("unknown role %q (want clinician or admin)", r)
+		if r != db.RoleReviewer && r != db.RoleAdmin {
+			return nil, fmt.Errorf("unknown role %q (want reviewer or admin)", r)
 		}
 		seen[r] = true
 		roles = append(roles, r)
@@ -166,7 +166,7 @@ func (c *ctl) createUser(ctx context.Context, args []string, forcedRole string) 
 	fs := flag.NewFlagSet("create-user", flag.ContinueOnError)
 	email := fs.String("email", "", "email address (required)")
 	name := fs.String("name", "", "full name (required)")
-	rolesFlag := fs.String("roles", db.RoleClinician, "comma-separated roles: clinician, admin")
+	rolesFlag := fs.String("roles", db.RoleReviewer, "comma-separated roles: reviewer, admin")
 	orgID := fs.String("org", "", "organisation id (default: the only one)")
 	regNo := fs.String("registration-no", "", "medical council registration number (not verified)")
 	if err := fs.Parse(args); err != nil {
@@ -266,9 +266,9 @@ func (c *ctl) issueLink(ctx context.Context, u *db.User, purpose string) (string
 // Development accounts. The dataset loader (scripts/src/dataset/load.py)
 // logs in with the same addresses and INTELLIDOCS_DEV_PASSWORD.
 const (
-	devOrgName        = "Dev Hospital"
-	devAdminEmail     = "dev-admin@intellidocs.test"
-	devClinicianEmail = "dev-clinician@intellidocs.test"
+	devOrgName       = "Dev Hospital"
+	devAdminEmail    = "dev-admin@intellidocs.test"
+	devReviewerEmail = "dev-reviewer@intellidocs.test"
 )
 
 func (c *ctl) seedDev(ctx context.Context, args []string) error {
@@ -285,10 +285,10 @@ func (c *ctl) seedDev(ctx context.Context, args []string) error {
 		roles       []string
 	}
 	// Patients are records, not accounts: the dataset loader creates them
-	// through the API as the development clinician.
+	// through the API as the development reviewer.
 	accounts := []account{
 		{devAdminEmail, "Dev Admin", []string{db.RoleAdmin}},
-		{devClinicianEmail, "Dr Dev Clinician", []string{db.RoleClinician}},
+		{devReviewerEmail, "Dev Reviewer", []string{db.RoleReviewer}},
 	}
 	for _, a := range accounts {
 		// Checked against every account, since the rule looks at the email.

@@ -98,7 +98,7 @@ type Store interface {
 	ListOrgRuns(ctx context.Context, orgID string, before *db.RunCursor) ([]db.OrgRun, error)
 	GetOrgRun(ctx context.Context, orgID, runID string) (*db.OrgRun, []db.OrgStep, error)
 
-	// Clinician review (review.go)
+	// Review (review.go)
 	ListDocuments(ctx context.Context, orgID string, f db.DocumentFilter) ([]db.DocumentEntry, error)
 	CountNeeds(ctx context.Context, orgID string) (db.NeedsCounts, error)
 	ListDecisions(ctx context.Context, orgID, docID string) ([]db.Decision, error)
@@ -133,7 +133,7 @@ type Config struct {
 	AppURL         string   // where the frontend is served; setup links point there
 	Hasher         *auth.Hasher
 	Now            func() time.Time // the clock; time.Now when nil
-	// How long a clinician's review waits for the AI service to apply it
+	// How long a review waits for the AI service to apply it
 	// (DefaultReviewApplyTimeout when zero). Longer than the queue calls'
 	// timeout: it validates the record and rebuilds the page while the
 	// models may be using the same CPU.
@@ -692,7 +692,7 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// /documents/{id}/review: a clinician confirms or corrects a value
+	// /documents/{id}/review: a reviewer confirms or corrects a value
 	if len(parts) == 2 && parts[1] == "review" {
 		if r.Method != http.MethodPost {
 			w.WriteHeader(http.StatusMethodNotAllowed)
@@ -704,7 +704,7 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// /documents/{id}/audit-complete: a clinician finishes an audit sample
+	// /documents/{id}/audit-complete: a reviewer finishes an audit sample
 	if len(parts) == 2 && parts[1] == "audit-complete" {
 		if r.Method != http.MethodPost {
 			w.WriteHeader(http.StatusMethodNotAllowed)
@@ -716,7 +716,7 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// /documents/{id}/sign-off: a clinician signs off a document that
+	// /documents/{id}/sign-off: a reviewer signs off a document that
 	// passed every check, or whose flagged values are all reviewed
 	if len(parts) == 2 && parts[1] == "sign-off" {
 		if r.Method != http.MethodPost {
@@ -816,7 +816,7 @@ func (s *Server) loadDocument(w http.ResponseWriter, r *http.Request, docID stri
 
 // handleDeleteDocument deletes a document, softly: it is hidden from every
 // list, page and summary, while its row and file stay so the deletion
-// stays accountable. Only the clinician who uploaded it may delete it.
+// stays accountable. Only the reviewer who uploaded it may delete it.
 // See docs/adr/0010-staff-access-and-security.md.
 func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, docID string) {
 	p, _ := principalFromContext(r.Context())
@@ -824,7 +824,7 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 	if doc == nil {
 		return
 	}
-	// Any clinician of the organisation may delete any of its documents,
+	// Any reviewer of the organisation may delete any of its documents,
 	// not only the one who uploaded it; the delete is soft and audited. See
 	// docs/adr/0010-staff-access-and-security.md.
 	ok, err := s.db.SoftDeleteDocument(r.Context(), p.OrgID, docID, p.UserID, s.now(),
@@ -903,8 +903,8 @@ func (s *Server) handleGetDocumentInsight(w http.ResponseWriter, r *http.Request
 }
 
 // insightEnded reports whether a document's processing reached an end
-// state with a result to show: checks_passed (awaiting a clinician's
-// sign-off), verified, or needs_review (some values await a clinician's
+// state with a result to show: checks_passed (awaiting a reviewer's
+// sign-off), verified, or needs_review (some values await a reviewer's
 // review; the page is shown with that warning).
 func insightEnded(status string) bool {
 	return status == "checks_passed" || status == "verified" || status == "needs_review"

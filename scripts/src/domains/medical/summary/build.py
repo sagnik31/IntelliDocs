@@ -19,7 +19,7 @@ OVERVIEW_PROMPT_FILE = (
     Path(config.RESOURCE_DIR) / "prompt" / "medical" / "summary_overview.txt"
 )
 
-# The holders of a record whose value a clinician corrected (lax mode reads
+# The holders of a record whose value a reviewer corrected (lax mode reads
 # a group's items and a header alike).
 _CORRECTED = 'lax $.*.provenance.status ? (@ == "clinician_corrected")'
 
@@ -60,8 +60,8 @@ def load_inputs(
     trends: one copy stands for the file. A verified copy comes before one
     that only finished processing (checks_passed or needs_review), and that
     before one that didn't; among equals, one whose record holds a
-    clinician's correction, then the earliest. So neither a copy that failed
-    nor an unread one hides what a clinician did to another.
+    reviewer's correction, then the earliest. So neither a copy that failed
+    nor an unread one hides what a reviewer did to another.
     See docs/adr/0008-patient-data-protection.md.
     """
     with conn.cursor() as cur:
@@ -102,7 +102,7 @@ def load_inputs(
             name=name,
             uploaded_at=uploaded_at,
             status=status,
-            # As a clinician left it: corrected values in place.
+            # As a reviewer left it: corrected values in place.
             # See docs/adr/0011-clinician-review.md.
             record=reviewed_view(DocumentRecord.model_validate(record))
             if record is not None

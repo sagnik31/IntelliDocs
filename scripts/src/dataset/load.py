@@ -1,6 +1,6 @@
 """
 Load the synthetic datasets through the backend's normal upload route: log
-in as the development clinician and upload every document to the
+in as the development reviewer and upload every document to the
 organisation (POST /documents, with no patient folder named), so the app
 routes and files each one itself, as it does a person's upload. The medical
 documents go in the manifest's upload order, then the invoices. Run from
@@ -17,7 +17,7 @@ database the backend uses. A second load uploads every file again, each
 kept as a copy of the first. See
 docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 
-The clinician account comes from `intellidocsctl seed-dev` (backend/cmd/intellidocsctl),
+The reviewer account comes from `intellidocsctl seed-dev` (backend/cmd/intellidocsctl),
 with the password in INTELLIDOCS_DEV_PASSWORD.
 """
 
@@ -36,8 +36,8 @@ from dataset.build import DATASET_DIR
 SESSION_COOKIE = "intellidocs_session"
 # The backend refuses state-changing requests without it (CSRF check).
 CSRF_HEADERS = {"X-Requested-With": "intellidocs"}
-# The account intellidocsctl seed-dev creates (devClinicianEmail).
-CLINICIAN_EMAIL = "dev-clinician@intellidocs.test"
+# The account intellidocsctl seed-dev creates (devReviewerEmail).
+REVIEWER_EMAIL = "dev-reviewer@intellidocs.test"
 
 
 @dataclass
@@ -119,7 +119,7 @@ def load(
 ) -> dict[str, str]:
     """Upload everything; returns dataset id -> the backend's document id."""
     _, uploads = uploads_of(pack, dataset_dir)
-    session = log_in(client, CLINICIAN_EMAIL, password)
+    session = log_in(client, REVIEWER_EMAIL, password)
     headers = {**CSRF_HEADERS, "Cookie": f"{SESSION_COOKIE}={session}"}
     created: dict[str, str] = {}
     for upload in uploads:

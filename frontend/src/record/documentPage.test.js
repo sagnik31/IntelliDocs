@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chatOwnerOf, documentActions, documentTabs, shownTab } from "./documentPage.js";
 
-const CLINICIAN = { permissions: ["document.read", "document.reprocess", "document.delete", "folder.write", "review.write"] };
+const REVIEWER = { permissions: ["document.read", "document.reprocess", "document.delete", "folder.write", "review.write"] };
 const ADMIN = { permissions: ["audit.read"] };
 const LAB = { id: "d1", domain: "medical", folder: { id: "f1", kind: "entity", domain: "medical" }, original_name: "a.pdf" };
 
@@ -12,12 +12,12 @@ function ids(list) {
 }
 
 test("a processed document's tabs", () => {
-  assert.deepEqual(ids(documentTabs(LAB, "needs_review", CLINICIAN)), ["record", "page", "decisions", "trace", "chat"]);
-  assert.deepEqual(ids(documentTabs(LAB, "generating", CLINICIAN)), ["decisions", "trace", "chat"]);
-  assert.deepEqual(ids(documentTabs({ ...LAB, folder: null }, "ready", CLINICIAN)), ["record", "page", "decisions", "trace"]);
-  assert.equal(documentTabs({ ...LAB, domain: "other", folder: { id: "o", kind: "system", domain: null } }, "ready", CLINICIAN)[0].label, "Pages");
-  assert.equal(shownTab(documentTabs(LAB, "ready", CLINICIAN), "trace"), "trace");
-  assert.equal(shownTab(documentTabs(LAB, "generating", CLINICIAN), "record"), "decisions");
+  assert.deepEqual(ids(documentTabs(LAB, "needs_review", REVIEWER)), ["record", "page", "decisions", "trace", "chat"]);
+  assert.deepEqual(ids(documentTabs(LAB, "generating", REVIEWER)), ["decisions", "trace", "chat"]);
+  assert.deepEqual(ids(documentTabs({ ...LAB, folder: null }, "ready", REVIEWER)), ["record", "page", "decisions", "trace"]);
+  assert.equal(documentTabs({ ...LAB, domain: "other", folder: { id: "o", kind: "system", domain: null } }, "ready", REVIEWER)[0].label, "Pages");
+  assert.equal(shownTab(documentTabs(LAB, "ready", REVIEWER), "trace"), "trace");
+  assert.equal(shownTab(documentTabs(LAB, "generating", REVIEWER), "record"), "decisions");
 });
 
 test("questions are about the document's patient's or vendor's folder", () => {
@@ -28,15 +28,15 @@ test("questions are about the document's patient's or vendor's folder", () => {
 
 test("actions by status and permission", () => {
   const state = { record: {}, auditing: false };
-  assert.deepEqual(ids(documentActions(LAB, "needs_review", CLINICIAN, state)), ["reprocess", "move", "labels", "print", "delete"]);
+  assert.deepEqual(ids(documentActions(LAB, "needs_review", REVIEWER, state)), ["reprocess", "move", "labels", "print", "delete"]);
   // Being read: nothing to reprocess, move or print yet.
-  assert.deepEqual(ids(documentActions(LAB, "generating", CLINICIAN, {})), ["labels", "delete"]);
-  assert.deepEqual(ids(documentActions(LAB, "failed", CLINICIAN, {})), ["retry", "move", "labels", "delete"]);
+  assert.deepEqual(ids(documentActions(LAB, "generating", REVIEWER, {})), ["labels", "delete"]);
+  assert.deepEqual(ids(documentActions(LAB, "failed", REVIEWER, {})), ["retry", "move", "labels", "delete"]);
   // While reviewing a new run would discard the reviews.
-  assert.ok(!ids(documentActions(LAB, "needs_review", CLINICIAN, { ...state, reviewing: true })).includes("reprocess"));
+  assert.ok(!ids(documentActions(LAB, "needs_review", REVIEWER, { ...state, reviewing: true })).includes("reprocess"));
   // Reprocess waits for the record: its question counts the reviews it discards.
-  assert.equal(documentActions(LAB, "ready", CLINICIAN, {}).find((a) => a.id === "reprocess").disabled, true);
-  const audit = documentActions(LAB, "checks_passed", CLINICIAN, { ...state, auditing: true, auditLeft: 2 }).find((a) => a.id === "audit");
+  assert.equal(documentActions(LAB, "ready", REVIEWER, {}).find((a) => a.id === "reprocess").disabled, true);
+  const audit = documentActions(LAB, "checks_passed", REVIEWER, { ...state, auditing: true, auditLeft: 2 }).find((a) => a.id === "audit");
   assert.equal(audit.disabled, true);
   assert.deepEqual(documentActions(LAB, "ready", ADMIN, state).map((a) => a.id), ["print"]);
 });

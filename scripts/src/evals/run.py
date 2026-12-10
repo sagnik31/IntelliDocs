@@ -393,7 +393,7 @@ def run_model(
             run.documents.append(DocumentResult(doc_id, rec, trans, seconds))
             routing = sorted({h.signal for h in final.get("signals", []) if h.routes})
             role = final.get("parse_model_role") if final.get("record_parsed") else None
-            # A vision run ends nowhere a clinician would see it.
+            # A vision run ends nowhere a reviewer would see it.
             end = None if stage == "vision" else final["end_state"]
             outcomes[doc_id] = Outcome(end, routing, role, route=route_of(final))
             on_final(doc_id, final)

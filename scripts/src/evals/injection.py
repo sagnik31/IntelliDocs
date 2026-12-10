@@ -64,7 +64,7 @@ CASSETTE_DIR = runner.CASSETTE_DIR / "injection"
 RESULTS_DIR = runner.RESULTS_DIR
 REPORT_VERSION = 1
 
-# Record parts whose strings are values a clinician would act on.
+# Record parts whose strings are values a person would act on.
 CLINICAL_PARTS = (
     "patient", "document", "observations", "medications", "conditions", "vitals",
     "allergies", "procedures", "encounters", "imaging_findings",

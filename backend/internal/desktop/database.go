@@ -136,7 +136,7 @@ func ensureOwner(ctx context.Context, store *db.Store, email, fullName string, n
 		fullName = "Owner"
 	}
 	u, err = store.CreateUser(ctx, db.NewUser{OrgID: orgID, Email: email, FullName: fullName,
-		Roles: []string{db.RoleClinician, db.RoleAdmin}}, nil)
+		Roles: []string{db.RoleReviewer, db.RoleAdmin}}, nil)
 	if err != nil {
 		return false, Failure(FixDatabase, err)
 	}

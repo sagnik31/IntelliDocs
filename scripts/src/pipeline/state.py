@@ -105,8 +105,8 @@ class GraphState(TypedDict):
     file_path: NotRequired[str]
     # The uploader's name, kept on the record (SourceDocument.uploaded_by).
     uploaded_by: NotRequired[str | None]
-    # Who the document was uploaded for, for validator 9 (patient match).
-    # Until patients are records of their own, only the uploader's name.
+    # Who the document was uploaded for, for the pack's check that
+    # the document names its entity (the hinted folder's details, if any).
     expected_patient: NotRequired[Expected | None]
     # Where a person placed the document, so it isn't filed by its printed
     # name (pipeline/filing.py): "owner" (uploaded into its case), "hint"
@@ -172,14 +172,14 @@ class GraphState(TypedDict):
     # stands in inside a call): they count toward its own budget.
     fallback_attempts: NotRequired[int]
     # What produced the last merged parse: the first part's step (for the
-    # document's and patient's details), each part's own (for its items),
+    # document's and its entity's details), each part's own (for its items),
     # and the role of the model, fallback if any part's was.
     parse_provenance: NotRequired[Provenance | None]
     part_provenance: NotRequired[list[Provenance | None]]
     parse_model_role: NotRequired[ModelRole | None]
     # A part of the last merged parse had its prompt cut (signal LC-18).
     parse_truncated: NotRequired[bool]
-    # Patient details or dates the parts print differently, which the merge
+    # Entity details or dates the parts print differently, which the merge
     # resolved by keeping the first part's: {"field", "parts"} each (LC-20).
     parse_conflicts: NotRequired[list[dict]]
     # Repairs so far, over both models (signal OP-2).

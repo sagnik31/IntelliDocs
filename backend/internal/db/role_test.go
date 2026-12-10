@@ -97,7 +97,7 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 		Roles: []string{RoleAdmin}}, nil)
 	check("CreateUser", err)
 	u, err := s.CreateUser(ctx, NewUser{OrgID: org, Email: "dr@hospital.test", FullName: "Dr A",
-		Roles: []string{RoleClinician}, CreatedBy: &admin.ID}, ev(org, admin.ID, "staff_invited"))
+		Roles: []string{RoleReviewer}, CreatedBy: &admin.ID}, ev(org, admin.ID, "staff_invited"))
 	check("CreateUser", err)
 	token := []byte(strings.Repeat("t", 32))
 	check("CreateOneTimeToken", s.CreateOneTimeToken(ctx, OneTimeToken{TokenHash: token, UserID: u.ID,
@@ -138,7 +138,7 @@ func TestTheAPIRoleCanRunTheAPIsQueries(t *testing.T) {
 
 	_, err = s.ListUsers(ctx, org)
 	check("ListUsers", err)
-	roles := []string{RoleClinician, RoleAdmin}
+	roles := []string{RoleReviewer, RoleAdmin}
 	_, err = s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: u.ID, Roles: roles}, ev(org, admin.ID, "staff_updated"))
 	check("UpdateUser", err)
 

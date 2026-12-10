@@ -1,7 +1,7 @@
 """
 Validator 9: the patient printed on the
 document is the patient it was uploaded to. Each detail that is known on
-both sides is compared; a mismatch flags the document for a clinician.
+both sides is compared; a mismatch flags the document for a reviewer.
 
 Until patients are records of their own, a patient is a login with only a
 full name, so the caller

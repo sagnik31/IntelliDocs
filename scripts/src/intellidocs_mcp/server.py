@@ -7,7 +7,7 @@ the protocol) and hold the tool and its outcome only.
 
 Settings come from the environment, then scripts/mcp.env.local (untracked;
 copy scripts/mcp.env.example): INTELLIDOCS_MCP_EMAIL and INTELLIDOCS_MCP_PASSWORD of
-the server's own clinician account, INTELLIDOCS_MCP_API_URL. It starts only under
+the server's own reviewer account, INTELLIDOCS_MCP_API_URL. It starts only under
 INTELLIDOCS_ENV=dev, where every document is synthetic: what a tool returns goes
 to the client's model, which may run at a cloud provider. Its own setting is
 not enough: before serving it asks the API which environment the API runs in
@@ -100,7 +100,7 @@ class NotDevApi(RuntimeError):
 async def require_dev_api(api: ApiClient) -> None:
     """
     Raise NotDevApi unless the API itself runs under INTELLIDOCS_ENV=dev: an env
-    file can say dev while pointing at an API that holds real patients.
+    file can say dev while pointing at an API that holds real case data.
     See docs/adr/0012-shared-tool-layer.md.
     """
     try:

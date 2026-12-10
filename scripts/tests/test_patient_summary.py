@@ -1118,7 +1118,7 @@ def _inr_report(value: str, on: date, hits=()):
 def test_a_document_whose_pages_print_different_patients_is_in_doubt():
     # An earlier matching report reads 1; a two-page document whose second
     # page names someone else (LC-20) reads 2. Its value must not make a
-    # rising trend or become the latest until a clinician resolves it.
+    # rising trend or become the latest until a reviewer resolves it.
     lc20 = [SignalHit(signal="LC-20", field="patient.name", details={"parts": "1, 2"})]
     ins = [
         SummaryInput("id-1", "1.pdf", datetime(2026, 1, 1, tzinfo=timezone.utc),

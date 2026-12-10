@@ -1,21 +1,21 @@
 """
-Clinician review of a stored record: confirming an item's reading or
+Review of a stored record: confirming an item's reading or
 correcting one of its fields. See docs/adr/0011-clinician-review.md.
 
 Rules:
 - The model's reading is never overwritten. A correction is appended to
   the item's `corrections` (the field, the model's reading, the new value,
   who and when); `printed` stays exactly as the model read it.
-- `reviewed_view` is the record as a clinician has left it: each corrected
+- `reviewed_view` is the record as a reviewer has left it: each corrected
   field replaced by its latest correction and the item's derived values
   computed again from it, by the same code that built them. The patient
   summary and the document page show this view; the stored record keeps
   both readings.
 - A corrected value goes through the checks that apply to a value on its
   own (units and ranges, printed vs computed flag, dates), never the
-  checks against the transcription: the clinician read the source
+  checks against the transcription: the reviewer read the source
   document, not the transcription. What they find is returned for the
-  clinician to see; it does not refuse the value (the document itself may
+  reviewer to see; it does not refuse the value (the document itself may
   be wrong, and is never "corrected" by code).
 - Any item can be reviewed, flagged or not. A confirmation or correction
   sets the item's status, `reviewed_by` and `reviewed_at`; its
@@ -24,7 +24,7 @@ Rules:
 - Nothing in a reviewed record is low confidence any more when every
   flagged value was confirmed or corrected (the API then makes a
   needs_review document verified; a checks_passed one needs a
-  clinician's sign-off, docs/adr/0013-model-choice-after-the-first-live-evals.md).
+  reviewer's sign-off, docs/adr/0013-model-choice-after-the-first-live-evals.md).
 """
 
 import re
@@ -70,7 +70,7 @@ DOCUMENT = "document"
 # and the labels the model chose from a fixed list.
 NOT_CORRECTABLE = {"citation", "kind", "scope"}
 
-# The document's dates: when none was read, a clinician may add one, so an
+# The document's dates: when none was read, a reviewer may add one, so an
 # undated document can be dated in review. The date is kept as a correction
 # with no original; the view derives the document date from it.
 # See docs/adr/0003-printed-and-derived-values.md.
@@ -207,7 +207,7 @@ def _corrected(printed, corrections: list[Correction]):
 
 
 def _entered(printed, corrections: list[Correction]) -> dict[str, str]:
-    """The dates a clinician added where none was printed (latest wins)."""
+    """The dates a reviewer added where none was printed (latest wins)."""
     return {
         c.field: c.corrected
         for c in corrections
@@ -335,7 +335,7 @@ def apply_review(
             and request.field in DATE_FIELDS
             and getattr(holder.printed, request.field) is None
         ):
-            # No date was read here: on an undated document the clinician
+            # No date was read here: on an undated document the reviewer
             # adds one from the source; a dated one has its printed dates.
             # A prescription is dated by its own date only, so another
             # date printed on it doesn't stop one being added.
@@ -425,7 +425,7 @@ def wrong_patient(record) -> bool:
     Whether the document awaits review because it may be another
     patient's: printed for another patient (LC-13), or its pages print
     different patient details or dates (LC-20), not yet resolved by a
-    clinician. Every value in it then awaits review, whatever its own
+    reviewer. Every value in it then awaits review, whatever its own
     checks found, as in the patient summary (summary.facts.IN_DOUBT).
     See docs/adr/0007-pages-built-by-code.md.
     """

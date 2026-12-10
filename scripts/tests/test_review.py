@@ -1,5 +1,5 @@
 """
-Clinician review of a record (record.review) and the AI service's
+Review of a record (record.review) and the AI service's
 /internal/review-apply. No database, no model.
 """
 
@@ -213,7 +213,7 @@ def test_a_corrected_value_goes_through_the_value_checks():
 
 def test_a_corrected_value_is_not_checked_against_the_transcription():
     # 10.9 is printed nowhere on the page; the transcription checks would
-    # flag it, but the clinician read the source document.
+    # flag it, but the reviewer read the source document.
     result = apply_review(flagged_record(), req(field="value_text", value="10.9"))
     assert result.findings == []
 
@@ -303,7 +303,7 @@ def undated_record() -> DocumentRecord:
 
 
 def test_an_undated_document_can_be_dated_in_review():
-    # ADR 0003: an undated document goes to review so a clinician dates it.
+    # ADR 0003: an undated document goes to review so a reviewer dates it.
     result = apply_review(
         undated_record(),
         req(item_id="document", field="collection_date", value="01/03/2025"),

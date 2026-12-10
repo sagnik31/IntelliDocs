@@ -22,7 +22,7 @@ func desktopEnv(t *testing.T) *testEnv {
 		c.DataDir = `C:\Users\someone\AppData\Local\IntelliDocs`
 		c.Version = "v0.1.0"
 	})
-	e.store.addUser(testOwner, db.StatusActive, db.RoleClinician, db.RoleAdmin)
+	e.store.addUser(testOwner, db.StatusActive, db.RoleReviewer, db.RoleAdmin)
 	return e
 }
 

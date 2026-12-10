@@ -7,10 +7,10 @@ is never read as the open one's. The model writes none of this.
 
 Review states, from the record as reviewed (docs/adr/0011-clinician-review.md):
 
-    corrected   corrected by a clinician
-    confirmed   confirmed by a clinician
+    corrected   corrected by a reviewer
+    confirmed   confirmed by a reviewer
     awaiting    flagged by the checks and awaiting review
-    signed_off  in a document a clinician signed off
+    signed_off  in a document a reviewer signed off
     unread      read by no person
 
 An item in a document awaiting review because it is printed for another

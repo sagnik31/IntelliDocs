@@ -33,7 +33,7 @@ PATIENT = domains.get("medical").filing
 # -------------------------------------------------------------------
 def add_document(db, doc_id: str = "d02") -> str:
     """
-    A dataset document, uploaded by a clinician "for" its patient's folder,
+    A dataset document, uploaded by a reviewer "for" its patient's folder,
     which holds the manifest's details (as dataset.load makes it).
     """
     patient = expected_patient(doc_id)
@@ -906,7 +906,7 @@ def test_a_run_that_needs_review_is_never_sampled(db, monkeypatch):
 
 
 def test_no_run_ends_verified():
-    # Only a clinician's sign-off makes a document verified, until an eval
+    # Only a reviewer's sign-off makes a document verified, until an eval
     # run passes the safety gate (docs/adr/0013-model-choice-after-the-first-live-evals.md).
     from observability import tracing
     from pipeline.state import EndState

@@ -249,7 +249,7 @@ class Run:
         self._lock = threading.Lock()  # parallel nodes share the connection
         self._started = time.monotonic()
         self._tokens: list = []
-        # The patient identifiers this run has seen, masked in the findings
+        # The case identifiers this run has seen, masked in the findings
         # and error text it stores (observability.redact).
         self.identifiers: set[str] = set()
         # The job claim this run is worked under, if any: an object whose
@@ -265,7 +265,7 @@ class Run:
             self.claim.check(cur)
 
     def add_identifiers(self, *values) -> None:
-        """Patient identifiers to mask in what this run stores from now on."""
+        """Case identifiers to mask in what this run stores from now on."""
         with self._lock:
             self.identifiers.update(str(v) for v in values if v)
 
@@ -749,7 +749,7 @@ def current_run() -> Run | None:
 
 
 def add_identifiers(*values) -> None:
-    """Note patient identifiers on the current run, if there is one."""
+    """Note case identifiers on the current run, if there is one."""
     step = context.current_step.get()
     run = step.run if step is not None else context.current_run.get()
     if run is not None:

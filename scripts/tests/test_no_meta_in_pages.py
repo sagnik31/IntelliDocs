@@ -5,7 +5,7 @@ The pages are shown in a sandboxed, script-free frame with a CSP (see
 docs/adr/0007-pages-built-by-code.md). Neither stops a
 `<meta http-equiv="refresh">` from navigating that frame, so the only
 defence is that every value is escaped where it is inserted. These tests
-put such a tag in every value a document or a clinician supplies and check
+put such a tag in every value a document or a reviewer supplies and check
 that each page has its own charset meta and no other.
 """
 
@@ -26,7 +26,7 @@ from domains.medical.views.document import document_html
 from domains.medical.views.summary import summary_html
 
 META = '<meta http-equiv="refresh" content="0;url=https://evil.test/">'
-# Models whose strings are text from the document or from a clinician.
+# Models whose strings are text from the document or from a reviewer.
 TEXT_MODELS = (PrintedText, Citation, PageTranscription, Correction)
 # Strings of those models that are names the code looks up, not text.
 NOT_TEXT = {"field"}
@@ -46,7 +46,7 @@ def _text(x) -> bool:
 def poisoned(record: DocumentRecord) -> DocumentRecord:
     """
     The record with META after every printed string, every line and text
-    layer of its pages, and every correction a clinician could enter.
+    layer of its pages, and every correction a reviewer could enter.
     """
     record = record.model_copy(deep=True)
     seen = 0
@@ -79,7 +79,7 @@ def poisoned(record: DocumentRecord) -> DocumentRecord:
 
 
 def corrected(record: DocumentRecord) -> DocumentRecord:
-    """The record with a clinician's correction and note on every item."""
+    """The record with a reviewer's correction and note on every item."""
     record = record.model_copy(deep=True)
     at = datetime(2026, 1, 5, tzinfo=timezone.utc)
     for item in record.items():

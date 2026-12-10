@@ -15,9 +15,9 @@ import (
 	"backend/internal/db"
 )
 
-// ----- Clinician review. See docs/adr/0011-clinician-review.md. -----
+// ----- Review. See docs/adr/0011-clinician-review.md. -----
 //
-// A clinician confirms an item's reading or corrects one of its fields.
+// A reviewer confirms an item's reading or corrects one of its fields.
 // The AI service applies the review to the record (it owns the record's
 // rules and the value checks) and returns the new record; this API checks
 // the permission and the organisation before, and stores the result with
@@ -39,13 +39,13 @@ type reviewRequest struct {
 	Field  *string `json:"field"`
 	Value  *string `json:"value"`
 	Note   *string `json:"note"`
-	// The record's updated_at as the clinician's page read it: a record
+	// The record's updated_at as the reviewer's page read it: a record
 	// that changed since (another review, a reprocess) answers 409.
 	RecordUpdatedAt time.Time `json:"record_updated_at"`
-	// The checks on a corrected value found something, the clinician saw
+	// The checks on a corrected value found something, the reviewer saw
 	// it and saves the value all the same.
 	AcceptFindings bool `json:"accept_findings"`
-	// Signal ids the clinician acknowledges by name. A review of the
+	// Signal ids the reviewer acknowledges by name. A review of the
 	// document while it carries LC-13 (printed for another patient) or
 	// LC-17 (a results row may be missing) needs each acknowledged; a
 	// plain confirmation doesn't clear them. The AI service checks which
@@ -54,7 +54,7 @@ type reviewRequest struct {
 }
 
 // reviewFinding is one value check a corrected value failed, as the AI
-// service reports it (the message quotes the values, for the clinician).
+// service reports it (the message quotes the values, for the reviewer).
 type reviewFinding struct {
 	Validator string  `json:"validator"`
 	Severity  string  `json:"severity"`
@@ -158,7 +158,7 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 		applied.Findings = []reviewFinding{}
 	}
 	if len(applied.Findings) > 0 && !req.AcceptFindings {
-		// Nothing is saved until the clinician has seen what the checks
+		// Nothing is saved until the reviewer has seen what the checks
 		// found and saves the value all the same.
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{
 			"error":    "the corrected value fails a check; save it again to keep it",
@@ -233,7 +233,7 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 // ----- POST /documents/{id}/audit-complete -----
 
 // handleCompleteAudit finishes the audit of a checks_passed document
-// sampled for one, once the clinician has checked it (confirming or
+// sampled for one, once the reviewer has checked it (confirming or
 // correcting values as in any review). The document leaves the queue,
 // verified; whether the audit found an error comes from its reviews. See
 // docs/adr/0011-clinician-review.md.
@@ -272,14 +272,14 @@ func (s *Server) handleCompleteAudit(w http.ResponseWriter, r *http.Request, doc
 // ----- POST /documents/{id}/sign-off -----
 
 type signOffRequest struct {
-	// The record's updated_at as the clinician's page read it, as in
+	// The record's updated_at as the reviewer's page read it, as in
 	// reviewRequest: a record that changed since answers 409.
 	RecordUpdatedAt time.Time `json:"record_updated_at"`
 }
 
 // handleSignOff makes a document that passed every check, or whose flagged
-// values have all been reviewed, verified: a clinician has read it and signs it off, and the sign-off is in the
-// audit log. The request names the record the clinician read, and another
+// values have all been reviewed, verified: a reviewer has read it and signs it off, and the sign-off is in the
+// audit log. The request names the record the reviewer read, and another
 // one is refused. No run ends verified until an eval run passes the safety
 // gate. An audit sample is signed off by finishing its audit instead. See
 // docs/adr/0013-model-choice-after-the-first-live-evals.md.

@@ -9,10 +9,10 @@ import (
 	"backend/internal/db"
 )
 
-// A clinician prints a document's page: the API sends the stored record
+// A reviewer prints a document's page: the API sends the stored record
 // and the document's status to the AI service, which builds the print
 // layout, and audits the read.
-func TestAClinicianPrintsADocumentAndTheReadIsAudited(t *testing.T) {
+func TestAReviewerPrintsADocumentAndTheReadIsAudited(t *testing.T) {
 	e := newTestEnv(t)
 	me, auth := e.login("me@hospital.test")
 	p := e.store.addPatient("org-1", "SH-1")
@@ -80,7 +80,7 @@ func TestAnotherOrganisationsDocumentOrSummaryDoesNotPrint(t *testing.T) {
 }
 
 // The summary prints with each listed document's state now.
-func TestAClinicianPrintsTheSummaryWithEachDocumentsStateNow(t *testing.T) {
+func TestAReviewerPrintsTheSummaryWithEachDocumentsStateNow(t *testing.T) {
 	e := newTestEnv(t)
 	me, auth := e.login("me@hospital.test")
 	p := e.store.addPatient("org-1", "SH-1")

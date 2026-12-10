@@ -48,7 +48,7 @@ func TestListUsersStaysInTheOrganisation(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := s.CreateUser(ctx, NewUser{OrgID: other.ID, Email: "x@other.test", FullName: "X",
-		Roles: []string{RoleClinician}}, nil); err != nil {
+		Roles: []string{RoleReviewer}}, nil); err != nil {
 		t.Fatal(err)
 	}
 
@@ -86,12 +86,12 @@ func TestUpdateUserChangesFieldsAndEndsSessionsOnARoleChange(t *testing.T) {
 	}
 
 	// A role change ends them, except the kept one.
-	got, err = s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: u.ID, Roles: []string{RoleClinician, RoleAdmin},
+	got, err = s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: u.ID, Roles: []string{RoleReviewer, RoleAdmin},
 		RegistrationNo: strPtr(""), KeepSession: hashOf("b")}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(got.Roles, []string{RoleClinician, RoleAdmin}) || got.RegistrationNo != nil {
+	if !slices.Equal(got.Roles, []string{RoleReviewer, RoleAdmin}) || got.RegistrationNo != nil {
 		t.Errorf("user = %+v", got)
 	}
 	if sess, _ := s.GetSession(ctx, hashOf("b")); sess == nil {
@@ -102,7 +102,7 @@ func TestUpdateUserChangesFieldsAndEndsSessionsOnARoleChange(t *testing.T) {
 	}
 
 	// Setting the same roles again is not a change.
-	if _, err := s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: u.ID, Roles: []string{RoleClinician, RoleAdmin}}, nil); err != nil {
+	if _, err := s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: u.ID, Roles: []string{RoleReviewer, RoleAdmin}}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if n := sessionTokens(t, s, u.ID); n != 1 {
@@ -162,8 +162,8 @@ func TestUpdateUserKeepsAnActiveAdmin(t *testing.T) {
 
 	for name, upd := range map[string]UserUpdate{
 		"disable":     {OrgID: org, UserID: first.ID, Status: &disabled},
-		"demote":      {OrgID: org, UserID: first.ID, Roles: []string{RoleClinician}},
-		"demote+name": {OrgID: org, UserID: first.ID, Roles: []string{RoleClinician}, FullName: strPtr("Changed")},
+		"demote":      {OrgID: org, UserID: first.ID, Roles: []string{RoleReviewer}},
+		"demote+name": {OrgID: org, UserID: first.ID, Roles: []string{RoleReviewer}, FullName: strPtr("Changed")},
 	} {
 		if _, err := s.UpdateUser(ctx, upd, nil); !errors.Is(err, ErrLastAdmin) {
 			t.Errorf("%s: err = %v, want ErrLastAdmin", name, err)
@@ -183,7 +183,7 @@ func TestUpdateUserKeepsAnActiveAdmin(t *testing.T) {
 		t.Errorf("with only an invited second admin: err = %v", err)
 	}
 	// Demoting the invited one is fine: it wasn't an active admin.
-	if _, err := s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: invited.ID, Roles: []string{RoleClinician}}, nil); err != nil {
+	if _, err := s.UpdateUser(ctx, UserUpdate{OrgID: org, UserID: invited.ID, Roles: []string{RoleReviewer}}, nil); err != nil {
 		t.Errorf("demote invited admin: %v", err)
 	}
 

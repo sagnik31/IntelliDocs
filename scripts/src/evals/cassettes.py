@@ -25,7 +25,7 @@ with no recording for one raises like any miss: a replayed recorded
 document must be routed by the rules, which make no model call.
 
 Cassettes hold reply text, which for the synthetic dataset is synthetic
-patient content; never record a real document.
+case content; never record a real document.
 """
 
 import hashlib

@@ -12,7 +12,7 @@ It drops every table in the database's public schema and the LangGraph
 checkpoint schema, loads db/schema.sql and creates the checkpoint tables,
 then deletes the files in the uploads folder. data/input/
 and data/output/ are never touched. Only a database on this machine can be
-reset. Nothing it prints holds patient content: counts only.
+reset. Nothing it prints holds case content: counts only.
 """
 
 import argparse

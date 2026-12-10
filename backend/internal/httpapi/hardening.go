@@ -13,7 +13,7 @@ import (
 // ----- Security headers -----
 
 // withSecurityHeaders sets headers on every response. The API serves JSON
-// and the patient pages as data, never pages of its own, so nothing it
+// and the document pages as data, never pages of its own, so nothing it
 // returns may run script, be framed, be sniffed as another type or be
 // cached: responses carry patient data.
 // See docs/adr/0010-staff-access-and-security.md.

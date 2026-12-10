@@ -10,11 +10,11 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// ----- Clinician review. See docs/adr/0011-clinician-review.md. -----
+// ----- Review. See docs/adr/0011-clinician-review.md. -----
 //
 // No run ends verified, and no review verifies: a document that passed
 // every check, and one whose flagged values have all been reviewed, waits
-// for a clinician's sign-off (SignOff, or CompleteAudit for an audit
+// for a reviewer's sign-off (SignOff, or CompleteAudit for an audit
 // sample), until an eval run passes the safety gate. The values nothing
 // flagged may be wrong in either. See
 // docs/adr/0013-model-choice-after-the-first-live-evals.md.
@@ -320,10 +320,10 @@ var ErrFlaggedBeforeSignOff = errors.New("flagged values await review")
 var ErrAuditBeforeSignOff = errors.New("the document is an open audit sample")
 
 // SignOff makes a checks_passed live document of the organisation, or a
-// needs_review one with no flagged value left, verified, with ev, in one transaction: a clinician has read it and
+// needs_review one with no flagged value left, verified, with ev, in one transaction: a reviewer has read it and
 // signs it off. recordUpdatedAt is the record's updated_at as the
-// clinician's page read it: when the record changed since (a reprocess, or
-// another clinician's review) it returns ErrReviewConflict, writing
+// reviewer's page read it: when the record changed since (a reprocess, or
+// another reviewer's review) it returns ErrReviewConflict, writing
 // nothing, so nobody signs off a result they never saw. No run ends
 // verified until an eval run passes the safety
 // gate, so this and finishing an audit are the only ways such a document

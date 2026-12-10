@@ -66,7 +66,7 @@ class BuiltSummary:
 @runtime_checkable
 class CaseSummary(Protocol):
     """
-    A pack's summary of one entity folder (a patient's, a vendor's): facts
+    A pack's summary of one entity folder: facts
     built by code from the folder's live records, each cited, a
     model-written overview its check decides on, and the page. The core
     owns the job that runs it (its claim, heartbeat and refresh), the store
@@ -107,7 +107,7 @@ class Filing(Protocol):
     See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
     """
 
-    # The entity a folder stands for ("patient", "vendor").
+    # The pack's word for the entity a folder stands for.
     entity: str
     # Whether the "for <entity> X" hint at upload places the document in
     # that folder; otherwise the document is filed by its own printed name.
@@ -151,7 +151,7 @@ class DomainPack(Protocol):
     # How the pack's documents are filed; None for the stand-ins, whose
     # documents are filed nowhere.
     filing: Filing | None
-    # The pack's checks whose inputs are outside the document (the patient
+    # The pack's checks whose inputs are outside the document (the entity
     # it is expected to be, the pack's other documents), re-run without a
     # model when those change; None when it has none (pipeline/recheck.py).
     context_checks: Any

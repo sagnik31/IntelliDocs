@@ -227,7 +227,7 @@ func TestAChangeThatCantBeAuditedDoesNotHappen(t *testing.T) {
 	}
 }
 
-func TestADeleteByAnotherClinicianIsAudited(t *testing.T) {
+func TestADeleteByAnotherReviewerIsAudited(t *testing.T) {
 	fx := newAuditFixture(t)
 	otherID, other := fx.e.login("other@hospital.test")
 	before := fx.e.store.eventCount()
@@ -349,7 +349,7 @@ func TestStaffChangesAreAudited(t *testing.T) {
 	before := e.store.eventCount()
 
 	rec := e.postJSON("/admin/users", auth, map[string]any{"email": "new@hospital.test", "full_name": "Dr New",
-		"roles": []string{"clinician"}})
+		"roles": []string{"reviewer"}})
 	created := decodeJSON[createStaffResponse](t, rec)
 	e.sendJSON(http.MethodPatch, "/admin/users/"+created.User.ID, auth, map[string]any{"status": "disabled", "full_name": "Dr N"})
 
@@ -465,7 +465,7 @@ func TestTheAuditLogFilters(t *testing.T) {
 	}
 }
 
-func TestCliniciansCantReadTheAuditLog(t *testing.T) {
+func TestReviewersCantReadTheAuditLog(t *testing.T) {
 	e := newTestEnv(t)
 	_, auth := e.login("me@hospital.test")
 	if rec := e.do(http.MethodGet, "/admin/audit", auth, nil, ""); rec.Code != http.StatusForbidden {

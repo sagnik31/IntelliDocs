@@ -26,7 +26,7 @@ test("each pack lists its own values, and the chat its own case's", () => {
   assert.equal(valueList(report), "medical");
   assert.equal(valueList(invoice), "invoice");
   assert.equal(valueList({ domain: "recipes" }), null);
-  assert.equal(reviewerWord(report), "a clinician");
+  assert.equal(reviewerWord(report), "a reviewer");
   assert.equal(reviewerWord(invoice), "a reviewer");
 });
 

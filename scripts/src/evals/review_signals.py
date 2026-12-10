@@ -1,7 +1,7 @@
 """
-How well the low-confidence signals do in use, from clinicians' reviews:
+How well the low-confidence signals do in use, from reviewers' reviews:
 the precision of each signal (of the values it raised, how many a
-clinician corrected) and, from the audit samples, how often a checks_passed
+reviewer corrected) and, from the audit samples, how often a checks_passed
 document still held a wrong value (the escape rate). Read from the views
 review_signal_precision and audit_sample_outcomes, which hold counts and
 ids only. See docs/adr/0011-clinician-review.md.
@@ -9,7 +9,7 @@ ids only. See docs/adr/0011-clinician-review.md.
     python -m evals.review_signals [--database-url URL] [--org ORG_ID]
 
 A signal's precision is corrected / reviewed. A confirmed value was a
-false alarm: the reading was right and the clinician's time went on
+false alarm: the reading was right and the reviewer's time went on
 checking it. Precision says nothing about what a signal missed; that is
 the escape rate's job, and the audit sample is the only place a miss can
 be seen.
@@ -41,7 +41,7 @@ class SignalPrecision:
 @dataclass(frozen=True)
 class EscapeRate:
     finished: int  # audits finished
-    escaped: int  # of those, the ones a clinician corrected a value in
+    escaped: int  # of those, the ones a reviewer corrected a value in
     open: int  # audits drawn and not finished (optional work)
 
     @property
@@ -107,7 +107,7 @@ def report(rows: list[SignalPrecision], audits: EscapeRate) -> str:
     if audits.finished:
         out.append(
             f"Escape rate: {audits.rate.text()} of finished audits held a value a"
-            " clinician corrected."
+            " reviewer corrected."
         )
     else:
         out.append("No finished audits yet.")

@@ -13,10 +13,10 @@ import (
 )
 
 // The trace screen: how the pipeline produced a document's record.
-// Clinicians of the organisation see a document's runs in full (inputs,
+// Reviewers of the organisation see a document's runs in full (inputs,
 // outputs, prompts, findings), each view audited as a read of patient data.
 // Admins see their organisation's runs with no content at all, on routes of
-// their own. A clinician can replay a step that can be replayed: the AI
+// their own. A reviewer can replay a step that can be replayed: the AI
 // service runs it in the worker's turn, one at a time and never beside a
 // document, writes nothing, and keeps the comparison in memory; each
 // request and each result read is audited, since the result is document
@@ -152,7 +152,7 @@ func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request) {
 // ----- GET /admin/runs/{id} -----
 
 func (s *Server) handleRunByID(w http.ResponseWriter, r *http.Request) {
-	// The permission comes first, so a clinician learns nothing about
+	// The permission comes first, so a reviewer learns nothing about
 	// which ids exist.
 	if !s.permit(w, r, authz.RunsRead) {
 		return

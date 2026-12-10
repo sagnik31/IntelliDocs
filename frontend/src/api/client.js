@@ -353,7 +353,7 @@ export function fetchDocument(id) {
   return apiRequest(`/documents/${enc(id)}`);
 }
 
-// Only the clinician who uploaded a document may delete it (403 otherwise).
+// Only the reviewer who uploaded a document may delete it (403 otherwise).
 // Deleting is soft: the document disappears from every page and summary.
 export function deleteDocument(id) {
   return apiRequest(`/documents/${enc(id)}`, { method: "DELETE" });
@@ -362,7 +362,7 @@ export function deleteDocument(id) {
 // The document's structured record: { document_id, status, record,
 // reviewed, citations, ... }. record holds every value as the model read
 // it, what code derived from it, and the page transcriptions each value's
-// citation points into; reviewed is the same record with the clinicians'
+// citation points into; reviewed is the same record with the reviewers'
 // corrections applied and their derived values computed again (by the AI
 // service, never here). 404 until the pipeline has stored one; 503 when
 // the reviewed view can't be computed. See docs/adr/0011-clinician-review.md.
@@ -437,7 +437,7 @@ export function fetchTrace(documentId, runId) {
   return apiRequest(`/documents/${enc(documentId)}/trace${q}`);
 }
 
-// ---------- Clinician review API ----------
+// ---------- Reviewer review API ----------
 
 // Every document of the organisation, newest first; search is the
 // filter's search string from record/documents.js.

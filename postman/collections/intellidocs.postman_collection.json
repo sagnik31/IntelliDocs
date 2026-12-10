@@ -227,7 +227,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"new.doctor@intellidocs.test\",\n  \"full_name\": \"Dr New Doctor\",\n  \"registration_no\": \"\",\n  \"roles\": [\n    \"clinician\"\n  ]\n}",
+                  "raw": "{\n  \"email\": \"new.doctor@intellidocs.test\",\n  \"full_name\": \"Dr New Doctor\",\n  \"registration_no\": \"\",\n  \"roles\": [\n    \"reviewer\"\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1180,7 +1180,7 @@
     },
     {
       "key": "email",
-      "value": "dev-clinician@intellidocs.test",
+      "value": "dev-reviewer@intellidocs.test",
       "type": "string",
       "description": "A staff account (intellidocsctl seed-dev creates this one)"
     },

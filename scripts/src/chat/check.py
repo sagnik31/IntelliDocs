@@ -11,11 +11,11 @@ The answer check: a reply is shown only when code has checked it.
   document but not where a statement was read, so it never grounds an
   answer alone), every citation is one a tool returned in this exchange
   (so an earlier answer's citation, an invented one or one into another
-  patient's document fails), and every number in it, citations and file
-  names a tool returned aside, is in the lines it cites (the patient
+  case's document fails), and every number in it, citations and file
+  names a tool returned aside, is in the lines it cites (the summary
   overview's check of numbers, reused through tools/answers.py);
-- over a scope of more than one patient or vendor (chat/mixed.py), every
-  sentence that cites lines names the patient or vendor of the cited
+- over a scope of more than one entity (chat/mixed.py), every
+  sentence that cites lines names the entity of the cited
   document, or the heading line above it does, so a value is never put
   under the wrong person or under none;
 - and, whatever it is, it names no one whose records are out of the scope,
@@ -87,7 +87,7 @@ def check(
     """`names_another`: the pack's rule that a text names someone outside
     the scope (chat/kit.py), bound to the scope.
     `refusal`: the pack's refusal sentence (chat/kit.py).
-    `entity_of`: over a mixed scope, the patient or vendor of a document."""
+    `entity_of`: over a mixed scope, the entity a document is filed under."""
     if not reply.strip():
         return CheckResult(None, "empty")
     if names_another(reply):
@@ -121,7 +121,7 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 def _entity_unnamed(reply: str, entity_of: Callable[[str], str | None]) -> bool:
     """Whether a sentence cites lines of a document without naming its
-    patient or vendor, itself or in the last line above with no citation."""
+    entity, itself or in the last line above with no citation."""
     from chat.scope import names
 
     heading = ""

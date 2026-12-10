@@ -7,12 +7,12 @@ import (
 	"testing"
 )
 
-// A clinician replays a replayable step of a document of their
+// A reviewer replays a replayable step of a document of their
 // organisation: the API checks the step is the document's, audits the
 // request and each read of the result (document content), and forwards
 // to the AI service, which runs it in the worker's turn. See
 // docs/adr/0006-durable-traceable-runs.md.
-func TestAClinicianReplaysAStepAndEachResultReadIsAudited(t *testing.T) {
+func TestAReviewerReplaysAStepAndEachResultReadIsAudited(t *testing.T) {
 	e := newTestEnv(t)
 	me, auth := e.login("me@hospital.test")
 	doc := e.store.addDocument(e.store.addPatient("org-1", "SH-1"), me, "a.pdf")

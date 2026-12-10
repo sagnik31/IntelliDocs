@@ -17,12 +17,12 @@ const testAdmin = "admin@hospital.test"
 
 func TestMeListsPermissions(t *testing.T) {
 	e := newTestEnv(t)
-	_, clinician := e.login("doc@hospital.test")
+	_, reviewer := e.login("doc@hospital.test")
 	_, admin := e.loginWith(testAdmin, db.RoleAdmin)
 
-	me := decodeJSON[meResponse](t, e.do(http.MethodGet, "/auth/me", clinician, nil, ""))
+	me := decodeJSON[meResponse](t, e.do(http.MethodGet, "/auth/me", reviewer, nil, ""))
 	if !slices.Contains(me.Permissions, authz.DocumentUpload) || slices.Contains(me.Permissions, authz.StaffManage) {
-		t.Errorf("clinician permissions = %v", me.Permissions)
+		t.Errorf("reviewer permissions = %v", me.Permissions)
 	}
 	me = decodeJSON[meResponse](t, e.do(http.MethodGet, "/auth/me", admin, nil, ""))
 	if !slices.Equal(me.Permissions, []authz.Permission{authz.AuditRead, authz.RunsRead, authz.StaffManage}) {
@@ -30,9 +30,9 @@ func TestMeListsPermissions(t *testing.T) {
 	}
 }
 
-func TestAdminRoutesAreForbiddenToClinicians(t *testing.T) {
+func TestAdminRoutesAreForbiddenToReviewers(t *testing.T) {
 	e := newTestEnv(t)
-	_, clinician := e.login("doc@hospital.test")
+	_, reviewer := e.login("doc@hospital.test")
 	other := e.store.addUser("other@hospital.test", db.StatusActive)
 
 	for _, tc := range []struct{ method, path string }{
@@ -42,13 +42,13 @@ func TestAdminRoutesAreForbiddenToClinicians(t *testing.T) {
 		{http.MethodPost, "/admin/users/" + other.ID + "/reset-link"},
 		{http.MethodPatch, "/admin/users/not-an-id"}, // 403 before 404: ids aren't probed
 	} {
-		rec := e.do(tc.method, tc.path, clinician, strings.NewReader(`{"roles":["admin"]}`), "application/json")
+		rec := e.do(tc.method, tc.path, reviewer, strings.NewReader(`{"roles":["admin"]}`), "application/json")
 		if rec.Code != http.StatusForbidden {
 			t.Errorf("%s %s: status = %d, want 403", tc.method, tc.path, rec.Code)
 		}
 	}
-	if u := e.store.user(other.ID); !slices.Equal(u.Roles, []string{db.RoleClinician}) {
-		t.Errorf("a clinician changed roles: %v", u.Roles)
+	if u := e.store.user(other.ID); !slices.Equal(u.Roles, []string{db.RoleReviewer}) {
+		t.Errorf("a reviewer changed roles: %v", u.Roles)
 	}
 }
 
@@ -92,9 +92,9 @@ func TestClinicalRoutesAreForbiddenToAdmins(t *testing.T) {
 	}
 }
 
-func TestAnAdminWhoIsAlsoAClinicianCanDoBoth(t *testing.T) {
+func TestAnAdminWhoIsAlsoAReviewerCanDoBoth(t *testing.T) {
 	e := newTestEnv(t)
-	_, both := e.loginWith(testAdmin, db.RoleAdmin, db.RoleClinician)
+	_, both := e.loginWith(testAdmin, db.RoleAdmin, db.RoleReviewer)
 	if rec := e.do(http.MethodGet, "/folders", both, nil, ""); rec.Code != http.StatusOK {
 		t.Errorf("patients: status = %d", rec.Code)
 	}
@@ -181,7 +181,7 @@ func TestCreateStaffInvitesWithASetupLink(t *testing.T) {
 
 	rec := e.postJSON("/admin/users", admin, map[string]any{
 		"email": "  New.Doc@Hospital.TEST ", "full_name": "  Dr New Doc ",
-		"registration_no": " MCI-123 ", "roles": []string{"clinician", "clinician"},
+		"registration_no": " MCI-123 ", "roles": []string{"reviewer", "reviewer"},
 	})
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
@@ -189,7 +189,7 @@ func TestCreateStaffInvitesWithASetupLink(t *testing.T) {
 	got := decodeJSON[createStaffResponse](t, rec)
 	u := got.User
 	if u.Email != "new.doc@hospital.test" || u.FullName != "Dr New Doc" || u.RegistrationNo == nil ||
-		*u.RegistrationNo != "MCI-123" || !slices.Equal(u.Roles, []string{"clinician"}) || u.Status != db.StatusInvited {
+		*u.RegistrationNo != "MCI-123" || !slices.Equal(u.Roles, []string{"reviewer"}) || u.Status != db.StatusInvited {
 		t.Errorf("user = %+v", u)
 	}
 	if stored := e.store.user(u.ID); stored.OrgID != "org-1" || stored.PasswordHash != nil {
@@ -218,7 +218,7 @@ func TestCreateStaffRejectsBadInput(t *testing.T) {
 	_, admin := e.loginWith(testAdmin, db.RoleAdmin)
 	e.store.addUserIn("org-2", "taken@other.test", db.StatusActive)
 
-	ok := map[string]any{"email": "a@hospital.test", "full_name": "Dr A", "roles": []string{"clinician"}}
+	ok := map[string]any{"email": "a@hospital.test", "full_name": "Dr A", "roles": []string{"reviewer"}}
 	with := func(k string, v any) map[string]any {
 		m := map[string]any{}
 		for kk, vv := range ok {
@@ -259,11 +259,11 @@ func TestChangingRolesEndsTheirSessions(t *testing.T) {
 	_, admin := e.loginWith(testAdmin, db.RoleAdmin)
 	docID, doc := e.login("doc@hospital.test")
 
-	rec := e.sendJSON(http.MethodPatch, "/admin/users/"+docID, admin, map[string]any{"roles": []string{"clinician", "admin"}})
+	rec := e.sendJSON(http.MethodPatch, "/admin/users/"+docID, admin, map[string]any{"roles": []string{"reviewer", "admin"}})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
 	}
-	if got := decodeJSON[staffResponse](t, rec); !slices.Equal(got.Roles, []string{"clinician", "admin"}) {
+	if got := decodeJSON[staffResponse](t, rec); !slices.Equal(got.Roles, []string{"reviewer", "admin"}) {
 		t.Errorf("roles = %v", got.Roles)
 	}
 	if rec := e.do(http.MethodGet, "/auth/me", doc, nil, ""); rec.Code != http.StatusUnauthorized {
@@ -277,7 +277,7 @@ func TestChangingOnlyTheNameKeepsTheirSessions(t *testing.T) {
 	docID, doc := e.login("doc@hospital.test")
 
 	rec := e.sendJSON(http.MethodPatch, "/admin/users/"+docID, admin,
-		map[string]any{"full_name": " Dr Renamed ", "registration_no": "R-1", "roles": []string{"clinician"}})
+		map[string]any{"full_name": " Dr Renamed ", "registration_no": "R-1", "roles": []string{"reviewer"}})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
 	}
@@ -348,7 +348,7 @@ func TestAdminsCantLockThemselvesOut(t *testing.T) {
 
 	for name, body := range map[string]map[string]any{
 		"disable self":     {"status": "disabled"},
-		"drop admin role":  {"roles": []string{"clinician"}},
+		"drop admin role":  {"roles": []string{"reviewer"}},
 		"bad status value": {"status": "invited"},
 	} {
 		if rec := e.sendJSON(http.MethodPatch, "/admin/users/"+adminID, admin, body); rec.Code != http.StatusBadRequest {
@@ -360,9 +360,9 @@ func TestAdminsCantLockThemselvesOut(t *testing.T) {
 	}
 
 	// Adding a role to oneself is fine, and keeps the current session.
-	rec := e.sendJSON(http.MethodPatch, "/admin/users/"+adminID, admin, map[string]any{"roles": []string{"admin", "clinician"}})
+	rec := e.sendJSON(http.MethodPatch, "/admin/users/"+adminID, admin, map[string]any{"roles": []string{"admin", "reviewer"}})
 	if rec.Code != http.StatusOK {
-		t.Fatalf("add clinician: status = %d: %s", rec.Code, rec.Body)
+		t.Fatalf("add reviewer: status = %d: %s", rec.Code, rec.Body)
 	}
 	if rec := e.do(http.MethodGet, "/folders", admin, nil, ""); rec.Code != http.StatusOK {
 		t.Errorf("the admin's own session ended, or the new role didn't apply: %d", rec.Code)

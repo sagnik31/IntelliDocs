@@ -3,7 +3,7 @@
 import uuid
 
 
-def add_account(db, email: str = "clinician@hospital.test") -> str:
+def add_account(db, email: str = "reviewer@hospital.test") -> str:
     """A staff account (staff_users row) in the test organisation; returns its id."""
     with db.cursor() as cur:
         cur.execute(
@@ -36,7 +36,7 @@ def _org_and_staff(cur, email: str):
 
 def add_patient(
     db,
-    email: str = "clinician@hospital.test",
+    email: str = "reviewer@hospital.test",
     *,
     name: str = "Test Patient",
     mrn: str | None = None,
@@ -58,7 +58,7 @@ def add_patient(
 
 
 def add_case(
-    db, email: str = "clinician@hospital.test", *, domain: str = "finance"
+    db, email: str = "reviewer@hospital.test", *, domain: str = "finance"
 ) -> str:
     """
     An entity folder of another domain pack (a vendor's folder of invoices)

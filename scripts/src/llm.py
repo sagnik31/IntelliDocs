@@ -25,7 +25,7 @@ outage and none replied, the call raises ModelsDownError.
 A caller can start at the fallback (`model_role="fallback"`), e.g. when the
 graph re-runs a parse the primary kept getting wrong; there is then no
 model after it. A caller can also refuse the fallback (`fallback=False`):
-only the primary runs, and its failure is the call's. The patient
+only the primary runs, and its failure is the call's. A summary's
 overview does, because the fallback falls back for reading and parsing
 only, whose output the checks and routing judge: see
 docs/adr/0013-model-choice-after-the-first-live-evals.md. `format` is
@@ -35,7 +35,7 @@ chat_with_tools() is one turn of a tool-using exchange: the model may answer
 with tool calls (Ollama's `tools`), which the caller runs and sends back.
 
 Questions go first. Ollama on a CPU does one thing at a time, so while a
-question about a patient's records is being answered (question_priority()),
+question about a case's records is being answered (question_priority()),
 every other call (the document worker's, a summary's) waits before it
 starts. A call already running is never interrupted: the gate is checked
 only when a call begins, and a waiting job's lease heartbeat runs on its
@@ -768,7 +768,7 @@ def _stream(attempt, model, messages, options, format, tools=None):
     Read the whole streamed reply into `attempt`, up to Ollama's final
     chunk: only that chunk carries the token counts and timings, so the
     stream is read to the end even after a stop marker appears. Nothing is
-    printed: the reply holds patient data, which never goes to the console.
+    printed: the reply holds case data, which never goes to the console.
     With `tools`, Ollama may send tool calls in any chunk; all are kept.
     """
     extra = {"format": format} if format is not None else {}

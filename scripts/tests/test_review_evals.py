@@ -106,7 +106,7 @@ def test_an_empty_report_says_so():
 # Export as a candidate case
 # -------------------------------------------------------------------
 def reviewed(db, *, status="verified"):
-    """A document whose record a clinician corrected (haemoglobin to 13.9)."""
+    """A document whose record a reviewer corrected (haemoglobin to 13.9)."""
     doc = add_document(db)
     run = add_run(db, doc)
     result = apply_review(

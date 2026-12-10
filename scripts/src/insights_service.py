@@ -14,8 +14,8 @@ Insights Generation Service (FastAPI)
     POST /internal/match-key                (a name's filing key, for a folder)
     POST /internal/org-view                 (a pack's view over an organisation)
 
-- Patient summaries: built on request, and rebuilt by the worker after a
-  document job ends when its patient already has one and has no other
+- Folder summaries: built on request, and rebuilt by the worker after a
+  document job ends when its folder already has one and has no other
   document queued or running (refresh_after_document), so a batch of
   uploads rebuilds it once, at the end.
 
@@ -28,7 +28,7 @@ Insights Generation Service (FastAPI)
   document through the pipeline graph (pipeline.graph): transcribe,
   classify, parse with repair and the fallback model, validate, render.
   The document ends checks_passed or needs_review, or failed with its
-  error; only a clinician's sign-off makes it verified.
+  error; only a reviewer's sign-off makes it verified.
   INTELLIDOCS_WORKER=0 starts the app without the worker (tests).
 
 - Logs: structured JSON lines on stderr and in config.LOG_FILE, set up when
@@ -146,7 +146,7 @@ app = FastAPI(
 
 
 def require_internal_token(x_internal_token: str = Header(default="")) -> None:
-    """Endpoints act on any document or patient ID, so only the backend may call them."""
+    """Endpoints act on any document or folder ID, so only the backend may call them."""
     if not INTERNAL_API_TOKEN:
         raise HTTPException(
             status_code=503, detail="INTERNAL_API_TOKEN is not configured"
@@ -155,7 +155,7 @@ def require_internal_token(x_internal_token: str = Header(default="")) -> None:
         raise HTTPException(status_code=401, detail="invalid internal token")
 
 
-# A patient summary job 'processing' this long without a heartbeat is
+# A folder summary job 'processing' this long without a heartbeat is
 # treated as abandoned and may be claimed again.
 STALE_PROCESSING_AFTER = "30 minutes"
 
@@ -236,7 +236,7 @@ class SummaryPrintRequest(BaseModel):
 
 
 # -------------------------------------------------------------------
-# Clinician review
+# Review
 # -------------------------------------------------------------------
 @app.post("/internal/review-apply", dependencies=[Depends(require_internal_token)])
 def review_apply_endpoint(req: ReviewApplyRequest):
@@ -251,7 +251,7 @@ def review_apply_endpoint(req: ReviewApplyRequest):
     It reads and writes nothing: the Go backend loaded the record (having
     checked the organisation and the permission) and stores the result with
     its audit row in one transaction. See docs/adr/0011-clinician-review.md.
-    Nothing here is logged but ids: the record and the values are patient
+    Nothing here is logged but ids: the record and the values are case
     or case data.
     """
     try:
@@ -375,7 +375,7 @@ def org_view_endpoint(req: OrgViewRequest):
 def document_print_endpoint(req: DocumentPrintRequest):
     """
     A document's page in its print layout, from its stored record as
-    clinicians reviewed it: every value with its page and lines, and a
+    reviewers left it: every value with its page and lines, and a
     header with the version, the time printed and the document's state.
     Reads, writes and logs nothing, like reviewed-view. See
     docs/adr/0015-patient-records-on-the-desktop.md.
@@ -398,7 +398,7 @@ def document_print_endpoint(req: DocumentPrintRequest):
 )
 def summary_print_endpoint(req: SummaryPrintRequest):
     """
-    A stored summary (a patient's, or a case's of the pack `domain`) in its
+    A stored summary (an entity folder's, of the pack `domain`) in its
     print layout: its header gains the version, the time printed and each
     listed document's state now. Reads, writes and logs nothing.
     """
@@ -421,14 +421,14 @@ def summary_print_endpoint(req: SummaryPrintRequest):
 @app.post("/internal/reviewed-view", dependencies=[Depends(require_internal_token)])
 def reviewed_view_endpoint(req: ReviewedViewRequest):
     """
-    A stored record as clinicians reviewed it: every correction applied and
+    A stored record as reviewers left it: every correction applied and
     the derived values of each corrected item computed again, by the same
     code that built them. The document page's list of values shows this
     view, as its code-built page does (see docs/adr/0011-clinician-review.md).
 
     Like review-apply it reads and writes nothing: the Go backend sends the
     record it loaded after its own checks. Nothing is logged; the record is
-    patient data.
+    case data.
     """
     try:
         view = domains.load_record(req.record)
@@ -563,7 +563,7 @@ def recheck_endpoint(
     """
     Queue a re-check of a document after something its checks across
     documents depend on changed: a person's correction, a move, merge or
-    split, a patient folder's details, or a delete (then the documents its
+    split, an entity folder's details, or a delete (then the documents its
     checks were part of are re-checked). It runs without a model, in the
     worker, after any document job ahead of it (pipeline/recheck.py).
     """
@@ -648,11 +648,11 @@ def chat_endpoint(
     traceparent: str | None = Depends(incoming_trace),
 ):
     """
-    Answer a question about a patient's records, in the background.
+    Answer a question about a case's records, in the background.
 
     Called by the Go backend (POST /folders/{id}/chats) after it stored the
-    question and checked the patient's organisation; the question, its
-    patient and its conversation are read from the database by id, never
+    question and checked the folder's organisation; the question, its
+    folder and its conversation are read from the database by id, never
     taken from the request. The page polls the API for the outcome.
     See docs/adr/0017-questions-on-a-patients-records.md.
     """
@@ -674,7 +674,7 @@ def generate_summary_endpoint(
     traceparent: str | None = Depends(incoming_trace),
 ):
     """
-    Queue the summary of one entity folder (a patient's, a vendor's) across
+    Queue the summary of one entity folder across
     its processed documents, built by its pack. Called by the Go backend (a
     summary asked for, and after a document of the folder is reviewed,
     signed off or deleted), which checks the organisation. Plain `def` (not `async def`)
@@ -708,7 +708,7 @@ def generate_summary_endpoint(
 @dataclasses.dataclass(frozen=True)
 class SummaryOwner:
     """
-    A pack's entity folders (a patient's, a vendor's), whose summaries every
+    A pack's entity folders, whose summaries every
     pack stores in folder_summaries, keyed by the folder. See
     docs/adr/0019-intellidocs-routing-filing-and-folders.md.
     """

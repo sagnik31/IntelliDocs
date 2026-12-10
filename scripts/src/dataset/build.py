@@ -183,7 +183,7 @@ halves), `regression` for every other document, and `milestone` for all.
 ## Patients
 
 Patient records, not accounts: `python -m dataset.load` creates each one
-through the API as the development clinician (`intellidocsctl seed-dev`), with
+through the API as the development reviewer (`intellidocsctl seed-dev`), with
 these details, and uploads its documents to it.
 
 | Name | Sex | Date of birth | MRN |

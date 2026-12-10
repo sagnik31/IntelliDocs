@@ -58,9 +58,9 @@ class PrintedText(Strict):
 class ItemStatus(str, Enum):
     EXTRACTED = "extracted"  # produced by the model, not yet validated
     VALIDATED = "validated"  # passed every validator that applies
-    LOW_CONFIDENCE = "low_confidence"  # flagged; waits for a clinician
-    CLINICIAN_CONFIRMED = "clinician_confirmed"  # a clinician accepted the reading
-    CLINICIAN_CORRECTED = "clinician_corrected"  # a clinician entered a value
+    LOW_CONFIDENCE = "low_confidence"  # flagged; waits for a reviewer
+    CLINICIAN_CONFIRMED = "clinician_confirmed"  # a reviewer accepted the reading
+    CLINICIAN_CORRECTED = "clinician_corrected"  # a reviewer entered a value
 
 
 REVIEWED = {ItemStatus.CLINICIAN_CONFIRMED, ItemStatus.CLINICIAN_CORRECTED}
@@ -94,7 +94,7 @@ class Provenance(Strict):
         reviewed = self.reviewed_by is not None and self.reviewed_at is not None
         if (self.status in REVIEWED) != reviewed:
             raise ValueError(
-                "reviewed_by and reviewed_at are set exactly when a clinician "
+                "reviewed_by and reviewed_at are set exactly when a reviewer "
                 "has confirmed or corrected the item"
             )
         return self

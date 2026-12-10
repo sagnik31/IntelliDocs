@@ -28,7 +28,7 @@ test("stored JSON is shown indented, and nothing for none", () => {
   assert.equal(pretty([]), "");
 });
 
-test("a clinician's finding keeps its message", () => {
+test("a reviewer's finding keeps its message", () => {
   assert.equal(
     findingLine({ validator: "source_text", severity: "error", item_id: "obs-1", field: "value_text",
                   message: "value 10.4 not on line 8" }),

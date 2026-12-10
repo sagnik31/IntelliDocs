@@ -137,7 +137,7 @@ def qualified(before: str, needle: str, *, squashed: bool = False) -> bool:
     match. A needle that starts with the qualifier itself ("< 0.5") is
     matched with it, so nothing before it is checked. In `squashed` text
     a negating word has no space to start at ("HBsAgNonReactive"), so it
-    counts wherever it ends; at worst a value is flagged for a clinician.
+    counts wherever it ends; at worst a value is flagged for a reviewer.
     """
     if not needle or needle[0] in _COMPARATORS or needle[0] in _SIGNS:
         return False

@@ -209,7 +209,7 @@ test("reprocessing asks first and says how many reviews it discards", () => {
   assert.ok(reprocessQuestion(null, null).includes(unknown));
 });
 
-test("only a clinician makes a document ready; a run that passed its checks stays checks_passed", () => {
+test("only a reviewer makes a document ready; a run that passed its checks stays checks_passed", () => {
   assert.equal(pageStatus("verified"), "ready");
   assert.equal(pageStatus("checks_passed"), "checks_passed");
   assert.equal(pageStatus("needs_review"), "needs_review");

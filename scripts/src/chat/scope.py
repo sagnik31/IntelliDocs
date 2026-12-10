@@ -4,7 +4,7 @@ What a question over a folder, or over documents picked by hand, can read.
 The documents are the folder's (filed in it, or put in a custom folder) or
 the conversation's picked ones, all of the conversation's organisation
 (the organisation is the caller's, checked in the SQL), live. They are
-grouped by domain and by entity: the patient's or vendor's folder each is
+grouped by domain and by entity: the entity folder each is
 filed in. A document no pack's chat reads (other, or its domain not chosen
 yet) is left out and counted, as a document still processing is.
 
@@ -53,7 +53,7 @@ _SELECTION = """EXISTS (
      WHERE s.conversation_id = %(owner)s AND c.org_id = %(org)s
        AND s.document_id = d.id)"""
 
-# Every name of the organisation's patients and vendors: each folder's
+# Every name of the organisation's entities: each folder's
 # name and the other names it was filed by.
 _NAMES = """
 SELECT f.id::text, f.domain, f.name FROM folders f
@@ -64,7 +64,7 @@ SELECT f.id::text, f.domain, n.name FROM folder_names n
  WHERE f.org_id = %(org)s AND f.kind = 'entity' AND f.deleted_at IS NULL
 """
 
-# The name a document with no patient's or vendor's folder goes by.
+# The name a document with no entity folder goes by.
 UNFILED = "Unassigned"
 
 
@@ -81,7 +81,7 @@ class Row:
 
     @property
     def entity(self) -> tuple[str | None, str]:
-        """(folder id, name) of the patient or vendor it is filed under."""
+        """(folder id, name) of the entity it is filed under."""
         if self.folder_kind == "entity" and self.folder_domain == self.domain:
             return self.folder_id, self.folder_name
         return None, self.folder_name or UNFILED
@@ -152,7 +152,7 @@ class Part:
 class MixedScope:
     domain: ClassVar[str] = MIXED
     parts: tuple[Part, ...]
-    # Document id -> the name of its patient or vendor.
+    # Document id -> the name of its entity.
     entities: dict[str, str] = field(repr=False)
     left_out: int
     open_document_id: str | None = None
@@ -200,8 +200,8 @@ def load(
     ]
     if len(groups) == 1:
         (g,) = groups
-        # The pack's own rule looks for the organisation's other patients
-        # or vendors of its domain, as on the entity's own folder.
+        # The pack's own rule looks for the organisation's other entities
+        # of its domain, as on the entity's own folder.
         others = others_of(
             own,
             [name for fid, d, name in every if d == g.domain and fid not in in_scope],

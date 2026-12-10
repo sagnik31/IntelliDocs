@@ -8,7 +8,7 @@ reading.
 Given each document's outcome (its end state and routing signals), it also
 scores routing against the manifest's expected end state, and gives the
 risk-coverage line: the share of documents that ended checks_passed
-(the ones auto-verification would let through with no clinician), and the
+(the ones auto-verification would let through with no reviewer), and the
 unsafe errors inside that share. Runs ended verified before
 docs/adr/0013-model-choice-after-the-first-live-evals.md; the JSON keeps
 the keys auto_verified and unsafe_in_verified, so reports compare across

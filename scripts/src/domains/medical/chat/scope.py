@@ -5,7 +5,7 @@ of their documents were left out.
 Finished means the run ended checks_passed, needs_review or verified, the
 document isn't deleted and it has a record; the summary's loader decides
 the same (summary/build.py, load_inputs), one copy of a file uploaded
-twice, the record as a clinician left it. Documents still processing,
+twice, the record as a reviewer left it. Documents still processing,
 failed or never started are counted, not read. The patient is fixed by the
 caller (the API passed the id after checking the organisation); nothing
 here finds a patient.

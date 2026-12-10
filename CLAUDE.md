@@ -7,8 +7,8 @@ Guidance for Claude Code, and for anyone else, working on this repository. Read 
 There are three services and one PostgreSQL database:
 
 - `frontend/`: a React SPA (Vite, :5173). It talks only to the Go API, with a session cookie.
-- `backend/`: the Go API (`net/http`, :8080). It handles accounts, sessions, uploads, permissions and the audit log, and forwards processing to the AI service with `X-Internal-Token`. The browser never calls the AI service.
-- `scripts/`: the Python AI service (FastAPI, :9000, bound to 127.0.0.1). It runs the document pipeline (a LangGraph graph), the patient summary and the MCP server against two local Ollama models: `qwen3.5:4b` (primary) and `gemma4:e2b` (fallback). It is one domain-free agentic core plus domain packs, each a Python package in a static registry implementing one `DomainPack` protocol ([0018](docs/adr/0018-domain-packs.md)). The core speaks of a *case*; a pack keeps its own word for it (the medical pack's patient).
+- `backend/`: the Go API (`net/http`, :8080). It handles accounts, sessions, uploads, folders, permissions (the roles `reviewer` and `admin`) and the audit log, and forwards processing to the AI service with `X-Internal-Token`. The browser never calls the AI service.
+- `scripts/`: the Python AI service (FastAPI, :9000, bound to 127.0.0.1). It runs the document pipeline (a LangGraph graph), which routes each document to a pack and files it into a folder, the folder summaries and the MCP server against two local Ollama models: `qwen3.5:4b` (primary) and `gemma4:e2b` (fallback). It is one domain-free agentic core plus domain packs, each a Python package in a static registry implementing one `DomainPack` protocol ([0018](docs/adr/0018-domain-packs.md)). The core speaks of cases, entities, folders and reviewers; a pack keeps its own words (the medical pack's patient, the finance pack's vendor), and a guard test keeps them out of the core ([0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
 - `db/schema.sql`: the whole current schema, written by hand; development and test databases load it. An installed database is upgraded by the numbered, forward-only files in `db/migrations/` (`intellidocsctl migrate`; [0014](docs/adr/0014-desktop-release.md)). To change the schema, edit `schema.sql` **and** add the next migration making the same change, in the same commit (a Go test compares the two catalogs), then run `python -m reset_db --yes` from `scripts/src`. Never edit a released migration. The least-privilege roles are in `db/ai_service_role.sql` and `db/api_role.sql`.
 
 Where to look in `scripts/src/`:
@@ -16,7 +16,7 @@ Where to look in `scripts/src/`:
 | Area | Path |
 |---|---|
 | Domain packs: the `DomainPack` protocol and the static registry | `domains/` (`base.py`, `__init__.py`) |
-| Graph, nodes, routing, the one table of low-confidence signals and the hits every pack raises alike, parse parts, replay | `pipeline/` |
+| Graph, nodes, routing to a pack, filing into a folder, the one table of low-confidence signals and the hits every pack raises alike, parse parts, replay | `pipeline/` |
 | Every model call: fallback, circuit breaker, token caps, providers | `llm.py`, `model_health.py`, `providers.py` |
 | Core record parts: citations, provenance, page transcriptions, findings | `record/` |
 | Medical pack: its interface to the core, classify rule, parse parts and their merge, its own signals and the hits a run raises | `domains/medical/` (`pack.py`, `classify.py`, `parts.py`, `signals.py`) |
@@ -25,7 +25,7 @@ Where to look in `scripts/src/`:
 | Medical deterministic checks, returning findings | `domains/medical/validators/` |
 | Medical pages built by code; patient summary and its overview check | `domains/medical/views/`, `domains/medical/summary/` |
 | Finance pack: record, derived values, checks, signals, page, chat tools (see `docs/finance.md`) | `domains/finance/` |
-| Questions about a case's records: tool loop, answer check, store, the tools' shared call helpers (each pack's scope and tools in `domains/medical/chat/`, `domains/finance/chat.py`) | `chat/` |
+| Questions over a folder or picked documents: scope, tool loop, answer check, the mixed chat over several entities or packs, store, the tools' shared call helpers (each pack's scope and tools in `domains/medical/chat/`, `domains/finance/chat.py`) | `chat/` |
 | Job queue, leases, heartbeat | `document_jobs.py` |
 | Read-only tools and the MCP server | `tools/`, `intellidocs_mcp/` |
 | Runs, steps, provenance, JSON logs | `observability/` |
@@ -68,7 +68,7 @@ Don't break these without a new or amended ADR. They hold in every domain pack (
 - **All model calls go through `llm.py`.** Only the two configured models are used, each on its provider (Ollama on this machine by default; `providers.py`), and a cloud model only ever sees synthetic documents ([0005](docs/adr/0005-local-models-with-fallback.md)).
 - **Patient data, and every pack's case data, stays out of logs, telemetry and audit details.** These hold ids, counts and field names, never values or names. A finding's telemetry copy is masked where it is written; the record keeps the finding whole, values and all, for the clinician who reviews it. Organisation scope is enforced in the SQL of every query, not in handlers, and every read of patient data writes an audit row ([0008](docs/adr/0008-patient-data-protection.md), [0010](docs/adr/0010-staff-access-and-security.md)).
 - **Runs are durable and traceable.** Every step, prompt hash, model and reply is stored, and every write checks that the worker still holds its job's lease ([0006](docs/adr/0006-durable-traceable-runs.md)).
-- **The three services stay consistent in every commit.** A status, field or route added in one lands with its counterpart in the others. A domain is chosen when its case is created; the Go API and the React app know a pack only where a person uses it.
+- **The three services stay consistent in every commit.** A status, field or route added in one lands with its counterpart in the others. A document's domain is chosen by the router, or by a person when the rules can't decide; the Go API and the React app know a pack only where a person uses it.
 
 ## How to work here
 

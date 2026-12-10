@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// fileEnv is a clinician with one document whose file is in the uploads
+// fileEnv is a reviewer with one document whose file is in the uploads
 // directory.
 func fileEnv(t *testing.T, name string, content []byte) (*testEnv, string, string, string) {
 	t.Helper()

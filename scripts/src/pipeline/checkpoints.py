@@ -9,7 +9,7 @@ db/schema.sql only creates that schema; the package creates and migrates
 its own tables in it (setup()), and reset_db empties it with the rest.
 
 The saved state is the graph's state, which holds document content, so
-checkpoints are patient data like pipeline_steps: database only. Restoring
+checkpoints are case data like pipeline_steps: database only. Restoring
 it is limited to the types the state can hold (pipeline.state), so a
 checkpoint can't make the service build any other class.
 """
