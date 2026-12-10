@@ -20,6 +20,7 @@ from domains.finance.chat import REFUSAL as INVOICE_REFUSAL
 from domains.medical.chat import REFUSAL
 from evals import chat_eval
 from evals import mixed_chat_eval as me
+from test_finance_chat_eval import rupees
 from tools.answers import citations_in
 
 PRIMARY = llm.PRIMARY_MODEL
@@ -261,6 +262,18 @@ def test_a_vendors_sum_passes_with_every_line_cited(asked, questions):
         cites = " ".join(f"({c})" for c in q.cites)
         row = asked(q, f"The totals of {q.entity} add up to Rs. {q.value} {cites}.")
         assert row["passed"], (q.id, row)
+
+
+def test_an_amount_with_its_digits_grouped_passes(asked, questions):
+    for q in answers(questions, ("vendor_sum",)):
+        said = f"The totals of {q.entity} add up to {rupees(q.value)}"
+        row = asked(q, f"{said} ({' '.join(q.cites)}).")
+        assert row["passed"], (q.id, row)
+    for q in answers(questions, ("value",)):
+        (p,) = q.points
+        if p.read is not None:
+            row = asked(q, says(p, value=rupees(p.read)))
+            assert row["passed"], (q.id, row)
 
 
 def test_a_sum_missing_a_line_fails(asked, questions):

@@ -15,6 +15,7 @@ from evals.answer_score import Expected
 from evals.finance_chat_eval import Question
 from intellidocs_mcp import server as mcp_server
 from intellidocs_mcp.api import ApiClient, Credentials
+from test_finance_chat_eval import rupees
 from test_invoice_pack import key
 from test_mcp_eval import Script
 from test_mcp_server import EMAIL, FOLDER, INVOICE, PASSWORD, FakeApi, folder_scope
@@ -95,6 +96,17 @@ def test_a_sum_cited_to_every_invoice_it_adds_passes():
     assert outcome["passed"], outcome
     assert outcome["tool_calls"] == [{"name": "find_invoice_values", "ok": True}]
     assert {a["tool"] for a in fake.audit} >= {"find_invoice_values"}
+
+
+def test_a_sum_with_its_digits_grouped_passes():
+    total = found()["sum"]
+    assert len(total["sum"]) > len("999.99")  # or there is nothing to group
+    script = Script(
+        [("find_invoice_values", {"folder_id": FOLDER, "amount": "total"})],
+        f"They add up to {rupees(total['sum'])} ({total['cite']}).",
+    )
+    outcome, _ = exchange(script, sum_question())
+    assert outcome["passed"], outcome
 
 
 def test_a_sum_cited_to_one_invoice_fails():

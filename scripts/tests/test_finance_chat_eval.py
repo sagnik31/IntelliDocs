@@ -126,6 +126,39 @@ def test_a_sum_with_every_line_cited_passes(model_client, questions, scopes):
     assert row["passed"], row
 
 
+def rupees(amount: str) -> str:
+    """An amount as India writes it: "183210.29" is "Rs. 1,83,210.29"."""
+    whole, paise = amount.split(".")
+    head, groups = whole[:-3], [whole[-3:]]
+    while head:
+        head, groups = head[:-2], [head[-2:], *groups]
+    return f"Rs. {','.join(groups)}.{paise}"
+
+
+def test_every_amount_and_sum_passes_however_its_digits_are_grouped(
+    model_client, questions, scopes
+):
+    assert rupees("183210.29") == "Rs. 1,83,210.29"
+    asked = 0
+    for q in questions:
+        if q.kind in ("value", "this_document"):
+            amount = "total" if q.kind == "value" else "subtotal"
+            cites = value_reply(model_client, scopes, q, amount)["cite"]
+        elif q.kind == "sum":
+            amount, cites = q.id.rsplit("-", 1)[1], " ".join(q.cites)
+        else:
+            continue
+        for written in (q.value, f"{float(q.value):,.2f}", rupees(q.value)):
+            sum_reply(model_client, q, f"It comes to {written} ({cites}).")
+            model_client.replies[PRIMARY][0] = ToolReply(
+                ("find_invoice_values", {"amount": amount})
+            )
+            row = fe.ask(q, scopes)
+            assert row["passed"], (q.id, written, row)
+            asked += 1
+    assert asked
+
+
 def test_a_sum_citing_one_line_fails(model_client, questions, scopes):
     q = first(questions, "sum")
     sum_reply(model_client, q, f"They add up to {q.value} ({q.cites[0]}).")
