@@ -9,7 +9,8 @@ whose documents are in the scope:
   refusal to give;
 - the tools are every pack's, each run on its pack's own documents here.
   A name two packs share is given with its pack's name in front
-  ("<pack>_get_lines"); every result row that names a document also
+  ("<pack>_get_lines"), a tool whose own text speaks of one case has the
+  pack's text for a mixed scope (mixed_descriptions); every result row that names a document also
   names its entity (`entity`);
 - the answer check adds one rule (check.py's entity_of): a sentence that
   cites a value names the entity of the cited document, or the heading
@@ -171,6 +172,9 @@ def _tools(scope: MixedScope) -> dict[str, tuple]:
         name = f"{part.domain}_{original}" if seen[original] > 1 else original
         spec = copy.deepcopy(spec)
         spec["function"]["name"] = name
+        text = part.kit.mixed_descriptions.get(original)
+        if text is not None:
+            spec["function"]["description"] = text
         out[name] = (part, original, spec)
     return out
 

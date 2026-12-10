@@ -29,6 +29,23 @@ class MedicalChat:
     mixed_section = (
         Path(config.RESOURCE_DIR) / "prompt" / "medical" / "chat_mixed_section.txt"
     )
+    # The tools' own texts say "the patient's documents"; a mixed scope can
+    # hold several patients'. The own texts stay as they are: they are in
+    # the recorded chat's requests.
+    mixed_descriptions = {
+        "list_documents": (
+            "List the medical documents here that can be read: each one's id, "
+            "whose it is (entity), type, date, file name, review status, and "
+            "whether it is the document the question is asked on."
+        ),
+        "find_values": (
+            "Find one test's (or vital's) values across the medical documents "
+            "here, oldest first: each value as printed, its unit, ranges and "
+            "flag, whose document it is (entity), the document's type and date, "
+            "the review status, the cited lines and its citation. Use it for "
+            "questions about a trend or earlier values."
+        ),
+    }
     refusal = REFUSAL
     advice_words = "a diagnosis, an interpretation or advice on treatment"
     outside_words = (

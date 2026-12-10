@@ -37,7 +37,7 @@ INSTRUCTIONS = (
 
 
 # -------------------------------------------------------------------
-# find_values, over the patient's finished documents
+# find_values, over the folder's finished medical documents
 # -------------------------------------------------------------------
 # The document states find_values reads, as the chat does: documents still
 # processing, failed or never started have no finished record.
@@ -76,7 +76,16 @@ async def _find_values(api: ApiClient, args: FindValuesMcpInput) -> dict:
 
 FIND_VALUES = ServerTool(
     name="find_values",
-    description=values.FIND_VALUES.description + " Give the folder's id as folder_id.",
+    # Its own text, not the chat tool's: a folder can hold several patients'.
+    description=(
+        "Find one test's (or vital's) values across all of a folder's medical "
+        "documents, oldest first: each value as printed, its unit, ranges and "
+        "flag, the document's id, type and date, the review status, the cited "
+        "lines and its citation. Use it for questions about a trend or earlier "
+        "values. A custom folder can hold several patients' documents: "
+        "list_documents gives the folder each one is filed in. Give the "
+        "folder's id as folder_id."
+    ),
     input_model=FindValuesMcpInput,
     output_model=answer_model("FindValuesAnswer", FindValuesMcpResult),
     run=_find_values,

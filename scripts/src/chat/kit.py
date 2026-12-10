@@ -30,6 +30,9 @@ class ChatKit(Protocol):
 
     # The pack's short part of the mixed prompt (chat/mixed.py).
     mixed_section: Path
+    # A tool's own name -> what it is said to do in a mixed scope, for the
+    # tools whose own text speaks of one case only.
+    mixed_descriptions: dict[str, str]
 
     def load_documents(
         self,

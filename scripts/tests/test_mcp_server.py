@@ -819,14 +819,21 @@ def test_a_bad_folder_call_is_an_error_answer_that_reads_nothing(fake):
     assert fake.audit == []
 
 
-def test_the_medical_tools_descriptions_are_unchanged_by_the_folder_tools():
-    from domains.medical.chat.values import PATIENT_TOOLS
+def test_the_tools_descriptions():
     from tools import TOOLS as SHARED
 
     for name, tool in SHARED.items():
         assert mcp_tools.TOOLS[name].description == (
             tool.description + " Give the document's id as document_id."
         )
+    # A folder can hold several patients' documents, so find_values doesn't
+    # say "the patient's" as the chat's own tool does.
     assert mcp_tools.TOOLS["find_values"].description == (
-        PATIENT_TOOLS["find_values"].description + " Give the folder's id as folder_id."
+        "Find one test's (or vital's) values across all of a folder's medical "
+        "documents, oldest first: each value as printed, its unit, ranges and "
+        "flag, the document's id, type and date, the review status, the cited "
+        "lines and its citation. Use it for questions about a trend or earlier "
+        "values. A custom folder can hold several patients' documents: "
+        "list_documents gives the folder each one is filed in. Give the folder's "
+        "id as folder_id."
     )

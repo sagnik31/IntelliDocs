@@ -14,12 +14,13 @@ import psycopg
 import pytest
 from psycopg.types.json import Jsonb
 
+import domains
 import llm
 from chat import engine, scope as chat_scope, store
 from chat.check import ABSTENTION, check
 from chat.kit import kit_of
 from chat.mixed import MixedChat
-from chat.scope import Group, MixedScope, Row, groups_of, others_of
+from chat.scope import Group, MixedScope, Part, Row, groups_of, others_of
 from conftest import ToolReply
 from domains.finance.chat import REFUSAL as INVOICE_REFUSAL
 from domains.medical.chat import CHAT as MEDICAL_CHAT
@@ -455,6 +456,64 @@ def test_a_conversation_belongs_to_an_organisation(db, columns):
                 + ")",
                 (*[values[n] for n in names], user),
             )
+
+
+MIXED_FIND_VALUES = (
+    "Find one test's (or vital's) values across the medical documents here, "
+    "oldest first: each value as printed, its unit, ranges and flag, whose "
+    "document it is (entity), the document's type and date, the review status, "
+    "the cited lines and its citation. Use it for questions about a trend or "
+    "earlier values."
+)
+MIXED_LIST_DOCUMENTS = (
+    "List the medical documents here that can be read: each one's id, whose it "
+    "is (entity), type, date, file name, review status, and whether it is the "
+    "document the question is asked on."
+)
+
+
+def descriptions(specs) -> dict[str, str]:
+    return {s["function"]["name"]: s["function"]["description"] for s in specs}
+
+
+def test_a_mixed_scopes_tools_dont_speak_of_one_patient():
+    own = descriptions(MEDICAL_CHAT.specs())
+    part = Part("medical", MEDICAL_CHAT, None)
+    mixed = descriptions(
+        MixedChat(MixedScope(parts=(part,), entities={}, left_out=0)).specs()
+    )
+    assert mixed["find_values"] == MIXED_FIND_VALUES
+    assert mixed["list_documents"] == MIXED_LIST_DOCUMENTS
+    rest = own.keys() - {"find_values", "list_documents"}
+    assert {n: mixed[n] for n in rest} == {n: own[n] for n in rest}
+    # The pack's own chat keeps its text: recorded requests hold it.
+    assert descriptions(MEDICAL_CHAT.specs()) == own
+    assert "all of the patient's documents" in own["find_values"]
+    assert own["list_documents"].startswith("List the patient's documents")
+
+
+def test_a_mixed_text_is_found_by_the_tools_own_name():
+    """Also when the tool is renamed because two packs share its name."""
+
+    class Kit:
+        mixed_descriptions = {"read": "mixed text"}
+        refusal = advice_words = ""
+
+        def specs(self):
+            return [{"function": {"name": "read", "description": "own text"}}]
+
+    parts = (Part("medical", Kit(), None), Part("finance", Kit(), None))
+    kit = MixedChat(MixedScope(parts=parts, entities={}, left_out=0))
+    assert descriptions(kit.specs()) == {
+        "medical_read": "mixed text",
+        "finance_read": "mixed text",
+    }
+
+
+def test_every_mixed_text_is_for_a_tool_of_its_kit():
+    for pack in domains.packs().values():
+        names = set(descriptions(pack.chat.specs()))
+        assert set(pack.chat.mixed_descriptions) <= names
 
 
 def test_the_mixed_kit_is_bound_to_its_scope():
