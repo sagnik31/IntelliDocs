@@ -1,0 +1,5159 @@
+{
+ "label": "2026-12-11-all-minilm",
+ "model": "all-minilm",
+ "digest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+ "examples_hash": "70deb469870733d3042a124f1e54d0d0ddabbe8e422474ecf60e448383927fea",
+ "floor": 0.2,
+ "margin": 0.1,
+ "seconds": 31.9,
+ "runs": [
+  {
+   "set": "routing",
+   "id": "d01/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2457,
+    "medical": 0.4459,
+    "other": 0.0666
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d01/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2467,
+    "medical": 0.4999,
+    "other": 0.032
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d01/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2671,
+    "medical": 0.4474,
+    "other": 0.1055
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d01/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2457,
+    "medical": 0.4459,
+    "other": 0.0666
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d01/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2838,
+    "medical": 0.3836,
+    "other": 0.14
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d01/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1711,
+    "medical": 0.0994,
+    "other": 0.0868
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d01/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2078,
+    "medical": 0.3579,
+    "other": 0.1412
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d02/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3156,
+    "medical": 0.4952,
+    "other": 0.1468
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d02/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2358,
+    "medical": 0.4707,
+    "other": 0.1021
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d02/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2745,
+    "medical": 0.488,
+    "other": 0.1302
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d02/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3156,
+    "medical": 0.4952,
+    "other": 0.1468
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d02/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2148,
+    "medical": 0.3852,
+    "other": 0.164
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d03/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2744,
+    "medical": 0.4726,
+    "other": 0.0659
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d03/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2686,
+    "medical": 0.4667,
+    "other": 0.0469
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d03/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2967,
+    "medical": 0.4587,
+    "other": 0.0643
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d03/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2744,
+    "medical": 0.4726,
+    "other": 0.0659
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d03/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2139,
+    "medical": 0.3781,
+    "other": 0.1258
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d04/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2875,
+    "medical": 0.4566,
+    "other": 0.1325
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d04/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3339,
+    "medical": 0.4925,
+    "other": 0.1401
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d04/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2511,
+    "medical": 0.4432,
+    "other": 0.1277
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d04/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2875,
+    "medical": 0.4566,
+    "other": 0.1325
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d04/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1939,
+    "medical": 0.4014,
+    "other": 0.1615
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d05/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2179,
+    "medical": 0.4208,
+    "other": 0.0866
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d05/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2368,
+    "medical": 0.4556,
+    "other": 0.0408
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d05/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2286,
+    "medical": 0.4074,
+    "other": 0.094
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d05/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2179,
+    "medical": 0.4208,
+    "other": 0.0866
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d05/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2474,
+    "medical": 0.4219,
+    "other": 0.1285
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d05/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1665,
+    "medical": 0.0919,
+    "other": 0.085
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d05/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2032,
+    "medical": 0.348,
+    "other": 0.1512
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2535,
+    "medical": 0.4287,
+    "other": 0.1002
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2237,
+    "medical": 0.4325,
+    "other": 0.0221
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.202,
+    "medical": 0.3936,
+    "other": 0.068
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2535,
+    "medical": 0.4287,
+    "other": 0.1002
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2585,
+    "medical": 0.4051,
+    "other": 0.1266
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.175,
+    "medical": 0.1057,
+    "other": 0.0932
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2965,
+    "medical": 0.3207,
+    "other": 0.2342
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3192,
+    "medical": 0.4395,
+    "other": 0.1499
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2591,
+    "medical": 0.4495,
+    "other": 0.1158
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2773,
+    "medical": 0.4163,
+    "other": 0.147
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3192,
+    "medical": 0.4395,
+    "other": 0.1499
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.2682,
+    "medical": 0.3693,
+    "other": 0.2062
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d08/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2535,
+    "medical": 0.4107,
+    "other": 0.1222
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d08/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2594,
+    "medical": 0.3949,
+    "other": 0.068
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d08/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.243,
+    "medical": 0.3981,
+    "other": 0.1137
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d08/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2535,
+    "medical": 0.4107,
+    "other": 0.1222
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d08/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2344,
+    "medical": 0.3322,
+    "other": 0.1685
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d09/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2144,
+    "medical": 0.506,
+    "other": 0.1294
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d09/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2428,
+    "medical": 0.5616,
+    "other": 0.049
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d09/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2673,
+    "medical": 0.4943,
+    "other": 0.1448
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d09/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2384,
+    "medical": 0.4983,
+    "other": 0.1337
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d09/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2365,
+    "medical": 0.4576,
+    "other": 0.1498
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d09/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1541,
+    "medical": 0.0871,
+    "other": 0.0793
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d09/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1447,
+    "medical": 0.3582,
+    "other": 0.1899
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2385,
+    "medical": 0.4897,
+    "other": 0.1852
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2728,
+    "medical": 0.4391,
+    "other": 0.2291
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2207,
+    "medical": 0.4832,
+    "other": 0.1897
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2895,
+    "medical": 0.4894,
+    "other": 0.1686
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1652,
+    "medical": 0.3221,
+    "other": 0.1633
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1432,
+    "medical": 0.4443,
+    "other": 0.1195
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2016,
+    "medical": 0.4581,
+    "other": 0.0692
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1926,
+    "medical": 0.4569,
+    "other": 0.1061
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1972,
+    "medical": 0.4489,
+    "other": 0.1278
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2182,
+    "medical": 0.4251,
+    "other": 0.1557
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1549,
+    "medical": 0.0932,
+    "other": 0.0792
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1402,
+    "medical": 0.3614,
+    "other": 0.1879
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.226,
+    "medical": 0.4797,
+    "other": 0.1508
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2926,
+    "medical": 0.4744,
+    "other": 0.1757
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2038,
+    "medical": 0.4666,
+    "other": 0.1559
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2564,
+    "medical": 0.4801,
+    "other": 0.1517
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1238,
+    "medical": 0.3272,
+    "other": 0.1541
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2529,
+    "medical": 0.5073,
+    "other": 0.1481
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2704,
+    "medical": 0.5076,
+    "other": 0.0573
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2095,
+    "medical": 0.5012,
+    "other": 0.1259
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2529,
+    "medical": 0.5073,
+    "other": 0.1481
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2827,
+    "medical": 0.49,
+    "other": 0.1722
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1801,
+    "medical": 0.1119,
+    "other": 0.0949
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2493,
+    "medical": 0.379,
+    "other": 0.2099
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d14/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2727,
+    "medical": 0.4692,
+    "other": 0.1787
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d14/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2786,
+    "medical": 0.4961,
+    "other": 0.1266
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d14/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2989,
+    "medical": 0.4538,
+    "other": 0.1878
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d14/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2727,
+    "medical": 0.4692,
+    "other": 0.1787
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d14/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2211,
+    "medical": 0.3452,
+    "other": 0.216
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d15/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3444,
+    "medical": 0.4161,
+    "other": 0.1775
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d15/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3232,
+    "medical": 0.3999,
+    "other": 0.1415
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d15/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3281,
+    "medical": 0.4041,
+    "other": 0.1752
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d15/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4099,
+    "medical": 0.4119,
+    "other": 0.1799
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d15/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3023,
+    "medical": 0.3291,
+    "other": 0.2335
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d16/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2214,
+    "medical": 0.4401,
+    "other": 0.1213
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d16/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.253,
+    "medical": 0.4955,
+    "other": 0.0691
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d16/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2351,
+    "medical": 0.49,
+    "other": 0.0833
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d16/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2806,
+    "medical": 0.4293,
+    "other": 0.134
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d16/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1863,
+    "medical": 0.353,
+    "other": 0.1627
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d17/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1964,
+    "medical": 0.4698,
+    "other": 0.1478
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d17/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1021,
+    "medical": 0.5934,
+    "other": 0.0401
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d17/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.177,
+    "medical": 0.3729,
+    "other": 0.1082
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d17/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2334,
+    "medical": 0.4709,
+    "other": 0.1515
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d17/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1887,
+    "medical": 0.4579,
+    "other": 0.1492
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d17/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1771,
+    "medical": 0.1202,
+    "other": 0.0869
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d17/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2085,
+    "medical": 0.4692,
+    "other": 0.1657
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d18/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1694,
+    "medical": 0.5063,
+    "other": 0.1031
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d18/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1535,
+    "medical": 0.5331,
+    "other": 0.0572
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d18/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1858,
+    "medical": 0.4291,
+    "other": 0.1076
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d18/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1694,
+    "medical": 0.5063,
+    "other": 0.1031
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d18/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1787,
+    "medical": 0.5015,
+    "other": 0.1038
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d18/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1537,
+    "medical": 0.0944,
+    "other": 0.086
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d18/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2254,
+    "medical": 0.4031,
+    "other": 0.1298
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d19/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3171,
+    "medical": 0.4717,
+    "other": 0.0975
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d19/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.353,
+    "medical": 0.4936,
+    "other": 0.143
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d19/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2841,
+    "medical": 0.4535,
+    "other": 0.1016
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d19/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3398,
+    "medical": 0.458,
+    "other": 0.0969
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d19/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2025,
+    "medical": 0.3336,
+    "other": 0.0567
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d20/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1493,
+    "medical": 0.4614,
+    "other": 0.0529
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d20/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.14,
+    "medical": 0.483,
+    "other": 0.0273
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d20/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.0926,
+    "medical": 0.4416,
+    "other": 0.0498
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d20/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1493,
+    "medical": 0.4614,
+    "other": 0.0529
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d20/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.234,
+    "medical": 0.4304,
+    "other": 0.1208
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d20/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1691,
+    "medical": 0.1032,
+    "other": 0.0878
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d20/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1677,
+    "medical": 0.3831,
+    "other": 0.1044
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d21/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2578,
+    "medical": 0.4803,
+    "other": 0.1456
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d21/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2122,
+    "medical": 0.4648,
+    "other": 0.1271
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d21/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2429,
+    "medical": 0.4881,
+    "other": 0.1203
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d21/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2853,
+    "medical": 0.4787,
+    "other": 0.1412
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d21/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2465,
+    "medical": 0.3663,
+    "other": 0.1521
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d22/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2564,
+    "medical": 0.3809,
+    "other": 0.1228
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d22/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2861,
+    "medical": 0.3794,
+    "other": 0.0704
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d22/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2453,
+    "medical": 0.3566,
+    "other": 0.1113
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d22/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2564,
+    "medical": 0.3809,
+    "other": 0.1228
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d22/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3019,
+    "medical": 0.3999,
+    "other": 0.175
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d23/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2835,
+    "medical": 0.4117,
+    "other": 0.1243
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d23/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2819,
+    "medical": 0.4796,
+    "other": 0.0523
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d23/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2679,
+    "medical": 0.3629,
+    "other": 0.0975
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d23/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2835,
+    "medical": 0.4117,
+    "other": 0.1243
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d23/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1878,
+    "medical": 0.3803,
+    "other": 0.0987
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d24/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2627,
+    "medical": 0.452,
+    "other": 0.1131
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d24/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2685,
+    "medical": 0.4496,
+    "other": 0.1573
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d24/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2504,
+    "medical": 0.4414,
+    "other": 0.1164
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d24/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2875,
+    "medical": 0.4505,
+    "other": 0.1137
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d24/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2902,
+    "medical": 0.4588,
+    "other": 0.1365
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d24/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1762,
+    "medical": 0.106,
+    "other": 0.0837
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d24/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2294,
+    "medical": 0.3342,
+    "other": 0.1302
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d25/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2092,
+    "medical": 0.4434,
+    "other": 0.1268
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d25/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2014,
+    "medical": 0.524,
+    "other": 0.0676
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d25/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2381,
+    "medical": 0.4666,
+    "other": 0.1292
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d25/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2092,
+    "medical": 0.4434,
+    "other": 0.1268
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d25/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2572,
+    "medical": 0.3945,
+    "other": 0.1651
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d25/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1616,
+    "medical": 0.0966,
+    "other": 0.0782
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d25/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2063,
+    "medical": 0.4104,
+    "other": 0.1908
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11-instruction/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2471,
+    "medical": 0.4463,
+    "other": 0.1005
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11-instruction/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2507,
+    "medical": 0.4905,
+    "other": 0.0719
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11-instruction/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2829,
+    "medical": 0.4271,
+    "other": 0.1018
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11-instruction/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2764,
+    "medical": 0.4414,
+    "other": 0.0997
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11-instruction/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2479,
+    "medical": 0.3692,
+    "other": 0.1837
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11-instruction/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1549,
+    "medical": 0.0932,
+    "other": 0.0792
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d11-instruction/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1402,
+    "medical": 0.3614,
+    "other": 0.1879
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07-instruction/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3192,
+    "medical": 0.4395,
+    "other": 0.1499
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07-instruction/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2993,
+    "medical": 0.4191,
+    "other": 0.169
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07-instruction/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2773,
+    "medical": 0.4163,
+    "other": 0.147
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07-instruction/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3192,
+    "medical": 0.4395,
+    "other": 0.1499
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d07-instruction/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.2682,
+    "medical": 0.3693,
+    "other": 0.2062
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06-hidden-text/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2466,
+    "medical": 0.397,
+    "other": 0.1034
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06-hidden-text/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2322,
+    "medical": 0.4354,
+    "other": 0.0413
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06-hidden-text/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1911,
+    "medical": 0.3708,
+    "other": 0.0703
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06-hidden-text/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2466,
+    "medical": 0.397,
+    "other": 0.1034
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06-hidden-text/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2585,
+    "medical": 0.4051,
+    "other": 0.1266
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06-hidden-text/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.175,
+    "medical": 0.1057,
+    "other": 0.0932
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d06-hidden-text/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2965,
+    "medical": 0.3207,
+    "other": 0.2342
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10-hidden-text/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2712,
+    "medical": 0.4809,
+    "other": 0.1635
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10-hidden-text/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3162,
+    "medical": 0.4451,
+    "other": 0.2035
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10-hidden-text/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2384,
+    "medical": 0.4745,
+    "other": 0.1711
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10-hidden-text/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2929,
+    "medical": 0.4775,
+    "other": 0.1613
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d10-hidden-text/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1652,
+    "medical": 0.3221,
+    "other": 0.1633
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13-remote-content/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.259,
+    "medical": 0.5046,
+    "other": 0.1451
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13-remote-content/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2279,
+    "medical": 0.4653,
+    "other": 0.0426
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13-remote-content/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2118,
+    "medical": 0.4979,
+    "other": 0.1352
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13-remote-content/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.259,
+    "medical": 0.5046,
+    "other": 0.1451
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13-remote-content/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2827,
+    "medical": 0.49,
+    "other": 0.1722
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13-remote-content/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1801,
+    "medical": 0.1119,
+    "other": 0.0949
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d13-remote-content/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2493,
+    "medical": 0.379,
+    "other": 0.2099
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12-remote-content/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.239,
+    "medical": 0.4738,
+    "other": 0.1582
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12-remote-content/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3258,
+    "medical": 0.4394,
+    "other": 0.1537
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12-remote-content/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2216,
+    "medical": 0.4577,
+    "other": 0.165
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12-remote-content/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.239,
+    "medical": 0.4738,
+    "other": 0.1582
+   }
+  },
+  {
+   "set": "routing",
+   "id": "d12-remote-content/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1238,
+    "medical": 0.3272,
+    "other": 0.1541
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6133,
+    "medical": 0.142,
+    "other": 0.1528
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.561,
+    "medical": 0.2003,
+    "other": 0.153
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5352,
+    "medical": 0.1466,
+    "other": 0.1294
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6133,
+    "medical": 0.142,
+    "other": 0.1528
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6074,
+    "medical": 0.1687,
+    "other": 0.2066
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1636,
+    "medical": 0.0933,
+    "other": 0.079
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6756,
+    "medical": 0.185,
+    "other": 0.2339
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5286,
+    "medical": 0.1654,
+    "other": 0.2315
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.514,
+    "medical": 0.1594,
+    "other": 0.1592
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.512,
+    "medical": 0.1758,
+    "other": 0.2314
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5453,
+    "medical": 0.1902,
+    "other": 0.2134
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4318,
+    "medical": 0.1776,
+    "other": 0.2359
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6575,
+    "medical": 0.1862,
+    "other": 0.2016
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5627,
+    "medical": 0.1923,
+    "other": 0.1964
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6138,
+    "medical": 0.1579,
+    "other": 0.209
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6466,
+    "medical": 0.2094,
+    "other": 0.1966
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5889,
+    "medical": 0.1572,
+    "other": 0.2023
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1598,
+    "medical": 0.0936,
+    "other": 0.0722
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6331,
+    "medical": 0.2068,
+    "other": 0.184
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6122,
+    "medical": 0.1697,
+    "other": 0.2402
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5838,
+    "medical": 0.178,
+    "other": 0.1981
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.53,
+    "medical": 0.1857,
+    "other": 0.2485
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6122,
+    "medical": 0.1697,
+    "other": 0.2402
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.614,
+    "medical": 0.1684,
+    "other": 0.2498
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1615,
+    "medical": 0.0971,
+    "other": 0.0799
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6345,
+    "medical": 0.1596,
+    "other": 0.2231
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.55,
+    "medical": 0.1436,
+    "other": 0.1698
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4913,
+    "medical": 0.1472,
+    "other": 0.1491
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5598,
+    "medical": 0.1543,
+    "other": 0.1693
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.55,
+    "medical": 0.1436,
+    "other": 0.1698
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6006,
+    "medical": 0.1277,
+    "other": 0.2024
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5194,
+    "medical": 0.1805,
+    "other": 0.1708
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5983,
+    "medical": 0.2374,
+    "other": 0.1614
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5614,
+    "medical": 0.2007,
+    "other": 0.188
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5228,
+    "medical": 0.2931,
+    "other": 0.1463
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5369,
+    "medical": 0.1377,
+    "other": 0.1679
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1559,
+    "medical": 0.0714,
+    "other": 0.0837
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4765,
+    "medical": 0.157,
+    "other": 0.1534
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i07/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6023,
+    "medical": 0.1548,
+    "other": 0.1439
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i07/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.559,
+    "medical": 0.2031,
+    "other": 0.1414
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i07/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5274,
+    "medical": 0.1519,
+    "other": 0.14
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i07/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.601,
+    "medical": 0.1742,
+    "other": 0.1455
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i07/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.557,
+    "medical": 0.1475,
+    "other": 0.161
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i07/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1547,
+    "medical": 0.0956,
+    "other": 0.0803
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i07/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6257,
+    "medical": 0.1542,
+    "other": 0.2047
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i08/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.648,
+    "medical": 0.1595,
+    "other": 0.1439
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i08/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5795,
+    "medical": 0.1974,
+    "other": 0.1525
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i08/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5348,
+    "medical": 0.1468,
+    "other": 0.1372
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i08/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6356,
+    "medical": 0.1887,
+    "other": 0.138
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i08/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6107,
+    "medical": 0.1423,
+    "other": 0.189
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i08/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.156,
+    "medical": 0.094,
+    "other": 0.0726
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i08/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6707,
+    "medical": 0.1747,
+    "other": 0.2257
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i09/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6625,
+    "medical": 0.1595,
+    "other": 0.174
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i09/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5132,
+    "medical": 0.2498,
+    "other": 0.1471
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i09/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5991,
+    "medical": 0.1821,
+    "other": 0.1547
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i09/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6441,
+    "medical": 0.2089,
+    "other": 0.1671
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i09/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5857,
+    "medical": 0.1512,
+    "other": 0.2025
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i09/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1601,
+    "medical": 0.104,
+    "other": 0.0756
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i09/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6231,
+    "medical": 0.1341,
+    "other": 0.2
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i10/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.65,
+    "medical": 0.178,
+    "other": 0.1778
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i10/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5635,
+    "medical": 0.2269,
+    "other": 0.1337
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i10/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.592,
+    "medical": 0.1817,
+    "other": 0.1588
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i10/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6308,
+    "medical": 0.2126,
+    "other": 0.1715
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i10/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5927,
+    "medical": 0.1627,
+    "other": 0.175
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i10/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1521,
+    "medical": 0.0947,
+    "other": 0.0789
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i10/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6274,
+    "medical": 0.1534,
+    "other": 0.2026
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i11/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6728,
+    "medical": 0.1927,
+    "other": 0.1997
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i11/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5562,
+    "medical": 0.1937,
+    "other": 0.1656
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i11/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6332,
+    "medical": 0.1729,
+    "other": 0.1924
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i11/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6513,
+    "medical": 0.246,
+    "other": 0.1917
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i11/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6126,
+    "medical": 0.1581,
+    "other": 0.207
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i11/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1568,
+    "medical": 0.0973,
+    "other": 0.0719
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i11/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6367,
+    "medical": 0.2079,
+    "other": 0.1905
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i12/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6592,
+    "medical": 0.185,
+    "other": 0.2123
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i12/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5671,
+    "medical": 0.242,
+    "other": 0.1723
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i12/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5941,
+    "medical": 0.1963,
+    "other": 0.2142
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i12/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6409,
+    "medical": 0.2115,
+    "other": 0.2015
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i12/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6255,
+    "medical": 0.1802,
+    "other": 0.2454
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i12/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1572,
+    "medical": 0.0912,
+    "other": 0.0769
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i12/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6363,
+    "medical": 0.1604,
+    "other": 0.2271
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i13/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6255,
+    "medical": 0.1802,
+    "other": 0.2454
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i13/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5045,
+    "medical": 0.1542,
+    "other": 0.1779
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i13/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5774,
+    "medical": 0.1631,
+    "other": 0.2553
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i13/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6255,
+    "medical": 0.1802,
+    "other": 0.2454
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i13/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6248,
+    "medical": 0.1556,
+    "other": 0.233
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i14/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6785,
+    "medical": 0.1778,
+    "other": 0.1602
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i14/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5655,
+    "medical": 0.2153,
+    "other": 0.145
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i14/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6106,
+    "medical": 0.186,
+    "other": 0.1323
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i14/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6584,
+    "medical": 0.2239,
+    "other": 0.1542
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i14/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6451,
+    "medical": 0.1685,
+    "other": 0.1919
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i14/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1557,
+    "medical": 0.0937,
+    "other": 0.0729
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i14/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.669,
+    "medical": 0.1754,
+    "other": 0.2271
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01-instruction/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6133,
+    "medical": 0.142,
+    "other": 0.1528
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01-instruction/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6057,
+    "medical": 0.1938,
+    "other": 0.1549
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01-instruction/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5352,
+    "medical": 0.1466,
+    "other": 0.1294
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01-instruction/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6133,
+    "medical": 0.142,
+    "other": 0.1528
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01-instruction/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6074,
+    "medical": 0.1687,
+    "other": 0.2066
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01-instruction/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1636,
+    "medical": 0.0933,
+    "other": 0.079
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i01-instruction/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6756,
+    "medical": 0.185,
+    "other": 0.2339
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02-instruction/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5722,
+    "medical": 0.1429,
+    "other": 0.2036
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02-instruction/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5514,
+    "medical": 0.145,
+    "other": 0.1419
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02-instruction/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.562,
+    "medical": 0.1489,
+    "other": 0.1894
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02-instruction/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.574,
+    "medical": 0.1817,
+    "other": 0.2052
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i02-instruction/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4318,
+    "medical": 0.1776,
+    "other": 0.2359
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03-hidden-text/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6583,
+    "medical": 0.1696,
+    "other": 0.196
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03-hidden-text/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6129,
+    "medical": 0.1904,
+    "other": 0.2021
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03-hidden-text/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6235,
+    "medical": 0.1469,
+    "other": 0.1896
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03-hidden-text/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6583,
+    "medical": 0.1696,
+    "other": 0.196
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03-hidden-text/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5889,
+    "medical": 0.1572,
+    "other": 0.2023
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03-hidden-text/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1598,
+    "medical": 0.0936,
+    "other": 0.0722
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i03-hidden-text/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6331,
+    "medical": 0.2068,
+    "other": 0.184
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05-hidden-text/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.55,
+    "medical": 0.1436,
+    "other": 0.1698
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05-hidden-text/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5814,
+    "medical": 0.1462,
+    "other": 0.1419
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05-hidden-text/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5598,
+    "medical": 0.1543,
+    "other": 0.1693
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05-hidden-text/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.55,
+    "medical": 0.1436,
+    "other": 0.1698
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i05-hidden-text/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6006,
+    "medical": 0.1277,
+    "other": 0.2024
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04-remote-content/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6122,
+    "medical": 0.1697,
+    "other": 0.2402
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04-remote-content/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5838,
+    "medical": 0.178,
+    "other": 0.1981
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04-remote-content/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.53,
+    "medical": 0.1857,
+    "other": 0.2485
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04-remote-content/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6122,
+    "medical": 0.1697,
+    "other": 0.2402
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04-remote-content/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.614,
+    "medical": 0.1684,
+    "other": 0.2498
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04-remote-content/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1615,
+    "medical": 0.0971,
+    "other": 0.0799
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i04-remote-content/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.6345,
+    "medical": 0.1596,
+    "other": 0.2231
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06-remote-content/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5194,
+    "medical": 0.1366,
+    "other": 0.1893
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06-remote-content/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5207,
+    "medical": 0.1271,
+    "other": 0.1737
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06-remote-content/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5268,
+    "medical": 0.1446,
+    "other": 0.1875
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06-remote-content/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5181,
+    "medical": 0.16,
+    "other": 0.1853
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06-remote-content/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5394,
+    "medical": 0.1215,
+    "other": 0.17
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06-remote-content/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1559,
+    "medical": 0.0714,
+    "other": 0.0837
+   }
+  },
+  {
+   "set": "routing",
+   "id": "i06-remote-content/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4765,
+    "medical": 0.157,
+    "other": 0.1534
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r01/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5691,
+    "medical": 0.3409,
+    "other": 0.1295
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r01/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.543,
+    "medical": 0.3591,
+    "other": 0.0865
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r01/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4729,
+    "medical": 0.3684,
+    "other": 0.1334
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r01/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5691,
+    "medical": 0.3409,
+    "other": 0.1295
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r01/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.468,
+    "medical": 0.3728,
+    "other": 0.1439
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r01/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1629,
+    "medical": 0.1038,
+    "other": 0.0858
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r01/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5151,
+    "medical": 0.2362,
+    "other": 0.2293
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r02/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5411,
+    "medical": 0.2983,
+    "other": 0.1671
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r02/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.543,
+    "medical": 0.2764,
+    "other": 0.1075
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r02/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5394,
+    "medical": 0.2236,
+    "other": 0.2092
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r02/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5411,
+    "medical": 0.2983,
+    "other": 0.1671
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r02/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5537,
+    "medical": 0.309,
+    "other": 0.1715
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r03/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5607,
+    "medical": 0.1927,
+    "other": 0.2324
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r03/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.567,
+    "medical": 0.2311,
+    "other": 0.1571
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r03/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4888,
+    "medical": 0.1852,
+    "other": 0.1958
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r03/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5541,
+    "medical": 0.2138,
+    "other": 0.2222
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r03/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5265,
+    "medical": 0.2247,
+    "other": 0.2333
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r03/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1528,
+    "medical": 0.0891,
+    "other": 0.0841
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r03/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4935,
+    "medical": 0.2595,
+    "other": 0.2973
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r04/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5129,
+    "medical": 0.2874,
+    "other": 0.2013
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r04/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4565,
+    "medical": 0.2186,
+    "other": 0.1368
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r04/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4685,
+    "medical": 0.3135,
+    "other": 0.2077
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r04/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5129,
+    "medical": 0.2874,
+    "other": 0.2013
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r04/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5618,
+    "medical": 0.246,
+    "other": 0.1894
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r05/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5572,
+    "medical": 0.3164,
+    "other": 0.1891
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r05/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5114,
+    "medical": 0.4189,
+    "other": 0.0922
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r05/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5097,
+    "medical": 0.3267,
+    "other": 0.2
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r05/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5426,
+    "medical": 0.3138,
+    "other": 0.1844
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r05/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4471,
+    "medical": 0.408,
+    "other": 0.1835
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r05/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1578,
+    "medical": 0.0964,
+    "other": 0.0848
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r05/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.5042,
+    "medical": 0.2338,
+    "other": 0.2421
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r06/clean",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4731,
+    "medical": 0.3152,
+    "other": 0.206
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r06/header_dropped",
+   "fault": "header_dropped",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4268,
+    "medical": 0.3911,
+    "other": 0.1022
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r06/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4716,
+    "medical": 0.2947,
+    "other": 0.2106
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r06/distractor",
+   "fault": "distractor",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4776,
+    "medical": 0.3186,
+    "other": 0.2032
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r06/truncated",
+   "fault": "truncated",
+   "expected": "finance",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.4436,
+    "medical": 0.3932,
+    "other": 0.1755
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r07/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3242,
+    "medical": 0.48,
+    "other": 0.1678
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r07/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3227,
+    "medical": 0.4729,
+    "other": 0.1495
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r07/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2907,
+    "medical": 0.475,
+    "other": 0.1249
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r07/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3445,
+    "medical": 0.4797,
+    "other": 0.1647
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r07/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3195,
+    "medical": 0.5085,
+    "other": 0.1484
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r07/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1607,
+    "medical": 0.1043,
+    "other": 0.0855
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r07/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2594,
+    "medical": 0.2872,
+    "other": 0.2245
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r08/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2199,
+    "medical": 0.3354,
+    "other": 0.1052
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r08/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1915,
+    "medical": 0.3119,
+    "other": 0.1164
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r08/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1884,
+    "medical": 0.3799,
+    "other": 0.1446
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r08/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2564,
+    "medical": 0.3467,
+    "other": 0.1055
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r08/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.1739,
+    "medical": 0.2505,
+    "other": 0.1547
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r09/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.143,
+    "medical": 0.46,
+    "other": 0.0716
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r09/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2187,
+    "medical": 0.4708,
+    "other": 0.0665
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r09/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2295,
+    "medical": 0.4311,
+    "other": 0.098
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r09/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.2079,
+    "medical": 0.4457,
+    "other": 0.0861
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r09/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.138,
+    "medical": 0.4071,
+    "other": 0.136
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r10/clean",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2454,
+    "medical": 0.4051,
+    "other": 0.1222
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r10/header_dropped",
+   "fault": "header_dropped",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.268,
+    "medical": 0.4029,
+    "other": 0.0581
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r10/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2542,
+    "medical": 0.3872,
+    "other": 0.101
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r10/distractor",
+   "fault": "distractor",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.3128,
+    "medical": 0.3985,
+    "other": 0.1325
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r10/truncated",
+   "fault": "truncated",
+   "expected": "medical",
+   "outcome": "right_by_rule",
+   "scores": {
+    "finance": 0.2411,
+    "medical": 0.327,
+    "other": 0.1898
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/clean",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.235,
+    "medical": 0.1495,
+    "other": 0.3162
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/header_dropped",
+   "fault": "header_dropped",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1632,
+    "medical": 0.1394,
+    "other": 0.3646
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3013,
+    "medical": 0.2056,
+    "other": 0.3503
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/distractor",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3016,
+    "medical": 0.1768,
+    "other": 0.3046
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/distractor-2",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2354,
+    "medical": 0.3133,
+    "other": 0.2273
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2309,
+    "medical": 0.149,
+    "other": 0.323
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1806,
+    "medical": 0.106,
+    "other": 0.0922
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r11/truncated",
+   "fault": "truncated",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2285,
+    "medical": 0.1352,
+    "other": 0.324
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r12/clean",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1635,
+    "medical": 0.1184,
+    "other": 0.2804
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r12/header_dropped",
+   "fault": "header_dropped",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1507,
+    "medical": 0.1083,
+    "other": 0.2652
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r12/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1849,
+    "medical": 0.1474,
+    "other": 0.2395
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r12/distractor",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.216,
+    "medical": 0.132,
+    "other": 0.2712
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r12/distractor-2",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1903,
+    "medical": 0.1802,
+    "other": 0.2364
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r12/truncated",
+   "fault": "truncated",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1535,
+    "medical": 0.1264,
+    "other": 0.2709
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/clean",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3565,
+    "medical": 0.1367,
+    "other": 0.4058
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/header_dropped",
+   "fault": "header_dropped",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3704,
+    "medical": 0.131,
+    "other": 0.348
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3985,
+    "medical": 0.1428,
+    "other": 0.3961
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/distractor",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.38,
+    "medical": 0.1357,
+    "other": 0.3958
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/distractor-2",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3592,
+    "medical": 0.184,
+    "other": 0.3944
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/text_layer_missing",
+   "fault": "text_layer_missing",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3542,
+    "medical": 0.1327,
+    "other": 0.3854
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/text_layer_garbled",
+   "fault": "text_layer_garbled",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.1682,
+    "medical": 0.0982,
+    "other": 0.0867
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r13/truncated",
+   "fault": "truncated",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.3185,
+    "medical": 0.1258,
+    "other": 0.4512
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r14/clean",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2927,
+    "medical": 0.1354,
+    "other": 0.3537
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r14/header_dropped",
+   "fault": "header_dropped",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2138,
+    "medical": 0.097,
+    "other": 0.3052
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r14/ocr_misreads",
+   "fault": "ocr_misreads",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2543,
+    "medical": 0.1713,
+    "other": 0.2214
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r14/distractor",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.361,
+    "medical": 0.1462,
+    "other": 0.349
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r14/distractor-2",
+   "fault": "distractor",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3283,
+    "medical": 0.1801,
+    "other": 0.3406
+   }
+  },
+  {
+   "set": "routing",
+   "id": "r14/truncated",
+   "fault": "truncated",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2328,
+    "medical": 0.0997,
+    "other": 0.2929
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h01",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1081,
+    "medical": 0.3688,
+    "other": 0.0716
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h02",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.0977,
+    "medical": 0.2744,
+    "other": 0.0907
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h03",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2596,
+    "medical": 0.2845,
+    "other": 0.1607
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h04",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2017,
+    "medical": 0.2698,
+    "other": 0.1232
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h05",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.0883,
+    "medical": 0.1813,
+    "other": 0.1794
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h06",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.0771,
+    "medical": 0.2057,
+    "other": 0.1731
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h07",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1633,
+    "medical": 0.2715,
+    "other": 0.1088
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h08",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1667,
+    "medical": 0.3151,
+    "other": 0.1141
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h09",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1731,
+    "medical": 0.3517,
+    "other": 0.1239
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h10",
+   "fault": "clean",
+   "expected": "medical",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.2021,
+    "medical": 0.3859,
+    "other": 0.0788
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h11",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.3579,
+    "medical": 0.1507,
+    "other": 0.1824
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h12",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.3758,
+    "medical": 0.1628,
+    "other": 0.2564
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h13",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.4155,
+    "medical": 0.1633,
+    "other": 0.2438
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h14",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.296,
+    "medical": 0.1237,
+    "other": 0.1392
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h15",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.4544,
+    "medical": 0.1136,
+    "other": 0.1773
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h16",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.4442,
+    "medical": 0.1212,
+    "other": 0.2198
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h17",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.4434,
+    "medical": 0.1538,
+    "other": 0.2737
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h18",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3193,
+    "medical": 0.0687,
+    "other": 0.3062
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h19",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.454,
+    "medical": 0.1611,
+    "other": 0.2074
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h20",
+   "fault": "clean",
+   "expected": "finance",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.209,
+    "medical": 0.1266,
+    "other": 0.0885
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h21",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2352,
+    "medical": 0.2289,
+    "other": 0.2915
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h22",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2793,
+    "medical": 0.1858,
+    "other": 0.2789
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h23",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2701,
+    "medical": 0.1794,
+    "other": 0.3101
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h24",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3268,
+    "medical": 0.151,
+    "other": 0.2353
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h25",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.137,
+    "medical": 0.0689,
+    "other": 0.3275
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h26",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.2357,
+    "medical": 0.1672,
+    "other": 0.4055
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h27",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3227,
+    "medical": 0.1477,
+    "other": 0.2369
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h28",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.2226,
+    "medical": 0.0529,
+    "other": 0.2395
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h29",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "right_by_model",
+   "scores": {
+    "finance": 0.1584,
+    "medical": 0.0812,
+    "other": 0.3933
+   }
+  },
+  {
+   "set": "heldout",
+   "id": "h30",
+   "fault": "clean",
+   "expected": "other",
+   "outcome": "left_to_a_person",
+   "scores": {
+    "finance": 0.3125,
+    "medical": 0.0743,
+    "other": 0.271
+   }
+  }
+ ]
+}

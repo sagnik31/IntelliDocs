@@ -30,7 +30,7 @@ The MCP client eval was not run. It needs the API, the AI service and the datase
 
 ## Pending live runs
 
-These evals are built and tested with a fake model, and the replays CI runs pass with nothing recorded, but no model has run them yet. They are deferred to a later session; until they run, how well a model reads an invoice, answers about a folder or serves an MCP client is unknown ([Limitations](limitations.md)). Each is resumable with `--resume`, and nothing should be committed while one runs, since a run's fingerprint includes the code. The times are estimates for this laptop's CPU, from the medical suite's per-document times; invoices are one page, so the ranges are wide.
+These evals are built and tested with a fake model, and the replays CI runs pass with nothing recorded, but no model has finished a run of them yet. They are deferred to a later session; until they run, how well a model reads an invoice, answers about a folder or serves an MCP client is unknown ([Limitations](limitations.md)). Each is resumable with `--resume`, and nothing should be committed while one runs, since a run's fingerprint includes the code. The times are estimates for this laptop's CPU, from the medical suite's per-document times; invoices are one page, so the ranges are wide.
 
 | Eval | Command (from `scripts/src`) | Estimate |
 |---|---|---|
@@ -39,14 +39,26 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 | Finance repair (10 core cases, both models, both variants) | `python -m evals.repair --pack finance --live --subset core` | 1-1.5 h |
 | Finance chat (47 questions, primary) | `python -m evals.chat_eval --pack finance --live` | 1-1.5 h |
 | Folder overview (2 folders, both models) | `python -m evals.overview --pack finance --live` | 10-20 min |
-| Routing with the embedding model (399 runs of the routing set, 30 held-out documents; needs only `all-minilm`) | `python -m evals.routing_eval --live` | 1-2 min |
 | Chat over several patients and vendors (38 questions, about 32 of them asked of the model; primary) | `python -m evals.chat_eval --scope mixed --live` | 25-50 min, scaled from the medical chat run's 46 s a question |
 | MCP client, patients (30 questions, primary) | `python -m evals.mcp_eval --live` | 3.5-4 h |
 | MCP client, folders of invoices (25 questions, primary) | `python -m evals.mcp_eval --pack finance --live` | 45 min-1.5 h |
 
-The routing eval is the exception to `--resume`: it takes minutes, and a run that stops saves nothing. With no model, its rules alone decide none of the 30 held-out documents: none is sent to a wrong domain, and all 30 go on to the embedding model, or to you. These are kinds of document chosen because the rules may not settle them. One of them, a credit note, would have been decided by rule if the GSTIN made up for it had a valid check character; the set is not edited after the fact.
-
 Neither MCP estimate rests on a timed run, and they disagree for a similar number of questions, so the one for invoices may be too low. The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+
+## Routing (2026-12-11)
+
+`python -m evals.routing_eval --live`, with `all-minilm` and its floor of 0.20 and margin of 0.10, took 32 seconds ([report](../scripts/evals/routing/reports/2026-12-11-all-minilm.json)). Intervals are 95%.
+
+| Set | Right by rule | Right by the model | Wrong | Left to you |
+|---|---|---|---|---|
+| Routing set (399 runs) | 333 | 10 | 0 (0.0%-1.0%) | 56 (11.0%-17.8%) |
+| Held-out (30 documents) | 0 | 17 | 0 (0.0%-11.4%) | 13 (27.4%-60.8%) |
+
+The rules decide none of the held-out documents, which are kinds chosen because the rules may not settle them. The model placed 6 of the 10 medical ones, 8 of the 10 finance ones and 3 of the 10 others.
+
+**The margin holds, with little to spare.** For 4 of the 13 held-out documents left to you, the model's first choice was wrong, finance each time for a letter or a lease. The closest, an appointment letter, led by 0.0915, under the margin of 0.10. The largest wrong lead on the routing set is 0.078. A margin of 0.08 would still make no mistake on the routing set, but two on the held-out documents. The thresholds are unchanged, and nothing is tuned on the held-out set.
+
+This is one run on 30 synthetic page texts: no mistake in 30 still allows a true rate of about one in nine. Documents the model places also wait for you to confirm the domain. One held-out document, a credit note, would have been decided by rule if the GSTIN made up for it had a valid check character; the set is not edited after the fact.
 
 ## Headlines (2026-11-22)
 
