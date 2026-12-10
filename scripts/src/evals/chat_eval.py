@@ -10,6 +10,8 @@ engine, so what is scored is what a person would be shown.
                               [--kinds value,trend] [--label NAME | --resume NAME]
     python -m evals.chat_eval --pack finance ...   # the finance pack's
                                                    # (evals/finance_chat_eval.py)
+    python -m evals.chat_eval --scope mixed ...    # over several patients and
+                                                   # vendors (evals/mixed_chat_eval.py)
 
 A live run is slow on a CPU and is never part of the checks: ask before
 starting one. It records every reply as a cassette under
@@ -567,6 +569,19 @@ def report(results: list[dict]) -> str:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if "--scope" in argv:
+        i = argv.index("--scope")
+        scope = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i : i + 2]
+        if scope != "mixed":
+            print(f"unknown scope {scope!r}: mixed", file=sys.stderr)
+            return 2
+        if "--pack" in argv:
+            print("--scope mixed asks over every pack: no --pack", file=sys.stderr)
+            return 2
+        from evals import mixed_chat_eval
+
+        return mixed_chat_eval.main(argv)
     if "--pack" in argv:
         i = argv.index("--pack")
         pack = argv[i + 1] if i + 1 < len(argv) else ""

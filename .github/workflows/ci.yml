@@ -253,6 +253,11 @@ jobs:
           python -m evals.repair --pack finance --replay --label ci-finance-repair --out "$RUNNER_TEMP/finance-repair"
           python -m evals.chat_eval --pack finance --replay --label ci-finance-chat --out "$RUNNER_TEMP/finance-chat"
           python -m evals.overview --pack finance --replay --label ci-finance-overview --out "$RUNNER_TEMP/finance-overview"
+      - name: Replay the chat eval over several patients and vendors
+        if: steps.cassettes.outputs.found == 'true'
+        # Says "no cassettes yet" and passes until a live run records its
+        # replies (scripts/evals/cassettes/chat_mixed/).
+        run: python -m evals.chat_eval --scope mixed --replay --label ci-mixed-chat --out "$RUNNER_TEMP/mixed-chat"
       - name: Replay the routing eval
         if: steps.cassettes.outputs.found == 'true'
         # The rules, then the router model's recorded vectors: fails on a

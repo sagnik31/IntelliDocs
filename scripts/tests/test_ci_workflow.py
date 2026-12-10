@@ -104,6 +104,7 @@ def test_eval_replay_only_replays_and_waits_for_cassettes(workflow):
     assert "python -m evals.injection --replay --known-stale" in runs
     assert "python -m evals.run --pack finance --replay --known-stale" in runs
     assert "python -m evals.routing_eval --replay" in runs
+    assert "python -m evals.chat_eval --scope mixed --replay" in runs
     for name in ("injection", "repair", "chat_eval"):
         assert f"python -m evals.{name} --pack finance --replay" in runs
 
