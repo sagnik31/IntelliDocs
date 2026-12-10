@@ -52,7 +52,7 @@ import PrintButton from "../components/PrintButton.jsx";
 import InvoiceRecordView from "../components/InvoiceRecordView.jsx";
 import RecordView from "../components/RecordView.jsx";
 import { LabelsDialog, MoveDialog } from "../components/DocumentsTable.jsx";
-import { reviewerWord, signOffOffered, valueList, valueListShown } from "../record/cases.js";
+import { signOffOffered, valueList, valueListShown } from "../record/cases.js";
 import { afterDelete, chatOwnerOf, documentActions, documentTabs, pillStatus, shownTab } from "../record/documentPage.js";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 import { DomainBadge, StatusPill } from "../ui/Badge.jsx";
@@ -349,7 +349,6 @@ function DocumentPage() {
   // Each pack lists its own values for review: a medical record's items,
   // or an invoice's parts (docs/adr/0018-domain-packs.md).
   const list = valueList(doc);
-  const reviewer = reviewerWord(doc);
   const ValueList = list === "invoice" ? InvoiceRecordView : RecordView;
   const signOffButton = canReview && !auditing && signOffOffered(doc, status, record) && (
     <div className="mt-2">
@@ -443,12 +442,12 @@ function DocumentPage() {
 
       {!loading && !error && status === "needs_review" && valueListShown(doc) && (
         <Notice tone="warning" title="Values to review">
-          Some values in this document were flagged for review by {reviewer}. Check them against the original before relying on them.
+          Some values in this document were flagged for review. Check them against the original before relying on them.
           {record && list && <> {flaggedCount(record)} still await review.</>}
           {list && awaitsSignOff(status, record) && (
             <>
               {" "}
-              It is not verified until {reviewer} signs it off: the values nothing flagged may be wrong too, so read all of it against the original first.
+              It is not verified until a reviewer signs it off: the values nothing flagged may be wrong too, so read all of it against the original first.
             </>
           )}
           {signOffButton}

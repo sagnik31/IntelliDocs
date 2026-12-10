@@ -29,12 +29,6 @@ export function valueListShown(doc) {
   return valueList(doc) !== null;
 }
 
-// Who reviews a document's values, as its page says: a reviewer, in every
-// pack.
-export function reviewerWord() {
-  return "a reviewer";
-}
-
 
 // The count line of a folder in the list.
 export function folderCounts(folder) {

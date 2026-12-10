@@ -4,9 +4,9 @@ import { Link } from "react-router";
 
 // How a page shows an API error. A 403 is "not allowed" (the account lacks
 // the permission, or e.g. only the uploader may delete a document); a 404
-// is "not found", which is also what another organisation's patient or
+// is "not found", which is also what another organisation's folder or
 // document answers. Anything else shows the API's message.
-function ApiErrorNotice({ error, backTo, backLabel = "Back to patients" }) {
+function ApiErrorNotice({ error, backTo, backLabel = "Back to folders" }) {
   if (!error) return null;
   if (error.status === 403 || error.status === 404) {
     const title = error.status === 403 ? "Not allowed" : "Not found";

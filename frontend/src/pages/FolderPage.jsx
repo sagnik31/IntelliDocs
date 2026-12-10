@@ -196,8 +196,7 @@ function FolderPage() {
       <div className="flex flex-col gap-4">
         <PageHeader title="Folder not found" />
         <Notice title="There is no such folder">
-          It may have been merged into another or deleted. A patient or invoice folder of the old kind isn&apos;t a folder here: its records stay where they
-          were until the database is reset.{" "}
+          It may have been merged into another or deleted.{" "}
           <Link to="/folders" className="text-link underline">
             All folders
           </Link>

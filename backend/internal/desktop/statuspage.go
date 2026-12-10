@@ -322,7 +322,7 @@ progress{width:14rem}
 <h2>Parts</h2><table>{{range $k, $v := .Parts}}<tr><td>{{$k}}</td><td>{{$v}}</td></tr>{{end}}</table>
 <p><button id="open" {{if ne .Phase "running"}}{{if not .Missing}}disabled{{end}}{{end}}>Open IntelliDocs</button> <button id="check">Check again</button>{{if .CanQuit}} <button id="quit">Quit IntelliDocs</button>{{end}}</p>
 <h2 id="backups">Backups</h2>
-<p>A backup is a copy of the database and of every uploaded file, in <span class="mono">{{.BackupsDir}}</span>. It is kept until you delete its folder. Restoring one replaces every patient and document with the backup's; IntelliDocs backs up what is there first.</p>
+<p>A backup is a copy of the database and of every uploaded file, in <span class="mono">{{.BackupsDir}}</span>. It is kept until you delete its folder. Restoring one replaces every folder and document with the backup's; IntelliDocs backs up what is there first.</p>
 {{if and .Operation (ne .Operation "update")}}<p role="status"><strong>{{if eq .Operation "restore"}}Restoring. IntelliDocs's window can't be used until this finishes.{{else}}Backing up...{{end}}</strong></p>{{end}}
 {{if .OperationResult}}<p role="status">{{.OperationResult}}</p>{{end}}
 <p><button id="backup" {{if .Operation}}disabled{{end}}>Back up now</button></p>
@@ -355,14 +355,14 @@ let quitting = false;
 if (quit) quit.addEventListener("click", () => post("/quit").then(() => { quitting = true; document.body.textContent = "IntelliDocs is stopping. Start it again from the Start menu."; }).catch((e) => msg(e.message)));
 document.getElementById("backup").addEventListener("click", (e) => { e.target.disabled = true; post("/backup").then(() => msg("Backing up...")).catch((err) => { e.target.disabled = false; msg(err.message); }); });
 document.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", () => {
-  if (!confirm("Restore the backup " + b.dataset.restore + "? Every patient and document now in IntelliDocs is replaced by the backup's. IntelliDocs backs up what is there first, and its window can't be used until the restore finishes.")) return;
+  if (!confirm("Restore the backup " + b.dataset.restore + "? Every folder and document now in IntelliDocs is replaced by the backup's. IntelliDocs backs up what is there first, and its window can't be used until the restore finishes.")) return;
   b.disabled = true; post("/restore", {name: b.dataset.restore}).then(() => msg("Restoring...")).catch((e) => { b.disabled = false; msg(e.message); });
 }));
 document.getElementById("update-check").addEventListener("click", (e) => { e.target.disabled = true; post("/update/check").then(() => msg("Checking for updates...")).catch((err) => { e.target.disabled = false; msg(err.message); }); });
 const install = document.getElementById("update-install");
 if (install) install.addEventListener("click", () => {
   const v = install.dataset.version;
-  if (!confirm("Install IntelliDocs " + v + "? IntelliDocs backs up every patient and document first, then closes, installs the update and starts again by itself. Documents being read stop and are read again after the restart.")) return;
+  if (!confirm("Install IntelliDocs " + v + "? IntelliDocs backs up every folder and document first, then closes, installs the update and starts again by itself. Documents being read stop and are read again after the restart.")) return;
   install.disabled = true; post("/update/install", {version: v}).then(() => msg("Downloading IntelliDocs " + v + "...")).catch((e) => { install.disabled = false; msg(e.message); });
 });
 document.getElementById("open").addEventListener("click", () => post("/open").then((j) => { location.href = j.url; }).catch((e) => msg(e.message)));

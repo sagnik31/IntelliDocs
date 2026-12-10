@@ -63,7 +63,7 @@ function LoginPage() {
     <div className="bg-surface rounded-lg border border-line shadow-card p-6 max-w-md">
       <h1 className="text-xl font-semibold mb-2">Log in</h1>
       <p className="text-sm text-muted mb-4">
-        For hospital staff. Your administrator creates your account and gives
+        For your organisation&apos;s staff. Your administrator creates your account and gives
         you a link to set your password.
       </p>
 

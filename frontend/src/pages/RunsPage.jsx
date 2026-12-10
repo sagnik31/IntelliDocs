@@ -37,7 +37,7 @@ function RunsPage() {
     <div className="bg-surface rounded-lg border border-line shadow-card p-6">
       <h1 className="text-xl font-semibold mb-1">Pipeline runs</h1>
       <p className="text-sm text-muted mb-4">
-        How the processing of each document went in your organisation. Which document or patient a run was for is not
+        How the processing of each document went in your organisation. Which document a run was for is not
         shown, nor anything a step read or wrote.
       </p>
 

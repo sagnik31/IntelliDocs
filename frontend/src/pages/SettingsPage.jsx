@@ -89,7 +89,7 @@ function SettingsPage() {
       <section>
         <h2 className="text-lg font-semibold mb-2">Backups</h2>
         <p className="text-sm text-fg mb-2">
-          Back up every patient and document, or restore a backup, on IntelliDocs&apos;s status page. A backup is kept in the
+          Back up every folder and document, or restore a backup, on IntelliDocs&apos;s status page. A backup is kept in the
           data folder until you delete it; restoring one replaces everything here with the backup&apos;s, after backing up
           what is here first.
         </p>
