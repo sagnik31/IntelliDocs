@@ -1156,3 +1156,8 @@ def test_header_fields_and_prescribers_cite_their_lines():
     printed_page = summary_print_html(html, statuses={}, version="test", printed_at=NOW)
     for c in (cites[0], block.find("cite")):
         assert f"{c.get_text()}</cite>" in printed_page
+
+
+def test_the_header_says_its_time_is_utc():
+    html = summary_html(build_facts([]), Overview(None, "no_model"), generated_at=NOW)
+    assert "2026-11-12 09:30 UTC" in html

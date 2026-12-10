@@ -202,7 +202,8 @@ def _header(facts: Facts, generated_at: datetime) -> str:
             f"{_v(dated[-1].date.isoformat())}</dd>"
         )
     rows.append(
-        f"<dt>{_t('generated')}</dt><dd>{_v(generated_at.strftime('%Y-%m-%d %H:%M'))}</dd>"
+        f"<dt>{_t('generated')}</dt>"
+        f"<dd>{_v(generated_at.strftime('%Y-%m-%d %H:%M UTC'))}</dd>"
     )
 
     warnings = []
