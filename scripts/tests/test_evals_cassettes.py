@@ -4,6 +4,8 @@ and replayed without Ollama, keyed by the whole request, with a miss that
 says what changed.
 """
 
+import httpx
+import ollama
 import pytest
 
 import llm
@@ -12,6 +14,8 @@ from evals.cassettes import (
     CassetteMiss,
     RecordingClient,
     ReplayClient,
+    ReusingClient,
+    clock_of,
     request_key,
 )
 
@@ -225,6 +229,88 @@ def test_changed_tools_are_a_miss_that_says_so(recorded):
     with pytest.raises(CassetteMiss, match="tools changed"):
         list(replay.chat(model=MODEL, messages=messages(), stream=True, think=False,
                          options=OPTIONS, tools=TOOL_SPECS))  # fmt: skip
+
+
+# -------------------------------------------------------------------
+# Calls that failed
+# -------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "error",
+    [
+        httpx.ReadTimeout("Page one. took too long"),
+        ConnectionError("Page one."),
+        ollama.ResponseError("Page one.", 500),
+        ollama.ResponseError("Page one.", 400),
+    ],
+)
+def test_a_failed_call_fails_again_in_a_replay(error, model_client, tmp_path):
+    """A repair that timed out is part of the run: the replay needs it too."""
+    model_client.digests[MODEL] = "sha256:abc"
+    model_client.replies[MODEL] = [error, "the page"]
+    client = RecordingClient(model_client, Cassette())
+    with pytest.raises(type(error)):
+        ask(client, messages())
+    assert ask(client, messages()) == "the page"
+    client.cassette.save(tmp_path / "c.json")
+    assert "took too long" not in (tmp_path / "c.json").read_text(encoding="utf-8")
+    loaded = Cassette.load(tmp_path / "c.json")
+    assert [e.error is None for e in loaded.entries] == [False, True]
+
+    replay = ReplayClient(loaded, expect_digests={MODEL: "sha256:abc"})
+    with pytest.raises(llm.MODEL_ERRORS) as again:
+        ask(replay, messages())
+    assert llm.is_outage(again.value) == llm.is_outage(error)
+    assert ask(replay, messages()) == "the page"
+
+
+def test_a_failure_is_recorded_when_the_server_cannot_name_the_build(model_client):
+    model_client.replies[MODEL] = [httpx.ConnectError("refused")]
+    model_client.list_error = ConnectionError("refused")
+    client = RecordingClient(model_client, Cassette())
+    with pytest.raises(httpx.ConnectError):
+        ask(client, messages())
+    replay = ReplayClient(client.cassette, expect_digests={MODEL: "sha256:abc"})
+    with pytest.raises(ConnectionError):
+        ask(replay, messages())
+
+
+def test_a_failed_embedding_fails_again_in_a_replay(model_client):
+    model_client.embeddings = [httpx.ReadTimeout("slow")]
+    client = RecordingClient(model_client, Cassette())
+    with pytest.raises(httpx.ReadTimeout):
+        client.embed(model="e", input=["a"], truncate=True)
+    with pytest.raises(ConnectionError):
+        ReplayClient(client.cassette).embed(model="e", input=["a"], truncate=True)
+
+
+def test_a_recorded_failure_is_never_reused_by_a_live_run(model_client):
+    model_client.digests[MODEL] = "sha256:abc"
+    model_client.replies[MODEL] = [httpx.ReadTimeout("slow"), "the page"]
+    earlier = RecordingClient(model_client, Cassette())
+    with pytest.raises(httpx.ReadTimeout):
+        ask(earlier, messages())
+    reusing = ReusingClient(
+        earlier.cassette, RecordingClient(model_client, Cassette()),
+        expect_digests={MODEL: "sha256:abc"},
+    )  # fmt: skip
+    assert ask(reusing, messages()) == "the page"
+
+
+def test_a_replays_clock_runs_on_the_recorded_time(recorded):
+    (entry,) = recorded.entries
+    entry = entry.__class__(**{**entry.__dict__, "seconds": 250.0})
+    replay = ReplayClient(Cassette([entry]))
+    clock = clock_of(replay)
+    assert clock() == 0.0
+    ask(replay, messages())
+    assert clock() == 250.0
+
+
+def test_an_entry_recorded_before_the_time_was_kept_is_stored_as_it_was(recorded):
+    (entry,) = recorded.entries
+    old = {k: v for k, v in entry.as_dict().items() if k != "seconds"}
+    assert entry.__class__(**old).as_dict() == old
+    assert "error" not in old
 
 
 # -------------------------------------------------------------------

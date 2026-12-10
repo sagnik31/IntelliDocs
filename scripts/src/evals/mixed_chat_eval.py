@@ -73,7 +73,13 @@ from domains.medical.chat import CHAT as MEDICAL_CHAT
 from domains.medical.chat.scope import Scope
 from evals import answer_score, chat_faultcheck, finance_chat_faultcheck, progress
 from evals.answer_score import Expected
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import (
+    Cassette,
+    CassetteMiss,
+    RecordingClient,
+    ReplayClient,
+    clock_of,
+)
 from evals.finance_faultcheck import manifest as invoice_manifest
 from evals.keys import manifest as medical_manifest
 from evals.run import (
@@ -576,7 +582,9 @@ def ask(question: Question, all_scopes: dict[str, MixedScope], *, chat=None) -> 
     """Ask one question through the engine; the unit a run saves."""
     scope = all_scopes[question.scope]
     started = time.monotonic()
-    outcome = engine.answer(scope, question.text, chat=chat)
+    outcome = engine.answer(
+        scope, question.text, chat=chat, clock=clock_of(llm._client)
+    )
     if outcome.status == "unavailable":
         raise progress.RunStopped(f"the model is unavailable ({question.id})")
     return {

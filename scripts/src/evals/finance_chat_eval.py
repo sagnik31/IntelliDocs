@@ -57,7 +57,13 @@ from domains.finance.chat import InvoiceScope
 from record.numbers import numbers, values_in_order
 from evals import answer_score, progress
 from evals.answer_score import Expected
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import (
+    Cassette,
+    CassetteMiss,
+    RecordingClient,
+    ReplayClient,
+    clock_of,
+)
 from evals.finance_chat_faultcheck import document_uuid, scopes
 from evals.finance_faultcheck import answer_key, documents, manifest
 from evals.run import (
@@ -262,7 +268,9 @@ def ask(question: Question, all_scopes: dict[str, InvoiceScope], *, chat=None) -
     if question.open_doc:
         scope = replace(scope, open_document_id=document_uuid(question.open_doc))
     started = time.monotonic()
-    outcome = engine.answer(scope, question.text, chat=chat)
+    outcome = engine.answer(
+        scope, question.text, chat=chat, clock=clock_of(llm._client)
+    )
     if outcome.status == "unavailable":
         raise progress.RunStopped(f"the model is unavailable ({question.id})")
     return {

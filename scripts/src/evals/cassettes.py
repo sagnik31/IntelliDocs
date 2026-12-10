@@ -24,16 +24,27 @@ way, its texts as the input, and its entry keeps the vectors. A replay
 with no recording for one raises like any miss: a replayed recorded
 document must be routed by the rules, which make no model call.
 
+A call that failed (a time-out, a dropped connection, an error reply) is
+recorded as a failure and fails again in a replay, so what the run did next
+is replayed too; a later live run never reuses one. Each entry keeps the
+seconds its call took, and `clock_of` gives a replay the time the live run
+had spent, for code with a deadline (chat/engine.py).
+
 Cassettes hold reply text, which for the synthetic dataset is synthetic
 case content; never record a real document.
 """
 
 import hashlib
 import json
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
+
+import httpx
+import ollama
+from pydantic import ValidationError
 
 CASSETTE_VERSION = 1
 
@@ -45,6 +56,18 @@ DONE_FIELDS = (
     "load_duration",
     "prompt_eval_duration",
     "eval_duration",
+)
+
+
+# What a failed model call raises (llm.MODEL_ERRORS, and a chunk that can't be
+# read, which llm.py takes as one of them).
+CALL_ERRORS = (
+    ollama.ResponseError,
+    ConnectionError,
+    httpx.TransportError,
+    json.JSONDecodeError,
+    UnicodeDecodeError,
+    ValidationError,
 )
 
 
@@ -139,12 +162,38 @@ class Entry:
     seed: int | None = None
     # An embedding request's vectors, one per text; None for a chat reply.
     embeddings: list | None = None
+    # A failed call: {"type", "status"}, the status an error reply's, else None.
+    # Never its message, which may quote the document.
+    error: dict | None = None
+    # How long the call took, as the caller saw it.
+    seconds: float | None = None
 
     def as_dict(self) -> dict:
         data = dict(self.__dict__)
-        if data["embeddings"] is None:  # a chat entry is stored as before
-            del data["embeddings"]
+        for name in ("embeddings", "error", "seconds"):
+            if data[name] is None:  # an entry without one is stored as before
+                del data[name]
         return data
+
+    def took(self) -> float:
+        if self.seconds is not None:
+            return self.seconds
+        return self.done.get("total_duration", 0) / 1e9
+
+
+def _failure(error: BaseException) -> dict:
+    status = error.status_code if isinstance(error, ollama.ResponseError) else None
+    return {"type": type(error).__name__, "status": status}
+
+
+def _raise_recorded(entry: Entry) -> None:
+    """Fail as the recorded call did, when it did."""
+    if entry.error is None:
+        return
+    said = f"recorded failure: {entry.error['type']}"
+    if entry.error["status"] is not None:
+        raise ollama.ResponseError(said, entry.error["status"])
+    raise ConnectionError(said)
 
 
 @dataclass
@@ -219,6 +268,10 @@ def _models(digests: dict[str, str | None]):
     )
 
 
+def _since(started: float) -> float:
+    return round(time.monotonic() - started, 3)
+
+
 class RecordingClient:
     """Passes every call to the real client and records the reply."""
 
@@ -244,42 +297,83 @@ class RecordingClient:
         extra = {"format": format} if format is not None else {}
         if tools is not None:
             extra["tools"] = tools
-        reply, calls = "", []
-        for chunk in self.inner.chat(
-            model=model,
-            messages=messages,
-            stream=stream,
-            think=think,
-            options=options,
-            **extra,
-        ):
-            reply += chunk.message.content or ""
-            calls.extend(_tool_calls(chunk))
-            if chunk.done:
-                self.cassette.entries.append(
-                    Entry(
-                        model=model,
-                        digest=self.digest(model),
-                        request=key.request,
-                        prompt=key.prompt,
-                        input=key.input,
-                        options=key.options,
-                        reply=reply,
-                        done_reason=chunk.done_reason,
-                        done={
-                            f: getattr(chunk, f)
-                            for f in DONE_FIELDS
-                            if getattr(chunk, f, None) is not None
-                        },
-                        tool_calls=calls,
-                        seed=(options or {}).get("seed"),
+        reply, calls, finished = "", [], False
+        seed, started = (options or {}).get("seed"), time.monotonic()
+        try:
+            for chunk in self.inner.chat(
+                model=model,
+                messages=messages,
+                stream=stream,
+                think=think,
+                options=options,
+                **extra,
+            ):
+                reply += chunk.message.content or ""
+                calls.extend(_tool_calls(chunk))
+                if chunk.done:
+                    finished = True
+                    self.cassette.entries.append(
+                        Entry(
+                            model=model,
+                            digest=self.digest(model),
+                            request=key.request,
+                            prompt=key.prompt,
+                            input=key.input,
+                            options=key.options,
+                            reply=reply,
+                            done_reason=chunk.done_reason,
+                            done={
+                                f: getattr(chunk, f)
+                                for f in DONE_FIELDS
+                                if getattr(chunk, f, None) is not None
+                            },
+                            tool_calls=calls,
+                            seed=seed,
+                            seconds=_since(started),
+                        )
                     )
-                )
-            yield chunk
+                yield chunk
+        except CALL_ERRORS as e:
+            if not finished:
+                self._failed(key, e, started, seed)
+            raise
+        if not finished:  # the reply stopped short: llm.py fails the call
+            self._failed(key, ConnectionResetError(), started, seed)
+
+    def _failed(self, key: RequestKey, error, started: float, seed=None) -> None:
+        self.cassette.entries.append(
+            Entry(
+                model=key.model,
+                digest=self._known_digest(key.model),
+                request=key.request,
+                prompt=key.prompt,
+                input=key.input,
+                options=key.options,
+                reply="",
+                done_reason=None,
+                seed=seed,
+                error=_failure(error),
+                seconds=_since(started),
+            )
+        )
+
+    def _known_digest(self, model: str) -> str | None:
+        """The digest, or None when the server that just failed can't say."""
+        try:
+            return self.digest(model)
+        except CALL_ERRORS:
+            return None
 
     def embed(self, *, model, input, truncate=True, **kwargs):
         key = embed_key(model=model, input=input, truncate=truncate)
-        reply = self.inner.embed(model=model, input=input, truncate=truncate, **kwargs)
+        started = time.monotonic()
+        try:
+            reply = self.inner.embed(
+                model=model, input=input, truncate=truncate, **kwargs
+            )
+        except CALL_ERRORS as e:
+            self._failed(key, e, started)
+            raise
         self.cassette.entries.append(
             Entry(
                 model=model,
@@ -312,20 +406,26 @@ class ReplayClient:
         self.cassette = cassette
         self.expect_digests = expect_digests or {}
         self._used: dict[str, int] = {}
+        self.elapsed = 0.0  # what the calls answered so far took when recorded
 
     def list(self):
         return _models(self.cassette.digests())
+
+    def clock(self) -> float:
+        return self.elapsed
 
     def chat(self, *, model, messages, stream, think, options, format=None, tools=None):
         entry = self.entry_for(
             model=model, messages=messages, options=options, format=format, tools=tools
         )
+        _raise_recorded(entry)
         return _chunks(entry.reply, entry.done_reason, entry.done, entry.tool_calls)
 
     def embed(self, *, model, input, truncate=True, **kwargs):
         """The recorded vectors; CassetteMiss when the request has none."""
-        return _embedded(self._entry(embed_key(model=model, input=input,
-                                               truncate=truncate)))  # fmt: skip
+        entry = self._entry(embed_key(model=model, input=input, truncate=truncate))
+        _raise_recorded(entry)
+        return _embedded(entry)
 
     def entry_for(self, *, model, messages, options, format=None, tools=None) -> Entry:
         """The recorded entry that answers this request (CassetteMiss if none)."""
@@ -351,12 +451,14 @@ class ReplayClient:
             raise CassetteMiss(self._why(key, bool(matches)))
         entry = matches[n]
         expected = self.expect_digests.get(model)
-        if expected is not None and entry.digest != expected:
+        unread = entry.error is not None and entry.digest is None
+        if expected is not None and entry.digest != expected and not unread:
             raise CassetteMiss(
                 f"{model}: recorded with digest {entry.digest}, installed "
                 f"{expected}; re-record with a live run"
             )
         self._used[key.request] = n + 1
+        self.elapsed += entry.took()
         return entry
 
     def _why(self, key: RequestKey, seen: bool) -> str:
@@ -374,6 +476,12 @@ class ReplayClient:
         else:
             what = "no recorded request matches"
         return f"{key.model}: {what} since the recording; re-record with a live run"
+
+
+def clock_of(client) -> Callable[[], float]:
+    """The clock for code with a deadline: a replay's runs on the recorded
+    calls' time, so a question that ran out of time does so again."""
+    return client.clock if isinstance(client, ReplayClient) else time.monotonic
 
 
 class ReusingClient:
@@ -396,7 +504,9 @@ class ReusingClient:
     def __init__(
         self, earlier: Cassette, live: RecordingClient, *, expect_digests=None
     ):
-        self.earlier = ReplayClient(earlier, expect_digests=expect_digests)
+        # A call that failed then is made again.
+        answered = Cassette([e for e in earlier.entries if e.error is None])
+        self.earlier = ReplayClient(answered, expect_digests=expect_digests)
         self.live = live
         self.reused = 0
         self.reused_seconds = 0.0

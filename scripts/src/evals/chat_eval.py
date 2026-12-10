@@ -76,7 +76,13 @@ from dataset import injection as injection_set
 from dataset.keys import build_key
 from evals.answer_score import Expected, asserts
 from evals.chat_case import CASES
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import (
+    Cassette,
+    CassetteMiss,
+    RecordingClient,
+    ReplayClient,
+    clock_of,
+)
 from evals.chat_faultcheck import document_uuid, scopes
 from evals.keys import answer_key, documents, manifest
 from evals.run import (
@@ -536,7 +542,9 @@ def ask(question: Question, all_scopes: dict[str, Scope], *, chat=None) -> dict:
             open_id = document_uuid(open_id)
         scope = replace(scope, open_document_id=open_id)
     started = time.monotonic()
-    outcome = engine.answer(scope, question.text, question.earlier, chat=chat)
+    outcome = engine.answer(
+        scope, question.text, question.earlier, chat=chat, clock=clock_of(llm._client)
+    )
     if outcome.status == "unavailable":
         raise progress.RunStopped(f"the model is unavailable ({question.id})")
     return {

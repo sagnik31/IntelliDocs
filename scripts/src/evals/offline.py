@@ -232,7 +232,7 @@ def _cassette_entries(dirs=CASSETTE_DIRS) -> dict[str, list]:
             continue  # not a cassette (a report, a baseline)
         mine: dict[str, list] = {}
         for e in cassette.entries:
-            if e.embeddings is None:
+            if e.embeddings is None and e.error is None:
                 mine.setdefault(e.request, []).append(e)
         for request, entries in mine.items():
             by_request.setdefault(request, entries)

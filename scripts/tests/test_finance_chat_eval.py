@@ -5,6 +5,8 @@ on the fake model, judged by kind, and a recorded exchange replayed with no
 model.
 """
 
+from dataclasses import replace
+
 import pytest
 
 import llm
@@ -207,6 +209,21 @@ def test_an_outage_stops_the_run(model_client, questions, scopes):
     model_client.replies[PRIMARY] = [llm.ModelUnavailableError("down")]
     with pytest.raises(progress.RunStopped):
         fe.ask(first(questions, "absent"), scopes)
+
+
+def test_a_question_that_ran_out_of_time_does_so_again_in_a_replay(
+    model_client, questions, scopes, monkeypatch
+):
+    q = first(questions, "value")
+    value_reply(model_client, scopes, q, "total")
+    cassette = Cassette()
+    monkeypatch.setattr(llm, "_client", RecordingClient(model_client, cassette))
+    fe.ask(q, scopes)
+    # As recorded when the first call alone took longer than a question may.
+    slow = replace(cassette.entries[0], seconds=engine.DEADLINE_S + 1.0)
+    monkeypatch.setattr(llm, "_client", ReplayClient(Cassette([slow])))
+    again = fe.ask(q, scopes)
+    assert (again["status"], again["passed"]) == ("timed_out", False)
 
 
 def test_a_recorded_exchange_replays_with_no_model(
