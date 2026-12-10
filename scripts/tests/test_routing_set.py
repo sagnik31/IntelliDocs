@@ -17,8 +17,10 @@ from evals import routing_faultcheck as fc
 
 DIR = routing.ROUTING_DIR
 EVALS = routing.EVALS_DIR
-# Beside the generator's files: the held-out set, with its own generator.
+# Beside the generator's files: the held-out set, with its own generator,
+# and what the routing eval writes (evals/routing_eval.py).
 HELDOUT = "heldout.json"
+EVAL_OUTPUTS = ("cassettes", "reports")
 EXAMPLES = Path(__file__).resolve().parents[1] / "routing"
 
 
@@ -31,7 +33,9 @@ def test_the_committed_set_is_what_the_generator_writes(fresh_build):
     committed = {
         p.relative_to(DIR).as_posix()
         for p in DIR.rglob("*")
-        if p.is_file() and p.name not in (".gitattributes", HELDOUT)
+        if p.is_file()
+        and p.name not in (".gitattributes", HELDOUT)
+        and p.relative_to(DIR).parts[0] not in EVAL_OUTPUTS
     }
     assert committed == set(fresh_build), (
         "scripts/evals/routing/ is out of date: run `python -m dataset.routing`"

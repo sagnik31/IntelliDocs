@@ -233,7 +233,8 @@ class RecordingClient:
     def digest(self, model: str) -> str | None:
         if model not in self._digests:
             listed = {m.model: m.digest for m in self.inner.list().models}
-            self._digests[model] = listed.get(model)
+            # An untagged name is listed under its default tag.
+            self._digests[model] = listed.get(model) or listed.get(f"{model}:latest")
         return self._digests[model]
 
     def chat(self, *, model, messages, stream, think, options, format=None, tools=None):

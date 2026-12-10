@@ -253,6 +253,13 @@ jobs:
           python -m evals.repair --pack finance --replay --label ci-finance-repair --out "$RUNNER_TEMP/finance-repair"
           python -m evals.chat_eval --pack finance --replay --label ci-finance-chat --out "$RUNNER_TEMP/finance-chat"
           python -m evals.overview --pack finance --replay --label ci-finance-overview --out "$RUNNER_TEMP/finance-overview"
+      - name: Replay the routing eval
+        if: steps.cassettes.outputs.found == 'true'
+        # The rules, then the router model's recorded vectors: fails on a
+        # wrong decision by the model on the routing set, or when a text it
+        # was given changed. Says "no cassette yet" and passes until a live
+        # run records them (scripts/evals/routing/cassettes/).
+        run: python -m evals.routing_eval --replay
       - name: Compare with the latest committed live run
         if: steps.cassettes.outputs.found == 'true'
         # Fails when unsafe errors rise or the routing or recall measures

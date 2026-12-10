@@ -30,6 +30,10 @@ baseline (`scripts/evals/routing_faultcheck_baseline.json`).
   page text (`python -m dataset.routing_heldout`), 10 per domain, of kinds the
   rules may not settle. The rules, the examples and the thresholds are never
   tuned on it, and it is never edited to change a result.
+- `python -m evals.routing_eval` runs the whole cascade, the router model
+  included, over this set's single-domain runs and the held-out set, reported
+  apart. A live run writes `cassettes/` (the model's vectors, which CI replays)
+  and `reports/` (each run's scores, no text).
 
 | ID | Domain | Kind | Source | Text layer | Recorded |
 | --- | --- | --- | --- | --- | --- |
