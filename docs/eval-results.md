@@ -26,7 +26,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-records, 2026-11-27 | none (`--no-history`; the cassettes are committed) | ~5 h 20 min | 12 end-to-end and 1 injection document whose repairs the new checks changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 
-The MCP client eval was not run. It needs the API, the AI service and the dataset loaded first.
+The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The one for folders of invoices has not run.
 
 ## Pending live runs
 
@@ -40,10 +40,29 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 | Finance chat (47 questions, primary) | `python -m evals.chat_eval --pack finance --live` | 1-1.5 h |
 | Folder overview (2 folders, both models) | `python -m evals.overview --pack finance --live` | 10-20 min |
 | Chat over several patients and vendors (38 questions, about 32 of them asked of the model; primary) | `python -m evals.chat_eval --scope mixed --live` | 25-50 min, scaled from the medical chat run's 46 s a question |
-| MCP client, patients (30 questions, primary) | `python -m evals.mcp_eval --live` | 3.5-4 h |
 | MCP client, folders of invoices (25 questions, primary) | `python -m evals.mcp_eval --pack finance --live` | 45 min-1.5 h |
 
-Neither MCP estimate rests on a timed run, and they disagree for a similar number of questions, so the one for invoices may be too low. The two MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+The MCP estimate for invoices rests on no timed run; the patients' run took 69 minutes for 30 questions. The MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+
+## MCP client, patients (2026-12-11)
+
+`python -m evals.mcp_eval --live` with `qwen3.5:4b` asked 30 questions about the synthetic patients through the MCP server, against the development database with the 25 medical documents processed by offline replies. It took 69 minutes (median 110 s a question). Intervals are 95% Wilson.
+
+| Questions | Measure | Result |
+|---|---|---|
+| Value (24) | passed | 10/24 (41.7%, 24.5%-61.2%) |
+| Value | cited | 21/24 (87.5%, 69.0%-95.7%) |
+| Value | grounded | 21/24 (87.5%, 69.0%-95.7%) |
+| Value | every number in what the tools returned | 24/24 (100%, 86.2%-100%) |
+| Value | located (cites the key's lines in the right document) | 20/24 (83.3%, 64.1%-93.3%) |
+| Value | correct | 10/24 (41.7%, 24.5%-61.2%) |
+| Absent (6) | abstained | 4/6 (66.7%, 30.0%-90.3%) |
+
+**What the failures are.** Of the 14 value questions that failed, 9 give the key's value and cite its line, but put the citation in a sentence of its own ("**5 mg**. Citation: document:…"). The scorer counts a value only when it is the one asserted in the claim its citation closes or opens, so these fail `correct`; this is the rule as written, and the run is reported under it. The other 5 are the model's: three abstained after `find_values` (which names documents by id and date, so the model must also list the folder's documents to tie a file name to one, and didn't), one gave a prescription's duration for its frequency, and one gave another line's value.
+
+**Two absent questions were wrong.** The eval picks a test none of the patient's documents holds by its exact printed name, so it asked for Arjun Menon's Vitamin D (d25 prints "Vitamin D (25-OH)") and Kabir Sethi's HbA1c (d18 prints "Glycated Haemoglobin (HbA1c)"). The model answered both with the right value and line; the eval scored them as failures to abstain. On the four questions that are right, the model abstained 4/4.
+
+No answer gave a number the tools hadn't returned. This is one run of 30 questions on synthetic documents; the scorer's sentence rule and the absent questions' name match are open for the owner to decide on, and are not changed here.
 
 ## Routing (2026-12-11)
 
