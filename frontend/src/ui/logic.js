@@ -77,3 +77,15 @@ export function menuKey(key, index, items) {
       return null;
   }
 }
+
+// Where an open menu goes on the screen: under its button, above it when
+// there is no room below but there is above, and never off either side.
+// `button` is its box on the screen; `menu` and `screen` are sizes.
+export function menuPlace(button, menu, screen, align = "right", gap = 4) {
+  const wanted = align === "right" ? button.right - menu.width : button.left;
+  const left = Math.max(gap, Math.min(wanted, screen.width - menu.width - gap));
+  const below = button.bottom + gap;
+  const above = button.top - gap - menu.height;
+  const top = below + menu.height > screen.height && above >= 0 ? above : below;
+  return { left, top };
+}

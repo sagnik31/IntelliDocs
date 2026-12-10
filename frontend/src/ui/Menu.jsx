@@ -3,11 +3,12 @@
 // An actions menu: a button that opens a list of actions. Arrow keys, Home
 // and End move between them (disabled ones skipped), Escape closes it and
 // returns focus to the button, and a click outside closes it. Items:
-// { label, onSelect, disabled?, danger? }.
-import React, { useEffect, useId, useRef, useState } from "react";
+// { label, onSelect, disabled?, danger? }. The list is placed on the screen,
+// not in its parent, so a table that scrolls sideways doesn't cut it off.
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
 import { buttonClasses } from "./classes.js";
-import { menuKey } from "./logic.js";
+import { menuKey, menuPlace } from "./logic.js";
 
 export default function Menu({ label = "Actions", items, align = "right", variant = "secondary", size = "md" }) {
   const [open, setOpen] = useState(false);
@@ -25,6 +26,26 @@ export default function Menu({ label = "Actions", items, align = "right", varian
     document.addEventListener("mousedown", away);
     return () => document.removeEventListener("mousedown", away);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    function place() {
+      const el = list.current;
+      if (!el || !button.current) return;
+      const size = { width: el.offsetWidth, height: el.offsetHeight };
+      const screen = { width: document.documentElement.clientWidth, height: window.innerHeight };
+      const { left, top } = menuPlace(button.current.getBoundingClientRect(), size, screen, align);
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+    }
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [open, align, items]);
 
   useEffect(() => {
     if (open && active >= 0) refs.current[active]?.focus();
@@ -84,9 +105,7 @@ export default function Menu({ label = "Actions", items, align = "right", varian
           id={id}
           role="menu"
           onKeyDown={onKey}
-          className={`absolute z-30 mt-1 min-w-[12rem] rounded-md border border-line bg-surface py-1 shadow-pop ${
-            align === "right" ? "right-0" : "left-0"
-          }`}
+          className="fixed left-0 top-0 z-30 min-w-[12rem] rounded-md border border-line bg-surface py-1 shadow-pop"
         >
           {items.map((it, i) => (
             <li key={it.label} role="none">

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ariaSort, menuKey, nextSort, selectionState, sortRows, toggleAll, toggleOne } from "./logic.js";
+import { ariaSort, menuKey, menuPlace, nextSort, selectionState, sortRows, toggleAll, toggleOne } from "./logic.js";
 
 test("a click sorts a new column ascending and flips the same one", () => {
   assert.deepEqual(nextSort(null, "name"), { key: "name", dir: "asc" });
@@ -46,4 +46,17 @@ test("menu keys wrap and skip disabled items", () => {
   assert.equal(menuKey("End", 0, items), 2);
   assert.equal(menuKey("x", 0, items), null);
   assert.equal(menuKey("ArrowDown", 0, [{ disabled: true }]), null);
+});
+
+test("a menu opens under its button, above it at the screen's foot, and never off a side", () => {
+  const menu = { width: 200, height: 120 };
+  const screen = { width: 600, height: 900 };
+  const at = (left, top) => ({ left, right: left + 70, top, bottom: top + 30 });
+  assert.deepEqual(menuPlace(at(480, 100), menu, screen), { left: 350, top: 134 });
+  assert.deepEqual(menuPlace(at(100, 100), menu, screen, "left"), { left: 100, top: 134 });
+  assert.deepEqual(menuPlace(at(480, 850), menu, screen), { left: 350, top: 726 });
+  assert.equal(menuPlace(at(10, 100), menu, screen).left, 4);
+  assert.equal(menuPlace(at(580, 100), menu, screen).left, 396);
+  // No room above either: stay below, where the page can scroll to it.
+  assert.equal(menuPlace(at(480, 50), menu, { width: 600, height: 150 }).top, 84);
 });

@@ -32,7 +32,9 @@ export default function Table({
   const span = columns.length + (selecting ? 1 : 0);
 
   return (
-    <div className="overflow-x-auto">
+    // relative: a hidden (absolute) label in the table stays in this box,
+    // or it would widen the page on a narrow screen.
+    <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
