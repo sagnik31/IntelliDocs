@@ -1,6 +1,6 @@
 # 0002. Two model steps: transcribe each page, then parse it in parts
 
-- **Status:** Accepted, 2026-11-08; repair narrowed, parsing in parts and the half-page re-read added 2026-11-13; a tool-using repair added behind config 2026-11-13, measured by the repair eval 2026-11-22, which supports the fixed re-parse as the default ([0013](0013-model-choice-after-the-first-live-evals.md)). Built.
+- **Status:** Accepted, 2026-11-08; repair narrowed, parsing in parts and the half-page re-read added 2026-11-13; a tool-using repair added behind config 2026-11-13, measured by the repair eval 2026-11-22, which supports the fixed re-parse as the default ([0013](0013-model-choice-after-the-first-live-evals.md)); a discharge summary's heading added to the keyword check 2026-12-10. Built.
 
 ## Context
 
@@ -14,6 +14,9 @@ A vision-language model can turn a page image straight into JSON, but then the v
 - **A page read as empty is not a page read.** An empty reply, or the end marker alone, can't be told apart from a page the model failed to read, so it raises LC-02 like a capped page, also when the lines are reused from an earlier run. A truly blank page therefore sends its document to review, where the clinician sees the page image.
 
 **2. Classify.** The model picks a label from a fixed list (`lab_report`, `prescription`, `other`), and a keyword check backs it up. Keywords have an opinion when they find at least 2 signals for a type and twice as many as for the other. The model's label wins when the keywords agree or have no opinion; the keywords win when the model gave no usable label or said `other`; when the two name different parsed types, the document is `other`. Either way the model and the keywords disagree whenever both gave an answer and the answers differ, and a review signal (LC-15) records it. That includes the model saying `other` while the keywords pick a type: the keyword type is parsed, but one of the two readings of the document is wrong, so a clinician checks the type and the schema it chose. Only an unusable label, or keywords with no opinion, is not a disagreement.
+
+- **A heading that names a discharge summary makes the keyword type `other` (2026-12-10).** Such a document lists medicines, so its dosage forms and dose patterns look like a prescription's, and where the model agreed nothing flagged the type. The keyword check now looks first for a line that names a discharge summary, note, card or certificate, has at most 8 words, and is a Markdown heading, wholly bold or all capitals. A sentence that only mentions one doesn't count. The rule above is unchanged: the document is `other` whatever the model says, it is not parsed, and it goes to review as an unsupported type (LC-14), with LC-15 too where the model named a parsed type.
+- **Why the model's `other` doesn't simply win.** It would leave the worse case, where the model itself says `prescription`, as it was. And small models say `other` when unsure: the primary model said it of d21, a real prescription in the dataset, which is parsed only because the keywords overrule it.
 
 **3. Parse.** A text-only call fills in the type's schema from the numbered transcription, with Ollama's JSON-schema `format`; every item cites its page and lines.
 

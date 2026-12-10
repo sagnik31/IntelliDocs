@@ -7,6 +7,7 @@ answer keys stand in for the model's replies.
 
 import hashlib
 import json
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -398,14 +399,82 @@ def test_halves_that_share_no_lines_are_not_joined(db, run, model_client):
 # -------------------------------------------------------------------
 # classify: the keyword check and the rule
 # -------------------------------------------------------------------
+KEYWORD_TYPES = {
+    "d01": LAB, "d02": RX, "d03": LAB, "d04": RX, "d05": LAB,
+    "d06": LAB, "d07": RX, "d08": LAB, "d09": LAB, "d10": RX,
+    "d11": LAB, "d12": RX, "d13": LAB, "d14": RX, "d15": RX,
+    "d16": LAB, "d17": None, "d18": LAB, "d19": RX, "d20": LAB,
+    "d21": RX, "d22": LAB, "d23": LAB, "d24": RX, "d25": LAB,
+}  # fmt: skip
+
+
+def routing_text(doc_id: str) -> str:
+    path = DATASET_DIR.parent / "routing" / "transcriptions" / f"{doc_id}.md"
+    return path.read_text("utf-8")
+
+
+def test_the_keyword_types_cover_the_dataset():
+    assert set(KEYWORD_TYPES) == set(DOCS)
+
+
 @pytest.mark.parametrize("doc_id", sorted(DOCS))
 def test_keywords_name_each_dataset_document_s_type(doc_id):
     text = (DATASET_DIR / DOCS[doc_id]["transcription"]).read_text("utf-8")
-    expected = DocumentType(DOCS[doc_id]["type"])
 
-    found = keyword_check(text).type
+    found = keyword_check(text)
 
-    assert found == (None if expected is OTHER else expected)
+    assert found.type is KEYWORD_TYPES[doc_id]
+    assert set(found.step_output()) == {"lab_signals", "prescription_signals"}
+
+
+@pytest.mark.parametrize(
+    "doc_id, heading", [("r07", "discharge summary"), ("r08", "discharge note")]
+)
+def test_a_discharge_summary_is_no_parsed_type(doc_id, heading):
+    found = keyword_check(routing_text(doc_id))
+
+    # Its medicine line alone would make it a prescription.
+    signals = replace(found, unparsed_heading=None)
+    assert signals.type is RX
+    assert found.type is OTHER
+    assert found.step_output()["unparsed_heading"] == heading
+
+
+RX_LINE = "Rx\nTab. Dolo 650 mg 1-0-1 x 5 days after food"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "## Discharge Summary",
+        "# DISCHARGE CARD:",
+        "**Discharge Certificate**",
+        "**Discharge Note:**",
+        "__Discharge Note__:",
+        "DISCHARGE SUMMARY",
+        "  DISCHARGE  SUMMARY : CARDIOLOGY",
+        "## Department of General Medicine: Day Care Discharge Summary",
+    ],
+)
+def test_a_heading_naming_a_discharge_summary_counts(line):
+    assert keyword_check(f"{line}\n{RX_LINE}").type is OTHER
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Continue medicines as per discharge summary",
+        "Discharge summary attached",
+        "**Note:** bring the discharge summary",
+        "**Bring** the discharge summary **tomorrow**",
+        "# Please bring your old discharge summary to the next visit",  # 10 words
+        "PLEASE BRING THE DISCHARGE SUMMARY AND ALL OLD REPORTS",  # 9 words
+        "## Ear discharge",
+        "## Discharge advice",
+    ],
+)
+def test_a_mention_of_a_discharge_summary_does_not_count(line):
+    assert keyword_check(f"{line}\n{RX_LINE}").type is RX
 
 
 @pytest.mark.parametrize(
@@ -439,6 +508,11 @@ def test_keyword_check(text, expected):
         (OTHER, RX, RX),
         (LAB, RX, OTHER),
         (RX, LAB, OTHER),
+        # Keywords say other: a heading named a discharge summary.
+        (OTHER, OTHER, OTHER),
+        (RX, OTHER, OTHER),
+        (LAB, OTHER, OTHER),
+        (None, OTHER, OTHER),
     ],
 )
 def test_the_rule_combining_model_and_keywords(model, keywords, expected):
@@ -456,6 +530,10 @@ def test_the_rule_combining_model_and_keywords(model, keywords, expected):
         (LAB, LAB, False),
         (OTHER, None, False),  # keywords with no opinion
         (None, LAB, False),  # no usable label
+        (OTHER, OTHER, False),  # a discharge summary, by both
+        (RX, OTHER, True),
+        (LAB, OTHER, True),
+        (None, OTHER, False),
     ],
 )
 def test_a_disagreement_is_any_two_different_answers(model, keywords, expected):
@@ -527,6 +605,14 @@ def test_a_model_saying_other_gives_way_to_clear_keywords(db, run, model_client)
         "doc_type": RX,
         "classify_disagree": True,
     }
+
+
+def test_a_prescription_the_model_calls_other_is_still_parsed(db, run, model_client):
+    # What the primary model said of d21 in its recorded run: why the model's
+    # `other` doesn't simply win (ADR 0002).
+    model_client.replies[llm.PRIMARY_MODEL] = ['{"document_type": "other"}']
+
+    assert nodes.classify(transcribed("d21"))["doc_type"] is RX
 
 
 def test_model_and_keywords_naming_different_types_is_other(db, run, model_client):

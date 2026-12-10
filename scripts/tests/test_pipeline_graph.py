@@ -548,6 +548,28 @@ def test_a_document_of_type_other_goes_to_review_unparsed(db, document, model_cl
     assert "LC-14" in [h.signal for h in final["signals"]]
 
 
+@pytest.mark.parametrize("label", ["prescription", "other"])
+def test_a_discharge_summary_goes_to_review_unparsed(db, document, model_client, label):
+    routing = DATASET_DIR.parent / "routing"
+    state = document("d02")
+    state["file_path"] = str(routing / "documents" / "r07_discharge_summary.pdf")
+    text = (routing / "transcriptions" / "r07.md").read_text("utf-8")
+    model_client.replies[PRIMARY] = [
+        text.removeprefix("<!-- page 1 -->\n"), json.dumps({"document_type": label}),
+    ]  # fmt: skip
+
+    final = run(state)
+
+    assert final["end_state"] == "needs_review"
+    steps = nodes_run(db, run_row(db, state["document_id"])["id"])
+    assert "parse" not in steps
+    signals = [h.signal for h in final["signals"]]
+    assert "LC-14" in signals
+    assert ("LC-15" in signals) is (label == "prescription")
+    record = saved(db, state["document_id"])
+    assert record.document.type == "other" and not record.medications
+
+
 def test_a_document_for_another_patient_goes_to_review(db, document, model_client):
     state = document("d16")
     model_client.replies[PRIMARY] = [

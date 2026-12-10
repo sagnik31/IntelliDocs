@@ -6,6 +6,11 @@ prescription appear in the transcription. It names a type only when that
 type has at least MIN_SIGNALS signals and at least twice as many as the
 other; otherwise it has no opinion.
 
+A heading that names a discharge summary (or note, card or certificate)
+settles it first: the keyword type is then `other`, whatever the signals,
+because such a document lists medicines and is not a prescription. A
+sentence that only mentions one is not a heading.
+
 How the two combine:
 - the model's label is used when the keywords agree or have no opinion;
 - the keywords' type is used when the model gave no usable label, or said
@@ -45,6 +50,13 @@ _PRESCRIPTION = {
 _CASE_SENSITIVE = {"rx", "frequency"}
 
 
+# The heading of a document this pack doesn't parse.
+_UNPARSED = re.compile(r"\bdischarge\s+(summary|note|card|certificate)\b", re.I)
+MAX_HEADING_WORDS = 8
+_MARKDOWN_HEADING = re.compile(r"#{1,6}\s")
+_BOLD = re.compile(r"(\*\*|__)(?:(?!\1).)+\1\s*:?$")
+
+
 def _compile(table: dict[str, str]) -> dict[str, re.Pattern]:
     return {
         name: re.compile(p, 0 if name in _CASE_SENSITIVE else re.IGNORECASE)
@@ -60,9 +72,12 @@ PRESCRIPTION_SIGNALS = _compile(_PRESCRIPTION)
 class KeywordCheck:
     lab_signals: tuple[str, ...]
     prescription_signals: tuple[str, ...]
+    unparsed_heading: str | None = None  # the kind it names: "discharge note"
 
     @property
     def type(self) -> DocumentType | None:
+        if self.unparsed_heading:
+            return DocumentType.OTHER
         lab, rx = len(self.lab_signals), len(self.prescription_signals)
         if lab >= MIN_SIGNALS and lab >= 2 * rx:
             return DocumentType.LAB_REPORT
@@ -72,17 +87,40 @@ class KeywordCheck:
 
     def step_output(self) -> dict:
         """What the classify step stores of the check, beside its type."""
-        return {
+        output = {
             "lab_signals": self.lab_signals,
             "prescription_signals": self.prescription_signals,
         }
+        if self.unparsed_heading:
+            output["unparsed_heading"] = self.unparsed_heading
+        return output
+
+
+def unparsed_heading(text: str) -> str | None:
+    """
+    The kind of document a heading names that this pack doesn't parse, or
+    None. A heading is a short line that is a Markdown heading, wholly bold
+    or all capitals. Only the matched words are returned, never the line,
+    which may hold a name.
+    """
+    for raw in text.splitlines():
+        line = raw.strip()
+        bare = re.sub(r"[#*_:\s]+", " ", line).strip()
+        match = _UNPARSED.search(bare)
+        if match is None or len(bare.split()) > MAX_HEADING_WORDS:
+            continue
+        if _MARKDOWN_HEADING.match(line) or _BOLD.match(line) or bare.isupper():
+            return match.group().lower()
+    return None
 
 
 def keyword_check(text: str) -> KeywordCheck:
     def found(signals):
         return tuple(name for name, p in signals.items() if p.search(text))
 
-    return KeywordCheck(found(LAB_SIGNALS), found(PRESCRIPTION_SIGNALS))
+    return KeywordCheck(
+        found(LAB_SIGNALS), found(PRESCRIPTION_SIGNALS), unparsed_heading(text)
+    )
 
 
 @dataclass(frozen=True)
