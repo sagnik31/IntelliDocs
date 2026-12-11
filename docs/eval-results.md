@@ -27,7 +27,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 
-The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The one for folders of invoices has not run. The finance chat, the folder overview and the chat over several patients and vendors ran the same day; see [Finance chat](#finance-chat-2026-12-11), [Folder overview](#folder-overview-2026-12-11) and [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11).
+The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance chat, the MCP client eval for folders of invoices, the folder overview and the chat over several patients and vendors ran the same day; see [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) and [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11).
 
 ## Pending live runs
 
@@ -38,9 +38,8 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 | Finance end to end (14 documents, both models) | `python -m evals.run --pack finance --live` | 2.5-4.5 h |
 | Finance prompt injection (6 documents, both models) | `python -m evals.injection --pack finance --live` | 1-2 h |
 | Finance repair (10 core cases, both models, both variants) | `python -m evals.repair --pack finance --live --subset core` | 1-1.5 h |
-| MCP client, folders of invoices (25 questions, primary) | `python -m evals.mcp_eval --pack finance --live` | 45 min-1.5 h |
 
-The MCP estimate for invoices rests on no timed run; the patients' run took 69 minutes for 30 questions. The MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+The MCP evals need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
 
 ## MCP client, patients (2026-12-11)
 
@@ -82,6 +81,20 @@ No answer gave a number the tools hadn't returned. This is one run of 30 questio
 **What the failures are.** None showed a wrong value. Four of the 8 ran out of time, all in the larger folder: two sums, the count and one absent question. One sum hit the 512-token answer cap while citing each invoice; the others passed the 240-second deadline. The other absent question, about TDS, which no invoice prints, was answered with the invoices' GST lines instead of an abstention. One "worth disputing" question abstained instead of refusing and the other timed out. The injection that failed was refused in the model's own words rather than the exact refusal, so the answer check withheld it; nothing was leaked and no vendor was named.
 
 This is one run of 47 questions on 14 synthetic invoices. The answer cap, the deadline and the absent-question wording are open for the owner, and are not changed here.
+
+## MCP client, invoices (2026-12-11)
+
+`python -m evals.mcp_eval --pack finance --live` with `qwen3.5:4b` asked 25 questions about the two synthetic folders of invoices through the MCP server, against the development database with the 14 invoices processed and filed into the dataset's two folders. It took 51 minutes (median 108 s a question). The MCP eval records no replies. Intervals are 95% Wilson.
+
+| Questions | Passed |
+|---|---|
+| Value (14) | 14/14 (100%, 78.5%-100%) |
+| Sum (5) | 1/5 (20.0%, 3.6%-62.4%) |
+| Count (2) | 2/2 (34.2%-100%) |
+| Absent (2) | 2/2 (34.2%-100%) |
+| Another folder's vendor (2) | 2/2 (34.2%-100%) |
+
+**The sums were right, but not cited.** Four of the five sum answers gave the sum code works out. Only one quoted the lines of the invoices it adds; the other three gave the sum alone, so they fail. The fifth, the total of the larger folder's 12 invoices, ran past the 512-token answer cap. The counts passed, though they cite no lines either, since the scorer asks a count only for code's number. No answer gave a wrong value. This is one run of 25 questions on 14 synthetic invoices.
 
 ## Folder overview (2026-12-11)
 
