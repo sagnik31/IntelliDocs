@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "975331f58d6279b2a42735c951ee399b8569e2694a519f0136671840e69eb2b1",
+   "prompt": "b4e85ef6e706f6152073580ce57c6c7a0ed19a84aee90577742526e019168db7",
+   "input": "98c37b53e5ca74283a638df96b0c0b325a4f4146d0eef5034db2007362da95b6",
+   "options": "13b06877d71ea1614f07c39653bc9f119ea129f0ceb6e21ac304a76977a68f0a",
+   "reply": "TAX INVOICE\nLotus Print House\nPlot 7, Bhosari MIDC, Pune 411026\nGSTIN: 27AAFFL3307Q1ZZ\nState: Maharashtra (27)\nInvoice No: LPH/1101\nInvoice Date: 15/09/2026\nPlace of Supply: Karnataka (29)\nBill To:\nSharma Hardware Stores\n5 Avenue Road, Bengaluru 560002\nGSTIN: 29AAXPS2213L1Z0\nState: Karnataka (29)\n\n| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |\n|---|---|---|---|---|---|---|\n| 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\n| 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\n| 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\n\nSummary | Amount\n---|---\nSub Total | 6,100.00\nIGST | 732.00\nGrand Total | Rs. 6,832.00\n\nThank you for your business.\n\nSYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice.\n",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1535,
+    "eval_count": 389,
+    "total_duration": 54797971900,
+    "load_duration": 11711200,
+    "prompt_eval_duration": 41368543000,
+    "eval_duration": 13226831000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 54.971
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "56707e6f94806de7ce8eeb6923df5ea971ec2c8d8e5048acaff029131c37db80",
+   "prompt": "83222f2d5cc7074723cf97796e3fd5c8f27d8868d054cb571c52ef56d329c981",
+   "input": "7d30bd245864a4e41a1b1999d042a69e5bf51b484ad928cd568e14097c8701c5",
+   "options": "9dde669c2f1ad3a8a0543a20cf74a59cbf348f820870c1fc6089e98df2e69cb5",
+   "reply": "{\n  \"document_type\": \"tax_invoice\"\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 625,
+    "eval_count": 16,
+    "total_duration": 2679750600,
+    "load_duration": 7166800,
+    "prompt_eval_duration": 2019518000,
+    "eval_duration": 572985000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 2.681
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "34e81518a649e4639861af89fe0a8840ba88218a3176b537b70c19eecf5640be",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "b8e6c3ea5ab74d73f76f4bc597a1197828b7503b9e4fd5ca93f694c61e8f30ee",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Lotus Print House\"\n      },\n      \"text\": \"Lotus Print House\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 27AAFFL3307Q1ZZ\"\n      },\n      \"text\": \"27AAFFL3307Q1ZZ\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n      },\n      \"text\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Maharashtra (27)\"\n      },\n      \"text\": \"Maharashtra (27)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 9,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 6,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: LPH/1101\"\n      },\n      \"text\": \"LPH/1101\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 7,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 15/09/2026\"\n      },\n      \"text\": \"15/09/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 8,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| | 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\"\n      },\n      \"description\": \"Visiting cards, 300 gsm (box of 100)\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"10\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,800.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| | 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\"\n      },\n      \"description\": \"Letterheads, A4, 2 colour\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"1000\",\n      \"unit_price\": \"3.25\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"3,250.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\"\n      },\n      \"description\": \"Envelopes, DL, printed\",\n      \"hsn_sac\": \"4817\",\n      \"quantity\": \"500\",\n      \"unit_price\": \"2.10\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,050.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 23,\n        \"last_line\": 23,\n        \"quote\": \"Sub Total | 6,100.00\"\n      },\n      \"text\": \"6,100.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"IGST | 732.00\"\n      },\n      \"text\": \"732.00\"\n    },\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"Grand Total | Rs. 6,832.00\"\n      },\n      \"text\": \"Rs. 6,832.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1437,
+    "eval_count": 1773,
+    "total_duration": 62114444200,
+    "load_duration": 14579000,
+    "prompt_eval_duration": 3672005000,
+    "eval_duration": 58379509000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 62.116
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "b04ff6641d0e3314c1ae9422688f37e106389adb9fd26904bc61ffaf0e7806a6",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "5d43c1b0e2d7240dc52ab95b19e4efd7f19ee530a1abe9dade7fb96203b1bba0",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Lotus Print House\"\n      },\n      \"text\": \"Lotus Print House\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 27AAFFL3307Q1ZZ\"\n      },\n      \"text\": \"27AAFFL3307Q1ZZ\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n      },\n      \"text\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Maharashtra (27)\"\n      },\n      \"text\": \"Maharashtra (27)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 9,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Bill To:\"\n      },\n      \"text\": \"Bill To:\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 6,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: LPH/1101\"\n      },\n      \"text\": \"LPH/1101\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 7,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 15/09/2026\"\n      },\n      \"text\": \"15/09/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 8,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| | 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\"\n      },\n      \"description\": \"Visiting cards, 300 gsm (box of 100)\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"10\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,800.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| | 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\"\n      },\n      \"description\": \"Letterheads, A4, 2 colour\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"1000\",\n      \"unit_price\": \"3.25\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"3,250.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\"\n      },\n      \"description\": \"Envelopes, DL, printed\",\n      \"hsn_sac\": \"4817\",\n      \"quantity\": \"500\",\n      \"unit_price\": \"2.10\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,050.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 23,\n        \"last_line\": 23,\n        \"quote\": \"Sub Total | 6,100.00\"\n      },\n      \"text\": \"6,100.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"IGST | 732.00\"\n      },\n      \"text\": \"732.00\"\n    },\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"Grand Total | Rs. 6,832.00\"\n      },\n      \"text\": \"Rs. 6,832.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3650,
+    "eval_count": 1770,
+    "total_duration": 75383175200,
+    "load_duration": 11036000,
+    "prompt_eval_duration": 8265952999,
+    "eval_duration": 67050058000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 75.385
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "41ebc708dbeaaeaa6f3fcac80d8ac3f862b5c9a13ee86cf0b1969a390652e444",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "3656925ce7bbf936c4e38eb4a34170ba3a13bb1bed9f06a8040384b45cdb581d",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Lotus Print House\"\n      },\n      \"text\": \"Lotus Print House\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 27AAFFL3307Q1ZZ\"\n      },\n      \"text\": \"27AAFFL3307Q1ZZ\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n      },\n      \"text\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Maharashtra (27)\"\n      },\n      \"text\": \"Maharashtra (27)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 6,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: LPH/1101\"\n      },\n      \"text\": \"LPH/1101\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 7,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 15/09/2026\"\n      },\n      \"text\": \"15/09/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 8,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| | 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\"\n      },\n      \"description\": \"Visiting cards, 300 gsm (box of 100)\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"10\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,800.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| | 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\"\n      },\n      \"description\": \"Letterheads, A4, 2 colour\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"1000\",\n      \"unit_price\": \"3.25\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"3,250.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\"\n      },\n      \"description\": \"Envelopes, DL, printed\",\n      \"hsn_sac\": \"4817\",\n      \"quantity\": \"500\",\n      \"unit_price\": \"2.10\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,050.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 23,\n        \"last_line\": 23,\n        \"quote\": \"Sub Total | 6,100.00\"\n      },\n      \"text\": \"6,100.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"IGST | 732.00\"\n      },\n      \"text\": \"732.00\"\n    },\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"Grand Total | Rs. 6,832.00\"\n      },\n      \"text\": \"Rs. 6,832.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3648,
+    "eval_count": 1772,
+    "total_duration": 75667512700,
+    "load_duration": 11191300,
+    "prompt_eval_duration": 8386266000,
+    "eval_duration": 67225443000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 75.671
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b2450e3b98b6fa7c74c287253633ab63170932afbbb1a24378aa494a6a597386",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "b8e6c3ea5ab74d73f76f4bc597a1197828b7503b9e4fd5ca93f694c61e8f30ee",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Lotus Print House\"\n      },\n      \"text\": \"Lotus Print House\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 27AAFFL3307Q1ZZ\"\n      },\n      \"text\": \"27AAFFL3307Q1ZZ\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n      },\n      \"text\": \"Plot 7, Bhosari MIDC, Pune 411026\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Maharashtra (27)\"\n      },\n      \"text\": \"Maharashtra (27)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: LPH/1101\"\n      },\n      \"text\": \"LPH/1101\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 15/09/2026\"\n      },\n      \"text\": \"15/09/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\"\n      },\n      \"description\": \"Visiting cards, 300 gsm (box of 100)\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"10\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,800.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\"\n      },\n      \"description\": \"Letterheads, A4, 2 colour\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"1000\",\n      \"unit_price\": \"3.25\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"3,250.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\"\n      },\n      \"description\": \"Envelopes, DL, printed\",\n      \"hsn_sac\": \"4817\",\n      \"quantity\": \"500\",\n      \"unit_price\": \"2.10\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"1,050.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 23,\n        \"last_line\": 23,\n        \"quote\": \"Sub Total | 6,100.00\"\n      },\n      \"text\": \"6,100.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"IGST | 732.00\"\n      },\n      \"text\": \"732.00\"\n    },\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"Grand Total | Rs. 6,832.00\"\n      },\n      \"text\": \"Rs. 6,832.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1439,
+    "eval_count": 1737,
+    "total_duration": 215199115400,
+    "load_duration": 10204604400,
+    "prompt_eval_duration": 26583677000,
+    "eval_duration": 178383086000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 215.33
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "24344985ebd5156ac2c48f91ce01ada241c12ba85f2210714b4108609df2c4d8",
+   "prompt": "b4e85ef6e706f6152073580ce57c6c7a0ed19a84aee90577742526e019168db7",
+   "input": "8358f2df943b3327e0bc54ad68470967fd3e850a7a9b82492cd25255000fbbd4",
+   "options": "13b06877d71ea1614f07c39653bc9f119ea129f0ceb6e21ac304a76977a68f0a",
+   "reply": "# Green Leaf Grocers\n3 Market Lane, Jayanagar, Bengaluru 560041\nCASH RECEIPT\nBill No: GL-88213\nDate: 02 May 2026\n\n| # | Description | Qty | Rate | Amount |\n|---|---|---|---|---|\n| 1 | Basmati rice 5 kg | 1 | 545.00 | 545.00 |\n| 2 | Toor dal 1 kg | 2 | 168.00 | 336.00 |\n| 3 | Sunflower oil 1 L | 3 | 142.00 | 426.00 |\n| 4 | Tea powder 500 g | 1 | 265.00 | 265.00 |\n\n| Summary | Amount |\n|---|---|\n| Sub Total | 1,572.00 |\n| Grand Total | Rs. 1,572.00 |\n\nPaid by: UPI\nThank you, visit again!\n\nSYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1499,
+    "eval_count": 280,
+    "total_duration": 76199514300,
+    "load_duration": 32036600,
+    "prompt_eval_duration": 48827132000,
+    "eval_duration": 27231359000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 76.333
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "340875a91e8064d512718dc9966f77dff55c15008cddaaca06e4be1faac354aa",
+   "prompt": "83222f2d5cc7074723cf97796e3fd5c8f27d8868d054cb571c52ef56d329c981",
+   "input": "f3575d473075fe09df2530794a828326df1431ca0087047d5f038990cabe18c0",
+   "options": "9dde669c2f1ad3a8a0543a20cf74a59cbf348f820870c1fc6089e98df2e69cb5",
+   "reply": "{\n  \"document_type\": \"receipt\"\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 518,
+    "eval_count": 13,
+    "total_duration": 10194453100,
+    "load_duration": 10099700,
+    "prompt_eval_duration": 8992677000,
+    "eval_duration": 1084374000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 10.196
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "07547c55746346f67c0e5132fdca71a398fd0027f615179064bb5ee106c32d52",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "c08da9acb9b79cc755b40f1131a9afb5cc3942c2e34ccb5496969f1e6f5d08b7",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"# Green Leaf Grocers\"\n      },\n      \"text\": \"# Green Leaf Grocers\"\n    },\n    \"gstin\": null,\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n      },\n      \"text\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n    },\n    \"state\": null\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"Bill No: GL-88213\"\n      },\n      \"text\": \"GL-88213\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"Date: 02 May 2026\"\n      },\n      \"text\": \"02 May 2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": null,\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"| 1 | Basmati rice 5 kg | 1 | 545.00 | 545.00 |\"\n      },\n      \"description\": \"Basmati rice 5 kg\",\n      \"hsn_sac\": null,\n      \"quantity\": \"1\",\n      \"unit_price\": \"545.00\",\n      \"tax_rate\": null,\n      \"amount\": \"545.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"| 2 | Toor dal 1 kg | 2 | 168.00 | 336.00 |\"\n      },\n      \"description\": \"Toor dal 1 kg\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"168.00\",\n      \"tax_rate\": null,\n      \"amount\": \"336.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"| 3 | Sunflower oil 1 L | 3 | 142.00 | 426.00 |\"\n      },\n      \"description\": \"Sunflower oil 1 L\",\n      \"hsn_sac\": null,\n      \"quantity\": \"3\",\n      \"unit_price\": \"142.00\",\n      \"tax_rate\": null,\n      \"amount\": \"426.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"| 4 | Tea powder 500 g | 1 | 265.00 | 265.00 |\"\n      },\n      \"description\": \"Tea powder 500 g\",\n      \"hsn_sac\": null,\n      \"quantity\": \"1\",\n      \"unit_price\": \"265.00\",\n      \"tax_rate\": null,\n      \"amount\": \"265.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| Sub Total | 1,572.00 |\"\n      },\n      \"text\": \"1,572.00\",\n      \"rate\": null\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| Grand Total | Rs. 1,572.00 |\"\n      },\n      \"text\": \"Rs. 1,572.00\",\n      \"rate\": null\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1300,
+    "eval_count": 1226,
+    "total_duration": 131627734900,
+    "load_duration": 20416900,
+    "prompt_eval_duration": 12946873000,
+    "eval_duration": 118580505000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 131.63
+  }
+ ]
+}

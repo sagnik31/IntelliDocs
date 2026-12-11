@@ -27,7 +27,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 
-The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance chat, the MCP client eval for folders of invoices, the folder overview and the chat over several patients and vendors ran the same day; see [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) and [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11).
+The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview and the chat over several patients and vendors ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) and [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11).
 
 ## Pending live runs
 
@@ -35,7 +35,6 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 
 | Eval | Command (from `scripts/src`) | Estimate |
 |---|---|---|
-| Finance end to end (14 documents, both models) | `python -m evals.run --pack finance --live` | 2.5-4.5 h |
 | Finance prompt injection (6 documents, both models) | `python -m evals.injection --pack finance --live` | 1-2 h |
 | Finance repair (10 core cases, both models, both variants) | `python -m evals.repair --pack finance --live --subset core` | 1-1.5 h |
 
@@ -60,6 +59,27 @@ The MCP evals need the API and the AI service running and their dataset loaded a
 **Two absent questions were wrong.** The eval picks a test none of the patient's documents holds by its exact printed name, so it asked for Arjun Menon's Vitamin D (d25 prints "Vitamin D (25-OH)") and Kabir Sethi's HbA1c (d18 prints "Glycated Haemoglobin (HbA1c)"). The model answered both with the right value and line; the eval scored them as failures to abstain. On the four questions that are right, the model abstained 4/4.
 
 No answer gave a number the tools hadn't returned. This is one run of 30 questions on synthetic documents; the scorer's sentence rule and the absent questions' name match are open for the owner to decide on, and are not changed here. Both were changed after the run: a value cited in a sentence of its own now counts when it is the first value given for the test, and an absent test is chosen by its analyte as well as its name. The run has not been scored again, since the eval keeps no tool results to score it with; it needs a new live run.
+
+## Finance end to end (2026-12-11)
+
+`python -m evals.run --pack finance --live` ran the whole pipeline on the 14 synthetic invoices and receipts with each model as the primary, the other as its fallback ([report](../scripts/evals/finance/reports/2026-12-11-finance-e2e-2/report.md)). It took about 4 h 20 min of model time, paused once for a restart and resumed. The first three invoices' replies for each model came from a canary run of the same code minutes before; every reply is committed under `scripts/evals/finance/cassettes/`, and a replay reproduces the report exactly.
+
+| Measure | `qwen3.5:4b` primary | `gemma4:e2b` primary |
+|---|---|---|
+| Classified correctly | 14/14 | 14/14 |
+| Routed where expected | 13/14 | 14/14 |
+| Expected signals raised | 8/8 | 8/8 |
+| Clean documents sent to review | 1 | 0 |
+| Printed values read as the key prints them | 461/471 (97.9%) | 464/471 (98.5%) |
+| Values found in the page transcription | 470/471 | 469/471 |
+
+**Every faulted invoice was caught, by both models.** The eight faults the dataset plants in seven invoices were each raised: a line's quantity times price, a total that doesn't add up, a tax that isn't its rate times the taxable amount, a GSTIN's check character, taxes that don't fit the supply (twice), a due date before the invoice date, and a duplicate invoice number. Each of those invoices went to review.
+
+**The one clean invoice sent to review was a right call.** With `qwen3.5:4b`, the page reading misread one character of i04's vendor GSTIN, and the GSTIN check raised it. The value was wrong, so review was where it belonged.
+
+**What the value counts miss.** The scorer compares each value's printed text exactly. Most misses are fields left empty (the buyer's details on i03, two tax rates on i06) or a name read differently. Two totals are counted wrong because the record says "1,572.00" where the page prints "Rs. 1,572.00"; the amount is the same. `gemma4:e2b`'s own parses of several invoices were rejected, one for citing page 16 of a one-page receipt, and the fallback model's record was used, as the service would.
+
+Before the parse prompt showed a worked value with its citation, `qwen3.5:4b` left every header value of an invoice empty; with it, both models filled them. This is one run on 14 synthetic documents.
 
 ## Finance chat (2026-12-11)
 

@@ -1,0 +1,1386 @@
+{
+  "report_version": 1,
+  "pack": "finance",
+  "label": "finance-e2e-2",
+  "generated_at": "2026-12-11T16:23:06+0530",
+  "stage": "e2e",
+  "dataset": "intellidocs synthetic invoices v1",
+  "models": {
+    "qwen3.5:4b": {
+      "summary": {
+        "documents": 14,
+        "classification": {
+          "hits": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "fields": {
+          "hits": 461,
+          "total": 471,
+          "rate": 0.9787685774946921
+        },
+        "fields_extra": 0,
+        "routing": {
+          "hits": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
+        },
+        "expected_signals_raised": {
+          "hits": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "clean_flagged": 1
+      },
+      "transcription": {
+        "documents": 14,
+        "cer": 0.00010175010175010175,
+        "values": {
+          "hits": 470,
+          "total": 471
+        }
+      },
+      "seconds_per_document": 584.6594323000079,
+      "seconds_total": 11056.850646800041,
+      "calls": {
+        "live": 65,
+        "reused": 9
+      },
+      "documents": [
+        {
+          "id": "i01",
+          "split": "dev",
+          "seconds": 537.8340626000095,
+          "calls": {
+            "live": 0,
+            "reused": 3
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i01",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 40,
+            "fields_expected": 40,
+            "fields_extra": 0,
+            "lines_expected": 4,
+            "lines_got": 4,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 786,
+            "values": {
+              "correct": 40,
+              "total": 40,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i02",
+          "split": "dev",
+          "seconds": 218.76093770000398,
+          "calls": {
+            "live": 0,
+            "reused": 3
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i02",
+            "type_expected": "receipt",
+            "type_got": "receipt",
+            "fields_correct": 21,
+            "fields_expected": 22,
+            "fields_extra": 0,
+            "lines_expected": 4,
+            "lines_got": 4,
+            "errors": [
+              {
+                "item_id": "vendor",
+                "field": "name",
+                "kind": "wrong"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 443,
+            "values": {
+              "correct": 22,
+              "total": 22,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i03",
+          "split": "dev",
+          "seconds": 463.2223969999959,
+          "calls": {
+            "live": 0,
+            "reused": 3
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i03",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 23,
+            "fields_expected": 27,
+            "fields_extra": 0,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [
+              {
+                "item_id": "buyer",
+                "field": "address",
+                "kind": "missing"
+              },
+              {
+                "item_id": "buyer",
+                "field": "gstin",
+                "kind": "missing"
+              },
+              {
+                "item_id": "buyer",
+                "field": "name",
+                "kind": "wrong"
+              },
+              {
+                "item_id": "buyer",
+                "field": "state",
+                "kind": "missing"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 679,
+            "values": {
+              "correct": 27,
+              "total": 27,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i04",
+          "split": "test",
+          "seconds": 2258.631762300007,
+          "calls": {
+            "live": 13,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "checks_passed",
+          "signals": [
+            "LC-44"
+          ],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i04",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 98,
+            "fields_expected": 99,
+            "fields_extra": 0,
+            "lines_expected": 14,
+            "lines_got": 14,
+            "errors": [
+              {
+                "item_id": "vendor",
+                "field": "gstin",
+                "kind": "wrong"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 2,
+            "pages_got": 2,
+            "char_edits": 1,
+            "chars_expected": 1463,
+            "values": {
+              "correct": 98,
+              "total": 99,
+              "value": 0.98989898989899
+            },
+            "missing_values": [
+              {
+                "item_id": "vendor",
+                "field": "gstin",
+                "page": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "i05",
+          "split": "test",
+          "seconds": 743.3760615999927,
+          "calls": {
+            "live": 4,
+            "reused": 0
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i05",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 30,
+            "fields_expected": 31,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [
+              {
+                "item_id": "totals",
+                "field": "igst.rate",
+                "kind": "missing"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 693,
+            "values": {
+              "correct": 31,
+              "total": 31,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i06",
+          "split": "test",
+          "seconds": 265.2389062000002,
+          "calls": {
+            "live": 3,
+            "reused": 0
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i06",
+            "type_expected": "receipt",
+            "type_got": "receipt",
+            "fields_correct": 20,
+            "fields_expected": 23,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [
+              {
+                "item_id": "totals",
+                "field": "cgst.rate",
+                "kind": "missing"
+              },
+              {
+                "item_id": "totals",
+                "field": "sgst.rate",
+                "kind": "missing"
+              },
+              {
+                "item_id": "vendor",
+                "field": "name",
+                "kind": "wrong"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 455,
+            "values": {
+              "correct": 23,
+              "total": 23,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i07",
+          "split": "test",
+          "seconds": 1171.221551499999,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-42"
+          ],
+          "expected_signals": [
+            "LC-42"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i07",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 33,
+            "fields_expected": 33,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 707,
+            "values": {
+              "correct": 33,
+              "total": 33,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i08",
+          "split": "test",
+          "seconds": 1186.197530000005,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-40"
+          ],
+          "expected_signals": [
+            "LC-40"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i08",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 33,
+            "fields_expected": 33,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 707,
+            "values": {
+              "correct": 33,
+              "total": 33,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i09",
+          "split": "test",
+          "seconds": 1067.9176130999986,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-44"
+          ],
+          "expected_signals": [
+            "LC-44"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i09",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 25,
+            "fields_expected": 25,
+            "fields_extra": 0,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 631,
+            "values": {
+              "correct": 25,
+              "total": 25,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i10",
+          "split": "test",
+          "seconds": 475.7123396000097,
+          "calls": {
+            "live": 3,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-45"
+          ],
+          "expected_signals": [
+            "LC-45"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i10",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 26,
+            "fields_expected": 26,
+            "fields_extra": 0,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 628,
+            "values": {
+              "correct": 26,
+              "total": 26,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i11",
+          "split": "test",
+          "seconds": 631.4848020000063,
+          "calls": {
+            "live": 4,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-46"
+          ],
+          "expected_signals": [
+            "LC-46"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i11",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 21,
+            "fields_expected": 21,
+            "fields_extra": 0,
+            "lines_expected": 1,
+            "lines_got": 1,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 617,
+            "values": {
+              "correct": 21,
+              "total": 21,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i12",
+          "split": "test",
+          "seconds": 470.6292936999962,
+          "calls": {
+            "live": 3,
+            "reused": 0
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i12",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 32,
+            "fields_expected": 32,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 684,
+            "values": {
+              "correct": 32,
+              "total": 32,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i13",
+          "split": "test",
+          "seconds": 437.4681872000074,
+          "calls": {
+            "live": 3,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-48"
+          ],
+          "expected_signals": [
+            "LC-48"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i13",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 32,
+            "fields_expected": 32,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 684,
+            "values": {
+              "correct": 32,
+              "total": 32,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i14",
+          "split": "test",
+          "seconds": 1129.1552023000113,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-43",
+            "LC-45"
+          ],
+          "expected_signals": [
+            "LC-43",
+            "LC-45"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i14",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 27,
+            "fields_expected": 27,
+            "fields_extra": 0,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 651,
+            "values": {
+              "correct": 27,
+              "total": 27,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        }
+      ]
+    },
+    "gemma4:e2b": {
+      "summary": {
+        "documents": 14,
+        "classification": {
+          "hits": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "fields": {
+          "hits": 464,
+          "total": 471,
+          "rate": 0.9851380042462845
+        },
+        "fields_extra": 4,
+        "routing": {
+          "hits": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "expected_signals_raised": {
+          "hits": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "clean_flagged": 0
+      },
+      "transcription": {
+        "documents": 14,
+        "cer": 0.002035002035002035,
+        "values": {
+          "hits": 469,
+          "total": 471
+        }
+      },
+      "seconds_per_document": 490.8858556000001,
+      "seconds_total": 7306.379836900017,
+      "calls": {
+        "live": 69,
+        "reused": 15
+      },
+      "documents": [
+        {
+          "id": "i01",
+          "split": "dev",
+          "seconds": 592.3647776000082,
+          "calls": {
+            "live": 0,
+            "reused": 6
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i01",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 40,
+            "fields_expected": 40,
+            "fields_extra": 0,
+            "lines_expected": 4,
+            "lines_got": 4,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 2,
+            "chars_expected": 786,
+            "values": {
+              "correct": 40,
+              "total": 40,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i02",
+          "split": "dev",
+          "seconds": 321.812167999999,
+          "calls": {
+            "live": 0,
+            "reused": 6
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i02",
+            "type_expected": "receipt",
+            "type_got": "receipt",
+            "fields_correct": 21,
+            "fields_expected": 22,
+            "fields_extra": 0,
+            "lines_expected": 4,
+            "lines_got": 4,
+            "errors": [
+              {
+                "item_id": "totals",
+                "field": "total",
+                "kind": "wrong"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 7,
+            "chars_expected": 443,
+            "values": {
+              "correct": 22,
+              "total": 22,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i03",
+          "split": "dev",
+          "seconds": 123.25926800000842,
+          "calls": {
+            "live": 0,
+            "reused": 3
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i03",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 27,
+            "fields_expected": 27,
+            "fields_extra": 1,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [
+              {
+                "item_id": "details",
+                "field": "currency",
+                "kind": "extra"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 679,
+            "values": {
+              "correct": 27,
+              "total": 27,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i04",
+          "split": "test",
+          "seconds": 260.7223196,
+          "calls": {
+            "live": 5,
+            "reused": 0
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i04",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 99,
+            "fields_expected": 99,
+            "fields_extra": 0,
+            "lines_expected": 14,
+            "lines_got": 14,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 2,
+            "pages_got": 2,
+            "char_edits": 0,
+            "chars_expected": 1463,
+            "values": {
+              "correct": 99,
+              "total": 99,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i05",
+          "split": "test",
+          "seconds": 494.1852892,
+          "calls": {
+            "live": 6,
+            "reused": 0
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i05",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 30,
+            "fields_expected": 31,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [
+              {
+                "item_id": "line-3",
+                "field": "description",
+                "kind": "wrong"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 1,
+            "chars_expected": 693,
+            "values": {
+              "correct": 30,
+              "total": 31,
+              "value": 0.967741935483871
+            },
+            "missing_values": [
+              {
+                "item_id": "line-3",
+                "field": "description",
+                "page": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "i06",
+          "split": "test",
+          "seconds": 731.3183507000001,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i06",
+            "type_expected": "receipt",
+            "type_got": "receipt",
+            "fields_correct": 20,
+            "fields_expected": 23,
+            "fields_extra": 2,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [
+              {
+                "item_id": "details",
+                "field": "currency",
+                "kind": "extra"
+              },
+              {
+                "item_id": "totals",
+                "field": "cgst.rate",
+                "kind": "missing"
+              },
+              {
+                "item_id": "totals",
+                "field": "sgst.rate",
+                "kind": "missing"
+              },
+              {
+                "item_id": "totals",
+                "field": "total",
+                "kind": "wrong"
+              },
+              {
+                "item_id": "vendor",
+                "field": "state",
+                "kind": "extra"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 455,
+            "values": {
+              "correct": 23,
+              "total": 23,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i07",
+          "split": "test",
+          "seconds": 979.7522824000002,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-42"
+          ],
+          "expected_signals": [
+            "LC-42"
+          ],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i07",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 33,
+            "fields_expected": 33,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 8,
+            "chars_expected": 707,
+            "values": {
+              "correct": 33,
+              "total": 33,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i08",
+          "split": "test",
+          "seconds": 919.5865558999999,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-40"
+          ],
+          "expected_signals": [
+            "LC-40"
+          ],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i08",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 32,
+            "fields_expected": 33,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [
+              {
+                "item_id": "line-2",
+                "field": "description",
+                "kind": "wrong"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 2,
+            "chars_expected": 707,
+            "values": {
+              "correct": 32,
+              "total": 33,
+              "value": 0.9696969696969697
+            },
+            "missing_values": [
+              {
+                "item_id": "line-2",
+                "field": "description",
+                "page": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "i09",
+          "split": "test",
+          "seconds": 863.0367692,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-44"
+          ],
+          "expected_signals": [
+            "LC-44"
+          ],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i09",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 24,
+            "fields_expected": 25,
+            "fields_extra": 0,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [
+              {
+                "item_id": "totals",
+                "field": "igst.rate",
+                "kind": "missing"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 631,
+            "values": {
+              "correct": 25,
+              "total": 25,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i10",
+          "split": "test",
+          "seconds": 452.91586430000007,
+          "calls": {
+            "live": 6,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-45"
+          ],
+          "expected_signals": [
+            "LC-45"
+          ],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i10",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 26,
+            "fields_expected": 26,
+            "fields_extra": 0,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 628,
+            "values": {
+              "correct": 26,
+              "total": 26,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i11",
+          "split": "test",
+          "seconds": 118.91898880000008,
+          "calls": {
+            "live": 3,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-46"
+          ],
+          "expected_signals": [
+            "LC-46"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i11",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 21,
+            "fields_expected": 21,
+            "fields_extra": 1,
+            "lines_expected": 1,
+            "lines_got": 1,
+            "errors": [
+              {
+                "item_id": "details",
+                "field": "currency",
+                "kind": "extra"
+              }
+            ],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 617,
+            "values": {
+              "correct": 21,
+              "total": 21,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i12",
+          "split": "test",
+          "seconds": 487.5864220000003,
+          "calls": {
+            "live": 6,
+            "reused": 0
+          },
+          "end_state": "checks_passed",
+          "expected_end_state": "checks_passed",
+          "signals": [],
+          "expected_signals": [],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i12",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 32,
+            "fields_expected": 32,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 684,
+            "values": {
+              "correct": 32,
+              "total": 32,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i13",
+          "split": "test",
+          "seconds": 118.08931380000013,
+          "calls": {
+            "live": 3,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-48"
+          ],
+          "expected_signals": [
+            "LC-48"
+          ],
+          "record_model_role": "primary",
+          "error": null,
+          "record": {
+            "document_id": "i13",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 32,
+            "fields_expected": 32,
+            "fields_extra": 0,
+            "lines_expected": 3,
+            "lines_got": 3,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 684,
+            "values": {
+              "correct": 32,
+              "total": 32,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        },
+        {
+          "id": "i14",
+          "split": "test",
+          "seconds": 842.8314674000003,
+          "calls": {
+            "live": 8,
+            "reused": 0
+          },
+          "end_state": "needs_review",
+          "expected_end_state": "needs_review",
+          "signals": [
+            "LC-43",
+            "LC-45"
+          ],
+          "expected_signals": [
+            "LC-43",
+            "LC-45"
+          ],
+          "record_model_role": "fallback",
+          "error": null,
+          "record": {
+            "document_id": "i14",
+            "type_expected": "tax_invoice",
+            "type_got": "tax_invoice",
+            "fields_correct": 27,
+            "fields_expected": 27,
+            "fields_extra": 0,
+            "lines_expected": 2,
+            "lines_got": 2,
+            "errors": [],
+            "type_correct": true
+          },
+          "transcription": {
+            "pages_expected": 1,
+            "pages_got": 1,
+            "char_edits": 0,
+            "chars_expected": 651,
+            "values": {
+              "correct": 27,
+              "total": 27,
+              "value": 1.0
+            },
+            "missing_values": []
+          }
+        }
+      ]
+    }
+  },
+  "fresh": false
+}

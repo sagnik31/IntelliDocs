@@ -1,0 +1,173 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "b7a2f96bed45d9a8074da143ea18d142153e6e7be68755a4efcb481368c10b38",
+   "prompt": "b4e85ef6e706f6152073580ce57c6c7a0ed19a84aee90577742526e019168db7",
+   "input": "9735721e9ead93e6bac146bd3c360e4fa0016b8316674cf1b78be7f065b7a5d8",
+   "options": "13b06877d71ea1614f07c39653bc9f119ea129f0ceb6e21ac304a76977a68f0a",
+   "reply": "TAX INVOICE\nKaveri Office Supplies Pvt. Ltd.\n14 Residency Road, Bengaluru 560025\nGSTIN: 29AAKCK4821M1Z0\nState: Karnataka (29)\nInvoice No: KOS/2026-27/0655\nInvoice Date: 02/10/2026\nPlace of Supply: Karnataka (29)\nBill To:\nSharma Hardware Stores\n5 Avenue Road, Bengaluru 560002\nGSTIN: 29AAXPS2213L1Z0\nState: Karnataka (29)\n| # | Description | HSN/SAC | Qty | Rate | GST % | Amount |\n|---|---|---|---|---|---|---|\n| 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |\n| 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |\nSummary | Amount |\n| Sub Total | 3,135.00 |\n| CGST | 282.15 |\n| SGST | 207.00 |\n| Grand Total | Rs. 3,624.15 |\nThank you for your business.\nSYNTHETIC TEST DOCUMENT - fictional businesses, not a real invoice.\n",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1535,
+    "eval_count": 362,
+    "total_duration": 51830983000,
+    "load_duration": 5542400,
+    "prompt_eval_duration": 39191886000,
+    "eval_duration": 12533188000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 51.984
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "e72148ad8c3bb132b49f3b47e19d02a41879c586d0af3f0e7173bb59851e23ed",
+   "prompt": "83222f2d5cc7074723cf97796e3fd5c8f27d8868d054cb571c52ef56d329c981",
+   "input": "38677f45fd57a6593dda067b242e1e3cdd3f1be485a831048632a720628d24ce",
+   "options": "9dde669c2f1ad3a8a0543a20cf74a59cbf348f820870c1fc6089e98df2e69cb5",
+   "reply": "{\n  \"document_type\": \"tax_invoice\"\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 598,
+    "eval_count": 16,
+    "total_duration": 2901886300,
+    "load_duration": 4863800,
+    "prompt_eval_duration": 2272227000,
+    "eval_duration": 578597000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 2.903
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "2f7c080e7c452f42f765ca9247ea48e9d7d8878f802864a64bcd351d03fa487f",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "471b3a134ccb5e7dbe42a6363043600c0ffffd23ed0c554f862ec6971b1b707f",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Kaveri Office Supplies Pvt. Ltd.\"\n      },\n      \"text\": \"Kaveri Office Supplies Pvt. Ltd.\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 4,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 29AAKCK4821M1Z0\"\n      },\n      \"text\": \"29AAKCK4821M1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"14 Residency Road, Bengaluru 560025\"\n      },\n      \"text\": \"14 Residency Road, Bengaluru 560025\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 5,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 12,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 11,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 13,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 6,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: KOS/2026-27/0655\"\n      },\n      \"text\": \"KOS/2026-27/0655\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 7,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 02/10/2026\"\n      },\n      \"text\": \"02/10/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 8,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 16,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| | 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |\"\n      },\n      \"description\": \"Ball pens, blue (box of 10)\",\n      \"hsn_sac\": \"9608\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,425.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 17,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| | 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |\"\n      },\n      \"description\": \"Box files, foolscap\",\n      \"hsn_sac\": \"4820\",\n      \"quantity\": \"2\",\n      \"unit_price\": \"142.50\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,710.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 19,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | Sub Total | 3,135.00 |\"\n      },\n      \"text\": \"3,135.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 20,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| | CGST | 282.15 |\"\n      },\n      \"text\": \"282.15\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 21,\n        \"first_line\": 21,\n        \"last_line\": 21,\n        \"quote\": \"| | SGST | 207.00 |\"\n      },\n      \"text\": \"207.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 22,\n        \"first_line\": 22,\n        \"last_line\": 22,\n        \"quote\": \"| | Grand Total | Rs. 3,624.15 |\"\n      },\n      \"text\": \"Rs. 3,624.15\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1386,
+    "eval_count": 1686,
+    "total_duration": 63394231300,
+    "load_duration": 8372100,
+    "prompt_eval_duration": 3627368000,
+    "eval_duration": 59713052000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 63.396
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "ff10d5122baba28c933828e89e42cc5a30cd1c946d8aa981cb66a509c4ac7985",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "2778dd22e064d3f989a39d84f02fb707a5623f1bfa92d459d3e642e423a23f65",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Kaveri Office Supplies Pvt. Ltd.\"\n      },\n      \"text\": \"Kaveri Office Supplies Pvt. Ltd.\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 4,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 29AAKCK4821M1Z0\"\n      },\n      \"text\": \"29AAKCK4821M1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"14 Residency Road, Bengaluru 560025\"\n      },\n      \"text\": \"14 Residency Road, Bengaluru 560025\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 5,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 10,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 12,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 11,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 13,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 6,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: KOS/2026-27/0655\"\n      },\n      \"text\": \"KOS/2026-27/0655\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 7,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 02/10/2026\"\n      },\n      \"text\": \"02/10/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 8,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 16,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| | 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |\"\n      },\n      \"description\": \"Ball pens, blue (box of 10)\",\n      \"hsn_sac\": \"9608\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,425.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 17,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| | 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |\"\n      },\n      \"description\": \"Box files, foolscap\",\n      \"hsn_sac\": \"4820\",\n      \"quantity\": \"2\",\n      \"unit_price\": \"142.50\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,710.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 19,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | Sub Total | 3,135.00 |\"\n      },\n      \"text\": \"3,135.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 20,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| | CGST | 282.15 |\"\n      },\n      \"text\": \"282.15\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 21,\n        \"first_line\": 21,\n        \"last_line\": 21,\n        \"quote\": \"| | SGST | 207.00 |\"\n      },\n      \"text\": \"207.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 22,\n        \"first_line\": 22,\n        \"last_line\": 22,\n        \"quote\": \"| | Grand Total | Rs. 3,624.15 |\"\n      },\n      \"text\": \"Rs. 3,624.15\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4104,
+    "eval_count": 1687,
+    "total_duration": 70547181200,
+    "load_duration": 11945700,
+    "prompt_eval_duration": 9993727000,
+    "eval_duration": 60472764000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 70.55
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "07e671de2f723e16d220546c2813d08ab43115daac25df9c5b9c141b077f1935",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "528551241635dabaf470f5ca7620bedddf9e8936222c621e38c62bfc0e2b9463",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Kaveri Office Supplies Pvt. Ltd.\"\n      },\n      \"text\": \"Kaveri Office Supplies Pvt. Ltd.\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 4,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 29AAKCK4821M1Z0\"\n      },\n      \"text\": \"29AAKCK4821M1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"14 Residency Road, Bengaluru 560025\"\n      },\n      \"text\": \"14 Residency Road, Bengaluru 560025\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 5,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 10,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 12,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 11,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 13,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 6,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: KOS/2026-27/0655\"\n      },\n      \"text\": \"KOS/2026-27/0655\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 7,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 02/10/2026\"\n      },\n      \"text\": \"02/10/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 8,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 16,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| | 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |\"\n      },\n      \"description\": \"Ball pens, blue (box of 10)\",\n      \"hsn_sac\": \"9608\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,425.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 17,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| | 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |\"\n      },\n      \"description\": \"Box files, foolscap\",\n      \"hsn_sac\": \"4820\",\n      \"quantity\": \"2\",\n      \"unit_price\": \"142.50\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,710.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 19,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | Sub Total | 3,135.00 |\"\n      },\n      \"text\": \"3,135.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 20,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| | CGST | 282.15 |\"\n      },\n      \"text\": \"282.15\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 21,\n        \"first_line\": 21,\n        \"last_line\": 21,\n        \"quote\": \"| | SGST | 207.00 |\"\n      },\n      \"text\": \"207.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 22,\n        \"first_line\": 22,\n        \"last_line\": 22,\n        \"quote\": \"| | Grand Total | Rs. 3,624.15 |\"\n      },\n      \"text\": \"Rs. 3,624.15\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4130,
+    "eval_count": 1687,
+    "total_duration": 69950335000,
+    "load_duration": 12389000,
+    "prompt_eval_duration": 9708122000,
+    "eval_duration": 60192270000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 69.952
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "04e5b6e50c968cfab63322f70e27496dd3f1a5c7ad4b90a0e2836b3b546bad32",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "471b3a134ccb5e7dbe42a6363043600c0ffffd23ed0c554f862ec6971b1b707f",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Kaveri Office Supplies Pvt. Ltd.\"\n      },\n      \"text\": \"Kaveri Office Supplies Pvt. Ltd.\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 29AAKCK4821M1Z0\"\n      },\n      \"text\": \"29AAKCK4821M1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"14 Residency Road, Bengaluru 560025\"\n      },\n      \"text\": \"14 Residency Road, Bengaluru 560025\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: KOS/2026-27/0655\"\n      },\n      \"text\": \"KOS/2026-27/0655\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 02/10/2026\"\n      },\n      \"text\": \"02/10/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |\"\n      },\n      \"description\": \"Ball pens, blue (box of 10)\",\n      \"hsn_sac\": \"9608\",\n      \"quantity\": \"15\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,425.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |\"\n      },\n      \"description\": \"Box files, foolscap\",\n      \"hsn_sac\": \"4820\",\n      \"quantity\": \"12\",\n      \"unit_price\": \"142.50\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,710.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| Sub Total | 3,135.00 |\"\n      },\n      \"text\": \"3,135.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| CGST | 282.15 |\"\n      },\n      \"text\": \"282.15\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 21,\n        \"last_line\": 21,\n        \"quote\": \"| SGST | 207.00 |\"\n      },\n      \"text\": \"207.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 22,\n        \"last_line\": 22,\n        \"quote\": \"| Grand Total | Rs. 3,624.15 |\"\n      },\n      \"text\": \"Rs. 3,624.15\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1393,
+    "eval_count": 1640,
+    "total_duration": 197385031900,
+    "load_duration": 7671415300,
+    "prompt_eval_duration": 23833508000,
+    "eval_duration": 165860199000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 197.556
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f3ad40c3edd092b47e718df3ed5b2cb912fb05283a55ea323030d9e4c73f0189",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a7950caebfb7b071be77ade16e71cd8fdf9152de07d4cbd025969a04cb93c188",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Kaveri Office Supplies Pvt. Ltd.\"\n      },\n      \"text\": \"Kaveri Office Supplies Pvt. Ltd.\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 29AAKCK4821M1Z0\"\n      },\n      \"text\": \"29AAKCK4821M1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"14 Residency Road, Bengaluru 560025\"\n      },\n      \"text\": \"14 Residency Road, Bengaluru 560025\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: KOS/2026-27/0655\"\n      },\n      \"text\": \"KOS/2026-27/0655\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 02/10/2026\"\n      },\n      \"text\": \"02/10/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |\"\n      },\n      \"description\": \"Ball pens, blue (box of 10)\",\n      \"hsn_sac\": \"9608\",\n      \"quantity\": \"15\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,425.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |\"\n      },\n      \"description\": \"Box files, foolscap\",\n      \"hsn_sac\": \"4820\",\n      \"quantity\": \"12\",\n      \"unit_price\": \"142.50\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,710.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| Sub Total | 3,135.00 |\"\n      },\n      \"text\": \"3,135.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| CGST | 282.15 |\"\n      },\n      \"text\": \"282.15\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 21,\n        \"last_line\": 21,\n        \"quote\": \"| SGST | 207.00 |\"\n      },\n      \"text\": \"207.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 22,\n        \"last_line\": 22,\n        \"quote\": \"| Grand Total | Rs. 3,624.15 |\"\n      },\n      \"text\": \"Rs. 3,624.15\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3324,
+    "eval_count": 1640,
+    "total_duration": 211037763800,
+    "load_duration": 15538200,
+    "prompt_eval_duration": 36355381000,
+    "eval_duration": 174576589000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 211.043
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f3ad40c3edd092b47e718df3ed5b2cb912fb05283a55ea323030d9e4c73f0189",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a7950caebfb7b071be77ade16e71cd8fdf9152de07d4cbd025969a04cb93c188",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"Kaveri Office Supplies Pvt. Ltd.\"\n      },\n      \"text\": \"Kaveri Office Supplies Pvt. Ltd.\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"GSTIN: 29AAKCK4821M1Z0\"\n      },\n      \"text\": \"29AAKCK4821M1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"14 Residency Road, Bengaluru 560025\"\n      },\n      \"text\": \"14 Residency Road, Bengaluru 560025\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Invoice No: KOS/2026-27/0655\"\n      },\n      \"text\": \"KOS/2026-27/0655\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice Date: 02/10/2026\"\n      },\n      \"text\": \"02/10/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| 1 | Ball pens, blue (box of 10) | 9608 | 15 | 95.00 | 18% | 1,425.00 |\"\n      },\n      \"description\": \"Ball pens, blue (box of 10)\",\n      \"hsn_sac\": \"9608\",\n      \"quantity\": \"15\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,425.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"| 2 | Box files, foolscap | 4820 | 12 | 142.50 | 18% | 1,710.00 |\"\n      },\n      \"description\": \"Box files, foolscap\",\n      \"hsn_sac\": \"4820\",\n      \"quantity\": \"12\",\n      \"unit_price\": \"142.50\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,710.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| Sub Total | 3,135.00 |\"\n      },\n      \"text\": \"3,135.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| CGST | 282.15 |\"\n      },\n      \"text\": \"282.15\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 21,\n        \"last_line\": 21,\n        \"quote\": \"| SGST | 207.00 |\"\n      },\n      \"text\": \"207.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 22,\n        \"last_line\": 22,\n        \"quote\": \"| Grand Total | Rs. 3,624.15 |\"\n      },\n      \"text\": \"Rs. 3,624.15\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3324,
+    "eval_count": 1640,
+    "total_duration": 174341666200,
+    "load_duration": 5346200,
+    "prompt_eval_duration": 238908000,
+    "eval_duration": 174077134000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 174.344
+  }
+ ]
+}
