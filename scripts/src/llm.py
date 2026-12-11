@@ -570,9 +570,13 @@ def chat_with_tools(
     tools: list[dict],
     max_tokens: int,
     model_role: ModelRole = "primary",
+    seed: int | None = None,
 ) -> ToolTurn:
     """
     One turn of a tool-using exchange on the model of `model_role` only.
+    `seed` replaces the fixed seed (GENERATION_OPTIONS) for this call: the
+    chat asks again after a failed check with another, since at temperature
+    0 with the same seed the model tends to repeat the reply word for word.
 
     Unlike chat(), there is no fallback within the call: an exchange's
     earlier turns (and the tool results sent back) belong to one model, so
@@ -591,6 +595,8 @@ def chat_with_tools(
     _wait_for_questions()
     model = _MODELS[model_role]
     options = {**GENERATION_OPTIONS, "num_ctx": NUM_CTX, "num_predict": max_tokens}
+    if seed is not None:
+        options["seed"] = seed
     request = {
         **options,
         "think": False,

@@ -45,6 +45,14 @@ def test_the_tools_are_offered_and_the_options_are_the_usual_ones(model_client):
     assert sent["options"]["num_predict"] == 200
 
 
+def test_a_seed_given_replaces_the_fixed_one_for_that_call_only(model_client):
+    model_client.replies[llm.PRIMARY_MODEL] = ["a", "b"]
+    llm.chat_with_tools(MESSAGES, tools=SPECS, max_tokens=200, seed=1)
+    llm.chat_with_tools(MESSAGES, tools=SPECS, max_tokens=200)
+    assert [c["options"]["seed"] for c in model_client.calls] == [1, 0]
+    assert llm.GENERATION_OPTIONS["seed"] == 0
+
+
 def test_chat_offers_no_tools(model_client):
     model_client.replies[llm.PRIMARY_MODEL] = ["ok"]
     llm.chat(MESSAGES, max_tokens=10)

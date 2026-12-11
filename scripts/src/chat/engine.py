@@ -7,8 +7,8 @@ turns and a MAX_TOKENS answer, within DEADLINE_S; past any of them the
 outcome is timed_out ("Couldn't answer in time"), with no partial answer.
 Every model call passes the priority gate as a question (llm.py), so the
 document worker waits. The reply is checked (check.py) before it can be an
-answer; a reply that fails is sent back once with the failure named, and a
-second failure is failed ("Couldn't give a checked answer."). When the
+answer; a reply that fails is sent back once with the failure named, on a
+new seed (RETRY_SEED), and a second failure is failed ("Couldn't give a checked answer."). When the
 model is unavailable the outcome is unavailable; there is no fallback
 until the chat eval decides one. Cancelling is checked before every model
 turn and tool call. A tool call made again in the same question is not
@@ -52,6 +52,12 @@ MAX_TOKENS = 1024
 DEADLINE_S = 240
 HISTORY_PAIRS = 3
 RETRIES = 1
+# The seed of the turns after the n-th retry is RETRY_SEED + n - 1; the
+# first attempt keeps the fixed seed. At temperature 0 with one seed a model
+# sent its failed reply back tends to repeat it word for word, so a retry
+# samples afresh. The chat only: a document's repair keeps the fixed seed,
+# which the document evals' recordings depend on.
+RETRY_SEED = 1
 
 # The sentences code shows for each outcome that isn't an answer, but for a
 # refusal, which is the pack's own (fixed()).
@@ -188,6 +194,7 @@ def answer(
     read: dict[str, None] = {}
     made: set[str] = set()  # the calls made so far (calls.call_key)
     retries = RETRIES
+    seed: int | None = None  # the fixed seed until a retry
 
     def keep(call: ModelCall) -> None:
         outcome.model_calls.append(StoredCall(call, json.loads(json.dumps(messages))))
@@ -212,6 +219,7 @@ def answer(
                         tools=specs,
                         max_tokens=MAX_TOKENS,
                         model_role="primary",
+                        seed=seed,
                     )
                 except llm.OutputCappedError:
                     raise _Stop("timed_out", "answer_too_long") from None
@@ -284,6 +292,7 @@ def answer(
                 if retries == 0:
                     raise _Stop("failed", result.failure)
                 retries -= 1
+                seed = RETRY_SEED + (RETRIES - retries) - 1
                 messages.append({"role": "assistant", "content": turn.content})
                 messages.append(
                     {

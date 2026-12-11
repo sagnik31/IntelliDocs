@@ -261,6 +261,21 @@ def test_a_failed_check_is_sent_back_once_then_shown_if_it_passes(model_client):
     assert retry.startswith("Your reply was not shown, because it quotes no citation")
 
 
+def test_a_retry_asks_on_a_new_seed(model_client):
+    # In the live runs 12 of 13 retries repeated the failed reply word for
+    # word on the fixed seed.
+    model_client.replies[PRIMARY] = [
+        ToolReply(("find_values", {"test": "Haemoglobin"})),
+        "Haemoglobin was 11.2.",  # no citation
+        ToolReply(("find_values", {"test": "HbA1c"})),
+        f"Haemoglobin was 11.2 ({hb_line(NEW)}).",
+    ]
+    out = engine.answer(scope(), "q")
+    assert out.status == "answered"
+    seeds = [c["options"]["seed"] for c in model_client.calls]
+    assert seeds == [0, 0, engine.RETRY_SEED, engine.RETRY_SEED] == [0, 0, 1, 1]
+
+
 def test_two_failed_checks_end_failed_with_no_answer(model_client):
     model_client.replies[PRIMARY] = [
         ToolReply(("find_values", {"test": "Haemoglobin"})),
