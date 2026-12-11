@@ -354,6 +354,29 @@ def test_a_file_name_no_tool_returned_keeps_its_digits():
     ]
 
 
+def test_a_file_name_find_values_returned_is_not_a_number_of_the_answer():
+    s = _session()
+    s.add(
+        {
+            "citations": [f"document:{DOC}#p1:4"],
+            "result": {
+                "values": [
+                    {
+                        "document_id": DOC,
+                        "original_name": "d25_lab_report.pdf",
+                        "cite": f"document:{DOC}#p1:4",
+                    }
+                ]
+            },
+        },
+        "raw",
+    )
+    answer = f"Hb in d25_lab_report.pdf was 13.2 (document:{DOC}#p1:4)"
+    assert unknown_numbers("q", answer, s) == []
+    other = f"Hb in d13_lab_report.pdf was 13.2 (document:{DOC}#p1:4)"
+    assert unknown_numbers("q", other, s) == ["d13"]
+
+
 def test_a_wrong_value_beside_a_returned_file_name_still_fails():
     s = _listed_session("d13_lab_report.pdf")
     answer = f"Hb in d13_lab_report.pdf was 14.1 (document:{DOC}#p1:4)"

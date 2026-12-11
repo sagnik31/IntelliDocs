@@ -193,6 +193,10 @@ class Session:
         result = structured.get("result", {})
         for d in result.get("documents", []):
             self.names[d["document_id"].lower()] = d["original_name"]
+        # A tool that returns values from several documents may name each.
+        for v in result.get("values", []):
+            if isinstance(v, dict) and v.get("document_id") and v.get("original_name"):
+                self.names.setdefault(v["document_id"].lower(), v["original_name"])
         self.entries.extend(cited_entries(result))
 
     def returned(self, cite: Cite) -> bool:

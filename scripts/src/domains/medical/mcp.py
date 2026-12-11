@@ -58,13 +58,13 @@ class FindValuesMcpResult(values.FIND_VALUES.output_model):
 async def _find_values(api: ApiClient, args: FindValuesMcpInput) -> dict:
     listed = await folder_documents(api, args.folder_id, "find_values")
     documents = []
-    for doc_id, _name, _at, status, _copy in folder_listing(listed, DOMAIN):
+    for doc_id, name, _at, status, _copy in folder_listing(listed, DOMAIN):
         if status not in FINISHED:
             continue
         data = await api.get(f"/documents/{doc_id}/record", tool="find_values")
         record = domains.load_record(data["record"])
         source = ToolSource(pages=tuple(record.pages), record=record)
-        documents.append(values.PatientDocument(doc_id, source))
+        documents.append(values.PatientDocument(doc_id, source, name))
     rest = args.model_dump(exclude={"folder_id"})
     outcome = shared.invoke(values.PATIENT_TOOLS, "find_values", rest, documents)
     if not outcome.ok:
@@ -80,8 +80,8 @@ FIND_VALUES = ServerTool(
     description=(
         "Find one test's (or vital's) values across all of a folder's medical "
         "documents, oldest first: each value as printed, its unit, ranges and "
-        "flag, the document's id, type and date, the review status, the cited "
-        "lines and its citation. Use it for questions about a trend or earlier "
+        "flag, the document's id, file name, type and date, the review status, "
+        "the cited lines and its citation. Use it for questions about a trend or earlier "
         "values. A custom folder can hold several patients' documents: "
         "list_documents gives the folder each one is filed in. Give the "
         "folder's id as folder_id."

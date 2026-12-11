@@ -95,3 +95,12 @@ def test_each_value_carries_its_panel_and_specimen():
     out = call([serum, saliva], test="Haemoglobin").output
     assert [v.specimen for v in out.values] == [None, "saliva"]
     assert out.values[1].panel == "Saliva Profile"
+
+
+def test_each_value_names_its_documents_file():
+    # A live mixed-chat answer named the wrong file for a value: find_values
+    # gave only the document's id, so the model guessed the name.
+    named = _doc(OLD, date(2025, 1, 1))
+    named = PatientDocument(named.document_id, named.source, "d13_lab_report.pdf")
+    out = call([named, _doc(NEW, date(2025, 6, 1))], test="Haemoglobin").output
+    assert [v.original_name for v in out.values] == ["d13_lab_report.pdf", None]

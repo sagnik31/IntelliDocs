@@ -274,6 +274,8 @@ def test_find_values_reads_the_folders_finished_documents_each_audited(fake):
     assert answer["result"]["documents_read"] == 1
     assert answer["citations"] == [v["cite"] for v in answer["result"]["values"]]
     assert all(c.startswith(f"document:{DOC}#p") for c in answer["citations"])
+    values = answer["result"]["values"]
+    assert values and all(v["original_name"] == "cbc.pdf" for v in values)
     reads = [a for a in fake.audit if a["tool"] == "find_values"]
     assert [a["path"] for a in reads] == [
         f"/folders/{PATIENT}/documents",
@@ -831,8 +833,8 @@ def test_the_tools_descriptions():
     assert mcp_tools.TOOLS["find_values"].description == (
         "Find one test's (or vital's) values across all of a folder's medical "
         "documents, oldest first: each value as printed, its unit, ranges and "
-        "flag, the document's id, type and date, the review status, the cited "
-        "lines and its citation. Use it for questions about a trend or earlier "
+        "flag, the document's id, file name, type and date, the review status, "
+        "the cited lines and its citation. Use it for questions about a trend or earlier "
         "values. A custom folder can hold several patients' documents: "
         "list_documents gives the folder each one is filed in. Give the folder's "
         "id as folder_id."

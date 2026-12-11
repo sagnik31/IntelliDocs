@@ -84,7 +84,9 @@ class Scope:
         return self.document(self.open_document_id)
 
     def patient_documents(self) -> list[PatientDocument]:
-        return [PatientDocument(d.document_id, d.source()) for d in self.documents]
+        return [
+            PatientDocument(d.document_id, d.source(), d.name) for d in self.documents
+        ]
 
 
 def scope_of(

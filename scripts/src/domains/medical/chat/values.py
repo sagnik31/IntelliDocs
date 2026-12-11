@@ -11,7 +11,9 @@ are one), otherwise by the printed name as written, spacing, case and
 punctuation aside. Vitals are matched by name too.
 
 Every entry's `cite` names its document (document:<id>#p2:7-9), because the
-entries come from several. The record is read as reviewed, with every
+entries come from several, and the entry gives the document's file name, so
+an answer naming the file a value is in needs no other call (a live run
+showed a model, given only ids, name the wrong file). The record is read as reviewed, with every
 correction applied, as the other tools read it.
 See docs/adr/0012-shared-tool-layer.md and
 docs/adr/0017-questions-on-a-patients-records.md.
@@ -39,6 +41,7 @@ class PatientDocument:
 
     document_id: str
     source: ToolSource
+    name: str | None = None  # the file name it was uploaded as
 
 
 class FindValuesInput(ToolInput):
@@ -52,6 +55,9 @@ class FindValuesInput(ToolInput):
 
 class ValueEntry(ToolOutput):
     document_id: str
+    original_name: str | None = Field(
+        description="The document's file name, as uploaded."
+    )
     document_type: str
     document_date: str | None = Field(
         description="The document's date (report, else collection, else "
@@ -135,6 +141,7 @@ def _entries(doc: PatientDocument, matches) -> list[ValueEntry]:
         out.append(
             ValueEntry(
                 document_id=doc.document_id,
+                original_name=doc.name,
                 document_type=record.document.type.value,
                 document_date=when.isoformat() if when else None,
                 item_id=item.id,
@@ -186,8 +193,8 @@ FIND_VALUES = Tool(
     description=(
         "Find one test's (or vital's) values across all of the patient's "
         "documents, oldest first: each value as printed, its unit, ranges and "
-        "flag, the document's type and date, the review status, the cited "
-        "lines and its citation. Use it for questions about a trend or "
+        "flag, the document's file name, type and date, the review status, the "
+        "cited lines and its citation. Use it for questions about a trend or "
         "earlier values."
     ),
     input_model=FindValuesInput,

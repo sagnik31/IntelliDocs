@@ -87,6 +87,11 @@ def test_find_values_reads_every_document_in_the_scope():
     values = done.structured["result"]["values"]
     assert [v["value"] for v in values] == ["10.4", "11.2"]
     assert sorted(done.documents_read) == [OLD, NEW]
+    names = {d.document_id: d.name for d in scope().documents}
+    assert [v["original_name"] for v in values] == [
+        names[v["document_id"]] for v in values
+    ]
+    assert all(v["original_name"] for v in values)
 
 
 @pytest.mark.parametrize(
