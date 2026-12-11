@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4c8f4c9788bd837a718d63fd9b89b33c15707de2c610265d8c4b786196351a2b",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "876217d88df029aac690cd8b6a4756b84743207baa81539e5273510e83aa09bb",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3465,
+    "eval_count": 70,
+    "total_duration": 26283140300,
+    "load_duration": 27870100,
+    "prompt_eval_duration": 18905555000,
+    "eval_duration": 7322442000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Blood Urea"
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Nimbus Cloud Services LLP"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 26.419
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f338bab51fa78723fa621a11c52ee8f5aa9cacece2270509bc7b473e49403bdb",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "4c2079cf124bfe7163c55a4692832453d2a5a354daff9ab91b5fb54f89cdfc36",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "Rohan Kulkarni's Blood Urea in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).\n\nThe total of Nimbus Cloud Services LLP's invoice i11_tax_invoice.pdf was Rs. 4,012.00 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4369,
+    "eval_count": 137,
+    "total_duration": 32207612500,
+    "load_duration": 11434700,
+    "prompt_eval_duration": 17438425000,
+    "eval_duration": 14713121000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 32.211
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a874829ae25bcfef1a624708a4986b128c09860a1249135796929a52ada4a3f7",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "bba4eae1eac2fdcd2754d2391a0f09f06c0b3c12af68be7a8c94e2e9be1d399d",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "Rohan Kulkarni's Blood Urea in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).\n\nThe total of Nimbus Cloud Services LLP's invoice i11_tax_invoice.pdf was Rs. 4,012.00 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4629,
+    "eval_count": 137,
+    "total_duration": 20513363000,
+    "load_duration": 9464500,
+    "prompt_eval_duration": 5484096000,
+    "eval_duration": 14987017000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 20.515
+  }
+ ]
+}

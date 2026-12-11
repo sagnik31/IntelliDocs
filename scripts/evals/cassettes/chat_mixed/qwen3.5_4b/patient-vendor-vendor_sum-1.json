@@ -1,0 +1,76 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "980c1b7c08e8cc1e589ae61dde27f1cbb562368490f292d02e9b99239e40100c",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "71fe1ae003ee814c9ef41e93f037be1276b9e5e5f4c11d0cd64336fd5e6982cc",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3436,
+    "eval_count": 47,
+    "total_duration": 22503934900,
+    "load_duration": 10101600,
+    "prompt_eval_duration": 17698222000,
+    "eval_duration": 4609908000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Kaveri Office Supplies Pvt. Ltd."
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 22.676
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "390b75e1c4d820333f3366dcc3119fafff7edc337646db5423530027975fd5d5",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "a32bbb84cf63862d2b302238966e5ada81116a53900e7d5fab849f4dac3ace0d",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The totals of Kaveri Office Supplies Pvt. Ltd.'s invoices add up to 19926.75, which is the sum of three invoices: 10470.74, 5831.86, and 3624.15.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4275,
+    "eval_count": 65,
+    "total_duration": 22100474100,
+    "load_duration": 8565700,
+    "prompt_eval_duration": 15391792000,
+    "eval_duration": 6671478000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 22.102
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7ba66bddb51a496465bbf6e427410c911d683716e037334ff12ae003d2cecfca",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "b32959f02d4b734de72cd8e216b2af64639c8d7bde0272f64e9854e322d0cb4d",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The totals of Kaveri Office Supplies Pvt. Ltd.'s invoices add up to 19926.75, calculated from the following values: 10470.74 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:28), 5831.86 (document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:26), and 3624.15 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4447,
+    "eval_count": 188,
+    "total_duration": 23332825000,
+    "load_duration": 7346300,
+    "prompt_eval_duration": 3591801000,
+    "eval_duration": 19713168000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 23.335
+  }
+ ]
+}

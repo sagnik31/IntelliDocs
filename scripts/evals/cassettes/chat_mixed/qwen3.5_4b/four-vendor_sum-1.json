@@ -1,0 +1,76 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a7d0fe7c05013f9823b9c218540fc7d45072e3953b96126a0aba387f8375a34b",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "6179525175b26df315f829b5928d27fea61f23f840064a6c58dddb13cf2cb06c",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3441,
+    "eval_count": 43,
+    "total_duration": 22667376600,
+    "load_duration": 12986400,
+    "prompt_eval_duration": 18121445000,
+    "eval_duration": 4410150000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Nimbus Cloud Services LLP"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 22.82
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2a35c1242b30eda263a425693f96cd27d9cc6144229815efac7a5efcd15a7211",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "5f3ab6fdf98dd2cfdd8968557a31622e3bee91e162e18fc60e9096883982876d",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The totals of Nimbus Cloud Services LLP's invoices add up to 6844.00.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4011,
+    "eval_count": 22,
+    "total_duration": 13579262200,
+    "load_duration": 15829000,
+    "prompt_eval_duration": 10867075000,
+    "eval_duration": 2649597000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 13.582
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c80f5d427b80e8ec0d8ce60090ff8d56291ae101b1a8ad5f194783049f58de46",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "b14196f7ddf3a51fea06b9941438a113752e6e0f8ac6ae5f5689234d9625ad21",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The totals of Nimbus Cloud Services LLP's invoices add up to 6844.00, calculated from Rs. 4,012.00 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:25) and Rs. 2,832.00 (document:61f9ca8a-06d2-5485-a4cc-9c77707b2302#p1:24).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4140,
+    "eval_count": 130,
+    "total_duration": 17529439000,
+    "load_duration": 22328300,
+    "prompt_eval_duration": 2903705000,
+    "eval_duration": 14445448000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 17.532
+  }
+ ]
+}

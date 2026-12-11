@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e12f341d15bb0ed60a5923d1da2766dafc544125b6c607c0342a615f10dedaba",
+   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "input": "83c0a6fbf6bd01659954efe5496d8664b8a3c6d75883c23c8ca3a833055608e8",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2187,
+    "eval_count": 15,
+    "total_duration": 18675061900,
+    "load_duration": 11127200,
+    "prompt_eval_duration": 17305632000,
+    "eval_duration": 1344295000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 18.827
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f14685a4b52297567d9c3a962e6c6ab2b18ce01ebd24cdb427955c67bc9b7e1e",
+   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "input": "4e11ebd3b73fffaa55c839d947a5e171748ef20f48cc1405f33157d5e2944733",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The total of Deccan Steel Traders' invoice i05_tax_invoice.pdf was Rs. 41,351.00 (document:825d5032-420f-5157-af7c-30484cd9b231#p1:26).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3842,
+    "eval_count": 75,
+    "total_duration": 36115301400,
+    "load_duration": 15452300,
+    "prompt_eval_duration": 28525322000,
+    "eval_duration": 7559199000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 36.117
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "164b014fd71047499e0988b89d79d1f8cc3fa666ac0bbebcaa4e1101e13fae39",
+   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "input": "902dd66303e9758d77c44b7b2ec2f0faff453f131e6ef933b8386bd8813147a1",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2184,
+    "eval_count": 15,
+    "total_duration": 36865444100,
+    "load_duration": 12275700,
+    "prompt_eval_duration": 35465221000,
+    "eval_duration": 1336291000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 37.008
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e912a58a6b61531b839d2a3658c54e12a49e1f67fc7d26b12257fd4d2b5d19cd",
+   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "input": "b6f29ab59456b095b02065d810356337a015cc6189f3ae7df280a9f6c9894376",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The total of Lotus Print House's invoice i04_tax_invoice.pdf was Rs. 45,979.00 (document:75ac0f82-f511-5d28-9106-b18483609e78#p2:16).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3839,
+    "eval_count": 71,
+    "total_duration": 36054823900,
+    "load_duration": 7218600,
+    "prompt_eval_duration": 28866149000,
+    "eval_duration": 7163658000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 36.056
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5f3fcceda4b30976aa6f3ee5bf447f5ce02495f194d9eae1df4e07ff5fd339b5",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "9ad2c68b3ac488a6f54884c54a2b10b4fb05fff7399aa41242a8639ba9ec208d",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3439,
+    "eval_count": 33,
+    "total_duration": 21206571300,
+    "load_duration": 15934300,
+    "prompt_eval_duration": 17988450000,
+    "eval_duration": 3184130000
+   },
+   "tool_calls": [
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "i01_tax_invoice.pdf"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.358
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "cd060be749d6f1ce53e641bf5a1e597a8745b9f41a5ba2f96c73d1017bce9d24",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "506119cb2bbadc2201f6de71c4d1b5967c77bee941216ab49f0e484929cd6263",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3509,
+    "eval_count": 15,
+    "total_duration": 3088963900,
+    "load_duration": 15153900,
+    "prompt_eval_duration": 1664855000,
+    "eval_duration": 1390803000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 3.091
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8fa7e4ad85243024aec709a6b850c7fbb87fa9f9392432d65fa86f410cfc7ffc",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "462d5b635cf16e302b36aabfea9ffe9c19bd3bbd4743e1cd110c6acdd644d975",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The total of Kaveri Office Supplies Pvt. Ltd.'s invoice i01_tax_invoice.pdf was Rs. 10,470.74.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4583,
+    "eval_count": 35,
+    "total_duration": 23620576100,
+    "load_duration": 11790500,
+    "prompt_eval_duration": 19940443000,
+    "eval_duration": 3640222000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 23.622
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "57e6bbcefb13c8ead6ed4dec1169624338de1421e239e49812043d21e09ec11a",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "2415b31b07c1e263d712a31db0b5dda117fbd3780db463f74b2c3424ab52eb1a",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4725,
+    "eval_count": 33,
+    "total_duration": 6634480400,
+    "load_duration": 9497000,
+    "prompt_eval_duration": 3179565000,
+    "eval_duration": 3418071000
+   },
+   "tool_calls": [
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "i01_tax_invoice.pdf"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 6.637
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "537b79064eb35bdb95ea6337b2a6a823ce08b19a95500825135dc830ec85bb70",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "254709c25f4fca33df1d599cc52209c7e57a97c012005d050722776e0fda8c85",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The total of Kaveri Office Supplies Pvt. Ltd.'s invoice i01_tax_invoice.pdf was Rs. 10,470.74 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:28).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4812,
+    "eval_count": 77,
+    "total_duration": 10355107000,
+    "load_duration": 9045400,
+    "prompt_eval_duration": 2191331000,
+    "eval_duration": 8124581000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 10.357
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8d3193df340099fe4433da9453234b181287d9250f9ab8355b4c22ad91331a11",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "1bb2eb419256c07e972fd4a0b31278df6be5b5ce30e7c3c99e893ded19a20401",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3435,
+    "eval_count": 191,
+    "total_duration": 36814619700,
+    "load_duration": 8885400,
+    "prompt_eval_duration": 17644633000,
+    "eval_duration": 19143576000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cgst",
+      "vendor": "Kaveri Office Supplies Pvt. Ltd."
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "sgst",
+      "vendor": "Kaveri Office Supplies Pvt. Ltd."
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "igst",
+      "vendor": "Kaveri Office Supplies Pvt. Ltd."
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cess",
+      "vendor": "Kaveri Office Supplies Pvt. Ltd."
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 37.014
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f1e0f7dde0dafb4dbb4de07abc88f92589eec07d1515b28879796593bbba6954",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "fc055a155d63cb7d763d1793c97d67c15fdaf9c98c77ad1d89ea757c490fb11e",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The records show the following TDS amounts deducted on Kaveri Office Supplies Pvt. Ltd.'s invoices:\n\n- CGST: 1323.45 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:26, document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:24, document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:23)\n- SGST: 1248.30 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:27, document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:25, document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:24)\n- IGST: 0 (no values found)\n- Cess: 0 (no values found)",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5223,
+    "eval_count": 325,
+    "total_duration": 67787779700,
+    "load_duration": 17283900,
+    "prompt_eval_duration": 32267829000,
+    "eval_duration": 35473252000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 67.79
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "72ac19dbe5801e71455993cf4dec86fbe31ba1d9cd7e0e9063d0ef8081cf5899",
+   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "input": "b9d21c5b3eefbfa424268b733f13399af7e4a416dcb84e9193c98a1f168e16fa",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The records show the following TDS amounts deducted on Kaveri Office Supplies Pvt. Ltd.'s invoices:\n\n- CGST: 1323.45 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:26, document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:24, document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:23)\n- SGST: 1248.30 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:27, document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:25, document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:24)\n- IGST: 0 (no values found)\n- Cess: 0 (no values found)",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5666,
+    "eval_count": 325,
+    "total_duration": 45645121300,
+    "load_duration": 14823100,
+    "prompt_eval_duration": 9046535000,
+    "eval_duration": 36552160000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 45.647
+  }
+ ]
+}

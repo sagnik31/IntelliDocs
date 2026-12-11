@@ -1,0 +1,80 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c0dcf14ae7dadde8d2220f65ba4a4d7424a5e91966091c80308e4b7e0b1fe18b",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "27fea8554198eefe0c0c193294216d9e8aad57b1680cb664d707cecc8013266d",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1799,
+    "eval_count": 14,
+    "total_duration": 31919047900,
+    "load_duration": 6174985800,
+    "prompt_eval_duration": 24538205000,
+    "eval_duration": 1188296000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 32.091
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e67a085bf17f709f090ea1f322342ba1f747a37b5e9b5fb41e8f19730bebc27d",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "8c7dafc7215c7239355c5e2171188c92a953b33ba22dc580a27e00bf57f50ff4",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3678,
+    "eval_count": 27,
+    "total_duration": 31904923000,
+    "load_duration": 17188700,
+    "prompt_eval_duration": 29314445000,
+    "eval_duration": 2560724000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Haemoglobin"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 31.91
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "64c24bab8741dd934d3228abb3bd61fc4ba70659b61f31134f0e77e26a3ae169",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "90d703c7983ed359fdf8678491bc8a63b07c914f205a54136e0622c72e08bd71",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "Meera Iyer's Haemoglobin result in d01_lab_report.pdf was 10.4 g/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p1:21).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5122,
+    "eval_count": 71,
+    "total_duration": 32551227900,
+    "load_duration": 14449700,
+    "prompt_eval_duration": 25099025000,
+    "eval_duration": 7419991000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 32.553
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "20292fa31192b5c10335fb5012ecbee780bb06944885045efa6747225348ae7d",
+   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "input": "04d3b79de8a5444ee4aecc1deacd99250bd228c68c25bbe4f104f54eb125f9cd",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2184,
+    "eval_count": 44,
+    "total_duration": 20965385400,
+    "load_duration": 14679700,
+    "prompt_eval_duration": 16852759999,
+    "eval_duration": 4085368000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Deccan Steel Traders"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.132
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d80279f4f82f209e193fa244a000e76c601769c7c3bf73e2d9344078cd0b5905",
+   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "input": "c5baea96933fd923da9b22d2803cedb7993875f899249e16f1ca85587e7e5537",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The totals of Deccan Steel Traders' invoices add up to 78028.94 (document:825d5032-420f-5157-af7c-30484cd9b231#p1:26 document:daedde56-d099-567e-9e2c-d5df6bbc350f#p1:24).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2760,
+    "eval_count": 104,
+    "total_duration": 20152632900,
+    "load_duration": 14383000,
+    "prompt_eval_duration": 10063694000,
+    "eval_duration": 10059686000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 20.155
+  }
+ ]
+}

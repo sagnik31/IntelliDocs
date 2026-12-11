@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "73ffb769c26190efdd2990c3545ead08bf178ceaa07af2c2b46ac8651e997717",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "bc8516237c7d953ec01b1df43b8da7c187cb73266b2652a6fe4068102ac4f566",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3443,
+    "eval_count": 45,
+    "total_duration": 23822283500,
+    "load_duration": 19028600,
+    "prompt_eval_duration": 18424235000,
+    "eval_duration": 5190189000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Mysore Electricals & Hardware"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 24.014
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8b707468df3d5e8d6847e08ab9d686fc84fabd20a41c8f0ebebf43fd8788b698",
+   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "input": "5e3829d358eceb61c868219610cfdb795534fab2397b29895d504e99891ee76b",
+   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "reply": "The totals of Mysore Electricals & Hardware's invoices add up to 18767.60, which is the sum of 12702.40 from document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:26 and 6065.20 from document:092bd6a9-f857-5eb4-a056-bf3be6c08064#p1:24.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4023,
+    "eval_count": 129,
+    "total_duration": 25646053500,
+    "load_duration": 18238400,
+    "prompt_eval_duration": 11151439000,
+    "eval_duration": 14436023000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 25.65
+  }
+ ]
+}

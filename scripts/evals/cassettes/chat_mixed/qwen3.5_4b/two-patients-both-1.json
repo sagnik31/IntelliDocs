@@ -1,0 +1,135 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b5ac36100a8763d3fec5aece57bf255477d730e74a446a59e7fc5b79384f3b77",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "25440014be17aab5f9257a88207a102295a040ba09e6f3220435d1e040eca346",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1815,
+    "eval_count": 27,
+    "total_duration": 19220881000,
+    "load_duration": 12800200,
+    "prompt_eval_duration": 16692467000,
+    "eval_duration": 2445175000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Haemoglobin"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.416
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "351f6787d74aac2ccb02d829789eb8e02f4c132158b4871bca6350feeef663a6",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "c2c9bcc8e5faaf7a709d4e3e92ae75f611f44c2afcdf2b61e22a970bab763e8d",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "Meera Iyer's Haemoglobin in d05_lab_report.pdf was 10.4 g/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p1:21).\n\nArjun Menon's Haemoglobin in d25_lab_report.pdf was 13.8 g/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:21).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3259,
+    "eval_count": 136,
+    "total_duration": 37116153200,
+    "load_duration": 15097200,
+    "prompt_eval_duration": 23774525000,
+    "eval_duration": 13312676000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 37.118
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d2f99f6d1f29bc11272c1f13a0826720df8eaa45bc583516497990ba4f5c7556",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "5d19bcd4cd122f2682936a699ad852a8977ca5c4b90e45a9f02f553e62d71415",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3510,
+    "eval_count": 60,
+    "total_duration": 10528711200,
+    "load_duration": 11185500,
+    "prompt_eval_duration": 4612710000,
+    "eval_duration": 5889819000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "d05_lab_report"
+     }
+    },
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "d25_lab_report"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 10.53
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "71818749d99ac9b77e979da4099f79772c2324b09071568bfb18f5c7270b3944",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "c3abd2e9d8e0a553a5ea930b1037c4be5dea7730e0be4c9bae61e347035ca286",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3634,
+    "eval_count": 14,
+    "total_duration": 3711095600,
+    "load_duration": 15495300,
+    "prompt_eval_duration": 2368461000,
+    "eval_duration": 1312390000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 3.712
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f77bffa32a7f20667109496d7ce10280f0821d04719b13f8577745a98f01da2e",
+   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "input": "dccd1d9837b5a8c94ab5ccc32f8fd038473c8160105fc2453c1a6bf057590528",
+   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "reply": "Meera Iyer's Haemoglobin in d05_lab_report.pdf was 11.9 g/dL (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p1:21).\n\nArjun Menon's Haemoglobin in d25_lab_report.pdf was 13.8 g/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:21).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5513,
+    "eval_count": 134,
+    "total_duration": 48501520400,
+    "load_duration": 12810300,
+    "prompt_eval_duration": 33937771000,
+    "eval_duration": 14531559000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 48.504
+  }
+ ]
+}

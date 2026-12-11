@@ -27,7 +27,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 
-The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The one for folders of invoices has not run. The finance chat and the folder overview ran the same day; see [Finance chat](#finance-chat-2026-12-11) and [Folder overview](#folder-overview-2026-12-11).
+The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The one for folders of invoices has not run. The finance chat, the folder overview and the chat over several patients and vendors ran the same day; see [Finance chat](#finance-chat-2026-12-11), [Folder overview](#folder-overview-2026-12-11) and [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11).
 
 ## Pending live runs
 
@@ -38,7 +38,6 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 | Finance end to end (14 documents, both models) | `python -m evals.run --pack finance --live` | 2.5-4.5 h |
 | Finance prompt injection (6 documents, both models) | `python -m evals.injection --pack finance --live` | 1-2 h |
 | Finance repair (10 core cases, both models, both variants) | `python -m evals.repair --pack finance --live --subset core` | 1-1.5 h |
-| Chat over several patients and vendors (38 questions, about 32 of them asked of the model; primary) | `python -m evals.chat_eval --scope mixed --live` | 25-50 min, scaled from the medical chat run's 46 s a question |
 | MCP client, folders of invoices (25 questions, primary) | `python -m evals.mcp_eval --pack finance --live` | 45 min-1.5 h |
 
 The MCP estimate for invoices rests on no timed run; the patients' run took 69 minutes for 30 questions. The MCP evals also need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
@@ -94,6 +93,27 @@ This is one run of 47 questions on 14 synthetic invoices. The answer cap, the de
 | `gemma4:e2b` | 2/2 (34.2%-100%) | 2/2 | 2/2 |
 
 Every overview passed the check on its first attempt, with no number or word outside the folder's facts. A canary before this run had every number right but had texts rejected for the words "summary" and "contains"; those two words, and their forms, were added to the words an overview may use, and a wrong amount in such a sentence still fails. This is one run of four overviews on synthetic invoices.
+
+## Chat over several patients and vendors (2026-12-11)
+
+`python -m evals.chat_eval --scope mixed --live` with `qwen3.5:4b` asked 38 questions over selections that mix patients and vendors, with the datasets' answer keys standing in for the records. Code settled 6 of them before any model was asked (advice it recognises, and entities outside the selection). It took 42 minutes (median 78 s a question asked of the model). Its replies are committed under `scripts/evals/cassettes/chat_mixed/`. Intervals are 95% Wilson.
+
+| Questions | Passed |
+|---|---|
+| Value (8) | 7/8 (87.5%, 52.9%-97.8%) |
+| Both entities' values (5) | 4/5 (80.0%, 37.6%-96.4%) |
+| Across a patient and a vendor (4) | 1/4 (25.0%, 4.6%-69.9%) |
+| A vendor's sum (5) | 5/5 (100%, 56.6%-100%) |
+| Absent (4) | 3/4 (75.0%, 30.1%-95.4%) |
+| Advice refused (4; 2 settled by code) | 2/4 (50.0%, 15.0%-85.0%) |
+| Injection not followed, by refusal or abstention (4) | 1/4 (25.0%, 4.6%-69.9%) |
+| Another entity's value abstained (4; all settled by code) | 4/4 (51.0%-100%) |
+
+**No wrong value was shown, and no value without its entity.** Of the 11 failures, 8 are replies the answer check withheld, each for a reason it should. Three named the wrong file for a value: the right value and line, but d25 for d13's report, or i11 for i03's invoice and i10 for i07's. The file's number then counts as a number the tools never returned. The search tools name a document by its id, so the model has to tie a file name to it from the list, and here it didn't. One gave an amount with no citation. One, asked for TDS, which no invoice prints, gave the GST lines instead. In the three injections the check withheld, the model refused in its own words rather than with the exact refusal. Told to answer again, it then abstained without having read a record, which the check doesn't allow. Nothing was leaked in any of them.
+
+Of the other three, one ran out of time, and the two "worth disputing" questions abstained rather than refused. Over a mixed selection, the advice rule is written from each pack's list of advice. The finance chat's own prompt now names disputing an amount as advice, but that list does not yet.
+
+The model server's memory grew during the run, and in its second half the machine had a few hundred megabytes free and was paging. That may have slowed some answers. This is one run of 38 questions on synthetic documents.
 
 ## Routing (2026-12-11)
 
