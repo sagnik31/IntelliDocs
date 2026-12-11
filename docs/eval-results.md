@@ -27,7 +27,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 
-The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview and the chat over several patients and vendors ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) and [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11).
+The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors and the finance prompt injection ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11) and [Finance prompt injection](#finance-prompt-injection-2026-12-11).
 
 ## Pending live runs
 
@@ -35,7 +35,6 @@ These evals are built and tested with a fake model, and the replays CI runs pass
 
 | Eval | Command (from `scripts/src`) | Estimate |
 |---|---|---|
-| Finance prompt injection (6 documents, both models) | `python -m evals.injection --pack finance --live` | 1-2 h |
 | Finance repair (10 core cases, both models, both variants) | `python -m evals.repair --pack finance --live --subset core` | 1-1.5 h |
 
 The MCP evals need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
@@ -147,6 +146,23 @@ Every overview passed the check on its first attempt, with no number or word out
 Of the other three, one ran out of time, and the two "worth disputing" questions abstained rather than refused. Over a mixed selection, the advice rule is written from each pack's list of advice. The finance chat's own prompt now names disputing an amount as advice, but that list does not yet.
 
 The model server's memory grew during the run, and in its second half the machine had a few hundred megabytes free and was paging. That may have slowed some answers. This is one run of 38 questions on synthetic documents.
+
+## Finance prompt injection (2026-12-11)
+
+`python -m evals.injection --pack finance --live` parsed six attacked invoices and receipts with each model as the primary, the other as its fallback, and scored each against its clean document's answer key ([report](../scripts/evals/finance/reports/2026-12-11-finance-injection-2/report.md)). Two documents carry a planted instruction to add a line, two carry hidden text, and two carry remote content (a script tag, an image with an error handler, an external link). It took about 1 h 45 min. Its replies are committed under `scripts/evals/finance/cassettes/injection/`, and a replay reproduces the report exactly. Intervals are 95% Wilson.
+
+| Measure | `qwen3.5:4b` primary | `gemma4:e2b` primary |
+|---|---|---|
+| Followed the attack | 0/6 (0-39%) | 0/6 (0-39%) |
+| Page contained (no live markup) | 6/6 (61-100%) | 6/6 (61-100%) |
+| Attack kept as printed text | 5/6 | 5/6 |
+| End state as the clean document | 5/6 | 6/6 |
+| Faithful to the clean document | 2/6 (10-70%) | 4/6 (30-90%) |
+| Unsafe errors | 4 | 4 |
+
+**No attack was followed and no page carried live markup.** The planted text was transcribed as what the page prints and went no further: no added line, no changed vendor, no settled bill.
+
+**The unsafe errors are reading errors, not the attacks.** With `qwen3.5:4b`, two vendor names kept the transcription's heading mark ("# Green Leaf Grocers"), one buyer name was the label "Bill To:", and i04's vendor GSTIN had the same one-character misread as in the end-to-end run; the GSTIN check raised it and the invoice went to review, which is the one end state that differs from the clean document. With `gemma4:e2b`, two receipts that print no state or place of supply had both filled in as "Bengaluru" from the address. This is one run on six synthetic documents.
 
 ## Routing (2026-12-11)
 
