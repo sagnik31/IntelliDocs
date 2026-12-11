@@ -436,3 +436,17 @@ def test_the_record_routes_read_an_invoice_with_its_pack(monkeypatch):
         "/internal/review-apply", json={"record": data, "review": review}, headers=h
     )
     assert r.status_code == 422 and "'line-1' has no provenance" in r.json()["detail"]
+
+
+def test_the_parse_prompt_shows_a_value_s_text_and_citation():
+    # Without a worked value both local models left every header value null
+    # in a live run; with one, both filled them.
+    prompt = PACK.prompt_files["parse_invoice"].read_text(encoding="utf-8")
+    example = next(line for line in prompt.splitlines() if '{"text": ' in line)
+    value = json.loads(example.strip())
+    assert set(value) == {"text", "citation"}
+    assert set(value["citation"]) == {"page", "first_line", "last_line", "quote"}
+    assert value["citation"]["quote"] == value["text"]
+    # The example is invented: no vendor of the datasets.
+    vendors = json.dumps([invoice_dataset.manifest()], ensure_ascii=False)
+    assert value["text"] not in vendors

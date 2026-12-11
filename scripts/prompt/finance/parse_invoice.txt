@@ -14,6 +14,9 @@ Citations:
 
 * Every value and every line item has a citation: the page, the first and last line numbers it is printed on, and the quote.
 * The quote is the whole text of those lines, copied exactly, without the line numbers. For a table row, that is the whole row, from the first "|" to the last.
+* Every single value (a name, GSTIN, address, state, number, date or amount) is an object with its text and its citation, never a bare string. For example, if line 2 of page 1 reads "2| Meridian Paper Co.", the vendor's name is:
+  {"text": "Meridian Paper Co.", "citation": {"page": 1, "first_line": 2, "last_line": 2, "quote": "Meridian Paper Co."}}
+* Fill every value that is printed this way. null is only for a value that is not printed at all.
 
 Parties:
 
