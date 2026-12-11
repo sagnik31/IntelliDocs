@@ -115,3 +115,80 @@ def test_the_summary_counts_routing_and_expected_signals():
     assert s["expected_signals_raised"]["hits"] == 1
     assert s["expected_signals_raised"]["total"] == 2
     assert s["clean_flagged"] == 1
+
+
+def _with_total(record, text: str):
+    total = record.totals.printed.total
+    record.totals.printed.total = total.model_copy(update={"text": text})
+    return record
+
+
+def test_an_amount_is_compared_without_its_currency_mark():
+    # Round 1's live cases: the key prints "Rs. 1,572.00" (i02) and
+    # "Rs. 1,176.00" (i06); the model read the amount without the mark.
+    for doc_id, bare in (("i02", "1,572.00"), ("i06", "1,176.00")):
+        k = key(doc_id)
+        assert k.totals.printed.total.text == f"Rs. {bare}"
+        got = _with_total(key(doc_id), bare)
+        assert finance_score.score_record(got, k).errors == []
+        # and the other way round: a mark the key doesn't print
+        assert (
+            finance_score.score_record(k, _with_total(key(doc_id), bare)).errors == []
+        )
+
+
+def test_every_mark_at_either_end_is_taken_off_once():
+    k = _with_total(key("i02"), "1,572.00")
+    for text in ("Rs.1,572.00", "Rs 1,572.00", "INR 1,572.00", "₹1,572.00",
+                 "1,572.00 Rs.", "1,572.00 INR", "rs. 1,572.00"):  # fmt: skip
+        got = _with_total(key("i02"), text)
+        assert finance_score.score_record(got, k).errors == [], text
+
+
+def test_an_amounts_digits_still_match_exactly():
+    k = key("i02")
+    for text in ("Rs. 1,527.00", "1572.00", "1,572.0", "Rs. Rs. 1,572.00"):
+        s = finance_score.score_record(_with_total(key("i02"), text), k)
+        assert [(e.item_id, e.field, e.kind) for e in s.errors] == [
+            ("totals", "total", "wrong")
+        ], text
+
+
+def test_a_line_amount_drops_its_mark_but_not_its_quantity():
+    k, got = key("i02"), key("i02")
+    line = got.line_items[0]
+    line.printed = line.printed.model_copy(
+        update={"amount": f"Rs. {line.printed.amount}", "quantity": "Rs. 1"}
+    )
+    s = finance_score.score_record(got, k)
+    assert [(e.item_id, e.field) for e in s.errors] == [(line.id, "quantity")]
+
+
+def test_a_field_that_is_not_an_amount_keeps_its_rs():
+    from domains.finance.record import PrintedText
+
+    k, got = key("i02"), key("i02")
+    name = got.vendor.printed.name
+    got.vendor.printed.name = PrintedText(
+        text=f"Rs {name.text}", citation=name.citation
+    )
+    s = finance_score.score_record(got, k)
+    assert [(e.item_id, e.field, e.kind) for e in s.errors] == [
+        ("vendor", "name", "wrong")
+    ]
+
+
+def test_a_currency_extra_or_missing_still_counts():
+    # The key convention: the keys hold no currency unless the invoice
+    # prints a currency field; a model's "Rs." stays an extra value.
+    from domains.finance.record import PrintedText
+
+    k, got = key("i03"), key("i03")
+    assert k.details.printed.currency is None
+    cite = got.details.printed.invoice_number.citation
+    got.details.printed.currency = PrintedText(text="Rs.", citation=cite)
+    s = finance_score.score_record(got, k)
+    assert s.fields_extra == 1
+    assert [(e.field, e.kind) for e in s.errors] == [("currency", "extra")]
+    s = finance_score.score_record(k, got)
+    assert [(e.field, e.kind) for e in s.errors] == [("currency", "missing")]

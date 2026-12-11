@@ -8,7 +8,13 @@ A document scores on four things:
 - **fields**: every printed value the key holds (each party's, the
   invoice's details, each total and its printed rate, each line item's
   parts) read as the key has it, whitespace aside; a value the run read
-  that the key doesn't hold is counted as extra;
+  that the key doesn't hold is counted as extra. An amount (a total, a
+  line's rate per unit or its amount: the parts code reads as money) is
+  compared without one currency mark at its start or end ("Rs.", "Rs",
+  "INR", "₹"), since the mark says nothing about the amount: "Rs. 1,572.00"
+  and "1,572.00" are the same amount, while their digits, separators and
+  decimals must still match exactly ("1572.00" is not "1,572.00"). Every
+  other field, the currency field among them, is compared exactly;
 - **findings**: the routing signals a document built to fail is expected
   to raise, against those it raised;
 - **routing**: where the document ended (checks passed or needs review),
@@ -26,21 +32,52 @@ Scores hold ids and field names, never values.
 import re
 from dataclasses import asdict, dataclass, field
 
-from domains.finance.record import InvoiceRecord
+from domains.finance.record import InvoiceRecord, PrintedTotals
 from domains.finance.validators import check_duplicates, peer_of, printed_values
 
 DUPLICATE = "LC-48"
+
+
+# The parts a record holds as money: every total (not its printed rate)
+# and a line's rate per unit and amount (not its quantity or tax rate).
+_TOTAL_AMOUNTS = frozenset(PrintedTotals.model_fields)
+_LINE_AMOUNTS = frozenset({"unit_price", "amount"})
+_MARK_FIRST = re.compile(r"^(?:₹|rs\.?|inr)\s*", re.IGNORECASE)
+_MARK_LAST = re.compile(r"\s*(?:₹|rs\.?|inr)$", re.IGNORECASE)
 
 
 def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def is_amount(item_id: str, field: str) -> bool:
+    """Whether a printed value is an amount of money."""
+    if item_id == "totals":
+        return field in _TOTAL_AMOUNTS
+    if item_id in ("vendor", "buyer", "details"):
+        return False
+    return field in _LINE_AMOUNTS
+
+
+def without_mark(text: str) -> str:
+    """An amount's text without one currency mark at its start or its end."""
+    bare = _MARK_FIRST.sub("", text, count=1)
+    if bare == text:
+        bare = _MARK_LAST.sub("", text, count=1)
+    return bare
+
+
 def values_of(record: InvoiceRecord | None) -> dict[tuple[str, str], str]:
-    """Every printed value of a record by (item id, field), whitespace folded."""
+    """
+    Every printed value of a record by (item id, field), whitespace folded,
+    an amount without its currency mark.
+    """
     if record is None:
         return {}
-    return {(i, f): _norm(t) for i, f, _, t in printed_values(record)}
+    return {
+        (i, f): without_mark(_norm(t)) if is_amount(i, f) else _norm(t)
+        for i, f, _, t in printed_values(record)
+    }
 
 
 @dataclass
