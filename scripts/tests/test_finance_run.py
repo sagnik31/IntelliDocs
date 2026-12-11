@@ -46,6 +46,13 @@ def eval_db(db, database_url, monkeypatch):
     monkeypatch.setattr(runner, "EvalDatabase", TestDatabase)
 
 
+@pytest.fixture(autouse=True)
+def own_history(tmp_path, monkeypatch):
+    """A replay checks digests against the pack's history: use an empty one,
+    not the committed live runs, whose digests aren't the fake model's."""
+    monkeypatch.setattr(finance_run, "HISTORY_DIR", tmp_path / "history")
+
+
 @pytest.fixture
 def digests(model_client):
     model_client.digests[MODEL] = "sha256:abc"
