@@ -387,3 +387,17 @@ def test_the_values_tool_says_which_amounts_an_invoice_holds():
     for amount in amounts:
         assert amount.lower() in text.lower(), amount
     assert "TDS" in text and "abstention" in text
+
+
+def test_the_list_tool_sends_a_count_to_the_tools_that_work_it_out():
+    # Live counts were made by counting list_invoices' entries, uncited.
+    text = {s["function"]["name"]: s["function"]["description"]
+            for s in invoice_chat.specs()}  # fmt: skip
+    listing = text[invoice_chat.LIST_INVOICES]
+    assert "Never count this list yourself" in listing
+    for tool in (invoice_chat.FIND_INVOICE_VALUES, invoice_chat.SPEND_OVER_TIME):
+        assert tool in listing and "count" in text[tool]
+    from domains.finance import mcp as invoice_mcp
+
+    served = {t.name: t.description for t in invoice_mcp.FOLDER_TOOLS}
+    assert invoice_chat.COUNT_BY_CODE in served[invoice_chat.LIST_INVOICES]

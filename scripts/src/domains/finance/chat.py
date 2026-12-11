@@ -252,11 +252,19 @@ INPUTS = {
     FIND_INVOICE_VALUES: FindInvoiceValuesInput,
     SPEND_OVER_TIME: SpendOverTimeInput,
 }
+# A count is code's, as a sum is: the list tools send the model to the
+# tools that work it out and cite each invoice counted.
+COUNT_BY_CODE = (
+    "Never count this list yourself: for how many invoices there are, use "
+    "find_invoice_values or spend_over_time, whose count is worked out by code "
+    "and cited to the line of each invoice counted."
+)
+
 DESCRIPTIONS = {
     LIST_INVOICES: (
         "List the folder's invoices and receipts that can be read: each one's "
         "id, type, date, vendor, invoice number, total, file name, review "
-        "status, and whether it is the one the question is asked on."
+        "status, and whether it is the one the question is asked on. " + COUNT_BY_CODE
     ),
     **{
         name: t.description + " Give the invoice's id as document_id, or leave "

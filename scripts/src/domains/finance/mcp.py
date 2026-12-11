@@ -101,7 +101,8 @@ FOLDER_TOOLS = (
     _folder_tool(
         invoice_chat.LIST_INVOICES,
         "List a folder's invoices and receipts that can be read: each one's id, "
-        "type, date, vendor, invoice number, total, file name and review status.",
+        "type, date, vendor, invoice number, total, file name and review status. "
+        + invoice_chat.COUNT_BY_CODE,
     ),
     _folder_tool(
         invoice_chat.FIND_INVOICE_VALUES,
