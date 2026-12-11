@@ -242,7 +242,7 @@ def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
 def without_names(text: str, session: Session) -> str:
     """`text` with each file name and document id a tool returned in this
     exchange taken out. A file name or id says which document an answer read
-    ("d13_lab_report.pdf", "report_2024-09-05.pdf", "invoice 905e736e-…"),
+    ("d13_lab_report.pdf", "report_2024-09-05.pdf", "905e736e-…"),
     not a value read from it, so its digits are no number of the answer. Only
     a returned name or id, exactly as returned (case aside), is taken out: an
     invented or altered one keeps its digits."""
