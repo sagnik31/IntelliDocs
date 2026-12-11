@@ -193,3 +193,39 @@ def test_a_made_up_tool_or_argument_name_is_not_stored():
         "unknown_1",
         "unknown_2",
     }
+
+
+def _offered_item_text(model_client, source):
+    model_client.replies[llm.PRIMARY_MODEL] = ["FIX"]
+    record = RepairRecord(
+        attempt=2, part=0, model_role="primary", variant="tools", turns=0
+    )
+    read_then_fix(
+        MESSAGES, source=source, model_role="primary", max_tokens=100, budget=3,
+        record=record, try_fix=lambda text: "fixed", final_call=lambda m: None,
+    )  # fmt: skip
+    fn = next(
+        t["function"] for t in model_client.calls[-1]["tools"]
+        if t["function"]["name"] == "get_item"
+    )  # fmt: skip
+    return fn["parameters"]["properties"]["item_id"]["description"]
+
+
+def test_a_repair_names_its_records_own_item_ids(model_client):
+    # On invoices a live repair asked for med-1 and obs-3, the only ids its
+    # tool text named; 15 of its 22 calls found nothing.
+    from record_examples import cbc_record
+    from test_invoice_pack import key
+
+    from domains.medical.record.document import DocumentRecord
+
+    invoice = key("i01")
+    text = _offered_item_text(
+        model_client, ToolSource(pages=tuple(invoice.pages), record=invoice)
+    )
+    assert text == "An item id, e.g. line-1 or line-2."
+    medical = DocumentRecord.model_validate(cbc_record())
+    text = _offered_item_text(
+        model_client, ToolSource(pages=tuple(medical.pages), record=medical)
+    )
+    assert text == "An item id, e.g. obs-3 or med-1."  # as it always was

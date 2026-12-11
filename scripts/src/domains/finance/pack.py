@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import config
-from domains.finance.chat import CHAT
+from domains.finance.chat import CHAT, ITEM_EXAMPLE
 from domains.finance.summary.build import SUMMARY
 from domains.finance import classify as rules
 from domains.finance import parts, review, routing, schemas, signals, spend, validators
@@ -48,6 +48,7 @@ class InvoicePack:
     signal_rows = signals.SIGNALS
     # The record's item groups, with the kind each item is listed as.
     item_groups = {"line_items": "line_item"}
+    item_example = ITEM_EXAMPLE
     document_types = InvoiceType
     other_type = InvoiceType.OTHER
     routing_examples = ROUTING_DIR

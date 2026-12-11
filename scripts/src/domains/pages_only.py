@@ -42,6 +42,7 @@ class PagesOnly:
     summary = None
     signal_rows = ()
     item_groups: dict = {}
+    item_example = ""  # a stand-in's record has no items
     document_types = PagesOnlyType
     other_type = PagesOnlyType.PAGES_ONLY
     prompt_files: dict = {}

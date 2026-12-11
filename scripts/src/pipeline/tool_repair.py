@@ -41,10 +41,12 @@ from typing import Literal
 
 from pydantic import Field
 
+import domains
 import llm
 from observability import current_step
 from record.common import Strict
 from tools import ToolResult, ToolSource, invoke, specs, subset
+from tools.record import with_item_example
 
 Variant = Literal["fixed", "tools"]
 VARIANTS = ("fixed", "tools")
@@ -219,6 +221,10 @@ def read_then_fix(
     """
     offered = _offered(source)
     tool_specs = specs(offered)
+    if source.record is not None:
+        # get_item's example ids are the record's pack's.
+        example = domains.of_loaded(source.record).item_example
+        tool_specs = with_item_example(tool_specs, example)
     exchange: list[str] = []  # the tool exchange, as text for the last turn
     convo = list(messages)
     convo[-1] = {**convo[-1], "content": convo[-1]["content"]

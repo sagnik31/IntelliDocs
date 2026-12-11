@@ -190,9 +190,38 @@ LIST_ITEMS = Tool(
 # -------------------------------------------------------------------
 # get_item
 # -------------------------------------------------------------------
+# get_item's argument names example ids. The shared text (the MCP
+# server's, over every pack's documents) names each pack's; a pack's chat
+# and a repair of its record give the pack's own (item_example), so a model
+# reading an invoice is not shown medical ids to ask for. A live finance
+# repair asked for med-1 and obs-3 on invoices 11 times.
+ITEM_EXAMPLES = "obs-3, med-1 or line-2"
+# The most item ids a not-found error lists.
+MAX_IDS_LISTED = 60
+
+
+def item_id_description(example: str) -> str:
+    return f"An item id, e.g. {example}."
+
+
+def with_item_example(specs: list[dict], example: str) -> list[dict]:
+    """Function specs with get_item's item_id described by `example`."""
+    out = []
+    for spec in specs:
+        fn = spec["function"]
+        props = fn.get("parameters", {}).get("properties", {})
+        if fn["name"] != "get_item" or "item_id" not in props:
+            out.append(spec)
+            continue
+        item_id = {**props["item_id"], "description": item_id_description(example)}
+        parameters = {**fn["parameters"], "properties": {**props, "item_id": item_id}}
+        out.append({**spec, "function": {**fn, "parameters": parameters}})
+    return out
+
+
 class GetItemInput(ToolInput):
     item_id: str = Field(
-        min_length=1, max_length=40, description="An item id, e.g. obs-3 or med-1."
+        min_length=1, max_length=40, description=item_id_description(ITEM_EXAMPLES)
     )
 
 
@@ -213,6 +242,21 @@ class GetItemOutput(ToolOutput):
         return {"lines_returned": len(self.cited_lines)}
 
 
+def _not_found(record) -> str:
+    """
+    The not-found error, listing the record's item ids: a repair offers no
+    list_items, so the ids are given here rather than pointing to it.
+    """
+    ids = [item.id for _, item in _items(record)]
+    if not ids:
+        return "no item with that id; the record has no items"
+    listed = ", ".join(ids[:MAX_IDS_LISTED])
+    more = len(ids) - MAX_IDS_LISTED
+    return f"no item with that id; the record's item ids are: {listed}" + (
+        f" and {more} more" if more > 0 else ""
+    )
+
+
 def _get_item(source: ToolSource, args: GetItemInput) -> GetItemOutput | ToolError:
     if source.record is None:
         return _no_record()
@@ -220,7 +264,7 @@ def _get_item(source: ToolSource, args: GetItemInput) -> GetItemOutput | ToolErr
         ((k, i) for k, i in _items(source.record) if i.id == args.item_id), None
     )
     if found is None:
-        return ToolError("not_found", "no item with that id; list_items lists them")
+        return ToolError("not_found", _not_found(source.record))
     kind, item = found
     c = item.printed.citation
     page = source.page(c.page)

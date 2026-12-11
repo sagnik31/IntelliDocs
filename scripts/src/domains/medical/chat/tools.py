@@ -27,11 +27,14 @@ from chat.calls import UUID_PATTERN, Called, parse_arguments, tool_error
 from domains.medical.chat import values
 from domains.medical.chat.scope import TYPE_WORDS, Scope
 from tools.answers import document_answer
+from tools.record import with_item_example
 from tools.base import ToolInput, _describe
 
 LIST_DOCUMENTS = "list_documents"
 FIND_VALUES = "find_values"
 DOCUMENT_TOOLS = tuple(shared.TOOLS)
+# get_item's example ids for a medical record (the pack's item_example).
+ITEM_EXAMPLE = "obs-3 or med-1"
 NAMES = (LIST_DOCUMENTS, *DOCUMENT_TOOLS, FIND_VALUES)
 
 
@@ -77,6 +80,10 @@ DESCRIPTIONS = {
 
 def specs() -> list[dict]:
     """The tools as Ollama's function specs, in a fixed order."""
+    return with_item_example(_specs(), ITEM_EXAMPLE)
+
+
+def _specs() -> list[dict]:
     out = []
     for name in NAMES:
         schema = INPUTS[name].model_json_schema()

@@ -323,3 +323,55 @@ def test_subset_keeps_the_order_and_refuses_unknown_names():
     assert list(subset("get_item", "get_lines")) == ["get_lines", "get_item"]
     with pytest.raises(KeyError):
         subset("delete_page")
+
+
+def test_get_item_of_an_unknown_id_lists_the_records_ids(d09):
+    # A repair offers no list_items, so the error gives the ids itself.
+    message = invoke(TOOLS, "get_item", {"item_id": "med-1"}, d09).error.message
+    from tools.record import _items
+
+    ids = [i.id for _, i in _items(d09.record)]
+    assert ids
+    assert message == "no item with that id; the record's item ids are: " + ", ".join(
+        ids
+    )
+    assert "list_items" not in message
+
+
+def test_a_long_list_of_ids_is_cut_with_how_many_more():
+    from test_invoice_pack import key
+    from tools.record import MAX_IDS_LISTED
+
+    record = key("i01").model_copy(deep=True)
+    line = record.line_items[0]
+    record.line_items = [
+        line.model_copy(update={"id": f"line-{n}"})
+        for n in range(1, MAX_IDS_LISTED + 4)
+    ]
+    source = ToolSource(pages=tuple(record.pages), record=record)
+    message = invoke(TOOLS, "get_item", {"item_id": "obs-1"}, source).error.message
+    assert message.endswith(f"line-{MAX_IDS_LISTED} and 3 more")
+    record.line_items = []
+    message = invoke(TOOLS, "get_item", {"item_id": "x"}, source).error.message
+    assert message == "no item with that id; the record has no items"
+
+
+def _item_id_text(specs):
+    fn = next(s["function"] for s in specs if s["function"]["name"] == "get_item")
+    return fn["parameters"]["properties"]["item_id"]["description"]
+
+
+def test_get_items_example_ids_are_each_packs_own():
+    from domains.finance import chat as invoice_chat
+    from domains.medical.chat import tools as medical_chat
+
+    # The medical chat's text is as it was; the invoices' names no medical id.
+    assert _item_id_text(medical_chat.specs()) == "An item id, e.g. obs-3 or med-1."
+    assert _item_id_text(invoice_chat.specs()) == "An item id, e.g. line-1 or line-2."
+    # The shared text (the MCP server's) names each pack's.
+    shared = _item_id_text(specs(TOOLS))
+    assert all(x in shared for x in ("obs-3", "med-1", "line-2"))
+    import domains
+
+    assert domains.get("medical").item_example == medical_chat.ITEM_EXAMPLE
+    assert domains.get("finance").item_example == invoice_chat.ITEM_EXAMPLE

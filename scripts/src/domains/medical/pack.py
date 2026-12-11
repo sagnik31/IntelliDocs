@@ -14,6 +14,7 @@ from pathlib import Path
 
 import config
 from domains.medical.chat import CHAT
+from domains.medical.chat.tools import ITEM_EXAMPLE as MEDICAL_ITEM_EXAMPLE
 from domains.medical.summary.job import SUMMARY
 from domains.medical import classify as rules
 from domains.medical.derive import build_record
@@ -52,6 +53,7 @@ class MedicalPack:
         "encounters": "encounter",
         "imaging_findings": "imaging_finding",
     }
+    item_example = MEDICAL_ITEM_EXAMPLE
     document_types = DocumentType
     other_type = DocumentType.OTHER
     routing_examples = ROUTING_DIR

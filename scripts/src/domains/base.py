@@ -138,6 +138,9 @@ class DomainPack(Protocol):
     # The record's item groups (fields holding a list of items), with the
     # kind each item is listed as by the read-only tools.
     item_groups: Mapping[str, str]
+    # Example item ids, as get_item's argument gives them to a model reading
+    # this pack's records ("obs-3 or med-1").
+    item_example: str
     # The pack's documents' types; `other_type` is kept, read and sent to
     # review, never parsed.
     document_types: type[Enum]

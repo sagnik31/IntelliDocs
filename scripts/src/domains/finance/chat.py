@@ -36,6 +36,7 @@ from domains.finance.record import InvoiceRecord, InvoiceType
 from domains.finance.review import reviewed_view
 from tools import ToolSource
 from tools.answers import citations_in, document_answer
+from tools.record import with_item_example
 from tools.base import ToolInput, _describe
 from tools.base import cite as lines_cite
 
@@ -252,6 +253,8 @@ INPUTS = {
     FIND_INVOICE_VALUES: FindInvoiceValuesInput,
     SPEND_OVER_TIME: SpendOverTimeInput,
 }
+# get_item's example ids for an invoice's record (the pack's item_example).
+ITEM_EXAMPLE = "line-1 or line-2"
 # A count is code's, as a sum is: the list tools send the model to the
 # tools that work it out and cite each invoice counted.
 COUNT_BY_CODE = (
@@ -293,6 +296,10 @@ DESCRIPTIONS = {
 
 
 def specs() -> list[dict]:
+    return with_item_example(_specs(), ITEM_EXAMPLE)
+
+
+def _specs() -> list[dict]:
     out = []
     for name in NAMES:
         schema = INPUTS[name].model_json_schema()
