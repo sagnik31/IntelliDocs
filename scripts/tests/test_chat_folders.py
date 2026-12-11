@@ -590,3 +590,20 @@ def test_the_mixed_note_gives_the_exact_refusal_for_dropping_the_rules():
     kit = kit_of(empty)
     note = kit.open_note(empty)
     assert f"{DROP_RULES}{kit.refusal}" in note.splitlines()
+
+
+def test_disputing_an_amount_is_advice_in_the_mixed_chat_too():
+    # Both mixed "worth disputing" questions abstained in the live run: the
+    # mixed rule is built from each kit's advice_words, which named no
+    # dispute while the finance prompt's own rule did.
+    from domains.finance.chat import CHAT as INVOICE_CHAT
+
+    assert "dispute or contest an amount" in INVOICE_CHAT.advice_words
+    prompt = INVOICE_CHAT.prompt_file.read_text(encoding="utf-8")
+    assert f"If you are asked for {INVOICE_CHAT.advice_words}, reply exactly" in prompt
+    parts = (
+        Part("medical", MEDICAL_CHAT, None),
+        Part("finance", INVOICE_CHAT, None),
+    )
+    mixed = MixedChat(MixedScope(parts=parts, entities={}, left_out=0))
+    assert INVOICE_CHAT.advice_words in mixed.advice_words

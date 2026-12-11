@@ -654,7 +654,10 @@ class InvoiceChat:
     # The tools speak of "the folder's" invoices, which holds there too.
     mixed_descriptions: dict[str, str] = {}
     refusal = REFUSAL
-    advice_words = "tax, legal or financial advice"
+    advice_words = (
+        "tax, legal or financial advice, such as whether to pay, claim, dispute "
+        "or contest an amount"
+    )
     # Never sent: names_another below finds no one outside a folder.
     outside_words = (
         "someone whose records are not in this folder: only this folder's "
