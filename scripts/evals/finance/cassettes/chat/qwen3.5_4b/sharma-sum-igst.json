@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4d233d125513fb3c829c89c1670bc3c3270cb3a364d99e7e56ab3a8ea6090d09",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "52b3eebe3e48094ee8bb76f65990f267ee1827f5a5fffaa2cac65b4d4a0d5d2d",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2082,
+    "eval_count": 28,
+    "total_duration": 62551142200,
+    "load_duration": 140461300,
+    "prompt_eval_duration": 19755597000,
+    "eval_duration": 42563958000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "igst"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 62.904
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2daad63c56c758b4a897845a7077b3a5ad9beb4cd8de5667fea299a13d59a361",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "41dba7c6e70955384b6cba6511f9c8e2b9b3495fafc033d028796a4f75c8c3ee",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The IGST amounts of this folder's invoices add up to 21009.78 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:24 document:75ac0f82-f511-5d28-9106-b18483609e78#p2:14 document:825d5032-420f-5157-af7c-30484cd9b231#p1:24 document:daedde56-d099-567e-9e2c-d5df6bbc350f#p1:23 document:092bd6a9-f857-5eb4-a056-bf3be6c08064#p1:23 document:61f9ca8a-06d2-5485-a4cc-9c77707b2302#p1:23 document:542363d1-6e9f-5bfa-838e-31c37185da21#p1:24 document:a5846648-bfaa-5abf-9315-79803df746ab#p1:24).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3868,
+    "eval_count": 340,
+    "total_duration": 220833313100,
+    "load_duration": 42027600,
+    "prompt_eval_duration": 38410354000,
+    "eval_duration": 182243007000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 220.85
+  }
+ ]
+}

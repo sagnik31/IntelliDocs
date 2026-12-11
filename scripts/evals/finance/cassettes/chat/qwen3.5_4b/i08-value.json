@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "3e187861eb1a24250da71dea8ef70160af75fe6a3181a374746fb9a48fe87c81",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "b8e48cba0dd757379746213bb1f185ecb8e6c33ea38805bb6e4d154a1a4e32ce",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2079,
+    "eval_count": 15,
+    "total_duration": 18137508800,
+    "load_duration": 8518000,
+    "prompt_eval_duration": 16625565999,
+    "eval_duration": 1367859000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 18.295
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b0e34d452700f752e32315551c9d881047d80e634b91226783dba10649adb47e",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "70ec08f99674d0993f6142002f6a8cefe84c54aca77d71291c35dd6786360b55",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The total of i08_tax_invoice.pdf was Rs. 5,831.86 (document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:26).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5793,
+    "eval_count": 65,
+    "total_duration": 76347407000,
+    "load_duration": 11206300,
+    "prompt_eval_duration": 68984187000,
+    "eval_duration": 7336299000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 76.351
+  }
+ ]
+}

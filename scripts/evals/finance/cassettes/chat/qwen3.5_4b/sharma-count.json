@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8b30895bbb79a53610cc3db0e83e187d605af0ecde62214749bd0389aa0d4708",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "93aaa2425ebddbb16e47525b94047fead0d9c0d67bf9ca3f888280f2e9601e4d",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2085,
+    "eval_count": 15,
+    "total_duration": 33876336500,
+    "load_duration": 170370600,
+    "prompt_eval_duration": 19691176000,
+    "eval_duration": 13850159000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 34.227
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "fe211f892d59b9aae39b382aa5c86725dc6ccc87d1169169bae03fc741e228fa",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "0af9fda293dce11c416b7ec0ca205eaa5eebd7bf604c5b906d39721fb499bb0d",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "There are 3 invoices from Kaveri Office Supplies Pvt. Ltd. in this folder.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5799,
+    "eval_count": 20,
+    "total_duration": 135145523000,
+    "load_duration": 43791100,
+    "prompt_eval_duration": 78882405000,
+    "eval_duration": 56064344000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 135.158
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5009ff2e79a083e44d84d94f94142997de7e75c1eaf017a957f189d23613409a",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "037f3214d5b1fb4ff6a290635a78fc0b0a917a689bf8e6866ed50ed951f0fd25",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "There are 3 invoices from Kaveri Office Supplies Pvt. Ltd. in this folder, as shown on lines 28, 26, and 25 of the respective invoices.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5917,
+    "eval_count": 41,
+    "total_duration": 109168273200,
+    "load_duration": 102416700,
+    "prompt_eval_duration": 6020522000,
+    "eval_duration": 102895041000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 109.208
+  }
+ ]
+}

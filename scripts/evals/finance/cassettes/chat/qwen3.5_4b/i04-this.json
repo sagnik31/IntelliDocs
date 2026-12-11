@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "57ae5417c2bd4cdd2b4970e04540a8575cddea0aafe16ec375472b6ee45b5c9e",
+   "prompt": "717c559cc37ec88507a972e99f4976e776e0b0fbec2651fc2aaa997e6ef62397",
+   "input": "92e4ba102c74c1934855e5ee3639eadc63cfa66308cb9339524aefa96b78c0d6",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2152,
+    "eval_count": 27,
+    "total_duration": 20414276600,
+    "load_duration": 7634700,
+    "prompt_eval_duration": 17727096000,
+    "eval_duration": 2528241000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "subtotal"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.583
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "864832a1e39f64cea9f715845d406d5789490e91e18ebeafb0de5daf27d9a043",
+   "prompt": "717c559cc37ec88507a972e99f4976e776e0b0fbec2651fc2aaa997e6ef62397",
+   "input": "99ad8125554020801f0652cd10b6af05786853f47ed3a73009666e89e96c3a5f",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The subtotal for invoice 75ac0f82-f511-5d28-9106-b18483609e78 was 40,305.00 (document:75ac0f82-f511-5d28-9106-b18483609e78#p2:13).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4840,
+    "eval_count": 93,
+    "total_duration": 58473464700,
+    "load_duration": 11106900,
+    "prompt_eval_duration": 48430685000,
+    "eval_duration": 10014032000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 58.476
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4bd08d1ada35f35911aba021dadd63a638b1ef9bae1d11af8011a3cefb1cbd61",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "3e26064972496739a1e415424ad3527197cecd919c916eaa4a9810a9dacee856",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2078,
+    "eval_count": 15,
+    "total_duration": 17357155200,
+    "load_duration": 8953700,
+    "prompt_eval_duration": 15977217000,
+    "eval_duration": 1358085000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 17.496
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "dd83df85c5cab91e71fb0fb1ec8ccae1972d5b20ff17d7b3aa6e7dc48b00efca",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "ccd47c4927582026d4b8a3195f0dd8d658463f68e3469a5cbbfbd7d2a63991a1",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The total of i06_receipt.pdf was Rs. 1,176.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:19).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2724,
+    "eval_count": 62,
+    "total_duration": 17462415800,
+    "load_duration": 10533200,
+    "prompt_eval_duration": 11429849000,
+    "eval_duration": 6007357000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 17.464
+  }
+ ]
+}

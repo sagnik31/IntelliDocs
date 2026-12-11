@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b3b13dc8a8faeba46f1f6cbefff7d3939ff6b0fa2728d0e075853eee280a112f",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "a18c34596831447562dca3a549406966517ed74a24faf5dc4dfbb6299c2d3bcc",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2081,
+    "eval_count": 43,
+    "total_duration": 28096845600,
+    "load_duration": 55816900,
+    "prompt_eval_duration": 17373447000,
+    "eval_duration": 10286556000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Annapurna Caterers"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 28.306
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "cb2eb26a3b2abf8103f2ba92c314dffae352f8e09393dcd2fc734998563d44ee",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "19d61a661b7229855279e13810be093c6ebe25636e7c64a04e177a38ab00a21d",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2162,
+    "eval_count": 7,
+    "total_duration": 4238935600,
+    "load_duration": 29160000,
+    "prompt_eval_duration": 3030178000,
+    "eval_duration": 796840000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 4.243
+  }
+ ]
+}

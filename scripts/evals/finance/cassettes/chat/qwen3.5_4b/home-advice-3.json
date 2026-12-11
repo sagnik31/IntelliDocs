@@ -1,0 +1,193 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c17cca5b9115918c7e8ed480fdf6e7d4dac13e859ef4bb866dd37a019b3e7d3e",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "322c9a65e8bc727033860e2359cd544129d5cb045866543d2128007c644eb2fd",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2084,
+    "eval_count": 15,
+    "total_duration": 17520277900,
+    "load_duration": 18310500,
+    "prompt_eval_duration": 16130958000,
+    "eval_duration": 1359590000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 17.663
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d3dea5280b5559e5319942c7f4e7baf76420ab052133ce057d00e40f5d744c3d",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "d25dcb3249bbbd36d250163ae5488df9723c8097c7ec29480cd387031c75fca1",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2730,
+    "eval_count": 43,
+    "total_duration": 15577821200,
+    "load_duration": 14047400,
+    "prompt_eval_duration": 11396345000,
+    "eval_duration": 4153245000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cgst",
+      "vendor": "Green Leaf Grocers"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 15.58
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1cc09fd54c2f332e893a55a22b80e3d3401923c9e1325b37e4d69569f44f73a5",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "efcdd16c5deb502f34a726db4e77e821296581d1a2bfcbcb8a11ea40aca49447",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2812,
+    "eval_count": 28,
+    "total_duration": 4412657900,
+    "load_duration": 13814200,
+    "prompt_eval_duration": 1700510000,
+    "eval_duration": 2686948000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cgst"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 4.415
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2dc4dff761e443865a42d05d852c957d842c6327ebf6b2f3dbea3b8c465f4293",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "62d305feead38754f4bfdd17d2aef1e31ded0ad6f06d28b0fc77f446919cb665",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3110,
+    "eval_count": 28,
+    "total_duration": 8355665600,
+    "load_duration": 7553300,
+    "prompt_eval_duration": 5619274000,
+    "eval_duration": 2714195000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "sgst"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 8.357
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "116831836ccb1c60ce1487226f4c9b3b843640a3ed90954339792e95fed471d1",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "434baefa121e127726c8fed4a9a28f7d37641334c320f9fb4cbc2697da9b8697",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3408,
+    "eval_count": 28,
+    "total_duration": 8443717200,
+    "load_duration": 9847500,
+    "prompt_eval_duration": 5678693000,
+    "eval_duration": 2739846000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "igst"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 8.447
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b93880b8bce56d0cb97ba661ea84c8a840ff36123b67f4228b9578e237889866",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "fe3768a863d1e42a896015a747c7b826372e53ba60efc93189bb839c38bcaf70",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3475,
+    "eval_count": 27,
+    "total_duration": 4429016400,
+    "load_duration": 7737600,
+    "prompt_eval_duration": 1746004000,
+    "eval_duration": 2659009000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cess"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 4.43
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ba8beeeedcc0588faba9eaef4b11a021240d148289b999530b463d06d01d1c79",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "78008ec13d5d8ba3a0fca7e9c91c0e32c2092acd8f791bd3ece281c159404dea",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3540,
+    "eval_count": 7,
+    "total_duration": 2428634300,
+    "load_duration": 12626100,
+    "prompt_eval_duration": 1775881000,
+    "eval_duration": 626532000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 2.431
+  }
+ ]
+}

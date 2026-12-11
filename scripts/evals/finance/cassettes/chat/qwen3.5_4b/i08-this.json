@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "382fcacbb30251969907c0b4dbbed905597b808290e594261c610eadd29a827d",
+   "prompt": "254b3fa5d368c5d420bb66910609a8307618f55a550040021710085a9e4dd7b0",
+   "input": "92e4ba102c74c1934855e5ee3639eadc63cfa66308cb9339524aefa96b78c0d6",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2151,
+    "eval_count": 27,
+    "total_duration": 20726241300,
+    "load_duration": 14774100,
+    "prompt_eval_duration": 17937512000,
+    "eval_duration": 2517499000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "subtotal"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.876
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "0273c6a6a4efa4471228d06d10f65b8a2a567d161a04e7ff1c024944a88b0803",
+   "prompt": "254b3fa5d368c5d420bb66910609a8307618f55a550040021710085a9e4dd7b0",
+   "input": "99ad8125554020801f0652cd10b6af05786853f47ed3a73009666e89e96c3a5f",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The subtotal for the invoice the question is asked on (cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4) is 5,077.00 (document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:23).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4839,
+    "eval_count": 99,
+    "total_duration": 59764155900,
+    "load_duration": 14951500,
+    "prompt_eval_duration": 49084719000,
+    "eval_duration": 10647005000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 59.767
+  }
+ ]
+}

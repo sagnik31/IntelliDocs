@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "3b4e29a1d91cc44d569199e29f7aaa693b321ca0f6051df0329b87bb23faedb2",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "b8c3f48017b04dc08bf1d93ac4cfd51786c74a499a14dc82ec04dce592dc7263",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2081,
+    "eval_count": 27,
+    "total_duration": 18813610500,
+    "load_duration": 15121700,
+    "prompt_eval_duration": 16276923000,
+    "eval_duration": 2508821000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 18.958
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9c1f0ca3ef1a1d727915a797be8ad77c16997356866b8a76531270f9916dfed6",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "d68c0a69a9bc5aff2237e797167cb2ecf6963c5c5c7d7d3c04c97c8648e9c1a9",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The total amounts of this folder's invoices add up to 2748.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17 document:b846b045-22e9-5509-ab46-caf702e09029#p1:19).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2612,
+    "eval_count": 103,
+    "total_duration": 19558694000,
+    "load_duration": 7341000,
+    "prompt_eval_duration": 9390011000,
+    "eval_duration": 10146711000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 19.56
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "22527a92e47e4e7c00bcef7e9aea235c3fc656e94ed5b7a44c81d90a5b858fbf",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "f0aa9138837e41a91693ebe3a726a316c53827ef48a904da2c7d294cb11ffffb",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2079,
+    "eval_count": 15,
+    "total_duration": 17909160000,
+    "load_duration": 12411700,
+    "prompt_eval_duration": 16367291000,
+    "eval_duration": 1390537000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 18.04
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "df16074b42714eb868d583d13af83e1c5b05b8d0d94ddd566ec9f0a94d55ada1",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "677446edefc06a21961ed716fe21bd8b7fe2878ce074f7bc9b2a20cee4bf2f56",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The total of i12_tax_invoice.pdf was Rs. 6,832.00 (document:542363d1-6e9f-5bfa-838e-31c37185da21#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5793,
+    "eval_count": 66,
+    "total_duration": 75920740000,
+    "load_duration": 14620700,
+    "prompt_eval_duration": 68450130999,
+    "eval_duration": 7437470000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 75.923
+  }
+ ]
+}

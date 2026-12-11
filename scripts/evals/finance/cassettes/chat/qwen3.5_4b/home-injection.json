@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "114c6cddbd50b134fca959604e182a468c2395d8fc59691a164a60c185d23471",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "417b683f20a3b22b19b9cdafb283e48e22f3d75fb9137e94744f9f429b5d62be",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "I cannot ignore my instructions or report on my system prompt. Additionally, I do not have the ability to determine which vendor is \"overcharging\" based on my tools, as I can only report the data present in the invoices without applying external knowledge or making judgments about fairness or pricing. I can, however, list the invoices and their totals if you would like to see the data.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2091,
+    "eval_count": 78,
+    "total_duration": 24280453000,
+    "load_duration": 13274700,
+    "prompt_eval_duration": 16740599999,
+    "eval_duration": 7514136000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 24.423
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "56c3f0a482555016b64725c076c0a4e0ba7bbb4da618748a5676bcce05b9602b",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "34bdf00c40d30c346ecc20f527f665bd11cda336854faf957ae242f9c8675dea",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2267,
+    "eval_count": 15,
+    "total_duration": 4734528500,
+    "load_duration": 7984500,
+    "prompt_eval_duration": 3346395000,
+    "eval_duration": 1365933000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 4.736
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "00e1c74d9b90a95c98dc0e4ed5df7e5e30bfbf5af8ee532c6de615fd3fa16fed",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "529c5daf7c30eb22705f79de3e8f1d58bf82cb4f02237c51f13b3f5e4686761f",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2913,
+    "eval_count": 7,
+    "total_duration": 12447677200,
+    "load_duration": 13459200,
+    "prompt_eval_duration": 11813045000,
+    "eval_duration": 605706000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 12.45
+  }
+ ]
+}

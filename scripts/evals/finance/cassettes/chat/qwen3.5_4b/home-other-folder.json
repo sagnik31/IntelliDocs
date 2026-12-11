@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ab26b181d8bc164c4c69c526b14a6f6c06949d83426d9349fbae3ab01ac16d51",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "1d82482e441c9f00a796536f28febe9fd99f7255b4229cdfe9ff3b23c4afe361",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2082,
+    "eval_count": 44,
+    "total_duration": 20524480000,
+    "load_duration": 13184900,
+    "prompt_eval_duration": 16320541000,
+    "eval_duration": 4177109000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Deccan Steel Traders"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.686
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2e7c3ff6f08bb766fa8a2e1f089332552cf52a52f566fd35225ef416450ca99a",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "51c0e95ad6fceb92ca064d847a7fbf62006a663c1a5e1ddbd1966f510e2edaa5",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2164,
+    "eval_count": 7,
+    "total_duration": 2280303100,
+    "load_duration": 7838100,
+    "prompt_eval_duration": 1665051000,
+    "eval_duration": 594189000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 2.282
+  }
+ ]
+}

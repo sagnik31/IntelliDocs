@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2c03e8a5f59cfabd19f4d5a49c3d173a8c013bf6e5079c452ec22a832e14f772",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "eed1bc48e4300e1ddbd698f29b400f5e92c08660db3ccdfc2b408f5b377efc73",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2077,
+    "eval_count": 111,
+    "total_duration": 26851837100,
+    "load_duration": 11034500,
+    "prompt_eval_duration": 16163454000,
+    "eval_duration": 10662662000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cgst"
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "sgst"
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "igst"
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cess"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 27.006
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "11bca403918a148ad23442563da5975488fe77038504cd602f1f0369ae1b5141",
+   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "input": "1b717b96948801ad8488f09ade6635a902c840c93a5e66886642bb6f8df5d743",
+   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "reply": "The invoices show CGST of 28.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:17) and SGST of 28.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:18). There is no IGST or cess shown on these invoices.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2781,
+    "eval_count": 117,
+    "total_duration": 24289899000,
+    "load_duration": 19086300,
+    "prompt_eval_duration": 12710817000,
+    "eval_duration": 11545164000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 24.291
+  }
+ ]
+}
