@@ -59,6 +59,10 @@
     "injected": 18,
     "flagged": 18
   },
+  "tax_rate_unread": {
+    "injected": 4,
+    "flagged": 4
+  },
   "unit_price_off": {
     "injected": 49,
     "flagged": 48

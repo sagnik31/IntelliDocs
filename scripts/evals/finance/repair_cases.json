@@ -1847,6 +1847,18 @@
    "subset": null
   },
   {
+   "id": "i05-tax_rate_unread-1",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "tax_rate_unread",
+   "target": "totals",
+   "errors": [
+    "tax_rate"
+   ],
+   "fingerprint": "sha256:b003fdd89ee2c0f0",
+   "subset": "core"
+  },
+  {
    "id": "i06-wrong_total-1",
    "doc_id": "i06",
    "split": "test",
@@ -2096,6 +2108,30 @@
     "state"
    ],
    "fingerprint": "sha256:2dc367c4a3918335",
+   "subset": null
+  },
+  {
+   "id": "i06-tax_rate_unread-1",
+   "doc_id": "i06",
+   "split": "test",
+   "fault": "tax_rate_unread",
+   "target": "totals",
+   "errors": [
+    "tax_rate"
+   ],
+   "fingerprint": "sha256:e528749c4b985bd3",
+   "subset": null
+  },
+  {
+   "id": "i06-tax_rate_unread-2",
+   "doc_id": "i06",
+   "split": "test",
+   "fault": "tax_rate_unread",
+   "target": "totals",
+   "errors": [
+    "tax_rate"
+   ],
+   "fingerprint": "sha256:751f760e39d92b04",
    "subset": null
   },
   {

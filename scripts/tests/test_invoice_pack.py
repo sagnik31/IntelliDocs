@@ -246,8 +246,35 @@ def test_a_city_read_as_a_state_goes_to_repair(field):
     assert "LC-50" in {h.signal for h in signals.from_findings(findings)}
 
 
+@pytest.mark.parametrize(
+    "doc_id, taxes", [("i05", ["igst"]), ("i06", ["cgst", "sgst"]), ("i09", ["igst"])]
+)
+def test_a_rate_its_line_prints_and_the_reading_left_out_goes_to_repair(doc_id, taxes):
+    # Both models left these rates out live; the tax check then had a rate
+    # only where the lines carried one, and otherwise silently didn't run.
+    parse = faultcheck.parse_of(key(doc_id)).model_copy(deep=True)
+    for name in taxes:
+        amount = getattr(parse.totals, name)
+        assert amount.rate and "%" in amount.citation.quote
+        setattr(parse.totals, name, amount.model_copy(update={"rate": None}))
+    findings = validate(record_of(doc_id, parse), today=TODAY)
+    found = [f for f in findings if f.validator is InvoiceCheck.TAX_RATE]
+    assert [(f.item_id, f.field, f.severity.value) for f in found] == [
+        ("totals", f"{name}.rate", "error") for name in taxes
+    ]
+    assert "LC-51" in {h.signal for h in signals.from_findings(findings)}
+
+
+def test_a_tax_whose_line_prints_no_rate_needs_none():
+    record = record_of("i01")
+    assert record.totals.printed.cgst.rate is None
+    assert "%" not in record.totals.printed.cgst.citation.quote
+    findings = validate(record, today=TODAY)
+    assert InvoiceCheck.TAX_RATE not in {f.validator for f in findings}
+
+
 @pytest.mark.parametrize("doc_id", sorted(DOCS))
-def test_no_clean_key_raises_a_name_or_state_finding(doc_id):
+def test_no_clean_key_raises_a_name_state_or_rate_finding(doc_id):
     if key(doc_id).document.type is InvoiceType.OTHER:
         return
     findings = validate(record_of(doc_id), today=TODAY)

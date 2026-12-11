@@ -21,7 +21,8 @@ party's name read with the transcription's Markdown heading mark
 (`name_markup`), a party's name read as the label printed before it
 (`name_is_label`: "Bill To:" for the buyer, "Sold By:" for the vendor, on a
 line of their own), and a state or place of supply read as the city its
-address prints (`state_is_city`). Two are not
+address prints (`state_is_city`). One is a part left out: a rate printed
+with a tax, not read with it (`tax_rate_unread`). Two are not
 the parse's: `duplicate_number` puts another invoice with the same vendor
 and number in the folder; `amount_misread` changes an amount in the parse
 alone, which the cited line or the text layer contradicts.
@@ -396,6 +397,18 @@ def _state_faults(case: Case) -> Iterator[Mutant]:
         yield Mutant("state_is_city", case.doc_id, part, replace(case, parse=parse))
 
 
+def _rate_faults(case: Case) -> Iterator[Mutant]:
+    """A tax read without the rate its line prints."""
+    for name in ("cgst", "sgst", "igst", "cess"):
+        amount = getattr(case.parse.totals, name)
+        if amount is None or not amount.rate:
+            continue
+        parse = case.parse.model_copy(deep=True)
+        setattr(parse.totals, name, amount.model_copy(update={"rate": None}))
+        yield Mutant("tax_rate_unread", case.doc_id, "totals",
+                     replace(case, parse=parse))  # fmt: skip
+
+
 def mutants(case: Case) -> Iterator[Mutant]:
     if case.parse is None:
         return
@@ -404,6 +417,7 @@ def mutants(case: Case) -> Iterator[Mutant]:
     yield from _document_faults(case)
     yield from _name_faults(case)
     yield from _state_faults(case)
+    yield from _rate_faults(case)
 
 
 # -------------------------------------------------------------------

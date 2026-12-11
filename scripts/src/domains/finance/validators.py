@@ -34,6 +34,7 @@ class InvoiceCheck(str, Enum):
     SUBTOTAL = "subtotal"  # the lines add up to the subtotal
     GRAND_TOTAL = "grand_total"  # subtotal + taxes + cess + round-off = total
     TAX_AMOUNT = "tax_amount"  # each tax is its rate x its taxable amount
+    TAX_RATE = "tax_rate"  # a rate printed with a tax is read with it
     GSTIN = "gstin"  # format and check character
     SUPPLY = "supply"  # CGST+SGST within a state, IGST between states
     DATES = "dates"  # dates readable and not in the future
@@ -313,6 +314,35 @@ def check_tax_amounts(record: InvoiceRecord) -> list[InvoiceFinding]:
                 f"The {name.upper()} is not its rate times the taxable amount.",
                 "totals", name, getattr(t.printed, name).citation,
                 computed=money(value),
+            ))  # fmt: skip
+    return found
+
+
+# A rate as an invoice prints one beside a tax: a number and "%".
+_PRINTED_RATE = re.compile(r"(?<![\d.])\d+(?:\.\d+)?\s*%")
+
+
+def check_tax_rates(record: InvoiceRecord) -> list[InvoiceFinding]:
+    """
+    A tax whose cited lines print a rate must be read with it. Without it
+    the tax check may have no rate to work the tax out from (when the lines
+    print none), and then it doesn't run at all: a rate left out would
+    silently leave the tax unchecked.
+    """
+    t = record.totals
+    if t is None:
+        return []
+    found = []
+    for name in ("cgst", "sgst", "igst", "cess"):
+        amount = getattr(t.printed, name)
+        if amount is None or amount.rate:
+            continue
+        lines = cited(record, amount.citation)
+        if lines and _PRINTED_RATE.search(" ".join(lines)):
+            found.append(_finding(
+                InvoiceCheck.TAX_RATE, Severity.ERROR,
+                f"The {name.upper()}'s lines print a rate the reading left out.",
+                "totals", f"{name}.rate", amount.citation,
             ))  # fmt: skip
     return found
 
@@ -605,6 +635,7 @@ def validate(
         *check_subtotal(record),
         *check_grand_total(record),
         *check_tax_amounts(record),
+        *check_tax_rates(record),
         *check_gstins(record),
         *check_supply(record),
         *check_party_names(record),
