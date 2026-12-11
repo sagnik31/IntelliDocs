@@ -36,9 +36,17 @@ run starts only when every one is found in one place.
 
 A value question passes when it is cited, grounded, numbers-checked,
 located and correct; an absent one when it abstained and gave no number.
-Output: a table with Wilson intervals on stdout, and results.json in
-scripts/evals/results/<date>-mcp/ (not committed; it quotes synthetic
-values). Not run yet: it needs a live model and a loaded database.
+Output: a table with Wilson intervals on stdout, and results.json and
+report.md in scripts/evals/results/<date>-mcp/ (or --out). results.json
+keeps each exchange whole: the question, every tool call with its
+arguments and what the server returned, the answer and its timings, with
+the app's file names and the lines each value was placed on. So
+
+    python -m evals.mcp_eval --rescore DIR
+
+scores a kept run again with no model, no server and no database, and
+says which questions the scorer now judges differently (exit 1 if any).
+Synthetic documents only, so a kept run can be committed with its report.
 See docs/adr/0012-shared-tool-layer.md.
 """
 
@@ -352,6 +360,8 @@ class Outcome:
     error: str | None = None
     score: Score | None = None
     passed: bool = False
+    # The exchange as kept, for --rescore: {"calls", "names", "lines"}.
+    exchange: dict | None = None
 
 
 def tool_specs(listed) -> list[dict]:
@@ -379,6 +389,23 @@ class Exchange:
     turns: int = 0
     seconds: float = 0.0
     error: str | None = None
+    # Every tool call whole, in order, for a run kept to be scored again:
+    # {"turn", "name", "arguments", "ok", "text", "structured"}.
+    calls: list[dict] = field(default_factory=list)
+
+
+def session_of(calls: list[dict], names: dict[str, str]) -> Session:
+    """
+    The session a kept exchange's tool calls make, built as `converse` built
+    it (each result in order), with the app's file names added as `ask`
+    adds them.
+    """
+    session = Session()
+    for c in calls:
+        session.add(c["structured"] if c["ok"] else None, c["text"])
+    for doc_id, name in names.items():
+        session.names.setdefault(doc_id, name)
+    return session
 
 
 async def converse(
@@ -422,8 +449,13 @@ async def converse(
             )
             result = await call_tool(client, c.name, args)
             raw = result.content[0].text if result.content else ""
-            session.add(None if result.is_error else result.structured_content, raw)
+            structured = None if result.is_error else result.structured_content
+            session.add(structured, raw)
             outcome.tool_calls.append({"name": c.name, "ok": not result.is_error})
+            outcome.calls.append({
+                "turn": outcome.turns, "name": c.name, "arguments": args,
+                "ok": not result.is_error, "text": raw, "structured": structured,
+            })  # fmt: skip
             messages.append({"role": "tool", "tool_name": c.name, "content": raw})
     else:
         outcome.error = "too_many_turns"
@@ -456,6 +488,11 @@ async def ask(
     )
     outcome.score = score(question, outcome.answer, done.session)
     outcome.passed = outcome.error is None and outcome.score.passed(question.kind)
+    outcome.exchange = {
+        "calls": done.calls,
+        "names": dict(names or {}),
+        "lines": list(question.lines) if question.lines else None,
+    }
     return outcome
 
 
@@ -470,6 +507,59 @@ def _json_object(text: Any) -> dict:
 # -------------------------------------------------------------------
 # Report and command line
 # -------------------------------------------------------------------
+KEPT_NOTE = (
+    "Each exchange (the question, every tool call with its arguments and "
+    "result, the answer and its timings) is kept in results.json beside this "
+    "report; `python -m evals.mcp_eval{pack} --rescore <this folder>` scores "
+    "it again with no model."
+)
+
+
+def write_results(out: Path, payload: dict, table: str, pack: str = "") -> None:
+    """results.json (every exchange kept) and report.md, in `out`."""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    note = KEPT_NOTE.format(pack=f" --pack {pack}" if pack else "")
+    title = f"# MCP client eval{f' ({pack})' if pack else ''}: {payload['model']}"
+    (out / "report.md").write_text(f"{title}\n\n{table}\n\n{note}\n", encoding="utf-8")
+
+
+def load_kept(directory: Path) -> dict:
+    """A kept run's results.json; ValueError when it kept no exchanges."""
+    data = json.loads((directory / "results.json").read_text(encoding="utf-8"))
+    if any(o.get("exchange") is None for o in data["outcomes"]):
+        raise ValueError(
+            f"{directory} kept no exchanges (a run from before they were kept)"
+        )
+    return data
+
+
+def rescore(directory: Path) -> tuple[list[Outcome], list[str]]:
+    """
+    A kept run scored again with no model: its outcomes, and the ids of the
+    questions now judged otherwise than when it ran.
+    """
+    data = load_kept(directory)
+    questions = {q.id: q for q in build_questions(data.get("split", "test"))}
+    outcomes, changed = [], []
+    for kept in data["outcomes"]:
+        was = outcome_of(kept)
+        ex = kept["exchange"]
+        q = questions[was.question]
+        if ex["lines"]:
+            q = replace(q, lines=tuple(ex["lines"]))
+        now = replace(
+            was, score=score(q, was.answer, session_of(ex["calls"], ex["names"]))
+        )
+        now.passed = now.error is None and now.score.passed(q.kind)
+        if (now.passed, now.score) != (was.passed, was.score):
+            changed.append(was.question)
+        outcomes.append(now)
+    return outcomes, changed
+
+
 def report(outcomes: list[Outcome]) -> str:
     lines = ["| Questions | Measure | Result |", "| --- | --- | --- |"]
     for kind in ("value", "absent"):
@@ -565,10 +655,16 @@ def main(argv=None, environ=os.environ) -> int:
         "--split", default="test", help="dataset split; 'all' for every document"
     )
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument(
+        "--rescore", type=Path, metavar="DIR",
+        help="score a kept run (its results.json) again, with no model",
+    )  # fmt: skip
     names = parser.add_mutually_exclusive_group()
     names.add_argument("--label", help="the run's name (default: date-mcp)")
     names.add_argument("--resume", metavar="NAME", help="carry on the named run")
     args = parser.parse_args(argv)
+    if args.rescore is not None:
+        return _rescore_main(args.rescore, args.out)
     questions = build_questions(None if args.split == "all" else args.split)
     if not args.live:
         print(
@@ -630,20 +726,41 @@ def main(argv=None, environ=os.environ) -> int:
         print(f"STOPPED: {stop}. Carry on with --resume {label}", file=sys.stderr)
         return 3
     outcomes = [outcome_of(run_progress.load(q.id)) for q in questions]
-    print(report(outcomes))
+    table = report(outcomes)
+    print(table)
     out = args.out or RESULTS_DIR / label
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(
-        json.dumps(
-            {
-                "model": llm.model_for(args.model_role),
-                "outcomes": [asdict(o) for o in outcomes],
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    payload = {
+        "model": llm.model_for(args.model_role),
+        "split": None if args.split == "all" else args.split,
+        "outcomes": [asdict(o) for o in outcomes],
+    }
+    write_results(out, payload, table)
+    print(f"wrote {out / 'results.json'} and {out / 'report.md'}")
     run_progress.finish()
+    return 0
+
+
+def _rescore_main(directory: Path, out: Path | None) -> int:
+    try:
+        outcomes, changed = rescore(directory)
+    except (OSError, ValueError) as e:
+        print(f"FAIL: {e}", file=sys.stderr)
+        return 2
+    table = report(outcomes)
+    print(table)
+    kept = load_kept(directory)
+    out = out or RESULTS_DIR / f"{directory.name}-rescore"
+    payload = {**kept, "outcomes": [asdict(o) for o in outcomes]}
+    write_results(out, payload, table)
+    return _said(changed, len(outcomes))
+
+
+def _said(changed: list[str], n: int) -> int:
+    """Print whether a re-score matches the kept run; 1 when it doesn't."""
+    if changed:
+        print(f"{len(changed)} of {n} questions scored otherwise: {', '.join(changed)}")
+        return 1
+    print(f"all {n} questions scored as kept")
     return 0
 
 

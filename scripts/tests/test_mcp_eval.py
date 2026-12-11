@@ -545,3 +545,93 @@ def test_a_number_read_elsewhere_is_not_shown_by_the_lines_cited():
     # A citation of the whole document shows none of its numbers.
     whole = f"Haemoglobin was 10.4 ({LINE}); MCV 81 (document:{DOC})."
     assert not score(HB, whole, s).numbers
+
+
+# -------------------------------------------------------------------
+# A kept run, scored again with no model
+# -------------------------------------------------------------------
+def _kept_run(tmp_path, wrong: str | None = None):
+    """Every value question answered right through the App (one wrongly when
+    `wrong` names it) and every absent one abstained, kept as a run keeps it."""
+    app = App()
+    ids = {name: i for i, (name, _) in app.docs.items()}
+    questions = mcp_eval.build_questions("test")
+
+    async def go():
+        names, placed = await mcp_eval.place(app, questions)
+        outcomes = []
+        for q in questions:
+            if q.kind == "value":
+                first, _ = placed[q.id].lines
+                at = {"document_id": ids[q.file], "page": q.page}
+                value = "999.9" if q.id == wrong else q.expected
+                turns = [
+                    [("get_lines", {**at, "first": first, "last": first})],
+                    f"It was {value} (document:{ids[q.file]}#p{q.page}:{first}).",
+                ]
+            else:
+                turns = ["The records hold no answer."]
+
+            def chat(messages, *, tools, max_tokens, model_role, turns=turns):
+                step = turns.pop(0)
+                if isinstance(step, str):
+                    return llm.ToolTurn("m", model_role, step, ())
+                calls = tuple(llm.ToolCall(n, a) for n, a in step)
+                return llm.ToolTurn("m", model_role, "", calls)
+
+            outcomes.append(
+                await mcp_eval.ask(app, placed[q.id], [], "primary", chat, names)
+            )
+        return outcomes
+
+    outcomes = anyio.run(go)
+    payload = {
+        "model": "m",
+        "split": "test",
+        "outcomes": [mcp_eval.asdict(o) for o in outcomes],
+    }
+    mcp_eval.write_results(tmp_path, payload, mcp_eval.report(outcomes))
+    return outcomes
+
+
+def test_a_kept_run_rescores_to_the_same_result(tmp_path, capsys):
+    q = next(q for q in mcp_eval.build_questions("test") if q.kind == "value")
+    outcomes = _kept_run(tmp_path, wrong=q.id)
+    assert [o.question for o in outcomes if not o.passed] == [q.id]
+    kept = json.loads((tmp_path / "results.json").read_text("utf-8"))
+    first = next(o for o in kept["outcomes"] if o["kind"] == "value")
+    call = first["exchange"]["calls"][0]
+    assert call["name"] == "get_lines" and call["ok"] and call["structured"]
+    assert call["text"] and call["arguments"]["page"] == q.page
+    assert "--rescore" in (tmp_path / "report.md").read_text("utf-8")
+
+    again, changed = mcp_eval.rescore(tmp_path)
+    assert changed == []
+    assert [(o.passed, o.score) for o in again] == [
+        (o.passed, o.score) for o in outcomes
+    ]
+    out = tmp_path / "again"
+    assert mcp_eval.main(["--rescore", str(tmp_path), "--out", str(out)]) == 0
+    assert f"all {len(outcomes)} questions scored as kept" in capsys.readouterr().out
+    assert (out / "results.json").exists() and (out / "report.md").exists()
+
+
+def test_a_rescore_names_each_question_now_judged_otherwise(tmp_path, capsys):
+    _kept_run(tmp_path)
+    kept = json.loads((tmp_path / "results.json").read_text("utf-8"))
+    changed = next(o for o in kept["outcomes"] if o["kind"] == "value")
+    changed["answer"] = changed["answer"].replace("(document:", "(see document:x ")
+    (tmp_path / "results.json").write_text(json.dumps(kept), encoding="utf-8")
+    _, ids = mcp_eval.rescore(tmp_path)
+    assert ids == [changed["question"]]
+    out = tmp_path / "again"
+    assert mcp_eval.main(["--rescore", str(tmp_path), "--out", str(out)]) == 1
+    assert changed["question"] in capsys.readouterr().out
+
+
+def test_a_run_that_kept_no_exchanges_is_not_rescored(tmp_path, capsys):
+    o = mcp_eval.Outcome("q", "absent", "m")
+    payload = {"model": "m", "outcomes": [{**mcp_eval.asdict(o), "exchange": None}]}
+    (tmp_path / "results.json").write_text(json.dumps(payload), encoding="utf-8")
+    assert mcp_eval.main(["--rescore", str(tmp_path)]) == 2
+    assert "kept no exchanges" in capsys.readouterr().err

@@ -265,3 +265,53 @@ def test_a_missing_dataset_folder_stops_the_run_naming_it():
     names = sorted(finance_mcp_eval.folder_names().values())
     with pytest.raises(finance_mcp_eval.MissingFolders, match=names[-1]):
         anyio.run(finance_mcp_eval.folder_ids, Folders(names[:-1]))
+
+
+# -------------------------------------------------------------------
+# A kept run, judged again with no model
+# -------------------------------------------------------------------
+def _kept(tmp_path):
+    result = found()
+    first = result["sum"]["cite"].split()[0]
+    cites = " ".join(f"({c})" for c in result["sum"]["cite"].split())
+    call = [("find_invoice_values", {"folder_id": FOLDER, "amount": "total"})]
+    q = sum_question()
+    right, _ = exchange(
+        Script(call, f"They add up to {result['sum']['sum']} {cites}."), q
+    )
+    short, _ = exchange(
+        Script(call, f"They add up to {result['sum']['sum']} ({first})."), q
+    )
+    right["id"], short["id"] = "a", "b"
+    results = [right, short]
+    mcp_eval.write_results(
+        tmp_path, {"model": "m", "outcomes": results},
+        finance_mcp_eval.report(results), finance_mcp_eval.PACK,
+    )  # fmt: skip
+    return results, {"a": q, "b": q}
+
+
+def test_a_kept_finance_run_judges_the_same_again(tmp_path):
+    results, questions = _kept(tmp_path)
+    assert [r["passed"] for r in results] == [True, False]
+    calls = results[0]["exchange"]["calls"]
+    assert [c["name"] for c in calls] == ["find_invoice_values"]
+    assert calls[0]["structured"]["result"]["sum"]
+    assert "--pack finance --rescore" in (tmp_path / "report.md").read_text("utf-8")
+
+    again, changed = finance_mcp_eval.rescore(tmp_path, questions)
+    assert changed == []
+    assert [(r["passed"], r["why"]) for r in again] == [
+        (r["passed"], r["why"]) for r in results
+    ]
+
+
+def test_a_kept_finance_answer_judged_otherwise_is_named(tmp_path):
+    import json
+
+    _, questions = _kept(tmp_path)
+    kept = json.loads((tmp_path / "results.json").read_text("utf-8"))
+    kept["outcomes"][0]["answer"] = "They add up to 1.00."
+    (tmp_path / "results.json").write_text(json.dumps(kept), encoding="utf-8")
+    again, changed = finance_mcp_eval.rescore(tmp_path, questions)
+    assert changed == ["a"] and not again[0]["passed"]

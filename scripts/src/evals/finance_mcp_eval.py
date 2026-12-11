@@ -30,13 +30,14 @@ on. The kinds an MCP client can be asked:
 
 The chat eval's advice and injection questions are left out: the refusal
 is the app's own filter and prompt, which an MCP client doesn't have.
-Output: a table by kind with Wilson intervals, and results.json in
-scripts/evals/results/<date>-mcp-finance/ (not committed). Not run yet: it
-needs a live model and a loaded database. See docs/finance.md.
+Output: a table by kind with Wilson intervals, and results.json and
+report.md in scripts/evals/results/<date>-mcp-finance/ (or --out).
+results.json keeps each exchange whole, as the medical MCP eval's does, so
+`python -m evals.mcp_eval --pack finance --rescore DIR` scores a kept run
+again with no model. See docs/finance.md.
 """
 
 import argparse
-import json
 import os
 import sys
 from dataclasses import asdict, replace
@@ -52,6 +53,7 @@ from evals.stats import wilson
 from tools.answers import citations_in, without_citations
 
 KINDS = ("value", "sum", "count", "absent", "other_folder")
+PACK = "finance"
 
 SYSTEM = (
     "You answer questions about folders of invoices and receipts, using only "
@@ -154,7 +156,35 @@ async def ask(
         "seconds": done.seconds,
         "error": done.error,
         **judge(question, done),
+        "exchange": {"calls": done.calls, "names": dict(names)},
     }
+
+
+def rescore(
+    directory: Path, questions: dict[str, Question] | None = None
+) -> tuple[list[dict], list[str]]:
+    """
+    A kept run judged again with no model (`questions` by id, the eval's own
+    by default): its results, and the ids of the questions now judged
+    otherwise than when it ran.
+    """
+    data = mcp_eval.load_kept(directory)
+    questions = questions or {q.id: q for q in build_questions()}
+    results, changed = [], []
+    for kept in data["outcomes"]:
+        ex = kept["exchange"]
+        done = mcp_eval.Exchange(
+            answer=kept["answer"],
+            session=mcp_eval.session_of(ex["calls"], ex["names"]),
+            error=kept["error"],
+        )
+        verdict = judge(questions[kept["id"]], done)
+        before = {k: kept.get(k) for k in verdict}
+        if verdict != before:
+            changed.append(kept["id"])
+        rest = {k: v for k, v in kept.items() if k not in ("passed", "why", "score")}
+        results.append({**rest, **verdict})
+    return results, changed
 
 
 class MissingFolders(RuntimeError):
@@ -250,10 +280,16 @@ def main(argv=None, environ=os.environ) -> int:
         "--model-role", choices=["primary", "fallback"], default="primary"
     )
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument(
+        "--rescore", type=Path, metavar="DIR",
+        help="judge a kept run (its results.json) again, with no model",
+    )  # fmt: skip
     names = parser.add_mutually_exclusive_group()
     names.add_argument("--label", help="the run's name (default: date-mcp-finance)")
     names.add_argument("--resume", metavar="NAME", help="carry on the named run")
     args = parser.parse_args(argv)
+    if args.rescore is not None:
+        return _rescore_main(args.rescore, args.out)
     questions = build_questions()
     if not args.live:
         print(
@@ -306,11 +342,24 @@ def main(argv=None, environ=os.environ) -> int:
         print(f"STOPPED: {stop}. Carry on with --resume {label}", file=sys.stderr)
         return 3
     results = [run_progress.load(q.id) for q in questions]
-    print(report(results))
+    table = report(results)
+    print(table)
     out = args.out or mcp_eval.RESULTS_DIR / label
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(
-        json.dumps({"model": model, "outcomes": results}, indent=2), encoding="utf-8"
-    )
+    mcp_eval.write_results(out, {"model": model, "outcomes": results}, table, PACK)
+    print(f"wrote {out / 'results.json'} and {out / 'report.md'}")
     run_progress.finish()
     return 0
+
+
+def _rescore_main(directory: Path, out: Path | None) -> int:
+    try:
+        results, changed = rescore(directory)
+    except (OSError, ValueError) as e:
+        print(f"FAIL: {e}", file=sys.stderr)
+        return 2
+    table = report(results)
+    print(table)
+    kept = mcp_eval.load_kept(directory)
+    out = out or mcp_eval.RESULTS_DIR / f"{directory.name}-rescore"
+    mcp_eval.write_results(out, {**kept, "outcomes": results}, table, PACK)
+    return mcp_eval._said(changed, len(results))
