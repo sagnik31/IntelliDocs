@@ -92,7 +92,7 @@ NOUN_ALLOWED: dict[tuple[str, int], str] = {
     ("tools/record.py", 87): _MODEL + " (a tool's description)",
     ("tools/record.py", 90): _MODEL + " (a tool's description)",
     ("tools/record.py", 114): _MODEL + " (a tool result's field)",
-    ("tools/record.py", 250): _MODEL + " (a tool's description)",
+    ("tools/record.py", 294): _MODEL + " (a tool's description)",
     ("observability/redact.py", 39): _MASK,
     ("observability/redact.py", 73): _MASK,
 }

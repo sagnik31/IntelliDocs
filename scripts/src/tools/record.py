@@ -193,8 +193,8 @@ LIST_ITEMS = Tool(
 # get_item's argument names example ids. The shared text (the MCP
 # server's, over every pack's documents) names each pack's; a pack's chat
 # and a repair of its record give the pack's own (item_example), so a model
-# reading an invoice is not shown medical ids to ask for. A live finance
-# repair asked for med-1 and obs-3 on invoices 11 times.
+# reading one pack's record is not shown another pack's ids to ask for. A
+# live repair asked for the other pack's ids 11 times.
 ITEM_EXAMPLES = "obs-3, med-1 or line-2"
 # The most item ids a not-found error lists.
 MAX_IDS_LISTED = 60
