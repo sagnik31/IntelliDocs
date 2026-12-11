@@ -77,7 +77,7 @@ SRC_DIR = Path(__file__).resolve().parents[1]
 # Most model turns one question may take: find the folder, list the
 # documents, read one or two, answer.
 MAX_TURNS = 8
-MAX_TOKENS = 512
+MAX_TOKENS = 1024
 # How like the key's line the app's must be to be the same line, read by
 # another model: one letter misread in a name still is, the next row isn't.
 SAME_LINE = 0.85

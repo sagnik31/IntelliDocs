@@ -48,7 +48,7 @@ from tools.answers import Session
 
 MAX_TOOL_CALLS = 6
 MAX_TURNS = 8
-MAX_TOKENS = 512
+MAX_TOKENS = 1024
 DEADLINE_S = 240
 HISTORY_PAIRS = 3
 RETRIES = 1

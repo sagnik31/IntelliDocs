@@ -289,6 +289,22 @@ def test_an_answer_citing_lines_it_never_read_fails():
     assert not outcome.score.grounded and not outcome.passed
 
 
+def test_an_mcp_answer_may_take_as_many_tokens_as_the_chats():
+    from chat import engine
+
+    seen = []
+
+    class Once(Script):
+        def __call__(self, messages, *, tools, max_tokens, model_role):
+            seen.append(max_tokens)
+            return super().__call__(
+                messages, tools=tools, max_tokens=max_tokens, model_role=model_role
+            )
+
+    exchange(Once([], "The records hold no answer."), ABSENT)
+    assert seen == [mcp_eval.MAX_TOKENS] == [engine.MAX_TOKENS] == [1024]
+
+
 def test_a_model_that_never_answers_runs_out_of_turns():
     class Loop:
         def __call__(self, messages, **_):

@@ -297,6 +297,14 @@ def test_an_answer_that_hits_the_token_cap_times_out(model_client):
     assert engine.answer(scope(), "q").failure == "answer_too_long"
 
 
+def test_an_answer_may_take_1024_tokens(model_client):
+    # 512 was too few for a sum over twelve invoices cited line by line.
+    model_client.replies[PRIMARY] = [("long", "length")]
+    engine.answer(scope(), "q")
+    assert engine.MAX_TOKENS == 1024
+    assert model_client.calls[0]["options"]["num_predict"] == 1024
+
+
 def test_past_the_deadline_it_times_out(model_client):
     model_client.replies[PRIMARY] = [ToolReply(("list_documents", {}))]
     ticks = iter([0, 0, engine.DEADLINE_S + 1, engine.DEADLINE_S + 1])
