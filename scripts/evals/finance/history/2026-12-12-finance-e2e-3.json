@@ -1,0 +1,157 @@
+{
+  "history_version": 1,
+  "pack": "finance",
+  "label": "finance-e2e-3",
+  "generated_at": "2026-12-12T00:52:08+0530",
+  "mode": "live",
+  "stage": "e2e",
+  "dataset": "intellidocs synthetic invoices v1",
+  "code": {
+    "commit": "e38b48b56794ff09bd08fe1d0666602c9aa94eef",
+    "dirty": false
+  },
+  "prompts": {
+    "chat_system": "fe5982782045c158c269b19e822390cc27df863910c4a9a5f98fad1d98c8ac2e",
+    "classify_document": "b55be6a359073bb11808b8701ac98b84ff727231437b8f12c672ab8892dc9943",
+    "classify_invoice": "27bdce0d365111a79f13b2fe24b47b8e709cc306d7622158f43b90bf813143d9",
+    "extract_page": "f736c8f51d43204a4bca4281d1fff87208c27d1cef05aae7359a3ffe90ed50d7",
+    "mcp_eval.system": "d4063946226a0c7a56f76251208e5f700d7b84e2ec95263686851b5a334ef615",
+    "mcp_server.instructions": "1ad3c57fbb1507ac6eeb0cfa2642ae21991ec628a643fe839e8253e8b4b5bd2a",
+    "parse_invoice": "666799ddb6a2b21b57473925c8203f8982e982290a68fe4f3f0c9a540e6d88da",
+    "parse_lab_report": "93970b166dac8032f3bcaedea32dafeaa7a78a9bb911aedce5f6313d710bf36e",
+    "parse_prescription": "3287659e2e24efeaa3fb12d8ef5dec39cd0623690594bcc6a01153ac1a855b39",
+    "repair_invoice": "8a8629d0dfc8c05fe1a67aa08db8d24a82e1c03fda0cdfed0bae3669202207e2",
+    "repair_parse": "7a5e709a5597b550eb0001b34e79fd59c2a27ae263281128c29799bce57bd161",
+    "summary_folder_overview": "99251f92a8fab528b4bb4a6be5dced0a20bddd13cba4f26f970ba91a0baeade5",
+    "summary_overview": "b75c48b8216ef4b6cc49840df6500a89b7c177994e70804f55146284dbdc003f",
+    "tool_repair.final_note": "b6aa1ec360c97ed519ba0bd8b777acb08a234a534e0d841dae03e3df14b7bc4f",
+    "tool_repair.reading_note": "bb4793d72d565076eb4f37242f42f0c77116a5fd3aefbd6ff9f8d2e6f4223ce7",
+    "toolprobe.system": "d04838488c72a44b409135ae5149ec9989c3e9128a7b3ea06bb86ca370661a2c"
+  },
+  "digests": {
+    "gemma4:e2b": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+    "qwen3.5:4b": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"
+  },
+  "generation_options": {
+    "temperature": 0,
+    "presence_penalty": 0,
+    "seed": 0
+  },
+  "report": "reports/2026-12-12-finance-e2e-3",
+  "calls": {
+    "qwen3.5:4b": {
+      "live": 16,
+      "reused": 73
+    },
+    "gemma4:e2b": {
+      "live": 11,
+      "reused": 73
+    }
+  },
+  "documents": {
+    "qwen3.5:4b": [
+      "i01",
+      "i02",
+      "i03",
+      "i04",
+      "i05",
+      "i06",
+      "i07",
+      "i08",
+      "i09",
+      "i10",
+      "i11",
+      "i12",
+      "i13",
+      "i14"
+    ],
+    "gemma4:e2b": [
+      "i01",
+      "i02",
+      "i03",
+      "i04",
+      "i05",
+      "i06",
+      "i07",
+      "i08",
+      "i09",
+      "i10",
+      "i11",
+      "i12",
+      "i13",
+      "i14"
+    ]
+  },
+  "models": {
+    "qwen3.5:4b": {
+      "summary": {
+        "documents": 14,
+        "classification": {
+          "hits": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "fields": {
+          "hits": 469,
+          "total": 471,
+          "rate": 0.9957537154989384
+        },
+        "fields_extra": 1,
+        "routing": {
+          "hits": 11,
+          "total": 14,
+          "rate": 0.7857142857142857
+        },
+        "expected_signals_raised": {
+          "hits": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "clean_flagged": 3
+      },
+      "transcription": {
+        "documents": 14,
+        "cer": 0.00010175010175010175,
+        "values": {
+          "hits": 470,
+          "total": 471
+        }
+      }
+    },
+    "gemma4:e2b": {
+      "summary": {
+        "documents": 14,
+        "classification": {
+          "hits": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "fields": {
+          "hits": 466,
+          "total": 471,
+          "rate": 0.9893842887473461
+        },
+        "fields_extra": 3,
+        "routing": {
+          "hits": 13,
+          "total": 14,
+          "rate": 0.9285714285714286
+        },
+        "expected_signals_raised": {
+          "hits": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "clean_flagged": 1
+      },
+      "transcription": {
+        "documents": 14,
+        "cer": 0.002035002035002035,
+        "values": {
+          "hits": 469,
+          "total": 471
+        }
+      }
+    }
+  }
+}

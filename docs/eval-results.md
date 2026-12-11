@@ -29,6 +29,31 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
+A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Each of its runs is incremental: a request byte-identical to one already recorded reuses that reply, and only the requests the fixes changed went to a model. Each section gives the count of live and reused calls. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12).
+
+## Finance end to end, second run (2026-12-12)
+
+`python -m evals.run --pack finance --live` ran the 14 synthetic invoices and receipts again with each model as the primary, after the finance checks gained three that send an invoice to repair: a vendor or buyer name that isn't one, a state that isn't one, and a tax read without its rate ([report](../scripts/evals/finance/reports/2026-12-12-finance-e2e-3/report.md)). It took about 1 h. It was incremental: 16 calls were live and 73 reused for `qwen3.5:4b` as the primary, and 11 live and 73 reused for `gemma4:e2b`. A replay reproduces the report exactly. Intervals are 95% Wilson.
+
+| Measure | `qwen3.5:4b` primary | `gemma4:e2b` primary |
+|---|---|---|
+| Classified correctly | 14/14 | 14/14 |
+| Routed where expected | 11/14 (78.6%, 52.4%-92.4%) | 13/14 (92.9%, 68.5%-98.7%) |
+| Expected signals raised | 8/8 | 8/8 |
+| Clean documents sent to review | 3 | 1 |
+| Printed values read as the key prints them | 469/471 (99.6%, 98.5%-99.9%) | 466/471 (98.9%, 97.5%-99.5%) |
+| Passed with a value wrong or missing | 0/14 (0%-21.5%) | 1/14 (7.1%, 1.3%-31.5%) |
+
+The first run's figures were 461/471 and 464/471 values, 13/14 and 14/14 routed, and 4 and 3 invoices passed with a value wrong or missing. That last count leaves out the currency prefix "Rs." read as an extra value: the keys hold amounts without it, by convention.
+
+**What changed.** No invoice read with `qwen3.5:4b` as the primary now passes with a wrong value. In the first run four did: i02's vendor name, i03's buyer details, i05's IGST rate, and i06's tax rates and vendor name. Now i03 and i06 are read in full. i05's IGST rate is still not read, and the new check sends it to review. i02's vendor name failed the name check, and the repair passed the invoice to the fallback model. That model read every value but added a vendor state that isn't one, and the state check sent it to review. i04 is the first run's GSTIN misread again, with the same recorded reply, and it is rightly sent to review.
+
+**Failures by cause.**
+- **Model misread, caught by a check, 4:** `qwen3.5:4b` on i02, i04 and i05, and `gemma4:e2b` on i06. Each went to review.
+- **Model misread, not caught, 1:** `gemma4:e2b` on i05, which reads line 3's description differently. No check compares a description with anything else, and this reply was reused from the first run.
+
+Every planted fault was still raised, by both models. This is one run of 14 synthetic documents per model, so a difference of one or two invoices between the runs is within the intervals.
+
 ## MCP client, patients (2026-12-11)
 
 `python -m evals.mcp_eval --live` with `qwen3.5:4b` asked 30 questions about the synthetic patients through the MCP server, against the development database with the 25 medical documents processed by offline replies. It took 69 minutes (median 110 s a question). Intervals are 95% Wilson.

@@ -67,44 +67,44 @@
   {
    "model": "gemma4:e2b",
    "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
-   "request": "71ad6079c65f27056b33541981664ec2b37c57e9855fdb6688a391b7ee926e63",
+   "request": "dc86e579cd69a59648d22e78f3dc7de1e8f717c53305642396a27e31a0ebf50c",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "d00a53c830bc85504182a8e6685778bc643a4bf3efa88fa35a21392f292c5a2d",
+   "input": "ed0f7e86be392af41d9b716c40ad169e64a95933920d0f95ed4e5a7e33448fb8",
    "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
    "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"Green Leaf Grocers\"\n      },\n      \"text\": \"Green Leaf Grocers\"\n    },\n    \"gstin\": null,\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n      },\n      \"text\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n      },\n      \"text\": \"Bengaluru\"\n    }\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 4,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"Bill No: GL-88213\"\n      },\n      \"text\": \"GL-88213\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 5,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"Date: 02 May 2026\"\n      },\n      \"text\": \"02 May 2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n      },\n      \"text\": \"Bengaluru\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 9,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"1 | Basmati rice 5 kg | 1 | 545.00 | 545.00\"\n      },\n      \"description\": \"Basmati rice 5 kg\",\n      \"hsn_sac\": null,\n      \"quantity\": \"1\",\n      \"unit_price\": \"545.00\",\n      \"tax_rate\": null,\n      \"amount\": \"545.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 10,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"2 | Toor dal 1 kg | 2 | 168.00 | 336.00\"\n      },\n      \"description\": \"Toor dal 1 kg\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"168.00\",\n      \"tax_rate\": null,\n      \"amount\": \"336.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 11,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"3 | Sunflower oil 1 L | 3 | 142.00 | 426.00\"\n      },\n      \"description\": \"Sunflower oil 1 L\",\n      \"hsn_sac\": null,\n      \"quantity\": \"3\",\n      \"unit_price\": \"142.00\",\n      \"tax_rate\": null,\n      \"amount\": \"426.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 12,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"4 | Tea powder 500 g | 1 | 265.00 | 265.00\"\n      },\n      \"description\": \"Tea powder 500 g\",\n      \"hsn_sac\": null,\n      \"quantity\": \"1\",\n      \"unit_price\": \"265.00\",\n      \"tax_rate\": null,\n      \"amount\": \"265.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 15,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"Sub Total 1,572.00\"\n      },\n      \"text\": \"Sub Total 1,572.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 16,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"Grand Total Rs. 1,572.00\"\n      },\n      \"text\": \"Grand Total Rs. 1,572.00\"\n    }\n  }\n}",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3453,
+    "prompt_eval_count": 3500,
     "eval_count": 1386,
-    "total_duration": 58039731100,
-    "load_duration": 14052300,
-    "prompt_eval_duration": 8633854000,
-    "eval_duration": 49337998000
+    "total_duration": 59639952700,
+    "load_duration": 28193400,
+    "prompt_eval_duration": 11305173000,
+    "eval_duration": 47935340000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 58.042
+   "seconds": 59.781
   },
   {
    "model": "gemma4:e2b",
    "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
-   "request": "71ad6079c65f27056b33541981664ec2b37c57e9855fdb6688a391b7ee926e63",
+   "request": "dc86e579cd69a59648d22e78f3dc7de1e8f717c53305642396a27e31a0ebf50c",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "d00a53c830bc85504182a8e6685778bc643a4bf3efa88fa35a21392f292c5a2d",
+   "input": "ed0f7e86be392af41d9b716c40ad169e64a95933920d0f95ed4e5a7e33448fb8",
    "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
    "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"Green Leaf Grocers\"\n      },\n      \"text\": \"Green Leaf Grocers\"\n    },\n    \"gstin\": null,\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n      },\n      \"text\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n      },\n      \"text\": \"Bengaluru\"\n    }\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 4,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"Bill No: GL-88213\"\n      },\n      \"text\": \"GL-88213\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 5,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"Date: 02 May 2026\"\n      },\n      \"text\": \"02 May 2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"3 Market Lane, Jayanagar, Bengaluru 560041\"\n      },\n      \"text\": \"Bengaluru\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 9,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"1 | Basmati rice 5 kg | 1 | 545.00 | 545.00\"\n      },\n      \"description\": \"Basmati rice 5 kg\",\n      \"hsn_sac\": null,\n      \"quantity\": \"1\",\n      \"unit_price\": \"545.00\",\n      \"tax_rate\": null,\n      \"amount\": \"545.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 10,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"2 | Toor dal 1 kg | 2 | 168.00 | 336.00\"\n      },\n      \"description\": \"Toor dal 1 kg\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"168.00\",\n      \"tax_rate\": null,\n      \"amount\": \"336.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 11,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"3 | Sunflower oil 1 L | 3 | 142.00 | 426.00\"\n      },\n      \"description\": \"Sunflower oil 1 L\",\n      \"hsn_sac\": null,\n      \"quantity\": \"3\",\n      \"unit_price\": \"142.00\",\n      \"tax_rate\": null,\n      \"amount\": \"426.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 12,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"4 | Tea powder 500 g | 1 | 265.00 | 265.00\"\n      },\n      \"description\": \"Tea powder 500 g\",\n      \"hsn_sac\": null,\n      \"quantity\": \"1\",\n      \"unit_price\": \"265.00\",\n      \"tax_rate\": null,\n      \"amount\": \"265.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 15,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"Sub Total 1,572.00\"\n      },\n      \"text\": \"Sub Total 1,572.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 16,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"Grand Total Rs. 1,572.00\"\n      },\n      \"text\": \"Grand Total Rs. 1,572.00\"\n    }\n  }\n}",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3453,
+    "prompt_eval_count": 3500,
     "eval_count": 1386,
-    "total_duration": 48617942600,
-    "load_duration": 13216500,
-    "prompt_eval_duration": 164446000,
-    "eval_duration": 48414612000
+    "total_duration": 48677428500,
+    "load_duration": 19676800,
+    "prompt_eval_duration": 167433000,
+    "eval_duration": 48453824000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 48.62
+   "seconds": 48.679
   },
   {
    "model": "qwen3.5:4b",
