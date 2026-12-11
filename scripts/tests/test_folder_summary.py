@@ -262,6 +262,51 @@ def test_an_overview_of_the_facts_passes():
     assert check(text, facts_text(facts)).ok
 
 
+# Overviews the two models wrote in a live run: every number right and beside
+# what it is, rejected only for "summary" or "contains".
+LIVE_OVERVIEWS = {
+    "sharma": [
+        "This summary covers 12 invoices dated from 2026-04-14 to 2026-10-02."
+        " The total of all invoice totals is 183210.29 across 12 invoices. The"
+        " vendors with the largest totals are Deccan Steel Traders with 78028.94"
+        " across 2 invoices, Lotus Print House with 59643.00 across 3 invoices,"
+        " and Kaveri Office Supplies Pvt. Ltd. with 19926.75 across 3 invoices."
+        " There are 8 invoices awaiting review and 0 possible duplicates flagged.",
+        "This folder contains 12 invoices dated from 2026-04-14 to 2026-10-02"
+        " with a total of 183210.29. The largest totals are from Deccan Steel"
+        " Traders at 78028.94 and Lotus Print House at 59643.00. Tax amounts"
+        " include 2284.65 for CGST, 2209.50 for SGST, and 21009.78 for IGST."
+        " There are 8 invoices awaiting review and 0 possible duplicates flagged.",
+    ],
+    "home": [
+        "This summary covers 2 invoices dated from 2026-05-02 to 2026-07-21. The"
+        " total of all invoice totals is 2748.00 across 2 invoices. The vendors"
+        " with the largest totals are Green Leaf Grocers with 1572.00 and"
+        " Annapurna Caterers with 1176.00. There are 0 invoices flagged for"
+        " review and 0 possible duplicates flagged.",
+        "This folder contains 2 invoices dated from 2026-05-02 to 2026-07-21 with"
+        " a total of 2748.00. The largest totals are from Vendor Green Leaf"
+        " Grocers at 1572.00 and Vendor Annapurna Caterers at 1176.00.",
+    ],
+}
+
+
+@pytest.mark.parametrize(
+    "folder, n", [(f, n) for f, texts in LIVE_OVERVIEWS.items() for n in range(2)]
+)
+def test_a_live_overview_saying_summary_or_contains_passes(folder, n):
+    from evals.finance_overview import folder_facts  # the eval's own facts
+
+    lines = facts_text(folder_facts(folder))
+    assert check(LIVE_OVERVIEWS[folder][n], lines).ok
+
+
+def test_a_wrong_amount_in_a_summary_sentence_still_fails():
+    lines = facts_text(sharma())
+    text = "This summary covers 12 invoices with a total of 99999.99."
+    assert check(text, lines).numbers == ("99999.99",)
+
+
 def test_digit_grouping_and_trailing_zeros_are_the_same_amount():
     facts = sharma()
     top = facts.by_vendor[0]

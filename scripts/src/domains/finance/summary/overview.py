@@ -58,6 +58,7 @@ OVERVIEW_WORDS = frozenset(
     which who whose one two three four five six seven eight nine ten eleven twelve
     rs inr rupees
     held holds hold include includes included including list lists listed
+    contain contains contained containing summary summaries summarises summarizes
     shown show shows printed recorded read
     awaiting await awaits review reviewed flagged possible duplicate duplicates
     not none no
