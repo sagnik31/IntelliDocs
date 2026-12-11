@@ -147,8 +147,10 @@ def asserts(
     """
     Whether the answer asserts the key's value at a citation locating it:
     the claim the citation closes (from the previous citation or sentence
-    end), or else the one it opens, gives that value first. A value merely
-    mentioned beside another ("11.2, not 10.4") is not asserted.
+    end), or else the one it opens, gives that value first. A citation in a
+    sentence of its own ("Citation: document:…") closes all the text since the
+    previous citation. A value merely mentioned beside another ("11.2, not
+    10.4") is not asserted.
     """
     found = list(CITATION.finditer(answer))
     want = values_in_order(expected.value)
@@ -161,6 +163,7 @@ def asserts(
         ends = list(_CLAIM_END.finditer(before))
         claims = (before[ends[-1].end() :] if ends else before,
                   _CLAIM_END.split(after, maxsplit=1)[0])  # fmt: skip
+        said = None
         for claim in claims:
             if not want:  # a value in words ("Nil", "Positive")
                 if whole_word(expected.value, claim):
@@ -171,6 +174,12 @@ def asserts(
                 if said == want[0]:
                     return True
                 break  # the claim gives another value first
+        if want and said is None:
+            # The citation stands in a sentence of its own ("…was 5 mg.
+            # Citation: document:…"): the claim is all it closes, from the
+            # previous citation on, and must give the value first.
+            if _first_value(before, expected.test, given) == want[0]:
+                return True
     return False
 
 

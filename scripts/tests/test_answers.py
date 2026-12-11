@@ -2,7 +2,7 @@
 
 import pytest
 
-from evals.answer_score import Expected, score
+from evals.answer_score import Expected, asserts, score
 from tools.answers import Cite, Session, _evidence, citations_in, unknown_numbers
 
 DOC = "11111111-1111-1111-1111-111111111111"
@@ -100,6 +100,83 @@ def test_the_value_must_be_the_one_asserted_at_its_citation(answer, passes):
         assert got.correct and not got.passed("value")
         return
     assert got.correct is passes
+
+
+# Answers from a live MCP run: the right value, and a citation that locates
+# it standing in a sentence of its own.
+LONE_CITATIONS = [
+    ("What strength of Amlong was prescribed to Rohan Kulkarni in"
+     " d07_prescription.png?", "5 mg", "d07_prescription.png", 1, 19,
+     "Based on the prescription document d07_prescription.png, the strength of"
+     " Amlong prescribed to Rohan Kulkarni was **5 mg** (Tab. Amlong 5 mg).\n\n"
+     "Citation: {c}"),
+    ("What strength of Thyronorm was prescribed to Fatima Shaikh in"
+     " d10_prescription.png?", "50 mcg", "d10_prescription.png", 1, 17,
+     "Based on the search results, the Thyronorm prescribed to Fatima Shaikh in"
+     " d10_prescription.png has a strength of **50 mcg**.\n\nThe citation is: {c}"),
+    ("What strength of Thyronorm was prescribed to Fatima Shaikh in"
+     " d12_prescription.png?", "50 mcg", "d12_prescription.png", 1, 17,
+     "The Thyronorm prescribed to Fatima Shaikh in d12_prescription.png has a"
+     " strength of **50 mcg** (micrograms).\n\nCitation: {c}"),
+    ("What was Arjun Menon's Total Cholesterol result in d13_lab_report.pdf?",
+     "236", "d13_lab_report.pdf", 1, 14,
+     "Arjun Menon's Total Cholesterol result in d13_lab_report.pdf was 236"
+     " mg/dL.\n\nCitation: {c}"),
+    ("What strength of Rosuvas was prescribed to Arjun Menon in"
+     " d14_prescription.png?", "10 mg", "d14_prescription.png", 1, 18,
+     "Based on the prescription document d14_prescription.png, the strength of"
+     " Rosuvus (Rosuvas) prescribed to Arjun Menon was **10 mg**.\n\nThe"
+     " prescription details are:\n- Medicine: Rosuvus\n- Strength: 10 mg\n-"
+     " Dose: 1 tab\n- Frequency: 0-0-1 (at bedtime)\n- Duration: 3 months\n\n"
+     "Citation: {c}"),
+    ("What strength of Rosuvas was prescribed to Arjun Menon in"
+     " d15_prescription.png?", "10 mg", "d15_prescription.png", 1, 14,
+     "Based on the search results, the prescription for Rosuvas in"
+     " d15_prescription.png shows:\n\n**Rosuvas 10 mg** - 1 tab\n\nThe citation"
+     " is: {c}"),
+    ("What was Arjun Mehta's Platelets result in d16_lab_report.pdf?", "2.65",
+     "d16_lab_report.pdf", 1, 15,
+     "Arjun Mehta's Platelets result in d16_lab_report.pdf was 2.65 lakh/cumm"
+     " (normal range: 1.50 - 4.10).\n\nCitation: {c}"),
+    ("What was Arjun Menon's Haemoglobin result in d25_lab_report.pdf?", "13.8",
+     "d25_lab_report.pdf", 1, 14,
+     "Based on the search results, Arjun Menon's Haemoglobin result in"
+     " d25_lab_report.pdf was **13.8 g/dL** (within the normal range of 13.0 -"
+     " 17.0 g/dL).\n\nThe citation is: {c}"),
+    ("What was Arjun Menon's Pus Cells result in d25_lab_report.pdf?", "1-2",
+     "d25_lab_report.pdf", 3, 12,
+     "The Pus Cells result in d25_lab_report.pdf for Arjun Menon was **1-2**"
+     " (per high power field, hpf).\n\nCitation: {c}"),
+]  # fmt: skip
+
+
+def _named(file: str) -> Session:
+    s = Session()
+    s.names[DOC] = file
+    return s
+
+
+@pytest.mark.parametrize("question, value, file, page, line, answer", LONE_CITATIONS)
+def test_a_value_cited_in_a_sentence_of_its_own_is_asserted(
+    question, value, file, page, line, answer
+):
+    text = answer.format(c=f"document:{DOC}#p{page}:{line}")
+    expected = Expected(value, file, page, (line, line))
+    assert asserts(text, _named(file), expected, question)
+
+
+@pytest.mark.parametrize(
+    "answer, value",
+    [
+        ("Haemoglobin was **11.2 g/dL**.\n\nCitation: {c}", "10.4"),
+        ("Haemoglobin was 13.0 g/dL, not 10.4.\n\nThe citation is: {c}", "10.4"),
+        ("Haemoglobin was 10.4 g/dL before and 11.2 now.\n\nCitation: {c}", "11.2"),
+    ],
+)
+def test_a_lone_citation_still_needs_the_value_given_first(answer, value):
+    text = answer.format(c=f"document:{DOC}#p1:4")
+    expected = Expected(value, "cbc.pdf", 1, (4, 4))
+    assert not asserts(text, _named("cbc.pdf"), expected, "q")
 
 
 # -------------------------------------------------------------------
