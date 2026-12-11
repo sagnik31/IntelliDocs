@@ -369,3 +369,21 @@ def test_a_chip_names_the_part_a_review_names_and_its_review():
     cite = f"document:{A}#p{vendor.page}:{vendor.first_line}"
     (chip,) = invoice_chat.chips(f"From ({cite}).", scope)
     assert chip["item_id"] == "vendor" and chip["review"] == "unread"
+
+
+def test_the_values_tool_says_which_amounts_an_invoice_holds():
+    # A live answer to "How much TDS was deducted?" gave the GST heads
+    # instead: nothing told the model TDS is no amount the tools read.
+    from typing import get_args
+
+    spec = next(
+        s["function"] for s in invoice_chat.specs()
+        if s["function"]["name"] == invoice_chat.FIND_INVOICE_VALUES
+    )  # fmt: skip
+    text = spec["description"]
+    amounts = get_args(
+        invoice_chat.FindInvoiceValuesInput.model_fields["amount"].annotation
+    )
+    for amount in amounts:
+        assert amount.lower() in text.lower(), amount
+    assert "TDS" in text and "abstention" in text

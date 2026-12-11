@@ -267,7 +267,11 @@ DESCRIPTIONS = {
         "One amount (the total, the subtotal or a tax) of every invoice in the "
         "folder, optionally only a vendor's or a date range's, each cited to "
         "the line it is printed on, with their sum and count worked out by "
-        "code. The sum is cited to every line it was worked out from."
+        "code. The sum is cited to every line it was worked out from. These "
+        "are the only amounts the invoices hold: the total, the subtotal and "
+        "the taxes CGST, SGST, IGST and cess. Asked for any other amount, such "
+        "as TDS deducted, a discount or a balance due, reply with the "
+        "abstention, never with another amount in its place."
     ),
     SPEND_OVER_TIME: (
         "One amount (the total by default) of the folder's invoices, optionally "
