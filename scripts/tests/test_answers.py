@@ -283,6 +283,33 @@ def test_a_wrong_value_beside_a_returned_file_name_still_fails():
     assert unknown_numbers("q", answer, s) == ["14.1"]
 
 
+# The finance chat's live answers named the open invoice by its id, outside
+# the citation; the value and line were right each time.
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "The subtotal for invoice {id} was 13.2 (document:{id}#p1:4).",
+        "The subtotal for the invoice the question is asked on ({id}) is 13.2"
+        " (document:{id}#p1:4).",
+        "The subtotal for invoice {upper} is 13.2 (document:{id}#p1:4).",
+    ],
+)
+def test_a_returned_document_id_is_not_a_number_of_the_answer(answer):
+    text = answer.format(id=DOC, upper=DOC.upper())
+    assert unknown_numbers("q", text, _session()) == []
+
+
+def test_a_document_id_no_tool_returned_keeps_its_digits():
+    other = "22222222-2222-2222-2222-222222222222"
+    answer = f"The subtotal for invoice {other} was 13.2 (document:{DOC}#p1:4)."
+    assert unknown_numbers("q", answer, _session()) == [other]
+
+
+def test_a_wrong_value_beside_a_returned_document_id_still_fails():
+    answer = f"The subtotal for invoice {DOC} was 14.1 (document:{DOC}#p1:4)."
+    assert unknown_numbers("q", answer, _session()) == ["14.1"]
+
+
 @pytest.mark.parametrize(
     "answer, correct",
     [

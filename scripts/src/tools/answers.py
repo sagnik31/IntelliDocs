@@ -240,14 +240,24 @@ def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
 
 
 def without_names(text: str, session: Session) -> str:
-    """`text` with each file name a tool returned in this exchange taken
-    out. A file name says which document an answer read ("d13_lab_report.pdf",
-    "report_2024-09-05.pdf"), not a value read from it, so its digits are no
-    number of the answer. Only a returned name, exactly as returned (case
-    aside), is taken out: an invented or altered name keeps its digits."""
+    """`text` with each file name and document id a tool returned in this
+    exchange taken out. A file name or id says which document an answer read
+    ("d13_lab_report.pdf", "report_2024-09-05.pdf", "invoice 905e736e-…"),
+    not a value read from it, so its digits are no number of the answer. Only
+    a returned name or id, exactly as returned (case aside), is taken out: an
+    invented or altered one keeps its digits."""
     for name in sorted(set(session.names.values()), key=len, reverse=True):
         if name:
             text = re.sub(re.escape(name), " ", text, flags=re.IGNORECASE)
+    ids = set(session.names) | {c.target for c in session.cites if c.kind == "document"}
+    for doc_id in ids:
+        # A whole id only: not one inside a longer id or word.
+        text = re.sub(
+            r"(?<![\w-])" + re.escape(doc_id) + r"(?![\w-])",
+            " ",
+            text,
+            flags=re.IGNORECASE,
+        )
     return text
 
 
