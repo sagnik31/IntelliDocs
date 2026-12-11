@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "160084371ecb24ba996bc532f28cd7fbf32697dd3d727a4ae5de82c3a9300205",
+   "prompt": "84b8fc03cfe05c9311eeff1bfaa46460bacf5a2c912828df7a883fa5fc8b7dae",
+   "input": "dd719e5d22108a391953bac676236618fc739ad78fcedfaa3eb710a54b36bc00",
+   "options": "ec1768aa366aa132ec30154350150e2d3a53cc33da3e168579f0782fc8ea7f29",
+   "reply": "This summary covers 12 invoices dated from 2026-04-14 to 2026-10-02. The total of all invoice totals is 183210.29 across 12 invoices. The vendors with the largest totals are Deccan Steel Traders with 78028.94 across 2 invoices, Lotus Print House with 59643.00 across 3 invoices, and Kaveri Office Supplies Pvt. Ltd. with 19926.75 across 3 invoices. There are 8 invoices awaiting review and 0 possible duplicates flagged.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 682,
+    "eval_count": 138,
+    "total_duration": 83003325200,
+    "load_duration": 23620962700,
+    "prompt_eval_duration": 3181843000,
+    "eval_duration": 56054379000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 83.409
+  }
+ ]
+}

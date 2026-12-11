@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1ec988ff328e71d03a1a037010fcc2b39ecf3e2dea4071e971509b0ff957f8f5",
+   "prompt": "84b8fc03cfe05c9311eeff1bfaa46460bacf5a2c912828df7a883fa5fc8b7dae",
+   "input": "dd719e5d22108a391953bac676236618fc739ad78fcedfaa3eb710a54b36bc00",
+   "options": "ec1768aa366aa132ec30154350150e2d3a53cc33da3e168579f0782fc8ea7f29",
+   "reply": "This folder contains 12 invoices dated from 2026-04-14 to 2026-10-02 with a total of 183210.29. The largest totals are from Deccan Steel Traders at 78028.94 and Lotus Print House at 59643.00. Tax amounts include 2284.65 for CGST, 2209.50 for SGST, and 21009.78 for IGST. There are 8 invoices awaiting review and 0 possible duplicates flagged.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 689,
+    "eval_count": 139,
+    "total_duration": 53875530800,
+    "load_duration": 45233500,
+    "prompt_eval_duration": 14736772000,
+    "eval_duration": 38694099000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 54.181
+  }
+ ]
+}

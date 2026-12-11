@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d2b480dbb4acae94c9306b0247c7345dc507aa544bfd4d737400afc7f30346d8",
+   "prompt": "84b8fc03cfe05c9311eeff1bfaa46460bacf5a2c912828df7a883fa5fc8b7dae",
+   "input": "0ac7e75105e43a1d658e3483342f985de8f6691dff24816bed807de9720bfd68",
+   "options": "ec1768aa366aa132ec30154350150e2d3a53cc33da3e168579f0782fc8ea7f29",
+   "reply": "This folder contains 2 invoices dated from 2026-05-02 to 2026-07-21 with a total of 2748.00. The largest totals are from Vendor Green Leaf Grocers at 1572.00 and Vendor Annapurna Caterers at 1176.00. May 2026 has 1 invoice totaling 1572.00 and July 2026 has 1 invoice totaling 1176.00. Tax CGST is 28.00 across 1 invoice and Tax SGST is 28.00 across 1 invoice. There are 0 invoices awaiting review and 0 possible duplicates flagged.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 499,
+    "eval_count": 165,
+    "total_duration": 41320946800,
+    "load_duration": 35951200,
+    "prompt_eval_duration": 9087769000,
+    "eval_duration": 31933079000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 41.55
+  }
+ ]
+}

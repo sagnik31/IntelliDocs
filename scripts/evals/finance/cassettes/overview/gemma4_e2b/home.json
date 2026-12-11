@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "bb39b42b91040f7f3f1ae408e30fd16d00276ce389767593b70f2c75b4c14373",
+   "prompt": "84b8fc03cfe05c9311eeff1bfaa46460bacf5a2c912828df7a883fa5fc8b7dae",
+   "input": "0ac7e75105e43a1d658e3483342f985de8f6691dff24816bed807de9720bfd68",
+   "options": "ec1768aa366aa132ec30154350150e2d3a53cc33da3e168579f0782fc8ea7f29",
+   "reply": "This summary covers 2 invoices dated from 2026-05-02 to 2026-07-21. The total of all invoice totals is 2748.00 across 2 invoices. The vendors with the largest totals are Green Leaf Grocers with 1572.00 and Annapurna Caterers with 1176.00. There are 0 invoices flagged for review and 0 possible duplicates flagged.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 496,
+    "eval_count": 103,
+    "total_duration": 47394411700,
+    "load_duration": 34909100,
+    "prompt_eval_duration": 2450227000,
+    "eval_duration": 44723481000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 47.753
+  }
+ ]
+}
