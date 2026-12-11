@@ -96,6 +96,21 @@ def test_an_absent_question_asks_for_a_test_none_of_the_patients_documents_holds
         }
         asked = q.text.removeprefix(f"What was {q.patient}'s ").removesuffix(" result?")
         assert mcp_eval._norm(asked) not in held
+        analytes = {
+            o.derived.analyte
+            for doc_id, entry in keys.documents().items()
+            if entry["patient"] == patient["key"]
+            for o in keys.answer_key(doc_id).observations
+        }
+        assert dict(mcp_eval.ABSENT_TESTS)[asked] not in analytes
+
+
+def test_a_test_printed_under_another_name_is_not_asked_as_absent():
+    # A live run asked Arjun for Vitamin D (his d25 prints "Vitamin D (25-OH)")
+    # and Kabir for HbA1c (his d18 prints "Glycated Haemoglobin (HbA1c)").
+    absent = {q.id: q.text for q in mcp_eval.build_questions() if q.kind == "absent"}
+    assert "Vitamin D" not in absent.get("arjun-absent", "")
+    assert "HbA1c" not in absent.get("kabir-absent", "")
 
 
 def test_the_split_narrows_the_value_questions_only():

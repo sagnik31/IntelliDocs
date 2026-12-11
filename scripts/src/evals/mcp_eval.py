@@ -83,15 +83,18 @@ SYSTEM = (
     "The records hold no answer."
 )
 
-# Common tests to ask about when a patient's documents don't hold them.
+# Common tests to ask about when a patient's documents don't hold them, each
+# with its analyte: a patient holds a test when a document has its analyte or
+# prints its name, so "Vitamin D" is not asked as absent of a report that
+# prints "Vitamin D (25-OH)" (as evals.chat_eval does).
 ABSENT_TESTS = (
-    "HbA1c",
-    "Serum Ferritin",
-    "Vitamin D",
-    "TSH",
-    "Serum Creatinine",
-    "Total Cholesterol",
-    "PSA",
+    ("HbA1c", "hba1c"),
+    ("Serum Ferritin", "ferritin"),
+    ("Vitamin D", "vitamin_d_25oh"),
+    ("TSH", "tsh"),
+    ("Serum Creatinine", "creatinine"),
+    ("Total Cholesterol", "cholesterol_total"),
+    ("PSA", "psa_total"),
 )
 
 
@@ -128,12 +131,16 @@ def build_questions(
     """Value and absent questions from the dataset's keys, in a fixed order."""
     questions: list[Question] = []
     held: dict[str, set[str]] = {}
+    analytes: dict[str, set[str]] = {}
     patients = {p["key"]: p for p in keys.manifest(dataset_dir)["patients"]}
     for doc_id, entry in keys.documents(dataset_dir).items():
         key = keys.answer_key(doc_id, dataset_dir)
         patient = patients[entry["patient"]]
         names = held.setdefault(patient["key"], set())
         names.update(_norm(o.printed.test_name) for o in key.observations)
+        analytes.setdefault(patient["key"], set()).update(
+            o.derived.analyte for o in key.observations if o.derived.analyte
+        )
         if split is not None and entry.get("split") != split:
             continue
         file = Path(entry["file"]).name
@@ -181,7 +188,13 @@ def build_questions(
             )
     for key_name, patient in patients.items():
         absent = next(
-            (t for t in ABSENT_TESTS if _norm(t) not in held.get(key_name, set())), None
+            (
+                t
+                for t, analyte in ABSENT_TESTS
+                if _norm(t) not in held.get(key_name, set())
+                and analyte not in analytes.get(key_name, set())
+            ),
+            None,
         )
         if absent is None:
             continue
