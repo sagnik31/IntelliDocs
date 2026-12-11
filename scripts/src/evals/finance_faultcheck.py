@@ -14,7 +14,14 @@ pack can catch it, never the source-text check. They are: a total, a line
 amount, a unit price or a tax amount read wrong; SGST read unequal to
 CGST; the GST heads swapped (IGST read on a supply within a state, CGST
 and SGST on one between states); a GSTIN's character misread; a due date
-read before the invoice date; the vendor's name not read. Two are not
+read before the invoice date; the vendor's name not read. Three are what
+the page's transcription, not the page, put in a value, so they change the
+transcription's line and the parse but never the PDF's text layer: a
+party's name read with the transcription's Markdown heading mark
+(`name_markup`), a party's name read as the label printed before it
+(`name_is_label`: "Bill To:" for the buyer, "Sold By:" for the vendor, on a
+line of their own), and a state or place of supply read as the city its
+address prints (`state_is_city`). Two are not
 the parse's: `duplicate_number` puts another invoice with the same vendor
 and number in the folder; `amount_misread` changes an amount in the parse
 alone, which the cited line or the text layer contradicts.
@@ -49,6 +56,7 @@ import pymupdf
 from dataset.invoices import DATASET_DIR
 from domains.finance import review, signals
 from domains.finance.build import build_record
+from domains.finance.derive import state_code
 from domains.finance.record import InvoiceParse, InvoiceRecord, InvoiceType
 from domains.finance.validators import InvoicePeer, peer_of, validate
 from evals.faultcheck import (
@@ -64,7 +72,7 @@ from evals.faultcheck import (
     render_markdown,
 )
 from evals.stats import wilson
-from record.common import Citation, ItemStatus, Provenance
+from record.common import Citation, ItemStatus, PrintedText, Provenance
 from record.pages import PageTranscription
 from record.review import ReviewRequest
 
@@ -320,12 +328,82 @@ def _document_faults(case: Case) -> Iterator[Mutant]:
         yield Mutant("vendor_unread", case.doc_id, None, replace(case, parse=parse))
 
 
+def _on_transcription(case: Case, citation: Citation, old: str, new: str):
+    """
+    The pages with `old` read as `new` on the cited line of the transcription
+    alone (the PDF's text layer prints what the page does), and the citation
+    with its quote to match.
+    """
+    pages = list(case.pages)
+    page = pages[citation.page - 1]
+    lines = list(page.lines)
+    n = citation.first_line - 1
+    lines[n] = lines[n].replace(old, new, 1)
+    pages[citation.page - 1] = page.model_copy(update={"lines": lines})
+    quote = "\n".join(lines[citation.first_line - 1 : citation.last_line])
+    return pages, citation.model_copy(update={"quote": quote})
+
+
+def _with_text(case: Case, part: str, name: str, new_text: str, fault: str) -> Mutant:
+    """A party's or the details' value read as `new_text` on its own line."""
+    parse = case.parse.model_copy(deep=True)
+    holder = getattr(parse, part)
+    old = getattr(holder, name)
+    pages, citation = _on_transcription(case, old.citation, old.text, new_text)
+    setattr(
+        holder, name, old.model_copy(update={"text": new_text, "citation": citation})
+    )
+    return Mutant(fault, case.doc_id, part, replace(case, pages=pages, parse=parse))
+
+
+LABELS = {"vendor": "Sold By:", "buyer": "Bill To:"}
+
+
+def _name_faults(case: Case) -> Iterator[Mutant]:
+    for part in ("vendor", "buyer"):
+        name = getattr(case.parse, part).name
+        if name is None:
+            continue
+        yield _with_text(case, part, "name", f"# {name.text}", "name_markup")
+        yield _with_text(case, part, "name", LABELS[part], "name_is_label")
+
+
+def city_of(address: str) -> str | None:
+    """The address's last part that names a place but no state ("Jayanagar,
+    Bengaluru 560041" gives "Bengaluru"), with its PIN code left off."""
+    for chunk in reversed(address.split(",")):
+        place = re.sub(r"\b\d{6}\b|\d", "", chunk).strip(" .-")
+        if re.fullmatch(r"[A-Za-z][A-Za-z .]+", place) and state_code(place) is None:
+            return place
+    return None
+
+
+def _state_faults(case: Case) -> Iterator[Mutant]:
+    """A state read as the city its party's address prints, cited there."""
+    p = case.parse
+    targets = (("vendor", "state", p.vendor), ("buyer", "state", p.buyer),
+               ("details", "place_of_supply", p.buyer))  # fmt: skip
+    for part, field, party in targets:
+        address = party.address
+        city = city_of(address.text) if address is not None else None
+        if city is None:
+            continue
+        parse = p.model_copy(deep=True)
+        setattr(
+            getattr(parse, part), field,
+            PrintedText(text=city, citation=address.citation),
+        )  # fmt: skip
+        yield Mutant("state_is_city", case.doc_id, part, replace(case, parse=parse))
+
+
 def mutants(case: Case) -> Iterator[Mutant]:
     if case.parse is None:
         return
     yield from _amount_faults(case)
     yield from _supply_faults(case)
     yield from _document_faults(case)
+    yield from _name_faults(case)
+    yield from _state_faults(case)
 
 
 # -------------------------------------------------------------------

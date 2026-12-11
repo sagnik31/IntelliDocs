@@ -172,6 +172,91 @@ def test_a_future_invoice_date_is_flagged():
     ]
 
 
+# -------------------------------------------------------------------
+# Names and states read as printed (the live runs' readings)
+# -------------------------------------------------------------------
+def _reading(doc_id: str, part: str, field: str, text: str, line_text=None):
+    """The key's parse with one value read as `text`, on its own line as the
+    transcription wrote it (`line_text`, else the line unchanged)."""
+    from record.common import PrintedText
+
+    case = faultcheck.clean_case(doc_id)
+    parse = case.parse.model_copy(deep=True)
+    old = getattr(getattr(parse, part), field)
+    citation = old.citation if old is not None else parse.vendor.address.citation
+    pages = case.pages
+    if line_text is not None:
+        page = pages[citation.page - 1]
+        lines = list(page.lines)
+        lines[citation.first_line - 1] = line_text
+        pages = [*pages]
+        pages[citation.page - 1] = page.model_copy(update={"lines": lines})
+    setattr(getattr(parse, part), field, PrintedText(text=text, citation=citation))
+    record = build_record(document_id=doc_id, doc_type=case.doc_type, pages=pages,
+                          has_text_layer=False, parse=parse)  # fmt: skip
+    return validate(record, today=TODAY), record
+
+
+@pytest.mark.parametrize(
+    "doc_id, part, text",
+    [
+        ("i02", "vendor", "# Green Leaf Grocers"),
+        ("i06", "vendor", "# Annapurna Caterers"),
+    ],
+)
+def test_a_name_with_the_transcriptions_heading_mark_goes_to_repair(doc_id, part, text):
+    findings, _ = _reading(doc_id, part, "name", text, line_text=text)
+    found = [f for f in findings if f.validator is InvoiceCheck.PARTY_NAME]
+    assert [(f.item_id, f.field, f.severity.value, f.details) for f in found] == [
+        (part, "name", "error", {"problem": "markup"})
+    ]
+    # The source-text check alone passed it: the line prints the "#" too.
+    assert InvoiceCheck.SOURCE_TEXT not in {f.validator for f in findings}
+
+
+def test_a_label_read_as_the_buyers_name_goes_to_repair():
+    findings, record = _reading("i03", "buyer", "name", "Bill To:", "Bill To:")
+    found = [f for f in findings if f.validator is InvoiceCheck.PARTY_NAME]
+    assert [(f.item_id, f.details) for f in found] == [("buyer", {"problem": "label"})]
+    hits = signals.from_findings(findings)
+    assert ("LC-49", "buyer", "name") in {(h.signal, h.item_id, h.field) for h in hits}
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["Sharma Hardware Stores", "Kaveri Office Supplies Pvt. Ltd.", "The Bill Store",
+     "Customer Care Ltd", "M/S Lotus Print House", "Tom & Co."],
+)  # fmt: skip
+def test_a_name_is_left_alone(name):
+    from domains.finance.validators import name_problem
+
+    assert name_problem(name) is None
+
+
+@pytest.mark.parametrize("field", [("vendor", "state"), ("details", "place_of_supply")])
+def test_a_city_read_as_a_state_goes_to_repair(field):
+    # gemma read "Bengaluru" from i06's address line as the vendor's state
+    # and the place of supply; the line prints it, so source text passed.
+    part, name = field
+    findings, _ = _reading("i06", part, name, "Bengaluru")
+    found = [f for f in findings if f.validator is InvoiceCheck.STATE]
+    assert [(f.item_id, f.field, f.severity.value) for f in found] == [
+        (part, name, "error")
+    ]
+    assert "LC-50" in {h.signal for h in signals.from_findings(findings)}
+
+
+@pytest.mark.parametrize("doc_id", sorted(DOCS))
+def test_no_clean_key_raises_a_name_or_state_finding(doc_id):
+    if key(doc_id).document.type is InvoiceType.OTHER:
+        return
+    findings = validate(record_of(doc_id), today=TODAY)
+    assert not {f.validator for f in findings} & {
+        InvoiceCheck.PARTY_NAME,
+        InvoiceCheck.STATE,
+    }
+
+
 def test_signals_mark_the_part_the_finding_names():
     record = record_of("i08")
     findings = validate(record, today=TODAY)

@@ -19,7 +19,7 @@ from datetime import date
 from decimal import Decimal
 from enum import Enum
 
-from domains.finance.derive import gstin_problem, money
+from domains.finance.derive import gstin_problem, money, state_code
 from domains.finance.record import InvoiceRecord, InvoiceType, LineItem
 from record.common import Citation, Strict
 from record.findings import Severity
@@ -40,6 +40,8 @@ class InvoiceCheck(str, Enum):
     DUE_DATE = "due_date"  # the due date is not before the invoice date
     REQUIRED = "required"  # number, date, vendor, buyer and total present
     DUPLICATE = "duplicate"  # no other invoice of the vendor with this number
+    PARTY_NAME = "party_name"  # a name, not the page's markup or a label
+    STATE = "state"  # a printed state or place of supply names a state
 
 
 class InvoiceFinding(Strict):
@@ -387,6 +389,80 @@ def check_supply(record: InvoiceRecord) -> list[InvoiceFinding]:
 
 
 # -------------------------------------------------------------------
+# 8b. Names and states read as the page prints them
+# -------------------------------------------------------------------
+# Markup a page's transcription writes around text (a Markdown heading,
+# emphasis, a quote, a table's cell bar), which no invoice prints in a name:
+# "# Green Leaf Grocers" is the transcription's heading, not the name.
+_MARKUP = re.compile(r"^\s*(?:#+|>|\||\*+|_{2,}|`+)|(?:\*+|_{2,}|`+|\|)\s*$")
+# The labels an invoice prints before a party's name. A name that is one of
+# them alone ("Bill To:"), or any text ending in a colon, is the label read
+# in place of the name.
+_PARTY_LABELS = re.compile(
+    r"^(?:bill(?:ed)?|sold|ship(?:ped)?|deliver(?:ed)?|invoice[ds]?|issued|"
+    r"supplied|charged)\s+(?:to|by)$|^(?:buyer|customer|client|consignee|"
+    r"recipient|purchaser|vendor|seller|supplier|from|to|name|party|"
+    r"billing|shipping)(?:\s+(?:name|details|address))?$",
+    re.IGNORECASE,
+)
+
+
+def name_problem(text: str) -> str | None:
+    """Why a party's name as read is not a name (None when it may be one)."""
+    if _MARKUP.search(text):
+        return "markup"
+    bare = " ".join(text.split())
+    if bare.endswith(":") or _PARTY_LABELS.match(bare.rstrip(":. ")):
+        return "label"
+    return None
+
+
+def check_party_names(record: InvoiceRecord) -> list[InvoiceFinding]:
+    found = []
+    for part in ("vendor", "buyer"):
+        holder = getattr(record, part)
+        name = holder.printed.name if holder is not None else None
+        if name is None:
+            continue
+        problem = name_problem(name.text)
+        if problem == "markup":
+            message = (
+                f"The {part}'s name carries markup the page's transcription "
+                "added, not the name as printed."
+            )
+        elif problem == "label":
+            message = f"The {part}'s name is a label, not a name."
+        else:
+            continue
+        found.append(_finding(
+            InvoiceCheck.PARTY_NAME, Severity.ERROR, message, part, "name",
+            name.citation, problem=problem,
+        ))  # fmt: skip
+    return found
+
+
+def check_states(record: InvoiceRecord) -> list[InvoiceFinding]:
+    """
+    A printed state, or place of supply, must name one state (by its name or
+    its two-digit code, as code reads it to find the supply's states): a
+    city or an address read as the state names none.
+    """
+    found = []
+    for part, field in (("vendor", "state"), ("buyer", "state"),
+                        ("details", "place_of_supply")):  # fmt: skip
+        holder = getattr(record, part)
+        printed = getattr(holder.printed, field) if holder is not None else None
+        if printed is None or state_code(printed.text) is not None:
+            continue
+        what = "place of supply" if field == "place_of_supply" else f"{part}'s state"
+        found.append(_finding(
+            InvoiceCheck.STATE, Severity.ERROR,
+            f"The {what} as read names no state.", part, field, printed.citation,
+        ))  # fmt: skip
+    return found
+
+
+# -------------------------------------------------------------------
 # 9-10. Dates
 # -------------------------------------------------------------------
 def check_dates(record: InvoiceRecord, today: date | None) -> list[InvoiceFinding]:
@@ -531,6 +607,8 @@ def validate(
         *check_tax_amounts(record),
         *check_gstins(record),
         *check_supply(record),
+        *check_party_names(record),
+        *check_states(record),
         *check_dates(record, today),
         *check_required(record),
         *check_duplicates(record, peers),

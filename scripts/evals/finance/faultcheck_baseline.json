@@ -27,6 +27,14 @@
     "injected": 49,
     "flagged": 49
   },
+  "name_is_label": {
+    "injected": 26,
+    "flagged": 26
+  },
+  "name_markup": {
+    "injected": 26,
+    "flagged": 26
+  },
   "review_gstin_misread": {
     "injected": 13,
     "flagged": 12
@@ -42,6 +50,10 @@
   "review_total_off": {
     "injected": 14,
     "flagged": 13
+  },
+  "state_is_city": {
+    "injected": 38,
+    "flagged": 38
   },
   "tax_amount_off": {
     "injected": 18,

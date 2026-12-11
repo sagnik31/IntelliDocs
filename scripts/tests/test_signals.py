@@ -47,8 +47,8 @@ def finding(validator, severity, item_id=None, field=None):
 # -------------------------------------------------------------------
 def test_the_catalogue_is_the_documented_list():
     # LC-01..24 are the medical pack's and the core's; LC-30, 31 and 33 the
-    # core's routing to a domain; LC-40..48 the invoice pack's.
-    routing = {f"LC-{n:02}" for n in [*range(1, 25), 30, 31, 32, 33, *range(40, 49)]}
+    # core's routing to a domain; LC-40..50 the invoice pack's.
+    routing = {f"LC-{n:02}" for n in [*range(1, 25), 30, 31, 32, 33, *range(40, 51)]}
     info = {"LC-I1", "LC-I2", "LC-I3"}
     assert {s for s, v in SIGNALS.items() if v.kind is Kind.ROUTING} == routing
     assert {s for s, v in SIGNALS.items() if v.kind is Kind.INFO} == info
@@ -513,6 +513,13 @@ FROZEN = [
         "routing",
         "Another invoice has the same vendor and number.",
     ),
+    (
+        "LC-49",
+        "routing",
+        "A vendor's or buyer's name was read with the transcription's markup,"
+        ' or is a label such as "Bill To:".',
+    ),
+    ("LC-50", "routing", "A state or place of supply as read names no state."),
     ("LC-I1", "info", "No PDF text layer, so the reading has no independent check."),
     ("LC-I2", "info", "Transcription lines that no extracted item uses."),
     ("LC-I3", "info", "A range, flag or unit that code could not read."),

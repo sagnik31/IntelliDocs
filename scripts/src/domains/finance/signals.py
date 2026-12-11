@@ -41,6 +41,13 @@ SIGNALS = rows(
     ("LC-46", R, "The due date is before the invoice date."),
     ("LC-47", R, "The invoice number, date, vendor, buyer or total was not read."),
     ("LC-48", R, "Another invoice has the same vendor and number."),
+    (
+        "LC-49",
+        R,
+        "A vendor's or buyer's name was read with the transcription's markup,"
+        ' or is a label such as "Bill To:".',
+    ),
+    ("LC-50", R, "A state or place of supply as read names no state."),
 )
 
 _BY_FINDING = {
@@ -56,6 +63,8 @@ _BY_FINDING = {
     (InvoiceCheck.DUE_DATE, Severity.FLAG): "LC-46",
     (InvoiceCheck.REQUIRED, Severity.ERROR): "LC-47",
     (InvoiceCheck.DUPLICATE, Severity.FLAG): "LC-48",
+    (InvoiceCheck.PARTY_NAME, Severity.ERROR): "LC-49",
+    (InvoiceCheck.STATE, Severity.ERROR): "LC-50",
 }
 # Hits on the invoice as a whole, whatever part the finding names.
 _DOCUMENT_LEVEL = {"LC-45", "LC-47", "LC-48"}

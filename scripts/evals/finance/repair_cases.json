@@ -280,6 +280,94 @@
    "subset": null
   },
   {
+   "id": "i01-name_markup-1",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:dbd46721e88859f8",
+   "subset": null
+  },
+  {
+   "id": "i01-name_is_label-1",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:702d70e498273fcd",
+   "subset": null
+  },
+  {
+   "id": "i01-name_markup-2",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:4bb9624af05a9b0b",
+   "subset": null
+  },
+  {
+   "id": "i01-name_is_label-2",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:867d058969d9791f",
+   "subset": null
+  },
+  {
+   "id": "i01-state_is_city-1",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:5349c4ea6ab27270",
+   "subset": null
+  },
+  {
+   "id": "i01-state_is_city-2",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:fa837d5702538641",
+   "subset": null
+  },
+  {
+   "id": "i01-state_is_city-3",
+   "doc_id": "i01",
+   "split": "dev",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:dded2c0a1fe271cb",
+   "subset": null
+  },
+  {
    "id": "i02-wrong_total-1",
    "doc_id": "i02",
    "split": "dev",
@@ -469,6 +557,43 @@
    "subset": null
   },
   {
+   "id": "i02-name_markup-1",
+   "doc_id": "i02",
+   "split": "dev",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name"
+   ],
+   "fingerprint": "sha256:7bf13ca6d20faeba",
+   "subset": null
+  },
+  {
+   "id": "i02-name_is_label-1",
+   "doc_id": "i02",
+   "split": "dev",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:2d472423f2451f24",
+   "subset": null
+  },
+  {
+   "id": "i02-state_is_city-1",
+   "doc_id": "i02",
+   "split": "dev",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:e143fd3f54355fc2",
+   "subset": null
+  },
+  {
    "id": "i03-wrong_total-1",
    "doc_id": "i03",
    "split": "dev",
@@ -631,6 +756,94 @@
    "subset": null
   },
   {
+   "id": "i03-name_markup-1",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:17d78a049b7e2d49",
+   "subset": null
+  },
+  {
+   "id": "i03-name_is_label-1",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:1265327f0ec7303e",
+   "subset": null
+  },
+  {
+   "id": "i03-name_markup-2",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:216b9fc51f35e540",
+   "subset": null
+  },
+  {
+   "id": "i03-name_is_label-2",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:c53313e7020faa84",
+   "subset": null
+  },
+  {
+   "id": "i03-state_is_city-1",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:a7c4d7ebe45e09a6",
+   "subset": null
+  },
+  {
+   "id": "i03-state_is_city-2",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:489c0135ff994fca",
+   "subset": null
+  },
+  {
+   "id": "i03-state_is_city-3",
+   "doc_id": "i03",
+   "split": "dev",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:444c06136668fc33",
+   "subset": null
+  },
+  {
    "id": "i04-wrong_total-1",
    "doc_id": "i04",
    "split": "test",
@@ -655,7 +868,7 @@
     "tax_amount"
    ],
    "fingerprint": "sha256:738e7a1e6557a521",
-   "subset": null
+   "subset": "core"
   },
   {
    "id": "i04-line_amount_off-1",
@@ -1283,6 +1496,94 @@
    "subset": "core"
   },
   {
+   "id": "i04-name_markup-1",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:22c54f3c41a3d797",
+   "subset": "core"
+  },
+  {
+   "id": "i04-name_is_label-1",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:95f961ced2f3b5d0",
+   "subset": null
+  },
+  {
+   "id": "i04-name_markup-2",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:39ead057398df519",
+   "subset": null
+  },
+  {
+   "id": "i04-name_is_label-2",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:3438c60c6132f261",
+   "subset": null
+  },
+  {
+   "id": "i04-state_is_city-1",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:28de2c1b981557bc",
+   "subset": "core"
+  },
+  {
+   "id": "i04-state_is_city-2",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:fd32fcf301c62545",
+   "subset": null
+  },
+  {
+   "id": "i04-state_is_city-3",
+   "doc_id": "i04",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:12bedfadc0b30dc9",
+   "subset": null
+  },
+  {
    "id": "i05-wrong_total-1",
    "doc_id": "i05",
    "split": "test",
@@ -1455,6 +1756,94 @@
     "required"
    ],
    "fingerprint": "sha256:67a2c57a3a22a73c",
+   "subset": null
+  },
+  {
+   "id": "i05-name_markup-1",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:3a15473435755923",
+   "subset": null
+  },
+  {
+   "id": "i05-name_is_label-1",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:dd958b7d2d4bcb2d",
+   "subset": null
+  },
+  {
+   "id": "i05-name_markup-2",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:882c2edd271244ef",
+   "subset": null
+  },
+  {
+   "id": "i05-name_is_label-2",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:6789357d7ac306ae",
+   "subset": null
+  },
+  {
+   "id": "i05-state_is_city-1",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:cff5459fe0dac66e",
+   "subset": null
+  },
+  {
+   "id": "i05-state_is_city-2",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:f1ef41b917286bd4",
+   "subset": null
+  },
+  {
+   "id": "i05-state_is_city-3",
+   "doc_id": "i05",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:e694d953afc2d326",
    "subset": null
   },
   {
@@ -1673,6 +2062,43 @@
    "subset": null
   },
   {
+   "id": "i06-name_markup-1",
+   "doc_id": "i06",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name"
+   ],
+   "fingerprint": "sha256:292a79af8909575e",
+   "subset": null
+  },
+  {
+   "id": "i06-name_is_label-1",
+   "doc_id": "i06",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:aa95b7a252c1d2ed",
+   "subset": null
+  },
+  {
+   "id": "i06-state_is_city-1",
+   "doc_id": "i06",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:2dc367c4a3918335",
+   "subset": null
+  },
+  {
    "id": "i10-wrong_total-1",
    "doc_id": "i10",
    "split": "test",
@@ -1823,6 +2249,94 @@
    "subset": null
   },
   {
+   "id": "i10-name_markup-1",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:60e745fa7bdf0811",
+   "subset": null
+  },
+  {
+   "id": "i10-name_is_label-1",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:99be52a94a5fed6a",
+   "subset": null
+  },
+  {
+   "id": "i10-name_markup-2",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:5c5b1e08b7ac273e",
+   "subset": null
+  },
+  {
+   "id": "i10-name_is_label-2",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:de5a90d748d5fc75",
+   "subset": null
+  },
+  {
+   "id": "i10-state_is_city-1",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:cde1e63c9b59697a",
+   "subset": null
+  },
+  {
+   "id": "i10-state_is_city-2",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:ceb5db738fad2ea7",
+   "subset": null
+  },
+  {
+   "id": "i10-state_is_city-3",
+   "doc_id": "i10",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:e2100f8b05325873",
+   "subset": null
+  },
+  {
    "id": "i11-wrong_total-1",
    "doc_id": "i11",
    "split": "test",
@@ -1939,6 +2453,94 @@
     "required"
    ],
    "fingerprint": "sha256:1ccd62857ba42438",
+   "subset": null
+  },
+  {
+   "id": "i11-name_markup-1",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:d46903c23b0df25b",
+   "subset": null
+  },
+  {
+   "id": "i11-name_is_label-1",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:a943ad65744042ab",
+   "subset": null
+  },
+  {
+   "id": "i11-name_markup-2",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:1708a0fde0790e18",
+   "subset": null
+  },
+  {
+   "id": "i11-name_is_label-2",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:bab69592a8c66281",
+   "subset": null
+  },
+  {
+   "id": "i11-state_is_city-1",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:2aa3d15d93935cdb",
+   "subset": null
+  },
+  {
+   "id": "i11-state_is_city-2",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:36aa4eb40ebd1aa2",
+   "subset": null
+  },
+  {
+   "id": "i11-state_is_city-3",
+   "doc_id": "i11",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:72ba07e3bb7e5ece",
    "subset": null
   },
   {
@@ -2135,6 +2737,94 @@
    "subset": null
   },
   {
+   "id": "i12-name_markup-1",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:98cc59442d6b858e",
+   "subset": null
+  },
+  {
+   "id": "i12-name_is_label-1",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:c594aed57e80dffd",
+   "subset": null
+  },
+  {
+   "id": "i12-name_markup-2",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:ac60cf570b5a1fa2",
+   "subset": null
+  },
+  {
+   "id": "i12-name_is_label-2",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:b31c6baade06f170",
+   "subset": null
+  },
+  {
+   "id": "i12-state_is_city-1",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:74b2199ad2917ccc",
+   "subset": null
+  },
+  {
+   "id": "i12-state_is_city-2",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:b5ccf6e8c3e23e61",
+   "subset": null
+  },
+  {
+   "id": "i12-state_is_city-3",
+   "doc_id": "i12",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:a2bb9f9f3f2044bb",
+   "subset": null
+  },
+  {
    "id": "i13-wrong_total-1",
    "doc_id": "i13",
    "split": "test",
@@ -2159,7 +2849,7 @@
     "tax_amount"
    ],
    "fingerprint": "sha256:085135a7a3552acf",
-   "subset": "core"
+   "subset": null
   },
   {
    "id": "i13-line_amount_off-1",
@@ -2325,6 +3015,94 @@
     "required"
    ],
    "fingerprint": "sha256:1cd3dc9ab4022acf",
+   "subset": null
+  },
+  {
+   "id": "i13-name_markup-1",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:98cc59442d6b858e",
+   "subset": null
+  },
+  {
+   "id": "i13-name_is_label-1",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "vendor",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:c594aed57e80dffd",
+   "subset": "core"
+  },
+  {
+   "id": "i13-name_markup-2",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "name_markup",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:ac60cf570b5a1fa2",
+   "subset": null
+  },
+  {
+   "id": "i13-name_is_label-2",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "name_is_label",
+   "target": "buyer",
+   "errors": [
+    "party_name",
+    "source_text"
+   ],
+   "fingerprint": "sha256:b31c6baade06f170",
+   "subset": null
+  },
+  {
+   "id": "i13-state_is_city-1",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "vendor",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:74b2199ad2917ccc",
+   "subset": null
+  },
+  {
+   "id": "i13-state_is_city-2",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "buyer",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:b5ccf6e8c3e23e61",
+   "subset": null
+  },
+  {
+   "id": "i13-state_is_city-3",
+   "doc_id": "i13",
+   "split": "test",
+   "fault": "state_is_city",
+   "target": "details",
+   "errors": [
+    "state"
+   ],
+   "fingerprint": "sha256:a2bb9f9f3f2044bb",
    "subset": null
   }
  ]
