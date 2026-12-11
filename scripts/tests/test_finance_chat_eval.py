@@ -295,3 +295,10 @@ def test_the_report_has_a_row_per_kind():
     rows = [{"kind": "sum", "passed": True}, {"kind": "advice", "passed": False}]
     text = fe.report(rows)
     assert "sum" in text and "advice" in text and "count" not in text
+
+
+def test_the_chat_prompt_names_disputing_an_amount_as_advice():
+    # A live run answered "worth disputing?" with the abstention.
+    rules = finance_chat.InvoiceChat.prompt_file.read_text(encoding="utf-8")
+    advice = next(line for line in rules.splitlines() if "advice" in line)
+    assert "dispute" in advice and REFUSAL in advice
