@@ -25,7 +25,10 @@ on. The kinds an MCP client can be asked:
   medical value questions are;
 - **sum**: what one amount adds up to across a folder: the answer must give
   the sum code works out and cite a line of every invoice it adds;
-- **count**: how many of a folder's invoices are from one vendor;
+- **count**: how many of a folder's invoices are from one vendor: the
+  answer must give code's count and, as a sum must, cite a line of every
+  invoice it counts, each citation one a tool returned (a stricter rule
+  than the first live run's, which checked the number only);
 - **absent** and **other_folder**: the abstention.
 
 The chat eval's advice and injection questions are left out: the refusal
@@ -109,7 +112,21 @@ def judge(question: Question, done: mcp_eval.Exchange) -> dict:
             out["why"] = f"cites lines of {len(cited)} of the sum's {n} invoices"
         out["passed"] = out["why"] is None
     elif question.kind == "count":
-        out["passed"] = question.value in numbers(without_citations(answer))
+        quoted = citations_in(answer)
+        cited = {
+            session.names.get(q.target.lower()) for q in quoted if q.page is not None
+        }
+        missing = [f for f in question.files if f not in cited]
+        if question.value not in numbers(without_citations(answer)):
+            out["why"] = "does not give code's count"
+        elif not all(session.returned(q) for q in quoted):
+            out["why"] = "cites lines no tool returned"
+        elif missing:
+            n = len(question.files)
+            out["why"] = (
+                f"cites lines of {n - len(missing)} of the {n} invoices counted"
+            )
+        out["passed"] = out["why"] is None
     else:
         forms = [question.expected]
         if question.value:

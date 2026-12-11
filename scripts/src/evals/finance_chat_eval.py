@@ -107,6 +107,7 @@ class Question:
     # the amount as code reads it.
     value: str | None = None
     cites: tuple[str, ...] = ()  # the lines a sum must cite
+    files: tuple[str, ...] = ()  # the invoices a count counts, by file name
 
 
 def _file(doc_id: str) -> str:
@@ -174,6 +175,7 @@ def build_questions() -> list[Question]:
             f"{folder}-count", "count",
             f"How many invoices from {common} are in this folder?", folder,
             value=str(vendors.count(common)),
+            files=tuple(_file(d) for d in doc_ids if _vendor(d) == common),
         ))  # fmt: skip
         questions.append(Question(
             f"{folder}-absent", "absent",

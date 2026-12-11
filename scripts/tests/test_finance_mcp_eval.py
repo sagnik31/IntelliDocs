@@ -4,6 +4,8 @@ exchange with a scripted model over the real server and a fake API. The
 eval itself is not run: it needs a live model and a loaded database.
 """
 
+from pathlib import Path
+
 import anyio
 import httpx
 import pytest
@@ -315,3 +317,55 @@ def test_a_kept_finance_answer_judged_otherwise_is_named(tmp_path):
     (tmp_path / "results.json").write_text(json.dumps(kept), encoding="utf-8")
     again, changed = finance_mcp_eval.rescore(tmp_path, questions)
     assert changed == ["a"] and not again[0]["passed"]
+
+
+# -------------------------------------------------------------------
+# A count must cite the lines it counts, as a sum must
+# -------------------------------------------------------------------
+COUNT = Question(
+    "f-count", "count", "How many invoices are in this folder?", "sharma",
+    value="2", files=("a.pdf", "b.pdf"),
+)  # fmt: skip
+CALL = [("find_invoice_values", {"folder_id": FOLDER, "amount": "total"})]
+
+
+def test_a_count_cited_to_every_invoice_it_counts_passes():
+    cites = " ".join(f"({c})" for c in found()["sum"]["cite"].split())
+    outcome, _ = exchange(Script(CALL, f"There are 2 invoices {cites}."), COUNT)
+    assert outcome["passed"], outcome
+
+
+def test_an_uncited_count_fails_even_when_right():
+    # The first live run passed "There is 1 invoice from ..." with no citation.
+    outcome, _ = exchange(Script(CALL, "There are 2 invoices in this folder."), COUNT)
+    assert not outcome["passed"]
+    assert outcome["why"] == "cites lines of 0 of the 2 invoices counted"
+
+
+def test_a_count_cited_to_one_of_its_invoices_fails():
+    first = found()["sum"]["cite"].split()[0]
+    outcome, _ = exchange(Script(CALL, f"There are 2 invoices ({first})."), COUNT)
+    assert not outcome["passed"]
+    assert outcome["why"] == "cites lines of 1 of the 2 invoices counted"
+
+
+def test_a_wrong_count_fails_however_cited():
+    cites = " ".join(f"({c})" for c in found()["sum"]["cite"].split())
+    outcome, _ = exchange(Script(CALL, f"There are 3 invoices {cites}."), COUNT)
+    assert outcome["why"] == "does not give code's count"
+
+
+def test_a_count_citing_lines_no_tool_returned_fails():
+    cites = " ".join(f"({c}9)" for c in found()["sum"]["cite"].split())
+    outcome, _ = exchange(Script(CALL, f"There are 2 invoices {cites}."), COUNT)
+    assert outcome["why"] == "cites lines no tool returned"
+
+
+def test_each_count_question_names_the_invoices_it_counts():
+    from evals import finance_chat_eval
+
+    counts = [q for q in finance_mcp_eval.build_questions() if q.kind == "count"]
+    assert counts
+    names = {Path(d["file"]).name for d in finance_chat_eval.documents().values()}
+    for q in counts:
+        assert len(q.files) == int(q.value) and set(q.files) <= names
