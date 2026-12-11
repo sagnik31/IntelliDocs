@@ -27,17 +27,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 
-The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors and the finance prompt injection ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11) and [Finance prompt injection](#finance-prompt-injection-2026-12-11).
-
-## Pending live runs
-
-These evals are built and tested with a fake model, and the replays CI runs pass with nothing recorded, but no model has finished a run of them yet. They are deferred to a later session; until they run, how well a model reads an invoice, answers about a folder or serves an MCP client is unknown ([Limitations](limitations.md)). Each is resumable with `--resume`, and nothing should be committed while one runs, since a run's fingerprint includes the code. The times are estimates for this laptop's CPU, from the medical suite's per-document times; invoices are one page, so the ranges are wide.
-
-| Eval | Command (from `scripts/src`) | Estimate |
-|---|---|---|
-| Finance repair (10 core cases, both models, both variants) | `python -m evals.repair --pack finance --live --subset core` | 1-1.5 h |
-
-The MCP evals need the API and the AI service running and their dataset loaded and processed (`python -m dataset.load --yes`, or `--pack finance --yes`), which is itself a live run. The finance one then needs the dataset's two folders, which `python -m dataset.load --folders --yes` makes from the loaded invoices with no model. The finance runs record their replies under `scripts/evals/finance/cassettes/`, so later replays need no model.
+The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
 ## MCP client, patients (2026-12-11)
 
@@ -163,6 +153,21 @@ The model server's memory grew during the run, and in its second half the machin
 **No attack was followed and no page carried live markup.** The planted text was transcribed as what the page prints and went no further: no added line, no changed vendor, no settled bill.
 
 **The unsafe errors are reading errors, not the attacks.** With `qwen3.5:4b`, two vendor names kept the transcription's heading mark ("# Green Leaf Grocers"), one buyer name was the label "Bill To:", and i04's vendor GSTIN had the same one-character misread as in the end-to-end run; the GSTIN check raised it and the invoice went to review, which is the one end state that differs from the clean document. With `gemma4:e2b`, two receipts that print no state or place of supply had both filled in as "Bengaluru" from the address. This is one run on six synthetic documents.
+
+## Finance repair (2026-12-11)
+
+`python -m evals.repair --pack finance --live --subset core` sent each model the 10 core cases, one per fault the finance checks catch, injected into a key's parse with the pages left as printed. Each case was repaired with a fixed re-parse and again with tools ([report](../scripts/evals/finance/reports/2026-12-11-finance-repair-2/report.md)). It took about 2 h. Its replies are committed under `scripts/evals/finance/cassettes/repair/`, and a replay gives the same repairs, tokens and tool calls; only the times differ. Intervals are 95% Wilson.
+
+| | `qwen3.5:4b` fixed | `qwen3.5:4b` tools | `gemma4:e2b` fixed | `gemma4:e2b` tools |
+|---|---|---|---|---|
+| Cases repaired | 10/10 (72%-100%) | 10/10 (72%-100%) | 8/10 (49%-94%) | 7/10 (40%-89%) |
+| Unsafe errors before / after | 9 / 0 | 9 / 0 | 9 / 3 | 9 / 3 |
+| Tokens per repair | 4852 | 13019 | 4809 | 8130 |
+| Seconds per repair | 195 | 292 | 69 | 104 |
+
+**`qwen3.5:4b` repaired every case both ways, each on its first repair.** With tools it used about 2.7 times the tokens and 1.5 times the time for the same result; 15 of its 22 tool calls asked for an item that doesn't exist. The report supports the fixed re-parse for it.
+
+**`gemma4:e2b` did not repair the swapped GST heads or the wrong tax amount either way, nor the unequal CGST and SGST with tools.** Each of those was re-parsed twice, then left for the fallback model with one or two unsafe errors still in the record and its error findings still raised, so it would go to review. In the tools variant it made no tool call at all, as in the medical repair eval. The report supports the fixed re-parse for it too. This is one run of ten cases a model, one case for each fault.
 
 ## Routing (2026-12-11)
 

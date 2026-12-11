@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "bd8e53870be0d1dd22d6c5a09810d9bd32a2977505207d80191ec3890a46bfeb",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "b4ba6b96610372c59cfe750d76e281c05300bb868e9aa2625acefe6937ce714c",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"Mysore Electricals & Hardware\"},\"text\":\"Mysore Electricals & Hardware\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":4,\"last_line\":4,\"quote\":\"GSTIN: 29AAOPM1185C1ZL\"},\"text\":\"29AAOPM1185C1ZL\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"88 Sayyaji Rao Road, Mysuru 570001\"},\"text\":\"88 Sayyaji Rao Road, Mysuru 570001\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"buyer\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":10,\"last_line\":10,\"quote\":\"Sharma Hardware Stores\"},\"text\":\"Sharma Hardware Stores\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"GSTIN: 29AAXPS2213L1Z0\"},\"text\":\"29AAXPS2213L1Z0\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"5 Avenue Road, Bengaluru 560002\"},\"text\":\"5 Avenue Road, Bengaluru 560002\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Invoice No: MEH/26/0802\"},\"text\":\"MEH/26/0802\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Invoice Date: 26/08/2026\"},\"text\":\"26/08/2026\"},\"due_date\":null,\"place_of_supply\":{\"citation\":{\"page\":1,\"first_line\":8,\"last_line\":8,\"quote\":\"Place of Supply: Karnataka (29)\"},\"text\":\"Karnataka (29)\"},\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"| 1 | PVC conduit pipe 20 mm (3 m) | 3917 | 50 | 72.00 | 18% | 3,600.00 |\"},\"description\":\"PVC conduit pipe 20 mm (3 m)\",\"hsn_sac\":\"3917\",\"quantity\":\"50\",\"unit_price\":\"72.00\",\"tax_rate\":\"18%\",\"amount\":\"3,600.00\"},{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| 2 | Modular switch 6A | 8536 | 40 | 38.50 | 18% | 1,540.00 |\"},\"description\":\"Modular switch 6A\",\"hsn_sac\":\"8536\",\"quantity\":\"40\",\"unit_price\":\"38.50\",\"tax_rate\":\"18%\",\"amount\":\"1,540.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| Sub Total | 5,140.00 |\"},\"text\":\"5,140.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| IGST | 925.20 |\"},\"text\":\"925.20\",\"rate\":null},\"cess\":null,\"round_off\":null,\"total\":{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| Grand Total | Rs. 6,065.20 |\"},\"text\":\"Rs. 6,065.20\",\"rate\":null}}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2639,
+    "eval_count": 952,
+    "total_duration": 147048384300,
+    "load_duration": 17365600,
+    "prompt_eval_duration": 47105419000,
+    "eval_duration": 99847997000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 147.174
+  }
+ ]
+}

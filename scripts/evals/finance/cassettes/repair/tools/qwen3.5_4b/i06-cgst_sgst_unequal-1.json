@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4a62b2d96ac02f18b6441f3555658e06e9367ed81970ca2b2a7caa71bc68aada",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "27f1830616afc795868438f349f80dd0474959e0b519d62e8504ffd58e9dcdcb",
+   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3303,
+    "eval_count": 28,
+    "total_duration": 58918193600,
+    "load_duration": 6177900,
+    "prompt_eval_duration": 55935111000,
+    "eval_duration": 2737915000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-1"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 59.051
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a0fbdd25868570c988ca414e612e20d8fe66c9412502cb91000846b442b4a0ca",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "c025c20330eee5c71b3aa563dd0b9c26c71815b52bc797acbb7af6e86af74e36",
+   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3366,
+    "eval_count": 28,
+    "total_duration": 4685557800,
+    "load_duration": 15676800,
+    "prompt_eval_duration": 1823387000,
+    "eval_duration": 2823156000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "obs-1"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 4.688
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "324399d83b6ca91913c530d494b7ee6c0125a0ba628a40ad6377acfc83b24f39",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "0ae1b0e5833d879364d7c39816a4605aaa9a462c2cb231f2d7357541248adb51",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Annapurna Caterers\"},\"text\":\"Annapurna Caterers\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"GSTIN: 29ACVPA7741F1ZA\"},\"text\":\"29ACVPA7741F1ZA\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"},\"text\":\"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"},\"state\":null},\"buyer\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"Bill No: AC/5521\"},\"text\":\"AC/5521\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Date: 21/07/2026\"},\"text\":\"21/07/2026\"},\"due_date\":null,\"place_of_supply\":null,\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":10,\"last_line\":10,\"quote\":\"| 1 | Veg thali | 4 | 180.00 | 720.00 |\"},\"description\":\"Veg thali\",\"hsn_sac\":null,\"quantity\":\"4\",\"unit_price\":\"180.00\",\"tax_rate\":null,\"amount\":\"720.00\"},{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"| 2 | Masala dosa | 2 | 95.00 | 190.00 |\"},\"description\":\"Masala dosa\",\"hsn_sac\":null,\"quantity\":\"2\",\"unit_price\":\"95.00\",\"tax_rate\":null,\"amount\":\"190.00\"},{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"| 3 | Filter coffee | 6 | 35.00 | 210.00 |\"},\"description\":\"Filter coffee\",\"hsn_sac\":null,\"quantity\":\"6\",\"unit_price\":\"35.00\",\"tax_rate\":null,\"amount\":\"210.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":1,\"first_line\":16,\"last_line\":16,\"quote\":\"| Sub Total | 1,120.00 |\"},\"text\":\"1,120.00\",\"rate\":null},\"cgst\":{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"| CGST @ 2.5% | 28.00 |\"},\"text\":\"28.00\",\"rate\":\"2.5%\"},\"sgst\":{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| SGST @ 2.5% | 28.00 |\"},\"text\":\"28.00\",\"rate\":\"2.5%\"},\"igst\":null,\"cess\":null,\"round_off\":null,\"total\":{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| Grand Total | Rs. 1,176.00 |\"},\"text\":\"Rs. 1,176.00\",\"rate\":null}}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2595,
+    "eval_count": 787,
+    "total_duration": 100000755600,
+    "load_duration": 11451000,
+    "prompt_eval_duration": 20040464000,
+    "eval_duration": 79611146000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 100.004
+  }
+ ]
+}

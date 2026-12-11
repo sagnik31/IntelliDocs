@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "fe682795f90395b73b15b63fe3efe3d6fc15d343949b7f867d94e6e1395c0321",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "4fe1056c9eda23315260a41a8d3e32216839e27b128de9c0e76cdcee0877da60",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"Lotus Print House\"},\"text\":\"Lotus Print House\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":4,\"last_line\":4,\"quote\":\"GSTIN: 27AAFFL3307Q1ZZ\"},\"text\":\"27AAFFL3307Q1ZZ\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"Plot 7, Bhosari MIDC, Pune 411026\"},\"text\":\"Plot 7, Bhosari MIDC, Pune 411026\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"State: Maharashtra (27)\"},\"text\":\"Maharashtra (27)\"}},\"buyer\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":10,\"last_line\":10,\"quote\":\"Sharma Hardware Stores\"},\"text\":\"Sharma Hardware Stores\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"GSTIN: 29AAXPS2213L1Z0\"},\"text\":\"29AAXPS2213L1Z0\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"5 Avenue Road, Bengaluru 560002\"},\"text\":\"5 Avenue Road, Bengaluru 560002\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Invoice No: LPH/1043\"},\"text\":\"LPH/1043\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Invoice Date: 18-06-2026\"},\"text\":\"18-06-2026\"},\"due_date\":null,\"place_of_supply\":{\"citation\":{\"page\":1,\"first_line\":8,\"last_line\":8,\"quote\":\"Place of Supply: Karnataka (29)\"},\"text\":\"Karnataka (29)\"},\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"| 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\"},\"description\":\"Visiting cards, 300 gsm (box of 100)\",\"hsn_sac\":\"4911\",\"quantity\":\"10\",\"unit_price\":\"180.00\",\"tax_rate\":\"12%\",\"amount\":\"1,800.00\"},{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\"},\"description\":\"Letterheads, A4, 2 colour\",\"hsn_sac\":\"4911\",\"quantity\":\"1000\",\"unit_price\":\"3.25\",\"tax_rate\":\"12%\",\"amount\":\"3,250.00\"},{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\"},\"description\":\"Envelopes, DL, printed\",\"hsn_sac\":\"4817\",\"quantity\":\"500\",\"unit_price\":\"2.10\",\"tax_rate\":\"12%\",\"amount\":\"1,050.00\"},{\"citation\":{\"page\":1,\"first_line\":20,\"last_line\":20,\"quote\":\"| 4 | Bill books, duplicate, 50 sets | 4820 | 40 | 85.00 | 12% | 3,400.00 |\"},\"description\":\"Bill books, duplicate, 50 sets\",\"hsn_sac\":\"4820\",\"quantity\":\"40\",\"unit_price\":\"85.00\",\"tax_rate\":\"12%\",\"amount\":\"3,400.00\"},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| 5 | Pamphlets, A5, 4 colour | 4911 | 2000 | 1.45 | 12% | 2,900.00 |\"},\"description\":\"Pamphlets, A5, 4 colour\",\"hsn_sac\":\"4911\",\"quantity\":\"2000\",\"unit_price\":\"1.45\",\"tax_rate\":\"12%\",\"amount\":\"2,900.00\"},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| 6 | Stickers, die cut, 2 inch | 4821 | 1500 | 0.95 | 18% | 1,425.00 |\"},\"description\":\"Stickers, die cut, 2 inch\",\"hsn_sac\":\"4821\",\"quantity\":\"1500\",\"unit_price\":\"0.95\",\"tax_rate\":\"18%\",\"amount\":\"1,425.00\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| 7 | Rubber stamp, self inking | 9611 | 3 | 425.00 | 18% | 1,275.00 |\"},\"description\":\"Rubber stamp, self inking\",\"hsn_sac\":\"9611\",\"quantity\":\"3\",\"unit_price\":\"425.00\",\"tax_rate\":\"18%\",\"amount\":\"1,275.00\"},{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| 8 | Banner, flex, 6 x 3 ft | 4911 | 2 | 540.00 | 18% | 1,080.00 |\"},\"description\":\"Banner, flex, 6 x 3 ft\",\"hsn_sac\":\"4911\",\"quantity\":\"2\",\"unit_price\":\"540.00\",\"tax_rate\":\"18%\",\"amount\":\"1,080.00\"},{\"citation\":{\"page\":1,\"first_line\":25,\"last_line\":25,\"quote\":\"| 9 | Calendar, wall, 12 sheets | 4910 | 150 | 48.00 | 12% | 7,200.00 |\"},\"description\":\"Calendar, wall, 12 sheets\",\"hsn_sac\":\"4910\",\"quantity\":\"150\",\"unit_price\":\"48.00\",\"tax_rate\":\"12%\",\"amount\":\"7,200.00\"}],\"totals\":{\"subtotal\":null,\"cgst\":null,\"sgst\":null,\"igst\":null,\"cess\":null,\"round_off\":null,\"total\":null}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3642,
+    "eval_count": 1666,
+    "total_duration": 241180170700,
+    "load_duration": 5310600,
+    "prompt_eval_duration": 62400238000,
+    "eval_duration": 178692996000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 241.317
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "98a2d5c114910f6b1966621ae5a30a704c56523d987a4a06ab22474050148153",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "6f8656cd45f583daa9025d926e76ca1799794cc228067475a0660e3660bdf4e8",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"buyer\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"details\":{\"invoice_number\":null,\"invoice_date\":null,\"due_date\":null,\"place_of_supply\":null,\"currency\":null},\"line_items\":[{\"citation\":{\"page\":2,\"first_line\":5,\"last_line\":5,\"quote\":\"| 10 | Notepads, A5, 50 sheets | 4820 | 300 | 22.50 | 12% | 6,750.00 |\"},\"description\":\"Notepads, A5, 50 sheets\",\"hsn_sac\":\"4820\",\"quantity\":\"300\",\"unit_price\":\"22.50\",\"tax_rate\":\"12%\",\"amount\":\"6,750.00\"},{\"citation\":{\"page\":2,\"first_line\":6,\"last_line\":6,\"quote\":\"| 11 | Carry bags, printed, paper | 4819 | 1000 | 6.80 | 18% | 6,800.00 |\"},\"description\":\"Carry bags, printed, paper\",\"hsn_sac\":\"4819\",\"quantity\":\"1000\",\"unit_price\":\"6.80\",\"tax_rate\":\"18%\",\"amount\":\"6,800.00\"},{\"citation\":{\"page\":2,\"first_line\":7,\"last_line\":7,\"quote\":\"| 12 | ID card printing with lanyard | 4911 | 25 | 65.00 | 18% | 1,625.00 |\"},\"description\":\"ID card printing with lanyard\",\"hsn_sac\":\"4911\",\"quantity\":\"25\",\"unit_price\":\"65.00\",\"tax_rate\":\"18%\",\"amount\":\"1,625.00\"},{\"citation\":{\"page\":2,\"first_line\":8,\"last_line\":8,\"quote\":\"| 13 | Design charges, logo revision | 998391 | 1 | 1,500.00 | 18% | 1,500.00 |\"},\"description\":\"Design charges, logo revision\",\"hsn_sac\":\"998391\",\"quantity\":\"1\",\"unit_price\":\"1,500.00\",\"tax_rate\":\"18%\",\"amount\":\"1,500.00\"},{\"citation\":{\"page\":2,\"first_line\":9,\"last_line\":9,\"quote\":\"| 14 | Courier charges | 996812 | 1 | 250.00 | 18% | 250.00 |\"},\"description\":\"Courier charges\",\"hsn_sac\":\"996812\",\"quantity\":\"1\",\"unit_price\":\"250.00\",\"tax_rate\":\"18%\",\"amount\":\"250.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":2,\"first_line\":13,\"last_line\":13,\"quote\":\"| Sub Total | 40,305.00 |\"},\"text\":\"40,305.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":2,\"first_line\":14,\"last_line\":14,\"quote\":\"| IGST | 5,673.90 |\"},\"text\":\"5,673.90\",\"rate\":null},\"cess\":null,\"round_off\":{\"citation\":{\"page\":2,\"first_line\":15,\"last_line\":15,\"quote\":\"| Round Off | 0.10 |\"},\"text\":\"0.10\",\"rate\":null},\"total\":{\"citation\":{\"page\":2,\"first_line\":16,\"last_line\":16,\"quote\":\"| Grand Total | Rs. 45,979.00 |\"},\"text\":\"Rs. 45,979.00\",\"rate\":null}}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2565,
+    "eval_count": 881,
+    "total_duration": 107269540400,
+    "load_duration": 10132200,
+    "prompt_eval_duration": 17452016000,
+    "eval_duration": 89688034000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 107.272
+  }
+ ]
+}

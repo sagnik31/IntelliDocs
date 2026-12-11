@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2f2885e796a3c99608410fadfc559e968c2840d585bcc26b48edd457b2070602",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "cfe710bc6c772772e9445447eed5e8a9ee4e19719c7eac9ea3144fdad94e43ef",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"Nimbus Cloud Services LLP\"},\"text\":\"Nimbus Cloud Services LLP\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":4,\"last_line\":4,\"quote\":\"GSTIN: 07AATFN9154H1ZN\"},\"text\":\"07AATFN9154H1ZN\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"Unit 402, Nehru Place, New Delhi 110019\"},\"text\":\"Unit 402, Nehru Place, New Delhi 110019\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"State: Delhi (07)\"},\"text\":\"Delhi (07)\"}},\"buyer\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Sharma Hardware Stores\"},\"text\":\"Sharma Hardware Stores\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"GSTIN: 29AAXPS2213L1Z0\"},\"text\":\"29AAXPS2213L1Z0\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"5 Avenue Road, Bengaluru 560002\"},\"text\":\"5 Avenue Road, Bengaluru 560002\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":14,\"last_line\":14,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Invoice No: NCS/INV/2026/1342\"},\"text\":\"NCS/INV/2026/1342\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Invoice Date: 01/09/2026\"},\"text\":\"01/09/2026\"},\"due_date\":{\"citation\":{\"page\":1,\"first_line\":8,\"last_line\":8,\"quote\":\"Due Date: 25/08/2026\"},\"text\":\"25/08/2026\"},\"place_of_supply\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Place of Supply: Karnataka (29)\"},\"text\":\"Karnataka (29)\"},\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| 1 | Cloud backup, 500 GB, September 2026 | 998315 | 1 | 2,400.00 | 18% | 2,400.00 |\"},\"description\":\"Cloud backup, 500 GB, September 2026\",\"hsn_sac\":\"998315\",\"quantity\":\"1\",\"unit_price\":\"2,400.00\",\"tax_rate\":\"18%\",\"amount\":\"2,400.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| Sub Total | 2,400.00 |\"},\"text\":\"2,400.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| IGST | 432.00 |\"},\"text\":\"432.00\",\"rate\":null},\"cess\":null,\"round_off\":null,\"total\":{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| Grand Total | Rs. 2,832.00 |\"},\"text\":\"Rs. 2,832.00\",\"rate\":null}}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2570,
+    "eval_count": 904,
+    "total_duration": 134667357800,
+    "load_duration": 7904100,
+    "prompt_eval_duration": 43942006000,
+    "eval_duration": 90659833000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 134.766
+  }
+ ]
+}
