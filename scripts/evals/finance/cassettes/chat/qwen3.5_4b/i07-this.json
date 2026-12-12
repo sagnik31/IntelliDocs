@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6c18b385b6f73f9645dd9556285e1357092cdf86da7446d2bf9083f4cee983a0",
-   "prompt": "8025b4eee96ad605efdb4e5d2e92b99589903fc3db24b367bba5727b11cb9791",
+   "request": "ec849b1088986578e0561bd59e2ff8316494422384b29688f39d8891597ec7f7",
+   "prompt": "e312fe8376e152c551ecb45c1473ae5b5505a55e2c94413c9eb11355682bdebb",
    "input": "92e4ba102c74c1934855e5ee3639eadc63cfa66308cb9339524aefa96b78c0d6",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2150,
+    "prompt_eval_count": 2294,
     "eval_count": 27,
-    "total_duration": 20274020900,
-    "load_duration": 12767000,
-    "prompt_eval_duration": 17567430000,
-    "eval_duration": 2504503000
+    "total_duration": 19989976300,
+    "load_duration": 12547500,
+    "prompt_eval_duration": 17270689000,
+    "eval_duration": 2553970000
    },
    "tool_calls": [
     {
@@ -27,28 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 20.453
+   "seconds": 20.122
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "56e6745f296755e73fc734f976366a27a62c180fcbb90a531983c89b1211aeec",
-   "prompt": "8025b4eee96ad605efdb4e5d2e92b99589903fc3db24b367bba5727b11cb9791",
+   "request": "269424e18d6472c653d5aaa52cba482cb46c009f66f3a3d51a1d7d35602ad973",
+   "prompt": "e312fe8376e152c551ecb45c1473ae5b5505a55e2c94413c9eb11355682bdebb",
    "input": "99ad8125554020801f0652cd10b6af05786853f47ed3a73009666e89e96c3a5f",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "The subtotal for invoice 8630fe5c-2699-53e8-aec1-7c97559ef6c1 was 10,680.00 (document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:23).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4838,
+    "prompt_eval_count": 4982,
     "eval_count": 91,
-    "total_duration": 59407164000,
-    "load_duration": 7986200,
-    "prompt_eval_duration": 49598113000,
-    "eval_duration": 9783005000
+    "total_duration": 58365324600,
+    "load_duration": 10932300,
+    "prompt_eval_duration": 48446257000,
+    "eval_duration": 9887114000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 59.412
+   "seconds": 58.368
   }
  ]
 }

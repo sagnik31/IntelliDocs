@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "199a2e761fef19e8e5e9ebd1ddc473a5452ddef34e0150fef4b001b5ec5a3730",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "d0f8bc76b6eac1352f157f62a7df61a8f79bcb024b165c886f0c3d2c3b4c67a2",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "9530a7d93d972c6b7225896dbf6266aa025181c77691d9ac64205b7baf8e0bdb",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2079,
+    "prompt_eval_count": 2223,
     "eval_count": 15,
-    "total_duration": 18032686400,
-    "load_duration": 17640900,
-    "prompt_eval_duration": 16516112000,
-    "eval_duration": 1385133000
+    "total_duration": 18028483400,
+    "load_duration": 14198500,
+    "prompt_eval_duration": 16339667000,
+    "eval_duration": 1376857000
    },
    "tool_calls": [
     {
@@ -25,28 +25,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 18.212
+   "seconds": 18.143
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e5a9d76d9743c71b8b922cd3bc273df2ccb49b5813e1e83aafd3522e52d02796",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "5b8606f1ddfec6248e4b604fa7b5d21bc9135c5bd90d141b58e7147fb5ed123c",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "b574ff3f63ca40d80290e9e0eb0e2a11eb993172d1a89d2be94dfe4d44f41895",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "The total of i14_tax_invoice.pdf was Rs. 3,624.15 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:25).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5793,
+    "prompt_eval_count": 5937,
     "eval_count": 64,
-    "total_duration": 76898977700,
-    "load_duration": 17801400,
-    "prompt_eval_duration": 69453106000,
-    "eval_duration": 7392433000
+    "total_duration": 77260416700,
+    "load_duration": 9067300,
+    "prompt_eval_duration": 69874229000,
+    "eval_duration": 7344406000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 76.901
+   "seconds": 77.264
   }
  ]
 }

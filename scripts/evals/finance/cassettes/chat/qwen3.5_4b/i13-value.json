@@ -4,49 +4,51 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "24230e69d8c45e7ba40ae36314a7c19a9e495289a22c79de4f16fd32f3eabc5c",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "f47784b237679f7557787fa3e461c01dc17fe0b6051e006c161101e3e1dfc0ce",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "260048619abe0db259596f190c510f94c02bd00992f2614406ebbd07e67c9fb6",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2079,
-    "eval_count": 15,
-    "total_duration": 18176224000,
-    "load_duration": 14969600,
-    "prompt_eval_duration": 16642092000,
-    "eval_duration": 1375796000
+    "prompt_eval_count": 2223,
+    "eval_count": 27,
+    "total_duration": 19209538400,
+    "load_duration": 10494300,
+    "prompt_eval_duration": 16560739000,
+    "eval_duration": 2567492000
    },
    "tool_calls": [
     {
-     "name": "list_invoices",
-     "arguments": {}
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total"
+     }
     }
    ],
    "seed": 0,
-   "seconds": 18.34
+   "seconds": 19.332
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dc9d130a0989194c001b40b06218845e057e370b87bc947e03153e2e0f6204cb",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
-   "input": "1933a3084cc627e87e53eff6f89018078f861837dffe3c946497f2bfe1fdfe32",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "The total of i13_tax_invoice.pdf was Rs. 6,832.00 (document:a5846648-bfaa-5abf-9315-79803df746ab#p1:25).",
+   "request": "1301f5d0735100d3decb1313b0cb7bec84d4ae36ecdb27a6fb0713ee4cd601af",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "6d9c858d6b284a9eeebbd5839f98d335302b4e6b0fc97d536df5fc37ba77a36a",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "reply": "The records hold no answer.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5793,
-    "eval_count": 62,
-    "total_duration": 75789469100,
-    "load_duration": 15353300,
-    "prompt_eval_duration": 68748780000,
-    "eval_duration": 7007697000
+    "prompt_eval_count": 4949,
+    "eval_count": 7,
+    "total_duration": 50525235200,
+    "load_duration": 13682500,
+    "prompt_eval_duration": 49835808000,
+    "eval_duration": 649415000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 75.792
+   "seconds": 50.528
   }
  ]
 }

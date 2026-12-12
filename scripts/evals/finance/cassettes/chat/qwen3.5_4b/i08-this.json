@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "382fcacbb30251969907c0b4dbbed905597b808290e594261c610eadd29a827d",
-   "prompt": "254b3fa5d368c5d420bb66910609a8307618f55a550040021710085a9e4dd7b0",
+   "request": "1e8d8934b776969b08ae8dd5b09695ede76ac2dda11e2541852e5576bb7ce5cb",
+   "prompt": "a0e1c87aa147e2193fdeb990231440232bdbbf843a073be4120abcebc9d4281c",
    "input": "92e4ba102c74c1934855e5ee3639eadc63cfa66308cb9339524aefa96b78c0d6",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2151,
+    "prompt_eval_count": 2295,
     "eval_count": 27,
-    "total_duration": 20726241300,
-    "load_duration": 14774100,
-    "prompt_eval_duration": 17937512000,
-    "eval_duration": 2517499000
+    "total_duration": 20149259300,
+    "load_duration": 13398000,
+    "prompt_eval_duration": 17414724000,
+    "eval_duration": 2570699000
    },
    "tool_calls": [
     {
@@ -27,28 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 20.876
+   "seconds": 20.29
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0273c6a6a4efa4471228d06d10f65b8a2a567d161a04e7ff1c024944a88b0803",
-   "prompt": "254b3fa5d368c5d420bb66910609a8307618f55a550040021710085a9e4dd7b0",
+   "request": "04e09c7e6fc67a67241706beb90f3633a500899ecd196948d7f1229a04f6894a",
+   "prompt": "a0e1c87aa147e2193fdeb990231440232bdbbf843a073be4120abcebc9d4281c",
    "input": "99ad8125554020801f0652cd10b6af05786853f47ed3a73009666e89e96c3a5f",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "The subtotal for the invoice the question is asked on (cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4) is 5,077.00 (document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:23).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4839,
+    "prompt_eval_count": 4983,
     "eval_count": 99,
-    "total_duration": 59764155900,
-    "load_duration": 14951500,
-    "prompt_eval_duration": 49084719000,
-    "eval_duration": 10647005000
+    "total_duration": 59863977300,
+    "load_duration": 11712700,
+    "prompt_eval_duration": 49069274000,
+    "eval_duration": 10760087000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 59.767
+   "seconds": 59.867
   }
  ]
 }

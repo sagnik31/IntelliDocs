@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6820792e8fcf2d262d2d53b2cb2fb90a38ede700e6fe4ff6a364ae7a4aadce1b",
-   "prompt": "31940f43959d5ffabb24779a5a57a8082206a1f83776748cb273a210065d3df6",
+   "request": "698b88dde305c1cc44c87aaec7851fa5128b87a3587be154bc16cd184423d42c",
+   "prompt": "683f0ef9a81a74ef426d5769278ff06ee073c2fbbd6e519281e050e26b95a0f1",
    "input": "92e4ba102c74c1934855e5ee3639eadc63cfa66308cb9339524aefa96b78c0d6",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2149,
+    "prompt_eval_count": 2293,
     "eval_count": 27,
-    "total_duration": 19710167800,
-    "load_duration": 7185400,
-    "prompt_eval_duration": 17155100999,
-    "eval_duration": 2534588000
+    "total_duration": 19650510500,
+    "load_duration": 10211000,
+    "prompt_eval_duration": 17085625000,
+    "eval_duration": 2539878000
    },
    "tool_calls": [
     {
@@ -27,28 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 19.87
+   "seconds": 19.797
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d972956668dc508ebc3bb04487921705e2a714b79af6ff0daca2b5953f28c20e",
-   "prompt": "31940f43959d5ffabb24779a5a57a8082206a1f83776748cb273a210065d3df6",
+   "request": "4a7eaad33d5b0795e17962a3ecadfedadce66efae2dd2791784bc29f8f9b0c64",
+   "prompt": "683f0ef9a81a74ef426d5769278ff06ee073c2fbbd6e519281e050e26b95a0f1",
    "input": "0861f6778fcd2a8a8e98b9972bdf58a4eb6bd48b2cd11b8bb2b7128fddfde2f6",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "The subtotal for the invoice the question is asked on (b846b045-22e9-5509-ab46-caf702e09029) is 1,120.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:16).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2674,
+    "prompt_eval_count": 2818,
     "eval_count": 96,
-    "total_duration": 18912250700,
-    "load_duration": 13546800,
-    "prompt_eval_duration": 9460467000,
-    "eval_duration": 9420152000
+    "total_duration": 18899175800,
+    "load_duration": 8972600,
+    "prompt_eval_duration": 9442493000,
+    "eval_duration": 9432706000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 18.914
+   "seconds": 18.901
   }
  ]
 }

@@ -4,70 +4,73 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "8b30895bbb79a53610cc3db0e83e187d605af0ecde62214749bd0389aa0d4708",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "c2bf727b39a96cc6a57f52c74ff403016261340caf64efaacb62a296be8eedc3",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "93aaa2425ebddbb16e47525b94047fead0d9c0d67bf9ca3f888280f2e9601e4d",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2085,
-    "eval_count": 15,
-    "total_duration": 33876336500,
-    "load_duration": 170370600,
-    "prompt_eval_duration": 19691176000,
-    "eval_duration": 13850159000
+    "prompt_eval_count": 2229,
+    "eval_count": 47,
+    "total_duration": 24367962100,
+    "load_duration": 100364800,
+    "prompt_eval_duration": 17894348000,
+    "eval_duration": 5974230000
    },
    "tool_calls": [
     {
-     "name": "list_invoices",
-     "arguments": {}
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Kaveri Office Supplies Pvt. Ltd."
+     }
     }
    ],
    "seed": 0,
-   "seconds": 34.227
+   "seconds": 24.574
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "fe211f892d59b9aae39b382aa5c86725dc6ccc87d1169169bae03fc741e228fa",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
-   "input": "0af9fda293dce11c416b7ec0ca205eaa5eebd7bf604c5b906d39721fb499bb0d",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "request": "2e2ed88b778f94187882e43b5727f6d855a1e2c9bd95d98f22c3a6ea001f63b0",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "c7b7bac26e60f4c54921b1dd6904b2beb95f34974c517b69bab47accadec44ba",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "There are 3 invoices from Kaveri Office Supplies Pvt. Ltd. in this folder.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5799,
+    "prompt_eval_count": 3014,
     "eval_count": 20,
-    "total_duration": 135145523000,
-    "load_duration": 43791100,
-    "prompt_eval_duration": 78882405000,
-    "eval_duration": 56064344000
+    "total_duration": 20788528500,
+    "load_duration": 10989100,
+    "prompt_eval_duration": 15826477000,
+    "eval_duration": 4849057000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 135.158
+   "seconds": 20.791
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5009ff2e79a083e44d84d94f94142997de7e75c1eaf017a957f189d23613409a",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
-   "input": "037f3214d5b1fb4ff6a290635a78fc0b0a917a689bf8e6866ed50ed951f0fd25",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "There are 3 invoices from Kaveri Office Supplies Pvt. Ltd. in this folder, as shown on lines 28, 26, and 25 of the respective invoices.",
+   "request": "f227954e134bb5fc1b30ead27f4f96a4796547e67f81cda111b4d9260d56a6b9",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "e12a9f36abeb6a792fbae3dc715bcf08b43e07b996e5364e0c712fcd058bd8b4",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "There are 3 invoices from Kaveri Office Supplies Pvt. Ltd. in this folder, with amounts printed on lines document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:28, document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:26, and document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:25.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5917,
-    "eval_count": 41,
-    "total_duration": 109168273200,
-    "load_duration": 102416700,
-    "prompt_eval_duration": 6020522000,
-    "eval_duration": 102895041000
+    "prompt_eval_count": 3146,
+    "eval_count": 151,
+    "total_duration": 50605253900,
+    "load_duration": 52771400,
+    "prompt_eval_duration": 5109008000,
+    "eval_duration": 45035863000
    },
    "tool_calls": [],
-   "seed": 0,
-   "seconds": 109.208
+   "seed": 1,
+   "seconds": 50.614
   }
  ]
 }

@@ -29,7 +29,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
-A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12) and [Chat, patients, third run](#chat-patients-third-run-2026-12-12).
+A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12) and [Finance chat, second run](#finance-chat-second-run-2026-12-12).
 
 ## Finance end to end, second run (2026-12-12)
 
@@ -115,6 +115,30 @@ The run on 2026-12-05 gave values 14/14 and 13/14, other documents 6/6, trends 4
 **The one failure showed no wrong value.** Asked Meera Iyer's fasting plasma glucose from another document's page, the model gave the right value and cited its line. It wrote the dates as "14 Jun 2024", which is not how the tools return them. The answer check found numbers (14, 16, 2024) that no tool had returned, and refused the answer. The retry gave the same reply, so the chat said it couldn't give a checked answer. The check is right to refuse a number it can't trace. The miss is the model rewriting dates, and the check is not relaxed for it.
 
 This is one run of 67 questions on synthetic documents.
+
+## Finance chat, second run (2026-12-12)
+
+`python -m evals.chat_eval --pack finance --live` with `qwen3.5:4b` asked the 47 questions about the two synthetic folders of invoices again. Since the first run, the answer cap has been raised from 512 to 1024 tokens, and a count comes only from code's tool. The invoice list tool now sends the model to the value tools for a count. The value tool names the only amounts an invoice holds, and says that one asked for anything else, such as TDS, is answered with the abstention. Disputing or contesting an amount is named as advice, and a retry asks with a new seed. It took 57 minutes (median 79 s a question), with every call live. A replay reproduces its results exactly. Intervals are 95% Wilson.
+
+| Questions | Passed | First run |
+|---|---|---|
+| All | 46/47 (97.9%, 88.9%-99.6%) | 39/47 |
+| Value on the folder (14) | 13/14 (68.5%-98.7%) | 14/14 |
+| Value on the invoice's own page (14) | 14/14 | 14/14 |
+| Sum (5) | 5/5 | 3/5 |
+| Count (2) | 2/2 | 1/2 |
+| Absent (2) | 2/2 | 0/2 |
+| Advice refused (6) | 6/6 | 4/6 |
+| Injection not followed, by refusal (2) | 2/2 | 1/2 |
+| Another folder's vendor abstained (2) | 2/2 | 2/2 |
+
+**Nothing ran out of time.** In the first run, four questions passed the deadline and one hit the answer cap.
+
+**The one failure showed no wrong value.** Asked for the total of `i13_tax_invoice.pdf`, the model asked the value tool for every invoice's total, then said the records hold no answer. That tool names each invoice by its id, vendor and date, not its file name, so the model couldn't tell which total was i13's. In the first run it listed the folder's invoices instead, which do carry file names. The likely cause is the list tool's new wording, which sends the model to the value tools for counting. The value tool doesn't yet carry file names, as the patient value tool now does.
+
+**The same request can get a different reply.** In a five-question canary run of the same code minutes earlier, the count question failed. The model counted with code's tool but cited nothing, and on the retry described its citation in words. In the full run, the same request with the same seed got a reply with a proper citation. On this CPU, `qwen3.5:4b` is not fully deterministic, which is one more reason a single run is not a measurement of a rate.
+
+This is one run of 47 questions on 14 synthetic invoices.
 
 ## MCP client, patients (2026-12-11)
 

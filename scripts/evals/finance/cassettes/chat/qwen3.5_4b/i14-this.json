@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "fa40ad51d07578d7b7227b2b59782f93a90f0e6017f538c54d47421a43e1a59e",
-   "prompt": "1d075f77d70e6464788580c2ea1573616b829537fdd9ab82e5556fa52747e589",
+   "request": "5e9d741ca74b35b734d4879e6b9cba465bd8ad7c87cdb38ea937787085d28763",
+   "prompt": "5fc7c4521737835c6557af2ea33573798d9030b8050fffae4dda61a3e81a9870",
    "input": "92e4ba102c74c1934855e5ee3639eadc63cfa66308cb9339524aefa96b78c0d6",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2150,
+    "prompt_eval_count": 2294,
     "eval_count": 27,
-    "total_duration": 20797950100,
-    "load_duration": 43361500,
-    "prompt_eval_duration": 17593587000,
-    "eval_duration": 2632582000
+    "total_duration": 20598235100,
+    "load_duration": 34091300,
+    "prompt_eval_duration": 17555201000,
+    "eval_duration": 2645324000
    },
    "tool_calls": [
     {
@@ -27,28 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 21.002
+   "seconds": 20.769
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9d9cbd3bc657ba65e6da70098dd9262bdbd91fdab56f080c8e3320b4feb49433",
-   "prompt": "1d075f77d70e6464788580c2ea1573616b829537fdd9ab82e5556fa52747e589",
+   "request": "69c6dad65950c499a0bf002f1fe11da959fdc9770a75fddd7eb163dff4d0be0e",
+   "prompt": "5fc7c4521737835c6557af2ea33573798d9030b8050fffae4dda61a3e81a9870",
    "input": "99ad8125554020801f0652cd10b6af05786853f47ed3a73009666e89e96c3a5f",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "The subtotal for invoice 06eed1d7-7933-5885-84a0-c10b3a3e40ef is 3,135.00 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:22).",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "reply": "The subtotal for invoice 06eed1d7-7933-5885-84a0-c10b3a3e40ef was 3,135.00 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:22).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4838,
+    "prompt_eval_count": 4982,
     "eval_count": 90,
-    "total_duration": 58659431600,
-    "load_duration": 20007800,
-    "prompt_eval_duration": 48741455000,
-    "eval_duration": 9845082000
+    "total_duration": 59329677300,
+    "load_duration": 13850200,
+    "prompt_eval_duration": 49259255000,
+    "eval_duration": 10023609000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 58.664
+   "seconds": 59.333
   }
  ]
 }

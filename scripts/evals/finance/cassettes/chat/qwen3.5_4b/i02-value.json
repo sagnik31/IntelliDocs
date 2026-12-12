@@ -4,19 +4,68 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "69309c871d5dbe07d8a68e4542f0110fedd96b86c9a958ab2f1f94bdc6fd1cd5",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "23662ca9c2da75aa9b8b4a97898c70c8be61dfec9b3d0ab7e35be0affb37ae80",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "06780f59cdb297a45efaa16d998869b1b15054db411a06f9a64ef4a6ae2b829f",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2078,
+    "prompt_eval_count": 2222,
+    "eval_count": 27,
+    "total_duration": 45452958500,
+    "load_duration": 11149090800,
+    "prompt_eval_duration": 31822106000,
+    "eval_duration": 2460233000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 45.568
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "173c66867fa9302b45a40fc0e757fab518f581c2c09f55c11db44bad2e8b2090",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "4db5a49706210e48cc5f463323dfe2e4aae1e59f1f0e830066d26f501b871823",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "reply": "The total of i02_receipt.png is Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2753,
+    "eval_count": 65,
+    "total_duration": 15149680700,
+    "load_duration": 9037200,
+    "prompt_eval_duration": 8838882000,
+    "eval_duration": 6286439000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 15.152
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "14d90aa88e37315d23b4769a61587757a0b7aa51b62df97a1b7d50889c60615b",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "4e04c9ab1c723445001f5e3114cdd86388b640b89e417e2b52a2d616b934a484",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2942,
     "eval_count": 15,
-    "total_duration": 17114500000,
-    "load_duration": 10924900,
-    "prompt_eval_duration": 15749957000,
-    "eval_duration": 1337800000
+    "total_duration": 4905767300,
+    "load_duration": 10641000,
+    "prompt_eval_duration": 3504870000,
+    "eval_duration": 1374857000
    },
    "tool_calls": [
     {
@@ -24,29 +73,29 @@
      "arguments": {}
     }
    ],
-   "seed": 0,
-   "seconds": 17.266
+   "seed": 1,
+   "seconds": 4.909
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5b1cfa45ec9a720202ae5d6595f47b4d19d1778b752f85794e8aa4f9a9e3ee14",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
-   "input": "e4cfd5613de194e3c752d610e5839d987c36f559b4600a4c09ad39b94e0bc2c7",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "The total of i02_receipt.png was Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17).",
+   "request": "b9e03c5c803545f6256872ff2e6855788cd7ad0e44373692e5d96c4a8f41e33c",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "231d124f06b412da72d235d02ede869a37405be1dc0395353b0baceed6bcc841",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "The total of i02_receipt.png is Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2724,
+    "prompt_eval_count": 3588,
     "eval_count": 65,
-    "total_duration": 17607282300,
-    "load_duration": 14911400,
-    "prompt_eval_duration": 11276829000,
-    "eval_duration": 6298628000
+    "total_duration": 17901138500,
+    "load_duration": 15197500,
+    "prompt_eval_duration": 11368396000,
+    "eval_duration": 6501443000
    },
    "tool_calls": [],
-   "seed": 0,
-   "seconds": 17.609
+   "seed": 1,
+   "seconds": 17.906
   }
  ]
 }

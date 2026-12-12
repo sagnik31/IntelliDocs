@@ -4,69 +4,98 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2c03e8a5f59cfabd19f4d5a49c3d173a8c013bf6e5079c452ec22a832e14f772",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "3a3cb311cfcb243e205b48c1242df75256d2cbb69ccd0747e44bae3aa6163dbd",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "eed1bc48e4300e1ddbd698f29b400f5e92c08660db3ccdfc2b408f5b377efc73",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2221,
+    "eval_count": 7,
+    "total_duration": 16577004400,
+    "load_duration": 7609300,
+    "prompt_eval_duration": 15977241000,
+    "eval_duration": 578167000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 16.744
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b4effd7708be0f8d353fb66d24cf05c668689be495433fb0d9a086c3b7aeaa17",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "0c40ef99a1c7c4e6340289866d504a193c3c46fae234282e7dfaf7a92a3fad44",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2077,
-    "eval_count": 111,
-    "total_duration": 26851837100,
-    "load_duration": 11034500,
-    "prompt_eval_duration": 16163454000,
-    "eval_duration": 10662662000
+    "prompt_eval_count": 2356,
+    "eval_count": 15,
+    "total_duration": 4048416800,
+    "load_duration": 8944000,
+    "prompt_eval_duration": 2658629000,
+    "eval_duration": 1363176000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 1,
+   "seconds": 4.051
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "785511a17cd8d11970cd40fb9903cde154d3a5b517b178158c9ad949dc041317",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "0679be3429e64fd03038b6e5db880e170aaad2884882e0f80662859b529a2564",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3002,
+    "eval_count": 27,
+    "total_duration": 14216196900,
+    "load_duration": 8849600,
+    "prompt_eval_duration": 11606660000,
+    "eval_duration": 2584904000
    },
    "tool_calls": [
     {
      "name": "find_invoice_values",
      "arguments": {
-      "amount": "cgst"
-     }
-    },
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "sgst"
-     }
-    },
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "igst"
-     }
-    },
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "cess"
+      "amount": "total"
      }
     }
    ],
-   "seed": 0,
-   "seconds": 27.006
+   "seed": 1,
+   "seconds": 14.217
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "11bca403918a148ad23442563da5975488fe77038504cd602f1f0369ae1b5141",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
-   "input": "1b717b96948801ad8488f09ade6635a902c840c93a5e66886642bb6f8df5d743",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "The invoices show CGST of 28.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:17) and SGST of 28.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:18). There is no IGST or cess shown on these invoices.",
+   "request": "1a7e1e12d9f8ce869a8e8f4e10b82646951490a319b055726e392243b6f73013",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
+   "input": "8d9149f2ce4d561124540d2bf4d9cecaf5c11d3fc3a9735dd50d77149b4f65d7",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "The records hold no answer.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2781,
-    "eval_count": 117,
-    "total_duration": 24289899000,
-    "load_duration": 19086300,
-    "prompt_eval_duration": 12710817000,
-    "eval_duration": 11545164000
+    "prompt_eval_count": 3533,
+    "eval_count": 7,
+    "total_duration": 10513807500,
+    "load_duration": 8702000,
+    "prompt_eval_duration": 9877133000,
+    "eval_duration": 609444000
    },
    "tool_calls": [],
-   "seed": 0,
-   "seconds": 24.291
+   "seed": 1,
+   "seconds": 10.515
   }
  ]
 }

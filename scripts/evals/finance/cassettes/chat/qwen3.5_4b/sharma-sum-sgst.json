@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "eb3ef461015028a4c3ac23f6e6af2830bf2da6b2117e0e9f8c330e100c4e0359",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "29a13b7c2973432d276cbb7f4fe01cba7ac29581620dabcbdfe954f3e90f1f55",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "226a164a948055bbd4dfab47a5b9b3c43c2885c1ab4209d91c325550f4bb3584",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2082,
+    "prompt_eval_count": 2226,
     "eval_count": 28,
-    "total_duration": 41066007400,
-    "load_duration": 116503300,
-    "prompt_eval_duration": 20296819000,
-    "eval_duration": 20586039000
+    "total_duration": 20972027300,
+    "load_duration": 102683900,
+    "prompt_eval_duration": 17502059000,
+    "eval_duration": 2998504000
    },
    "tool_calls": [
     {
@@ -27,28 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 41.433
+   "seconds": 21.176
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dd0d9bd177523f77416420bf8e6404aec4f38338670a134c153db020414b0dcc",
-   "prompt": "530e99934a1b4ef39511c4f40268bee1cb5afc7bdc2e9b7dd7e98c37c2d052c1",
+   "request": "cf19d4bd939c95d333fa65d51616763c61a03c327ae564f36c733a77345b759c",
+   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "7af9b9ebf293ad84593af606a6bda85e2842f1a2c1fae5a3420b85743f43d7ba",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "The SGST amounts of this folder's invoices add up to 2209.50 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:27 document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:25 document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:25 document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:24).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3042,
+    "prompt_eval_count": 3186,
     "eval_count": 185,
-    "total_duration": 124280504300,
-    "load_duration": 49820000,
-    "prompt_eval_duration": 22174386000,
-    "eval_duration": 101925098000
+    "total_duration": 68299612400,
+    "load_duration": 14654600,
+    "prompt_eval_duration": 17739800000,
+    "eval_duration": 50443443000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 124.293
+   "seconds": 68.306
   }
  ]
 }
