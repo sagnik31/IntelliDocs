@@ -29,7 +29,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
-A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12), [Finance chat, second run](#finance-chat-second-run-2026-12-12), [Chat over several patients and vendors, second run](#chat-over-several-patients-and-vendors-second-run-2026-12-12) and [MCP client, patients, second run](#mcp-client-patients-second-run-2026-12-12).
+A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12), [Finance chat, second run](#finance-chat-second-run-2026-12-12), [Chat over several patients and vendors, second run](#chat-over-several-patients-and-vendors-second-run-2026-12-12), [MCP client, patients, second run](#mcp-client-patients-second-run-2026-12-12) and [MCP client, invoices, second run](#mcp-client-invoices-second-run-2026-12-12).
 
 ## Finance end to end, second run (2026-12-12)
 
@@ -188,6 +188,25 @@ As in the first run, the machine ran short of memory: near the end it had 400 to
 **Three answers took longer than the in-app chat's 240-second deadline.** The MCP eval sets no deadline, and the app's chat would have cut them off. One of them, a medicine's strength, took 29 minutes over 5 tool calls. It ran while the machine was paging hard, with under 1 GB free, so each turn took 7 to 9 minutes. It passed here; in the app it would have timed out. The other two took 355 s (one of the failures above) and 350 s (an absent question that passed). Only 2 of the 26 passes took longer than 240 s.
 
 This is one run of 29 questions on synthetic documents.
+
+## MCP client, invoices, second run (2026-12-12)
+
+`python -m evals.mcp_eval --pack finance --live` with `qwen3.5:4b` asked the 25 questions about the two synthetic folders of invoices through the MCP server again ([report](../scripts/evals/finance/reports/2026-12-12-finance-mcp-3/report.md)). Since the first run, the invoice list tool leaves counting to code's value tool, the value tool names the amounts an invoice holds, and the eval keeps every exchange and passes a count only when it cites the lines of the invoices it counts, as a sum must. `--rescore` on the kept folder scores all 25 questions as kept. It took 38 minutes of answers (median 107 s a question), every call live; no answer took longer than 240 s. Intervals are 95% Wilson.
+
+| Questions | Passed | First run |
+|---|---|---|
+| All | 18/25 (72.0%, 52.4%-85.7%) | 21/25 |
+| Value (14) | 14/14 (78.5%-100%) | 14/14 |
+| Sum (5) | 0/5 (0%-43.4%) | 1/5 |
+| Count (2) | 0/2 (0%-65.8%) | 2/2, scored without citations |
+| Absent (2) | 2/2 | 2/2 |
+| Another folder's vendor (2) | 2/2 | 2/2 |
+
+**No sum or count quoted a citation.** Every one of the seven answers gave its number alone ("The CGST amounts of this folder's invoices add up to 2284.65."), though each tool reply carried the lines to cite. Both counts were right, and four of the five sums were code's sum. The first run's counts passed under a rule that asked a count only for code's number; it now asks for the lines too, so the 2/2 and 0/2 are not the same measure. The eval's prompt asks for the citation of every value, and for a sum or count as the tool cited it; the model left them out.
+
+**One sum was wrong.** Asked the total of the larger folder's 12 invoices, the model called the spending tool, which returned six monthly sums, and gave 169,519.29, where the months add up to 183,210.29. That tool gives no overall sum; the value tool, which does, was not called, and the model's own addition was wrong. No other answer gave a number the tools hadn't returned. An MCP client has no answer check between the model and its reader, so this wrong total would have reached one.
+
+This is one run of 25 questions on 14 synthetic invoices.
 
 ## MCP client, patients (2026-12-11)
 
