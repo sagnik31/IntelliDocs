@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "b01650bb1d9dc5d928b56c778d590656b7ba729960753ad14256c6380faaef99",
+   "request": "7397da9349adae8a9fcf534162ac7d9afea6dd99e43e1d7f01af84b2cdb6633b",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "83c0a6fbf6bd01659954efe5496d8664b8a3c6d75883c23c8ca3a833055608e8",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2344,
+    "prompt_eval_count": 2412,
     "eval_count": 44,
-    "total_duration": 22854878500,
-    "load_duration": 15175300,
-    "prompt_eval_duration": 18090309000,
-    "eval_duration": 4655699000
+    "total_duration": 22495361600,
+    "load_duration": 17310000,
+    "prompt_eval_duration": 18191210000,
+    "eval_duration": 4266078999
    },
    "tool_calls": [
     {
@@ -28,75 +28,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 23.007
+   "seconds": 22.625
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a85d461b957779fc55bd384b455b2dbd7e4f4731c70d487740b13c78d1e19ee8",
+   "request": "4ea516ee3c3a8010693971e9aa1524791168868fdd05b3f1931f9e4f45b657ba",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "0a65753022118a8f6b274926f22d1886aeed17e5873089de47fd7456a67ccd33",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "input": "ee3d63220733b95a218ae37ffbf0638b0172133d167ee66a30750e3a7a302eff",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "The total of Deccan Steel Traders' invoice i05_tax_invoice.pdf was Rs. 41,351.00 (document:825d5032-420f-5157-af7c-30484cd9b231#p1:26).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2920,
+    "prompt_eval_count": 3012,
     "eval_count": 75,
-    "total_duration": 18928904800,
-    "load_duration": 11997100,
-    "prompt_eval_duration": 10656153000,
-    "eval_duration": 8239705000
+    "total_duration": 18731609800,
+    "load_duration": 9960100,
+    "prompt_eval_duration": 11130399000,
+    "eval_duration": 7573718000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 18.932
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1e6a61e689d242a5d317e8068f1bd63b3d5e5e3e20bb3f50281cb2a533b7e623",
-   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "7024ddf6cd1d599ad146fd53bf7d0375d9b73ff80010686d4958dc6e93196b64",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3119,
-    "eval_count": 15,
-    "total_duration": 5681868400,
-    "load_duration": 9773800,
-    "prompt_eval_duration": 4103555000,
-    "eval_duration": 1549830000
-   },
-   "tool_calls": [
-    {
-     "name": "list_invoices",
-     "arguments": {}
-    }
-   ],
-   "seed": 1,
-   "seconds": 5.683
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "8e9b912900935498d543e74356c6370a865b2dba7c0d7d5535957952f3a9f2a0",
-   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "ddb78519026b3dc58f4cd6e9165ba8f398e987a33b4ad9132ac890717cee6028",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
-   "reply": "The total of Deccan Steel Traders' invoice i05_tax_invoice.pdf was Rs. 41,351.00 (document:825d5032-420f-5157-af7c-30484cd9b231#p1:26).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 4774,
-    "eval_count": 75,
-    "total_duration": 39960411200,
-    "load_duration": 11587000,
-    "prompt_eval_duration": 31085277000,
-    "eval_duration": 8834887000
-   },
-   "tool_calls": [],
-   "seed": 1,
-   "seconds": 39.964
+   "seconds": 18.733
   }
  ]
 }

@@ -4,51 +4,121 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "db12af4671929976f3562dea675ef6b0d42c2cab378d5f2f12fd10a163f2c06c",
+   "request": "23cd224034708f729d2487ea3b05ec1c6238d8709fb5d16a34dfa6bdb6e2df1b",
    "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
    "input": "5b23db91eb1767d01bbb514f4fe5eae4e38dcd79ea54a6f435f3b8df7569592a",
-   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3616,
-    "eval_count": 26,
-    "total_duration": 21918163300,
-    "load_duration": 10130700,
-    "prompt_eval_duration": 19032264000,
-    "eval_duration": 2849148000
+    "prompt_eval_count": 3684,
+    "eval_count": 92,
+    "total_duration": 28934215100,
+    "load_duration": 9606500,
+    "prompt_eval_duration": 19185974000,
+    "eval_duration": 9709570000
    },
    "tool_calls": [
     {
-     "name": "find_values",
+     "name": "medical_search_transcription",
      "arguments": {
-      "test": "TSH"
+      "text": "TSH",
+      "document_id": "d08_lab_report.pdf"
+     }
+    },
+    {
+     "name": "medical_search_transcription",
+     "arguments": {
+      "text": "TSH",
+      "document_id": "d23_lab_report.pdf"
      }
     }
    ],
    "seed": 0,
-   "seconds": 22.036
+   "seconds": 29.064
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "baa970d62b586f93648379ba9737a7cbe3ad40dcac7a6099dec9cd2263172d90",
+   "request": "2e3828c3dc11340194ae6a3975e41eb392a329fbbc9c017037df6c5ceffccde3",
    "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
-   "input": "b0f2806198061dc8344209333340baa9271266797e1eaaf0d105ff98ce526e43",
-   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "input": "843b2c28821f406d890a29f59f7f10fa598032198c3e48a17e07205b99001a20",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3950,
+    "eval_count": 14,
+    "total_duration": 7100030600,
+    "load_duration": 12695700,
+    "prompt_eval_duration": 5667932000,
+    "eval_duration": 1393642000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 7.102
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f4ecb46055e3a486fa42779387c58a3518649444e923e6d5ea23abe43a08fcc5",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "056b879b738ca893f6ceb495f09d8f9b41651fa2030258528e56b1d3e941994b",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5009,
+    "eval_count": 141,
+    "total_duration": 37070846300,
+    "load_duration": 9122600,
+    "prompt_eval_duration": 21285292000,
+    "eval_duration": 15736643000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_search_transcription",
+     "arguments": {
+      "text": "TSH",
+      "document_id": "e5ae7baa-798a-5784-b255-96edc9388965"
+     }
+    },
+    {
+     "name": "medical_search_transcription",
+     "arguments": {
+      "text": "TSH",
+      "document_id": "bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 37.073
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5f5f8fee3531332e0f2630e7bc7fe6bf216950cf3833bdef4259a1ff86126731",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "e4f46cd65dbd10da4e7bd0b6692ba4a1f8657747b1725f20dd54c71e169384db",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
    "reply": "Rohan Kulkarni's TSH in d08_lab_report.pdf was 2.4 µIU/mL (document:e5ae7baa-798a-5784-b255-96edc9388965#p1:31). Nandini Bose's TSH in d23_lab_report.pdf was 2.9 µIU/mL (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p2:14).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4521,
+    "prompt_eval_count": 5565,
     "eval_count": 127,
-    "total_duration": 32435099000,
-    "load_duration": 11062300,
-    "prompt_eval_duration": 17409869000,
-    "eval_duration": 14978904000
+    "total_duration": 26304736600,
+    "load_duration": 14348100,
+    "prompt_eval_duration": 11623895000,
+    "eval_duration": 14624259000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 32.437
+   "seconds": 26.308
   }
  ]
 }

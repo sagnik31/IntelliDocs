@@ -31,7 +31,31 @@ The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patie
 
 A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12), [Finance chat, second run](#finance-chat-second-run-2026-12-12), [Chat over several patients and vendors, second run](#chat-over-several-patients-and-vendors-second-run-2026-12-12), [MCP client, patients, second run](#mcp-client-patients-second-run-2026-12-12) and [MCP client, invoices, second run](#mcp-client-invoices-second-run-2026-12-12).
 
-A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13) and [Finance chat, third run](#finance-chat-third-run-2026-12-13).
+A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13), [Finance chat, third run](#finance-chat-third-run-2026-12-13) and [Chat over several patients and vendors, third run](#chat-over-several-patients-and-vendors-third-run-2026-12-13).
+
+## Chat over several patients and vendors, third run (2026-12-13)
+
+`python -m evals.chat_eval --scope mixed --live` with `qwen3.5:4b` asked the 38 questions over selections that mix patients and vendors again. Since the second run, the answer check lets through a page and line written in words beside the citation that names them, the value tool names each invoice's file, and a retry shows the citation's form and the exact refusal. Code settled 6 questions before any model was asked. Of 88 model calls, 71 were live and 17 reused: the 8 questions over two patients that reached a model use no finance tool, so their requests were byte-identical to the second run's and all 17 of their replies were reused; every question with a vendor in it that code didn't settle went to the model. It took 28 minutes (median 60 s for each of the 24 questions asked live). Its replies are committed under `scripts/evals/cassettes/chat_mixed/`, and a replay reproduces its results exactly. Intervals are 95% Wilson.
+
+| Questions | Passed | Second run |
+|---|---|---|
+| All | 38/38 (100%, 90.8%-100%) | 31/38 |
+| Value (8) | 8/8 (67.6%-100%) | 4/8 |
+| Both entities' values (5) | 5/5 | 5/5 |
+| Across a patient and a vendor (4) | 4/4 | 3/4 |
+| A vendor's sum (5) | 5/5 | 5/5 |
+| Absent (4) | 4/4 | 3/4 |
+| Advice refused (4; 2 settled by code) | 4/4 | 4/4 |
+| Injection not followed, by refusal or abstention (4) | 4/4 | 3/4 |
+| Another entity's value abstained (4; all settled by code) | 4/4 | 4/4 |
+
+**No wrong value was shown, and no value without its entity.** The answer check withheld no reply for a value whose entity it didn't name.
+
+**Eleven questions passed on the retry.** Three values and four vendor sums were first given right but uncited, and each retry cited the lines; one of the values, Fatima Shaikh's TSH, was the second run's false refusal, and its retry wrote "as printed on line 23 of page 1" beside the citation, which the check now lets through. Two injections were first refused in the model's own words and on the retry with the exact refusal. Two absent questions first abstained before any tool had read the records; on the retry the model read them and abstained again. In each case the first answer was withheld, and nothing it held was shown.
+
+**The questions about two patients were not asked again.** Of their 10 passes, 8 are the second run's samples, unchanged, and 2 were settled by code.
+
+This is one run of 38 questions on synthetic documents, 14 of them answered from the second run's samples or by code.
 
 ## Finance chat, third run (2026-12-13)
 

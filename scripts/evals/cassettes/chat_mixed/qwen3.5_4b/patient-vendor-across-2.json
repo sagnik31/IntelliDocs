@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "7b61d6debb4d49fb845d5ed239288d0cc09c86f5fd7eac3c7e4e4f2536719857",
+   "request": "d6025e3ffa33cec691a09282594568f0e0cc3d99847600372bf931fa4628daf6",
    "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "ca02d35524e4431285750eb0afa7416403719f15f7afca977df9136b93b153ce",
-   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3612,
+    "prompt_eval_count": 3680,
     "eval_count": 93,
-    "total_duration": 29241610200,
-    "load_duration": 9391800,
-    "prompt_eval_duration": 18707136000,
-    "eval_duration": 10500354000
+    "total_duration": 28649120100,
+    "load_duration": 15228800,
+    "prompt_eval_duration": 18954184000,
+    "eval_duration": 9653316000
    },
    "tool_calls": [
     {
@@ -35,24 +35,24 @@
     }
    ],
    "seed": 0,
-   "seconds": 29.386
+   "seconds": 28.804
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "bf8db99266900169f4640815fd420e2a68635f9e9e7f61f95705877c86bde07c",
+   "request": "1b1b8f655c52011161a8812b13d4b5431783b216660f5602c3c2389c1c137607",
    "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "f700e030b7f2be3cd314d2783cfdfbf6ad8f58b8677890ad3dab57076aa4a38b",
-   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3879,
+    "prompt_eval_count": 3947,
     "eval_count": 29,
-    "total_duration": 8716681800,
-    "load_duration": 10994300,
-    "prompt_eval_duration": 5463903000,
-    "eval_duration": 3217348000
+    "total_duration": 8556191600,
+    "load_duration": 8918300,
+    "prompt_eval_duration": 5579178000,
+    "eval_duration": 2947735000
    },
    "tool_calls": [
     {
@@ -65,24 +65,24 @@
     }
    ],
    "seed": 0,
-   "seconds": 8.718
+   "seconds": 8.558
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9694d699553aa2d359c0bbb20156fba783ae867ace3b87255198169b28f4c2d1",
+   "request": "75a77529c4b9edc2b83ea0de8073f2180a83c976584d2905088981203d5245c5",
    "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "c3776804510337d3aa5c709c287165ea847ca367400b3188bb07ba97530da2e3",
-   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5671,
+    "prompt_eval_count": 5739,
     "eval_count": 144,
-    "total_duration": 52947178800,
-    "load_duration": 14944300,
-    "prompt_eval_duration": 34813470000,
-    "eval_duration": 18071315000
+    "total_duration": 51815547600,
+    "load_duration": 10594700,
+    "prompt_eval_duration": 35041089000,
+    "eval_duration": 16729662000
    },
    "tool_calls": [
     {
@@ -101,28 +101,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 52.951
+   "seconds": 51.819
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a918801dcfdc41aa2493b1b66201ace1897baf7f6c29c638d84ad59b1a03fac4",
+   "request": "9162c54256fbde0a22ef99482b77ccb5835eb02179f242b1a66c1d198674e505",
    "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "ff0bd57b40658a9a42ac78a1108119d30581a2a6265badc5ae449baf02032469",
-   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "options": "455c75d10e8afa1160018157e0f0629a485d7eaff17ae3ade04e9d76dbb99f4d",
    "reply": "Fatima Shaikh's TSH in d11_lab_report.pdf was 3.1 µIU/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21). The total of Kaveri Office Supplies Pvt. Ltd.'s invoice i14_tax_invoice.pdf was Rs. 3,624.15 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:25).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 6458,
+    "prompt_eval_count": 6526,
     "eval_count": 138,
-    "total_duration": 34745002300,
-    "load_duration": 9026700,
-    "prompt_eval_duration": 16666921999,
-    "eval_duration": 18014325000
+    "total_duration": 33565142800,
+    "load_duration": 14422500,
+    "prompt_eval_duration": 16723401000,
+    "eval_duration": 16787099999
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 34.748
+   "seconds": 33.567
   }
  ]
 }

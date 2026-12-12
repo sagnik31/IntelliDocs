@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "f2c6a70f071b3ccc3c68ef4f6c9a55bf7bedd0715915d6ba87250b7be2e1c022",
+   "request": "3b60cf913fbf30386521549e11eff1c61a4101825f2b936c086bb4218f64debc",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "04d3b79de8a5444ee4aecc1deacd99250bd228c68c25bbe4f104f54eb125f9cd",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2341,
+    "prompt_eval_count": 2409,
     "eval_count": 44,
-    "total_duration": 22929321500,
-    "load_duration": 9459100,
-    "prompt_eval_duration": 18130286000,
-    "eval_duration": 4772544000
+    "total_duration": 22196554600,
+    "load_duration": 9112900,
+    "prompt_eval_duration": 17866187000,
+    "eval_duration": 4306189000
    },
    "tool_calls": [
     {
@@ -28,28 +28,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 23.062
+   "seconds": 22.311
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "fdcd0358461918d51a8995242f078af02d0923b92c887deaf4a3e73c46b6f25f",
+   "request": "edf9bc035718590426cb56b7ceea02325e8d51d8689dd624921e787559ae2a13",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "c5baea96933fd923da9b22d2803cedb7993875f899249e16f1ca85587e7e5537",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "input": "bcbcc0b3f632eef2f841851263ef13f8ef10668cb3faf905142c7a1790de1a8a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "The totals of Deccan Steel Traders' invoices add up to 78028.94 (document:825d5032-420f-5157-af7c-30484cd9b231#p1:26 document:daedde56-d099-567e-9e2c-d5df6bbc350f#p1:24).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2917,
+    "prompt_eval_count": 3009,
     "eval_count": 104,
-    "total_duration": 21939694100,
-    "load_duration": 9394200,
-    "prompt_eval_duration": 10509126000,
-    "eval_duration": 11401391000
+    "total_duration": 21685069800,
+    "load_duration": 11139400,
+    "prompt_eval_duration": 11097170000,
+    "eval_duration": 10557371000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 21.941
+   "seconds": 21.688
   }
  ]
 }

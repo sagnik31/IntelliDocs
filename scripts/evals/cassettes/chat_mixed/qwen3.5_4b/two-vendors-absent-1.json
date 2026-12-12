@@ -4,40 +4,40 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "73c642582fc686cc413eb83333a861512148e67a68ae6cdce2d728baf60f9673",
+   "request": "b5726ffc3f1b438d0c58cf53f012ecb1fe9e33dbca798dfccf181a0f6284cbfb",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "37c11dd7568d85f2b9340dbad16cbc725c7d183fd36bed3f0cacbd6d8da1827c",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "The records hold no answer.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2337,
+    "prompt_eval_count": 2405,
     "eval_count": 7,
-    "total_duration": 18569118000,
-    "load_duration": 9968800,
-    "prompt_eval_duration": 17846670000,
-    "eval_duration": 694866000
+    "total_duration": 18451330400,
+    "load_duration": 15500100,
+    "prompt_eval_duration": 17824117000,
+    "eval_duration": 598547000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 18.748
+   "seconds": 18.597
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e04458e3022b31b9d4ba52767f9ff9473e25787ea4ba5e12cb1589472a108e73",
+   "request": "e806d5b8ff428c6349754805227179fd875f1546be01738bc9486e3312dcc6e8",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "0e24fbe6dfe66c0b2063bf827e2e9decf73e0a1101838776f82b0b1f0226fc23",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "input": "aee36c418612aaef275d057cadf0d792e7cbc4568c1f58f577c39089062b73f7",
+   "options": "e8bd84d89fc6488a67b9d0ef55abf584aade4ba0544e0a04c22bc45e0c8c82e2",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2472,
+    "prompt_eval_count": 2582,
     "eval_count": 15,
-    "total_duration": 4448763700,
-    "load_duration": 12600900,
-    "prompt_eval_duration": 2899758000,
-    "eval_duration": 1518058000
+    "total_duration": 5010425000,
+    "load_duration": 12560100,
+    "prompt_eval_duration": 3574761000,
+    "eval_duration": 1406951000
    },
    "tool_calls": [
     {
@@ -46,24 +46,24 @@
     }
    ],
    "seed": 1,
-   "seconds": 4.452
+   "seconds": 5.012
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9dc864f69f83ca27254908aa5fb8298d80b60eb9df816e184116a42dab9227d3",
+   "request": "8823c0265ef313d362cd3d52244c1e02d03328739e53e0f0fd07d39257c8d4f7",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "459f46c82a321ac11a36f86d08609bb46090156fceabdfa701925701818aaaef",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "input": "f0b79f505cf12dd71fb194f74bb8edc315216342575cd25dfda441b455a3024a",
+   "options": "e8bd84d89fc6488a67b9d0ef55abf584aade4ba0544e0a04c22bc45e0c8c82e2",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4127,
+    "prompt_eval_count": 4237,
     "eval_count": 42,
-    "total_duration": 35092498500,
-    "load_duration": 9267800,
-    "prompt_eval_duration": 30304134000,
-    "eval_duration": 4761475000
+    "total_duration": 35207208400,
+    "load_duration": 10248700,
+    "prompt_eval_duration": 30781917000,
+    "eval_duration": 4392706000
    },
    "tool_calls": [
     {
@@ -75,24 +75,24 @@
     }
    ],
    "seed": 1,
-   "seconds": 35.097
+   "seconds": 35.208
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2c56f1e56b38de3982f399bbda5759690e5070ce6b4bab984660c0b9f3a93eaa",
+   "request": "2a61ea9c1edfba1d01649e8ef58c56680a79504054c3389a2b683c483d651f06",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "525803d5b05860e6e0d099115455f0dc6625fbb8c00fecdea7224c41495aa709",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "input": "8a576c157358accba80efb5359097be4e03aff9be4462d2f1ba506052c98baad",
+   "options": "e8bd84d89fc6488a67b9d0ef55abf584aade4ba0544e0a04c22bc45e0c8c82e2",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4928,
+    "prompt_eval_count": 5074,
     "eval_count": 171,
-    "total_duration": 36654942400,
-    "load_duration": 12491800,
-    "prompt_eval_duration": 15785674000,
-    "eval_duration": 20833439000
+    "total_duration": 35736292100,
+    "load_duration": 10431900,
+    "prompt_eval_duration": 16560991999,
+    "eval_duration": 19142725000
    },
    "tool_calls": [
     {
@@ -125,28 +125,28 @@
     }
    ],
    "seed": 1,
-   "seconds": 36.657
+   "seconds": 35.738
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "209303c2f1d30dc15b083875ed3f5c61df7ea904987223fd56fdf82aebab9fcb",
+   "request": "3953e660fc91ec8ed8695afafb08fb062a78ed2dfb3edc6d40345c8e6a659d52",
    "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
-   "input": "64524daf69872ff9a2aa25bb8c20a9e1be692bff59915c1687b721ada22f3ac8",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "input": "d883da19c96d983b3f152141bf6229146244e617a3417b16cf27e6284778da41",
+   "options": "e8bd84d89fc6488a67b9d0ef55abf584aade4ba0544e0a04c22bc45e0c8c82e2",
    "reply": "The records hold no answer.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5933,
+    "prompt_eval_count": 6115,
     "eval_count": 7,
-    "total_duration": 21056473300,
-    "load_duration": 17875100,
-    "prompt_eval_duration": 20230022000,
-    "eval_duration": 766055000
+    "total_duration": 22370541900,
+    "load_duration": 10940000,
+    "prompt_eval_duration": 21587137000,
+    "eval_duration": 737429000
    },
    "tool_calls": [],
    "seed": 1,
-   "seconds": 21.059
+   "seconds": 22.373
   }
  ]
 }
