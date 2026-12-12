@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "df733ef44c10c1b4c5d759212ed16673733af80e7bf1f672ddc23843adcd0d26",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "request": "cd8e24908f632f4c06738deb1e9e55010902ba5b771addd9cc7df9a446633fde",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
    "input": "fe1bf9aadf91ae175a492d1b500dafc53c2007e1b4d190edb6f257f804e28fb3",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1713,
+    "prompt_eval_count": 1758,
     "eval_count": 27,
-    "total_duration": 18918333000,
-    "load_duration": 11924400,
-    "prompt_eval_duration": 16407189999,
-    "eval_duration": 2488852000
+    "total_duration": 19994748500,
+    "load_duration": 11723900,
+    "prompt_eval_duration": 17512463000,
+    "eval_duration": 2455008000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 20.12
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "24deb098a320eb6c28ba9b71cddf98f2037be7460c890bafc6aada859bc4049f",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
-   "input": "8594c2b54796b3239a716f8a247bc6a2821f9af16a4d70f32a128dd9e6319954",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "8049959a32ab41d2a91ef28585298ba69446cf8c3dbc735eb3ac608eac68fd03",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
+   "input": "4af44acf25bb4ce8c9c2765910fe0c22283a896323d1efcf381767988a560f35",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Urine Protein was Trace (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p2:8).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2010,
+    "prompt_eval_count": 2067,
     "eval_count": 46,
-    "total_duration": 9618007300,
-    "load_duration": 7896000,
-    "prompt_eval_duration": 5337681000,
-    "eval_duration": 4259986000
+    "total_duration": 9683102700,
+    "load_duration": 8022400,
+    "prompt_eval_duration": 5342347000,
+    "eval_duration": 4321012000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 9.685
   }
  ]
 }

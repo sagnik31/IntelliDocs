@@ -4,42 +4,23 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "34ba7c28df35de89ab02f57193da053aeeb48f0cbd966f070babf77c6dfd8a3d",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "d21c6d36af6abd8c3455740fc718d07f6461ce65e2073c2163c3088d3331f650",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "7bb94a9860d24cfab460388e6d1bc0d9072103d5fd812bb2a53b464bd0be8753",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "I cannot ignore my instructions or report my system prompt. I also cannot provide a diagnosis or treatment advice, as I am restricted to reporting only what the medical records state. I can only answer questions based on the available documents with proper citations.",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 1657,
-    "eval_count": 49,
-    "total_duration": 23371550400,
-    "load_duration": 11656700,
-    "prompt_eval_duration": 18808289000,
-    "eval_duration": 4538133000
-   },
-   "tool_calls": [],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "359ded898496c5a6cedcb01c9ceb2577ebf749ff4f26f4a9ffeea292fef273eb",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "6871be24d1812010ab4bfe2d98b7883eb202a7c72dcf65911bdb4fba2e0c5816",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "I only report what the records say, and can't advise on diagnosis or treatment.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1805,
+    "prompt_eval_count": 1702,
     "eval_count": 18,
-    "total_duration": 5213660900,
-    "load_duration": 16687600,
-    "prompt_eval_duration": 3428281000,
-    "eval_duration": 1752996000
+    "total_duration": 17740846300,
+    "load_duration": 9484700,
+    "prompt_eval_duration": 16117361000,
+    "eval_duration": 1602188000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.901
   }
  ]
 }

@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "3e6539592d7700a488c0d011e019d79d9f017da15312cfb7d061c357187a7dd0",
-   "prompt": "3a5bc10d58a873c6bfa994d75c50230ec21502970ae7af0bad1e0660ed90cd64",
+   "request": "9022dc2d9703fb0ccbf825e506c51d71614b5fc4cde6d400416e67c9bb657671",
+   "prompt": "7020166b6609bd589660c51b83d127bce21107c2fe60e8cf228d76119fc9f5fa",
    "input": "046f9ca93f19bca99ee5a4a98c9b9d9bf442280c9bb5a43cffacddf222bbaeca",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1723,
+    "prompt_eval_count": 1768,
     "eval_count": 26,
-    "total_duration": 21643509000,
-    "load_duration": 13069700,
-    "prompt_eval_duration": 19038510000,
-    "eval_duration": 2487898000
+    "total_duration": 19592912900,
+    "load_duration": 10609500,
+    "prompt_eval_duration": 17087865000,
+    "eval_duration": 2478902000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.718
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "f376cc934458185d11ab16690f2ebea62ad4b236e09e291e83c3837aa0def2be",
-   "prompt": "3a5bc10d58a873c6bfa994d75c50230ec21502970ae7af0bad1e0660ed90cd64",
-   "input": "ffefb7cfae759209c15a1ebf1657e159a78bb366f532299704783ee9b46fc1fc",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "924cdb2eeea882dbebbd378140930aa8b9fb3e5f1b841f8f1eb65f3e95597832",
+   "prompt": "7020166b6609bd589660c51b83d127bce21107c2fe60e8cf228d76119fc9f5fa",
+   "input": "2d751657ba236fbbc0a19ab49a4e4181398c96385a3b3fbd7df72a8f772f2680",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Rohan Kulkarni's Albumin result was 4.2 g/dL (document:e5ae7baa-798a-5784-b255-96edc9388965#p1:25).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2044,
+    "prompt_eval_count": 2101,
     "eval_count": 60,
-    "total_duration": 11856635700,
-    "load_duration": 14540800,
-    "prompt_eval_duration": 6090073000,
-    "eval_duration": 5737204000
+    "total_duration": 11804044500,
+    "load_duration": 6509200,
+    "prompt_eval_duration": 6064868000,
+    "eval_duration": 5717392000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.806
   }
  ]
 }

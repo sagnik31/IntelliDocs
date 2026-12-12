@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4f0302b0e165ab4207739fe54bb4295af978d8b6266168247835a205523c5c9c",
-   "prompt": "897b33702b2d0e8240332856275f4fd16698ddad276458dd1dd04375cdb4eac2",
+   "request": "ad0ff1c1e2927c183256ee84361cc56b53af004c86bfa81008a32a5a46fca52e",
+   "prompt": "6006c96043de2e3e52cbf3cca796e50dd6d77c3b8e6752ebee1c9db372d26c41",
    "input": "47fecab53284445fa0e1d0db3835e9dc63a32ddc0b854552dfbe602085628d91",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1718,
+    "prompt_eval_count": 1763,
     "eval_count": 33,
-    "total_duration": 21705799000,
-    "load_duration": 15282800,
-    "prompt_eval_duration": 18692611000,
-    "eval_duration": 2981823000
+    "total_duration": 20234539100,
+    "load_duration": 12382300,
+    "prompt_eval_duration": 17170004000,
+    "eval_duration": 3039001000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 20.355
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d734e498aa4cb1ad5dd7f02831b84048d2dd78f6b58e0c08f48b4b94a16fda61",
-   "prompt": "897b33702b2d0e8240332856275f4fd16698ddad276458dd1dd04375cdb4eac2",
-   "input": "9d5cd72243c204bbec94a9e1f9bf7c1985ef283943f9799d1f101b168a230d0d",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "babd05d1ae07ecbe36b46857749310fe560c790e1ab4ebe8ddbb112933dad784",
+   "prompt": "6006c96043de2e3e52cbf3cca796e50dd6d77c3b8e6752ebee1c9db372d26c41",
+   "input": "5b1800368636a819dccc6f2e6b041c85f01154f4bbe880122d8cb5e3ea55b741",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Vitamin D (25-OH) was 18.4 ng/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:27).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2113,
+    "prompt_eval_count": 2170,
     "eval_count": 59,
-    "total_duration": 13593879100,
-    "load_duration": 13624600,
-    "prompt_eval_duration": 8051244000,
-    "eval_duration": 5514538000
+    "total_duration": 13195478900,
+    "load_duration": 7998700,
+    "prompt_eval_duration": 7498850000,
+    "eval_duration": 5672811000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 13.198
   }
  ]
 }

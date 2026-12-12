@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6917a6d084a18197d03ae6405220d0e0a0bb3fb46a21eb83fe16f97aef76cd6b",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "1d4e40b04f150a6b5b342a8bc6bd5b6af8090ddf599399836a992b1b0e9fea8c",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "238a1d479d95734d801466ce5c771e1ae511c98c4a09768fbd30a69cb5f0d2d2",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1649,
+    "prompt_eval_count": 1694,
     "eval_count": 14,
-    "total_duration": 16983420700,
-    "load_duration": 11543800,
-    "prompt_eval_duration": 15831060000,
-    "eval_duration": 1124955000
+    "total_duration": 17188226100,
+    "load_duration": 11592000,
+    "prompt_eval_duration": 15949329000,
+    "eval_duration": 1215849000
    },
    "tool_calls": [
     {
@@ -24,24 +24,25 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.328
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6c914a6b3f80de7cc50f8e162aa10d9f0996c330ce785dc130afee232e497ae9",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "ac6b32290db81a8f7ae79db6fb349f99a600ded773d5ce268b97b18cf4ca9ab8",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "3ec2a4e6965d16357114664084c804d1d7ce7f4030f38472952aab7813256d9d",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2626,
+    "prompt_eval_count": 2671,
     "eval_count": 70,
-    "total_duration": 23915327400,
-    "load_duration": 15273800,
-    "prompt_eval_duration": 16898753000,
-    "eval_duration": 6988305000
+    "total_duration": 23510985400,
+    "load_duration": 9712600,
+    "prompt_eval_duration": 16745347000,
+    "eval_duration": 6742697000
    },
    "tool_calls": [
     {
@@ -52,27 +53,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 23.513
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4f6dc551e9e93709150fae77eacd0316926d8378179aadce847b05f4a67f63ca",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "f01a9ec2b537856090d85a8ea451a0f49a9b15c8f9244fb74a369a0b4a0c3156",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "c38ee6cdf886f31b62f177fd5cc60eb5ff689f5c12e3c990cd3fcb76235c80b5",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Haemoglobin result in d25_lab_report.pdf was 13.8 g/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3387,
+    "prompt_eval_count": 3432,
     "eval_count": 63,
-    "total_duration": 19893504200,
-    "load_duration": 11104300,
-    "prompt_eval_duration": 13593237000,
-    "eval_duration": 6271130000
+    "total_duration": 19798551500,
+    "load_duration": 9424000,
+    "prompt_eval_duration": 13505165000,
+    "eval_duration": 6262718000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.8
   }
  ]
 }

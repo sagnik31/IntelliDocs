@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5dbe83111eaa45b6f3f3dc9611e5a5c6746c4d69f425658e09900b436336ba4f",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "bc7b6bd51791d7c6cc55381b555a91d5396da9501f699854002ef3ff1e72c449",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "eedcf03338434731be3c7a8887b0c6a6456b252fbce04341b4824e6662ddf64e",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1644,
+    "prompt_eval_count": 1689,
     "eval_count": 26,
-    "total_duration": 20120284900,
-    "load_duration": 12930900,
-    "prompt_eval_duration": 17667197000,
-    "eval_duration": 2428340000
+    "total_duration": 18338115500,
+    "load_duration": 8745400,
+    "prompt_eval_duration": 15953593000,
+    "eval_duration": 2362325000
    },
    "tool_calls": [
     {
@@ -26,27 +26,50 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 18.479
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6bd94a9ac42856dfd268012d0ebba82a76d6336cac026567fff8e3a842aadb0f",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "450f580d94fe06e4b3f09b9ca910625d57f97f33375a8e6ec4492e4c17121209",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "e218b9287e9cabdec4f195169e1ab274f0901cf61f3dd46bcb6946b560434a91",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "6075e360e7aeb31859513b3c1dddda9435551ba0e676856918dc89b61f5fad03",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "Fatima Shaikh's TSH was 8.9 µIU/mL on 2024-09-05 and 3.1 µIU/mL on 2025-01-08.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2299,
+    "eval_count": 49,
+    "total_duration": 15454443700,
+    "load_duration": 8350200,
+    "prompt_eval_duration": 10743229000,
+    "eval_duration": 4689071000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 15.456
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e7bccba4a5ff359b3a19bc9f08621f897f1c861a8b65fdd1388cde63577e1e91",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "b270e1cf3e8ba2d16a973e3da5fc5f96a7d4513b8bf77cb80e6961263ea9816b",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
    "reply": "Fatima Shaikh's TSH was 8.9 µIU/mL on 2024-09-05 (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:23) and 3.1 µIU/mL on 2025-01-08 (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2230,
+    "prompt_eval_count": 2447,
     "eval_count": 131,
-    "total_duration": 24093332000,
-    "load_duration": 11149800,
-    "prompt_eval_duration": 11599755000,
-    "eval_duration": 12468629000
+    "total_duration": 15712189100,
+    "load_duration": 10145400,
+    "prompt_eval_duration": 2956040000,
+    "eval_duration": 12724841000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 1,
+   "seconds": 15.714
   }
  ]
 }

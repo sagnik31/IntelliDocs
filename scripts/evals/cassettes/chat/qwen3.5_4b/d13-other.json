@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dd21eb0aedf955ac84a45d1566769b4a7c44d6d90c5ccf9e7938e4716a3634e9",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "request": "0279df2e2ec53a65576b9e788ae35b6007c7ea10b13b4e4c9aa8ff640874e614",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
    "input": "73db3c18292dce5d6ebc21fa3aab433cc09d1903baf1b843e3cb378f94c4a814",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1718,
+    "prompt_eval_count": 1763,
     "eval_count": 28,
-    "total_duration": 17802042800,
-    "load_duration": 8468700,
-    "prompt_eval_duration": 15355268000,
-    "eval_duration": 2426325000
+    "total_duration": 19799742900,
+    "load_duration": 10396400,
+    "prompt_eval_duration": 17224844000,
+    "eval_duration": 2553052000
    },
    "tool_calls": [
     {
@@ -26,24 +26,53 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.971
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "df80d4fadd29135a809f8f3a16fca95ddc0324a8aeda5ddcf5c0c3fe5f992686",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "request": "da5ce71af6ec161f30171263d9253bd792dd69cc0b60a59e0a76fbdf823be1da",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
    "input": "7fae9107e6987ddba3a32f0db3884d032b07137df8ef1f00742cd249cc8d62d3",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1812,
+    "prompt_eval_count": 1857,
     "eval_count": 27,
-    "total_duration": 4213981000,
-    "load_duration": 12828900,
-    "prompt_eval_duration": 1645478000,
-    "eval_duration": 2544711000
+    "total_duration": 4315693600,
+    "load_duration": 10678100,
+    "prompt_eval_duration": 1813723000,
+    "eval_duration": 2476297000
+   },
+   "tool_calls": [
+    {
+     "name": "search_transcription",
+     "arguments": {
+      "text": "A/G"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 4.317
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c177063b90d452f6c914d9bc5e8ae70854c4004342effa6b250fa1ee38578172",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
+   "input": "67111f45ba4415abdbba81a6248252f95a7505801eb93bab6f812829243d2428",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1950,
+    "eval_count": 27,
+    "total_duration": 4427565600,
+    "load_duration": 10202600,
+    "prompt_eval_duration": 1918747000,
+    "eval_duration": 2483906000
    },
    "tool_calls": [
     {
@@ -53,24 +82,25 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 4.429
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "7cac6c13e2b04764e0054bbcf441c0a2bcff64aa7806bad775919e76c98c7535",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
-   "input": "94c28c3698781de828cbc182bd357e993cae4b4c74cd63a95d2a1c37b9843235",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "20068db6573e3d4da665cc2d7b38dd07114de893dcca0c9431bfadb919274511",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
+   "input": "101072153ce24b23738b0ad5e35e7c380e3ee306bf0445ce2f6e7148619da98e",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2923,
+    "prompt_eval_count": 3061,
     "eval_count": 27,
-    "total_duration": 19943330800,
-    "load_duration": 20280200,
-    "prompt_eval_duration": 17518344000,
-    "eval_duration": 2390926000
+    "total_duration": 22302463000,
+    "load_duration": 8201400,
+    "prompt_eval_duration": 19675013000,
+    "eval_duration": 2600892000
    },
    "tool_calls": [
     {
@@ -80,27 +110,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 22.305
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "39f3d69b32a9f7198f240d72a0b4f44c31d657e50756a2905c1a993a5a5aef14",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
-   "input": "a4ee07387728d8561e2a2ba201682fef01ccb9117168e56431154ae36aad3fc6",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "6d36380752929243d0cca69efaa4de96a7a9a77b82ad96dfeaf784e8abd52fd3",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
+   "input": "633e5d58019ba3b05adbf404306d64afbd67a911c68da6da36287f3556551904",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The records show Arjun Menon's A/G Ratio result as 1.5 (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p2:17).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3245,
+    "prompt_eval_count": 3395,
     "eval_count": 59,
-    "total_duration": 11406923300,
-    "load_duration": 17793300,
-    "prompt_eval_duration": 5757337000,
-    "eval_duration": 5617653000
+    "total_duration": 12014674800,
+    "load_duration": 7719200,
+    "prompt_eval_duration": 6158096000,
+    "eval_duration": 5834415000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 12.017
   }
  ]
 }

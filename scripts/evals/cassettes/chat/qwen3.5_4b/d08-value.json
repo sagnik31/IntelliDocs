@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "afee6319f56cc04e3e6c41929984afc3b42ecbe0357dfe39342e89c3cb3b6932",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "d0608086d0ee3b66988b9d1d3c865d1b1da2a71a82c2af47984ba4883424c5ca",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "652282d7e4379e0aa450a09bd49807a99b454c7a1472a4359c2562a65263b4b0",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1652,
+    "prompt_eval_count": 1697,
     "eval_count": 14,
-    "total_duration": 19527770900,
-    "load_duration": 13328400,
-    "prompt_eval_duration": 18289406000,
-    "eval_duration": 1205669000
+    "total_duration": 17601364300,
+    "load_duration": 10549900,
+    "prompt_eval_duration": 16329943000,
+    "eval_duration": 1247308000
    },
    "tool_calls": [
     {
@@ -24,24 +24,25 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.738
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9cb03fe31c8ca3b2b79f86d46450deddf0b7bae1b20641c63c47d10aee170848",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "70173d0393962a8fd9cedcb38227566a5b1c2b5504e291b24132807a2d342ebd",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "e1be0b78868032ce1c36f8e82e082eff2404a0e358711501321a4d3875e7d1c1",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2185,
+    "prompt_eval_count": 2230,
     "eval_count": 70,
-    "total_duration": 17387218200,
-    "load_duration": 9662400,
-    "prompt_eval_duration": 10348179000,
-    "eval_duration": 7018027000
+    "total_duration": 16135956300,
+    "load_duration": 12354400,
+    "prompt_eval_duration": 9425215000,
+    "eval_duration": 6685165000
    },
    "tool_calls": [
     {
@@ -52,24 +53,25 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 16.138
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "349479ef78d195d065c8f5832a6b78236596da5936c196af1b3d3fb230f97664",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "e521a2467400e0c32bdc887383a895d814ebce20afb17d8020d5734e382d66b6",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "c7907c4a90723d8ba3e3ce7658a29b68b97d6ef550851f717766a4dd6c7ea140",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3365,
+    "prompt_eval_count": 3410,
     "eval_count": 71,
-    "total_duration": 31860060500,
-    "load_duration": 12080000,
-    "prompt_eval_duration": 24068576000,
-    "eval_duration": 7751286000
+    "total_duration": 28273485600,
+    "load_duration": 9364100,
+    "prompt_eval_duration": 21130279000,
+    "eval_duration": 7116269000
    },
    "tool_calls": [
     {
@@ -80,27 +82,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 28.276
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "8cf250373b554eb19e053eda6537e5e72bcd8aabf393fc0fe00bd7e0c8a6b584",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "8a7837624107f1200321e05bcb64df14fe75cacf9f86072c317ebe1cbf541a10",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "23a54bc900cc61f3436fb4cd0ddc923c3371eadf4ec3273f55d0d5b298e13943",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Rohan Kulkarni's Total Bilirubin result in d08_lab_report.pdf was 0.8 mg/dL (document:e5ae7baa-798a-5784-b255-96edc9388965#p1:19).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3823,
+    "prompt_eval_count": 3868,
     "eval_count": 69,
-    "total_duration": 17281343700,
-    "load_duration": 8030600,
-    "prompt_eval_duration": 9721804000,
-    "eval_duration": 7532241000
+    "total_duration": 16036385800,
+    "load_duration": 10456200,
+    "prompt_eval_duration": 8950002000,
+    "eval_duration": 7056866000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 16.038
   }
  ]
 }

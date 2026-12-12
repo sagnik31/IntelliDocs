@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6ac43c08dc5a5d498281a81a1a5ca4ec7d0681fdc24d4239553e1b30f904fd85",
-   "prompt": "3a5bc10d58a873c6bfa994d75c50230ec21502970ae7af0bad1e0660ed90cd64",
+   "request": "5b1067d7842241f3b93138a35e238f7b8b5b2862015313cdd3388a7ff097e721",
+   "prompt": "7020166b6609bd589660c51b83d127bce21107c2fe60e8cf228d76119fc9f5fa",
    "input": "4e09fd5683465632177bfe3bb28f18164b394a74b5fe1819d64739fc99b55173",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1717,
+    "prompt_eval_count": 1762,
     "eval_count": 28,
-    "total_duration": 22028190200,
-    "load_duration": 12225800,
-    "prompt_eval_duration": 19401517000,
-    "eval_duration": 2526832000
+    "total_duration": 19982382400,
+    "load_duration": 8687800,
+    "prompt_eval_duration": 17202583000,
+    "eval_duration": 2562003000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 20.141
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "7e9652144d0fd4e72d627378fbf681d1e06c65d3ef544ebde6a6076fff6a0060",
-   "prompt": "3a5bc10d58a873c6bfa994d75c50230ec21502970ae7af0bad1e0660ed90cd64",
+   "request": "410dbcc7b6502c4c2a38486a8c38bf1e83a758245da16b97080dc1e5198cd6b0",
+   "prompt": "7020166b6609bd589660c51b83d127bce21107c2fe60e8cf228d76119fc9f5fa",
    "input": "bc9632a5b70ddb0206e9bf933680817345f55c5e0a7635609c76381aa3bfac55",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Random Blood Sugar was 112 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p2:7).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1945,
+    "prompt_eval_count": 1990,
     "eval_count": 56,
-    "total_duration": 10975178200,
-    "load_duration": 14728900,
-    "prompt_eval_duration": 5485884000,
-    "eval_duration": 5458177000
+    "total_duration": 9407746500,
+    "load_duration": 8074700,
+    "prompt_eval_duration": 4095171000,
+    "eval_duration": 5292677000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 9.409
   }
  ]
 }

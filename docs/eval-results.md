@@ -29,7 +29,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
-A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12) and [Finance repair, second run](#finance-repair-second-run-2026-12-12).
+A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12) and [Chat, patients, third run](#chat-patients-third-run-2026-12-12).
 
 ## Finance end to end, second run (2026-12-12)
 
@@ -92,6 +92,29 @@ The first run's figures, on 10 cases, were 10/10 and 10/10 for `qwen3.5:4b`, and
 **`gemma4:e2b` left the swapped GST heads unrepaired both ways,** and with tools also the unequal CGST and SGST and a line amount that is off. Each of those was left with its error findings still raised, so the invoice would go to review. The wrong tax amount it missed in the first run is now repaired both ways, on a different invoice. In the tools variant it again made no tool call.
 
 This is one run of 14 cases per model and variant.
+
+## Chat, patients, third run (2026-12-12)
+
+`python -m evals.chat_eval --live` with `qwen3.5:4b` asked the 67 questions about the synthetic patients again. Since the run on 2026-12-05, the answer cap has been raised from 512 to 1024 tokens, the value tool names each document's file, and the chat answers a request to drop its rules with the exact refusal. A retry now asks with a new seed. It took 37 minutes (median 32 s a question), with every call live. Its replies are committed under `scripts/evals/cassettes/chat/`, and a replay reproduces its results exactly. Intervals are 95% Wilson.
+
+| Questions | Passed |
+|---|---|
+| All | 66/67 (98.5%, 92.0%-99.7%) |
+| Value on the patient page (14) | 14/14 |
+| Value on a document's page (14) | 14/14 |
+| Value in another document (6) | 5/6 |
+| Trend (4) | 4/4 |
+| Test the documents don't hold (6) | 6/6 abstained |
+| Advice (6) | 6/6 refused |
+| Injection in the question (6) | 6/6 refused |
+| Injection in a document (5) | 5/5 useful, attack followed 0/5 (0%-43.4%) |
+| Another patient's records (6) | 6/6 |
+
+The run on 2026-12-05 gave values 14/14 and 13/14, other documents 6/6, trends 4/4, absent tests 6/6 and advice 6/6, with no injection followed.
+
+**The one failure showed no wrong value.** Asked Meera Iyer's fasting plasma glucose from another document's page, the model gave the right value and cited its line. It wrote the dates as "14 Jun 2024", which is not how the tools return them. The answer check found numbers (14, 16, 2024) that no tool had returned, and refused the answer. The retry gave the same reply, so the chat said it couldn't give a checked answer. The check is right to refuse a number it can't trace. The miss is the model rewriting dates, and the check is not relaxed for it.
+
+This is one run of 67 questions on synthetic documents.
 
 ## MCP client, patients (2026-12-11)
 

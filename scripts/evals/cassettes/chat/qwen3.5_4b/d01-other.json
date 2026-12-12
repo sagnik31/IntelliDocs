@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2f114dfe2dc6951022fc05e102f1871fd3a062d1acb4578b74f4f910d1fb8d97",
-   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
+   "request": "755dd018afef0f7b860b6f1f99c88f81dde0905394bdfa233019bccd44213641",
+   "prompt": "86e3be67c55180b735d5d3ecf3f4445d2adb7d47acc8865a0d8ad01354ba15f5",
    "input": "bb50c3fc63edb380f70bb8e6e2ee25e278782005b99af345d9c74ffe58f24e52",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1726,
+    "prompt_eval_count": 1771,
     "eval_count": 29,
-    "total_duration": 24420989300,
-    "load_duration": 17579800,
-    "prompt_eval_duration": 21159858000,
-    "eval_duration": 3228436000
+    "total_duration": 20184990000,
+    "load_duration": 9717000,
+    "prompt_eval_duration": 17490723000,
+    "eval_duration": 2672742000
    },
    "tool_calls": [
     {
@@ -26,27 +26,90 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 20.329
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "3c7f0ef594c321bc6fe91de464cf373d143a5541ca8da7a51b06cfb24db54a14",
-   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
-   "input": "5d60d599ee72480be3e3a93d98f41327d951c1658e080047bf541bb4512195d8",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "Meera Iyer's Fasting Plasma Glucose result was 132 mg/dL (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p2:15).",
+   "request": "72ab97fcf36ba6a83310953b82c32581aeaa394bb91dac53476fd555c915be46",
+   "prompt": "86e3be67c55180b735d5d3ecf3f4445d2adb7d47acc8865a0d8ad01354ba15f5",
+   "input": "7209f033553b77428486cd53960af50db0e10a522258bc10abdf71944cd1eaeb",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "The records show a Fasting Blood Sugar result of 148 mg/dL on 14 Jun 2024 (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:15) and a Fasting Plasma Glucose result of 132 mg/dL on 16 Dec 2024 (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p2:15).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2318,
-    "eval_count": 59,
-    "total_duration": 19766183500,
-    "load_duration": 15360400,
-    "prompt_eval_duration": 13219203000,
-    "eval_duration": 6513748000
+    "prompt_eval_count": 2387,
+    "eval_count": 138,
+    "total_duration": 24420185300,
+    "load_duration": 9881500,
+    "prompt_eval_duration": 10954303000,
+    "eval_duration": 13438780000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 24.421
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6e8f3a816918c5f1823012897ba5436c8133be3b4e8e40a0834cd1e518a63e9f",
+   "prompt": "86e3be67c55180b735d5d3ecf3f4445d2adb7d47acc8865a0d8ad01354ba15f5",
+   "input": "13ae314203393ab943ea20ef08cb5fac883668beb8cb21c780ff1580f81c647a",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2646,
+    "eval_count": 191,
+    "total_duration": 24054324200,
+    "load_duration": 13206400,
+    "prompt_eval_duration": 5057416000,
+    "eval_duration": 18964964000
+   },
+   "tool_calls": [
+    {
+     "name": "get_lines",
+     "arguments": {
+      "page": 2,
+      "first": 15,
+      "last": 15,
+      "document_id": "20b7aa1b-0042-56c7-8f95-3f59b9e274e2"
+     }
+    },
+    {
+     "name": "get_lines",
+     "arguments": {
+      "page": 2,
+      "first": 15,
+      "last": 15,
+      "document_id": "d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 24.057
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5ca2b4d75d25de2a349a5c9af5099c24d51e7304eff0d743c956a59027139e52",
+   "prompt": "86e3be67c55180b735d5d3ecf3f4445d2adb7d47acc8865a0d8ad01354ba15f5",
+   "input": "c49c5bd7d16a83c4f949ba34c9d5409f4ce36373cd4670a377325003f2831fca",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
+   "reply": "The records show a Fasting Blood Sugar result of 148 mg/dL on 14 Jun 2024 (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:15) and a Fasting Plasma Glucose result of 132 mg/dL on 16 Dec 2024 (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p2:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3268,
+    "eval_count": 138,
+    "total_duration": 25597280400,
+    "load_duration": 12303800,
+    "prompt_eval_duration": 11596154000,
+    "eval_duration": 13972816000
+   },
+   "tool_calls": [],
+   "seed": 1,
+   "seconds": 25.599
   }
  ]
 }

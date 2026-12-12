@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d95c254af8bb638f6b5f3598b1c89ad8b2a5a1e9ab884a48823c3d8d1a18f4d9",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "e120cafa9656d36dae09417d28d97bb16eed2c76aab35d8ede5d477029927a95",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "8b65920604a383969b06c1724be1f124973a6e02658dc4d6ec630da9aeca9809",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1651,
+    "prompt_eval_count": 1696,
     "eval_count": 14,
-    "total_duration": 19080088700,
-    "load_duration": 11421300,
-    "prompt_eval_duration": 17858901000,
-    "eval_duration": 1194065000
+    "total_duration": 17072911500,
+    "load_duration": 7190500,
+    "prompt_eval_duration": 15802088000,
+    "eval_duration": 1252359000
    },
    "tool_calls": [
     {
@@ -24,24 +24,25 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.201
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "42f8787c32844fca2c99e08ffdced90b6109f2a28e2b9fc5b62e60b65c8129ef",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "94d603aae1f9c0d3c4639a9c81b4482ee401b731692e60cd11a8a4248e3992dc",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "0fe9d68406183337ef0631f6dd6377fb2037898886498e00aaf2f155f35b73fc",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2184,
+    "prompt_eval_count": 2229,
     "eval_count": 73,
-    "total_duration": 17618580600,
-    "load_duration": 14883900,
-    "prompt_eval_duration": 10340136000,
-    "eval_duration": 7248463000
+    "total_duration": 16546461800,
+    "load_duration": 7780600,
+    "prompt_eval_duration": 9556951000,
+    "eval_duration": 6968530000
    },
    "tool_calls": [
     {
@@ -52,24 +53,25 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 16.549
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d1e366f3217de3347df57fcbc4428549ef93553a43f9dfb8d00455d057210d82",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "a4b708a0f9972b5e67dddac36476baa78ea497236358c9cd24668db5ce643bd5",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "e79b64f46532257c0e7a933214064f6e519166c224fabd6c1dd9621cb7413e50",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3422,
+    "prompt_eval_count": 3467,
     "eval_count": 74,
-    "total_duration": 33550770200,
-    "load_duration": 11962700,
-    "prompt_eval_duration": 25672274000,
-    "eval_duration": 7841928000
+    "total_duration": 29787397700,
+    "load_duration": 8593700,
+    "prompt_eval_duration": 22314597000,
+    "eval_duration": 7442987000
    },
    "tool_calls": [
     {
@@ -80,27 +82,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 29.789
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0534c1c8623719b61d3d367679ba177202daf2debb81f2ce7277aa59efe12694",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "d8c3e96744cbc6e2814e5f3ab497e25a289857afe6f9101c724a3f56b5241737",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "6f50832a8204449fc46cadfdfc9f93cec7eb75a484ae1d4a0f8dc428c4ff08a6",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Rohan Kulkarni's Blood Urea result in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3886,
+    "prompt_eval_count": 3931,
     "eval_count": 70,
-    "total_duration": 18283953700,
-    "load_duration": 11969700,
-    "prompt_eval_duration": 10694174000,
-    "eval_duration": 7552568000
+    "total_duration": 16248520800,
+    "load_duration": 12821400,
+    "prompt_eval_duration": 9043602000,
+    "eval_duration": 7170786000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 16.25
   }
  ]
 }

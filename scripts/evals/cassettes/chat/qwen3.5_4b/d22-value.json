@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "b3a900e0adec3c036e79cccb1a862c104a59b88d74dbedee0d938a4dd34b003f",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "6a87b827dd0b049bae2666e316d984bdcda85ed98ef3f19fa1375191a0b74278",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "a8a37d2c4fd85d7c47a679b832e682f1e1c33f87bdecf679e4fa5be9f1438edf",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1649,
+    "prompt_eval_count": 1694,
     "eval_count": 14,
-    "total_duration": 20079367800,
-    "load_duration": 7976000,
-    "prompt_eval_duration": 18734164000,
-    "eval_duration": 1324382000
+    "total_duration": 17294245400,
+    "load_duration": 9402000,
+    "prompt_eval_duration": 16046623000,
+    "eval_duration": 1225239000
    },
    "tool_calls": [
     {
@@ -24,24 +24,25 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.448
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "ebaaa876dbfc945b05515d91932276c1c6f6bb0e897b0304a08b28d61f5468aa",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "2eb6b549c3b354615d2d05cff3cd9db6c9afb4545272bd7651bd926f353ac2b9",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "35d5e480bc664765cf1a81579bb07cbb80f7075479ced261fae8bee16107ae81",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2322,
+    "prompt_eval_count": 2367,
     "eval_count": 71,
-    "total_duration": 21261249600,
-    "load_duration": 11340600,
-    "prompt_eval_duration": 13866994000,
-    "eval_duration": 7369948000
+    "total_duration": 18691740600,
+    "load_duration": 12095100,
+    "prompt_eval_duration": 11833266000,
+    "eval_duration": 6830950000
    },
    "tool_calls": [
     {
@@ -52,27 +53,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 18.694
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "c76c151ba7527663d6e35706f85b9c08ab675eb5d9da61f13c6a9506f106942c",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "1482c2d82a8a698c2f8847cc8b36267c5a7588173eb285b031909c682a780654",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "e934168cb4be5d44375a672759bfbe5ebfaf4b61f9249f5a2da634d8d15a4c3e",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "Kabir Sethi's Blood Urea result in d22_lab_report.png was 44 mg/dL (document:07db0217-4744-5f59-a0ca-2fb307d34d38#p1:15).",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "The Blood Urea result in d22_lab_report.png was 44 mg/dL (document:07db0217-4744-5f59-a0ca-2fb307d34d38#p1:15).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2586,
-    "eval_count": 66,
-    "total_duration": 12920180800,
-    "load_duration": 12248500,
-    "prompt_eval_duration": 5970512000,
-    "eval_duration": 6922129000
+    "prompt_eval_count": 2631,
+    "eval_count": 62,
+    "total_duration": 11015973300,
+    "load_duration": 11180200,
+    "prompt_eval_duration": 4972506000,
+    "eval_duration": 6016740000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.018
   }
  ]
 }

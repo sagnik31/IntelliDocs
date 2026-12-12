@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "04da86b4db247d74bd8acd18d0a24890fc4a8ca73296a5c42f644bc0a4dbe6e1",
-   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
+   "request": "e2574716e5ca362cf6e81e92c9d134443fd645fa8f4e797352c0f8f4644d333e",
+   "prompt": "de0a77c9dc73120d7113573aa70abaa30ca42febea9190f645463631013ef8c5",
    "input": "010dadcda3484af0fad64807e753fa988463dbfad6387ccd092fed858782528a",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1725,
+    "prompt_eval_count": 1770,
     "eval_count": 33,
-    "total_duration": 22110669600,
-    "load_duration": 11868800,
-    "prompt_eval_duration": 18857817000,
-    "eval_duration": 3225944000
+    "total_duration": 20704931600,
+    "load_duration": 11106800,
+    "prompt_eval_duration": 17644203000,
+    "eval_duration": 3037941000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 20.808
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6955bb65424231188e9d13df452497a09633982533900092bfda9aa041b565a8",
-   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
-   "input": "39d025392aad99e6aa2878be8ef4ada8c39776f5369f0aa764df0cb14ed35c1c",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "071f159065802da75418e270b8e717d7df1f5a1f91901ba84ebd6544c03dd7bd",
+   "prompt": "de0a77c9dc73120d7113573aa70abaa30ca42febea9190f645463631013ef8c5",
+   "input": "4d1aa6df4c7b03ab0f32be0e6f718d51da9a6bf24dc9e1bb2329a44fc30142cc",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Fatima Shaikh's Vitamin D (25-OH) result was 18.4 ng/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:27).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2120,
+    "prompt_eval_count": 2177,
     "eval_count": 64,
-    "total_duration": 13869698200,
-    "load_duration": 10942200,
-    "prompt_eval_duration": 7769203000,
-    "eval_duration": 6072150000
+    "total_duration": 13618687200,
+    "load_duration": 8344800,
+    "prompt_eval_duration": 7524718000,
+    "eval_duration": 6073640000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 13.62
   }
  ]
 }

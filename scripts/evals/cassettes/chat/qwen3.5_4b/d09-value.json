@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4a3d9268cd64bc40eb316c13248cb756a276fcdc64ae7dec3ff42a7a9096e9ad",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "c877da1cee2ce9f55f94f280c0f6f843cc9bf68dd886e9790074704844d01017",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "b690b72054d6673374e398f5199a82b3a01f14dc27d78723e11277977efd481d",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1651,
+    "prompt_eval_count": 1696,
     "eval_count": 14,
-    "total_duration": 17910348000,
-    "load_duration": 15016500,
-    "prompt_eval_duration": 16681794999,
-    "eval_duration": 1201459000
+    "total_duration": 17261349400,
+    "load_duration": 11853500,
+    "prompt_eval_duration": 16017510000,
+    "eval_duration": 1218333000
    },
    "tool_calls": [
     {
@@ -24,83 +24,58 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.411
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dcaa463d5b2d03d626f117cb1637d8a05111000d984c67403fff858098871d35",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "d0fa1fcf2c383f9f14cb637bb2c5c0ab281f6b0b706244322b7962c3eca15f63",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "cedd9919977dffd3ae6510b00996c2c1b462b194484948308186b5d123f25f44",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2341,
-    "eval_count": 70,
-    "total_duration": 19783581200,
-    "load_duration": 9914800,
-    "prompt_eval_duration": 13156119000,
-    "eval_duration": 6604179000
+    "prompt_eval_count": 2386,
+    "eval_count": 73,
+    "total_duration": 18989227100,
+    "load_duration": 11504300,
+    "prompt_eval_duration": 11999596000,
+    "eval_duration": 6964357000
    },
    "tool_calls": [
     {
-     "name": "list_items",
+     "name": "search_transcription",
      "arguments": {
-      "document_id": "cff7946e-2cfe-5d50-a97a-7e5240382d3b",
-      "kind": "lab_result"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "bb6b2234c320128fb53ac5421add2ecdebc7ae0cd049f7b9c0459e7369bd2c92",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "2af908553cfa4b53f7a4b1d95e0a9dde50d6ced9b04daa39f62c57436597e574",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3183,
-    "eval_count": 71,
-    "total_duration": 24090082300,
-    "load_duration": 12422900,
-    "prompt_eval_duration": 16663150000,
-    "eval_duration": 7400016000
-   },
-   "tool_calls": [
-    {
-     "name": "get_item",
-     "arguments": {
-      "item_id": "obs-1",
+      "text": "T3 (Total)",
       "document_id": "cff7946e-2cfe-5d50-a97a-7e5240382d3b"
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 18.991
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "c7c36c43370c4d984f9e50611cc3110eb37aebb1a90c3a9f27154097d86d84b9",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "d49999d6409221db238ca657226fc4fedfb0951fa74e9afb867cbe038f85b9d9",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "3a6cf334566f62a79692db41d2ff413fba00ea9e72785079ddfb78e326242ea5",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "d3147305a705fb6684a709f2043de7c1a24ad5d0c0acb4286bd368590d11740b",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Fatima Shaikh's T3 (Total) result in d09_lab_report.pdf was 1.1 ng/mL (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3646,
+    "prompt_eval_count": 2657,
     "eval_count": 68,
-    "total_duration": 17465925200,
-    "load_duration": 8838900,
-    "prompt_eval_duration": 9807077000,
-    "eval_duration": 7635903000
+    "total_duration": 11754015900,
+    "load_duration": 9307700,
+    "prompt_eval_duration": 5122327000,
+    "eval_duration": 6603070000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.756
   }
  ]
 }

@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d50db4d57299b769435197e556b1efed5d02aa18a8f887570b97790175e76c3a",
-   "prompt": "766ec4cf74ead176829bf9ef8add66a8a16f4a7d7bac5a6bd4e980fa36da2a0f",
+   "request": "0ce7c096cf166a6f96f5b7b403a1bc70c0b7548855cb4c1c864f6239b6e18881",
+   "prompt": "c9ffdc95e74872eaa51788a0b79c9c26ba494443cdb87acd9f9ebc5793729957",
    "input": "45d88ab85ed8c2f8227b8836275d781f5a78aa2fc58b7bf149e32cfb495d5c18",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1715,
+    "prompt_eval_count": 1760,
     "eval_count": 27,
-    "total_duration": 22896653200,
-    "load_duration": 11130600,
-    "prompt_eval_duration": 20205183000,
-    "eval_duration": 2665599000
+    "total_duration": 19666134200,
+    "load_duration": 7975400,
+    "prompt_eval_duration": 17112333999,
+    "eval_duration": 2531139000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.811
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9da831f27ccfc63d80d2fcf32a258f2143bfe587ab25f8e8fbe01b0bb8dae2eb",
-   "prompt": "766ec4cf74ead176829bf9ef8add66a8a16f4a7d7bac5a6bd4e980fa36da2a0f",
-   "input": "20a2d542403e2c5a4b85db79be58796f921710e50d4e6f3cf604110faaf3eff3",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "56336ca42370bec40165a09f80b432975d016a788fa2ca8e1296c0710bd6da06",
+   "prompt": "c9ffdc95e74872eaa51788a0b79c9c26ba494443cdb87acd9f9ebc5793729957",
+   "input": "aae9cb00a9e3517951620d0509edcd14b9a3c508cd92897eb7056a441a6a5732",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Chloride was 101 mmol/L (document:07db0217-4744-5f59-a0ca-2fb307d34d38#p1:32).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2040,
+    "prompt_eval_count": 2097,
     "eval_count": 54,
-    "total_duration": 12922596800,
-    "load_duration": 10954300,
-    "prompt_eval_duration": 7163662000,
-    "eval_duration": 5733248000
+    "total_duration": 11267756900,
+    "load_duration": 11971800,
+    "prompt_eval_duration": 6071713000,
+    "eval_duration": 5164060000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.27
   }
  ]
 }

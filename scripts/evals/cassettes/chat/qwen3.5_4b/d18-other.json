@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2670f906b7132bd26ff3b02644f53e46a67855e07e6f8b674ae3086f8c4b349d",
-   "prompt": "78d2c222dcb364152604ee1d4e0ca34f3bdf5a3459e6053fbaefccd66664c8a6",
+   "request": "4373ee18b27f2a45105dd5db656312c4202bcaf57940d2504dbebe8703a84fa1",
+   "prompt": "aa41144f64a5c30f40cdfe7473ddc7006d10fb6d1f1501deafa56a461e1b90d0",
    "input": "d12950012f9cd25ac77d723646c4128267e82af86d95722ab8db63ef09cd6637",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1717,
+    "prompt_eval_count": 1762,
     "eval_count": 27,
-    "total_duration": 22058278700,
-    "load_duration": 10950000,
-    "prompt_eval_duration": 19559110000,
-    "eval_duration": 2475093000
+    "total_duration": 19494077000,
+    "load_duration": 9511600,
+    "prompt_eval_duration": 16998114000,
+    "eval_duration": 2472074000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.628
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6360dc19f6249910ff4be7028cdd08bea9a953d363242633acf12bbcbd79c323",
-   "prompt": "78d2c222dcb364152604ee1d4e0ca34f3bdf5a3459e6053fbaefccd66664c8a6",
-   "input": "d8bad99b835adb4821ad3a62ae11bd18bc7291da1356eae0a91ce408125ba504",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "bdf6c61aa9bb888c6a58a07b121061ced237b19152182cd5677a06a976f37606",
+   "prompt": "aa41144f64a5c30f40cdfe7473ddc7006d10fb6d1f1501deafa56a461e1b90d0",
+   "input": "b27000e5091b27f33a66a827c0f6df17ece686382147710d983cbc4a7c78d1f7",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Kabir Sethi's Blood Urea result was 44 mg/dL (document:07db0217-4744-5f59-a0ca-2fb307d34d38#p1:15).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2038,
+    "prompt_eval_count": 2095,
     "eval_count": 59,
-    "total_duration": 13051523100,
-    "load_duration": 11786500,
-    "prompt_eval_duration": 7068677000,
-    "eval_duration": 5956352000
+    "total_duration": 11627052600,
+    "load_duration": 14086100,
+    "prompt_eval_duration": 5969038000,
+    "eval_duration": 5629695000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.628
   }
  ]
 }

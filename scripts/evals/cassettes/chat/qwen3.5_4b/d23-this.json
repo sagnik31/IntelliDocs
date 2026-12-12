@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "96ce0718172338938c505a8cb78ff595d125597de445ccf73fe8d1264be7a813",
-   "prompt": "48d650e6e48ccb6d08b5e4557ced5651650718ca99651d011943ccdea06826f8",
+   "request": "bd624d115c124d63b9c85e1f6a9c7d2be32f7d98b4b012c929ccf871ece6e7eb",
+   "prompt": "3d14b0c37785b2bb18b221df715f0f45b8c8acb7a9016272a05228b0eb3faec3",
    "input": "1352a09147dd744c70eb0498bba585f178df012ffe188bd32ff82cc5288b2aab",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1713,
+    "prompt_eval_count": 1758,
     "eval_count": 29,
-    "total_duration": 23147796100,
-    "load_duration": 8671800,
-    "prompt_eval_duration": 20242167000,
-    "eval_duration": 2881802000
+    "total_duration": 19651565100,
+    "load_duration": 9389300,
+    "prompt_eval_duration": 16953487000,
+    "eval_duration": 2674029000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.752
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0b345473791bcfbc6e3a80e302cdd2dc11efb3d574c42ef64b5941f780e81958",
-   "prompt": "48d650e6e48ccb6d08b5e4557ced5651650718ca99651d011943ccdea06826f8",
-   "input": "1d3ef132e1e6baaf3419b4711ca368851be6f1d6d7f2d2497f014882301d1689",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "aad9c18cdbaa281fa7cdc9553c54aeece93db880332fea948dce10701158a1d8",
+   "prompt": "3d14b0c37785b2bb18b221df715f0f45b8c8acb7a9016272a05228b0eb3faec3",
+   "input": "3c0332e741cf268ddbadca137dfdcac712564d83b1201d18d2e119cf8a64f81a",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Vitamin B12 was 180 pg/mL (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p2:15).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2038,
+    "prompt_eval_count": 2095,
     "eval_count": 52,
-    "total_duration": 12491055300,
-    "load_duration": 13477000,
-    "prompt_eval_duration": 7291277000,
-    "eval_duration": 5171768000
+    "total_duration": 11131071600,
+    "load_duration": 9388500,
+    "prompt_eval_duration": 6157417000,
+    "eval_duration": 4948537000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.133
   }
  ]
 }

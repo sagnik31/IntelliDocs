@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e853d2c88dd02aa260f0a090da5c89cd564f396bb6678859df2d33819d335661",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "7da946618db81aa8d16014f212a5671917df88f6a36ea146fa7255f427e5a272",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "2de02cd013e23489da8aff5137c6de2cdec048059255ca58b309db221c04fc02",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1645,
+    "prompt_eval_count": 1690,
     "eval_count": 27,
-    "total_duration": 16980291600,
-    "load_duration": 13779800,
-    "prompt_eval_duration": 14595667000,
-    "eval_duration": 2325628000
+    "total_duration": 18295049800,
+    "load_duration": 12337200,
+    "prompt_eval_duration": 15762687000,
+    "eval_duration": 2461200000
    },
    "tool_calls": [
     {
@@ -26,27 +26,50 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 18.418
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "08450ebbb1a9bae4cff305c13dc0eddc7fe39fdf483c9b09ada7b73bca02d820",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "559ee8964fce34436f6ddd7064ccdaa4798c46a85752f8724d6d4900f7718019",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "2d640e8ac73df309c3712f841605bc6f369b7252e9230a2efe4508dc3539777d",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "5e4a7d851a84baa7bff6f48d6edf5e7ec4266600628232caf878b829ea8b46b9",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "Arjun Menon's Haemoglobin was 14.8 g/dL on 2025-04-02 and 13.8 g/dL on 2025-09-20.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2317,
+    "eval_count": 52,
+    "total_duration": 15800786400,
+    "load_duration": 7866600,
+    "prompt_eval_duration": 10747050000,
+    "eval_duration": 5032271000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 15.803
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8d30173e51c159f7cf56214a7f3a023df4675327d45a20b1340e12fcc5492ee1",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "e93171d25ce4fa1e90f23fe7c3edb44a9a7c4d3bfb0292b9a8c7305eef9c8e8f",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
    "reply": "Arjun Menon's Haemoglobin was 14.8 g/dL on 2025-04-02 (document:28b70811-6a25-5080-9772-717eb1c6e1c0#p1:19) and 13.8 g/dL on 2025-09-20 (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2248,
+    "prompt_eval_count": 2468,
     "eval_count": 137,
-    "total_duration": 23227660200,
-    "load_duration": 9043400,
-    "prompt_eval_duration": 10355911000,
-    "eval_duration": 12849371000
+    "total_duration": 16358368800,
+    "load_duration": 10435500,
+    "prompt_eval_duration": 3017565000,
+    "eval_duration": 13316337000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 1,
+   "seconds": 16.36
   }
  ]
 }

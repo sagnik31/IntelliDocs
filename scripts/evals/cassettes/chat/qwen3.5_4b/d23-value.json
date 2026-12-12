@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4e96062c0d50a901f6d517790f98628505e79370bb9bfdd0c0819335ef87cd04",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "6671bd531b1cbb3deabdacf173e611a2bf6230f84964861d3645421ec1c56264",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "4da143b53a4b71a469270451ddd8667bedf8ff276cadc132637e5e2829d18786",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1649,
+    "prompt_eval_count": 1694,
     "eval_count": 14,
-    "total_duration": 20730077600,
-    "load_duration": 12280300,
-    "prompt_eval_duration": 19427684000,
-    "eval_duration": 1276202000
+    "total_duration": 17256108500,
+    "load_duration": 9776400,
+    "prompt_eval_duration": 15997692000,
+    "eval_duration": 1234804000
    },
    "tool_calls": [
     {
@@ -24,24 +24,25 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.398
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5c54f19d8b2982ad38d46e69131b10f6653d62d1f1ab90d47a1f0a6d16ab3194",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "15ab17fba1d66f483eee500d1a87bc177d06d63dc606c970b5e38284a3bfa6fa",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "8f4f5f7769c9bdcfaa1955be4116f001ef74c7a65093fe9397764c4d1ff35fbd",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2160,
+    "prompt_eval_count": 2205,
     "eval_count": 27,
-    "total_duration": 13970542300,
-    "load_duration": 12289700,
-    "prompt_eval_duration": 11045638000,
-    "eval_duration": 2897853000
+    "total_duration": 11576618300,
+    "load_duration": 11281800,
+    "prompt_eval_duration": 9021161000,
+    "eval_duration": 2530237000
    },
    "tool_calls": [
     {
@@ -51,27 +52,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.578
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "130db5aecbd6935a7b9394d5acb0ed6ff157ccb11948efcf6ad1522e104abd87",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "0849b374bfb4872bfa9e6dbd4348ee88ea3afc87ca593f04bd48b49dcad81a86",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "7ba5003675475af81007c09d2b3f9a4a00e1558ccae8d795229dfdb81efd76ef",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "0742b72a83444cbf66b2743ca951548131d7a3ea1d332632bb33bab1b1aa224e",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Nandini Bose's Haemoglobin result in d23_lab_report.pdf was 11.9 g/dL (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p1:15).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2745,
+    "prompt_eval_count": 2814,
     "eval_count": 65,
-    "total_duration": 18923409100,
-    "load_duration": 13249200,
-    "prompt_eval_duration": 11870347000,
-    "eval_duration": 7021122000
+    "total_duration": 17173075100,
+    "load_duration": 8542700,
+    "prompt_eval_duration": 10780835000,
+    "eval_duration": 6364492000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.176
   }
  ]
 }

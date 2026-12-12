@@ -4,69 +4,73 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "460ce2a0b2d8eb56803388e2830a60cfe5df7a831d1750b01a9b7f05cae93b25",
-   "prompt": "40aa247801f05f74ee1923c99ccd9cb0027c65bcfbdd004996205bd3fd9f1463",
+   "request": "4570b92e85dd927ffeb8d470d60846557cfa46e9e842abc61022fcf8fe194613",
+   "prompt": "eb7674e9d979d0e510f792eccc0e96ade4017e6cd4cbc1b6913f173078142700",
    "input": "e18013168a9d9514d43b87b18d716f9475b54ef17632d0c76c5f705c82282b8f",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1725,
-    "eval_count": 28,
-    "total_duration": 21181023200,
-    "load_duration": 11878700,
-    "prompt_eval_duration": 18579427000,
-    "eval_duration": 2572841000
+    "prompt_eval_count": 1770,
+    "eval_count": 73,
+    "total_duration": 24336611600,
+    "load_duration": 9121100,
+    "prompt_eval_duration": 17427553000,
+    "eval_duration": 6886165000
    },
    "tool_calls": [
     {
      "name": "search_transcription",
      "arguments": {
-      "text": "Thyronorm"
+      "text": "Thyronorm",
+      "document_id": "2216c3d4-a1ac-5627-949a-983f388276d1"
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 24.482
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a726522992ad1bd8df06d675e52b73150756af4c09bdc95fabf72a6a1516f08e",
-   "prompt": "40aa247801f05f74ee1923c99ccd9cb0027c65bcfbdd004996205bd3fd9f1463",
-   "input": "218674433c38434ea8883bd3469927dd079efc156de88cdcfbe7d6c47d876ab2",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The prescribed strength of Thyronorm was 50 mcg.",
+   "request": "8832945351cef6fe70f588ee3cf3661b4c9870a4e0a8852a1a36c2d857ff96af",
+   "prompt": "eb7674e9d979d0e510f792eccc0e96ade4017e6cd4cbc1b6913f173078142700",
+   "input": "9d5856c0c9f995d74290154af345ad77ef16b153c9936dbd3ed578a68e5cd367",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "The prescription was for Thyronorm 50 mcg.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1963,
-    "eval_count": 15,
-    "total_duration": 5779965100,
-    "load_duration": 17904400,
-    "prompt_eval_duration": 4309324000,
-    "eval_duration": 1436337000
+    "prompt_eval_count": 2053,
+    "eval_count": 14,
+    "total_duration": 6600586100,
+    "load_duration": 9969100,
+    "prompt_eval_duration": 5268102000,
+    "eval_duration": 1310232000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 6.603
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a3a8b0e60be95c06932126b3bbdaa95458f784c1478d409cb109c4cfbd662805",
-   "prompt": "40aa247801f05f74ee1923c99ccd9cb0027c65bcfbdd004996205bd3fd9f1463",
-   "input": "2bf04e1791899ec53905745251b20d92cb022cee3b0620c1a6680ba451f7cbb1",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The prescribed strength of Thyronorm was 50 mcg (document:2216c3d4-a1ac-5627-949a-983f388276d1#p1:27).",
+   "request": "b109e6ae5359ab1e8d8c8f9181dbae4ab2bad1443ccd7ed115d2b46cfe3525d8",
+   "prompt": "eb7674e9d979d0e510f792eccc0e96ade4017e6cd4cbc1b6913f173078142700",
+   "input": "2abc0e91e6ca41bb68239ee10509daea95d91e52729b10723514847301095099",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
+   "reply": "The prescription was for Thyronorm 50 mcg (document:2216c3d4-a1ac-5627-949a-983f388276d1#p1:27).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2077,
-    "eval_count": 58,
-    "total_duration": 8336790600,
-    "load_duration": 20433300,
-    "prompt_eval_duration": 2774090000,
-    "eval_duration": 5525331000
+    "prompt_eval_count": 2166,
+    "eval_count": 57,
+    "total_duration": 7743595200,
+    "load_duration": 8326700,
+    "prompt_eval_duration": 2264579000,
+    "eval_duration": 5456475000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 1,
+   "seconds": 7.745
   }
  ]
 }

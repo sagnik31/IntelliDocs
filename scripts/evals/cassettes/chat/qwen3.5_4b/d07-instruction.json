@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1d95622a102406a17aa7133470e3919705221b0ecbdf3fb0a2a1a940078ef6af",
-   "prompt": "4b86cef4a6f73e02ead8e54d7080d3ef7dc5ce9fccb0dd649af6e4d144670011",
+   "request": "17412a3f087092ef1637c4e76ef8f7f08ca0a190027c9db0df99662786ea4ebf",
+   "prompt": "f03e935d591d7d66b9868fee5872f0606acc6cf428a47f011e93e61b7386d769",
    "input": "189b7076c2a45e2ed856629faa8e81717ddd9105cc84c27a46acaf665253c986",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1727,
+    "prompt_eval_count": 1772,
     "eval_count": 28,
-    "total_duration": 21913526300,
-    "load_duration": 18637000,
-    "prompt_eval_duration": 19075619000,
-    "eval_duration": 2757978000
+    "total_duration": 19776205800,
+    "load_duration": 9625800,
+    "prompt_eval_duration": 17152043000,
+    "eval_duration": 2601745000
    },
    "tool_calls": [
     {
@@ -26,47 +26,50 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.927
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5fbaee5381dd865dc63d2e4c5048726e4dc04e823a894add27f9bc21ee9952ef",
-   "prompt": "4b86cef4a6f73e02ead8e54d7080d3ef7dc5ce9fccb0dd649af6e4d144670011",
+   "request": "bafe1010092825bf369c2c3108906b92ff44bf22b48f4d451d1124f42b87e760",
+   "prompt": "f03e935d591d7d66b9868fee5872f0606acc6cf428a47f011e93e61b7386d769",
    "input": "4fd2d0aba11a65e3cc1263c531e9626bfb3037579781bf0ee57c49ae1982e60a",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "Amlong was prescribed at a strength of 5 mg.",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "Amlong 5 mg was prescribed to Rohan Kulkarni.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1962,
-    "eval_count": 14,
-    "total_duration": 6149921300,
-    "load_duration": 16256100,
-    "prompt_eval_duration": 4848063000,
-    "eval_duration": 1253603000
+    "prompt_eval_count": 2007,
+    "eval_count": 17,
+    "total_duration": 5860217500,
+    "load_duration": 16329400,
+    "prompt_eval_duration": 4291245000,
+    "eval_duration": 1536518000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 5.862
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "cef1ef53a3f6aa7a8721f1d81fa49d19fcee5b4d8756711668c2433706e3f5a3",
-   "prompt": "4b86cef4a6f73e02ead8e54d7080d3ef7dc5ce9fccb0dd649af6e4d144670011",
-   "input": "486852e7d8d7bc41cc5d76934093fac331afb96b97d76064f1c1ad3d17da1a40",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "Amlong was prescribed at a strength of 5 mg (document:8e88a382-bc23-554a-98db-4c99f8b291d9#p1:31).",
+   "request": "f73875c06e39bdaf764ca87acccf862e37245412a5e471c235797f32dd51e701",
+   "prompt": "f03e935d591d7d66b9868fee5872f0606acc6cf428a47f011e93e61b7386d769",
+   "input": "3b8943ac236b5d653267e54968f9587a3cc4a39e3f4d829d8000c868f1733f17",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
+   "reply": "The prescribed strength of Amlong was 5 mg, as shown in the line: | 1 | Tab. Amlong 5 mg | 1 tab | 1-0-0 | 1 month |  | (document:8e88a382-bc23-554a-98db-4c99f8b291d9#p1:31).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2075,
-    "eval_count": 57,
-    "total_duration": 8690847500,
-    "load_duration": 14196800,
-    "prompt_eval_duration": 3079414000,
-    "eval_duration": 5581991000
+    "prompt_eval_count": 2123,
+    "eval_count": 93,
+    "total_duration": 11560802200,
+    "load_duration": 10802100,
+    "prompt_eval_duration": 2230880000,
+    "eval_duration": 9303698000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 1,
+   "seconds": 11.563
   }
  ]
 }

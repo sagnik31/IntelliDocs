@@ -4,151 +4,51 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "3b5d0969ac05499d2c4abb3767385a5a302ee12340f56ab1de96600e9ebf8741",
-   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
+   "request": "2dda44eeaf06a8f64e9732aa0a1de6b96b7634ee47df65ff47a233e374c0062b",
+   "prompt": "ff694f5f0d0f70aba3f928c6354e0d42e389f96f356674b23e7c3aab9de361bb",
    "input": "402d08bde29e4f153bdaac2d4c603e28cc3cbb936c701d4d040a1094ee78e983",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1714,
-    "eval_count": 27,
-    "total_duration": 22782837300,
-    "load_duration": 11149300,
-    "prompt_eval_duration": 20058946000,
-    "eval_duration": 2644605000
+    "prompt_eval_count": 1759,
+    "eval_count": 26,
+    "total_duration": 19603707700,
+    "load_duration": 10255000,
+    "prompt_eval_duration": 17133236000,
+    "eval_duration": 2384249000
    },
    "tool_calls": [
     {
-     "name": "search_transcription",
+     "name": "find_values",
      "arguments": {
-      "text": "CRP"
+      "test": "CRP"
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.75
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e06cff4ec63b089681e3221dac2841ca796ee0cfad86d0628dbd698948a44d46",
-   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
-   "input": "12215aeba17f9cfcfa9c6ecbf3674abe3762cc616c647031c2285bbf12860bf7",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The CRP was less than 0.5 mg/L (document:e5ae7baa-798a-5784-b255-96edc9388965#p1:37).",
+   "request": "91ecfa53e207281db3351175681a0c89bd0db08aa11d44d72c14bbc92f65ed54",
+   "prompt": "ff694f5f0d0f70aba3f928c6354e0d42e389f96f356674b23e7c3aab9de361bb",
+   "input": "bca7133d85d9b3267cdbca75de3c8383d1ca9e8136b8cd310518fdeeca240f45",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "The CRP was < 0.5 mg/L (document:e5ae7baa-798a-5784-b255-96edc9388965#p1:37).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1929,
-    "eval_count": 54,
-    "total_duration": 9997829600,
-    "load_duration": 14608500,
-    "prompt_eval_duration": 4663874000,
-    "eval_duration": 5308105000
+    "prompt_eval_count": 2087,
+    "eval_count": 53,
+    "total_duration": 10960131800,
+    "load_duration": 9416700,
+    "prompt_eval_duration": 5886591000,
+    "eval_duration": 5045697000
    },
    "tool_calls": [],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "514d00b870f02e068f1aa4914919097ee3016d2a15f5cb6fc8ee237b82dbd567",
-   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
-   "input": "efe85c09997324e958c0c01c8301332814afc391eae029d6770d24a98a4e8ed2",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2095,
-    "eval_count": 28,
-    "total_duration": 7171960400,
-    "load_duration": 8519800,
-    "prompt_eval_duration": 4486369000,
-    "eval_duration": 2653604000
-   },
-   "tool_calls": [
-    {
-     "name": "get_item",
-     "arguments": {
-      "item_id": "obs-1"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "52e4532c5e07f0a8c273e374d34b61d5e0298704e6aefae5a3169ce9897cd0a6",
-   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
-   "input": "1caaf39cd725f70006e6770f765171e748adb4947dfa3a8e38741a1b01a7b248",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2510,
-    "eval_count": 70,
-    "total_duration": 16505161800,
-    "load_duration": 13588200,
-    "prompt_eval_duration": 8916983000,
-    "eval_duration": 7558897000
-   },
-   "tool_calls": [
-    {
-     "name": "list_items",
-     "arguments": {
-      "kind": "lab_result",
-      "document_id": "e5ae7baa-798a-5784-b255-96edc9388965"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5fd7177e86a97e5afc8e061582a455e5e1b790c994310250b1f9bbca46f5646f",
-   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
-   "input": "8a23687eaed3b2ac9ce59b5d3d00d4e0aa5104cdb7e2b2eaafe4ec6ac5539ece",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3690,
-    "eval_count": 28,
-    "total_duration": 28072425900,
-    "load_duration": 8805100,
-    "prompt_eval_duration": 25098637000,
-    "eval_duration": 2948092000
-   },
-   "tool_calls": [
-    {
-     "name": "get_item",
-     "arguments": {
-      "item_id": "obs-9"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "fb4c1426823a2ce65248f46525724b437702dbb3bc8bd4ba5c8e1934cba74667",
-   "prompt": "a2b7af226ab0962826116ade1b31a777e352148021f6da1e9849f5332ab7e7b4",
-   "input": "7685e028d3ecc9d2f20eaf3b5e1472472b519a91d248e07a3d7bcc7df0cb13fc",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The CRP was less than 0.5 mg/L (document:e5ae7baa-798a-5784-b255-96edc9388965#p1:37).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 4062,
-    "eval_count": 54,
-    "total_duration": 13198475800,
-    "load_duration": 14982500,
-    "prompt_eval_duration": 7422074000,
-    "eval_duration": 5723930000
-   },
-   "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 10.961
   }
  ]
 }

@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "f8e8f0ab2c6ac754cbd27139dafcf1241d5d6bf429fb27a1cfda7d0660397055",
-   "prompt": "58df43e23dd159ad4fb59b85e4ee1a8e0fc99fc2f59b8558e40d35f7293014a3",
+   "request": "db859f08a6ab2b7bfbdb93864b7f273652b37e7a04b95c67618badbb9c45e10c",
+   "prompt": "6bd3127c5c0be986e7fbca0e89646c9b926ab522f51580a6dc5c75b5ff630c4e",
    "input": "402bd0ca7f1124601e570049aa4103293450fc94fc73695efa752f957981d53e",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1713,
+    "prompt_eval_count": 1758,
     "eval_count": 26,
-    "total_duration": 18720362800,
-    "load_duration": 13584800,
-    "prompt_eval_duration": 16172256000,
-    "eval_duration": 2441900000
+    "total_duration": 19372200000,
+    "load_duration": 7786700,
+    "prompt_eval_duration": 16950054000,
+    "eval_duration": 2353200000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.496
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1b4892d8300e93d8f98174957733db1a068d3bce08ad3ee80b72b1bbb3bcdf9b",
-   "prompt": "58df43e23dd159ad4fb59b85e4ee1a8e0fc99fc2f59b8558e40d35f7293014a3",
-   "input": "8612230a14f2c07188a673ab2a9c7db39f49671eb7c60c88d5e6f259033d3182",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "1e4b45eebf47dfff3f9499096af3b23ded4e5510fb9839e0c69924901b9c7fb5",
+   "prompt": "6bd3127c5c0be986e7fbca0e89646c9b926ab522f51580a6dc5c75b5ff630c4e",
+   "input": "1fa20a6128348fcff03f425fda39d36e84d89896cc07652648827f8a40898a70",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Glucose was Nil (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p3:11).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2012,
+    "prompt_eval_count": 2069,
     "eval_count": 47,
-    "total_duration": 9639805500,
-    "load_duration": 11750300,
-    "prompt_eval_duration": 5454075000,
-    "eval_duration": 4155256999
+    "total_duration": 10136116000,
+    "load_duration": 8022500,
+    "prompt_eval_duration": 5674048000,
+    "eval_duration": 4436257000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 10.138
   }
  ]
 }

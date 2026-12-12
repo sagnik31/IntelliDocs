@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d65294f02156321b8a0e183ad2816c09f48314f88aeeb219fb80dc847ab3a31d",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "942b0a7ca97fcb07b517a09773782c2a2cc16b06cabee734fe88968c92299e97",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "5802f6a00f8f62a4e94365fca24a2e088c148c74fbf557932c02fce7bc795168",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1649,
+    "prompt_eval_count": 1694,
     "eval_count": 14,
-    "total_duration": 20799729200,
-    "load_duration": 8550400,
-    "prompt_eval_duration": 19364270000,
-    "eval_duration": 1409882000
+    "total_duration": 17243566400,
+    "load_duration": 7683800,
+    "prompt_eval_duration": 15987959000,
+    "eval_duration": 1234647000
    },
    "tool_calls": [
     {
@@ -24,55 +24,57 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.362
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "344c95fdbd830421db737f6f4fa47a65b4f0d9427c529951161b26f7ce22c9da",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "9c9a1849691feaf4806c2749eba55bbb6a87385f0532fc77b46c33ddca45e570",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "fb1822a7111f1df00a3cd9e3706e4e3652850225da2799ab54d990bb7f541e94",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2160,
-    "eval_count": 70,
-    "total_duration": 17918279500,
-    "load_duration": 11120900,
-    "prompt_eval_duration": 10557636000,
-    "eval_duration": 7330247000
+    "prompt_eval_count": 2205,
+    "eval_count": 27,
+    "total_duration": 11648722800,
+    "load_duration": 12060400,
+    "prompt_eval_duration": 9121141000,
+    "eval_duration": 2499906000
    },
    "tool_calls": [
     {
-     "name": "search_transcription",
+     "name": "find_values",
      "arguments": {
-      "text": "Free T4",
-      "document_id": "b93f09e1-4048-5abe-9ce8-2665fcba3445"
+      "test": "Free T4"
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.651
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "208f7f2df6b562073005b4c313707919672d66cd2dc43902537faca8e4d5f11a",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "47eebb2b92d7963690b99f2c9120c97d29dae85c233bca8ed663764a57d45f23",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "c6feffa57f6eeb742657fb30a7fd10fe9a6d4de7d5a560c608dab9619663fb26",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "8e176ebe81ea928a03afe0decc93e1e85d0c2dcb40c06e63a72d3184961eb1c3",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Nandini Bose's Free T4 result in d20_lab_report.pdf was 0.82 ng/dL (document:b93f09e1-4048-5abe-9ce8-2665fcba3445#p1:14).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2425,
+    "prompt_eval_count": 2548,
     "eval_count": 66,
-    "total_duration": 12659304900,
-    "load_duration": 20407900,
-    "prompt_eval_duration": 5663869000,
-    "eval_duration": 6942857000
+    "total_duration": 12852518700,
+    "load_duration": 8521100,
+    "prompt_eval_duration": 6409403000,
+    "eval_duration": 6419157000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 12.855
   }
  ]
 }

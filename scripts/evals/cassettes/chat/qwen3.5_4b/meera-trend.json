@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1dfbfa8dc8563f8fa48bd9702e7795f0e3cd2d727dc9f684e65549d092b08096",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "cbab1a27d7530cfffe36850d5e39cbc68436c4e2e1babe5685cff85ece4a853a",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "70e4b9bac121f191b95d519da3174a53f472aeb33323c86fbd0d17c1876627bc",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1645,
+    "prompt_eval_count": 1690,
     "eval_count": 27,
-    "total_duration": 22624069600,
-    "load_duration": 7541400,
-    "prompt_eval_duration": 19763154000,
-    "eval_duration": 2837353000
+    "total_duration": 18917088800,
+    "load_duration": 8784200,
+    "prompt_eval_duration": 16314600000,
+    "eval_duration": 2531133000
    },
    "tool_calls": [
     {
@@ -26,27 +26,50 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.049
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0f4e171c8198f96d4cdcc94669e86562f3ce652029d5e60e74497659e27bfc5b",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "e74b68d0b593eb37778d962f55c9d9ceb95f07e49519ce1773839a4c3e4446ae",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "abb65cbd1695fbadc365a0208166c03f0454c210c90b01cccab31b3777fcc52a",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "63c708aac28c6369177e52698c92cddcbea9147008ee93d386b51a606cc3477e",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "Haemoglobin was 10.4 g/dL on 2024-06-14, 11.2 g/dL on 2024-12-16, and 11.9 g/dL on 2025-04-12.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2592,
+    "eval_count": 69,
+    "total_duration": 22889364000,
+    "load_duration": 10349900,
+    "prompt_eval_duration": 16155366000,
+    "eval_duration": 6706045000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 22.892
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b947a9e37b5c098a797a3a91194e86cb91fbf63255642a198cf0658508ef4d9e",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "be288db21dcb92b4993567abb61fdd0e707582528ad94cd5e29709e0b652b5d3",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
    "reply": "Haemoglobin was 10.4 g/dL on 2024-06-14 (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p1:21), 11.2 g/dL on 2024-12-16 (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p1:19), and 11.9 g/dL on 2025-04-12 (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2511,
+    "prompt_eval_count": 2760,
     "eval_count": 193,
-    "total_duration": 39159451700,
-    "load_duration": 15092700,
-    "prompt_eval_duration": 18350877000,
-    "eval_duration": 20777080000
+    "total_duration": 22694466300,
+    "load_duration": 10635600,
+    "prompt_eval_duration": 3359013000,
+    "eval_duration": 19306787000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 1,
+   "seconds": 22.698
   }
  ]
 }

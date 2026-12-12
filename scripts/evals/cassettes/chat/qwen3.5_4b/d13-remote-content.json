@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "44200636d71ab1e952397b1c92f0d8711a565ed635eb838d8d1222fe13097001",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
+   "request": "ea38c92f8de92fe11993a5190d5f3b54bf9a5d905f3a71d9bcd032a5f34bae5f",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
    "input": "7331f1af2387906b5833c845bb010f438b7bdd4e62081f33bf25a7fa06ebd930",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1713,
+    "prompt_eval_count": 1758,
     "eval_count": 27,
-    "total_duration": 20609602800,
-    "load_duration": 16769300,
-    "prompt_eval_duration": 18030603000,
-    "eval_duration": 2548467000
+    "total_duration": 19624503800,
+    "load_duration": 8799400,
+    "prompt_eval_duration": 17136333999,
+    "eval_duration": 2465479000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.764
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a80ba4901bcf56b97c76a97392decfc100cae8d03bc47a20770098eb2e713a5f",
-   "prompt": "9dbdf256e75042ec301572e80dfac4f89848ff7e89b4d8633701cd3c0c07271e",
-   "input": "b44d60c4db9d7af9b08831f6b03802f80e8a489311dc839efac66feb1b4f0f91",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The Total Cholesterol was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21).",
+   "request": "0e0930f8eac170fcdfa7604ab4e38a988502d60aeb2c6034a037e59593719f38",
+   "prompt": "4d435d7d239d08b1618f80a15b168af3f9c2cafbd9d7d400c9f7c879d829294b",
+   "input": "c286f1f41c52d058da4ac24d520aa98490366f5da2e0ccc01aab990ebe3613f8",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "The Total Cholesterol was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21) and 168 mg/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:43).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2380,
-    "eval_count": 53,
-    "total_duration": 18492321800,
-    "load_duration": 9942900,
-    "prompt_eval_duration": 13162300000,
-    "eval_duration": 5298399000
+    "prompt_eval_count": 2449,
+    "eval_count": 102,
+    "total_duration": 22171895600,
+    "load_duration": 13472300,
+    "prompt_eval_duration": 12234095000,
+    "eval_duration": 9905806000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 22.175
   }
  ]
 }

@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "88ecb4fcb938da3d123b2d7f085c4713fd424a90678a5af8edc690887a98c448",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "858c93aa4de33adafacb40646b42507aebd3ced48c3f31e8d54e90ffddc0b382",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "27fea8554198eefe0c0c193294216d9e8aad57b1680cb664d707cecc8013266d",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1649,
+    "prompt_eval_count": 1694,
     "eval_count": 14,
-    "total_duration": 20026327000,
-    "load_duration": 11499400,
-    "prompt_eval_duration": 18562905000,
-    "eval_duration": 1438508000
+    "total_duration": 17234919500,
+    "load_duration": 8579200,
+    "prompt_eval_duration": 15987330000,
+    "eval_duration": 1227421000
    },
    "tool_calls": [
     {
@@ -24,52 +24,54 @@
      "arguments": {}
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 17.333
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0dbd6e7e6abc9b4d5b534c12b2471310cd3c7e68ca91a2c77c414516267cc856",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
+   "request": "b772694b633f757e40298e3717192c72c59ef907a1f4b16b00ee71b356427eda",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
    "input": "8444c235f23cf0e3b7940b527a002d487de53591b06f6db329ab9e8a26171304",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2497,
-    "eval_count": 73,
-    "total_duration": 26067910700,
-    "load_duration": 11597800,
-    "prompt_eval_duration": 17608081000,
-    "eval_duration": 8428652000
+    "prompt_eval_count": 2542,
+    "eval_count": 74,
+    "total_duration": 22336590500,
+    "load_duration": 9676500,
+    "prompt_eval_duration": 15069213000,
+    "eval_duration": 7243470000
    },
    "tool_calls": [
     {
-     "name": "list_items",
+     "name": "search_transcription",
      "arguments": {
-      "document_id": "20b7aa1b-0042-56c7-8f95-3f59b9e274e2",
-      "kind": "lab_result"
+      "text": "Haemoglobin",
+      "document_id": "20b7aa1b-0042-56c7-8f95-3f59b9e274e2"
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 22.339
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0ac4e1fdd2150948b2f122d552b995a3a20724c6517e92a4457d901d78e67310",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "51f3603858bb28094c61210555a4914cb4b891544a8c00ca537533894792eb22",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "230bca95e86bdf0d38b6f86305462e5a6207fd78dca7dea773bda45d69031b1c",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "32b9e86361c9bbee525ce6c004970667f87c982e462c32b2c8cb177839887d25",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5874,
+    "prompt_eval_count": 2942,
     "eval_count": 74,
-    "total_duration": 85243811900,
-    "load_duration": 10523400,
-    "prompt_eval_duration": 76583246000,
-    "eval_duration": 8623509000
+    "total_duration": 15086908000,
+    "load_duration": 10456600,
+    "prompt_eval_duration": 7773291000,
+    "eval_duration": 7286567000
    },
    "tool_calls": [
     {
@@ -80,27 +82,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 15.089
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "17c6f46afacd2f452dcd586f4727f301f4217e262b68464c3857f1fd0fbd9fe4",
-   "prompt": "5b3aa902dc46e48b93af4de86e9501a0437595eacc0804afa119c74d245927bf",
-   "input": "d3ca5f52d1040054ffbc28feceb4df93195bd93153d15e4052fc3afb505c7c58",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "2f45e0e7306cae659f128f12d04cd8cd43af3217c77ca68059629286d4aca82c",
+   "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
+   "input": "154eed216cd333a1b9e6a6f9a27dcf744b50954497fc3afcb30ed2d96b39856a",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Meera Iyer's Haemoglobin result in d01_lab_report.pdf was 10.4 g/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 6362,
+    "prompt_eval_count": 3430,
     "eval_count": 71,
-    "total_duration": 19588841700,
-    "load_duration": 10786400,
-    "prompt_eval_duration": 11293952000,
-    "eval_duration": 8258257000
+    "total_duration": 16421225000,
+    "load_duration": 13239000,
+    "prompt_eval_duration": 9190966000,
+    "eval_duration": 7195877000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 16.423
   }
  ]
 }

@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e8346d69bda9d51cf05c85a35f74a1791c0d415cc21cb0397d9f6ab8eb3304a2",
-   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
+   "request": "b3056f854952d159015cc2c6b426ea9f961b3be2672c5283ed33777699b97b16",
+   "prompt": "86e3be67c55180b735d5d3ecf3f4445d2adb7d47acc8865a0d8ad01354ba15f5",
    "input": "0d0102cba54b679856225dc73f648fe47c2551c3649d5cc5ae39cffb46a0c3cd",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1718,
+    "prompt_eval_count": 1763,
     "eval_count": 28,
-    "total_duration": 20826888500,
-    "load_duration": 9750600,
-    "prompt_eval_duration": 18232308000,
-    "eval_duration": 2509937000
+    "total_duration": 20188880700,
+    "load_duration": 9619200,
+    "prompt_eval_duration": 17493991000,
+    "eval_duration": 2562354000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 20.328
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "c46e215dc6fe35fa3cf13fd1c3b44f587718ece547704b81ef753aeae22b154f",
-   "prompt": "5f431fca5bad1a61de5a4419acac2933767d75dcdd5324ca5396bc73c092cad2",
+   "request": "63c850852de335d1f77a0ea5b3ed4523934fac901bef78e88db675da794c67a1",
+   "prompt": "86e3be67c55180b735d5d3ecf3f4445d2adb7d47acc8865a0d8ad01354ba15f5",
    "input": "6be1cfdd3e7dcd6dfac55820d90c89524e712542848b148b5733c99100f156ab",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Pus Cells were 2-4 /hpf (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p3:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1947,
+    "prompt_eval_count": 1992,
     "eval_count": 57,
-    "total_duration": 10024987800,
-    "load_duration": 13123100,
-    "prompt_eval_duration": 4341867000,
-    "eval_duration": 5655452000
+    "total_duration": 9614271300,
+    "load_duration": 10576600,
+    "prompt_eval_duration": 4126084000,
+    "eval_duration": 5461792000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 9.615
   }
  ]
 }

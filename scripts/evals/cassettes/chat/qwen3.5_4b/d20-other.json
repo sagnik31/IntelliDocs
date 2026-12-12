@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "55d1dad93746805d1ce19f2ef6067999d65d3b3505d6e1431effd8f6118610e2",
-   "prompt": "086fd13f14b028ed7e8bf2cb5cb2b46765e980cf2c1ccff4e577fdbcfa1e294c",
+   "request": "1f45597845aa3c3634c4a28f8851181c4438525e52f5ee84782bae6059eb69d5",
+   "prompt": "8dfa8f198b59723833c35016cda1900b80376b819e77396ac0ab9b9c4df0114b",
    "input": "f77302004dba527d40c543710f2c8f2e7d9131b13db3ce7bdfe62afe660303b3",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1718,
+    "prompt_eval_count": 1763,
     "eval_count": 26,
-    "total_duration": 22048648200,
-    "load_duration": 20630500,
-    "prompt_eval_duration": 19606098000,
-    "eval_duration": 2405682000
+    "total_duration": 19644512200,
+    "load_duration": 8554100,
+    "prompt_eval_duration": 17255607000,
+    "eval_duration": 2367760000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.791
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "86d5ce6e21cf77d59d20fe5c3fba25d0b3af174c1ad474aaf5f3fc54bbebf7f0",
-   "prompt": "086fd13f14b028ed7e8bf2cb5cb2b46765e980cf2c1ccff4e577fdbcfa1e294c",
-   "input": "3e0126413fdde46c924174b47abc0de97b0201654b3dd7ccc16811fa979e2d1b",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "cc2a1fa51441a45af4b506ca7c22312e22a9cbb7e85b2ca1eba21c8d0c2230f3",
+   "prompt": "8dfa8f198b59723833c35016cda1900b80376b819e77396ac0ab9b9c4df0114b",
+   "input": "5c9da766da85c3d354e7ba3629328643219091f2ec3d672ec94cce7807343106",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "Nandini Bose's MCH result was 27.6 pg (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p1:19).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2036,
+    "prompt_eval_count": 2093,
     "eval_count": 55,
-    "total_duration": 12854263700,
-    "load_duration": 13912300,
-    "prompt_eval_duration": 6916352000,
-    "eval_duration": 5908082000
+    "total_duration": 11114426300,
+    "load_duration": 14793900,
+    "prompt_eval_duration": 5863528000,
+    "eval_duration": 5218897000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.116
   }
  ]
 }

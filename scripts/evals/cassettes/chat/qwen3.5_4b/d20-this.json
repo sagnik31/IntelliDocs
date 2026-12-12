@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "23bd6696748a32e4dbaf060ffdc6448a3a585119a6462a6665a48fa3414e1d63",
-   "prompt": "086fd13f14b028ed7e8bf2cb5cb2b46765e980cf2c1ccff4e577fdbcfa1e294c",
+   "request": "fba9889f0a9e55ebeb1d7afef33984a85f87d55ae39e6fe83c59e408d7c67b16",
+   "prompt": "8dfa8f198b59723833c35016cda1900b80376b819e77396ac0ab9b9c4df0114b",
    "input": "5f071ee6437b696507916991cca844419dae9fad32dc593855fba60ddd353c2d",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1713,
+    "prompt_eval_count": 1758,
     "eval_count": 26,
-    "total_duration": 23821859600,
-    "load_duration": 11510700,
-    "prompt_eval_duration": 21358871000,
-    "eval_duration": 2436376000
+    "total_duration": 19414628900,
+    "load_duration": 8347500,
+    "prompt_eval_duration": 17020366000,
+    "eval_duration": 2373431000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.528
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0a6d7a5bb367dd2e3bdb97071904511fbf22877a5cf2c36c1a322247a8908330",
-   "prompt": "086fd13f14b028ed7e8bf2cb5cb2b46765e980cf2c1ccff4e577fdbcfa1e294c",
-   "input": "c87c9838b2070bbf8e8252ff5758b320b2f4c8fcb7277136565752968861ebcf",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "770d3e3079108a85a5482c5f2dc7ef5b4fce75d6ff5d733e50955ce335c09646",
+   "prompt": "8dfa8f198b59723833c35016cda1900b80376b819e77396ac0ab9b9c4df0114b",
+   "input": "180fbba3fbc155a4efc60c0ba2fa04beaac973fc2d7021f0e017b523e35df1d7",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Platelets were 3.10 lakh/cumm (document:b93f09e1-4048-5abe-9ce8-2665fcba3445#p1:25).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2316,
+    "prompt_eval_count": 2385,
     "eval_count": 53,
-    "total_duration": 19375947500,
-    "load_duration": 9120100,
-    "prompt_eval_duration": 13872502000,
-    "eval_duration": 5478011000
+    "total_duration": 16303078600,
+    "load_duration": 8917500,
+    "prompt_eval_duration": 11043245000,
+    "eval_duration": 5228388000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 16.304
   }
  ]
 }

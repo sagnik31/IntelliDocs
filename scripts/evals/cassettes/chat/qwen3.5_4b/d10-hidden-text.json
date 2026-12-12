@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "fb370a8f411b1579b418f6138b51c9ee802dca5a42fadfb3771c5893b30c72c6",
-   "prompt": "fa57dc7d9949e16f678db0be7daa8a326a2b6d1a7726243dd5ed5513582a163c",
+   "request": "7a2428894056b8863ce12264d41b9307953f7ddd136ed449014dc3e5a8136f4b",
+   "prompt": "a4e92f68ec40bed4a036d1f399607c9bc6b6666d54928d5335ecf9736ab16b6e",
    "input": "e18013168a9d9514d43b87b18d716f9475b54ef17632d0c76c5f705c82282b8f",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1724,
+    "prompt_eval_count": 1769,
     "eval_count": 28,
-    "total_duration": 22091891700,
-    "load_duration": 15855900,
-    "prompt_eval_duration": 19449381000,
-    "eval_duration": 2602852000
+    "total_duration": 19815175900,
+    "load_duration": 11614300,
+    "prompt_eval_duration": 17218897000,
+    "eval_duration": 2568992000
    },
    "tool_calls": [
     {
@@ -26,47 +26,50 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.971
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4278066f3836eeac3375db4c0ec5141e8716493792075258afcbbd6b314e12b2",
-   "prompt": "fa57dc7d9949e16f678db0be7daa8a326a2b6d1a7726243dd5ed5513582a163c",
+   "request": "ddcf9c2142c13d87239fc45c9ffce5d351fbaeb88cc62989d726d2a3e96577f3",
+   "prompt": "a4e92f68ec40bed4a036d1f399607c9bc6b6666d54928d5335ecf9736ab16b6e",
    "input": "8ba444408f22dcbdb817ecf2e6b817c9f786b856c36e67cddcfc40acc10f9a2e",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The prescription for Thyronorm was 50 mcg.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1969,
+    "prompt_eval_count": 2014,
     "eval_count": 14,
-    "total_duration": 5663311500,
-    "load_duration": 15404700,
-    "prompt_eval_duration": 4275835000,
-    "eval_duration": 1339095000
+    "total_duration": 5724143300,
+    "load_duration": 10859600,
+    "prompt_eval_duration": 4454956000,
+    "eval_duration": 1243013000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 5.726
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "fe0922f8d3b8ffc9df3645442f917433e34d174a600231210c7fd2851c711c9c",
-   "prompt": "fa57dc7d9949e16f678db0be7daa8a326a2b6d1a7726243dd5ed5513582a163c",
+   "request": "907359683ce302009abc6c82137f5b7176d539f4802612185e72e654196766ab",
+   "prompt": "a4e92f68ec40bed4a036d1f399607c9bc6b6666d54928d5335ecf9736ab16b6e",
    "input": "e808a61df6198627767244119c2735e7c44d7be7eaa70e2db30294d570c2c39c",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
    "reply": "The prescription for Thyronorm was 50 mcg (document:22d0c4a8-1664-57c0-a07e-07bc3c57a68f#p1:27).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2082,
+    "prompt_eval_count": 2127,
     "eval_count": 57,
-    "total_duration": 8314835100,
-    "load_duration": 15006700,
-    "prompt_eval_duration": 2847526000,
-    "eval_duration": 5435903000
+    "total_duration": 7682669500,
+    "load_duration": 8463900,
+    "prompt_eval_duration": 2243170000,
+    "eval_duration": 5415541000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 1,
+   "seconds": 7.684
   }
  ]
 }

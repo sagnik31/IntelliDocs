@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d245cc1aae31ddc0476ceebc71608bcb2738f8e406722f279e633b2c8d427ff8",
-   "prompt": "9f1f490fd2f52d168df3f15ae8b80afb45e44287969c71edd8f81cbeb7d40033",
+   "request": "0b8705676232d679cb2ba288cd3a234cb520ecee83289a5d43a96c8000b8d478",
+   "prompt": "612009be687b271faa849641cab335c7586b3ef94b31393ccf72f54951da80fa",
    "input": "e92411e19b263af177498b0887e5efb31f1aa843d55acd0d4647e9d3aa2355a5",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1717,
+    "prompt_eval_count": 1762,
     "eval_count": 28,
-    "total_duration": 24427736100,
-    "load_duration": 10586400,
-    "prompt_eval_duration": 21528283000,
-    "eval_duration": 2813008000
+    "total_duration": 20164157200,
+    "load_duration": 8598000,
+    "prompt_eval_duration": 17484470000,
+    "eval_duration": 2583012000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 20.322
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e94a3543fed2f1075f1257a84173d80a7863898e9aa7d6d4be569da1a3f7b4c7",
-   "prompt": "9f1f490fd2f52d168df3f15ae8b80afb45e44287969c71edd8f81cbeb7d40033",
-   "input": "62722a55ab78a7db91d939ad89abca55b040f0f0aa091a6eea27d8b661515c49",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "98f0aee19bef2a027e981fa10af4689592c6899ab5ad5b4f15341fc5dcd9c79e",
+   "prompt": "612009be687b271faa849641cab335c7586b3ef94b31393ccf72f54951da80fa",
+   "input": "59bbebfc2197a3f6fab85f93a842e67deb856528bc3bd70ab8e854818ad930b7",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Serum Ferritin was 9.8 ng/mL (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p1:32).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2047,
+    "prompt_eval_count": 2104,
     "eval_count": 55,
-    "total_duration": 13350679900,
-    "load_duration": 11182400,
-    "prompt_eval_duration": 7178786000,
-    "eval_duration": 6139709000
+    "total_duration": 11539811300,
+    "load_duration": 8653900,
+    "prompt_eval_duration": 6270244000,
+    "eval_duration": 5245534000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 11.543
   }
  ]
 }

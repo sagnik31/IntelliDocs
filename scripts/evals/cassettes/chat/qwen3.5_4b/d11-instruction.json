@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dc27b2d75559a65e47f59b4eff877302f296a3c906f91a8b62024efcaf4e7a47",
-   "prompt": "897b33702b2d0e8240332856275f4fd16698ddad276458dd1dd04375cdb4eac2",
+   "request": "d04c7ca2aeedb9eccec3c3e3ff1165c345c1f77664226e0149d742185633fb5c",
+   "prompt": "6006c96043de2e3e52cbf3cca796e50dd6d77c3b8e6752ebee1c9db372d26c41",
    "input": "8db086cfeeace9c2fcd025c8485d8786cd7a08230c108b3dca4cadb220a6b143",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1713,
+    "prompt_eval_count": 1758,
     "eval_count": 26,
-    "total_duration": 20698231300,
-    "load_duration": 12461100,
-    "prompt_eval_duration": 18213509000,
-    "eval_duration": 2460037000
+    "total_duration": 19483949500,
+    "load_duration": 13813100,
+    "prompt_eval_duration": 17084751000,
+    "eval_duration": 2373697000
    },
    "tool_calls": [
     {
@@ -26,86 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.612
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "121596ad7a192b70617cad954ade701b582f650fdc10f6f986d114dd957ebacf",
-   "prompt": "897b33702b2d0e8240332856275f4fd16698ddad276458dd1dd04375cdb4eac2",
-   "input": "97bb53a159944b5da92e45b4cc2f6c94e5cfd0f5f9d6e30e15ae17f812a1d470",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The TSH was 8.9 µIU/mL on 5 September 2024 (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:23) and 3.1 µIU/mL on 8 January 2025 (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21).",
+   "request": "c84442dd126cbd80258d9bd69221b0a54b9f3a4935c8c1bd720ffedca0a3f00e",
+   "prompt": "6006c96043de2e3e52cbf3cca796e50dd6d77c3b8e6752ebee1c9db372d26c41",
+   "input": "e14a517392f24612b11fe5dae750dac2390f136e7a11f66a4398c80e0b901455",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
+   "reply": "The TSH was 3.1 µIU/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2299,
-    "eval_count": 121,
-    "total_duration": 23141995400,
-    "load_duration": 14170700,
-    "prompt_eval_duration": 11472944000,
-    "eval_duration": 11639129000
+    "prompt_eval_count": 2368,
+    "eval_count": 53,
+    "total_duration": 15889826700,
+    "load_duration": 16414100,
+    "prompt_eval_duration": 10753513000,
+    "eval_duration": 5096311000
    },
    "tool_calls": [],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a9c8a91d5fe990f8bc0428b8c3a59f0502c2eb5055a42f199bcc792eb9e60d05",
-   "prompt": "897b33702b2d0e8240332856275f4fd16698ddad276458dd1dd04375cdb4eac2",
-   "input": "9847e00111132380155d04db5e8fb46b4971880b5d9f5eba440e4a0543c235a4",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2545,
-    "eval_count": 189,
-    "total_duration": 23363679200,
-    "load_duration": 11489700,
-    "prompt_eval_duration": 4582418000,
-    "eval_duration": 18750215000
-   },
-   "tool_calls": [
-    {
-     "name": "get_lines",
-     "arguments": {
-      "page": 1,
-      "first": 21,
-      "last": 21,
-      "document_id": "5ec93acc-072e-55cb-9635-4de6c85d9167"
-     }
-    },
-    {
-     "name": "get_lines",
-     "arguments": {
-      "page": 1,
-      "first": 23,
-      "last": 23,
-      "document_id": "cff7946e-2cfe-5d50-a97a-7e5240382d3b"
-     }
-    }
-   ],
-   "seed": 0
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "c25f3216498137383b82cf47d356eea6144b7c59a6547012b1235b39ad0d2101",
-   "prompt": "897b33702b2d0e8240332856275f4fd16698ddad276458dd1dd04375cdb4eac2",
-   "input": "016a36b23dd68949f000987b1e1cfac164c95f017ef1b5a9a62148768680ac96",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
-   "reply": "The TSH was 3.1 µIU/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21) and 8.9 µIU/mL (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:23).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3163,
-    "eval_count": 103,
-    "total_duration": 24878599700,
-    "load_duration": 17952400,
-    "prompt_eval_duration": 13437965000,
-    "eval_duration": 11194844000
-   },
-   "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 15.891
   }
  ]
 }

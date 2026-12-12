@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2d6e9d82ab88d515d8a2246cdc2cbd0ed1892e92f7440a8fa58b3740f4c04353",
-   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
+   "request": "27d29258da55d619c553691fc3543885207faa329b46f36b1418ef117a4cd5cc",
+   "prompt": "de0a77c9dc73120d7113573aa70abaa30ca42febea9190f645463631013ef8c5",
    "input": "e850e07ae3a4eafbd25ff58486ff4e838e4f42a7d234ebb26ba9ffbafe9349e7",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1715,
+    "prompt_eval_count": 1760,
     "eval_count": 27,
-    "total_duration": 22112270800,
-    "load_duration": 16774500,
-    "prompt_eval_duration": 19419361000,
-    "eval_duration": 2561915000
+    "total_duration": 19501107000,
+    "load_duration": 12331700,
+    "prompt_eval_duration": 17019871000,
+    "eval_duration": 2456317000
    },
    "tool_calls": [
     {
@@ -26,27 +26,29 @@
      }
     }
    ],
-   "seed": 0
+   "seed": 0,
+   "seconds": 19.638
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5b46bbc81933307668c7f0dc9957d256cb5e260f7872a4b3e72194cc6a7d7009",
-   "prompt": "e13d7216777606b732a77f81a888fe6c5b5c4b1e985da017efd5889a3a668157",
-   "input": "c67cd1de54a7950494be543c367f52af1c979aef8668006b1ff759177316533e",
-   "options": "be3113b36bd60ca3666a227d9a06c642f29d59e67e2e66361e4492df4c4b8d30",
+   "request": "8542a1b05662ddfe4241c92407d3afc34e593bb75ada49e9475f6281963ab683",
+   "prompt": "de0a77c9dc73120d7113573aa70abaa30ca42febea9190f645463631013ef8c5",
+   "input": "5df666ad6f57d47edae2552db85d9e79fb8715c7cc3f757bbcce662bae0e52a6",
+   "options": "76e9e258f451be15129a63f8e83d5931070ebf65b52cdfb5e43227f9e8e2b647",
    "reply": "The Platelet Count was 2,80,000 /cumm (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:33).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2073,
+    "prompt_eval_count": 2130,
     "eval_count": 60,
-    "total_duration": 13205931100,
-    "load_duration": 10769800,
-    "prompt_eval_duration": 7353013000,
-    "eval_duration": 5828723000
+    "total_duration": 12393931400,
+    "load_duration": 8104600,
+    "prompt_eval_duration": 6689952000,
+    "eval_duration": 5683260000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 12.396
   }
  ]
 }
