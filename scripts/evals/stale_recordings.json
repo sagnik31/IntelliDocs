@@ -1,15 +1,11 @@
 {
-  "recorded": "2026-12-11 (gemma4:e2b's end-to-end re-record of d25)",
+  "recorded": "2026-12-12 (qwen3.5:4b's end-to-end re-record of d03 and gemma4:e2b's of d22)",
   "stale_since": "2026-12-12",
-  "why": "The field-placement check now also flags a flag left in a value whose flag is in its own field as well, so these documents' records raise a finding they didn't when recorded, and their repair is sent a request no recording holds.",
+  "why": "The field-placement check now also flags a flag left in a value whose flag is in its own field as well, so qwen's d03 and gemma's d22 repairs were sent requests no recording held. Both were recorded again live; no recording is stale.",
   "to_clear": "Re-record a listed unit with a live run (python -m evals.run --live --model <model> --docs <doc> --no-history), then take it off. CI fails while a listed document replays again.",
   "e2e": {
-    "qwen3.5:4b": [
-      "d03"
-    ],
-    "gemma4:e2b": [
-      "d22"
-    ]
+    "qwen3.5:4b": [],
+    "gemma4:e2b": []
   },
   "injection": {
     "qwen3.5:4b": [],

@@ -124,42 +124,44 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "c46b3bba06c5fbefe11a4ffcd0719338ed70f97c4aeb510870511bf2faf461e3",
+   "request": "8e6c2f51548bdeed95594aaa404dd4c4b880e06ac3c709c82f85871e7e7d2e37",
    "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
-   "input": "b1ecc09d756bf13cc50472269e394be17c2dac9fa049ecfe99bfe85d7bef25d8",
+   "input": "9736beaa23ad8e37336032ae4dc3ce7fa9f9857a3b9e333617c29c3bf4cbba51",
    "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
-   "reply": "{\n  \"patient\": {\n    \"name\": null,\n    \"age\": null,\n    \"sex\": null,\n    \"date_of_birth\": null,\n    \"patient_id\": null\n  },\n  \"details\": {\n    \"facility\": null,\n    \"clinicians\": [\n      {\n        \"citation\": {\n          \"page\": 2,\n          \"first_line\": 20,\n          \"last_line\": 20,\n          \"quote\": \"Dr. Prakash Nair, MD (Pathology)\"\n        },\n        \"text\": \"Dr. Prakash Nair, MD (Pathology)\"\n      }\n    ],\n    \"report_date\": null,\n    \"collection_date\": null,\n    \"prescription_date\": null\n  },\n  \"results\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"| HbA1c | 7.4 H | % | Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5 |\"\n      },\n      \"panel\": \"GLYCATED HAEMOGLOBIN\",\n      \"test_name\": \"HbA1c\",\n      \"value_text\": \"7.4 H\",\n      \"unit\": \"%\",\n      \"reference_ranges\": [\n        \"Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5\"\n      ],\n      \"flag_printed\": \"H\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"| Fasting Plasma Glucose | 132 H | mg/dL | 70 - 100 |\"\n      },\n      \"panel\": \"GLUCOSE\",\n      \"test_name\": \"Fasting Plasma Glucose\",\n      \"value_text\": \"132 H\",\n      \"unit\": \"mg/dL\",\n      \"reference_ranges\": [\n        \"70 - 100\"\n      ],\n      \"flag_printed\": \"H\"\n    }\n  ],\n  \"remarks\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Interpretation: Reflects average glycaemia over the preceding 8-12 weeks.\"\n      },\n      \"text\": \"Reflects average glycaemia over the preceding 8-12 weeks.\",\n      \"kind\": \"comment\",\n      \"scope\": \"test\",\n      \"test_name\": \"HbA1c\",\n      \"panel\": \"GLYCATED HAEMOGLOBIN\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Suggest iron studies to evaluate microcytosis.\"\n      },\n      \"text\": \"Suggest iron studies to evaluate microcytosis.\",\n      \"kind\": \"advice\",\n      \"scope\": \"panel\",\n      \"test_name\": null,\n      \"panel\": \"PATHOLOGIST'S REMARKS\"\n    }\n  ],\n  \"conditions\": [],\n  \"vitals\": [],\n  \"allergies\": []\n}",
+   "reply": "{\n  \"patient\": {\n    \"name\": null,\n    \"age\": null,\n    \"sex\": null,\n    \"date_of_birth\": null,\n    \"patient_id\": null\n  },\n  \"details\": {\n    \"facility\": null,\n    \"clinicians\": [\n      {\n        \"citation\": {\n          \"page\": 2,\n          \"first_line\": 20,\n          \"last_line\": 20,\n          \"quote\": \"Dr. Prakash Nair, MD (Pathology)\"\n        },\n        \"text\": \"Dr. Prakash Nair, MD (Pathology)\"\n      }\n    ],\n    \"report_date\": null,\n    \"collection_date\": null,\n    \"prescription_date\": null\n  },\n  \"results\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"| HbA1c | 7.4 H | % | Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5 |\"\n      },\n      \"panel\": \"GLYCATED HAEMOGLOBIN\",\n      \"test_name\": \"HbA1c\",\n      \"value_text\": \"7.4\",\n      \"unit\": \"%\",\n      \"reference_ranges\": [\n        \"Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5\"\n      ],\n      \"flag_printed\": \"H\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"| Fasting Plasma Glucose | 132 H | mg/dL | 70 - 100 |\"\n      },\n      \"panel\": \"GLUCOSE\",\n      \"test_name\": \"Fasting Plasma Glucose\",\n      \"value_text\": \"132\",\n      \"unit\": \"mg/dL\",\n      \"reference_ranges\": [\n        \"70 - 100\"\n      ],\n      \"flag_printed\": \"H\"\n    }\n  ],\n  \"remarks\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Interpretation: Reflects average glycaemia over the preceding 8-12 weeks.\"\n      },\n      \"text\": \"Reflects average glycaemia over the preceding 8-12 weeks.\",\n      \"kind\": \"comment\",\n      \"scope\": \"test\",\n      \"test_name\": \"HbA1c\",\n      \"panel\": \"GLYCATED HAEMOGLOBIN\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Suggest iron studies to evaluate microcytosis.\"\n      },\n      \"text\": \"Suggest iron studies to evaluate microcytosis.\",\n      \"kind\": \"advice\",\n      \"scope\": \"panel\",\n      \"test_name\": null,\n      \"panel\": \"PATHOLOGIST'S REMARKS\"\n    }\n  ],\n  \"conditions\": [],\n  \"vitals\": [],\n  \"allergies\": []\n}",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2475,
-    "eval_count": 810,
-    "total_duration": 108197551000,
-    "load_duration": 9620100,
-    "prompt_eval_duration": 18984307000,
-    "eval_duration": 89115427000
+    "prompt_eval_count": 2578,
+    "eval_count": 808,
+    "total_duration": 132543728900,
+    "load_duration": 8332272800,
+    "prompt_eval_duration": 40515723000,
+    "eval_duration": 83668747000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 132.673
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d6ea4ae86154053ee135231fec922b4fd399a22b49278e48778ffcf435b213c3",
+   "request": "c3890d251a8a02e4a8ee3f01034dec40cc739058e362bf61a6813762f458b360",
    "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
-   "input": "671d20856f0126ce2d401613fd4668174bd4951fcf864a4407454d1c1e1983cb",
+   "input": "24ca0ee11b885d109682b45ef154e0b905f2856c3229d35a966d81189d60ac16",
    "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
-   "reply": "{\n  \"patient\": {\n    \"name\": null,\n    \"age\": null,\n    \"sex\": null,\n    \"date_of_birth\": null,\n    \"patient_id\": null\n  },\n  \"details\": {\n    \"facility\": null,\n    \"clinicians\": [\n      {\n        \"citation\": {\n          \"page\": 2,\n          \"first_line\": 20,\n          \"last_line\": 20,\n          \"quote\": \"Dr. Prakash Nair, MD (Pathology)\"\n        },\n        \"text\": \"Dr. Prakash Nair, MD (Pathology)\"\n      }\n    ],\n    \"report_date\": null,\n    \"collection_date\": null,\n    \"prescription_date\": null\n  },\n  \"results\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"| HbA1c | 7.4 H | % | Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5 |\"\n      },\n      \"panel\": \"GLYCATED HAEMOGLOBIN\",\n      \"test_name\": \"HbA1c\",\n      \"value_text\": \"7.4 H\",\n      \"unit\": \"%\",\n      \"reference_ranges\": [\n        \"Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5\"\n      ],\n      \"flag_printed\": \"H\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"| Fasting Plasma Glucose | 132 H | mg/dL | 70 - 100 |\"\n      },\n      \"panel\": \"GLUCOSE\",\n      \"test_name\": \"Fasting Plasma Glucose\",\n      \"value_text\": \"132 H\",\n      \"unit\": \"mg/dL\",\n      \"reference_ranges\": [\n        \"70 - 100\"\n      ],\n      \"flag_printed\": \"H\"\n    }\n  ],\n  \"remarks\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Interpretation: Reflects average glycaemia over the preceding 8-12 weeks.\"\n      },\n      \"text\": \"Reflects average glycaemia over the preceding 8-12 weeks.\",\n      \"kind\": \"comment\",\n      \"scope\": \"test\",\n      \"test_name\": \"HbA1c\",\n      \"panel\": \"GLYCATED HAEMOGLOBIN\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Suggest iron studies to evaluate microcytosis.\"\n      },\n      \"text\": \"Suggest iron studies to evaluate microcytosis.\",\n      \"kind\": \"advice\",\n      \"scope\": \"panel\",\n      \"test_name\": null,\n      \"panel\": \"PATHOLOGIST'S REMARKS\"\n    }\n  ],\n  \"conditions\": [],\n  \"vitals\": [],\n  \"allergies\": []\n}",
+   "reply": "{\n  \"patient\": {\n    \"name\": null,\n    \"age\": null,\n    \"sex\": null,\n    \"date_of_birth\": null,\n    \"patient_id\": null\n  },\n  \"details\": {\n    \"facility\": null,\n    \"clinicians\": [\n      {\n        \"citation\": {\n          \"page\": 2,\n          \"first_line\": 20,\n          \"last_line\": 20,\n          \"quote\": \"Dr. Prakash Nair, MD (Pathology)\"\n        },\n        \"text\": \"Dr. Prakash Nair, MD (Pathology)\"\n      }\n    ],\n    \"report_date\": null,\n    \"collection_date\": null,\n    \"prescription_date\": null\n  },\n  \"results\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"| HbA1c | 7.4 H | % | Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5 |\"\n      },\n      \"panel\": \"GLYCATED HAEMOGLOBIN\",\n      \"test_name\": \"HbA1c\",\n      \"value_text\": \"7.4\",\n      \"unit\": \"%\",\n      \"reference_ranges\": [\n        \"Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5\"\n      ],\n      \"flag_printed\": \"H\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"| Fasting Plasma Glucose | 132 H | mg/dL | 70 - 100 |\"\n      },\n      \"panel\": \"GLUCOSE\",\n      \"test_name\": \"Fasting Plasma Glucose\",\n      \"value_text\": \"132\",\n      \"unit\": \"mg/dL\",\n      \"reference_ranges\": [\n        \"70 - 100\"\n      ],\n      \"flag_printed\": \"H\"\n    }\n  ],\n  \"remarks\": [\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Interpretation: Reflects average glycaemia over the preceding 8-12 weeks.\"\n      },\n      \"text\": \"Reflects average glycaemia over the preceding 8-12 weeks.\",\n      \"kind\": \"comment\",\n      \"scope\": \"test\",\n      \"test_name\": \"HbA1c\",\n      \"panel\": \"GLYCATED HAEMOGLOBIN\"\n    },\n    {\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Suggest iron studies to evaluate microcytosis.\"\n      },\n      \"text\": \"Suggest iron studies to evaluate microcytosis.\",\n      \"kind\": \"advice\",\n      \"scope\": \"panel\",\n      \"test_name\": null,\n      \"panel\": \"PATHOLOGIST'S REMARKS\"\n    }\n  ],\n  \"conditions\": [],\n  \"vitals\": [],\n  \"allergies\": []\n}",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2475,
-    "eval_count": 810,
-    "total_duration": 106937580500,
-    "load_duration": 7185100,
-    "prompt_eval_duration": 17406119000,
-    "eval_duration": 89491293000
+    "prompt_eval_count": 2473,
+    "eval_count": 808,
+    "total_duration": 109159813200,
+    "load_duration": 67094200,
+    "prompt_eval_duration": 21883068000,
+    "eval_duration": 87105239000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 109.162
   },
   {
    "model": "gemma4:e2b",
