@@ -23,6 +23,7 @@ every listed entry of the result carries its own `cite`. Citations are
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from record.numbers import numbers
@@ -223,24 +224,95 @@ def whole_word(value: str, text: str) -> bool:
     return re.search(pattern, norm(text)) is not None
 
 
-def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
+def supported_texts(quoted: list[Cite], session: Session) -> list[str]:
     """
-    The numbers an answer may give: those of the entries it cites, never the
-    question's (a number asked about is not shown by being asked) nor a
-    line number, page or count. A number read elsewhere in the session is
-    not shown by the lines cited for it, and a number worked out from
-    several lines only by citing them all. An answer that cites nothing is
-    held to what the tools returned; only an abstention can pass so.
+    What an answer may draw on: the entries it cites, never the question (a
+    number asked about is not shown by being asked) nor a line number, page
+    or count. A number read elsewhere in the session is not shown by the
+    lines cited for it, and a number worked out from several lines only by
+    citing them all. An answer that cites nothing is held to what the tools
+    returned; only an abstention can pass so.
     """
     if not quoted:
-        texts = session.text
-    else:
-        texts = [
-            text
-            for _, text, together in session.entries
-            if all(any(q == c or overlaps(q, c) for q in quoted) for c in together)
-        ]
-    return set().union(*(numbers(t) for t in texts))
+        return session.text
+    return [
+        text
+        for _, text, together in session.entries
+        if all(any(q == c or overlaps(q, c) for q in quoted) for c in together)
+    ]
+
+
+def supported_numbers(quoted: list[Cite], session: Session) -> set[str]:
+    """The numbers of supported_texts."""
+    return set().union(*(numbers(t) for t in supported_texts(quoted, session)))
+
+
+# A date written with its month in words, day first or month first: "14 Jun
+# 2024", "14th June, 2024", "14-Jun-2024", "June 14, 2024". The month in
+# words makes it unambiguous; "03/04/2024" is never read as a date here.
+_MONTHS = {
+    m: i
+    for i, names in enumerate(
+        [
+            ("jan", "january"),
+            ("feb", "february"),
+            ("mar", "march"),
+            ("apr", "april"),
+            ("may",),
+            ("jun", "june"),
+            ("jul", "july"),
+            ("aug", "august"),
+            ("sep", "sept", "september"),
+            ("oct", "october"),
+            ("nov", "november"),
+            ("dec", "december"),
+        ],
+        start=1,
+    )
+    for m in names
+}
+_MONTH = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?"
+_DAY = r"(?:0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?"
+_WORD_DATE = re.compile(
+    rf"(?<![\w.])(?:(?P<d1>{_DAY})[\s-]+(?P<m1>{_MONTH})[\s,-]+(?P<y1>\d{{4}})"
+    rf"|(?P<m2>{_MONTH})[\s-]+(?P<d2>{_DAY}),?[\s-]+(?P<y2>\d{{4}}))(?![\w.])",
+    re.IGNORECASE,
+)
+_ISO_DATE = re.compile(r"(?<![\w.-])(\d{4})-(\d{2})-(\d{2})(?![\w-]|\.\d)")
+
+
+def _word_date(m: re.Match) -> date | None:
+    day, month, year = (m["d1"], m["m1"], m["y1"]) if m["d1"] else (
+        m["d2"], m["m2"], m["y2"]
+    )  # fmt: skip
+    try:
+        return date(
+            int(year),
+            _MONTHS[month.rstrip(".").casefold()],
+            int(re.match(r"\d+", day)[0]),
+        )
+    except ValueError:
+        return None
+
+
+def dates_in(text: str) -> set[date]:
+    """The dates `text` gives as an ISO date or with its month in words."""
+    found = {d for m in _WORD_DATE.finditer(text) if (d := _word_date(m))}
+    for y, mo, d in _ISO_DATE.findall(text):
+        try:
+            found.add(date(int(y), int(mo), int(d)))
+        except ValueError:
+            continue
+    return found
+
+
+def without_known_dates(text: str, texts: list[str]) -> str:
+    """`text` with each date written with its month in words taken out when
+    `texts` give the same day ("14 Jun 2024" for a returned "2024-06-14"):
+    the same date written another way, not a number of its own. A date no
+    text gives keeps its numbers, so they are checked as any other."""
+    known = set().union(*(dates_in(t) for t in texts))
+    return _WORD_DATE.sub(lambda m: " " if _word_date(m) in known else m[0], text)
 
 
 def without_names(text: str, session: Session) -> str:
@@ -267,11 +339,14 @@ def without_names(text: str, session: Session) -> str:
 
 def unknown_numbers(question: str, answer: str, session: Session) -> list[str]:
     """The numbers in `answer` (citations and returned file names aside)
-    that its cited lines don't hold. The question is not evidence: it is
-    taken only so every caller passes the same exchange."""
+    that its cited lines don't hold. A date with its month in words is the
+    date the cited entries give, written another way, when they give that
+    day. The question is not evidence: it is taken only so every caller
+    passes the same exchange."""
     quoted = citations_in(answer)
-    found = numbers(without_names(without_citations(answer), session))
-    return sorted(found - supported_numbers(quoted, session))
+    texts = supported_texts(quoted, session)
+    text = without_known_dates(without_names(without_citations(answer), session), texts)
+    return sorted(numbers(text) - set().union(*(numbers(t) for t in texts)))
 
 
 # -------------------------------------------------------------------

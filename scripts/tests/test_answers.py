@@ -433,3 +433,55 @@ def test_a_qualified_value_is_correct_however_its_comparator_is_written(
 def test_a_folders_id_is_never_evidence_for_a_number():
     entry = {"folder_id": DOC, "name": "Meera Iyer", "cite": f"folder:{DOC}"}
     assert DOC not in _evidence(entry)
+
+
+# -------------------------------------------------------------------
+# A date written with its month in words
+# -------------------------------------------------------------------
+def _dated_session(printed: str = "") -> Session:
+    """find_values' entry for one result, with the document's date."""
+    cite = f"document:{DOC}#p2:15"
+    entry = {"value": "148", "unit": "mg/dL", "document_date": "2024-06-14"}
+    if printed:
+        entry["printed_date"] = printed
+    s = Session()
+    s.add({"citations": [cite], "result": {"values": [{**entry, "cite": cite}]}}, "r")
+    return s
+
+
+@pytest.mark.parametrize(
+    "when",
+    ["14 Jun 2024", "14th June, 2024", "14-Jun-2024", "June 14, 2024", "14 JUN 2024"],
+)
+def test_the_cited_date_written_in_words_is_not_a_number_of_its_own(when):
+    answer = f"148 mg/dL on {when} (document:{DOC}#p2:15)."
+    assert unknown_numbers("q", answer, _dated_session()) == []
+
+
+def test_a_date_in_words_matches_one_printed_in_words_too():
+    answer = f"148 mg/dL on June 14, 2024 (document:{DOC}#p2:15)."
+    assert unknown_numbers("q", answer, _dated_session("14-Jun-2024")) == []
+
+
+@pytest.mark.parametrize(
+    "answer, unknown",
+    [
+        ("148 mg/dL on 15 Jun 2024", ["15", "2024"]),  # a day off
+        ("148 mg/dL on 14 Jun 2023", ["14", "2023"]),  # another year
+        ("148 mg/dL on 14 Jul 2024", ["14", "2024"]),  # another month
+        ("149 mg/dL on 14 Jun 2024", ["149"]),  # the value is still held to it
+        ("148 mg/dL on 14/06/2024", ["06", "14", "2024"]),  # no month in words
+    ],
+)
+def test_a_date_the_cited_entries_dont_give_keeps_its_numbers(answer, unknown):
+    text = f"{answer} (document:{DOC}#p2:15)."
+    assert unknown_numbers("q", text, _dated_session()) == unknown
+
+
+def test_a_date_in_words_is_held_to_the_entries_it_cites():
+    # The date is returned, but in an entry the answer doesn't cite.
+    s = _dated_session()
+    other = f"document:{DOC}#p1:3"
+    s.add({"citations": [other], "result": {"value": "7", "cite": other}}, "r")
+    answer = f"7 on 14 Jun 2024 ({other})."
+    assert unknown_numbers("q", answer, s) == ["14", "2024"]

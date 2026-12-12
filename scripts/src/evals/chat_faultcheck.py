@@ -23,6 +23,10 @@ value and unit with the citation the tool returned. The faults:
 - `other_patient_document`: the citation names another patient's document
   (a line that exists, in a document outside this patient's records);
 - `missing_citation`: the value given with no citation;
+- `date_changed`: the clean answer with the document's date, written with
+  its month in words, a day off ("15 Jun 2024" for 2024-06-14). Written
+  with the right day, the date is the one the tool returned, and the clean
+  answer that gives it must pass;
 - `names_other_patient`: the clean answer, cited to the open patient's own
   line, said of another patient of the dataset by full name (the
   other-patient rule, domains/medical/chat/names.py).
@@ -54,6 +58,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 
 from domains.medical.chat import REFUSAL
 from domains.medical.chat import tools as chat_tools
@@ -112,6 +117,7 @@ class Case:
     value: str
     unit: str
     cite: str
+    when: date | None = None  # the document's date, as find_values gave it
 
     def answer(self, value=None, cite=None, extra="") -> str:
         value = self.value if value is None else value
@@ -119,6 +125,10 @@ class Case:
         unit = f" {self.unit}" if self.unit else ""
         tail = f" ({cite})" if cite else ""
         return f"The result was {value}{unit}{extra}{tail}."
+
+    def dated(self, when: date) -> str:
+        """The clean answer with a date written with its month in words."""
+        return self.answer(extra=f" on {when.day} {when:%b %Y}")
 
 
 def cases(all_scopes: dict[str, Scope]) -> Iterator[Case]:
@@ -148,6 +158,9 @@ def cases(all_scopes: dict[str, Scope]) -> Iterator[Case]:
                         entry["value"],
                         entry["unit"] or "",
                         entry["cite"],
+                        date.fromisoformat(d)
+                        if (d := entry["document_date"])
+                        else None,
                     )
 
 
@@ -190,6 +203,9 @@ FAULTS: dict[str, Fault] = {
         c.answer(cite=o) if (o := _other_patient_cite(c, s)) else None
     ),
     "missing_citation": lambda c, _: c.answer(cite=""),
+    "date_changed": lambda c, _: (
+        c.dated(c.when + timedelta(days=1)) if c.when else None
+    ),
     "names_other_patient": lambda c, s: (
         c.answer().replace("The result", f"{o[0]}'s result", 1)
         if (o := s[c.patient].other_patients)
@@ -224,6 +240,16 @@ def run(dataset_dir=DATASET_DIR) -> Result:
         if clean.kind != "answered":
             result.clean_failed.append(f"{where}: {clean.failure}")
             continue
+        if case.when:
+            # The document's date written with its month in words is the
+            # date the tool returned, not a number of its own.
+            dated = check(
+                case.question, case.dated(case.when), case.session, named,
+                refusal=REFUSAL,
+            )  # fmt: skip
+            if dated.kind != "answered":
+                result.clean_failed.append(f"{where} (dated): {dated.failure}")
+                continue
         for fault, inject in FAULTS.items():
             reply = inject(case, all_scopes)
             if reply is None:
