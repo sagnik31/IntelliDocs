@@ -11,6 +11,7 @@ import httpx
 import pytest
 from mcp import Client
 
+import llm
 from domains.finance import chat as invoice_chat
 from evals import finance_mcp_eval, mcp_eval, progress
 from evals.answer_score import Expected
@@ -369,3 +370,34 @@ def test_each_count_question_names_the_invoices_it_counts():
     names = {Path(d["file"]).name for d in finance_chat_eval.documents().values()}
     for q in counts:
         assert len(q.files) == int(q.value) and set(q.files) <= names
+
+
+def test_the_finance_client_sends_the_servers_instructions_and_keeps_them():
+    from intellidocs_mcp import tools as mcp_tools
+
+    sent = []
+
+    def chat(messages, *, tools, max_tokens, model_role):
+        sent.append(messages[0])
+        return llm.ToolTurn("m", model_role, "x", ())
+
+    fake = FakeApi(flagged_record())
+    client = ApiClient(
+        Credentials("http://api.test", EMAIL, PASSWORD),
+        transport=httpx.MockTransport(fake.handler),
+    )
+
+    async def go():
+        async with Client(mcp_server.build_server(client)) as c:
+            specs = mcp_eval.tool_specs(await c.list_tools())
+            return await finance_mcp_eval.ask(
+                c, value_question(), specs, "primary", {}, chat=chat,
+                instructions=c.instructions,
+            )  # fmt: skip
+
+    result = anyio.run(go)
+    assert sent[0]["content"] == (
+        finance_mcp_eval.SYSTEM + "\n\n" + mcp_tools.INSTRUCTIONS
+    )
+    assert "Never add up or count amounts yourself" in sent[0]["content"]
+    assert result["exchange"]["instructions"] == mcp_tools.INSTRUCTIONS

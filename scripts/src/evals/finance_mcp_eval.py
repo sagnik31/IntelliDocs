@@ -158,9 +158,12 @@ async def ask(
     role: llm.ModelRole,
     names: dict[str, str],
     chat=None,
+    instructions: str | None = None,
 ) -> dict:
-    """One question over the server, scored; the unit a run saves."""
-    done = await mcp_eval.converse(client, question.text, specs, role, SYSTEM, chat)
+    """One question over the server, scored; the unit a run saves.
+    `instructions` are the server's, which the client sends after SYSTEM."""
+    system = mcp_eval.system_with(SYSTEM, instructions)
+    done = await mcp_eval.converse(client, question.text, specs, role, system, chat)
     for doc_id, name in names.items():
         done.session.names.setdefault(doc_id, name)
     return {
@@ -173,7 +176,11 @@ async def ask(
         "seconds": done.seconds,
         "error": done.error,
         **judge(question, done),
-        "exchange": {"calls": done.calls, "names": dict(names)},
+        "exchange": {
+            "calls": done.calls,
+            "names": dict(names),
+            "instructions": instructions,
+        },
     }
 
 
@@ -263,13 +270,19 @@ async def run_all(questions: list[Question], role: llm.ModelRole, on_unit=None):
 
     results = []
     async with Client(mcp_eval.server_parameters()) as client:
+        instructions = client.instructions
         specs = mcp_eval.tool_specs(await client.list_tools())
         ids = await folder_ids(client)
         names = {}
         for key, name in folder_names().items():
             names[key] = await names_of(client, ids[name])
         for q in questions:
-            results.append(await ask(client, q, specs, role, names[q.folder]))
+            results.append(
+                await ask(
+                    client, q, specs, role, names[q.folder],
+                    instructions=instructions,
+                )
+            )  # fmt: skip
             if on_unit is not None:
                 on_unit(q.id, results[-1])
     return results
@@ -362,7 +375,14 @@ def main(argv=None, environ=os.environ) -> int:
     table = report(results)
     print(table)
     out = args.out or mcp_eval.RESULTS_DIR / label
-    mcp_eval.write_results(out, {"model": model, "outcomes": results}, table, PACK)
+    payload = {
+        "model": model,
+        "server_instructions": mcp_eval.kept_instructions(
+            [r.get("exchange") for r in results]
+        ),
+        "outcomes": results,
+    }
+    mcp_eval.write_results(out, payload, table, PACK)
     print(f"wrote {out / 'results.json'} and {out / 'report.md'}")
     run_progress.finish()
     return 0

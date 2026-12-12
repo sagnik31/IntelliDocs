@@ -651,3 +651,108 @@ def test_a_run_that_kept_no_exchanges_is_not_rescored(tmp_path, capsys):
     (tmp_path / "results.json").write_text(json.dumps(payload), encoding="utf-8")
     assert mcp_eval.main(["--rescore", str(tmp_path)]) == 2
     assert "kept no exchanges" in capsys.readouterr().err
+
+
+# -------------------------------------------------------------------
+# The client passes the server's instructions, as real MCP clients do
+# -------------------------------------------------------------------
+class Recording(Script):
+    """A Script that keeps every message list it was sent."""
+
+    def __init__(self, calls, answer):
+        super().__init__(calls, answer)
+        self.sent = []
+
+    def __call__(self, messages, **kw):
+        self.sent.append([dict(m) for m in messages])
+        return super().__call__(messages, **kw)
+
+
+def test_the_client_sends_the_servers_instructions_after_the_evals_prompt():
+    from intellidocs_mcp import tools as mcp_tools
+
+    script = Recording([("list_documents", {"folder_id": PATIENT})], "x")
+    client = ApiClient(
+        Credentials("http://api.test", EMAIL, PASSWORD),
+        transport=httpx.MockTransport(FakeApi(flagged_record()).handler),
+    )
+
+    async def go():
+        async with Client(mcp_server.build_server(client)) as c:
+            specs = mcp_eval.tool_specs(await c.list_tools())
+            return c.instructions, await mcp_eval.ask(
+                c, HB, specs, "primary", chat=script, instructions=c.instructions
+            )
+
+    instructions, outcome = anyio.run(go)
+    assert instructions == mcp_tools.INSTRUCTIONS
+    system = script.sent[0][0]
+    assert system["role"] == "system"
+    assert system["content"] == mcp_eval.SYSTEM + "\n\n" + instructions
+    assert all(m[0] == system for m in script.sent)
+    assert outcome.exchange["instructions"] == instructions
+
+
+def test_without_server_instructions_the_evals_prompt_is_sent_alone():
+    assert mcp_eval.system_with("S", None) == "S"
+    assert mcp_eval.system_with("S", "") == "S"
+    assert mcp_eval.system_with("S", "I") == "S\n\nI"
+
+
+def test_run_all_reads_the_instructions_from_the_initialize_result(monkeypatch):
+    import mcp
+
+    class FakeClient:
+        instructions = "the server's rules"
+
+        def __init__(self, params):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def list_tools(self):
+            return SimpleNamespace(tools=[])
+
+    seen = []
+
+    async def fake_place(client, questions):
+        return {}, {q.id: q for q in questions}
+
+    async def fake_ask(client, q, specs, role, names=None, instructions=None):
+        seen.append(instructions)
+        return mcp_eval.Outcome(q.id, q.kind, "m", answer="x")
+
+    monkeypatch.setattr(mcp, "Client", FakeClient)
+    monkeypatch.setattr(mcp_eval, "place", fake_place)
+    monkeypatch.setattr(mcp_eval, "ask", fake_ask)
+    monkeypatch.setattr(mcp_eval, "tool_specs", lambda listed: [])
+    anyio.run(mcp_eval.run_all, [HB, ABSENT], "primary")
+    assert seen == ["the server's rules"] * 2
+
+
+def test_the_kept_instructions_are_the_runs_when_every_exchange_holds_them():
+    assert mcp_eval.kept_instructions([{"instructions": "I"}] * 3) == "I"
+    assert mcp_eval.kept_instructions([{"instructions": "I"}, {}]) is None
+    assert mcp_eval.kept_instructions([{"calls": []}, None]) is None
+
+
+@pytest.mark.parametrize(
+    "pack, kept",
+    [
+        ("medical", "evals/reports/2026-12-12-medical-mcp-3"),
+        ("finance", "evals/finance/reports/2026-12-12-finance-mcp-3"),
+    ],
+)
+def test_a_run_kept_before_the_instructions_were_kept_still_rescores(pack, kept):
+    from evals import finance_mcp_eval
+
+    directory = Path(__file__).resolve().parents[1] / kept
+    data = mcp_eval.load_kept(directory)
+    assert "server_instructions" not in data
+    rescore = mcp_eval.rescore if pack == "medical" else finance_mcp_eval.rescore
+    outcomes, _ = rescore(directory)
+    assert len(outcomes) == len(data["outcomes"])

@@ -408,6 +408,23 @@ def session_of(calls: list[dict], names: dict[str, str]) -> Session:
     return session
 
 
+def system_with(system: str, instructions: str | None) -> str:
+    """
+    The system message the eval's client sends: the eval's own prompt, then
+    the server's instructions from its initialize result, as an MCP client
+    (Claude Desktop, Claude Code) puts them in its model's system prompt.
+    Without them the eval would not measure what a real client's model reads.
+    """
+    return f"{system}\n\n{instructions}" if instructions else system
+
+
+def kept_instructions(exchanges: list[dict | None]) -> str | None:
+    """The server's instructions every kept exchange's client read, when they
+    are the same for all (a run from before they were kept has none)."""
+    found = {(ex or {}).get("instructions") for ex in exchanges}
+    return found.pop() if len(found) == 1 else None
+
+
 async def converse(
     client, text: str, specs: list[dict], role: llm.ModelRole, system: str, chat=None
 ) -> Exchange:
@@ -470,10 +487,13 @@ async def ask(
     role: llm.ModelRole,
     chat=None,
     names: dict[str, str] | None = None,
+    instructions: str | None = None,
 ) -> Outcome:
     """One question about a patient, scored; `names` are the app's file names
-    by document id, so a value is located whichever tool the model read."""
-    done = await converse(client, question.text, specs, role, SYSTEM, chat)
+    by document id, so a value is located whichever tool the model read;
+    `instructions` are the server's, which the client sends after SYSTEM."""
+    system = system_with(SYSTEM, instructions)
+    done = await converse(client, question.text, specs, role, system, chat)
     for doc_id, name in (names or {}).items():
         done.session.names.setdefault(doc_id, name)
     outcome = Outcome(
@@ -492,6 +512,7 @@ async def ask(
         "calls": done.calls,
         "names": dict(names or {}),
         "lines": list(question.lines) if question.lines else None,
+        "instructions": instructions,
     }
     return outcome
 
@@ -522,6 +543,11 @@ def write_results(out: Path, payload: dict, table: str, pack: str = "") -> None:
         json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     note = KEPT_NOTE.format(pack=f" --pack {pack}" if pack else "")
+    if payload.get("server_instructions"):
+        note += (
+            " The client sent the server's instructions (kept in results.json) "
+            "after the eval's own system prompt, as MCP clients do."
+        )
     title = f"# MCP client eval{f' ({pack})' if pack else ''}: {payload['model']}"
     (out / "report.md").write_text(f"{title}\n\n{table}\n\n{note}\n", encoding="utf-8")
 
@@ -600,10 +626,16 @@ async def run_all(
 
     outcomes = []
     async with Client(server_parameters()) as client:
+        instructions = client.instructions
         specs = tool_specs(await client.list_tools())
         names, placed = await place(client, questions)
         for q in questions:
-            outcomes.append(await ask(client, placed[q.id], specs, role, names=names))
+            outcomes.append(
+                await ask(
+                    client, placed[q.id], specs, role, names=names,
+                    instructions=instructions,
+                )
+            )  # fmt: skip
             if on_unit is not None:
                 on_unit(q.id, outcomes[-1])
     return outcomes
@@ -732,6 +764,7 @@ def main(argv=None, environ=os.environ) -> int:
     payload = {
         "model": llm.model_for(args.model_role),
         "split": None if args.split == "all" else args.split,
+        "server_instructions": kept_instructions([o.exchange for o in outcomes]),
         "outcomes": [asdict(o) for o in outcomes],
     }
     write_results(out, payload, table)
