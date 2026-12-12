@@ -31,7 +31,32 @@ The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patie
 
 A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12), [Finance chat, second run](#finance-chat-second-run-2026-12-12), [Chat over several patients and vendors, second run](#chat-over-several-patients-and-vendors-second-run-2026-12-12), [MCP client, patients, second run](#mcp-client-patients-second-run-2026-12-12) and [MCP client, invoices, second run](#mcp-client-invoices-second-run-2026-12-12).
 
-A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13), [Finance chat, third run](#finance-chat-third-run-2026-12-13) and [Chat over several patients and vendors, third run](#chat-over-several-patients-and-vendors-third-run-2026-12-13).
+A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13), [Finance chat, third run](#finance-chat-third-run-2026-12-13), [Chat over several patients and vendors, third run](#chat-over-several-patients-and-vendors-third-run-2026-12-13) and [MCP client, invoices, third run](#mcp-client-invoices-third-run-2026-12-13). The patients' MCP client eval was not run again: its second run came before the eval's client passed the server's instructions to its model and before `find_values` said its folder id comes from `find_folders`, so it measures the server as it was then.
+
+## MCP client, invoices, third run (2026-12-13)
+
+`python -m evals.mcp_eval --pack finance --live` with `qwen3.5:4b` asked the questions about the two synthetic folders of invoices through the MCP server again. Since the second run, the eval's client passes the server's instructions to its model, as real MCP clients do; those instructions now say to quote a sum or a count with every citation its tool gave and never to add amounts up by hand; every `folder_id` field says it takes the id `find_folders` returns; the value tool names each invoice's file; and the spending tool gives its overall total. The MCP evals record no replies, so every call was live.
+
+**The run stopped at 22 of its 25 questions, and was not finished.** On the larger folder's count question, the model's first call asked `find_folders` for a kind of document the API doesn't know. The API answers that with a 400, the server reports any such answer as `unavailable`, and the eval stops on `unavailable` as on an outage, so that it never scores the model for a server that isn't there. Resumed once at the same commit, the model made the same call and the run stopped again. The count, absent and other-folder questions on the larger folder were never scored, so no report was written and there is no `results.json` to commit or rescore; the 22 scored questions' exchanges are kept only on the machine that ran them. The 22 took 52 minutes of answers (median 118 s a question); three took longer than 240 s, the longest 362 s. Intervals are 95% Wilson.
+
+| Questions | Passed, of those scored | Second run |
+|---|---|---|
+| Scored (22 of 25) | 17/22 (77.3%, 56.6%-89.9%) | 18/25 |
+| Value (14) | 13/14 (68.5%-98.7%) | 14/14 |
+| Sum (5) | 2/5 (11.8%-76.9%) | 0/5 |
+| Count (1 of 2) | 0/1 | 0/2 |
+| Absent (1 of 2) | 1/1 | 2/2 |
+| Another folder's vendor (1 of 2) | 1/1 | 2/2 |
+
+**No first call was refused.** In the second run, 5 of the 7 sum and count questions began with a folder's name as its id; here every question's first call was well formed until the one that stopped the run.
+
+**No answer gave a wrong number.** The larger folder's total was the spending tool's 183,210.29, quoted with the lines of every invoice it adds; in the second run the model had added the months itself and got it wrong. Two sums were quoted with their citations, which none were before.
+
+**The five failures:**
+- **Three sums and the smaller folder's count** gave code's number with no citation, against the server's instructions.
+- **One value** gave the right total of `i01_tax_invoice.pdf` but cited the document's id with one character dropped from it, so the citation names no document a tool returned. The finance chat's third run got the same slip on its first answer to another invoice and passed on its retry; an MCP client has no retry.
+
+This is a partial run of 22 questions on 14 synthetic invoices, stopped by the server's answer to one malformed call.
 
 ## Chat over several patients and vendors, third run (2026-12-13)
 
