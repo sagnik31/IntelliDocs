@@ -143,6 +143,7 @@ For one person on one Windows computer there is an installer (on the [releases p
 | [API and MCP server](docs/api.md) | REST routes, internal routes, the MCP server's tools and how to connect a client |
 | [Development](docs/development.md) | Repository layout, checks and tests, the synthetic dataset, the evals |
 | [Live eval results](docs/eval-results.md) | Every live eval on both models, side by side, and what they show |
+| [What the evals found](docs/eval-findings.md) | What the two rounds of live evals found, what was fixed, and what stays open |
 | [Overview judge](docs/eval-judge.md) | How the overviews were judged, the verdicts and the findings |
 | [Model recommendation](docs/model-recommendation.md) | Which model to use where, and whether a better one is needed |
 | [Limitations](docs/limitations.md) | What isn't built, and what the checks let through |

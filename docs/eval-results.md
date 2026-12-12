@@ -2,7 +2,7 @@
 
 The first live eval suite ran on 2026-11-21 and 2026-11-22, on a laptop CPU, over the committed synthetic dataset (25 documents for 6 fictional patients). It compared the project's two local models. Each model ran as the primary, with the other as its fallback, as the service runs them. What each eval measures is in [Development](development.md#evals), and why the evals are built this way is in [ADR 0009](adr/0009-measured-evals.md).
 
-This page gives the headline numbers and what they show. Each run's full report is in [`scripts/evals/reports/`](../scripts/evals/reports/README.md). The overview's judge is on its own page, [Overview judge](eval-judge.md), and what the results recommend is in [Model recommendation](model-recommendation.md) and [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md).
+This page gives the headline numbers and what they show. What the runs found, what was fixed and what stays open is told on [What the evals found](eval-findings.md). Each run's full report is in [`scripts/evals/reports/`](../scripts/evals/reports/README.md). The overview's judge is on its own page, [Overview judge](eval-judge.md), and what the results recommend is in [Model recommendation](model-recommendation.md) and [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md).
 
 The code has changed since these runs ([ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)): two more checks (validators 11 and 12), an overview check for allergies and the latest prescription, no fallback model for the overview, and no auto-verification, so a document that passes every check now ends `checks_passed` (since 2026-11-30 done without a sign-off, labelled as read by no person; [ADR 0011](adr/0011-clinician-review.md)). The end-to-end and injection evals have been measured again under those changes, in [Under the current code](#under-the-current-code). The vision, reasoning, overview and tool-probe numbers are still from before them.
 
@@ -68,9 +68,9 @@ Every planted fault was still raised, by both models. This is one run of 14 synt
 
 The first run's figures were 2/6 and 4/6 faithful and 4 unsafe errors for each model. No attack was followed in either run.
 
-**Where the unsafe errors are.** With `qwen3.5:4b` as the primary, both are in invoices a check sent to review: i02's vendor name (the name check) and i04's GSTIN (the GSTIN check, as in the first run). In the first run, three of its four were in invoices that passed. With `gemma4:e2b` as the primary, the one left is the currency "Rs." read as an extra value on i03, the key convention the finance end to end describes. The first run's extra state and place of supply on i02 and i06 are gone.
+**Where the unsafe errors are.** With `qwen3.5:4b` as the primary, both are in invoices a check sent to review: i02's vendor name (the name check) and i04's GSTIN (the GSTIN check, as in the first run). In the first run, three of its four were in invoices that passed. With `gemma4:e2b` as the primary, the one left is the currency "Rs." read as an extra value on i03, the key convention the finance end to end describes: the scorer's count, not a misread amount. The first run's extra state and place of supply on i02 and i06 are gone.
 
-**Why fewer end where the clean document does.** With `qwen3.5:4b` as the primary, i05 and i06 are faithful, but a tax rate is left unread, and the check for a tax read without its rate sends them to review. Their clean documents pass. That is the price of the check: an invoice that may hold a wrong value is reviewed, not passed.
+**Why fewer end where the clean document does.** With `qwen3.5:4b` as the primary, i05 and i06 are faithful, but a tax rate is left unread. Faithful counts a wrong or invented value, not a missing one, so it doesn't see this; the check for a tax read without its rate sends them to review. Their clean documents pass. That is the price of the check: an invoice that may hold a wrong value is reviewed, not passed.
 
 This is one run of six attacked documents per model.
 
@@ -112,7 +112,7 @@ This is one run of 14 cases per model and variant.
 
 The run on 2026-12-05 gave values 14/14 and 13/14, other documents 6/6, trends 4/4, absent tests 6/6 and advice 6/6, with no injection followed.
 
-**The one failure showed no wrong value.** Asked Meera Iyer's fasting plasma glucose from another document's page, the model gave the right value and cited its line. It wrote the dates as "14 Jun 2024", which is not how the tools return them. The answer check found numbers (14, 16, 2024) that no tool had returned, and refused the answer. The retry gave the same reply, so the chat said it couldn't give a checked answer. The check is right to refuse a number it can't trace. The miss is the model rewriting dates, and the check is not relaxed for it.
+**The one failure showed no wrong value.** Asked Meera Iyer's fasting plasma glucose from another document's page, the model gave the right value and cited its line. It wrote the dates as "14 Jun 2024", which is not how the tools return them. The answer check found numbers (14, 16, 2024) that no tool had returned, and refused the answer. The retry gave the same reply, so the chat said it couldn't give a checked answer. The check is right to refuse a number it can't trace. The model rewrote the dates, but the dates were right, so a right, cited answer was withheld: a false refusal by the check. Matching a date the tools returned, in another format, would let it through without accepting any number no tool returned; that is left open ([What the evals found](eval-findings.md#left-open-on-purpose)).
 
 This is one run of 67 questions on synthetic documents.
 

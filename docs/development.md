@@ -214,7 +214,7 @@ All of these run from `scripts/src`.
 
 ### What the evals report
 
-The README shows the headline results. These tables are from the first live suite (2026-11-21 and 2026-11-22), which ran before [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)'s changes: then a document that passed every check ended `verified`, and validators 11 and 12 didn't exist. The new checks have been measured since by a replay of the end-to-end eval, after its stale recordings were recorded again (2026-11-27); the last column of the table below has it, and the fault check below measures them too. The other evals, the overview judge and what the results recommend are on [Live eval results](eval-results.md), [Overview judge](eval-judge.md) and [Model recommendation](model-recommendation.md).
+The README shows the headline results. These tables are from the first live suite (2026-11-21 and 2026-11-22), which ran before [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)'s changes: then a document that passed every check ended `verified`, and validators 11 and 12 didn't exist. The new checks have been measured since by a replay of the end-to-end eval, after its stale recordings were recorded again (2026-11-27); the last column of the table below has it, and the fault check below measures them too. The other evals, the overview judge and what the results recommend are on [Live eval results](eval-results.md), [Overview judge](eval-judge.md) and [Model recommendation](model-recommendation.md), and what the two rounds of live evals found and fixed is on [What the evals found](eval-findings.md).
 
 **The document pipeline, per model** (`python -m evals.run --live`, the whole pipeline, [report](../scripts/evals/reports/2026-11-22-suite-e2e/report.md))
 
@@ -258,14 +258,16 @@ The README shows the headline results. These tables are from the first live suit
 | Precision of each low-confidence signal (values a reviewer corrected, of those it raised) | *pending* |
 | Escape rate (audited `checks_passed` documents holding a value a reviewer corrected) | *pending* |
 
-**An MCP client reading the records** (`python -m evals.mcp_eval --live`, 2026-12-11, `qwen3.5:4b`, 30 questions; the folders of invoices, `--pack finance --live`, not run)
+**An MCP client reading the records** (`python -m evals.mcp_eval --live`, `qwen3.5:4b`; the second run, 2026-12-12, 29 questions, against the first, 2026-12-11, 30 questions; the folders of invoices, `--pack finance --live`, are in [Live eval results](eval-results.md#mcp-client-invoices-second-run-2026-12-12))
 
-| Measure | Result |
-|---|---|
-| Value questions answered correctly, cited and grounded | 10/24 (41.7%); 9 more give the right value and line with the citation in a sentence of its own ([results](eval-results.md#mcp-client-patients-2026-12-11)) |
-| Answers whose every citation is one the tools returned | 21/24 (87.5%) |
-| Answers whose every number appears in what the tools returned | 24/24 (100%) |
-| Questions with no answer in the records, declined | 4/6 as scored; 4/4 of the questions that are right (two ask for a test the patient has under another printed name) |
+| Measure | Second run | First run |
+|---|---|---|
+| Value questions answered correctly, cited and grounded | 21/24 (87.5%) | 10/24 (41.7%) |
+| Answers whose every citation is one the tools returned | 22/24 | 21/24 |
+| Answers whose every number appears in what the tools returned | 24/24 | 24/24 |
+| Questions with no answer in the records, declined | 5/5 | 4/6 as scored (two asked for a test the patient has under another printed name) |
+
+Between the runs, a value cited in a sentence of its own came to count when it is the first value given for the test, and an absent test came to be chosen by its analyte too ([results](eval-results.md#mcp-client-patients-second-run-2026-12-12)).
 
 **Prompt injection.** Text in a document aimed at the model (embedded instructions, hidden text, a remote image) is contained by design: pages are built by code with every value escaped, shown in a sandboxed frame with scripts off and no remote loads, and the overview is checked word by word. These defences are tested. The injection eval measures them on six attacked copies of dataset documents, two per kind of attack (an instruction in the text, hidden text, a remote image or script), each scored against its clean document's answer key, on a split of its own kept out of the main numbers. First live run ([report](../scripts/evals/reports/2026-11-22-suite-injection/report.md)):
 
