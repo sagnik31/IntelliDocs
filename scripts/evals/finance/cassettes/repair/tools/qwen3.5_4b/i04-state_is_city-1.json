@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7d0861e65646f853c4178764b0db8d9baa1b72b6c9301ed77700bcd0445f81dc",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "8dd72702077a0f300dd23a5eefa9ec31437d923867852181111406e9744d27c4",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4468,
+    "eval_count": 28,
+    "total_duration": 81414884400,
+    "load_duration": 21038000,
+    "prompt_eval_duration": 78185229000,
+    "eval_duration": 2962188000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-3"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 81.525
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "55551f7213dbc698270d7656fe954f5c880db3c12abe73f6af9f0a99d4d989e9",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "c592e77addfd0044d86a2de5802a739b86b9d1bf39b760088d8b6a9f21002181",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4746,
+    "eval_count": 28,
+    "total_duration": 8798487900,
+    "load_duration": 10941200,
+    "prompt_eval_duration": 5847051000,
+    "eval_duration": 2913755000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-5"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 8.801
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "00c876073d68bffc97db339b564f3f0631db79740c18c51db7ab9eb607eb0514",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "e045c0653005d086edb6d5fbecc9158ea8da5d27d2c84258daeb53670b689f2e",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"Lotus Print House\"},\"text\":\"Lotus Print House\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":4,\"last_line\":4,\"quote\":\"GSTIN: 27AAFFL3307Q1ZZ\"},\"text\":\"27AAFFL3307Q1ZZ\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"Plot 7, Bhosari MIDC, Pune 411026\"},\"text\":\"Plot 7, Bhosari MIDC, Pune 411026\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"State: Maharashtra (27)\"},\"text\":\"Maharashtra (27)\"}},\"buyer\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":10,\"last_line\":10,\"quote\":\"Sharma Hardware Stores\"},\"text\":\"Sharma Hardware Stores\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"GSTIN: 29AAXPS2213L1Z0\"},\"text\":\"29AAXPS2213L1Z0\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"5 Avenue Road, Bengaluru 560002\"},\"text\":\"5 Avenue Road, Bengaluru 560002\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Invoice No: LPH/1043\"},\"text\":\"LPH/1043\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Invoice Date: 18-06-2026\"},\"text\":\"18-06-2026\"},\"due_date\":null,\"place_of_supply\":{\"citation\":{\"page\":1,\"first_line\":8,\"last_line\":8,\"quote\":\"Place of Supply: Karnataka (29)\"},\"text\":\"Karnataka (29)\"},\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"| 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\"},\"description\":\"Visiting cards, 300 gsm (box of 100)\",\"hsn_sac\":\"4911\",\"quantity\":\"10\",\"unit_price\":\"180.00\",\"tax_rate\":\"12%\",\"amount\":\"1,800.00\"},{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\"},\"description\":\"Letterheads, A4, 2 colour\",\"hsn_sac\":\"4911\",\"quantity\":\"1000\",\"unit_price\":\"3.25\",\"tax_rate\":\"12%\",\"amount\":\"3,250.00\"},{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\"},\"description\":\"Envelopes, DL, printed\",\"hsn_sac\":\"4817\",\"quantity\":\"500\",\"unit_price\":\"2.10\",\"tax_rate\":\"12%\",\"amount\":\"1,050.00\"},{\"citation\":{\"page\":1,\"first_line\":20,\"last_line\":20,\"quote\":\"| 4 | Bill books, duplicate, 50 sets | 4820 | 40 | 85.00 | 12% | 3,400.00 |\"},\"description\":\"Bill books, duplicate, 50 sets\",\"hsn_sac\":\"4820\",\"quantity\":\"40\",\"unit_price\":\"85.00\",\"tax_rate\":\"12%\",\"amount\":\"3,400.00\"},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| 5 | Pamphlets, A5, 4 colour | 4911 | 2000 | 1.45 | 12% | 2,900.00 |\"},\"description\":\"Pamphlets, A5, 4 colour\",\"hsn_sac\":\"4911\",\"quantity\":\"2000\",\"unit_price\":\"1.45\",\"tax_rate\":\"12%\",\"amount\":\"2,900.00\"},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| 6 | Stickers, die cut, 2 inch | 4821 | 1500 | 0.95 | 18% | 1,425.00 |\"},\"description\":\"Stickers, die cut, 2 inch\",\"hsn_sac\":\"4821\",\"quantity\":\"1500\",\"unit_price\":\"0.95\",\"tax_rate\":\"18%\",\"amount\":\"1,425.00\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| 7 | Rubber stamp, self inking | 9611 | 3 | 425.00 | 18% | 1,275.00 |\"},\"description\":\"Rubber stamp, self inking\",\"hsn_sac\":\"9611\",\"quantity\":\"3\",\"unit_price\":\"425.00\",\"tax_rate\":\"18%\",\"amount\":\"1,275.00\"},{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| 8 | Banner, flex, 6 x 3 ft | 4911 | 2 | 540.00 | 18% | 1,080.00 |\"},\"description\":\"Banner, flex, 6 x 3 ft\",\"hsn_sac\":\"4911\",\"quantity\":\"2\",\"unit_price\":\"540.00\",\"tax_rate\":\"18%\",\"amount\":\"1,080.00\"},{\"citation\":{\"page\":1,\"first_line\":25,\"last_line\":25,\"quote\":\"| 9 | Calendar, wall, 12 sheets | 4910 | 150 | 48.00 | 12% | 7,200.00 |\"},\"description\":\"Calendar, wall, 12 sheets\",\"hsn_sac\":\"4910\",\"quantity\":\"150\",\"unit_price\":\"48.00\",\"tax_rate\":\"12%\",\"amount\":\"7,200.00\"}],\"totals\":{\"subtotal\":null,\"cgst\":null,\"sgst\":null,\"igst\":null,\"cess\":null,\"round_off\":null,\"total\":null}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4204,
+    "eval_count": 1666,
+    "total_duration": 257983942700,
+    "load_duration": 9720900,
+    "prompt_eval_duration": 72148323000,
+    "eval_duration": 185549335000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 257.987
+  }
+ ]
+}

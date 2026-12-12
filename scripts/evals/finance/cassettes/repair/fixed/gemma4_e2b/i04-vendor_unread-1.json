@@ -13,14 +13,14 @@
    "done": {
     "prompt_eval_count": 3641,
     "eval_count": 1729,
-    "total_duration": 73341767300,
-    "load_duration": 12851400,
-    "prompt_eval_duration": 12220840000,
-    "eval_duration": 61020700000
+    "total_duration": 73603031800,
+    "load_duration": 14891000,
+    "prompt_eval_duration": 12316627000,
+    "eval_duration": 61226774000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 73.447
+   "seconds": 73.72
   },
   {
    "model": "gemma4:e2b",
@@ -34,14 +34,14 @@
    "done": {
     "prompt_eval_count": 2599,
     "eval_count": 918,
-    "total_duration": 33510446500,
-    "load_duration": 17451300,
-    "prompt_eval_duration": 3572197000,
-    "eval_duration": 29871688000
+    "total_duration": 33719453000,
+    "load_duration": 10843200,
+    "prompt_eval_duration": 3576352000,
+    "eval_duration": 30088615000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 33.514
+   "seconds": 33.721
   }
  ]
 }

@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "868e718ecd62bf8082d9737ce4e9add9a2efb7a9e51e21344455bbc00c7979dd",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a3850f07ba82187b2485f43a8fcb294087a69a71f262b682be2009a86e69eb09",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3468,
+    "eval_count": 58,
+    "total_duration": 25706541400,
+    "load_duration": 10019000,
+    "prompt_eval_duration": 19693475000,
+    "eval_duration": 5887807000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-14"
+     }
+    },
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-16"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 25.84
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1d1ad19ed54fc0b677d484bdd860a2afef32ffcbdc8cc1d3bb00ae79b70966f2",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "74ee68c5cfcc2b38615c6e5b82aaf88973147f9707df9682d098f5caabe84fa4",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3850,
+    "eval_count": 58,
+    "total_duration": 13484213300,
+    "load_duration": 8918200,
+    "prompt_eval_duration": 7471686000,
+    "eval_duration": 5987295000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-13"
+     }
+    },
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-15"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 13.486
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8a240dc36a02d90e23f95a1e57610aacd2d88065e80d87d18f858f86d996657c",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "c08f8b54a2063b352414813f2c1b6ff2f73ead19acdd42280d375fbe2aebc10f",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"buyer\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"details\":{\"invoice_number\":null,\"invoice_date\":null,\"due_date\":null,\"place_of_supply\":null,\"currency\":null},\"line_items\":[{\"citation\":{\"page\":2,\"first_line\":5,\"last_line\":5,\"quote\":\"| 10 | Notepads, A5, 50 sheets | 4820 | 300 | 22.50 | 12% | 6,750.00 |\"},\"description\":\"Notepads, A5, 50 sheets\",\"hsn_sac\":\"4820\",\"quantity\":\"300\",\"unit_price\":\"22.50\",\"tax_rate\":\"12%\",\"amount\":\"6,750.00\"},{\"citation\":{\"page\":2,\"first_line\":6,\"last_line\":6,\"quote\":\"| 11 | Carry bags, printed, paper | 4819 | 1000 | 6.80 | 18% | 6,800.00 |\"},\"description\":\"Carry bags, printed, paper\",\"hsn_sac\":\"4819\",\"quantity\":\"1000\",\"unit_price\":\"6.80\",\"tax_rate\":\"18%\",\"amount\":\"6,800.00\"},{\"citation\":{\"page\":2,\"first_line\":7,\"last_line\":7,\"quote\":\"| 12 | ID card printing with lanyard | 4911 | 25 | 65.00 | 18% | 1,625.00 |\"},\"description\":\"ID card printing with lanyard\",\"hsn_sac\":\"4911\",\"quantity\":\"25\",\"unit_price\":\"65.00\",\"tax_rate\":\"18%\",\"amount\":\"1,625.00\"},{\"citation\":{\"page\":2,\"first_line\":8,\"last_line\":8,\"quote\":\"| 13 | Design charges, logo revision | 998391 | 1 | 1,500.00 | 18% | 1,500.00 |\"},\"description\":\"Design charges, logo revision\",\"hsn_sac\":\"998391\",\"quantity\":\"1\",\"unit_price\":\"1,500.00\",\"tax_rate\":\"18%\",\"amount\":\"1,500.00\"},{\"citation\":{\"page\":2,\"first_line\":9,\"last_line\":9,\"quote\":\"| 14 | Courier charges | 996812 | 1 | 250.00 | 18% | 250.00 |\"},\"description\":\"Courier charges\",\"hsn_sac\":\"996812\",\"quantity\":\"1\",\"unit_price\":\"250.00\",\"tax_rate\":\"18%\",\"amount\":\"250.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":2,\"first_line\":13,\"last_line\":13,\"quote\":\"| Sub Total | 40,305.00 |\"},\"text\":\"40,305.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":2,\"first_line\":14,\"last_line\":14,\"quote\":\"| IGST | 5,673.90 |\"},\"text\":\"5,673.90\",\"rate\":null},\"cess\":null,\"round_off\":{\"citation\":{\"page\":2,\"first_line\":15,\"last_line\":15,\"quote\":\"| Round Off | 0.10 |\"},\"text\":\"0.10\",\"rate\":null},\"total\":{\"citation\":{\"page\":2,\"first_line\":16,\"last_line\":16,\"quote\":\"| Grand Total | Rs. 45,979.00 |\"},\"text\":\"Rs. 45,979.00\",\"rate\":null}}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3393,
+    "eval_count": 881,
+    "total_duration": 125032538700,
+    "load_duration": 13715900,
+    "prompt_eval_duration": 32372825000,
+    "eval_duration": 92512194000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 125.034
+  }
+ ]
+}

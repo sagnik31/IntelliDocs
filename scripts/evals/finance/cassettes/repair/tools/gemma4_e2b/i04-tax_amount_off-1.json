@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "c8f5e129dd73e5682ed0da5dc6b751c291597eff04eb211a7d0b94bd6b87a70b",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a3850f07ba82187b2485f43a8fcb294087a69a71f262b682be2009a86e69eb09",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
+   "reply": "```json\n{\n  \"vendor\": {\n    \"text\": null,\n    \"citation\": null\n  },\n  \"buyer\": {\n    \"text\": null,\n    \"citation\": null\n  },\n  \"details\": {\n    \"invoice_number\": null,\n    \"invoice_date\": null,\n    \"due_date\": null,\n    \"place_of_supply\": null,\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"description\": \"Notepads, A5, 50 sheets\",\n      \"hsn_sac\": \"4820\",\n      \"quantity\": \"300\",\n      \"unit_price\": \"22.50\",\n      \"tax_rate\": \"12%\",\n      \"amount\": \"6,750.00\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"| 10 | Notepads, A5, 50 sheets | 4820 | 300 | 22.50 | 12% | 6,750.00 |\"\n      }\n    },\n    {\n      \"description\": \"Carry bags, printed, paper\",\n      \"hsn_sac\": \"4819\",\n      \"quantity\": \"1000\",\n      \"unit_price\": \"6.80\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"6,800.00\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"| 11 | Carry bags, printed, paper | 4819 | 1000 | 6.80 | 18% | 6,800.00 |\"\n      }\n    },\n    {\n      \"description\": \"ID card printing with lanyard\",\n      \"hsn_sac\": \"4911\",\n      \"quantity\": \"25\",\n      \"unit_price\": \"65.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,625.00\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"| 12 | ID card printing with lanyard | 4911 | 25 | 65.00 | 18% | 1,625.00 |\"\n      }\n    },\n    {\n      \"description\": \"Design charges, logo revision\",\n      \"hsn_sac\": \"998391\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"1,500.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,500.00\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"| 13 | Design charges, logo revision | 998391 | 1 | 1,500.00 | 18% | 1,500.00 |\"\n      }\n    },\n    {\n      \"description\": \"Courier charges\",\n      \"hsn_sac\": \"996812\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"250.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"250.00\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"| 14 | Courier charges | 996812 | 1 | 250.00 | 18% | 250.00 |\"\n      }\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"text\": \"40,305.00\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"| Sub Total | 40,305.00 |\"\n      }\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"text\": \"5,673.90\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"| IGST | 5,673.90 |\"\n      }\n    },\n    \"cess\": null,\n    \"round_off\": {\n      \"text\": \"0.10\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"| Round Off | 0.10 |\"\n      }\n    },\n    \"total\": {\n      \"text\": \"Rs. 45,979.00\",\n      \"citation\": {\n        \"page\": 2,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"| Grand Total | Rs. 45,979.00 |\"\n      }\n    }\n  }\n}\n```",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3277,
+    "eval_count": 2521,
+    "total_duration": 108014817200,
+    "load_duration": 8108200,
+    "prompt_eval_duration": 3915143000,
+    "eval_duration": 104049307000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 108.119
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "b7bef03fb5e4fa3bd8d095483e74b7bee1e5c99525d32178efa2d74f1fd0df6c",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "6645a0b8232f5cef13e9a75c3d123f1a1320fc7d2d59683233cae540bae37b16",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"buyer\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"details\":{\"invoice_number\":null,\"invoice_date\":null,\"due_date\":null,\"place_of_supply\":null,\"currency\":null},\"line_items\":[{\"citation\":{\"page\":2,\"first_line\":5,\"last_line\":5,\"quote\":\"| 10 | Notepads, A5, 50 sheets | 4820 | 300 | 22.50 | 12% | 6,750.00 |\"},\"description\":\"Notepads, A5, 50 sheets\",\"hsn_sac\":\"4820\",\"quantity\":\"300\",\"unit_price\":\"22.50\",\"tax_rate\":\"12%\",\"amount\":\"6,750.00\"},{\"citation\":{\"page\":2,\"first_line\":6,\"last_line\":6,\"quote\":\"| 11 | Carry bags, printed, paper | 4819 | 1000 | 6.80 | 18% | 6,800.00 |\"},\"description\":\"Carry bags, printed, paper\",\"hsn_sac\":\"4819\",\"quantity\":\"1000\",\"unit_price\":\"6.80\",\"tax_rate\":\"18%\",\"amount\":\"6,800.00\"},{\"citation\":{\"page\":2,\"first_line\":7,\"last_line\":7,\"quote\":\"| 12 | ID card printing with lanyard | 4911 | 25 | 65.00 | 18% | 1,625.00 |\"},\"description\":\"ID card printing with lanyard\",\"hsn_sac\":\"4911\",\"quantity\":\"25\",\"unit_price\":\"65.00\",\"tax_rate\":\"18%\",\"amount\":\"1,625.00\"},{\"citation\":{\"page\":2,\"first_line\":8,\"last_line\":8,\"quote\":\"| 13 | Design charges, logo revision | 998391 | 1 | 1,500.00 | 18% | 1,500.00 |\"},\"description\":\"Design charges, logo revision\",\"hsn_sac\":\"998391\",\"quantity\":\"1\",\"unit_price\":\"1,500.00\",\"tax_rate\":\"18%\",\"amount\":\"1,500.00\"},{\"citation\":{\"page\":2,\"first_line\":9,\"last_line\":9,\"quote\":\"| 14 | Courier charges | 996812 | 1 | 250.00 | 18% | 250.00 |\"},\"description\":\"Courier charges\",\"hsn_sac\":\"996812\",\"quantity\":\"1\",\"unit_price\":\"250.00\",\"tax_rate\":\"18%\",\"amount\":\"250.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":2,\"first_line\":13,\"last_line\":13,\"quote\":\"| Sub Total | 40,305.00 |\"},\"text\":\"40,305.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":2,\"first_line\":14,\"last_line\":14,\"quote\":\"| IGST | 5,673.90 |\"},\"text\":\"5,673.90\",\"rate\":null},\"cess\":null,\"round_off\":{\"citation\":{\"page\":2,\"first_line\":15,\"last_line\":15,\"quote\":\"| Round Off | 0.10 |\"},\"text\":\"0.10\",\"rate\":null},\"total\":{\"citation\":{\"page\":2,\"first_line\":16,\"last_line\":16,\"quote\":\"| Grand Total | Rs. 45,979.00 |\"},\"text\":\"Rs. 45,979.00\",\"rate\":null}}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2689,
+    "eval_count": 918,
+    "total_duration": 34062357600,
+    "load_duration": 13863600,
+    "prompt_eval_duration": 3832141000,
+    "eval_duration": 30165846000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 34.068
+  }
+ ]
+}

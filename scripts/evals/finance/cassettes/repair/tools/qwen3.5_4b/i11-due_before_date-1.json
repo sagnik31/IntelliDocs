@@ -4,79 +4,79 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "ed45704fb6873b29c102fe01e03352153659d25c951a9143db5d7cf881272f03",
+   "request": "c68a43c58d1b5475b917a0ffeaa762767492fa176464d5a122e6ba9c6ae1e123",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
    "input": "69dd069ad45c6e6b3a7cbdaaa8cc05f0ec7cd20850719de9c66ed3648d774a9f",
-   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
    "reply": "",
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 3418,
-    "eval_count": 26,
-    "total_duration": 60487563300,
-    "load_duration": 5988300,
-    "prompt_eval_duration": 57853141000,
-    "eval_duration": 2552947000
+    "eval_count": 28,
+    "total_duration": 61303201800,
+    "load_duration": 10113800,
+    "prompt_eval_duration": 58442154000,
+    "eval_duration": 2760031000
    },
    "tool_calls": [
     {
      "name": "get_item",
      "arguments": {
-      "item_id": "details"
+      "item_id": "line-8"
      }
     }
    ],
    "seed": 0,
-   "seconds": 60.658
+   "seconds": 61.449
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "413e83a010cb0dc096e7fce098644477a50663a601eb0673afbd70252b97f04f",
+   "request": "c8cad7459480072716ea8405610b654d6037b7e0af31e693edf57f08b41ca3c1",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "cff22f6549f817711a2ef3de47a3f83e460b006db834b035c5086c68dbf3c92f",
-   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "input": "83cc2895621f5f624e1553590be8d3cbedc857ee76bcdfd8157383a506b1300f",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3479,
-    "eval_count": 27,
-    "total_duration": 4677017500,
-    "load_duration": 11515700,
-    "prompt_eval_duration": 1824711000,
-    "eval_duration": 2820539000
+    "prompt_eval_count": 3487,
+    "eval_count": 28,
+    "total_duration": 4638271600,
+    "load_duration": 16964800,
+    "prompt_eval_duration": 1834256000,
+    "eval_duration": 2764858000
    },
    "tool_calls": [
     {
-     "name": "search_transcription",
+     "name": "get_item",
      "arguments": {
-      "text": "Due Date"
+      "item_id": "line-1"
      }
     }
    ],
    "seed": 0,
-   "seconds": 4.68
+   "seconds": 4.642
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "422ff3120d460a3386a0393b07c98c52691d5cca0a64db79d03c5a82bfe152e8",
+   "request": "8994bbe887e0e6004c12a41f53dfc77e35cc62fcfdc194c0a475b62d97b68a60",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "3df65d5beede79b8a263c2f40f6f788d6f953ed35c140baaeaa43eb63e0a8c1b",
+   "input": "cecad846c4b96d810ad9752347255ba61553f4ab7638848539e136a2e29746ee",
    "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
    "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"Nimbus Cloud Services LLP\"},\"text\":\"Nimbus Cloud Services LLP\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":4,\"last_line\":4,\"quote\":\"GSTIN: 07AATFN9154H1ZN\"},\"text\":\"07AATFN9154H1ZN\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"Unit 402, Nehru Place, New Delhi 110019\"},\"text\":\"Unit 402, Nehru Place, New Delhi 110019\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"State: Delhi (07)\"},\"text\":\"Delhi (07)\"}},\"buyer\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Sharma Hardware Stores\"},\"text\":\"Sharma Hardware Stores\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"GSTIN: 29AAXPS2213L1Z0\"},\"text\":\"29AAXPS2213L1Z0\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"5 Avenue Road, Bengaluru 560002\"},\"text\":\"5 Avenue Road, Bengaluru 560002\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":14,\"last_line\":14,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Invoice No: NCS/INV/2026/1342\"},\"text\":\"NCS/INV/2026/1342\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Invoice Date: 01/09/2026\"},\"text\":\"01/09/2026\"},\"due_date\":{\"citation\":{\"page\":1,\"first_line\":8,\"last_line\":8,\"quote\":\"Due Date: 25/08/2026\"},\"text\":\"25/08/2026\"},\"place_of_supply\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Place of Supply: Karnataka (29)\"},\"text\":\"Karnataka (29)\"},\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| 1 | Cloud backup, 500 GB, September 2026 | 998315 | 1 | 2,400.00 | 18% | 2,400.00 |\"},\"description\":\"Cloud backup, 500 GB, September 2026\",\"hsn_sac\":\"998315\",\"quantity\":\"1\",\"unit_price\":\"2,400.00\",\"tax_rate\":\"18%\",\"amount\":\"2,400.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| Sub Total | 2,400.00 |\"},\"text\":\"2,400.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| IGST | 432.00 |\"},\"text\":\"432.00\",\"rate\":null},\"cess\":null,\"round_off\":null,\"total\":{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| Grand Total | Rs. 2,832.00 |\"},\"text\":\"Rs. 2,832.00\",\"rate\":null}}}",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2725,
+    "prompt_eval_count": 2968,
     "eval_count": 904,
-    "total_duration": 113783801700,
-    "load_duration": 14481800,
-    "prompt_eval_duration": 20579423000,
-    "eval_duration": 92922704000
+    "total_duration": 119149080300,
+    "load_duration": 8537400,
+    "prompt_eval_duration": 25240087000,
+    "eval_duration": 93586516000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 113.787
+   "seconds": 119.151
   }
  ]
 }

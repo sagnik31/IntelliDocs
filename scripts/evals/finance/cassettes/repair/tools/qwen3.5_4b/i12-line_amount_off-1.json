@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "237819936dc483abcc251c838b9698998852c73deeb20b31f4afe29be5e58181",
+   "request": "6bc62a0a3d4c8f5d4f4a626ab2af570492fd7c0060b5db3a412907a6b12049b1",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
    "input": "f7540288f99473ff36e6505e2e4059b338893a33e6a758c02bb74c575684e6a2",
-   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
    "reply": "",
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 3742,
-    "eval_count": 28,
-    "total_duration": 66735158700,
-    "load_duration": 7736600,
-    "prompt_eval_duration": 63615101000,
-    "eval_duration": 3000927000
+    "eval_count": 112,
+    "total_duration": 76279909600,
+    "load_duration": 15308400,
+    "prompt_eval_duration": 64499649000,
+    "eval_duration": 11532134000
    },
    "tool_calls": [
     {
@@ -24,29 +24,7 @@
      "arguments": {
       "item_id": "line-1"
      }
-    }
-   ],
-   "seed": 0,
-   "seconds": 66.874
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "8d186d07343ada9778b9b5aebe79d45fc68c2269240ba297728e32bcfafbc607",
-   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "100613a8e32bbef9f4dc7b677953c94c4284c8262204786a4af5ad529ab67e77",
-   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 4056,
-    "eval_count": 56,
-    "total_duration": 12034129000,
-    "load_duration": 5981800,
-    "prompt_eval_duration": 6215486000,
-    "eval_duration": 5788830000
-   },
-   "tool_calls": [
+    },
     {
      "name": "get_item",
      "arguments": {
@@ -58,31 +36,65 @@
      "arguments": {
       "item_id": "line-3"
      }
+    },
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-4"
+     }
     }
    ],
    "seed": 0,
-   "seconds": 12.036
+   "seconds": 76.393
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9bafba9a8d58b515356ab87a032874cfa0eec0365ad6695594f15b0e5fd54d2a",
+   "request": "79ed041e841bd4db3fdc37c3a469985754247125150f94ac0077e4cfe860b504",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "3b2741b5d7a250d86cb008df975fafab07c30c4efd182af5b6bf8afa075de533",
+   "input": "4b31a70728c000b251a89ad0e678c5917c6f478ad5012c31c7edacaf15ce62fb",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4665,
+    "eval_count": 28,
+    "total_duration": 20558901000,
+    "load_duration": 6690400,
+    "prompt_eval_duration": 17613311000,
+    "eval_duration": 2917909000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-4"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.562
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6d02360db3f5505971208046a2b239851df808519ae47576813eeeb5ca7ac835",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "f4cd0f661db027a8bad4d51e46501cdb54a192c38468849e2eb960f12f8fa2d4",
    "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
    "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"Lotus Print House\"},\"text\":\"Lotus Print House\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":4,\"last_line\":4,\"quote\":\"GSTIN: 27AAFFL3307Q1ZZ\"},\"text\":\"27AAFFL3307Q1ZZ\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"Plot 7, Bhosari MIDC, Pune 411026\"},\"text\":\"Plot 7, Bhosari MIDC, Pune 411026\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"State: Maharashtra (27)\"},\"text\":\"Maharashtra (27)\"}},\"buyer\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":10,\"last_line\":10,\"quote\":\"Sharma Hardware Stores\"},\"text\":\"Sharma Hardware Stores\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"GSTIN: 29AAXPS2213L1Z0\"},\"text\":\"29AAXPS2213L1Z0\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"5 Avenue Road, Bengaluru 560002\"},\"text\":\"5 Avenue Road, Bengaluru 560002\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Invoice No: LPH/1101\"},\"text\":\"LPH/1101\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Invoice Date: 15/09/2026\"},\"text\":\"15/09/2026\"},\"due_date\":null,\"place_of_supply\":{\"citation\":{\"page\":1,\"first_line\":8,\"last_line\":8,\"quote\":\"Place of Supply: Karnataka (29)\"},\"text\":\"Karnataka (29)\"},\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"| 1 | Visiting cards, 300 gsm (box of 100) | 4911 | 10 | 180.00 | 12% | 1,800.00 |\"},\"description\":\"Visiting cards, 300 gsm (box of 100)\",\"hsn_sac\":\"4911\",\"quantity\":\"10\",\"unit_price\":\"180.00\",\"tax_rate\":\"12%\",\"amount\":\"1,800.00\"},{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| 2 | Letterheads, A4, 2 colour | 4911 | 1000 | 3.25 | 12% | 3,250.00 |\"},\"description\":\"Letterheads, A4, 2 colour\",\"hsn_sac\":\"4911\",\"quantity\":\"1000\",\"unit_price\":\"3.25\",\"tax_rate\":\"12%\",\"amount\":\"3,250.00\"},{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| 3 | Envelopes, DL, printed | 4817 | 500 | 2.10 | 12% | 1,050.00 |\"},\"description\":\"Envelopes, DL, printed\",\"hsn_sac\":\"4817\",\"quantity\":\"500\",\"unit_price\":\"2.10\",\"tax_rate\":\"12%\",\"amount\":\"1,050.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| Sub Total | 6,100.00 |\"},\"text\":\"6,100.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| IGST | 732.00 |\"},\"text\":\"732.00\",\"rate\":null},\"cess\":null,\"round_off\":null,\"total\":{\"citation\":{\"page\":1,\"first_line\":25,\"last_line\":25,\"quote\":\"| Grand Total | Rs. 6,832.00 |\"},\"text\":\"Rs. 6,832.00\",\"rate\":null}}}",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3766,
+    "prompt_eval_count": 3866,
     "eval_count": 1081,
-    "total_duration": 149744099200,
-    "load_duration": 7824100,
-    "prompt_eval_duration": 33390008000,
-    "eval_duration": 116085962000
+    "total_duration": 152828703000,
+    "load_duration": 11144100,
+    "prompt_eval_duration": 35810201000,
+    "eval_duration": 116730188000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 149.749
+   "seconds": 152.833
   }
  ]
 }

@@ -29,7 +29,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
-A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12) and [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12).
+A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12) and [Finance repair, second run](#finance-repair-second-run-2026-12-12).
 
 ## Finance end to end, second run (2026-12-12)
 
@@ -73,6 +73,25 @@ The first run's figures were 2/6 and 4/6 faithful and 4 unsafe errors for each m
 **Why fewer end where the clean document does.** With `qwen3.5:4b` as the primary, i05 and i06 are faithful, but a tax rate is left unread, and the check for a tax read without its rate sends them to review. Their clean documents pass. That is the price of the check: an invoice that may hold a wrong value is reviewed, not passed.
 
 This is one run of six attacked documents per model.
+
+## Finance repair, second run (2026-12-12)
+
+`python -m evals.repair --pack finance --live --subset core` sent each model the 14 core cases, one per fault the finance checks catch. Four of them are new: a party name that holds markup, a party name that is a label, a state that is a city, and a tax read without its rate. Each case was repaired with a fixed re-parse and again with tools ([report](../scripts/evals/finance/reports/2026-12-12-finance-repair-3/report.md)). It took about 2 h 50 min, with every call live. A replay reproduces every count, rate and unsafe error in the report. It does not reproduce the verdict on `qwen3.5:4b`: the verdict compares seconds per repair, which the repair step measures by the clock, and a replay takes no time. Intervals are 95% Wilson.
+
+| | `qwen3.5:4b` fixed | `qwen3.5:4b` tools | `gemma4:e2b` fixed | `gemma4:e2b` tools |
+|---|---|---|---|---|
+| Cases repaired | 14/14 (78%-100%) | 14/14 (78%-100%) | 13/14 (69%-99%) | 11/14 (52%-92%) |
+| Unsafe errors before / after | 12 / 0 | 12 / 0 | 12 / 1 | 12 / 3 |
+| Tokens per repair | 4696 | 12869 | 4803 | 8779 |
+| Seconds per repair | 203 | 279 | 75 | 116 |
+
+The first run's figures, on 10 cases, were 10/10 and 10/10 for `qwen3.5:4b`, and 8/10 and 7/10 for `gemma4:e2b`.
+
+**`qwen3.5:4b` repaired every case both ways again,** including the four new ones. With tools it used about 2.7 times the tokens and 1.4 times the time. 12 of its 35 tool calls asked for an item that doesn't exist, often a page line's number given as an item id. The tool's reply now names the record's items, and the model went on to the right one. Six calls went past the limit on calls in one turn and were refused. The report supports the fixed re-parse for it.
+
+**`gemma4:e2b` left the swapped GST heads unrepaired both ways,** and with tools also the unequal CGST and SGST and a line amount that is off. Each of those was left with its error findings still raised, so the invoice would go to review. The wrong tax amount it missed in the first run is now repaired both ways, on a different invoice. In the tools variant it again made no tool call.
+
+This is one run of 14 cases per model and variant.
 
 ## MCP client, patients (2026-12-11)
 

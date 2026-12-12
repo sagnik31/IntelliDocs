@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "65b933b509621599671543b14438f1c42802dd1b0a1b1f60d4bf64f16da31e68",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "42cd0b395b039d7c744bba09df5ea13f9b34621e3dedf414e7c08bb6b0d46f9b",
+   "options": "addb663ace99815c1a9d6628a51230f7f7b7c50459e07b81f39976fcb1bbec9d",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3591,
+    "eval_count": 29,
+    "total_duration": 64715251400,
+    "load_duration": 7175500,
+    "prompt_eval_duration": 61700467000,
+    "eval_duration": 2883315000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-24"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 64.845
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "43fc501646a575270dc7bdcc8ef44f9c808e63232135549b6f5b5ee14fc4e568",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "40fbcbda1beb4010617984f995a7e1f884aa5a0b61df703bfac52b79259a0b8d",
+   "options": "addb663ace99815c1a9d6628a51230f7f7b7c50459e07b81f39976fcb1bbec9d",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3669,
+    "eval_count": 87,
+    "total_duration": 10779431200,
+    "load_duration": 8740500,
+    "prompt_eval_duration": 1837076000,
+    "eval_duration": 8915072000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-17"
+     }
+    },
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-18"
+     }
+    },
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-19"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 10.781
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8d21f5a1903f50550bd6df718409b9c6b9517541b293faa252a750b31b04ee04",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "80f4aea8315b4bac2fefd89763211589c7de766e2f1defe04ca1168e9189c812",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\"vendor\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":2,\"last_line\":2,\"quote\":\"Deccan Steel Traders\"},\"text\":\"Deccan Steel Traders\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":4,\"last_line\":4,\"quote\":\"GSTIN: 36ABHPD6620K1ZP\"},\"text\":\"36ABHPD6620K1ZP\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":3,\"last_line\":3,\"quote\":\"22 Ranigunj Market, Secunderabad 500003\"},\"text\":\"22 Ranigunj Market, Secunderabad 500003\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"State: Telangana (36)\"},\"text\":\"Telangana (36)\"}},\"buyer\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":10,\"last_line\":10,\"quote\":\"Sharma Hardware Stores\"},\"text\":\"Sharma Hardware Stores\"},\"gstin\":{\"citation\":{\"page\":1,\"first_line\":12,\"last_line\":12,\"quote\":\"GSTIN: 29AAXPS2213L1Z0\"},\"text\":\"29AAXPS2213L1Z0\"},\"address\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"5 Avenue Road, Bengaluru 560002\"},\"text\":\"5 Avenue Road, Bengaluru 560002\"},\"state\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"State: Karnataka (29)\"},\"text\":\"Karnataka (29)\"}},\"details\":{\"invoice_number\":{\"citation\":{\"page\":1,\"first_line\":6,\"last_line\":6,\"quote\":\"Invoice No: DST-2026-0091\"},\"text\":\"DST-2026-0091\"},\"invoice_date\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Invoice Date: 07/07/2026\"},\"text\":\"07/07/2026\"},\"due_date\":null,\"place_of_supply\":{\"citation\":{\"page\":1,\"first_line\":8,\"last_line\":8,\"quote\":\"Place of Supply: Karnataka (29)\"},\"text\":\"Karnataka (29)\"},\"currency\":null},\"line_items\":[{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"| 1 | MS angle 40 x 40 x 5 mm (kg) | 7216 | 320 | 62.40 | 19,968.00 |\"},\"description\":\"MS angle 40 x 40 x 5 mm (kg)\",\"hsn_sac\":\"7216\",\"quantity\":\"320\",\"unit_price\":\"62.40\",\"tax_rate\":null,\"amount\":\"19,968.00\"},{\"citation\":{\"page\":1,\"first_line\":18,\"last_line\":18,\"quote\":\"| 2 | MS flat 50 x 6 mm (kg) | 7211 | 180 | 61.75 | 11,115.00 |\"},\"description\":\"MS flat 50 x 6 mm (kg)\",\"hsn_sac\":\"7211\",\"quantity\":\"180\",\"unit_price\":\"61.75\",\"tax_rate\":null,\"amount\":\"11,115.00\"},{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| 3 | GI wire 12 gauge (kg) | 7217 | 45 | 88.00 | 3,960.00 |\"},\"description\":\"GI wire 12 gauge (kg)\",\"hsn_sac\":\"7217\",\"quantity\":\"45\",\"unit_price\":\"88.00\",\"tax_rate\":null,\"amount\":\"3,960.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| Sub Total | 35,043.00 |\"},\"text\":\"35,043.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| IGST @ 18% | 6,307.74 |\"},\"text\":\"6,307.74\",\"rate\":\"18%\"},\"cess\":null,\"round_off\":{\"citation\":{\"page\":1,\"first_line\":25,\"last_line\":25,\"quote\":\"| Round Off | 0.26 |\"},\"text\":\"0.26\",\"rate\":null},\"total\":{\"citation\":{\"page\":1,\"first_line\":26,\"last_line\":26,\"quote\":\"| Grand Total | Rs. 41,351.00 |\"},\"text\":\"Rs. 41,351.00\",\"rate\":null}}}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3179,
+    "eval_count": 1138,
+    "total_duration": 143255988000,
+    "load_duration": 13482600,
+    "prompt_eval_duration": 23224505000,
+    "eval_duration": 119771184000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 143.259
+  }
+ ]
+}

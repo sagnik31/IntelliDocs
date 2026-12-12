@@ -4,79 +4,91 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6cc5c07170548aa4cc1b87a1e32c1cd9f8052d472e9b8cc787f36a6e693d62cc",
+   "request": "f7b0a0d3eccf1f18e5d39f818f4427eb0d19a7963cae1617f644e3da48e4b693",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
    "input": "2e50cce73d3e3fc77aded8c6bb181b8ffbfd6c0f211427d8a7a740424ac21360",
-   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
    "reply": "",
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 3441,
-    "eval_count": 28,
-    "total_duration": 64106291100,
-    "load_duration": 35553400,
-    "prompt_eval_duration": 60182176000,
-    "eval_duration": 3773985000
+    "eval_count": 29,
+    "total_duration": 61970638900,
+    "load_duration": 12111800,
+    "prompt_eval_duration": 58862963000,
+    "eval_duration": 2878775000
    },
    "tool_calls": [
     {
      "name": "get_item",
      "arguments": {
-      "item_id": "obs-3"
+      "item_id": "line-16"
      }
     }
    ],
    "seed": 0,
-   "seconds": 64.243
+   "seconds": 62.104
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "58e2d97c06ebe2f6e03875e82d1805fdd2c51eb8b78e32f5aeb719a4b512b035",
+   "request": "a1a1f234f5cafd384a0aa8099a358b10511a1e152dee30695f3bb50ab4bdae72",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "531cafa6f0cae767dacd80d82d97894db98bd2b58c59081bfe1846f0e367c574",
-   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "input": "2cc3cee15cbc50d3f1c27fca0cd134724faf9f029403ed459b8ac5fe728ad776",
+   "options": "f3f43e9ccfcbfd0906f441fe964dc96c29eaa57c6156f8fed04f0773ea3399e9",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3504,
-    "eval_count": 28,
-    "total_duration": 6566965500,
-    "load_duration": 6358300,
-    "prompt_eval_duration": 2585986000,
-    "eval_duration": 3942777000
+    "prompt_eval_count": 3568,
+    "eval_count": 87,
+    "total_duration": 11758874800,
+    "load_duration": 15668300,
+    "prompt_eval_duration": 2754527000,
+    "eval_duration": 8953793000
    },
    "tool_calls": [
     {
      "name": "get_item",
      "arguments": {
-      "item_id": "med-1"
+      "item_id": "line-13"
+     }
+    },
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-14"
+     }
+    },
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "line-15"
      }
     }
    ],
    "seed": 0,
-   "seconds": 6.57
+   "seconds": 11.762
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e0c34a88d0e823bbad4a4c9b40d14faa58ce5b3a249d459d5e38e71b9afcb4f6",
+   "request": "5dded6355c7dbae55263ef0a90736b989fc2a7c8c43786e23df3f36b6e0580ed",
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
-   "input": "d0f04b6add483cbf49bdfd479c811e718e9456cb4d4cc1cb76a6c98f8f9f3d61",
+   "input": "548c234a4a0bafbfff541cf91248e9c0db2f2fa79186554d4faca9fcdc667b7d",
    "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
    "reply": "{\"vendor\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"buyer\":{\"name\":null,\"gstin\":null,\"address\":null,\"state\":null},\"details\":{\"invoice_number\":null,\"invoice_date\":null,\"due_date\":null,\"place_of_supply\":null,\"currency\":null},\"line_items\":[{\"citation\":{\"page\":2,\"first_line\":5,\"last_line\":5,\"quote\":\"| 10 | Notepads, A5, 50 sheets | 4820 | 300 | 22.50 | 12% | 6,750.00 |\"},\"description\":\"Notepads, A5, 50 sheets\",\"hsn_sac\":\"4820\",\"quantity\":\"300\",\"unit_price\":\"22.50\",\"tax_rate\":\"12%\",\"amount\":\"6,750.00\"},{\"citation\":{\"page\":2,\"first_line\":6,\"last_line\":6,\"quote\":\"| 11 | Carry bags, printed, paper | 4819 | 1000 | 6.80 | 18% | 6,800.00 |\"},\"description\":\"Carry bags, printed, paper\",\"hsn_sac\":\"4819\",\"quantity\":\"1000\",\"unit_price\":\"6.80\",\"tax_rate\":\"18%\",\"amount\":\"6,800.00\"},{\"citation\":{\"page\":2,\"first_line\":7,\"last_line\":7,\"quote\":\"| 12 | ID card printing with lanyard | 4911 | 25 | 65.00 | 18% | 1,625.00 |\"},\"description\":\"ID card printing with lanyard\",\"hsn_sac\":\"4911\",\"quantity\":\"25\",\"unit_price\":\"65.00\",\"tax_rate\":\"18%\",\"amount\":\"1,625.00\"},{\"citation\":{\"page\":2,\"first_line\":8,\"last_line\":8,\"quote\":\"| 13 | Design charges, logo revision | 998391 | 1 | 1,500.00 | 18% | 1,500.00 |\"},\"description\":\"Design charges, logo revision\",\"hsn_sac\":\"998391\",\"quantity\":\"1\",\"unit_price\":\"1,500.00\",\"tax_rate\":\"18%\",\"amount\":\"1,500.00\"},{\"citation\":{\"page\":2,\"first_line\":9,\"last_line\":9,\"quote\":\"| 14 | Courier charges | 996812 | 1 | 250.00 | 18% | 250.00 |\"},\"description\":\"Courier charges\",\"hsn_sac\":\"996812\",\"quantity\":\"1\",\"unit_price\":\"250.00\",\"tax_rate\":\"18%\",\"amount\":\"250.00\"}],\"totals\":{\"subtotal\":{\"citation\":{\"page\":2,\"first_line\":13,\"last_line\":13,\"quote\":\"| Sub Total | 40,305.00 |\"},\"text\":\"40,305.00\",\"rate\":null},\"cgst\":null,\"sgst\":null,\"igst\":{\"citation\":{\"page\":2,\"first_line\":14,\"last_line\":14,\"quote\":\"| IGST | 5,673.90 |\"},\"text\":\"5,673.90\",\"rate\":null},\"cess\":null,\"round_off\":{\"citation\":{\"page\":2,\"first_line\":15,\"last_line\":15,\"quote\":\"| Round Off | 0.10 |\"},\"text\":\"0.10\",\"rate\":null},\"total\":{\"citation\":{\"page\":2,\"first_line\":16,\"last_line\":16,\"quote\":\"| Grand Total | Rs. 45,979.00 |\"},\"text\":\"Rs. 45,979.00\",\"rate\":null}}}",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2733,
+    "prompt_eval_count": 3366,
     "eval_count": 881,
-    "total_duration": 113938577800,
-    "load_duration": 13514400,
-    "prompt_eval_duration": 22689995000,
-    "eval_duration": 90866960000
+    "total_duration": 124860104600,
+    "load_duration": 14271800,
+    "prompt_eval_duration": 31785484000,
+    "eval_duration": 92804597000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 113.942
+   "seconds": 124.863
   }
  ]
 }
