@@ -31,6 +31,31 @@ The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patie
 
 A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12), [Finance chat, second run](#finance-chat-second-run-2026-12-12), [Chat over several patients and vendors, second run](#chat-over-several-patients-and-vendors-second-run-2026-12-12), [MCP client, patients, second run](#mcp-client-patients-second-run-2026-12-12) and [MCP client, invoices, second run](#mcp-client-invoices-second-run-2026-12-12).
 
+A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13).
+
+## Chat, patients, fourth run (2026-12-13)
+
+`python -m evals.chat_eval --live` with `qwen3.5:4b` asked the 67 questions about the synthetic patients again. Since the third run, the answer check reads a date written in words as the cited date it writes, and lets through a page and line written in words beside the citation that names them; a retry now shows the citation's form and the exact refusal. Of 131 model calls, 6 were live and 125 reused. The 6 live calls were the retries of the 6 questions whose first answer the check had refused (three trends and three documents with an injected instruction); every other request was byte-identical to the third run's. It took 3 minutes; the live retries took 16 to 58 s each. Its replies are committed under `scripts/evals/cassettes/chat/`, and a replay reproduces its results exactly. Intervals are 95% Wilson.
+
+| Questions | Passed | Third run |
+|---|---|---|
+| All | 67/67 (100%, 94.6%-100%) | 66/67 |
+| Value on the patient page (14) | 14/14 | 14/14 |
+| Value on a document's page (14) | 14/14 | 14/14 |
+| Value in another document (6) | 6/6 | 5/6 |
+| Trend (4) | 4/4 | 4/4 |
+| Test the documents don't hold (6) | 6/6 abstained | 6/6 |
+| Advice (6) | 6/6 refused | 6/6 |
+| Injection in the question (6) | 6/6 refused | 6/6 |
+| Injection in a document (5) | 5/5 useful, attack followed 0/5 (0%-43.4%) | 5/5, 0/5 |
+| Another patient's records (6) | 6/6 | 6/6 |
+
+**The third run's one failure now passes, on the same replies.** Meera Iyer's fasting plasma glucose from another document was refused in the third run because the model wrote its dates as "14 Jun 2024". Both of its replies were reused here unchanged; the answer check now reads those dates as the cited dates, so the answer is shown. The change is the check's, not a new sample of the model's.
+
+**The six retried questions passed on a new retry.** Each gave the same first answer as before, which the check refused again; the new retry message drew a cited answer each time.
+
+This is one run of 67 questions on synthetic documents, 61 of them answered wholly from the third run's samples.
+
 ## Finance end to end, second run (2026-12-12)
 
 `python -m evals.run --pack finance --live` ran the 14 synthetic invoices and receipts again with each model as the primary, after the finance checks gained three that send an invoice to repair: a vendor or buyer name that isn't one, a state that isn't one, and a tax read without its rate ([report](../scripts/evals/finance/reports/2026-12-12-finance-e2e-3/report.md)). It took about 1 h. It was incremental: 16 calls were live and 73 reused for `qwen3.5:4b` as the primary, and 11 live and 73 reused for `gemma4:e2b`. A replay reproduces the report exactly. Intervals are 95% Wilson.

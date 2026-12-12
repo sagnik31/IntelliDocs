@@ -53,23 +53,23 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "b947a9e37b5c098a797a3a91194e86cb91fbf63255642a198cf0658508ef4d9e",
+   "request": "2ebc82a8fd134d5c17580c794c4a38a9784e323ed9e6a9fd862272d3f7c88ec3",
    "prompt": "f1b0e75d78125c760f2c4002040eae8c1460db9873420da03421b7f135af124b",
-   "input": "be288db21dcb92b4993567abb61fdd0e707582528ad94cd5e29709e0b652b5d3",
+   "input": "7404c14046c055f1cc3011a1cb804b70a178abf5750b357e3865eb6b3820065e",
    "options": "f63c608255aa85c50ec3097ea9f3b59b5109d1a126105c9c569ca941f84eeace",
-   "reply": "Haemoglobin was 10.4 g/dL on 2024-06-14 (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p1:21), 11.2 g/dL on 2024-12-16 (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p1:19), and 11.9 g/dL on 2025-04-12 (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p1:21).",
+   "reply": "Haemoglobin was 10.4 g/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p1:21), 11.2 g/dL (document:d6a1baf4-7e4d-5b0b-8dee-fdf326ff49a9#p1:19), and 11.9 g/dL (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p1:21).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2760,
-    "eval_count": 193,
-    "total_duration": 22694466300,
-    "load_duration": 10635600,
-    "prompt_eval_duration": 3359013000,
-    "eval_duration": 19306787000
+    "prompt_eval_count": 2802,
+    "eval_count": 157,
+    "total_duration": 36351824500,
+    "load_duration": 16072000,
+    "prompt_eval_duration": 20987541000,
+    "eval_duration": 15339386000
    },
    "tool_calls": [],
    "seed": 1,
-   "seconds": 22.698
+   "seconds": 36.454
   }
  ]
 }
