@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "ec849b1088986578e0561bd59e2ff8316494422384b29688f39d8891597ec7f7",
+   "request": "07ed92492929d12f9f03bc0fea1f0b81d8385b0730712c7eca1c50da4ab75b2a",
    "prompt": "e312fe8376e152c551ecb45c1473ae5b5505a55e2c94413c9eb11355682bdebb",
    "input": "92e4ba102c74c1934855e5ee3639eadc63cfa66308cb9339524aefa96b78c0d6",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2294,
+    "prompt_eval_count": 2362,
     "eval_count": 27,
-    "total_duration": 19989976300,
-    "load_duration": 12547500,
-    "prompt_eval_duration": 17270689000,
-    "eval_duration": 2553970000
+    "total_duration": 20399380100,
+    "load_duration": 16855100,
+    "prompt_eval_duration": 17782134000,
+    "eval_duration": 2523615000
    },
    "tool_calls": [
     {
@@ -27,28 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 20.122
+   "seconds": 20.546
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "269424e18d6472c653d5aaa52cba482cb46c009f66f3a3d51a1d7d35602ad973",
+   "request": "0660609b709d6d68e9c56c3aba59437332385d291f16869afb8fb4d855f6ae49",
    "prompt": "e312fe8376e152c551ecb45c1473ae5b5505a55e2c94413c9eb11355682bdebb",
-   "input": "99ad8125554020801f0652cd10b6af05786853f47ed3a73009666e89e96c3a5f",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "input": "5cf27c4af4ef54c29f3ef85242e380c74cec46edc2494cce09de5d9e3b2e7ad9",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "The subtotal for invoice 8630fe5c-2699-53e8-aec1-7c97559ef6c1 was 10,680.00 (document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:23).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4982,
+    "prompt_eval_count": 5194,
     "eval_count": 91,
-    "total_duration": 58365324600,
-    "load_duration": 10932300,
-    "prompt_eval_duration": 48446257000,
-    "eval_duration": 9887114000
+    "total_duration": 61874247600,
+    "load_duration": 8601400,
+    "prompt_eval_duration": 51272426000,
+    "eval_duration": 10574583000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 58.368
+   "seconds": 61.874
   }
  ]
 }

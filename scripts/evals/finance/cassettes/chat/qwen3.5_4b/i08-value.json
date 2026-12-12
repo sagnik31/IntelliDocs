@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "266b2ae5470284151e7806840cd0780be02a72e3557b344b86a0eb4f85e63a81",
+   "request": "f79896ba0327f279367b3c343f2e6a9eeb792e1345fdd45fd48f324380f5a025",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "b8e48cba0dd757379746213bb1f185ecb8e6c33ea38805bb6e4d154a1a4e32ce",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2223,
+    "prompt_eval_count": 2291,
     "eval_count": 15,
-    "total_duration": 17721053900,
-    "load_duration": 9775400,
-    "prompt_eval_duration": 16278628000,
-    "eval_duration": 1361892000
+    "total_duration": 17749334400,
+    "load_duration": 5266100,
+    "prompt_eval_duration": 16257842000,
+    "eval_duration": 1342070000
    },
    "tool_calls": [
     {
@@ -25,28 +25,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 17.835
+   "seconds": 17.86
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "54102d0c7fc4cc984136946561ebc25c45277215d33c8ede4a35714e89a6544b",
+   "request": "ecefaacbc4b51be2aa1e6a552d699020a771e6b1dae31aa5a080ab42ae24cf91",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "70ec08f99674d0993f6142002f6a8cefe84c54aca77d71291c35dd6786360b55",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "The total of i08_tax_invoice.pdf was Rs. 5,831.86 (document:cd05c0d3-f8b0-5307-a544-7e1c32e5f9c4#p1:26).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5937,
+    "prompt_eval_count": 6005,
     "eval_count": 65,
-    "total_duration": 75876842200,
-    "load_duration": 8449900,
-    "prompt_eval_duration": 68397232000,
-    "eval_duration": 7451511000
+    "total_duration": 75391723700,
+    "load_duration": 10379700,
+    "prompt_eval_duration": 67990599000,
+    "eval_duration": 7372530000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 75.879
+   "seconds": 75.394
   }
  ]
 }

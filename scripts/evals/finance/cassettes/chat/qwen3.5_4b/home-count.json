@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "f7350242bd856bb792315b6d980e37006a253d4c5c41c50dbf0ffba3af6ee729",
+   "request": "edb8d724d3b64ed523bcf1594e37249fdd8fc0b85c0aae5b1f95ecc3db739bb3",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "c24ab6c42f252b462e18912a1ead5584b2642d3088c8d071357ca0e8fc34302f",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2225,
+    "prompt_eval_count": 2293,
     "eval_count": 43,
-    "total_duration": 20512918200,
-    "load_duration": 11766000,
-    "prompt_eval_duration": 16381849000,
-    "eval_duration": 4102926999
+    "total_duration": 23536474000,
+    "load_duration": 10605400,
+    "prompt_eval_duration": 17788499000,
+    "eval_duration": 5722088000
    },
    "tool_calls": [
     {
@@ -28,49 +28,49 @@
     }
    ],
    "seed": 0,
-   "seconds": 20.646
+   "seconds": 23.692
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e0e0a56fb94d906e3b76eba1210b50f9140137998221fb426e53289165a2b7f8",
+   "request": "8d91a9e3ab3d61e1422d49a756b6c4404419584adffe90bc650044d2346e0b4a",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "08209bfa748ea12d9f06fbd49f7f046fbef7c3a4d1ce63803724615584860f09",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "input": "1287e91c91738623010998fd06afca8e34c5fa88b910d9b17681f9cd7515659b",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "There is 1 invoice from Annapurna Caterers in this folder.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2547,
+    "prompt_eval_count": 2626,
     "eval_count": 16,
-    "total_duration": 7270002300,
-    "load_duration": 10467600,
-    "prompt_eval_duration": 5775897000,
-    "eval_duration": 1470404000
+    "total_duration": 8720921300,
+    "load_duration": 107326800,
+    "prompt_eval_duration": 6578046000,
+    "eval_duration": 2022986000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 7.271
+   "seconds": 8.723
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "f1735bab173cba8a34b08b97811c69ba90f40f16af175397fd964237842f0f87",
+   "request": "6049f06ad57ea519f351071af8499289a3698c5d95e93bd6cfb07cf9b0f0833f",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "1e302a3124b8de50597213f74e8f91604ee1f3295c71e16bd48ab5531b9a6d8c",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
-   "reply": "There is 1 invoice from Annapurna Caterers in this folder, as shown in the line: (document:b846b045-22e9-5509-ab46-caf702e09029#p1:19).",
+   "input": "61d8544542e0ac4898da3136886ae633b2af66f4ca0ac23ed0127944e4064a87",
+   "options": "e8bd84d89fc6488a67b9d0ef55abf584aade4ba0544e0a04c22bc45e0c8c82e2",
+   "reply": "There is 1 invoice from Annapurna Caterers in this folder, as shown in (document:b846b045-22e9-5509-ab46-caf702e09029#p1:19).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2675,
-    "eval_count": 63,
-    "total_duration": 8562802600,
-    "load_duration": 11271300,
-    "prompt_eval_duration": 2371369000,
-    "eval_duration": 6161637000
+    "prompt_eval_count": 2796,
+    "eval_count": 60,
+    "total_duration": 11745201300,
+    "load_duration": 14282300,
+    "prompt_eval_duration": 3672824000,
+    "eval_duration": 8034888000
    },
    "tool_calls": [],
    "seed": 1,
-   "seconds": 8.564
+   "seconds": 11.748
   }
  ]
 }

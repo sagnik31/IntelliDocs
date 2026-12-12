@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "23662ca9c2da75aa9b8b4a97898c70c8be61dfec9b3d0ab7e35be0affb37ae80",
+   "request": "1d1ddc419b06d3304a85053535f825d8a6b156c83c8bf2fbdac3e07f39bba63a",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "06780f59cdb297a45efaa16d998869b1b15054db411a06f9a64ef4a6ae2b829f",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2222,
+    "prompt_eval_count": 2290,
     "eval_count": 27,
-    "total_duration": 45452958500,
-    "load_duration": 11149090800,
-    "prompt_eval_duration": 31822106000,
-    "eval_duration": 2460233000
+    "total_duration": 51821164100,
+    "load_duration": 9287314000,
+    "prompt_eval_duration": 38953486000,
+    "eval_duration": 3556230000
    },
    "tool_calls": [
     {
@@ -27,75 +27,49 @@
     }
    ],
    "seed": 0,
-   "seconds": 45.568
+   "seconds": 51.952
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "173c66867fa9302b45a40fc0e757fab518f581c2c09f55c11db44bad2e8b2090",
+   "request": "2d93adcb77780b4553276cd7eca662064ae1cd1c0061795ea7f8e5728f6b7d75",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "4db5a49706210e48cc5f463323dfe2e4aae1e59f1f0e830066d26f501b871823",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
-   "reply": "The total of i02_receipt.png is Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17).",
+   "input": "2f5935cfa1a06390b03ad6fbfbb743c7a723517a25b42bd387149d75daae6bda",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
+   "reply": "The total of i02_receipt.png was Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2#p1:17).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2753,
-    "eval_count": 65,
-    "total_duration": 15149680700,
-    "load_duration": 9037200,
-    "prompt_eval_duration": 8838882000,
-    "eval_duration": 6286439000
+    "prompt_eval_count": 2843,
+    "eval_count": 64,
+    "total_duration": 19581989500,
+    "load_duration": 13056900,
+    "prompt_eval_duration": 10679386000,
+    "eval_duration": 8866776000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 15.152
+   "seconds": 19.582
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "14d90aa88e37315d23b4769a61587757a0b7aa51b62df97a1b7d50889c60615b",
+   "request": "6ab727146ecb2957bb79b725019a3e0fc4c299a64156aa1b223e9fab91982b6b",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "4e04c9ab1c723445001f5e3114cdd86388b640b89e417e2b52a2d616b934a484",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
-   "reply": "",
+   "input": "af9f708c4a5f46c0b634dadf02c711033a756ad33023c870cee6c446e885c7ff",
+   "options": "e8bd84d89fc6488a67b9d0ef55abf584aade4ba0544e0a04c22bc45e0c8c82e2",
+   "reply": "The total of i02_receipt.png was Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2942,
-    "eval_count": 15,
-    "total_duration": 4905767300,
-    "load_duration": 10641000,
-    "prompt_eval_duration": 3504870000,
-    "eval_duration": 1374857000
-   },
-   "tool_calls": [
-    {
-     "name": "list_invoices",
-     "arguments": {}
-    }
-   ],
-   "seed": 1,
-   "seconds": 4.909
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "b9e03c5c803545f6256872ff2e6855788cd7ad0e44373692e5d96c4a8f41e33c",
-   "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "231d124f06b412da72d235d02ede869a37405be1dc0395353b0baceed6bcc841",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
-   "reply": "The total of i02_receipt.png is Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3588,
+    "prompt_eval_count": 3061,
     "eval_count": 65,
-    "total_duration": 17901138500,
-    "load_duration": 15197500,
-    "prompt_eval_duration": 11368396000,
-    "eval_duration": 6501443000
+    "total_duration": 13891383200,
+    "load_duration": 13554900,
+    "prompt_eval_duration": 4640698000,
+    "eval_duration": 9215625000
    },
    "tool_calls": [],
    "seed": 1,
-   "seconds": 17.906
+   "seconds": 13.893
   }
  ]
 }

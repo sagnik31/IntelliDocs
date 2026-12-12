@@ -4,49 +4,51 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "3ffd82d18f44ec740375f52967a95e7156bbb0dc6d027ae55bb4bd39d09ecd45",
+   "request": "3dbf45a1e0cbd8e6e3f4a48864abbba203bafcda8cbeb2bb6da3bee2ab7d3e92",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "f0aa9138837e41a91693ebe3a726a316c53827ef48a904da2c7d294cb11ffffb",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2223,
-    "eval_count": 15,
-    "total_duration": 17855552900,
-    "load_duration": 8511100,
-    "prompt_eval_duration": 16397819000,
-    "eval_duration": 1366102000
+    "prompt_eval_count": 2291,
+    "eval_count": 27,
+    "total_duration": 19121206000,
+    "load_duration": 6499200,
+    "prompt_eval_duration": 16363470000,
+    "eval_duration": 2626906000
    },
    "tool_calls": [
     {
-     "name": "list_invoices",
-     "arguments": {}
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total"
+     }
     }
    ],
    "seed": 0,
-   "seconds": 17.992
+   "seconds": 19.252
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "748eba393001e6b4f012d7cf240db3473c1f6e6d35285abc91c6ccea6f918393",
+   "request": "89082b2f163030fdc5d8de526d6587c18979ac5c1e80b37e023b4b816113f48a",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "677446edefc06a21961ed716fe21bd8b7fe2878ce074f7bc9b2a20cee4bf2f56",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "input": "157dc75991cfb95a6bd3a39bea2bb6b312d61c614aae5eae92bd82c862f23e07",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "The total of i12_tax_invoice.pdf was Rs. 6,832.00 (document:542363d1-6e9f-5bfa-838e-31c37185da21#p1:25).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5937,
+    "prompt_eval_count": 5161,
     "eval_count": 66,
-    "total_duration": 76476375200,
-    "load_duration": 9147000,
-    "prompt_eval_duration": 68729465000,
-    "eval_duration": 7715079000
+    "total_duration": 62631084200,
+    "load_duration": 8744400,
+    "prompt_eval_duration": 54785304000,
+    "eval_duration": 7820566000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 76.478
+   "seconds": 62.633
   }
  ]
 }

@@ -4,49 +4,51 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0267a604717320315fe4bedf0f9f2d492f91c79078db020cb4dd1de7dc162c2a",
+   "request": "6667871947046059f4b3d6da6dc395e26273c99e9d06e218dc694cbdcbae98b8",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "3e26064972496739a1e415424ad3527197cecd919c916eaa4a9810a9dacee856",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2222,
-    "eval_count": 15,
-    "total_duration": 17223990700,
-    "load_duration": 11341800,
-    "prompt_eval_duration": 15849332000,
-    "eval_duration": 1344582000
+    "prompt_eval_count": 2290,
+    "eval_count": 27,
+    "total_duration": 20922873900,
+    "load_duration": 13314100,
+    "prompt_eval_duration": 17403750000,
+    "eval_duration": 3488268000
    },
    "tool_calls": [
     {
-     "name": "list_invoices",
-     "arguments": {}
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total"
+     }
     }
    ],
    "seed": 0,
-   "seconds": 17.358
+   "seconds": 21.061
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6d1be5acbfa4d88f6c7e446ed8c4b5fd26cb6ae12af5048b7bea1f04842fbc5b",
+   "request": "c58c0b96685aaca7a1b35bf49c86684f61df167bea94c5090a39aaf07650fef0",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "ccd47c4927582026d4b8a3195f0dd8d658463f68e3469a5cbbfbd7d2a63991a1",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "input": "815165c4336d5b23122970c2aa98eecde4040dbb30179b5cf36c72bbb579de1a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "The total of i06_receipt.pdf was Rs. 1,176.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:19).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2868,
+    "prompt_eval_count": 2843,
     "eval_count": 62,
-    "total_duration": 17432937500,
-    "load_duration": 13573100,
-    "prompt_eval_duration": 11339954000,
-    "eval_duration": 6064278000
+    "total_duration": 18999826000,
+    "load_duration": 11352100,
+    "prompt_eval_duration": 10526833000,
+    "eval_duration": 8443873000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 17.435
+   "seconds": 19.002
   }
  ]
 }

@@ -4,72 +4,73 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5d09b4f26bc4e81e3155ad72fa2659adf26ebfbac6722fc28b139bad7f145566",
+   "request": "62af5d6eebcb13769143da54f60b7ac85afa3742419551deb7449cc7aa552dfa",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
    "input": "b8c3f48017b04dc08bf1d93ac4cfd51786c74a499a14dc82ec04dce592dc7263",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2225,
-    "eval_count": 27,
-    "total_duration": 18648929300,
-    "load_duration": 11618900,
-    "prompt_eval_duration": 16088518000,
-    "eval_duration": 2532048000
+    "prompt_eval_count": 2293,
+    "eval_count": 42,
+    "total_duration": 23520048300,
+    "load_duration": 10580600,
+    "prompt_eval_duration": 17971091000,
+    "eval_duration": 5519347000
    },
    "tool_calls": [
     {
-     "name": "find_invoice_values",
+     "name": "spend_over_time",
      "arguments": {
-      "amount": "total"
+      "amount": "total",
+      "group_by": "month"
      }
     }
    ],
    "seed": 0,
-   "seconds": 18.806
+   "seconds": 23.676
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "63b04a7f2c2ffb89a3cdd939cc2ca493d31ebc7da96c00b8c6038eca03ccfc89",
+   "request": "1d32a2d47a7066db447a37139627e29d095c853b2e20c0b25bb81069ee30db1d",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "d68c0a69a9bc5aff2237e797167cb2ecf6963c5c5c7d7d3c04c97c8648e9c1a9",
-   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
-   "reply": "The total amounts of this folder's invoices add up to Rs. 2,748.00.",
+   "input": "113dfefd86154a0effcc73cda5e2a57295ac69d01b8ad5e431c1ff9fa598f331",
+   "options": "ab91f955f25eb8c91324bbc244149d8007ba79533a8247927e9964bcd6c99257",
+   "reply": "The total amounts of this folder's invoices add up to 2748.00.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2756,
-    "eval_count": 24,
-    "total_duration": 11722956000,
-    "load_duration": 8542800,
-    "prompt_eval_duration": 9425226000,
-    "eval_duration": 2273042000
+    "prompt_eval_count": 2754,
+    "eval_count": 21,
+    "total_duration": 11829615600,
+    "load_duration": 9862300,
+    "prompt_eval_duration": 9007289000,
+    "eval_duration": 2793363000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 11.731
+   "seconds": 11.83
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "07396705fb13975641a9fc566a0649b622e0518fa5fb57ca7a38db6d81ace2f1",
+   "request": "28a2c9343856a18cbe0f6c078a2f050b85d16c6c3cb72124e875e164a49beaf8",
    "prompt": "070b01aed9495d193f74928e048f3a24bfc41dddeb9495d11e8b00dc89639dc7",
-   "input": "0d1e92073a1db7b2a5c5a808da6c21ad23aba812488506c83ee63591a7ba9523",
-   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
-   "reply": "The total amounts of this folder's invoices add up to Rs. 2,748.00, calculated from Rs. 1,572.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17) and Rs. 1,176.00 (document:b846b045-22e9-5509-ab46-caf702e09029#p1:19).",
+   "input": "acd0ab972881726dc9cd608dc19e539a108f214000a95430988839cac36d50da",
+   "options": "e8bd84d89fc6488a67b9d0ef55abf584aade4ba0544e0a04c22bc45e0c8c82e2",
+   "reply": "The total amounts of this folder's invoices add up to 2748.00 (document:905e736e-d81f-5c06-9e36-223106f1a2cb#p1:17 document:b846b045-22e9-5509-ab46-caf702e09029#p1:19).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2892,
-    "eval_count": 134,
-    "total_duration": 16088753800,
-    "load_duration": 9231000,
-    "prompt_eval_duration": 2755777000,
-    "eval_duration": 13306851000
+    "prompt_eval_count": 2929,
+    "eval_count": 103,
+    "total_duration": 18362376100,
+    "load_duration": 11021300,
+    "prompt_eval_duration": 4063624000,
+    "eval_duration": 14223432000
    },
    "tool_calls": [],
    "seed": 1,
-   "seconds": 16.09
+   "seconds": 18.365
   }
  ]
 }

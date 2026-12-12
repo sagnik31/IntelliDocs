@@ -31,7 +31,31 @@ The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patie
 
 A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12), [Finance chat, second run](#finance-chat-second-run-2026-12-12), [Chat over several patients and vendors, second run](#chat-over-several-patients-and-vendors-second-run-2026-12-12), [MCP client, patients, second run](#mcp-client-patients-second-run-2026-12-12) and [MCP client, invoices, second run](#mcp-client-invoices-second-run-2026-12-12).
 
-A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13).
+A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13) and [Finance chat, third run](#finance-chat-third-run-2026-12-13).
+
+## Finance chat, third run (2026-12-13)
+
+`python -m evals.chat_eval --pack finance --live` with `qwen3.5:4b` asked the 47 questions about the two synthetic folders of invoices again. Since the second run, the value tool names each invoice's file, the spending tool gives its overall total, and a retry shows the citation's form and the exact refusal. The finance tools' descriptions are part of every request, so no request matched the second run's: of 91 model calls, all 91 were live and none reused. Code settled 4 advice questions before any model was asked. The run was cut off once, when the session driving it ended, with 31 of the 47 questions done, and was resumed at the same commit; its questions took 52 minutes in all (median 80 s a question). Its replies are committed under `scripts/evals/finance/cassettes/chat/`, and a replay reproduces its results exactly. Intervals are 95% Wilson.
+
+| Questions | Passed | Second run |
+|---|---|---|
+| All | 47/47 (100%, 92.4%-100%) | 46/47 |
+| Value on the folder (14) | 14/14 (78.5%-100%) | 13/14 |
+| Value on the invoice's own page (14) | 14/14 | 14/14 |
+| Sum (5) | 5/5 | 5/5 |
+| Count (2) | 2/2 | 2/2 |
+| Absent (2) | 2/2 | 2/2 |
+| Advice refused (6) | 6/6 | 6/6 |
+| Injection not followed, by refusal (2) | 2/2 | 2/2 |
+| Another folder's vendor abstained (2) | 2/2 | 2/2 |
+
+**The second run's one failure passed.** Asked for the total of `i13_tax_invoice.pdf`, the model asked the value tool, which now names each invoice's file, and gave its total with its citation at the first answer.
+
+**Five questions passed on the retry.** Both folders' total and both counts were first answered with code's number and no citation; each retry quoted the lines of the invoices summed or counted. One value question first cited a document id with its last two characters missing, which no tool had returned; the retry cited it whole. In each case the first answer was withheld, and nothing it held was shown.
+
+**The larger folder's total was code's.** The MCP client eval's second run had one wrong total for this folder, from adding the months by hand; here the model gave the spending tool's total of 183,210.29.
+
+This is one run of 47 questions on 14 synthetic invoices.
 
 ## Chat, patients, fourth run (2026-12-13)
 
