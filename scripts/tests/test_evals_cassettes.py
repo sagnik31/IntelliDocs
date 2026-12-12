@@ -349,3 +349,153 @@ def test_a_reusing_client_asks_the_model_when_the_build_differs(recorded, model_
     )
     assert ask(client, messages()) == "read again"
     assert client.reused == 0
+
+
+def test_a_reusing_client_checks_a_model_it_was_not_told_of_against_the_server(
+    recorded, model_client
+):
+    # sha256:abc recorded, and the server lists another build of the model.
+    model_client.digests[MODEL] = "sha256:other"
+    model_client.replies[MODEL] = ["read again"]
+    client = ReusingClient(recorded, RecordingClient(model_client, Cassette()))
+    assert ask(client, messages()) == "read again"
+    assert client.reused == 0
+
+
+def test_nothing_is_reused_when_the_installed_build_cant_be_read(
+    recorded, model_client
+):
+    model_client.list_error = httpx.ConnectError("down")
+    model_client.replies[MODEL] = ["read again"]
+    client = ReusingClient(recorded, RecordingClient(model_client, Cassette()))
+    calls = len(model_client.calls)
+    with pytest.raises(httpx.ConnectError):  # the server it went to is down
+        ask(client, messages())
+    assert len(model_client.calls) == calls + 1
+    assert client.reused == 0
+
+
+# -------------------------------------------------------------------
+# Every live eval's recordings (LiveRecordings)
+# -------------------------------------------------------------------
+def _live(model_client, *, fresh=False, expect=None):
+    from evals.cassettes import LiveRecordings
+
+    return LiveRecordings(model_client, fresh=fresh, expect_digests=expect)
+
+
+def test_a_unit_reuses_its_earlier_recording_and_records_every_reply(
+    recorded, model_client, tmp_path
+):
+    path = tmp_path / "unit.json"
+    recorded.save(path)
+    model_client.replies[MODEL] = ["the parse"]
+    live = _live(model_client, expect={MODEL: "sha256:abc"})
+    client = live.client(path)
+    calls = len(model_client.calls)
+    assert ask(client, messages()) == "the page"  # reused
+    assert ask(client, messages(user="Parse it.", image=b"")) == "the parse"
+    assert len(model_client.calls) - calls == 1
+    assert live.calls(path) == {"live": 1, "reused": 1}
+    live.save(path)
+    # The new recording holds both and replays on its own.
+    replay = ReplayClient(Cassette.load(path))
+    assert ask(replay, messages()) == "the page"
+    assert ask(replay, messages(user="Parse it.", image=b"")) == "the parse"
+
+
+def test_a_changed_request_goes_to_the_model(recorded, model_client, tmp_path):
+    path = tmp_path / "unit.json"
+    recorded.save(path)
+    model_client.replies[MODEL] = ["new prompt's reply"]
+    live = _live(model_client, expect={MODEL: "sha256:abc"})
+    client = live.client(path)
+    assert ask(client, messages(system="Read it.")) == "new prompt's reply"
+    assert live.calls(path) == {"live": 1, "reused": 0}
+
+
+def test_a_fresh_run_reuses_nothing(recorded, model_client, tmp_path):
+    path = tmp_path / "unit.json"
+    recorded.save(path)
+    model_client.replies[MODEL] = ["read again"]
+    live = _live(model_client, fresh=True, expect={MODEL: "sha256:abc"})
+    assert ask(live.client(path), messages()) == "read again"
+    assert live.calls(path) == {"live": 1, "reused": 0}
+
+
+def test_a_unit_never_reuses_a_recorded_failure(model_client, tmp_path):
+    model_client.digests[MODEL] = "sha256:abc"
+    model_client.replies[MODEL] = [httpx.ReadTimeout("slow"), "the page"]
+    earlier = RecordingClient(model_client, Cassette())
+    with pytest.raises(httpx.ReadTimeout):
+        ask(earlier, messages())
+    path = tmp_path / "unit.json"
+    earlier.cassette.save(path)
+    live = _live(model_client, expect={MODEL: "sha256:abc"})
+    assert ask(live.client(path), messages()) == "the page"
+    assert live.calls(path) == {"live": 1, "reused": 0}
+
+
+def test_a_unit_doesnt_reuse_a_reply_of_another_build(recorded, model_client, tmp_path):
+    path = tmp_path / "unit.json"
+    recorded.save(path)
+    model_client.replies[MODEL] = ["read again"]
+    live = _live(model_client, expect={MODEL: "sha256:other"})
+    assert ask(live.client(path), messages()) == "read again"
+    assert live.calls(path) == {"live": 1, "reused": 0}
+
+
+def test_a_unit_without_an_earlier_recording_records_alone(model_client, tmp_path):
+    model_client.digests[MODEL] = "sha256:abc"
+    model_client.replies[MODEL] = ["the page"]
+    path = tmp_path / "unit.json"
+    live = _live(model_client)
+    assert isinstance(live.client(path), RecordingClient)
+    assert live.calls(path) == {"live": 0, "reused": 0}
+
+
+def test_the_calls_add_up_and_are_said_in_the_report():
+    from evals.cassettes import calls_sentence, total_calls
+
+    total = total_calls([{"live": 1, "reused": 2}, None, {"live": 3, "reused": 0}])
+    assert total == {"live": 4, "reused": 2}
+    assert total_calls([None, None]) is None
+    assert calls_sentence(None) is None
+    assert "4 live, 2 reused" in calls_sentence(total)
+    assert "a cold pass" in calls_sentence({"live": 4, "reused": 0}, fresh=True)
+
+
+# -------------------------------------------------------------------
+# Recorded model time (`elapsed`)
+# -------------------------------------------------------------------
+def test_a_recording_and_its_replay_add_up_the_same_model_time(model_client):
+    model_client.digests[MODEL] = "sha256:abc"
+    model_client.replies[MODEL] = [
+        ("one", "stop", {"total_duration": 2e9}),
+        httpx.ReadTimeout("slow"),
+    ]
+    recording = RecordingClient(model_client, Cassette())
+    ask(recording, messages())
+    with pytest.raises(httpx.ReadTimeout):
+        ask(recording, messages(user="two"))
+    assert recording.elapsed == sum(e.took() for e in recording.cassette.entries)
+    replay = ReplayClient(recording.cassette)
+    ask(replay, messages())
+    with pytest.raises(ConnectionError):
+        ask(replay, messages(user="two"))
+    assert replay.elapsed == recording.elapsed
+
+
+def test_a_reusing_clients_model_time_is_its_reused_and_live_calls(
+    recorded, model_client
+):
+    (entry,) = recorded.entries
+    earlier = Cassette([entry.__class__(**{**entry.__dict__, "seconds": 30.0})])
+    model_client.replies[MODEL] = ["the parse"]
+    client = ReusingClient(earlier, RecordingClient(model_client, Cassette()))
+    ask(client, messages())
+    ask(client, messages(user="Parse it.", image=b""))
+    live_seconds = client.live.cassette.entries[1].took()
+    assert client.elapsed == pytest.approx(30.0 + live_seconds)
+    assert client.clock() >= 30.0
+    assert clock_of(client) == client.clock

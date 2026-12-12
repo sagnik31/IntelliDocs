@@ -279,6 +279,13 @@ class RecordingClient:
         self.inner = inner
         self.cassette = cassette
         self._digests: dict[str, str | None] = {}
+        # The recorded seconds of the calls made so far, as a replay of the
+        # same entries adds them up (ReplayClient.elapsed).
+        self.elapsed = 0.0
+
+    def _keep(self, entry: "Entry") -> None:
+        self.cassette.entries.append(entry)
+        self.elapsed += entry.took()
 
     def list(self):
         return self.inner.list()
@@ -312,7 +319,7 @@ class RecordingClient:
                 calls.extend(_tool_calls(chunk))
                 if chunk.done:
                     finished = True
-                    self.cassette.entries.append(
+                    self._keep(
                         Entry(
                             model=model,
                             digest=self.digest(model),
@@ -341,7 +348,7 @@ class RecordingClient:
             self._failed(key, ConnectionResetError(), started, seed)
 
     def _failed(self, key: RequestKey, error, started: float, seed=None) -> None:
-        self.cassette.entries.append(
+        self._keep(
             Entry(
                 model=key.model,
                 digest=self._known_digest(key.model),
@@ -374,7 +381,7 @@ class RecordingClient:
         except CALL_ERRORS as e:
             self._failed(key, e, started)
             raise
-        self.cassette.entries.append(
+        self._keep(
             Entry(
                 model=model,
                 digest=self.digest(model),
@@ -480,8 +487,12 @@ class ReplayClient:
 
 def clock_of(client) -> Callable[[], float]:
     """The clock for code with a deadline: a replay's runs on the recorded
-    calls' time, so a question that ran out of time does so again."""
-    return client.clock if isinstance(client, ReplayClient) else time.monotonic
+    calls' time, so a question that ran out of time does so again, and a
+    reusing client's adds the recorded time of the replies it reused to the
+    wall clock, so a reused reply takes the time it took when recorded."""
+    if isinstance(client, ReplayClient | ReusingClient):
+        return client.clock
+    return time.monotonic
 
 
 class ReusingClient:
@@ -491,13 +502,15 @@ class ReusingClient:
     the recorded reply, and any other goes to the model. Both kinds are
     recorded into `recording`, so the run replays on its own later.
 
-    A live eval run answers this way from its own previous recording of the
-    same model, document and stage, and an end-to-end run from the vision
-    and reasoning evals' recordings too, so it pays only for the requests
-    whose key changed. `expect_digests` keeps a reply recorded with another
-    model build from being reused. `reused_seconds`
-    adds up the recorded model time of the reused replies, so a
-    document's time stays comparable with a run that read its pages
+    Every live eval answers this way from its own previous recording of the
+    same unit (`LiveRecordings`), and an end-to-end run from the vision and
+    reasoning evals' recordings too, so it pays only for the requests whose
+    key changed. A reply is reused only when it was recorded with the
+    installed build of its model: `expect_digests`, or for a model it
+    doesn't name the digest the live server lists; when that can't be read,
+    nothing is reused for that model. A recorded failure is never reused.
+    `reused_seconds` adds up the recorded model time of the reused replies,
+    so a document's time stays comparable with a run that read its pages
     itself. See docs/adr/0009-measured-evals.md.
     """
 
@@ -506,16 +519,41 @@ class ReusingClient:
     ):
         # A call that failed then is made again.
         answered = Cassette([e for e in earlier.entries if e.error is None])
-        self.earlier = ReplayClient(answered, expect_digests=expect_digests)
+        self.earlier = ReplayClient(answered, expect_digests=dict(expect_digests or {}))
         self.live = live
         self.reused = 0
         self.reused_seconds = 0.0
+        self._started = time.monotonic()
+
+    @property
+    def elapsed(self) -> float:
+        """The recorded seconds of every call answered so far, reused or
+        live, as a replay of the new recording adds them up."""
+        return self.earlier.elapsed + self.live.elapsed
+
+    def clock(self) -> float:
+        """Wall time since the client started, plus the recorded time of the
+        replies it reused: a reused reply takes as long as it did live."""
+        return time.monotonic() - self._started + self.earlier.elapsed
 
     def list(self):
         return self.live.list()
 
+    def _build_known(self, model: str) -> bool:
+        """Whether the installed build of `model` is known, so a recorded
+        reply can be checked against it."""
+        expected = self.earlier.expect_digests
+        if model not in expected:
+            try:
+                expected[model] = self.live.digest(model)
+            except CALL_ERRORS:
+                expected[model] = None
+        return expected[model] is not None
+
     def chat(self, *, model, messages, stream, think, options, format=None, tools=None):
         try:
+            if not self._build_known(model):
+                raise CassetteMiss(f"{model}: the installed build is unknown")
             entry = self.earlier.entry_for(
                 model=model,
                 messages=messages,
@@ -540,6 +578,8 @@ class ReusingClient:
 
     def embed(self, *, model, input, truncate=True, **kwargs):
         try:
+            if not self._build_known(model):
+                raise CassetteMiss(f"{model}: the installed build is unknown")
             entry = self.earlier._entry(
                 embed_key(model=model, input=input, truncate=truncate)
             )
@@ -549,3 +589,88 @@ class ReusingClient:
         self.live.cassette.entries.append(entry)
         self.reused += 1
         return _embedded(entry)
+
+
+def earlier_at(path: Path) -> Cassette | None:
+    """The recording a previous live run left at `path`, or None. Load it
+    before the run writes its own recording there."""
+    return Cassette.load(path) if path.exists() else None
+
+
+def recording_client(live, cassette: Cassette, earlier: Cassette | None, *,
+                expect_digests=None) -> "RecordingClient | ReusingClient":  # fmt: skip
+    """
+    A live eval's client for one unit: it records every reply into
+    `cassette`, and when an `earlier` recording is given it answers from it
+    each request recorded there with the installed build (ReusingClient).
+    """
+    recording = RecordingClient(live, cassette)
+    if earlier is None:
+        return recording
+    return ReusingClient(earlier, recording, expect_digests=expect_digests)
+
+
+def calls_of(client) -> dict:
+    """A live unit's model calls: {"live": sent to the model, "reused":
+    answered from an earlier recording}. A failed call counts as live."""
+    if isinstance(client, ReusingClient):
+        made = len(client.live.cassette.entries)
+        return {"live": made - client.reused, "reused": client.reused}
+    return {"live": len(client.cassette.entries), "reused": 0}
+
+
+def total_calls(calls) -> dict | None:
+    """The calls of several units added up; None when none counted them (a
+    replay)."""
+    counted = [c for c in calls if c]
+    if not counted:
+        return None
+    return {k: sum(c.get(k, 0) for c in counted) for k in ("live", "reused")}
+
+
+def calls_sentence(calls: dict | None, fresh: bool = False) -> str | None:
+    """The report's line on a live run's model calls; None for a replay."""
+    if calls is None:
+        return None
+    if fresh:
+        return f"Model calls: {calls['live']} live; a cold pass (nothing reused)."
+    return (
+        f"Model calls: {calls['live']} live, {calls['reused']} reused (answered "
+        "from an earlier recording of the same request with the same model "
+        "build)."
+    )
+
+
+class LiveRecordings:
+    """
+    A live eval's recordings, one cassette per unit, at the unit's own
+    cassette path. Each unit's client reuses what the previous live run
+    recorded at that path (loaded before this run overwrites it), unless the
+    run is `fresh`, and records every reply, reused or live, so the new
+    cassette replays on its own. See docs/adr/0009-measured-evals.md.
+    """
+
+    def __init__(self, live, *, fresh: bool = False, expect_digests=None):
+        self.live = live
+        self.fresh = fresh
+        self.expect_digests = dict(expect_digests or {})
+        self._cassettes: dict[Path, Cassette] = {}
+        self._clients: dict[Path, object] = {}
+
+    def client(self, path: Path):
+        """The unit's live client; its recording will go to `path`."""
+        earlier = None if self.fresh else earlier_at(path)
+        self._cassettes[path] = Cassette()
+        self._clients[path] = recording_client(
+            self.live,
+            self._cassettes[path],
+            earlier,
+            expect_digests=self.expect_digests,
+        )
+        return self._clients[path]
+
+    def save(self, path: Path) -> None:
+        self._cassettes[path].save(path)
+
+    def calls(self, path: Path) -> dict:
+        return calls_of(self._clients[path])

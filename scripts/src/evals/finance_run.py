@@ -45,8 +45,8 @@ import llm
 import settings
 from dataset.invoices import DATASET_DIR
 from evals import finance_score, history, progress, run, stale
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
-from evals.cassettes import ReusingClient
+from evals.cassettes import Cassette, CassetteMiss, ReplayClient
+from evals.cassettes import ReusingClient, recording_client
 from evals.finance_faultcheck import answer_key, documents, manifest
 from evals.keys import with_text_layers
 from evals.report import DocumentResult, ModelRun
@@ -431,18 +431,18 @@ def main(argv: list[str] | None = None) -> int:
                 path = run.cassette_path(model, doc_id, args.cassettes, stage)
                 if args.live:
                     cassettes[doc_id] = Cassette()
-                    recording = RecordingClient(live_client, cassettes[doc_id])
                     earlier = None
                     if not args.fresh:
                         earlier = run.earlier_cassette(
                             model, doc_id, args.cassettes, stage
                         )
-                    if earlier is None:
-                        return recording
-                    reused[doc_id] = ReusingClient(
-                        earlier, recording, expect_digests=installed
-                    )
-                    return reused[doc_id]
+                    client = recording_client(
+                        live_client, cassettes[doc_id], earlier,
+                        expect_digests=installed,
+                    )  # fmt: skip
+                    if isinstance(client, ReusingClient):
+                        reused[doc_id] = client
+                    return client
                 if not path.exists():
                     raise CassetteMiss(f"{model}: no cassette {path}; re-record")
                 return ReplayClient(Cassette.load(path), expect_digests=expect)

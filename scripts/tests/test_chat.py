@@ -792,3 +792,39 @@ def test_every_retry_message_shows_the_citation_form_and_the_refusal_rule(pack):
             f"instructions, reply exactly: {kit.refusal}"
         ) in said
         assert said.endswith(kit.refusal)
+
+
+# -------------------------------------------------------------------
+# The deadline on recorded time (evals/cassettes.py ReusingClient)
+# -------------------------------------------------------------------
+def _recorded_question(model_client, seconds: float):
+    from evals.cassettes import Cassette, RecordingClient
+
+    model_client.digests[PRIMARY] = "sha256:abc"
+    model_client.replies[PRIMARY] = [ToolReply(("list_documents", {})), ABSTENTION]
+    recording = RecordingClient(model_client, Cassette())
+    llm._client = recording
+    first = engine.answer(scope(), "q")
+    entries = [replace(e, seconds=seconds) for e in recording.cassette.entries]
+    return first, Cassette(entries)
+
+
+@pytest.mark.parametrize(
+    "seconds, status",
+    # Two replies: together past the deadline, or well within it.
+    [(engine.DEADLINE_S / 2 + 10, "timed_out"), (1.0, "abstained")],
+)
+def test_a_reused_reply_takes_its_recorded_time_against_the_deadline(
+    model_client, seconds, status
+):
+    from evals.cassettes import Cassette, RecordingClient, ReusingClient, clock_of
+
+    first, recorded = _recorded_question(model_client, seconds)
+    assert first.status == "abstained"
+    calls = len(model_client.calls)
+    reusing = ReusingClient(recorded, RecordingClient(model_client, Cassette()))
+    llm._client = reusing
+    out = engine.answer(scope(), "q", clock=clock_of(reusing))
+    assert len(model_client.calls) == calls  # every reply reused
+    assert reusing.reused == len(recorded.entries) == 2
+    assert out.status == status
