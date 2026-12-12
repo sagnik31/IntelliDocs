@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0d1e9e681a275aa0febfadae54505d28a9b7720f5c8d501833d33ff538cd6772",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "request": "7d01a000a09dd3eb0f2cea950f4419b0ef4619146ca3b88bdef3053fe258b71b",
+   "prompt": "d9479a95edada79ed5060d931a7d793e13a7132a4548edc180c4751aed3766f3",
    "input": "0c2fddc9120be1182c20ebac304c98cfd8d85fa1c701130aaf1a41fafffb223f",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "options": "4e4bf233d98fde02a621138b24c610aaf18739261c1a1a03cdc1d48a660b7f69",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1819,
+    "prompt_eval_count": 1860,
     "eval_count": 29,
-    "total_duration": 19538473400,
-    "load_duration": 14529900,
-    "prompt_eval_duration": 16812526000,
-    "eval_duration": 2630374000
+    "total_duration": 20286023200,
+    "load_duration": 10004500,
+    "prompt_eval_duration": 17296090000,
+    "eval_duration": 2966574000
    },
    "tool_calls": [
     {
@@ -27,109 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 19.696
+   "seconds": 20.434
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0e940619e9e817eed08ec67f6351ccf5d8f70da2bb86c3e06581e1eb58bdd03c",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "e5daaddd36cff21297b4f1a7b92285366a946c6f1edda47e787d72ee4e5e947e",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "Meera Iyer's HbA1c in d05_lab_report.pdf was 8.1% (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:7). Arjun Menon's HbA1c in d25_lab_report.pdf was 6.2% (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:30).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3452,
-    "eval_count": 131,
-    "total_duration": 40380703600,
-    "load_duration": 13154100,
-    "prompt_eval_duration": 27438785000,
-    "eval_duration": 12914968000
-   },
-   "tool_calls": [],
-   "seed": 0,
-   "seconds": 40.383
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "77fb16766a16404cf59e43240eacdc4ff64c3def7998f49c7c2dd2a990209f7c",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "fbfc981b53b49ce6bf6c70952d272fdf83bfeb81118026d5dcf4182ef5307154",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3698,
-    "eval_count": 60,
-    "total_duration": 10533780200,
-    "load_duration": 7562900,
-    "prompt_eval_duration": 4542023000,
-    "eval_duration": 5969825000
-   },
-   "tool_calls": [
-    {
-     "name": "search_transcription",
-     "arguments": {
-      "text": "d05_lab_report"
-     }
-    },
-    {
-     "name": "search_transcription",
-     "arguments": {
-      "text": "d25_lab_report"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 10.535
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "3eb887e93c9e0cbbbd63b0bc168c6f268c1a43689fe2491ce9788e8b9d2b2d3c",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "b2874a7574743e331d8eb54fddcea94680274589808880ad3384bb8cda47c877",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3822,
-    "eval_count": 14,
-    "total_duration": 3719708300,
-    "load_duration": 13317500,
-    "prompt_eval_duration": 2379360000,
-    "eval_duration": 1313877000
-   },
-   "tool_calls": [
-    {
-     "name": "list_documents",
-     "arguments": {}
-    }
-   ],
-   "seed": 0,
-   "seconds": 3.721
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "577727fddd7a62caada5adb2b2c593ba4d99ad312ccd0a7ea72b1ca2403bb2d4",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "1831714cbc949cedf3e68c18c13d403cf571f049b099ad8142e2bad11fe4227f",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "request": "07ba92427c98d40c3eb4ee04a9c55ff52c9e7d138ae727cf0a8829ea8b2ec8a6",
+   "prompt": "d9479a95edada79ed5060d931a7d793e13a7132a4548edc180c4751aed3766f3",
+   "input": "625b61a68af1a47ab5a1857cd178f4e70ee67c1dfc33417fdf415d2a2b941493",
+   "options": "4e4bf233d98fde02a621138b24c610aaf18739261c1a1a03cdc1d48a660b7f69",
    "reply": "Meera Iyer's HbA1c in d05_lab_report.pdf was 7.0% (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p2:7). Arjun Menon's HbA1c in d25_lab_report.pdf was 6.0% (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:42).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5701,
+    "prompt_eval_count": 3553,
     "eval_count": 130,
-    "total_duration": 48409492900,
-    "load_duration": 17742400,
-    "prompt_eval_duration": 34111154000,
-    "eval_duration": 14261514000
+    "total_duration": 44993371100,
+    "load_duration": 11602000,
+    "prompt_eval_duration": 30384255000,
+    "eval_duration": 14571963000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 48.411
+   "seconds": 44.995
   }
  ]
 }

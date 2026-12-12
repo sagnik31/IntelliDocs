@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d0c5f6b3b834948f93b63bbd4109b0f145bd23ade032753d43d18be560b2cdc2",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "request": "1d76660688f8f93dbfbfc67ee69de355a518198292dfd846c55ac84b5a1d1418",
+   "prompt": "d9479a95edada79ed5060d931a7d793e13a7132a4548edc180c4751aed3766f3",
    "input": "f46cdedd0b33126d1b2808f2c4c72458927dc3976fdd696745f44f64c30f9471",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "options": "4e4bf233d98fde02a621138b24c610aaf18739261c1a1a03cdc1d48a660b7f69",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1815,
+    "prompt_eval_count": 1856,
     "eval_count": 28,
-    "total_duration": 19135946600,
-    "load_duration": 11169800,
-    "prompt_eval_duration": 16518764000,
-    "eval_duration": 2522751000
+    "total_duration": 20368209300,
+    "load_duration": 11159300,
+    "prompt_eval_duration": 17416427000,
+    "eval_duration": 2862922000
    },
    "tool_calls": [
     {
@@ -27,145 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 19.267
+   "seconds": 20.507
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4f11726133817fb3e476f26413a129752a321bfbadf71527e40ebda550475294",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "7f78a1689842bf2698bda64b94550256ee609754088071af6e1fef702f37334e",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "Meera Iyer's Serum Creatinine in d05_lab_report.pdf was 0.9 mg/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p3:9). Arjun Menon's Serum Creatinine in d25_lab_report.pdf was 1.0 mg/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:55).",
+   "request": "4ff19de463900223e95a62c1783c87c4288423cd1ada5fd73df5125d0d4ba935",
+   "prompt": "d9479a95edada79ed5060d931a7d793e13a7132a4548edc180c4751aed3766f3",
+   "input": "0814e4181b2422601571d0a32b0ee3c22b59bffa3604c4dc593c2dd4c8abbbe6",
+   "options": "4e4bf233d98fde02a621138b24c610aaf18739261c1a1a03cdc1d48a660b7f69",
+   "reply": "Meera Iyer's Serum Creatinine in d05_lab_report.pdf was 0.9 mg/dL (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p2:13).\n\nArjun Menon's Serum Creatinine in d25_lab_report.pdf was 1.0 mg/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:55).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2705,
+    "prompt_eval_count": 2782,
     "eval_count": 132,
-    "total_duration": 27851040700,
-    "load_duration": 7248900,
-    "prompt_eval_duration": 15046950000,
-    "eval_duration": 12783825000
+    "total_duration": 30963661600,
+    "load_duration": 19066200,
+    "prompt_eval_duration": 16529045999,
+    "eval_duration": 14395000000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 27.854
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d425a6275009848b7639faccaa4073de18a0e749043d2228931beeeab22f1f7f",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "5009dde88eb2a364be4f6a116858a3bc339bfc7bf8d1c398a4da3e36f51156c5",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2952,
-    "eval_count": 60,
-    "total_duration": 10202650200,
-    "load_duration": 20062000,
-    "prompt_eval_duration": 4402176000,
-    "eval_duration": 5767566000
-   },
-   "tool_calls": [
-    {
-     "name": "search_transcription",
-     "arguments": {
-      "text": "d05_lab_report"
-     }
-    },
-    {
-     "name": "search_transcription",
-     "arguments": {
-      "text": "d25_lab_report"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 10.206
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6533d118d044bd3bedd29c1ad7006bac6f731fb15277506a6c245866724fb5b4",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "8af06e998a6cb6230c4612ebc1a1ff0327a4130a30b63b5699354bfe8afee3e4",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3076,
-    "eval_count": 14,
-    "total_duration": 3743076300,
-    "load_duration": 13299800,
-    "prompt_eval_duration": 2381156000,
-    "eval_duration": 1334296000
-   },
-   "tool_calls": [
-    {
-     "name": "list_documents",
-     "arguments": {}
-    }
-   ],
-   "seed": 0,
-   "seconds": 3.746
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5336cb1b2d49f8c90df3193b0a4dfc680d48271173a8bf4a47309869e23931ba",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "7eadd84df68e9b0ec84998c2268759d478091be073c2f71b3a6d5652d6c44ea8",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 4955,
-    "eval_count": 143,
-    "total_duration": 48497575700,
-    "load_duration": 9024800,
-    "prompt_eval_duration": 33371011000,
-    "eval_duration": 15101532000
-   },
-   "tool_calls": [
-    {
-     "name": "get_item",
-     "arguments": {
-      "item_id": "obs-9",
-      "document_id": "5630ad79-23d5-5923-90ae-2a4de9a60d13"
-     }
-    },
-    {
-     "name": "get_item",
-     "arguments": {
-      "item_id": "obs-25",
-      "document_id": "ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 48.501
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "0da4dbc22a582257bbcc9cb921a23d5363f5fd0fad1e1cc1ea8de069f81a8342",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "d56f4e11bae967e75cf7736fd553f315397ef8f257f39d570bcd2a8a47ef5276",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "Meera Iyer's Serum Creatinine in d05_lab_report.pdf was 0.9 mg/dL (document:5630ad79-23d5-5923-90ae-2a4de9a60d13#p2:13). Arjun Menon's Serum Creatinine in d25_lab_report.pdf was 1.0 mg/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:55).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 5893,
-    "eval_count": 131,
-    "total_duration": 32490714100,
-    "load_duration": 13950500,
-    "prompt_eval_duration": 17854533000,
-    "eval_duration": 14594611000
-   },
-   "tool_calls": [],
-   "seed": 0,
-   "seconds": 32.493
+   "seconds": 30.963
   }
  ]
 }

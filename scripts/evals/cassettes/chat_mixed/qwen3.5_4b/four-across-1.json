@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "4c8f4c9788bd837a718d63fd9b89b33c15707de2c610265d8c4b786196351a2b",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "request": "43b237cf7a822c5c6f830707b2533ea41172da1466fc23966f75d2e9b3c29a21",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
    "input": "876217d88df029aac690cd8b6a4756b84743207baa81539e5273510e83aa09bb",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3465,
+    "prompt_eval_count": 3620,
     "eval_count": 70,
-    "total_duration": 26283140300,
-    "load_duration": 27870100,
-    "prompt_eval_duration": 18905555000,
-    "eval_duration": 7322442000
+    "total_duration": 26983481500,
+    "load_duration": 8488500,
+    "prompt_eval_duration": 19071029000,
+    "eval_duration": 7874337000
    },
    "tool_calls": [
     {
@@ -34,49 +34,145 @@
     }
    ],
    "seed": 0,
-   "seconds": 26.419
+   "seconds": 27.113
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "f338bab51fa78723fa621a11c52ee8f5aa9cacece2270509bc7b473e49403bdb",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "4c2079cf124bfe7163c55a4692832453d2a5a354daff9ab91b5fb54f89cdfc36",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Rohan Kulkarni's Blood Urea in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).\n\nThe total of Nimbus Cloud Services LLP's invoice i11_tax_invoice.pdf was Rs. 4,012.00 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:25).",
+   "request": "6333529c070943cfa627f31fcb61b70480cd97bd135ead4685205fba6d94e531",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "150c30ed293349089bbc124b1fbc773b26b3481c46f4831037ee631ee693429d",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "Rohan Kulkarni's Blood Urea in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).\n\nNimbus Cloud Services LLP's invoice i11_tax_invoice.pdf had a total of Rs. 4,012.00 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:25).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4369,
-    "eval_count": 137,
-    "total_duration": 32207612500,
-    "load_duration": 11434700,
-    "prompt_eval_duration": 17438425000,
-    "eval_duration": 14713121000
+    "prompt_eval_count": 4536,
+    "eval_count": 138,
+    "total_duration": 33840539100,
+    "load_duration": 11960600,
+    "prompt_eval_duration": 17536732000,
+    "eval_duration": 16261003000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 32.211
+   "seconds": 33.843
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a874829ae25bcfef1a624708a4986b128c09860a1249135796929a52ada4a3f7",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "bba4eae1eac2fdcd2754d2391a0f09f06c0b3c12af68be7a8c94e2e9be1d399d",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Rohan Kulkarni's Blood Urea in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).\n\nThe total of Nimbus Cloud Services LLP's invoice i11_tax_invoice.pdf was Rs. 4,012.00 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:25).",
+   "request": "081db93e65378c367fdba441654ff39407b886c289b3936e46689d5c47b78995",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "62713926797f95a4584c8a079d98700ee19d4f8279041a316a28c9aa2c6f72a5",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4629,
-    "eval_count": 137,
-    "total_duration": 20513363000,
-    "load_duration": 9464500,
-    "prompt_eval_duration": 5484096000,
-    "eval_duration": 14987017000
+    "prompt_eval_count": 4807,
+    "eval_count": 73,
+    "total_duration": 14535485400,
+    "load_duration": 11018600,
+    "prompt_eval_duration": 5885380000,
+    "eval_duration": 8601026000
+   },
+   "tool_calls": [
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "line-25",
+      "document_id": "c24838f4-a5ed-50be-87e7-448aa17ed2a5"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 14.538
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "09408b5a14e03c69a0d7e4f94bae0125099bef8b34702fe582d0e9ded5ca7f9f",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "616d60a8f169abe9a54f2e71c8d0ac071ba303753ffe7d33988123dafd0d800b",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4925,
+    "eval_count": 144,
+    "total_duration": 20024552900,
+    "load_duration": 10504300,
+    "prompt_eval_duration": 2588944000,
+    "eval_duration": 17387286000
+   },
+   "tool_calls": [
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "line-1",
+      "document_id": "c24838f4-a5ed-50be-87e7-448aa17ed2a5"
+     }
+    },
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "line-2",
+      "document_id": "c24838f4-a5ed-50be-87e7-448aa17ed2a5"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 20.028
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c265e62d7ebbda34401aa3a987d1393f79841f777cc01b96d6c9dcb44dc095ce",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "89e64cdf941906963e317b7742da839ee86822eac3803521156f7fb0b0661def",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5942,
+    "eval_count": 95,
+    "total_duration": 32281183900,
+    "load_duration": 10813300,
+    "prompt_eval_duration": 20247839000,
+    "eval_duration": 11968153000
+   },
+   "tool_calls": [
+    {
+     "name": "finance_get_lines",
+     "arguments": {
+      "page": 1,
+      "first": 1,
+      "last": 40,
+      "document_id": "c24838f4-a5ed-50be-87e7-448aa17ed2a5"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 32.283
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "10c05f3d4f94042e1b2f5eb9ff9e4566bdcc46951cb50f1b249d01cfef815089",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "970a5fc024196890f4bf9014f3b35cd93e4f4baf632b6fd89107aeb63e9dca44",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "Rohan Kulkarni's Blood Urea in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).\n\nNimbus Cloud Services LLP's invoice i11_tax_invoice.pdf had a Grand Total of Rs. 4,012.00 (document:c24838f4-a5ed-50be-87e7-448aa17ed2a5#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6915,
+    "eval_count": 139,
+    "total_duration": 39441648200,
+    "load_duration": 11228800,
+    "prompt_eval_duration": 20552139000,
+    "eval_duration": 18824016000
    },
    "tool_calls": [],
-   "seed": 0,
-   "seconds": 20.515
+   "seed": 1,
+   "seconds": 39.444
   }
  ]
 }

@@ -4,19 +4,48 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "facc22f913083c38923cf56a1401c752db7391a7444f095142943544392a7f00",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "request": "761c86c5460e667c23c604522fc13e6b00e2a28d9b94da30c8427f457577345b",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "287d42ffba1038437ee1a5cfc9f8934530be866d1fff4a128ad20d68c6451457",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3434,
+    "prompt_eval_count": 3589,
+    "eval_count": 46,
+    "total_duration": 66136214200,
+    "load_duration": 11236600,
+    "prompt_eval_duration": 60974848000,
+    "eval_duration": 5081081000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_search_transcription",
+     "arguments": {
+      "text": "TSH",
+      "document_id": "d09_lab_report.pdf"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 66.278
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c62bc3b83dfdce85d19948de47c0b1c0b09d2840688ae240f274334b564b9f8c",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "2398eec504b8e3ea21e5634ebb9687498d46385d3a69bd2a92cc0f8ef6598bae",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3726,
     "eval_count": 14,
-    "total_duration": 57255578900,
-    "load_duration": 7868800,
-    "prompt_eval_duration": 55844291000,
-    "eval_duration": 1307090000
+    "total_duration": 4522966000,
+    "load_duration": 8867500,
+    "prompt_eval_duration": 3015542000,
+    "eval_duration": 1472394000
    },
    "tool_calls": [
     {
@@ -25,86 +54,109 @@
     }
    ],
    "seed": 0,
-   "seconds": 57.415
+   "seconds": 4.525
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1b4ca874f132be7cb33b6df2bce46a648671eb2842fd59e7c76f09d42fc95682",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "c4f58c4cb7e3ed0fef0b339477892ea1069e379f4daaa4ada759ca75f98b86e8",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "18bb5298a50f8734800e198441190a7a3d343292a4fe0641630367428115b214",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "999c8478e7031813488d5ac94fc0af340976930f212063e2c12707312f63ca45",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4160,
+    "prompt_eval_count": 4452,
     "eval_count": 72,
-    "total_duration": 20238093100,
-    "load_duration": 8957300,
-    "prompt_eval_duration": 12850442000,
-    "eval_duration": 7357930000
+    "total_duration": 22330510300,
+    "load_duration": 13702700,
+    "prompt_eval_duration": 13805533000,
+    "eval_duration": 8475264999
    },
    "tool_calls": [
     {
-     "name": "medical_list_items",
+     "name": "medical_search_transcription",
      "arguments": {
-      "document_id": "cff7946e-2cfe-5d50-a97a-7e5240382d3b",
-      "kind": "lab_result"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 20.24
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1a8ec839f0b50ec7ddec4fcaa2f41968d26d5a29b7353c63db91e88ad1359311",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "34ce7cd5dce3d3bd1b40b618a1a1c2743fb46e4e1aff890fc20aedfe81335bee",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 5067,
-    "eval_count": 73,
-    "total_duration": 25066286700,
-    "load_duration": 17032700,
-    "prompt_eval_duration": 17212982000,
-    "eval_duration": 7807167000
-   },
-   "tool_calls": [
-    {
-     "name": "medical_get_item",
-     "arguments": {
-      "item_id": "obs-3",
+      "text": "TSH",
       "document_id": "cff7946e-2cfe-5d50-a97a-7e5240382d3b"
      }
     }
    ],
    "seed": 0,
-   "seconds": 25.068
+   "seconds": 22.333
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "94112ccc444a110f4cd657bac42560fc8294540ffa80cc1c364d27f3912d01fe",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "2138f22cfc0bc23a087674dd724e271950da566a9623b3337b621dd0998d82ce",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Fatima Shaikh's TSH result in d09_lab_report.pdf was 8.9 µIU/mL, which was flagged as high (reference range 0.27 - 4.20) [document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:23].",
+   "request": "4e6366a27f1a5f26fec54823d56a8dadc2efbb779d6fab5d5da83942585d7aac",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "d781716dc2c688b50d35df8dde1de30391b16e156d78a089c3d62d7edfc7b88b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "Fatima Shaikh's TSH result in d09_lab_report.pdf was 8.9 µIU/mL, which is above the normal range of 0.27 - 4.20 µIU/mL.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5545,
-    "eval_count": 87,
-    "total_duration": 19468547500,
-    "load_duration": 8972100,
-    "prompt_eval_duration": 9939929000,
-    "eval_duration": 9490380000
+    "prompt_eval_count": 4867,
+    "eval_count": 47,
+    "total_duration": 14189606300,
+    "load_duration": 11983900,
+    "prompt_eval_duration": 8611311000,
+    "eval_duration": 5531147000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 19.47
+   "seconds": 14.194
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "464b7d58a34a5acac87da8660ff142e56fa98241522a5e1c16bc1a25870f572b",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "8d833af6357b550f2fed22645d7324638433e4934a9acbe89786c4f15468fa0e",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5035,
+    "eval_count": 97,
+    "total_duration": 15466536800,
+    "load_duration": 15174000,
+    "prompt_eval_duration": 3789733000,
+    "eval_duration": 11615479000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_get_lines",
+     "arguments": {
+      "page": 1,
+      "first": 23,
+      "last": 23,
+      "document_id": "cff7946e-2cfe-5d50-a97a-7e5240382d3b"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 15.468
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7555af5243521eb80fe04c0f6a7debe1a54af0ba684f42f29eb252595523ac3b",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "1edfe2ec9258bcddd0d69005a9debdb650f7d7d5affe5e5888fb5b59d39f135b",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "Fatima Shaikh's TSH result in d09_lab_report.pdf was 8.9 µIU/mL, as printed on line 23 of page 1 (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:23).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5361,
+    "eval_count": 78,
+    "total_duration": 16365973200,
+    "load_duration": 12554900,
+    "prompt_eval_duration": 6764676000,
+    "eval_duration": 9547960000
+   },
+   "tool_calls": [],
+   "seed": 1,
+   "seconds": 16.368
   }
  ]
 }

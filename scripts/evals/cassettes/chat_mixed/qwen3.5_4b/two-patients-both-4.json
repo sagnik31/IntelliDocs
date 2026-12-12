@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "b7109e02d020ad0ff7079d5576ca4fe25e1cb682971a153ad4d69b9447c911f8",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
+   "request": "25ceac66845e9609299aae9966aa1dd30830b0a52274cf9c923260695c48d7d8",
+   "prompt": "d9479a95edada79ed5060d931a7d793e13a7132a4548edc180c4751aed3766f3",
    "input": "3a29c34bf56570562632339c24aa1607cbd8c0bc4a22b90bc7152f4bb16bfe91",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
+   "options": "4e4bf233d98fde02a621138b24c610aaf18739261c1a1a03cdc1d48a660b7f69",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1815,
+    "prompt_eval_count": 1856,
     "eval_count": 27,
-    "total_duration": 19250554200,
-    "load_duration": 7516100,
-    "prompt_eval_duration": 16714671999,
-    "eval_duration": 2450531000
+    "total_duration": 20269279600,
+    "load_duration": 115407100,
+    "prompt_eval_duration": 17407952000,
+    "eval_duration": 2733863000
    },
    "tool_calls": [
     {
@@ -27,89 +27,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 19.407
+   "seconds": 20.409
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "67de09bd50b87007af8a7691b8a78083a7dbeea2ded983fe44324d3eb3a6ff7f",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "5cebbc96204556ddb2ab9352698d70193cc0ba42d266e1e57f5aadd18af5b7ba",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "Meera Iyer's Total Cholesterol in d01_lab_report.pdf was 182 mg/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:23).\n\nArjun Menon's Total Cholesterol in d25_lab_report.pdf was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21).",
+   "request": "7d1987690006ef88668656c62026af276b1f88890332422aa19bd26e457a84ae",
+   "prompt": "d9479a95edada79ed5060d931a7d793e13a7132a4548edc180c4751aed3766f3",
+   "input": "4ab56af87b273d97e1f252162e3559335d7e9d515aae92880b57a4dbf47cc7b9",
+   "options": "4e4bf233d98fde02a621138b24c610aaf18739261c1a1a03cdc1d48a660b7f69",
+   "reply": "Meera Iyer's Total Cholesterol in d01_lab_report.pdf was 182 mg/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:23).\n\nArjun Menon's Total Cholesterol in d25_lab_report.pdf was 168 mg/dL (document:ca2fb2ce-69a8-5576-9e0e-dcfe0a9211d1#p1:43).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2820,
-    "eval_count": 133,
-    "total_duration": 29968415600,
-    "load_duration": 13334000,
-    "prompt_eval_duration": 16987238000,
-    "eval_duration": 12951729000
+    "prompt_eval_count": 2897,
+    "eval_count": 134,
+    "total_duration": 34048783400,
+    "load_duration": 20510300,
+    "prompt_eval_duration": 18718494000,
+    "eval_duration": 15296854000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 29.972
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d4188a251fe7d1dce33322c5a489522a6dfcacb394456b96da316a46c6938c67",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "34d33ad47ce02c41c7c69ba07d0440ce8bd8c5f388321cf1571f0f96a0fdfb80",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3068,
-    "eval_count": 191,
-    "total_duration": 23320039100,
-    "load_duration": 13649800,
-    "prompt_eval_duration": 4440218000,
-    "eval_duration": 18852830000
-   },
-   "tool_calls": [
-    {
-     "name": "get_lines",
-     "arguments": {
-      "page": 2,
-      "first": 23,
-      "last": 23,
-      "document_id": "20b7aa1b-0042-56c7-8f95-3f59b9e274e2"
-     }
-    },
-    {
-     "name": "get_lines",
-     "arguments": {
-      "page": 1,
-      "first": 21,
-      "last": 21,
-      "document_id": "1b4701ae-f9b3-554b-804e-f597ade7b6ff"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 23.322
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9aac4e4ee488480452d27f79d06b9682dd690d4e35475fd1852c93ec2d3f6f53",
-   "prompt": "83984d0acf3b2611d6f9188a12e4629c818d2b831777aa8d2ff8b1e57399ca09",
-   "input": "bfb00525019f359fd95601b9f63d6e356f9eec569757100bbfc2040e122f718d",
-   "options": "27634ac9f62537773a3d2cb0f506520e548f6d5377f7d571b80a944ac69d8568",
-   "reply": "Meera Iyer's Total Cholesterol in d01_lab_report.pdf was 182 mg/dL (document:20b7aa1b-0042-56c7-8f95-3f59b9e274e2#p2:23).\n\nArjun Menon's Total Cholesterol in d25_lab_report.pdf was 236 mg/dL (document:1b4701ae-f9b3-554b-804e-f597ade7b6ff#p1:21).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3750,
-    "eval_count": 133,
-    "total_duration": 25556921600,
-    "load_duration": 8033500,
-    "prompt_eval_duration": 12177543000,
-    "eval_duration": 13356252000
-   },
-   "tool_calls": [],
-   "seed": 0,
-   "seconds": 25.559
+   "seconds": 34.046
   }
  ]
 }

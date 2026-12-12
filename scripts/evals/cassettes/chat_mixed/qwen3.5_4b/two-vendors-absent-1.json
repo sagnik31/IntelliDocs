@@ -4,110 +4,149 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "62f86c9a4c912e5a8740f644ec22c0ea92254f57e322e2ea0b2f017d1f51ea40",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "request": "73c642582fc686cc413eb83333a861512148e67a68ae6cdce2d728baf60f9673",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "37c11dd7568d85f2b9340dbad16cbc725c7d183fd36bed3f0cacbd6d8da1827c",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2180,
-    "eval_count": 43,
-    "total_duration": 20744046500,
-    "load_duration": 14246300,
-    "prompt_eval_duration": 16692447000,
-    "eval_duration": 4024025000
-   },
-   "tool_calls": [
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "cgst",
-      "vendor": "Lotus Print House"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 20.878
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d9558c5dc38f19952f261c6d8ae23cc3e829fa80c6cb3a23ebd2e018c019ea93",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
-   "input": "46c124eeac9535ef414eeb747003c9df8121c8c454c532e3ee1bdb515390ca71",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2262,
-    "eval_count": 43,
-    "total_duration": 5656162400,
-    "load_duration": 12387900,
-    "prompt_eval_duration": 1610173000,
-    "eval_duration": 4017133000
-   },
-   "tool_calls": [
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "cgst",
-      "vendor": "Lotus Print House"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 5.659
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1fc13706a3f465d8771225be80ab00cc2056a9da033dd7c2aadf8af30abb1b9a",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
-   "input": "a7305b1f5e8c73389260f638567b6c0d75709c9a36e94447c7563adb838e9bb3",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 2359,
-    "eval_count": 43,
-    "total_duration": 6118932900,
-    "load_duration": 15416500,
-    "prompt_eval_duration": 2015077000,
-    "eval_duration": 4064886000
-   },
-   "tool_calls": [
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "cgst",
-      "vendor": "Lotus Print House"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 6.121
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2841b19e17d2f840ba8b3b1b3bf3d8d097e40e68bedfeede8fda9d98f87fae28",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
-   "input": "74d0c3e3896297bb743a0df82d81f26f9e16c18f7bec45dc32eaa5db714b77d5",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "The records hold no answer.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2456,
+    "prompt_eval_count": 2337,
     "eval_count": 7,
-    "total_duration": 2609667400,
-    "load_duration": 11914800,
-    "prompt_eval_duration": 2010604000,
-    "eval_duration": 575220000
+    "total_duration": 18569118000,
+    "load_duration": 9968800,
+    "prompt_eval_duration": 17846670000,
+    "eval_duration": 694866000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 2.612
+   "seconds": 18.748
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e04458e3022b31b9d4ba52767f9ff9473e25787ea4ba5e12cb1589472a108e73",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
+   "input": "0e24fbe6dfe66c0b2063bf827e2e9decf73e0a1101838776f82b0b1f0226fc23",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2472,
+    "eval_count": 15,
+    "total_duration": 4448763700,
+    "load_duration": 12600900,
+    "prompt_eval_duration": 2899758000,
+    "eval_duration": 1518058000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
+   "seed": 1,
+   "seconds": 4.452
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9dc864f69f83ca27254908aa5fb8298d80b60eb9df816e184116a42dab9227d3",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
+   "input": "459f46c82a321ac11a36f86d08609bb46090156fceabdfa701925701818aaaef",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4127,
+    "eval_count": 42,
+    "total_duration": 35092498500,
+    "load_duration": 9267800,
+    "prompt_eval_duration": 30304134000,
+    "eval_duration": 4761475000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Lotus Print House"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 35.097
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2c56f1e56b38de3982f399bbda5759690e5070ce6b4bab984660c0b9f3a93eaa",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
+   "input": "525803d5b05860e6e0d099115455f0dc6625fbb8c00fecdea7224c41495aa709",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4928,
+    "eval_count": 171,
+    "total_duration": 36654942400,
+    "load_duration": 12491800,
+    "prompt_eval_duration": 15785674000,
+    "eval_duration": 20833439000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cgst",
+      "vendor": "Lotus Print House"
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "sgst",
+      "vendor": "Lotus Print House"
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "igst",
+      "vendor": "Lotus Print House"
+     }
+    },
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "cess",
+      "vendor": "Lotus Print House"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 36.657
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "209303c2f1d30dc15b083875ed3f5c61df7ea904987223fd56fdf82aebab9fcb",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
+   "input": "64524daf69872ff9a2aa25bb8c20a9e1be692bff59915c1687b721ada22f3ac8",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5933,
+    "eval_count": 7,
+    "total_duration": 21056473300,
+    "load_duration": 17875100,
+    "prompt_eval_duration": 20230022000,
+    "eval_duration": 766055000
+   },
+   "tool_calls": [],
+   "seed": 1,
+   "seconds": 21.059
   }
  ]
 }

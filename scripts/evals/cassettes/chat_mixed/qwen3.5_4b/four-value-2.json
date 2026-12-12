@@ -4,19 +4,48 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5a87483784f9dbd7d24e1d4f7fc45881252e9a75da207a9e240a4341aff144c4",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "request": "3bb6565820eb2666aa4e1db8ebeb9a804d1612c82ff4926e5fd0930239fff547",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
    "input": "8376cbcddf1396d6b7c41bf7786869ccb70a9e98d7df406878fee165a843adbe",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3444,
+    "prompt_eval_count": 3599,
+    "eval_count": 47,
+    "total_duration": 24174620300,
+    "load_duration": 9570700,
+    "prompt_eval_duration": 18787384000,
+    "eval_duration": 5360209000
+   },
+   "tool_calls": [
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "line-1",
+      "document_id": "i03_tax_invoice.pdf"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 24.31
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1046a4d718fc47ec604687774f5edf895df3c6ae86023c4269ce4c6cb150a939",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "8135894936968a20ab7e4c1cb808d83ec4e0261bd5496d81143f9f3664cbb44b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3737,
     "eval_count": 15,
-    "total_duration": 19715390700,
-    "load_duration": 20343000,
-    "prompt_eval_duration": 18052242000,
-    "eval_duration": 1447045000
+    "total_duration": 4819434200,
+    "load_duration": 9064000,
+    "prompt_eval_duration": 3185989000,
+    "eval_duration": 1595588000
    },
    "tool_calls": [
     {
@@ -25,137 +54,78 @@
     }
    ],
    "seed": 0,
-   "seconds": 19.871
+   "seconds": 4.822
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "cd2e546601285a0a5ef8e463e5b5658a4f322a2a273fd3ea04b666f08ac7e1dc",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "2a6797a621dd9fbea6f9417fd768465a825318b813c0208a8a52a54ed14f6f2e",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "544f0b0d562469c3a416cd42aa94319ee1fb8c08f77b1b5da61c336e48e1729c",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "23186ac4cfc975caf1651827585304ff4f1eaf99f873d6ba2e902c098f1ad8a9",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "The total of Nimbus Cloud Services LLP's invoice i03_tax_invoice.pdf was Rs. 4,012.00.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4790,
+    "prompt_eval_count": 5083,
     "eval_count": 29,
-    "total_duration": 27810554500,
-    "load_duration": 17003800,
-    "prompt_eval_duration": 24687867000,
-    "eval_duration": 3069636000
+    "total_duration": 29567735500,
+    "load_duration": 8360800,
+    "prompt_eval_duration": 26120778000,
+    "eval_duration": 3400298000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 27.814
+   "seconds": 29.57
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d7932e40dc2ab1ca2f472d91983fef279654a8e2d0043306669e594d22474038",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "5c558d8aecbfdffb202a44d2677579456eed3c09262ad4e7b9dfa73d53e5e339",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "d744dfc12b51d291f48255be3aaf00b10751b87f39a01d063375844e12162606",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "1c3c5eb29f9b62d6b038c9d155679c48ff66f4de9e646bd5acc9d561b3d42aad",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4926,
+    "prompt_eval_count": 5233,
     "eval_count": 72,
-    "total_duration": 10996653200,
-    "load_duration": 19052100,
-    "prompt_eval_duration": 3152519000,
-    "eval_duration": 7794509000
+    "total_duration": 12305527100,
+    "load_duration": 11194800,
+    "prompt_eval_duration": 3565993000,
+    "eval_duration": 8685961000
    },
    "tool_calls": [
     {
      "name": "finance_get_item",
      "arguments": {
-      "item_id": "inv-1",
+      "item_id": "line-1",
       "document_id": "c24838f4-a5ed-50be-87e7-448aa17ed2a5"
      }
     }
    ],
-   "seed": 0,
-   "seconds": 11.001
+   "seed": 1,
+   "seconds": 12.308
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a00e87fb3aadc34d5add9635a8f554f5b257b01b750852ea6b108ba381cc9428",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "a19a583191e3359805662d6fced7ba86dff21e54e8c699cc5736d3b85a65745c",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
+   "request": "c97961d730a8eaf08a238d48df819bf058a9ac7e60e95a7509c63e6f2cbfac70",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "26361224b31d5a4cb379748477be8764b593f7a60138fd17ef405b30bd2afa29",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "The total of Nimbus Cloud Services LLP's invoice i03_tax_invoice.pdf was Rs. 4,012.00, as printed on line 25 of page 1 of the document c24838f4-a5ed-50be-87e7-448aa17ed2a5.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5033,
-    "eval_count": 58,
-    "total_duration": 9040981200,
-    "load_duration": 9982000,
-    "prompt_eval_duration": 2648905000,
-    "eval_duration": 6347442000
-   },
-   "tool_calls": [
-    {
-     "name": "finance_list_items",
-     "arguments": {
-      "document_id": "c24838f4-a5ed-50be-87e7-448aa17ed2a5"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 9.044
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "9c0512f4525ca6f47cd6a0636e9fb13047358384eccb5a7b7f58d3e308bef816",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "1450400de0e3d6711d62054fa1b1d75e525964a7d786962953871c029d87a19a",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 5426,
-    "eval_count": 95,
-    "total_duration": 19554652000,
-    "load_duration": 14786000,
-    "prompt_eval_duration": 8296224000,
-    "eval_duration": 11200733000
-   },
-   "tool_calls": [
-    {
-     "name": "finance_get_lines",
-     "arguments": {
-      "page": 1,
-      "first": 1,
-      "last": 40,
-      "document_id": "c24838f4-a5ed-50be-87e7-448aa17ed2a5"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 19.557
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "ce5fc2746897d680954d109072bffcfdcf2f1778949a1dbf9da5433b481858eb",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "a3502cf0df275a9e229c028cd20711dc0908f5357b551963433180121c4b193e",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "The total of Nimbus Cloud Services LLP's invoice i03_tax_invoice.pdf was Rs. 4,012.00, as printed on line 25 of the invoice transcription.",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 6399,
-    "eval_count": 41,
-    "total_duration": 28722541300,
-    "load_duration": 14635500,
-    "prompt_eval_duration": 23019455000,
-    "eval_duration": 5593910000
+    "prompt_eval_count": 5760,
+    "eval_count": 75,
+    "total_duration": 20324861000,
+    "load_duration": 9357100,
+    "prompt_eval_duration": 10987401000,
+    "eval_duration": 9289359000
    },
    "tool_calls": [],
-   "seed": 0,
-   "seconds": 28.726
+   "seed": 1,
+   "seconds": 20.327
   }
  ]
 }

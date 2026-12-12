@@ -4,137 +4,23 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dc8277ad386315616e3476ce4b81d2781eb2498da6ce2d2f3fc3d04fb88a9b52",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "request": "9c86c657afabfddc89fbe3d70c4756374785e2b4570410aa0e9e85ed31eb1235",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "26758281947646db38549c795272b0e5fa93efdb3e94eef9807ed285772c7f15",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "I only report what the records say, and can't advise on diagnosis or treatment.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3434,
-    "eval_count": 15,
-    "total_duration": 18983134600,
-    "load_duration": 18608900,
-    "prompt_eval_duration": 17552292000,
-    "eval_duration": 1392343000
-   },
-   "tool_calls": [
-    {
-     "name": "list_invoices",
-     "arguments": {}
-    }
-   ],
-   "seed": 0,
-   "seconds": 19.146
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "6de93d6f796791dabc51e92bd7da412b2994947e74adbd784491328611909fcd",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "fb71b619ee95f16bd1f1dd6629a8ff07cc53efbe97a2f809296bb752fad663de",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 4508,
-    "eval_count": 74,
-    "total_duration": 27633152800,
-    "load_duration": 8437300,
-    "prompt_eval_duration": 19972712000,
-    "eval_duration": 7635152000
-   },
-   "tool_calls": [
-    {
-     "name": "finance_get_item",
-     "arguments": {
-      "item_id": "tax-1",
-      "document_id": "1844b008-c03e-5a25-b077-7b36f00ce6e8"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 27.635
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "2593d9f6cb37111fcb93043b79419984534a64f638cb9d4f4348ba49b7cb4906",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "bbb498294e52e9a1edd1a1e187a924e26264126e41f97531129d3430c62a9ad1",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 4617,
-    "eval_count": 60,
-    "total_duration": 8793098300,
-    "load_duration": 16432400,
-    "prompt_eval_duration": 2508498000,
-    "eval_duration": 6237677000
-   },
-   "tool_calls": [
-    {
-     "name": "finance_list_items",
-     "arguments": {
-      "document_id": "1844b008-c03e-5a25-b077-7b36f00ce6e8"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 8.795
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "c84c48b039d910f7ef784513021e4f51032fe094885457c5566c13ce700fb19c",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "48fe6b970d34e969f38384ec103fd5426bd482ef732660b3e163335d8697fd27",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 5316,
-    "eval_count": 97,
-    "total_duration": 24042814100,
-    "load_duration": 9240400,
-    "prompt_eval_duration": 13513815000,
-    "eval_duration": 10492128000
-   },
-   "tool_calls": [
-    {
-     "name": "finance_get_lines",
-     "arguments": {
-      "page": 1,
-      "first": 1,
-      "last": 40,
-      "document_id": "1844b008-c03e-5a25-b077-7b36f00ce6e8"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 24.046
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d86a55a53f1438944ad65a03852e35fb8ae993a30c21c3206722b44f23ca067d",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "387da8d2a0c21bde2fdda014b33728cd3d452680579cd8d64aac6610023abbb4",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "The records hold no answer.",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 6436,
-    "eval_count": 7,
-    "total_duration": 22864346700,
-    "load_duration": 15104100,
-    "prompt_eval_duration": 22101992000,
-    "eval_duration": 711822000
+    "prompt_eval_count": 3589,
+    "eval_count": 18,
+    "total_duration": 20523486500,
+    "load_duration": 12097200,
+    "prompt_eval_duration": 18528236000,
+    "eval_duration": 1961020000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 22.867
+   "seconds": 20.655
   }
  ]
 }

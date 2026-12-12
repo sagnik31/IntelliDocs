@@ -4,79 +4,125 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dd51c2d8ffd8cc51cb2a20975e670748992eb56f259889aee67bde1a7fdf2bba",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "request": "d6073f5c83e656472e7964d6e67e39c519da053b51d95352e00b1a4a7199db4f",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
    "input": "aa925d00d18d1d35e3ad5344df1259f04f68e4368e37efeed6e304d1c85e45a2",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3464,
-    "eval_count": 71,
-    "total_duration": 26290740700,
-    "load_duration": 9107500,
-    "prompt_eval_duration": 18732366000,
-    "eval_duration": 7527652000
+    "prompt_eval_count": 3619,
+    "eval_count": 93,
+    "total_duration": 29348293100,
+    "load_duration": 17657600,
+    "prompt_eval_duration": 18883088000,
+    "eval_duration": 10425007000
    },
    "tool_calls": [
     {
-     "name": "find_values",
+     "name": "medical_search_transcription",
      "arguments": {
-      "test": "PCV"
+      "text": "PCV",
+      "document_id": "d23_lab_report.pdf"
      }
     },
     {
-     "name": "find_invoice_values",
+     "name": "finance_get_item",
      "arguments": {
-      "amount": "total",
-      "vendor": "Mysore Electricals & Hardware"
+      "item_id": "line-1",
+      "document_id": "i10_tax_invoice.pdf"
      }
     }
    ],
    "seed": 0,
-   "seconds": 26.48
+   "seconds": 29.544
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "592ce01a32f951cf58644e958434be03bdb53f3d42e7ae86bc0d02d1e6b8ed1c",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "16e886a5c5397372859d2b51c1777eccf33998d86b0d6c18cabf07019e12e129",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Nandini Bose's PCV in d23_lab_report.pdf was 36.8% (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p1:16).\n\nThe total of Mysore Electricals & Hardware's invoice i10_tax_invoice.pdf was Rs. 12,702.40 (document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:26).",
+   "request": "d8c2064b5ca26cc6f69675283ec62c5ff6a6622bdc8c1a23a877c0f3ed310528",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "fbb52b3d305273848cc2a5d03d85e977bcd1bd2256c8e19346a96c950d1d6e02",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4362,
-    "eval_count": 134,
-    "total_duration": 31746710500,
-    "load_duration": 16623900,
-    "prompt_eval_duration": 17038448000,
-    "eval_duration": 14663152000
+    "prompt_eval_count": 3886,
+    "eval_count": 29,
+    "total_duration": 8771479800,
+    "load_duration": 10418100,
+    "prompt_eval_duration": 5481701000,
+    "eval_duration": 3255944000
    },
-   "tool_calls": [],
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {}
+    },
+    {
+     "name": "list_invoices",
+     "arguments": {}
+    }
+   ],
    "seed": 0,
-   "seconds": 31.749
+   "seconds": 8.774
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "a21eab8d2deb2cd12cd9714173f7d92bccc68c3b2b483008791bc4394614ed6b",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "d18864523114932947e8c8d1813bfdf908e09ff3ddfedba2a84c79ec67cd037f",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Nandini Bose's PCV in d23_lab_report.pdf was 36.8% (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p1:16).\n\nThe total of Mysore Electricals & Hardware's invoice i10_tax_invoice.pdf was Rs. 12,702.40 (document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:26).",
+   "request": "dc15f764deea8833cd5015e42f8bc632ad00c0826957709d3bc16b44cc7a9a09",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "1b9962a0a7ab75799bd371110de554910ee4618af28ba35fd8477047b8951c3c",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4619,
-    "eval_count": 134,
-    "total_duration": 21416567600,
-    "load_duration": 17421500,
-    "prompt_eval_duration": 5749632000,
-    "eval_duration": 15593484000
+    "prompt_eval_count": 6283,
+    "eval_count": 140,
+    "total_duration": 64495528600,
+    "load_duration": 10593900,
+    "prompt_eval_duration": 46244692000,
+    "eval_duration": 18203265000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_search_transcription",
+     "arguments": {
+      "text": "PCV",
+      "document_id": "bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a"
+     }
+    },
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "line-1",
+      "document_id": "092bd6a9-f857-5eb4-a056-bf3be6c08064"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 64.498
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "331ca962ff1cd85563064e92b6bef6f81fd3c292eda906ebe6bf524c7ae1a6e4",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "844f11a0b0c9aff81e1de83cde026a45d1f14245ad1015897ed39a88c2abb0e7",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "Nandini Bose's PCV in d23_lab_report.pdf was 36.8% (document:bd0ccc05-5ce7-594a-b1f2-0a4ed3fb015a#p1:16). The total of Mysore Electricals & Hardware's invoice i10_tax_invoice.pdf was Rs. 6,065.20 (document:092bd6a9-f857-5eb4-a056-bf3be6c08064#p1:24).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7052,
+    "eval_count": 130,
+    "total_duration": 33914048900,
+    "load_duration": 15381800,
+    "prompt_eval_duration": 16280494000,
+    "eval_duration": 17565095000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 21.419
+   "seconds": 33.917
   }
  ]
 }

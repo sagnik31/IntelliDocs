@@ -4,19 +4,69 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "164b014fd71047499e0988b89d79d1f8cc3fa666ac0bbebcaa4e1101e13fae39",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "request": "f02a2ccb431aad5560e958a231358b3884640cfbdf07724dcffa9beb5552f982",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "902dd66303e9758d77c44b7b2ec2f0faff453f131e6ef933b8386bd8813147a1",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2184,
+    "prompt_eval_count": 2341,
+    "eval_count": 42,
+    "total_duration": 43761757700,
+    "load_duration": 12369900,
+    "prompt_eval_duration": 39273088000,
+    "eval_duration": 4425347000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "vendor": "Lotus Print House"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 43.915
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "30cbb957b16a9a218f777bc9ec2062ca3e36ba8113923b6e4c076aa3b130ecd4",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
+   "input": "6385b298ce81d879b4c1872fc9f7aed0e8da87e35b6c4e3a414f2d8a484d402e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "reply": "The total of Lotus Print House's invoice i04_tax_invoice.pdf was Rs. 45,979.00 (document:75ac0f82-f511-5d28-9106-b18483609e78#p2:16).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3142,
+    "eval_count": 71,
+    "total_duration": 22321007500,
+    "load_duration": 10750100,
+    "prompt_eval_duration": 14515738000,
+    "eval_duration": 7775114000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 22.322
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2228f6104e3c9010b932db3c18fe144b9fa6cafab50d7222407f54d475e3028a",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
+   "input": "008ed3e4dd782e1cf0c82f92f07debdbc2fee637c60637fb3a01bc6c05a21cf7",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3337,
     "eval_count": 15,
-    "total_duration": 36865444100,
-    "load_duration": 12275700,
-    "prompt_eval_duration": 35465221000,
-    "eval_duration": 1336291000
+    "total_duration": 5747499700,
+    "load_duration": 10925000,
+    "prompt_eval_duration": 4135024999,
+    "eval_duration": 1581440000
    },
    "tool_calls": [
     {
@@ -24,29 +74,29 @@
      "arguments": {}
     }
    ],
-   "seed": 0,
-   "seconds": 37.008
+   "seed": 1,
+   "seconds": 5.75
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "e912a58a6b61531b839d2a3658c54e12a49e1f67fc7d26b12257fd4d2b5d19cd",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
-   "input": "b6f29ab59456b095b02065d810356337a015cc6189f3ae7df280a9f6c9894376",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "request": "42d1ba4b73afb0b1033c1e9975c27eebebaffad020bb2f8d9749d2bee65549d3",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
+   "input": "17dc845facaccea066827924cb96732d4db777e13df3f04aaa2ddd33e7198255",
+   "options": "2df20dd0a7c5799d194185eb4ccb52e9bde125132bd2024fe968808a49caa8b2",
    "reply": "The total of Lotus Print House's invoice i04_tax_invoice.pdf was Rs. 45,979.00 (document:75ac0f82-f511-5d28-9106-b18483609e78#p2:16).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3839,
+    "prompt_eval_count": 4992,
     "eval_count": 71,
-    "total_duration": 36054823900,
-    "load_duration": 7218600,
-    "prompt_eval_duration": 28866149000,
-    "eval_duration": 7163658000
+    "total_duration": 39878165600,
+    "load_duration": 9018500,
+    "prompt_eval_duration": 31464594000,
+    "eval_duration": 8385504000
    },
    "tool_calls": [],
-   "seed": 0,
-   "seconds": 36.056
+   "seed": 1,
+   "seconds": 39.881
   }
  ]
 }

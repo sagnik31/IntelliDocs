@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "b29c6fccc8a5db7416c9c53a9ef60d3d979f35a4104ce3a54c891ccc17312de6",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "request": "e7991982e72d1808b87f43796b96c16ed1c6fe9c0ae758d5fa20c2b3a816c7f5",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "49643eeac5507bc0eb8b9bfe444a2ed276981cf3bc3539adf67ec51999b7bceb",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2181,
+    "prompt_eval_count": 2338,
     "eval_count": 42,
-    "total_duration": 20686992100,
-    "load_duration": 11584000,
-    "prompt_eval_duration": 16743251000,
-    "eval_duration": 3916309000
+    "total_duration": 22385921600,
+    "load_duration": 11057800,
+    "prompt_eval_duration": 17841088000,
+    "eval_duration": 4448745000
    },
    "tool_calls": [
     {
@@ -28,28 +28,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 20.817
+   "seconds": 22.536
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "20e888c71083d88f599011822cbcaff5f3eb4ea1742c57718cbaa9b65e1f065a",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "request": "cc92579403ca8ad40522d8349b7d02c35ba13e89c2877373ecda8ed533021c2d",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "8373208fac32be5cc5a8e1190311d57887b0dd07c3867a3b67808f9d481639a3",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "The totals of Lotus Print House's invoices add up to 59,643.00 (document:75ac0f82-f511-5d28-9106-b18483609e78#p2:16, document:542363d1-6e9f-5bfa-838e-31c37185da21#p1:25, document:a5846648-bfaa-5abf-9315-79803df746ab#p1:25).",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "reply": "The totals of Lotus Print House's invoices add up to 59643.00 (document:75ac0f82-f511-5d28-9106-b18483609e78#p2:16 document:542363d1-6e9f-5bfa-838e-31c37185da21#p1:25 document:a5846648-bfaa-5abf-9315-79803df746ab#p1:25).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2982,
-    "eval_count": 147,
-    "total_duration": 28246151900,
-    "load_duration": 17090600,
-    "prompt_eval_duration": 13804684000,
-    "eval_duration": 14408378000
+    "prompt_eval_count": 3139,
+    "eval_count": 144,
+    "total_duration": 30919621800,
+    "load_duration": 16679700,
+    "prompt_eval_duration": 14652192000,
+    "eval_duration": 16228178000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 28.248
+   "seconds": 30.921
   }
  ]
 }

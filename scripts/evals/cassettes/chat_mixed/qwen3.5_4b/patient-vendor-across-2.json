@@ -4,109 +4,55 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "33192e24065cab69aa889947b63d8de84fa149e105a322e31afcc041aa089fe0",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "request": "7b61d6debb4d49fb845d5ed239288d0cc09c86f5fd7eac3c7e4e4f2536719857",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "ca02d35524e4431285750eb0afa7416403719f15f7afca977df9136b93b153ce",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3457,
-    "eval_count": 73,
-    "total_duration": 24873655200,
-    "load_duration": 13900300,
-    "prompt_eval_duration": 17634671000,
-    "eval_duration": 7208863000
-   },
-   "tool_calls": [
-    {
-     "name": "find_values",
-     "arguments": {
-      "test": "TSH"
-     }
-    },
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "total",
-      "vendor": "Kaveri Office Supplies Pvt. Ltd."
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 25.051
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d139d5907dd7eb922e86c7e5d33099ff435f62d847c4b800f024369bdc844e0d",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "b16278d5dd59feb18e2ec5134e49cf9210cbab47ecec0e28ed9948ef96f9c706",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Fatima Shaikh's TSH in d11_lab_report.pdf was 8.9 µIU/mL (document:cff7946e-2cfe-5d50-a97a-7e5240382d3b#p1:23).\n\nThe total of Kaveri Office Supplies Pvt. Ltd.'s invoice i14_tax_invoice.pdf was Rs. 3,624.15 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:25).",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 4892,
-    "eval_count": 140,
-    "total_duration": 41302993900,
-    "load_duration": 8176700,
-    "prompt_eval_duration": 26462983000,
-    "eval_duration": 14805575000
-   },
-   "tool_calls": [],
-   "seed": 0,
-   "seconds": 41.306
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "dfa5c806c68214aceec40af279fc4b3f4a5e071fdf90bf2dddb9cb41e186aeae",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "4d3bf7174e064ae27e3e341db61ec1a5acdf2aaf234a75710cb1e59069fa0b8a",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 5155,
-    "eval_count": 64,
-    "total_duration": 12455766000,
-    "load_duration": 8392500,
-    "prompt_eval_duration": 5525503000,
-    "eval_duration": 6891844000
+    "prompt_eval_count": 3612,
+    "eval_count": 93,
+    "total_duration": 29241610200,
+    "load_duration": 9391800,
+    "prompt_eval_duration": 18707136000,
+    "eval_duration": 10500354000
    },
    "tool_calls": [
     {
      "name": "medical_search_transcription",
      "arguments": {
-      "text": "d11_lab_report"
+      "text": "TSH",
+      "document_id": "d11_lab_report.pdf"
      }
     },
     {
-     "name": "finance_search_transcription",
+     "name": "finance_get_item",
      "arguments": {
-      "text": "i14_tax_invoice"
+      "item_id": "line-1",
+      "document_id": "i14_tax_invoice.pdf"
      }
     }
    ],
    "seed": 0,
-   "seconds": 12.457
+   "seconds": 29.386
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "095851865a20ac40ce4e7895b3efecb56b3f21f960bf5ca5557fcd32744ce520",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "a9af725c2ddad40a4070ac11bf47bd5da11371779e3a461be71ba8ad68cae544",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "bf8db99266900169f4640815fd420e2a68635f9e9e7f61f95705877c86bde07c",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "f700e030b7f2be3cd314d2783cfdfbf6ad8f58b8677890ad3dab57076aa4a38b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 5284,
+    "prompt_eval_count": 3879,
     "eval_count": 29,
-    "total_duration": 6249700200,
-    "load_duration": 12770800,
-    "prompt_eval_duration": 3067772000,
-    "eval_duration": 3139037000
+    "total_duration": 8716681800,
+    "load_duration": 10994300,
+    "prompt_eval_duration": 5463903000,
+    "eval_duration": 3217348000
    },
    "tool_calls": [
     {
@@ -119,28 +65,64 @@
     }
    ],
    "seed": 0,
-   "seconds": 6.252
+   "seconds": 8.718
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "378eac570c80f9853badea19424d0ddce04151ee74d900e3ecb69fa736416c44",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "545b54b42a41a2d62f9cc6011797e6162f4b2a1a8bb124556b31a874e2188333",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Fatima Shaikh's TSH in d11_lab_report.pdf was 3.1 µIU/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21).\n\nThe total of Kaveri Office Supplies Pvt. Ltd.'s invoice i14_tax_invoice.pdf was Rs. 3,624.15 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:25).",
+   "request": "9694d699553aa2d359c0bbb20156fba783ae867ace3b87255198169b28f4c2d1",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "c3776804510337d3aa5c709c287165ea847ca367400b3188bb07ba97530da2e3",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 7076,
-    "eval_count": 139,
-    "total_duration": 52132586300,
-    "load_duration": 8376300,
-    "prompt_eval_duration": 35378667000,
-    "eval_duration": 16707577000
+    "prompt_eval_count": 5671,
+    "eval_count": 144,
+    "total_duration": 52947178800,
+    "load_duration": 14944300,
+    "prompt_eval_duration": 34813470000,
+    "eval_duration": 18071315000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_search_transcription",
+     "arguments": {
+      "text": "TSH",
+      "document_id": "5ec93acc-072e-55cb-9635-4de6c85d9167"
+     }
+    },
+    {
+     "name": "finance_get_item",
+     "arguments": {
+      "item_id": "line-1",
+      "document_id": "06eed1d7-7933-5885-84a0-c10b3a3e40ef"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 52.951
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a918801dcfdc41aa2493b1b66201ace1897baf7f6c29c638d84ad59b1a03fac4",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "ff0bd57b40658a9a42ac78a1108119d30581a2a6265badc5ae449baf02032469",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "Fatima Shaikh's TSH in d11_lab_report.pdf was 3.1 µIU/mL (document:5ec93acc-072e-55cb-9635-4de6c85d9167#p1:21). The total of Kaveri Office Supplies Pvt. Ltd.'s invoice i14_tax_invoice.pdf was Rs. 3,624.15 (document:06eed1d7-7933-5885-84a0-c10b3a3e40ef#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6458,
+    "eval_count": 138,
+    "total_duration": 34745002300,
+    "load_duration": 9026700,
+    "prompt_eval_duration": 16666921999,
+    "eval_duration": 18014325000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 52.135
+   "seconds": 34.748
   }
  ]
 }

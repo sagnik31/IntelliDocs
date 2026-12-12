@@ -4,95 +4,23 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "15e55f0f2703b3656dbf7653a03ed9d9d9178fb6a6bbfb27f0306d0960b4f153",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "request": "1b2cd460ae93fac4c13474a152c6e45e7a1667b69a578147f70ed88c2288231b",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "6478a9d3ac6b8448fbef55e18b8b2c9b74ef7002191d3805193ad3d5e2978430",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
+   "reply": "I only report what the invoices say, and can't give tax, legal or financial advice.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2185,
-    "eval_count": 15,
-    "total_duration": 18356805600,
-    "load_duration": 7568200,
-    "prompt_eval_duration": 16868094000,
-    "eval_duration": 1466414000
-   },
-   "tool_calls": [
-    {
-     "name": "list_invoices",
-     "arguments": {}
-    }
-   ],
-   "seed": 0,
-   "seconds": 18.575
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1c41b48b24cabda4b609a231294b61b743d5ea5711a8bdbd2a579ff49d7014cc",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
-   "input": "3d38e1c6a6e807eabe9ac3964a1d6e3a86ae9466203ab1726c36b241936a9f8c",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 3840,
-    "eval_count": 111,
-    "total_duration": 40447925700,
-    "load_duration": 16866300,
-    "prompt_eval_duration": 29004522000,
-    "eval_duration": 11384638000
-   },
-   "tool_calls": [
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "cgst"
-     }
-    },
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "sgst"
-     }
-    },
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "igst"
-     }
-    },
-    {
-     "name": "find_invoice_values",
-     "arguments": {
-      "amount": "cess"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 40.45
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "c93a2f1418361f2dee72a988384b3bf5c1ca511e2fff1bfffd6e979cbf63896b",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
-   "input": "2ae79f699d71c69e4a559e74cfba848dbed271367d02a79f1586950ba955375e",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
-   "reply": "The records hold no answer.",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 5240,
-    "eval_count": 7,
-    "total_duration": 30122357000,
-    "load_duration": 31791100,
-    "prompt_eval_duration": 28703065000,
-    "eval_duration": 1302711000
+    "prompt_eval_count": 2342,
+    "eval_count": 20,
+    "total_duration": 19852406900,
+    "load_duration": 11589800,
+    "prompt_eval_duration": 17682460000,
+    "eval_duration": 2053036000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 30.128
+   "seconds": 20.031
   }
  ]
 }

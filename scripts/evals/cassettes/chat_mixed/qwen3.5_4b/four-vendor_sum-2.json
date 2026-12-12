@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "73ffb769c26190efdd2990c3545ead08bf178ceaa07af2c2b46ac8651e997717",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "request": "55f356a31b208ea9a31b47ed498e527a58ad919fb76d9d3f28fef09ec67b4370",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
    "input": "bc8516237c7d953ec01b1df43b8da7c187cb73266b2652a6fe4068102ac4f566",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3443,
+    "prompt_eval_count": 3598,
     "eval_count": 45,
-    "total_duration": 23822283500,
-    "load_duration": 19028600,
-    "prompt_eval_duration": 18424235000,
-    "eval_duration": 5190189000
+    "total_duration": 23555462500,
+    "load_duration": 11289200,
+    "prompt_eval_duration": 18510234000,
+    "eval_duration": 5009852000
    },
    "tool_calls": [
     {
@@ -28,28 +28,49 @@
     }
    ],
    "seed": 0,
-   "seconds": 24.014
+   "seconds": 23.671
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "8b707468df3d5e8d6847e08ab9d686fc84fabd20a41c8f0ebebf43fd8788b698",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "request": "1395cf85b4cd3d006821708c1741fb4fa62d919916b34eb627f2e12667ebf5a1",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
    "input": "5e3829d358eceb61c868219610cfdb795534fab2397b29895d504e99891ee76b",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "The totals of Mysore Electricals & Hardware's invoices add up to 18767.60, which is the sum of 12702.40 from document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:26 and 6065.20 from document:092bd6a9-f857-5eb4-a056-bf3be6c08064#p1:24.",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "The totals of Mysore Electricals & Hardware's invoices add up to Rs. 18,767.60.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4023,
-    "eval_count": 129,
-    "total_duration": 25646053500,
-    "load_duration": 18238400,
-    "prompt_eval_duration": 11151439000,
-    "eval_duration": 14436023000
+    "prompt_eval_count": 4178,
+    "eval_count": 28,
+    "total_duration": 14337560200,
+    "load_duration": 17529700,
+    "prompt_eval_duration": 11155345000,
+    "eval_duration": 3144049000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 25.65
+   "seconds": 14.335
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "491735cb120fae1dd9dad9aeaae360ec40f0ff7aa8d58075462d0e43d642bd35",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "4372502debfc15349d1b308b66d0688380ef39c757296432502019195ae33406",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "The totals of Mysore Electricals & Hardware's invoices add up to Rs. 18,767.60, which is the sum of Rs. 12,702.40 from document:8630fe5c-2699-53e8-aec1-7c97559ef6c1#p1:26 and Rs. 6,065.20 from document:092bd6a9-f857-5eb4-a056-bf3be6c08064#p1:24.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4327,
+    "eval_count": 138,
+    "total_duration": 19575682100,
+    "load_duration": 8471000,
+    "prompt_eval_duration": 3435244000,
+    "eval_duration": 16092799000
+   },
+   "tool_calls": [],
+   "seed": 1,
+   "seconds": 19.578
   }
  ]
 }

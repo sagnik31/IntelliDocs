@@ -4,19 +4,48 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "1dd3cb159663a9e5e8965ed26dbea6d2df4512142596009401c47ef537c5669a",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
+   "request": "a5a7e59a5e338888b854ca0cbd19eb44ef7e486f0d1bfb5349f6751b71fcfc68",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
    "input": "8b65920604a383969b06c1724be1f124973a6e02658dc4d6ec630da9aeca9809",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3447,
+    "prompt_eval_count": 3602,
+    "eval_count": 47,
+    "total_duration": 24020973200,
+    "load_duration": 13554500,
+    "prompt_eval_duration": 18586000000,
+    "eval_duration": 5202834000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_search_transcription",
+     "arguments": {
+      "text": "Blood Urea",
+      "document_id": "d06_lab_report.pdf"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 24.175
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "549ba2399939104d5af28e21c9cf8587d4607ce09756c0b5ee53f9cca73366e1",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "c7285e0a1d43515e2dfc7d40478587fdc24c781b56b2803d444544fcb4701038",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3740,
     "eval_count": 14,
-    "total_duration": 19859923300,
-    "load_duration": 11373400,
-    "prompt_eval_duration": 18053638000,
-    "eval_duration": 1363518000
+    "total_duration": 4622822500,
+    "load_duration": 8260800,
+    "prompt_eval_duration": 3111732000,
+    "eval_duration": 1477870000
    },
    "tool_calls": [
     {
@@ -25,86 +54,135 @@
     }
    ],
    "seed": 0,
-   "seconds": 20.019
+   "seconds": 4.625
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "aa3a1d83675ba6219d05d8ae132fab337b22f27b33e3873e3ebbba4e731a9181",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "f007dbfa36f08ddc5b7bf2dede68216bcb8d35c017068d0d9b70558a4da0128d",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "155c85e917eadd1f81239662f29505b8b6cd825d509d73195cb5cc93b4903f55",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "327f6141e40914cd2ef1737796d8786dc52ab4efc92d81c055a5817daf7f8d68",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4506,
-    "eval_count": 75,
-    "total_duration": 27535513600,
-    "load_duration": 19223100,
-    "prompt_eval_duration": 19466052000,
-    "eval_duration": 8013087000
-   },
-   "tool_calls": [
-    {
-     "name": "medical_list_items",
-     "arguments": {
-      "document_id": "c841758b-077e-5e14-9a38-764f71933aa6",
-      "kind": "lab_result"
-     }
-    }
-   ],
-   "seed": 0,
-   "seconds": 27.538
-  },
-  {
-   "model": "qwen3.5:4b",
-   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "079afb506cc1fcd4f2b600fc125f6b0ab308fb3f8e838603d4a42d841b18a097",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "866a895b6fabcc383d305fc817243bfc46e5282715e64d57190067a34f7856e2",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "",
-   "done_reason": "stop",
-   "done": {
-    "prompt_eval_count": 5856,
+    "prompt_eval_count": 4799,
     "eval_count": 76,
-    "total_duration": 35611803100,
-    "load_duration": 9635400,
-    "prompt_eval_duration": 26056342000,
-    "eval_duration": 9507713000
+    "total_duration": 29786145400,
+    "load_duration": 8978500,
+    "prompt_eval_duration": 20832658000,
+    "eval_duration": 8898788000
    },
    "tool_calls": [
     {
-     "name": "medical_get_item",
+     "name": "medical_search_transcription",
      "arguments": {
-      "item_id": "obs-1",
+      "text": "Blood Urea",
       "document_id": "c841758b-077e-5e14-9a38-764f71933aa6"
      }
     }
    ],
    "seed": 0,
-   "seconds": 35.616
+   "seconds": 29.789
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "b4e5713119aaf14881f69059fae0b46bdc0bd558bc6f92720a05bb65ff3bc627",
-   "prompt": "98f3a97eca0be8d73bc6cae86ef226d8c6fbdea53f2a392fca6f01d5ff6d1402",
-   "input": "629ee5dd4dd576698aae259b59bf0074c85e4a56a561b2bd7a5ee8c697f38fba",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "Rohan Kulkarni's Blood Urea result in d06_lab_report.pdf was 46 mg/dL (document:c841758b-077e-5e14-9a38-764f71933aa6#p1:21).",
+   "request": "a5179b37b2b99bbbf34970fd80167db4b9d59140b6632d54bf94515bca626063",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "022a1612d1c26c420b929e186dc9ebbd3961faa0d46f7a14ca1875282d7192bf",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
+   "reply": "Rohan Kulkarni's Blood Urea result in d06_lab_report.pdf was 46 mg/dL, which is marked as high (H) with a reference range of 15 - 40 mg/dL.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 6333,
-    "eval_count": 70,
-    "total_duration": 19033794300,
-    "load_duration": 18124400,
-    "prompt_eval_duration": 10227212000,
-    "eval_duration": 8723447000
+    "prompt_eval_count": 5247,
+    "eval_count": 51,
+    "total_duration": 15366694700,
+    "load_duration": 7842200,
+    "prompt_eval_duration": 9204604000,
+    "eval_duration": 6111139000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 19.038
+   "seconds": 15.369
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f6fc63d8f22a3711a51de83dddd10f6cda5133256fe27b6337fc025c2b12f30a",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "6766aa482bccc7dfbd6648b36878ceb17b2e0076e699d409250d838c5718a2e7",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5419,
+    "eval_count": 76,
+    "total_duration": 13256804300,
+    "load_duration": 12135900,
+    "prompt_eval_duration": 3906704000,
+    "eval_duration": 9303164000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_get_item",
+     "arguments": {
+      "item_id": "lab-1",
+      "document_id": "c841758b-077e-5e14-9a38-764f71933aa6"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 13.259
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f80d256c8cae4b405b6c43fec72a6d2c3f8599c4534594e756b3723d1599454d",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "5db645ae8829706ba7ecf3798b273ad9a341173eca4b7c56129e2bbafa54d64d",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5572,
+    "eval_count": 62,
+    "total_duration": 11345796800,
+    "load_duration": 10225700,
+    "prompt_eval_duration": 3725077000,
+    "eval_duration": 7567178000
+   },
+   "tool_calls": [
+    {
+     "name": "medical_list_items",
+     "arguments": {
+      "document_id": "c841758b-077e-5e14-9a38-764f71933aa6"
+     }
+    }
+   ],
+   "seed": 1,
+   "seconds": 11.348
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f8605fccfe0c0e3905bac865d3b2a71a01d3ba0316afc5162723df2954cc7654",
+   "prompt": "9a7dd332ba42571841c83dc015865f1845992036e62ef0f4d75335b287859919",
+   "input": "a68e89057e9165901f5d70a47e826004770cf978d61963b031e64fd19ceac89d",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "Rohan Kulkarni's Blood Urea result in d06_lab_report.pdf was 46 mg/dL, which is marked as high (H) with a reference range of 15 - 40 mg/dL, as printed on lines 21 and 22 of page 1.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7042,
+    "eval_count": 67,
+    "total_duration": 39691483700,
+    "load_duration": 10564400,
+    "prompt_eval_duration": 30418850000,
+    "eval_duration": 9216951000
+   },
+   "tool_calls": [],
+   "seed": 1,
+   "seconds": 39.694
   }
  ]
 }

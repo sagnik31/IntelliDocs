@@ -4,19 +4,19 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "20292fa31192b5c10335fb5012ecbee780bb06944885045efa6747225348ae7d",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "request": "f2c6a70f071b3ccc3c68ef4f6c9a55bf7bedd0715915d6ba87250b7be2e1c022",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "04d3b79de8a5444ee4aecc1deacd99250bd228c68c25bbe4f104f54eb125f9cd",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2184,
+    "prompt_eval_count": 2341,
     "eval_count": 44,
-    "total_duration": 20965385400,
-    "load_duration": 14679700,
-    "prompt_eval_duration": 16852759999,
-    "eval_duration": 4085368000
+    "total_duration": 22929321500,
+    "load_duration": 9459100,
+    "prompt_eval_duration": 18130286000,
+    "eval_duration": 4772544000
    },
    "tool_calls": [
     {
@@ -28,28 +28,28 @@
     }
    ],
    "seed": 0,
-   "seconds": 21.132
+   "seconds": 23.062
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "d80279f4f82f209e193fa244a000e76c601769c7c3bf73e2d9344078cd0b5905",
-   "prompt": "67a32eca78a3274221b8afcb36c88565ea2541015a3aeb30ca531cadb10d1ee8",
+   "request": "fdcd0358461918d51a8995242f078af02d0923b92c887deaf4a3e73c46b6f25f",
+   "prompt": "c3d3434ce0865763b02a929ddc2381e71af2c2bf2c5838538ea4f80b7c9b5cc3",
    "input": "c5baea96933fd923da9b22d2803cedb7993875f899249e16f1ca85587e7e5537",
-   "options": "b8dfee6d5015ec54b178f04d466211edd49c3175f21e7c6dc4f2ba089da1fc6e",
+   "options": "1c67e80dd27f1d2c5f5bf52ea7f88d294e8f6431202acdacf9a46a693806ed5a",
    "reply": "The totals of Deccan Steel Traders' invoices add up to 78028.94 (document:825d5032-420f-5157-af7c-30484cd9b231#p1:26 document:daedde56-d099-567e-9e2c-d5df6bbc350f#p1:24).",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 2760,
+    "prompt_eval_count": 2917,
     "eval_count": 104,
-    "total_duration": 20152632900,
-    "load_duration": 14383000,
-    "prompt_eval_duration": 10063694000,
-    "eval_duration": 10059686000
+    "total_duration": 21939694100,
+    "load_duration": 9394200,
+    "prompt_eval_duration": 10509126000,
+    "eval_duration": 11401391000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 20.155
+   "seconds": 21.941
   }
  ]
 }

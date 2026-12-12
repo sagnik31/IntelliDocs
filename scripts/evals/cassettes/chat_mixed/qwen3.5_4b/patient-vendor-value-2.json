@@ -4,47 +4,48 @@
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "5f3fcceda4b30976aa6f3ee5bf447f5ce02495f194d9eae1df4e07ff5fd339b5",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
+   "request": "24e9d38ee97f0cd69b228fd4ca3fa5c040e9b43a95800d988feeba083a57b48c",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
    "input": "9ad2c68b3ac488a6f54884c54a2b10b4fb05fff7399aa41242a8639ba9ec208d",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3439,
-    "eval_count": 33,
-    "total_duration": 21206571300,
-    "load_duration": 15934300,
-    "prompt_eval_duration": 17988450000,
-    "eval_duration": 3184130000
+    "prompt_eval_count": 3594,
+    "eval_count": 47,
+    "total_duration": 24038969900,
+    "load_duration": 9238700,
+    "prompt_eval_duration": 18807112000,
+    "eval_duration": 5199138000
    },
    "tool_calls": [
     {
      "name": "finance_get_item",
      "arguments": {
-      "item_id": "i01_tax_invoice.pdf"
+      "item_id": "line-1",
+      "document_id": "i01_tax_invoice.pdf"
      }
     }
    ],
    "seed": 0,
-   "seconds": 21.358
+   "seconds": 24.153
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "cd060be749d6f1ce53e641bf5a1e597a8745b9f41a5ba2f96c73d1017bce9d24",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "506119cb2bbadc2201f6de71c4d1b5967c77bee941216ab49f0e484929cd6263",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "1a3a58c0ca60600763b8fe4d3ae6319530c7b9e053849573a220a8ac5492764f",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "415e73a5d6b0682231f9fba9246c4863fd20cd8a773828fca8a47bd0e3fe7b0d",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 3509,
+    "prompt_eval_count": 3732,
     "eval_count": 15,
-    "total_duration": 3088963900,
-    "load_duration": 15153900,
-    "prompt_eval_duration": 1664855000,
-    "eval_duration": 1390803000
+    "total_duration": 4695211200,
+    "load_duration": 19842400,
+    "prompt_eval_duration": 3068503000,
+    "eval_duration": 1584486000
    },
    "tool_calls": [
     {
@@ -53,77 +54,78 @@
     }
    ],
    "seed": 0,
-   "seconds": 3.091
+   "seconds": 4.699
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "8fa7e4ad85243024aec709a6b850c7fbb87fa9f9392432d65fa86f410cfc7ffc",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "462d5b635cf16e302b36aabfea9ffe9c19bd3bbd4743e1cd110c6acdd644d975",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "0e0674270577f5dead3d9ed9ece6371e7b4a81c964e1e4fa50598917c3f8be54",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "5497f6c7f597b31c29e8eb07cdcc70124a67e3f136724f7cc7e8ae00b754273e",
+   "options": "35b49dc22998e791eb82247083bb08384ab574161f43c2e352f5796007b60030",
    "reply": "The total of Kaveri Office Supplies Pvt. Ltd.'s invoice i01_tax_invoice.pdf was Rs. 10,470.74.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4583,
+    "prompt_eval_count": 4806,
     "eval_count": 35,
-    "total_duration": 23620576100,
-    "load_duration": 11790500,
-    "prompt_eval_duration": 19940443000,
-    "eval_duration": 3640222000
+    "total_duration": 24785391500,
+    "load_duration": 19113300,
+    "prompt_eval_duration": 20715400000,
+    "eval_duration": 4009472000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 23.622
+   "seconds": 24.783
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "57e6bbcefb13c8ead6ed4dec1169624338de1421e239e49812043d21e09ec11a",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "2415b31b07c1e263d712a31db0b5dda117fbd3780db463f74b2c3424ab52eb1a",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
+   "request": "5a76c80e324f79af8bde5b3b6758f14ee4803e8568451d25f77b6ca3d080ad49",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "b18aa3baa139312934c101f5753d983ea0c29401ed9a073bc83589472b9f55e4",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
    "reply": "",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4725,
-    "eval_count": 33,
-    "total_duration": 6634480400,
-    "load_duration": 9497000,
-    "prompt_eval_duration": 3179565000,
-    "eval_duration": 3418071000
+    "prompt_eval_count": 4962,
+    "eval_count": 74,
+    "total_duration": 12387558800,
+    "load_duration": 11027600,
+    "prompt_eval_duration": 3470039000,
+    "eval_duration": 8861139000
    },
    "tool_calls": [
     {
      "name": "finance_get_item",
      "arguments": {
-      "item_id": "i01_tax_invoice.pdf"
+      "item_id": "line-1",
+      "document_id": "1844b008-c03e-5a25-b077-7b36f00ce6e8"
      }
     }
    ],
-   "seed": 0,
-   "seconds": 6.637
+   "seed": 1,
+   "seconds": 12.391
   },
   {
    "model": "qwen3.5:4b",
    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
-   "request": "537b79064eb35bdb95ea6337b2a6a823ce08b19a95500825135dc830ec85bb70",
-   "prompt": "ff48147f057027a78cd8e2c1b32e6c67cc4aea99873b1dc8d20bc40db3d68765",
-   "input": "254709c25f4fca33df1d599cc52209c7e57a97c012005d050722776e0fda8c85",
-   "options": "c37fbbe853e982e608a940ae97f4febc67dd7dcbaf494ee4315de8f83bc5c37b",
-   "reply": "The total of Kaveri Office Supplies Pvt. Ltd.'s invoice i01_tax_invoice.pdf was Rs. 10,470.74 (document:1844b008-c03e-5a25-b077-7b36f00ce6e8#p1:28).",
+   "request": "3a5cfc328b2e465640f5510d7545b1db40b7e204323e1f60f0991c0a26018551",
+   "prompt": "d2f624d491ebb1c9ecc9467c94a43be767a1806cdb6bd53a9630543197c05093",
+   "input": "c2bf817ce857dea9b627cbe06516a2ac3842404a421418a783f62ca4bc0e72b6",
+   "options": "7e235c80ff38ae25585fc0029d55b2a85ff13ce5560b6130fcbad55c7cbfc6cd",
+   "reply": "The total of Kaveri Office Supplies Pvt. Ltd.'s invoice i01_tax_invoice.pdf was Rs. 10,470.74, as printed on line 28 of page 1 of the document 1844b008-c03e-5a25-b077-7b36f00ce6e8.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 4812,
-    "eval_count": 77,
-    "total_duration": 10355107000,
-    "load_duration": 9045400,
-    "prompt_eval_duration": 2191331000,
-    "eval_duration": 8124581000
+    "prompt_eval_count": 5490,
+    "eval_count": 84,
+    "total_duration": 21604557100,
+    "load_duration": 13094800,
+    "prompt_eval_duration": 10947359000,
+    "eval_duration": 10593447000
    },
    "tool_calls": [],
-   "seed": 0,
-   "seconds": 10.357
+   "seed": 1,
+   "seconds": 21.608
   }
  ]
 }
