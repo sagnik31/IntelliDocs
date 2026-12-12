@@ -851,3 +851,55 @@ def test_a_folder_value_names_its_invoices_file(fake):
     values = structured(result)["result"]["values"]
     assert values and all(v["original_name"] for v in values)
     assert "file name" in mcp_tools.TOOLS["find_invoice_values"].description
+
+
+def test_the_instructions_ask_for_codes_sums_and_counts_with_their_citations():
+    # Live: every sum and count was right but uncited, and one folder total
+    # was added up by the model from spend_over_time's months, wrongly.
+    text = mcp_tools.INSTRUCTIONS
+    assert "Never add up or count amounts yourself" in text
+    assert "find_invoice_values' sum or spend_over_time's total" in text
+    assert "with every citation the tool gave for it, exactly as given" in text
+    # The pack's part comes before the closing rules.
+    assert text.index("Never add up") < text.index(mcp_tools.CLOSING_INSTRUCTIONS)
+
+
+def test_every_folder_id_says_it_comes_from_find_folders_never_a_name():
+    for name in ("list_documents", "find_values", "list_invoices",
+                 "find_invoice_values", "spend_over_time"):  # fmt: skip
+        prop = mcp_tools.TOOLS[name].input_schema()["properties"]["folder_id"]
+        assert "as find_folders returns it" in prop["description"], name
+        assert "never the folder's name or a file's name" in prop["description"]
+
+
+@pytest.mark.parametrize(
+    "name, arguments",
+    [
+        ("find_values", {"folder_id": "d13_lab_report.pdf", "test": "Haemoglobin"}),
+        ("find_values", {"folder_id": "", "test": "Haemoglobin"}),
+        ("find_invoice_values", {"folder_id": "Sharma Hardware", "amount": "total"}),
+        ("list_documents", {"folder_id": "Kabir Sethi"}),
+    ],
+)
+def test_a_name_given_as_folder_id_is_told_where_the_id_comes_from(
+    fake, name, arguments
+):
+    result, _ = run(fake, lambda c: c.call_tool(name, arguments))
+    assert result.is_error
+    body = json.loads(result.content[0].text)
+    assert body["error"] == "malformed_arguments"
+    assert (
+        "folder_id takes a folder's id from find_folders, not a name"
+        in (body["message"])
+    )
+    assert fake.audit == []
+    # The message names fields, never the values sent.
+    assert arguments["folder_id"] == "" or arguments["folder_id"] not in body["message"]
+
+
+def test_a_refusal_for_another_field_adds_no_folder_hint(fake):
+    result, _ = run(
+        fake, lambda c: c.call_tool("get_lines", {"document_id": "not-an-id",
+                                                  "page": 1, "first": 1, "last": 2})
+    )  # fmt: skip
+    assert "find_folders" not in json.loads(result.content[0].text)["message"]

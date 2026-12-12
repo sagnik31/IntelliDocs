@@ -22,6 +22,14 @@ UNAVAILABLE = (httpx.HTTPError, ValidationError, ValueError, KeyError, TypeError
 UUID_PATTERN = (
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
+# What every folder_id field says it takes. In the MCP client evals most
+# first calls passed the folder's or the file's name as folder_id.
+FOLDER_ID = (
+    "A folder's id, as find_folders returns it: never the folder's name or a "
+    "file's name."
+)
+# What a refused call whose folder_id doesn't fit adds to its error.
+FOLDER_ID_HINT = "folder_id takes a folder's id from find_folders, not a name"
 
 
 @dataclass(frozen=True)

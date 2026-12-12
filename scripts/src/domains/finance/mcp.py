@@ -18,6 +18,7 @@ from domains.finance import chat as invoice_chat
 from intellidocs_mcp.api import ApiClient
 from intellidocs_mcp.folders import folder_documents, folder_listing
 from intellidocs_mcp.shell import (
+    FOLDER_ID,
     UUID_PATTERN,
     ErrorAnswer,
     McpTools,
@@ -29,7 +30,10 @@ from intellidocs_mcp.shell import (
 # The pack's part of the server's instructions (text a client model reads).
 INSTRUCTIONS = (
     "For invoices, list_invoices, find_invoice_values or spend_over_time read "
-    "a folder's invoices; sums are worked out for you. "
+    "a folder's invoices; sums and counts are worked out for you. Never add up "
+    "or count amounts yourself: a folder's or a vendor's total is "
+    "find_invoice_values' sum or spend_over_time's total. Quote a sum or a "
+    "count with every citation the tool gave for it, exactly as given. "
 )
 
 FOLDER_DOMAIN = "finance"
@@ -67,9 +71,7 @@ def _folder_tool(name: str, description: str) -> ServerTool:
         __base__=invoice_chat.INPUTS[name],
         folder_id=(
             str,
-            Field(
-                pattern=UUID_PATTERN, description="A folder's id, from find_folders."
-            ),
+            Field(pattern=UUID_PATTERN, description=FOLDER_ID),
         ),
     )
 

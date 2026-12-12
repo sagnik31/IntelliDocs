@@ -18,6 +18,7 @@ from domains.medical.chat import values
 from intellidocs_mcp.api import ApiClient
 from intellidocs_mcp.folders import folder_documents, folder_listing
 from intellidocs_mcp.shell import (
+    FOLDER_ID,
     UUID_PATTERN,
     ErrorAnswer,
     McpTools,
@@ -46,9 +47,7 @@ FINISHED = ("checks_passed", "needs_review", "verified")
 
 
 class FindValuesMcpInput(values.FIND_VALUES.input_model):
-    folder_id: str = Field(
-        pattern=UUID_PATTERN, description="A folder's id, from find_folders."
-    )
+    folder_id: str = Field(pattern=UUID_PATTERN, description=FOLDER_ID)
 
 
 class FindValuesMcpResult(values.FIND_VALUES.output_model):

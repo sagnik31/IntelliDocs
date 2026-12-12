@@ -17,7 +17,13 @@ from typing import Literal
 from pydantic import Field
 
 from intellidocs_mcp.api import ApiClient
-from intellidocs_mcp.shell import UUID_PATTERN, ServerTool, answer_model, cited
+from intellidocs_mcp.shell import (
+    FOLDER_ID,
+    UUID_PATTERN,
+    ServerTool,
+    answer_model,
+    cited,
+)
 from tools.base import ToolInput, ToolOutput
 
 # The core's part of the server's instructions (text a client model reads).
@@ -132,8 +138,7 @@ class ListDocumentsInput(ToolInput):
     folder_id: str | None = Field(
         default=None,
         pattern=UUID_PATTERN,
-        description="A folder's id, from find_folders; leave out to list the "
-        "organisation's documents.",
+        description=FOLDER_ID + " Leave out to list the organisation's documents.",
     )
 
 

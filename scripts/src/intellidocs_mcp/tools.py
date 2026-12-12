@@ -37,6 +37,7 @@ import tools as shared
 from intellidocs_mcp import folders
 from intellidocs_mcp.api import ApiClient, ApiError
 from intellidocs_mcp.shell import (
+    FOLDER_ID_HINT,
     UNAVAILABLE,
     UUID_PATTERN,
     Answer,
@@ -128,6 +129,16 @@ __all__ = ["Answer", "ErrorAnswer", "ServerTool", "UUID_PATTERN"]
 UNKNOWN_TOOL = "unknown"
 
 
+def _refusal(error: ValidationError) -> str:
+    """The fields that don't fit and why, and, when folder_id is one, where
+    a folder's id comes from: most first calls in the MCP client evals gave
+    the folder's or a file's name there."""
+    said = _describe(error)
+    if any(e["loc"][:1] == ("folder_id",) for e in error.errors()):
+        said += f"; {FOLDER_ID_HINT}"
+    return said
+
+
 async def call(api: ApiClient, name: str, arguments: Any) -> Answer:
     """Check a client's call against the tool's schema and run it."""
     tool = TOOLS.get(name)
@@ -145,7 +156,7 @@ async def call(api: ApiClient, name: str, arguments: Any) -> Answer:
     try:
         args = tool.input_model.model_validate(arguments)
     except ValidationError as e:
-        return Answer(name, error=ErrorAnswer("malformed_arguments", _describe(e)))
+        return Answer(name, error=ErrorAnswer("malformed_arguments", _refusal(e)))
     try:
         out = await tool.run(api, args)
     except ApiError as e:
