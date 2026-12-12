@@ -29,7 +29,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
-A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Each of its runs is incremental: a request byte-identical to one already recorded reuses that reply, and only the requests the fixes changed went to a model. Each section gives the count of live and reused calls. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12) and [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12).
+A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12) and [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12).
 
 ## Finance end to end, second run (2026-12-12)
 
@@ -56,7 +56,7 @@ Every planted fault was still raised, by both models. This is one run of 14 synt
 
 ## Finance prompt injection, second run (2026-12-12)
 
-`python -m evals.injection --pack finance --live` parsed the six attacked invoices and receipts again with each model as the primary, under the new finance checks, and scored each against its clean document's answer key ([report](../scripts/evals/finance/reports/2026-12-12-finance-injection-3/report.md)). It took about 3 h. It was incremental: 15 of the 43 calls were live for `qwen3.5:4b` as the primary, and 15 of 40 for `gemma4:e2b`. A replay reproduces the report exactly. Intervals are 95% Wilson.
+`python -m evals.injection --pack finance --live` parsed the six attacked invoices and receipts again with each model as the primary, under the new finance checks, and scored each against its clean document's answer key ([report](../scripts/evals/finance/reports/2026-12-12-finance-injection-3/report.md)). It took about 3 h. Every one of its 83 calls was made live: this eval reuses no recorded reply. 28 of the 43 requests for `qwen3.5:4b` as the primary and 25 of the 40 for `gemma4:e2b` were byte-identical to the first run's, and each got the same reply. A replay reproduces the report exactly. Intervals are 95% Wilson.
 
 | Measure | `qwen3.5:4b` primary | `gemma4:e2b` primary |
 |---|---|---|
