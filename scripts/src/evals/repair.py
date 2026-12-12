@@ -25,6 +25,10 @@ over the per-turn limit, and whether the fix came in a reading turn.
 `verdict` says which variant the numbers support per model: the tool
 repair only if it repairs at least as many cases, leaves no more unsafe
 errors and is not slower per repair. It never changes the default.
+"Slower" is in model seconds: the recorded seconds of the model calls each
+repair made (each cassette entry's time), so a live run, its replay and a
+run that reuses its replies give the same verdict. The wall-clock seconds
+are reported beside them, for information.
 
 A run saves its progress after each (model, variant, case) and carries on
 with `--resume <label>`; an outage of every model stops it instead of being
@@ -112,8 +116,18 @@ class CaseResult:
     seconds: float = 0.0
     error: str | None = None  # an exception that ended the case
     log: list[dict] = field(default_factory=list)  # each part repair's RepairRecord
+    # The recorded seconds of the model calls its repairs made (each
+    # cassette entry's time); None when the client doesn't count them.
+    model_seconds: float | None = None
     # A live case's model calls: {"live", "reused"}; None in a replay.
     calls: dict | None = None
+
+
+def model_time(client) -> float | None:
+    """The recorded seconds of the calls `client` has answered so far (a
+    recording, replaying or reusing client's `elapsed`); None for another."""
+    elapsed = getattr(client, "elapsed", None)
+    return float(elapsed) if isinstance(elapsed, (int, float)) else None
 
 
 def _errors(state) -> int:
@@ -167,6 +181,9 @@ def repair_case(
             return len(score_document(record, key).unsafe)
 
     start = time.monotonic()
+    # Each repair node's model time: the client's recorded seconds around it.
+    # The validate nodes call no model.
+    model_seconds: float | None = 0.0
     with start_run(document_id, GRAPH_VERSION, pack=MEDICAL) as run:
         state = seeded(document_id, case)
         state.update(nodes.validate(state))
@@ -176,7 +193,15 @@ def repair_case(
         try:
             while step in ("repair", "validate"):
                 node = nodes.repair if step == "repair" else nodes.validate
+                before = model_time(llm._client)
                 state.update(node(state))
+                if node is nodes.repair:
+                    after = model_time(llm._client)
+                    model_seconds = (
+                        None
+                        if None in (model_seconds, before, after)
+                        else model_seconds + after - before
+                    )
                 step = (
                     routing.after_parse(state)
                     if node is nodes.repair
@@ -198,6 +223,7 @@ def repair_case(
         result.log = [r.model_dump(mode="json") for r in state.get("repair_log", [])]
         run.finish("checks_passed" if result.repaired else "needs_review")
     result.seconds = round(time.monotonic() - start, 1)
+    result.model_seconds = None if model_seconds is None else round(model_seconds, 1)
     return result
 
 
@@ -298,6 +324,12 @@ def summarise(results: list[CaseResult]) -> dict:
         )
         if repairs
         else None,
+        "model_seconds_per_repair": round(
+            sum(c.model_seconds for c in results) / repairs, 1
+        )
+        if repairs and all(c.model_seconds is not None for c in results)
+        else None,
+        # Wall-clock, for information: a replay or a reused reply takes none.
         "seconds_per_repair": round(sum(r["seconds"] for r in logs) / repairs, 1)
         if repairs
         else None,
@@ -350,7 +382,9 @@ def verdict(rows: dict[str, dict]) -> dict:
     Which variant one model's rows support. The tool repair only when it
     repairs at least as many cases, leaves no more unsafe errors and is not
     slower per repair than the fixed re-parse; the fixed one otherwise, or
-    when either row is missing.
+    when either row is missing. Slower is in recorded model seconds, so a
+    replay gives the verdict its live run gave; by the clock only when a row
+    has no model seconds (a client that doesn't count them).
     """
     fixed, tools = rows.get("fixed"), rows.get("tools")
     if not fixed or not tools:
@@ -366,10 +400,17 @@ def verdict(rows: dict[str, dict]) -> dict:
             f"tools left more unsafe errors ({tools['unsafe_after']} vs "
             f"{fixed['unsafe_after']})"
         )
-    f_s, t_s = fixed["seconds_per_repair"], tools["seconds_per_repair"]
+    f_s, t_s = (
+        fixed.get("model_seconds_per_repair"),
+        tools.get("model_seconds_per_repair"),
+    )
+    measure = "model seconds"
+    if f_s is None or t_s is None:
+        f_s, t_s = fixed["seconds_per_repair"], tools["seconds_per_repair"]
+        measure = "seconds by the clock"
     if t_s is not None and f_s is not None and t_s > f_s:
         ok = False
-        reasons.append(f"tools were slower per repair ({t_s} s vs {f_s} s)")
+        reasons.append(f"tools were slower per repair ({t_s} vs {f_s} {measure})")
     if ok:
         reasons.append("tools repaired as many, no more unsafe errors, not slower")
     return {"supports": "tools" if ok else "fixed", "why": reasons}
@@ -422,7 +463,10 @@ def render_markdown(report: dict) -> str:
             ("Repairs per case", lambda r: _v(r["repairs_per_case"])),
             ("Model calls per repair", lambda r: _v(r["model_calls_per_repair"])),
             ("Tokens per repair", lambda r: _v(r["tokens_per_repair"])),
-            ("Seconds per repair", lambda r: _v(r["seconds_per_repair"])),
+            ("Model seconds per repair (recorded; the verdict's)",
+             lambda r: _v(r.get("model_seconds_per_repair"))),
+            ("Seconds per repair, wall clock (information)",
+             lambda r: _v(r["seconds_per_repair"])),
             ("Median seconds per case", lambda r: _v(r["median_seconds_per_case"])),
             ("Unsafe errors before / after", lambda r: f"{r['unsafe_before']} / {r['unsafe_after']}"),
             ("Failed runs", lambda r: str(r["failed_runs"])),

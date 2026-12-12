@@ -86,7 +86,10 @@ def test_a_changed_fault_is_refused(monkeypatch):
 # -------------------------------------------------------------------
 # Rows and the verdict (no database)
 # -------------------------------------------------------------------
-def result(variant, repaired=True, repairs=1, unsafe=0, seconds=10.0, **tools):
+def result(
+    variant, repaired=True, repairs=1, unsafe=0, seconds=10.0, model_seconds=None,
+    **tools,
+):  # fmt: skip
     log = {
         "variant": variant, "model_calls": 1, "prompt_tokens": 100,
         "completion_tokens": 50, "seconds": seconds, "turns": 1, "by_tool": {},
@@ -97,6 +100,7 @@ def result(variant, repaired=True, repairs=1, unsafe=0, seconds=10.0, **tools):
         case="c", fault="digit_swap", split="test", model=PRIMARY, variant=variant,
         repaired=repaired, repairs=repairs, unsafe_after=unsafe, seconds=seconds,
         log=[log] * repairs,
+        model_seconds=seconds * repairs if model_seconds is None else model_seconds,
     )  # fmt: skip
 
 
@@ -106,6 +110,7 @@ def test_a_row_counts_repairs_tokens_and_seconds_per_repair():
     assert row["repaired_first_try"] == 1
     assert row["repairs"] == 3 and row["repairs_per_case"] == 1.5
     assert row["tokens_per_repair"] == 150 and row["seconds_per_repair"] == 10.0
+    assert row["model_seconds_per_repair"] == 10.0
     assert "tools" not in row
 
 
@@ -139,6 +144,47 @@ def test_the_tool_repair_is_supported_only_if_no_worse_on_every_count(tools, sup
         "tools": summarise([result("tools", **tools)]),
     }
     assert verdict(rows)["supports"] == supports
+
+
+@pytest.mark.parametrize(
+    "wall, model, supports",
+    [
+        (5.0, 11.0, "fixed"),  # faster by the clock, slower in model time
+        (11.0, 5.0, "tools"),  # slower by the clock, faster in model time
+    ],
+)
+def test_the_verdict_compares_recorded_model_seconds_not_the_clock(
+    wall, model, supports
+):
+    rows = {
+        "fixed": summarise([result("fixed")]),
+        "tools": summarise([result("tools", seconds=wall, model_seconds=model)]),
+    }
+    said = verdict(rows)
+    assert said["supports"] == supports
+    if supports == "fixed":
+        assert "model seconds" in said["why"][0]
+
+
+def test_a_row_without_model_seconds_is_compared_by_the_clock():
+    fixed = result("fixed")
+    fixed.model_seconds = None
+    rows = {
+        "fixed": summarise([fixed]),
+        "tools": summarise([result("tools", seconds=11.0)]),
+    }
+    assert rows["fixed"]["model_seconds_per_repair"] is None
+    said = verdict(rows)
+    assert said["supports"] == "fixed" and "by the clock" in said["why"][0]
+
+
+def test_model_time_is_a_counting_clients_elapsed():
+    from types import SimpleNamespace
+
+    from evals.repair import model_time
+
+    assert model_time(SimpleNamespace(elapsed=2.5)) == 2.5
+    assert model_time(object()) is None
 
 
 def test_without_both_variants_the_verdict_is_the_fixed_one():
@@ -212,6 +258,15 @@ def test_a_live_run_records_and_a_replay_gives_the_same_report(
                 {k: v for k, v in x.items() if k != "seconds"} for x in c["log"]
             ]
     assert strip(replayed) == strip(report)
+    # The model seconds are the recorded ones, so the replay's verdict is the
+    # live run's, whatever either took by the clock.
+    assert all(c["model_seconds"] is not None for c in report["results"])
+    assert [c["model_seconds"] for c in replayed["results"]] == [
+        c["model_seconds"] for c in report["results"]
+    ]
+    assert (
+        replayed["models"][PRIMARY]["verdict"] == report["models"][PRIMARY]["verdict"]
+    )
     assert [c["calls"] for c in report["results"]] == [
         {"live": 1, "reused": 0},
         {"live": 2, "reused": 0},
@@ -227,6 +282,7 @@ def test_a_live_run_records_and_a_replay_gives_the_same_report(
     for c in reused["results"]:
         c["log"] = [{k: v for k, v in x.items() if k != "seconds"} for x in c["log"]]
     assert strip(reused) == strip(report)
+    assert reused["models"][PRIMARY]["verdict"] == report["models"][PRIMARY]["verdict"]
     assert reused["calls"] == {"live": 0, "reused": 3}
     assert "0 live, 3 reused" in (again / "report.md").read_text(encoding="utf-8")
 
