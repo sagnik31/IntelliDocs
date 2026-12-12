@@ -57,7 +57,7 @@ The rules about the run itself (an unreadable line, a page not fully read, a pro
 
 It also types a reviewer's correction wrong ([Review](#review)): on the clean record, a total, a tax amount, a line amount or the vendor's GSTIN is corrected to a value one character off, and the fault is caught when the checks a correction goes through find something they did not find before. A review never routes a document, so these faults count as caught, not routed.
 
-It caught 327 of 335 faults (235 of 241 misreadings, 92 of 94 corrections typed wrong), and every clean document ends as expected. The eight it misses are on documents built to fail that same check: the fault adds nothing the clean document didn't already raise.
+It caught 421 of 429 faults (329 of 335 misreadings, 92 of 94 corrections typed wrong), and every clean document ends as expected. The eight it misses are on documents built to fail that same check: the fault adds nothing the clean document didn't already raise.
 
 ## The end-to-end eval
 
@@ -140,8 +140,8 @@ The API's routes are `/folders/{id}/chats` ([api.md](api.md)); a conversation na
 
 ## Not measured yet
 
-Every finance eval has had one live run, on 2026-12-11, with both local models ([Live eval results](eval-results.md#finance-end-to-end-2026-12-11)). Their replies are committed under `scripts/evals/finance/cassettes/`, so their replays need no model. What those runs don't show:
+Every finance eval has had one live run, on 2026-12-11, with both local models ([Live eval results](eval-results.md#finance-end-to-end-2026-12-11)). After the checks for a name, a state and a tax read without its rate were added, the end to end, injection, repair and chat ran again on 2026-12-12 ([Finance end to end, second run](eval-results.md#finance-end-to-end-second-run-2026-12-12)). Their replies are committed under `scripts/evals/finance/cassettes/`, so their replays need no model. What those runs don't show:
 
-- **More than one run.** Each eval ran once, on the 14 synthetic invoices and receipts and their two folders, so its intervals are wide, and a model can give different replies to identical requests.
+- **A rate.** Each eval ran once or twice, on the 14 synthetic invoices and receipts and their two folders, so its intervals are wide, and a model can give different replies to identical requests.
 - **Invoices the dataset doesn't cover.** The dataset is small and synthetic; how a model reads invoices laid out otherwise is unknown.
 - **Signal precision in use.** How often a raised signal is a real problem needs reviewers' work on real use.
