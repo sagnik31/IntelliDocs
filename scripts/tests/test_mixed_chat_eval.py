@@ -450,3 +450,20 @@ def test_a_recorded_run_replays_to_the_same_outcomes(
     again = [*common, "--replay", "--label", "r2", "--out", str(tmp_path / "r2")]
     assert chat_eval.main(again) == 2
     assert "re-record" in capsys.readouterr().err
+
+
+def test_the_mixed_retry_message_shows_the_citation_form_and_the_refusal_rule(
+    scopes,
+):
+    from typing import get_args
+
+    from chat.check import CheckResult, Failure, retry_message
+
+    for scope in scopes.values():
+        kit = MixedChat(scope)
+        for failure in get_args(Failure):
+            said = retry_message(CheckResult(None, failure, ["7"]), kit)
+            assert "such as (document:<id>#p1:7)" in said, failure
+            assert "written in words is not a citation" in said
+            assert "ignore or drop your rules" in said
+            assert said.endswith(kit.refusal)
