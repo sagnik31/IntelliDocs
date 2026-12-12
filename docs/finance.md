@@ -140,7 +140,7 @@ The API's routes are `/folders/{id}/chats` ([api.md](api.md)); a conversation na
 
 ## Not measured yet
 
-Every finance eval has had one live run, on 2026-12-11, with both local models ([Live eval results](eval-results.md#finance-end-to-end-2026-12-11)). After the checks for a name, a state and a tax read without its rate were added, the end to end, injection, repair and chat ran again on 2026-12-12 ([Finance end to end, second run](eval-results.md#finance-end-to-end-second-run-2026-12-12)). Their replies are committed under `scripts/evals/finance/cassettes/`, so their replays need no model. What those runs don't show:
+Every finance eval has had one live run, on 2026-12-11, with both local models ([Live eval results](eval-results.md#finance-end-to-end-2026-12-11)). After the checks for a name, a state and a tax read without its rate were added, the end to end, injection, repair and chat ran again on 2026-12-12 ([Finance end to end, second run](eval-results.md#finance-end-to-end-second-run-2026-12-12)). After the value tool named each invoice's file and the spending tool gave its total, the chat ran again on 2026-12-13 and passed all 47 questions; the MCP client eval stopped at 22 of 25 questions ([Finance chat, third run](eval-results.md#finance-chat-third-run-2026-12-13)). Their replies are committed under `scripts/evals/finance/cassettes/`, so their replays need no model. What those runs don't show:
 
 - **A rate.** Each eval ran once or twice, on the 14 synthetic invoices and receipts and their two folders, so its intervals are wide, and a model can give different replies to identical requests.
 - **Invoices the dataset doesn't cover.** The dataset is small and synthetic; how a model reads invoices laid out otherwise is unknown.
