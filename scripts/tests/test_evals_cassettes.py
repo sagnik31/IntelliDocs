@@ -499,3 +499,22 @@ def test_a_reusing_clients_model_time_is_its_reused_and_live_calls(
     assert client.elapsed == pytest.approx(30.0 + live_seconds)
     assert client.clock() >= 30.0
     assert clock_of(client) == client.clock
+
+
+def test_a_model_listed_without_a_digest_is_reused_by_request_alone(
+    recorded, model_client
+):
+    # A hosted model: listed, with no weight digest (providers.py).
+    model_client.digests[MODEL] = None
+    client = ReusingClient(recorded, RecordingClient(model_client, Cassette()))
+    assert ask(client, messages()) == "the page"
+    assert client.reused == 1
+
+
+def test_a_model_the_server_doesnt_list_is_not_reused(recorded, model_client):
+    model_client.digests.clear()
+    model_client.digests["another-model"] = "sha256:abc"
+    model_client.replies[MODEL] = ["read again"]
+    client = ReusingClient(recorded, RecordingClient(model_client, Cassette()))
+    assert ask(client, messages()) == "read again"
+    assert client.reused == 0

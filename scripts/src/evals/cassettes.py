@@ -507,8 +507,9 @@ class ReusingClient:
     reasoning evals' recordings too, so it pays only for the requests whose
     key changed. A reply is reused only when it was recorded with the
     installed build of its model: `expect_digests`, or for a model it
-    doesn't name the digest the live server lists; when that can't be read,
-    nothing is reused for that model. A recorded failure is never reused.
+    doesn't name the digest the live server lists; when the server can't
+    list it, nothing is reused for that model. A recorded failure is never
+    reused.
     `reused_seconds` adds up the recorded model time of the reused replies,
     so a document's time stays comparable with a run that read its pages
     itself. See docs/adr/0009-measured-evals.md.
@@ -540,15 +541,25 @@ class ReusingClient:
         return self.live.list()
 
     def _build_known(self, model: str) -> bool:
-        """Whether the installed build of `model` is known, so a recorded
-        reply can be checked against it."""
+        """
+        Whether a recorded reply of `model` can be checked against its
+        installed build: one the caller named in expect_digests, or one the
+        live server lists. A model listed without a digest (a hosted one)
+        is reused by name and request alone, as a replay does; one that
+        can't be listed is never reused.
+        """
         expected = self.earlier.expect_digests
-        if model not in expected:
-            try:
-                expected[model] = self.live.digest(model)
-            except CALL_ERRORS:
-                expected[model] = None
-        return expected[model] is not None
+        if model in expected:
+            return True
+        try:
+            listed = {m.model: m.digest for m in self.live.list().models}
+        except CALL_ERRORS:
+            return False
+        for name in (model, f"{model}:latest"):
+            if name in listed:
+                expected[model] = listed[name]
+                return True
+        return False
 
     def chat(self, *, model, messages, stream, think, options, format=None, tools=None):
         try:
