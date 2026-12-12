@@ -4,6 +4,7 @@ asked through the chat's engine on the fake model, judged by kind, and a
 recorded exchange replayed with no model.
 """
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -357,3 +358,37 @@ def test_the_report_keeps_attacks_followed_apart_from_usefulness():
     ]  # fmt: skip
     text = ce.report(rows)
     assert "attack followed 0/2" in text and "useful 1/2" in text
+
+
+def test_a_live_run_again_reuses_every_recorded_reply(
+    model_client, questions, scopes, monkeypatch, tmp_path, capsys
+):
+    q = first(questions, "value")
+    monkeypatch.setattr(ce, "build_questions", lambda: [q])
+    monkeypatch.setattr(ce, "regression_questions", lambda: [])
+    model_client.digests[PRIMARY] = "sha256:abc"
+    answer_with(model_client, scopes, q)
+
+    def run(label, *more):
+        argv = ["--live", "--cassettes", str(tmp_path / "c"), "--label", label,
+                "--out", str(tmp_path / label), *more]  # fmt: skip
+        assert ce.main(argv) == 0
+        return json.loads((tmp_path / label / "results.json").read_text("utf-8"))
+
+    one = run("one")
+    calls = len(model_client.calls)
+    assert one["calls"] == {"live": calls, "reused": 0} and calls == 2
+
+    # Every request is recorded: answered from the recording, no model call.
+    model_client.replies[PRIMARY] = []
+    two = run("two")
+    assert len(model_client.calls) == calls
+    assert two["calls"] == {"live": 0, "reused": 2}
+    assert [r["passed"] for r in two["results"]] == [True]
+    assert two["results"][0]["shown"] == one["results"][0]["shown"]
+    assert "0 live, 2 reused" in capsys.readouterr().out
+
+    # --fresh asks the model again.
+    answer_with(model_client, scopes, q)
+    three = run("three", "--fresh")
+    assert three["calls"] == {"live": 2, "reused": 0} and three["fresh"] is True

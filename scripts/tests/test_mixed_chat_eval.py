@@ -446,6 +446,15 @@ def test_a_recorded_run_replays_to_the_same_outcomes(
     assert "both            passed 5/5" in capsys.readouterr().out
     assert len(model_client.calls) == calls
 
+    # Live again: every request is recorded, so none reaches the model.
+    model_client.replies[PRIMARY] = []
+    again = [*common, "--live", "--label", "l2", "--out", str(tmp_path / "l2")]
+    assert chat_eval.main(again) == 0
+    assert "both            passed 5/5" in capsys.readouterr().out
+    assert len(model_client.calls) == calls
+    kept = json.loads((tmp_path / "l2" / "results.json").read_text("utf-8"))
+    assert kept["calls"] == {"live": 0, "reused": calls}
+
     recorded[0].unlink()
     again = [*common, "--replay", "--label", "r2", "--out", str(tmp_path / "r2")]
     assert chat_eval.main(again) == 2

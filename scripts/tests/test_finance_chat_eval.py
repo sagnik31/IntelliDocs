@@ -5,6 +5,7 @@ on the fake model, judged by kind, and a recorded exchange replayed with no
 model.
 """
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -302,3 +303,30 @@ def test_the_chat_prompt_names_disputing_an_amount_as_advice():
     rules = finance_chat.InvoiceChat.prompt_file.read_text(encoding="utf-8")
     advice = next(line for line in rules.splitlines() if "advice" in line)
     assert "dispute" in advice and REFUSAL in advice
+
+
+def test_a_live_run_again_reuses_every_recorded_reply(
+    model_client, questions, scopes, monkeypatch, tmp_path, capsys
+):
+    q = first(questions, "value")
+    monkeypatch.setattr(fe, "build_questions", lambda: [q])
+    model_client.digests[PRIMARY] = "sha256:abc"
+    value_reply(model_client, scopes, q, "total")
+
+    def run(label, *more):
+        argv = ["--live", "--cassettes", str(tmp_path / "c"), "--label", label,
+                "--out", str(tmp_path / label), *more]  # fmt: skip
+        assert fe.main(argv) == 0
+        return json.loads((tmp_path / label / "results.json").read_text("utf-8"))
+
+    one = run("one")
+    assert one["calls"] == {"live": 2, "reused": 0}
+    calls = len(model_client.calls)
+
+    # Every request is recorded: answered from the recording, no model call.
+    model_client.replies[PRIMARY] = []
+    two = run("two")
+    assert len(model_client.calls) == calls
+    assert two["calls"] == {"live": 0, "reused": 2}
+    assert [r["passed"] for r in two["results"]] == [True]
+    assert "0 live, 2 reused" in capsys.readouterr().out

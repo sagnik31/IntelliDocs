@@ -76,9 +76,11 @@ from evals.answer_score import Expected
 from evals.cassettes import (
     Cassette,
     CassetteMiss,
-    RecordingClient,
+    LiveRecordings,
     ReplayClient,
+    calls_sentence,
     clock_of,
+    total_calls,
 )
 from evals.finance_faultcheck import manifest as invoice_manifest
 from evals.keys import manifest as medical_manifest
@@ -629,7 +631,11 @@ def main(argv=None) -> int:
     parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
     parser.add_argument("--out", type=Path)
     add_resume_arguments(parser)
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     args = parser.parse_args(argv)
+    if args.fresh and not args.live:
+        parser.error("--fresh is for a --live run")
 
     questions = build_questions()
     if args.kinds:
@@ -672,19 +678,20 @@ def main(argv=None) -> int:
         dataset=progress.json_hash(
             [medical_manifest(), invoice_manifest(), [asdict(q) for q in questions]]
         ),
-        digests=installed, selection={"mode": run_mode, "kinds": args.kinds},
+        digests=installed, selection={"mode": run_mode, "kinds": args.kinds,
+                                      "fresh": args.fresh},
     )  # fmt: skip
     if run_progress is None:
         return 2
     all_scopes = scopes()
+    recordings = LiveRecordings(live_client, fresh=args.fresh, expect_digests=installed)
     try:
         for q in questions:
             if run_progress.load(q.id) is not None:
                 continue
             path = cassette_path(model, q.id, args.cassettes, STAGE)
             if args.live:
-                cassette = Cassette()
-                llm._client = RecordingClient(live_client, cassette)
+                llm._client = recordings.client(path)
             elif path.exists():
                 llm._client = ReplayClient(Cassette.load(path), expect_digests=expect)
             else:
@@ -698,18 +705,29 @@ def main(argv=None) -> int:
             except progress.RunStopped as e:
                 return stopped(e, label)
             if args.live:
-                cassette.save(path)
+                recordings.save(path)
+                data = {**data, "calls": recordings.calls(path)}
             run_progress.save(q.id, data, seconds=data["seconds"], end=data["status"])
     finally:
         llm._client = live_client
 
     results = [run_progress.load(q.id) for q in questions]
     print(report(results))
+    calls = total_calls(r.get("calls") for r in results)
+    if calls is not None:
+        print(calls_sentence(calls, args.fresh))
     out_dir = args.out or RESULTS_DIR / label
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(
         json.dumps(
-            {"label": label, "scope": "mixed", "model": model, "results": results},
+            {
+                "label": label,
+                "scope": "mixed",
+                "model": model,
+                "results": results,
+                "calls": calls,
+                "fresh": args.fresh,
+            },
             indent=2,
         ),
         encoding="utf-8",
