@@ -1357,10 +1357,22 @@ def test_a_flag_left_in_the_value_is_an_error():
     assert finding.details == {"flag": "L"}
 
 
+def test_a_flag_left_in_the_value_is_an_error_with_the_flag_in_its_field_too():
+    # "7.4 H" with the flag "H": the value is still not a number.
+    record = keyed_record("d03")
+    hb = obs(record, "Haemoglobin")
+    hb.printed.value_text, hb.printed.flag_printed = "11.2 L", "L"
+
+    [finding] = check_field_placement(record)
+    assert (finding.item_id, finding.field) == (hb.id, "value_text")
+    assert finding.details == {"flag": "L"}
+
+
 @pytest.mark.parametrize(
     "value, flag, unit",
-    [("11.2 L", "L", "g/dL"),  # the flag is in its field too
-     ("1.5 L", None, None)],  # a volume in litres, with no unit field
+    [("1.5 L", None, None),  # a volume in litres, with no unit field
+     ("1.5 L", "H", None),  # the same, with a flag of its own
+     ("11.2", "L", "g/dL")],  # the flag in its own field only
 )  # fmt: skip
 def test_a_value_ending_in_a_letter_is_not_always_a_misplaced_flag(value, flag, unit):
     record = keyed_record("d03")

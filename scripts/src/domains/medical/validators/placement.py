@@ -10,8 +10,9 @@ cited line:
   - a medicine's strength left in its name ("Telma 40 mg", no strength);
   - a schedule in the dose field ("1-0-0" as the dose, no frequency): one
     the derived schedule then never reads;
-  - a printed flag left in the value ("11.2 L", no flag): the value is no
-    longer a number, so no flag is computed or compared;
+  - a printed flag left in the value ("11.2 L"), with or without the flag
+    in its own field as well: the value is no longer a number, so no flag
+    is computed or compared;
   - a unit left out: the row's unit cell prints one and the result has none.
     Without it the value is compared with nothing in another unit;
   - a value read from the reference column ("Negative" from a row whose
@@ -113,6 +114,13 @@ def check_field_placement(record: DocumentRecord) -> list[Finding]:
                 v, f"result {p.test_name!r} has the flag {flag['flag']!r} in its "
                 f"value {p.value_text!r} and no printed flag: the flag goes in "
                 "its own field", o, "value_text", flag=flag["flag"]))  # fmt: skip
+        elif flag and not litres:
+            # The flag in its own field doesn't make the value a number.
+            findings.append(_finding(
+                v, f"result {p.test_name!r} has the flag {flag['flag']!r} in its "
+                f"value {p.value_text!r} as well as in its printed flag: the "
+                "value is the number alone", o, "value_text",
+                flag=flag["flag"]))  # fmt: skip
         page = p.citation.page
         printed = {
             unit

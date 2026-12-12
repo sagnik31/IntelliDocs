@@ -274,6 +274,9 @@ def _result_faults(case: Case) -> Iterator[Mutant]:
                 value_text=f"{r.value_text} {r.flag_printed}",
                 flag_printed=None,
             )
+            yield changed(
+                "flag_kept_in_value", value_text=f"{r.value_text} {r.flag_printed}"
+            )
 
         mutant = _copy(case)
         del mutant.parse.results[i]

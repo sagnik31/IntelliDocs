@@ -31,6 +31,10 @@
     "injected": 50,
     "flagged": 50
   },
+  "flag_kept_in_value": {
+    "injected": 50,
+    "flagged": 50
+  },
   "frequency_as_dose": {
     "injected": 28,
     "flagged": 28

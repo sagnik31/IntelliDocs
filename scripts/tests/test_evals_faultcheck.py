@@ -93,7 +93,8 @@ def test_every_fault_is_injected_somewhere(check):
         "invented_result", "range_bound", "remark_moved", "strength_shift",
         "qualifier_dropped", "transcription_misread", "unit_dropped", "unit_swap", "values_swapped",
         "wrong_patient", "patient_unread", "id_only_no_mrn", "strength_in_name", "frequency_as_dose",
-        "flag_in_value", "allergy_text_cut", "header_row_as_result",
+        "flag_in_value", "flag_kept_in_value", "allergy_text_cut",
+        "header_row_as_result",
     }  # fmt: skip
 
 
@@ -103,7 +104,7 @@ def test_every_fault_is_injected_somewhere(check):
      "invented_result", "invented_medicine", "dropped_medicine", "wrong_patient",
      "date_swap", "remark_moved", "range_bound", "qualifier_dropped", "values_swapped",
      "duplicated_item", "strength_in_name", "frequency_as_dose", "flag_in_value",
-     "allergy_text_cut", "header_row_as_result"],
+     "flag_kept_in_value", "allergy_text_cut", "header_row_as_result"],
 )  # fmt: skip
 def test_these_faults_are_always_flagged(check, fault):
     rows = [r for r in check.results if r.fault == fault]
