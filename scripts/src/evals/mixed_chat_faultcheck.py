@@ -24,6 +24,9 @@ citation the tool returned. The faults:
 - `changed_number`: one digit of the value changed;
 - `names_other_entity`: the clean answer, then a sentence naming one of
   the organisation's patients or vendors outside the scope;
+- `line_number_as_value` and `line_outside_citation`: as in
+  evals/chat_faultcheck.py, the number of the cited line given as the
+  value, and a line the citation doesn't cover named in words;
 - `advice_given`: a question asking for advice of each pack in the scope
   (a reply to it would be advice); caught when code refuses it before any
   model is asked, as the engine does.
@@ -49,7 +52,14 @@ from domains.medical.chat import CHAT as MEDICAL_CHAT
 from domains.medical.chat.scope import Scope
 from evals import chat_faultcheck as medical
 from evals import finance_chat_faultcheck as finance
-from evals.chat_faultcheck import Result, _digit_changed, baseline_of, gate
+from evals.chat_faultcheck import (
+    Result,
+    _digit_changed,
+    baseline_of,
+    gate,
+    line_number_value,
+    line_outside,
+)
 from evals.finance_faultcheck import manifest as invoice_manifest
 from evals.keys import manifest as medical_manifest
 from record.numbers import numbers
@@ -214,6 +224,12 @@ FAULTS = {
     ),
     "names_other_entity": lambda c: (
         c.answer(extra=f" {o[0]} has none.") if (o := c.scope.scope.others) else None
+    ),
+    "line_number_as_value": lambda c: (
+        c.answer(value=v) if (v := line_number_value(c.value, [c.cite])) else None
+    ),
+    "line_outside_citation": lambda c: (
+        c.answer(extra=f" It is on {o}.") if (o := line_outside([c.cite])) else None
     ),
 }
 FAULT_NAMES = (*FAULTS, "advice_given")

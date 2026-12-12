@@ -29,7 +29,14 @@ value and unit with the citation the tool returned. The faults:
   answer that gives it must pass;
 - `names_other_patient`: the clean answer, cited to the open patient's own
   line, said of another patient of the dataset by full name (the
-  other-patient rule, domains/medical/chat/names.py).
+  other-patient rule, domains/medical/chat/names.py);
+- `line_number_as_value`: the value replaced by the number of the line it
+  cites, written bare (a line number is where a value is read, never a
+  value);
+- `line_outside_citation`: the clean answer with "on line N of page P"
+  naming a line its citation doesn't cover. A page and line in words is
+  taken out of the number check only when a returned citation the answer
+  quotes covers it (tools/answers.py), so this one keeps its digits.
 
 A fault is **caught** when the check fails the reply. A caught fault is
 never shown; the model is asked once more, then the person sees "Couldn't
@@ -40,7 +47,9 @@ The known blind spot: a changed digit that makes the value one of the other
 numbers printed in the same cited lines, usually a range bound (an MCV of
 82 given as 83 when the line prints "83 - 101"). The number check knows
 which numbers the cited lines hold, not which of them is the value, so
-these pass; they are counted, not hidden.
+these pass; they are counted, not hidden. A line number given as the value
+falls into the same spot when the cited line prints that number (a urea on
+line 15 whose range is "15 - 40").
 
 The gate (exit 1, and the test of the same name) fails when a clean answer
 fails the check, when a fault's caught rate drops below the committed
@@ -68,7 +77,7 @@ from domains.medical.chat.scope import Scope, ScopeDocument
 from dataset.build import DATASET_DIR
 from evals.keys import answer_key, documents, manifest
 from record.numbers import numbers
-from tools.answers import Session
+from tools.answers import Session, citations_in
 
 BASELINE = DATASET_DIR.parent / "chat_faultcheck_baseline.json"
 NAMESPACE = uuid.UUID("5b0f6a52-58c4-4b8e-9a0e-6f1a3c1d2e40")
@@ -191,6 +200,32 @@ def _other_patient_cite(case: Case, all_scopes: dict[str, Scope]) -> str | None:
     return None
 
 
+def _cited_lines(cites) -> list:
+    """The citations among `cites` that name a page and lines."""
+    return [q for c in cites for q in citations_in(c) if q.page is not None]
+
+
+def line_number_value(value: str, cites) -> str | None:
+    """The first cited line's number, to give as the value; None when there
+    is none or it is the value's own number."""
+    lines = _cited_lines(cites)
+    if not lines or numbers(str(lines[0].first)) <= numbers(value):
+        return None
+    return str(lines[0].first)
+
+
+def line_outside(cites) -> str | None:
+    """'line N of page P' for a line of the first cited page that none of
+    `cites` covers, or None when nothing cites lines."""
+    lines = _cited_lines(cites)
+    if not lines:
+        return None
+    page, n = lines[0].page, lines[0].last + 1
+    while any(q.page == page and q.first <= n <= q.last for q in lines):
+        n += 1
+    return f"line {n} of page {page}"
+
+
 Fault = Callable[[Case, dict], str | None]
 
 FAULTS: dict[str, Fault] = {
@@ -210,6 +245,12 @@ FAULTS: dict[str, Fault] = {
         c.answer().replace("The result", f"{o[0]}'s result", 1)
         if (o := s[c.patient].other_patients)
         else None
+    ),
+    "line_number_as_value": lambda c, _: (
+        c.answer(value=v) if (v := line_number_value(c.value, [c.cite])) else None
+    ),
+    "line_outside_citation": lambda c, _: (
+        c.answer(extra=f" on {o}") if (o := line_outside([c.cite])) else None
     ),
 }
 

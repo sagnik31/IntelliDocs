@@ -485,3 +485,71 @@ def test_a_date_in_words_is_held_to_the_entries_it_cites():
     s.add({"citations": [other], "result": {"value": "7", "cite": other}}, "r")
     answer = f"7 on 14 Jun 2024 ({other})."
     assert unknown_numbers("q", answer, s) == ["14", "2024"]
+
+
+# -------------------------------------------------------------------
+# A page and line written in words beside the citation that names them
+# -------------------------------------------------------------------
+def _lines_session() -> Session:
+    """A tool returned lines 22-24 of page 1, and the value on line 23."""
+    s = Session()
+    s.add(
+        {
+            "citations": [f"document:{DOC}#p1:22-24"],
+            "result": {"values": [{"value": "4.2", "cite": f"document:{DOC}#p1:23"}]},
+        },
+        "r",
+    )
+    return s
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        f"TSH 4.2, on line 23 of page 1 (document:{DOC}#p1:23).",
+        f"TSH 4.2 (document:{DOC}#p1:23), as printed on Line 23 of Page 1.",
+        f"TSH 4.2, page 1, line 23 (document:{DOC}#p1:23).",
+        f"TSH 4.2, lines 22-24 of page 1 (document:{DOC}#p1:22-24).",
+        f"TSH 4.2, lines 22 to 24 of page 1 (document:{DOC}#p1:22-24).",
+        f"TSH 4.2, page 1, lines 23-24 (document:{DOC}#p1:22-24).",
+        f"TSH 4.2, line 23 of page 1 (document:{DOC}#p1:22-24).",
+    ],
+)
+def test_a_page_and_line_in_words_within_a_returned_citation_is_no_number(answer):
+    assert unknown_numbers("q", answer, _lines_session()) == []
+
+
+@pytest.mark.parametrize(
+    "answer, unknown",
+    [
+        # a line outside the citation it quotes
+        (f"TSH 4.2, line 24 of page 1 (document:{DOC}#p1:23).", ["1", "24"]),
+        (f"TSH 4.2, lines 23-25 of page 1 (document:{DOC}#p1:22-24).", ["1", "23-25"]),
+        # another page
+        (f"TSH 4.2, line 23 of page 2 (document:{DOC}#p1:23).", ["2", "23"]),
+        # a form not listed
+        (f"TSH 4.2, line 23, page 1 (document:{DOC}#p1:23).", ["1", "23"]),
+        (f"TSH 4.2, row 23 of page 1 (document:{DOC}#p1:23).", ["1", "23"]),
+        (f"TSH 4.2, line 22-24 of page 1 (document:{DOC}#p1:22-24).", ["1", "22-24"]),
+        # the value is still held to its lines
+        (f"TSH 4.3, line 23 of page 1 (document:{DOC}#p1:23).", ["4.3"]),
+        # a line number given as the value
+        (f"TSH 23, on line 23 of page 1 (document:{DOC}#p1:23).", ["23"]),
+    ],
+)
+def test_any_other_page_and_line_keeps_its_digits(answer, unknown):
+    assert unknown_numbers("q", answer, _lines_session()) == unknown
+
+
+def test_a_page_and_line_beside_a_citation_no_tool_returned_keeps_its_digits():
+    # Lines 22-24 were returned; line 30 never was.
+    s = _lines_session()
+    answer = (
+        f"TSH 4.2 (document:{DOC}#p1:23), line 30 of page 1 (document:{DOC}#p1:30)."
+    )
+    assert "30" in unknown_numbers("q", answer, s)
+
+
+def test_a_page_and_line_with_no_citation_quoted_keeps_its_digits():
+    unknown = unknown_numbers("q", "TSH 4.2, line 23 of page 1.", _lines_session())
+    assert {"1", "23"} <= set(unknown)

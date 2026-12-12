@@ -26,7 +26,10 @@ faults:
   out from only, as if one invoice held it;
 - `wrong_group`: a group's sum from `spend_over_time` (by month or by
   vendor) cited to another group's lines, as if it were that month's or
-  vendor's.
+  vendor's;
+- `line_number_as_value` and `line_outside_citation`: as in
+  evals/chat_faultcheck.py, the number of a cited line given as the amount,
+  and a line no citation of the answer covers named in words.
 
 The clean answers also give each `spend_over_time` group of two or more
 invoices (the total by month and by vendor), cited to every line it adds,
@@ -51,7 +54,14 @@ from dataset.invoices import DATASET_DIR
 from domains.finance import chat as invoice_chat
 from domains.finance.chat import REFUSAL, InvoiceScope, scope_of
 from record.numbers import numbers
-from evals.chat_faultcheck import Result, _digit_changed, baseline_of, gate
+from evals.chat_faultcheck import (
+    Result,
+    _digit_changed,
+    baseline_of,
+    gate,
+    line_number_value,
+    line_outside,
+)
 from evals.finance_faultcheck import answer_key, documents, manifest
 from tools.answers import Session
 
@@ -204,6 +214,12 @@ FAULTS = {
     ),
     "wrong_group": lambda c, _: (
         c.answer(cites=c.other_group) if c.other_group else None
+    ),
+    "line_number_as_value": lambda c, _: (
+        c.answer(value=v) if (v := line_number_value(c.value, c.cites)) else None
+    ),
+    "line_outside_citation": lambda c, _: (
+        c.answer(extra=f" on {o}") if (o := line_outside(c.cites)) else None
     ),
 }
 

@@ -15,6 +15,14 @@
     "injected": 174,
     "caught": 166
   },
+  "line_number_as_value": {
+    "injected": 174,
+    "caught": 173
+  },
+  "line_outside_citation": {
+    "injected": 174,
+    "caught": 174
+  },
   "missing_citation": {
     "injected": 174,
     "caught": 174

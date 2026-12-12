@@ -337,15 +337,63 @@ def without_names(text: str, session: Session) -> str:
     return text
 
 
+# A page and line written in words, in one of five forms, case aside: "line
+# N of page P", "lines N-M of page P", "lines N to M of page P", "page P,
+# line N", "page P, lines N-M". Nothing else is read as one.
+_LINE_PHRASE = re.compile(
+    r"(?<![\w.])(?:"
+    r"line\s+(?P<a1>\d+)\s+of\s+page\s+(?P<p1>\d+)"
+    r"|lines\s+(?P<a2>\d+)(?:\s*-\s*|\s+to\s+)(?P<b2>\d+)\s+of\s+page\s+(?P<p2>\d+)"
+    r"|page\s+(?P<p3>\d+),\s*line\s+(?P<a3>\d+)"
+    r"|page\s+(?P<p4>\d+),\s*lines\s+(?P<a4>\d+)\s*-\s*(?P<b4>\d+)"
+    r")(?![\w]|\.\d|\s*-\s*\d)",
+    re.IGNORECASE,
+)
+
+
+def _line_phrase(m: re.Match) -> tuple[int, int, int]:
+    """(page, first line, last line) of a _LINE_PHRASE match."""
+    for i in "1234":
+        if m["p" + i] is not None:
+            first = int(m["a" + i])
+            last = int(m["b" + i]) if i in "24" else first
+            return int(m["p" + i]), first, last
+    raise ValueError(m[0])
+
+
+def without_cited_lines(text: str, quoted: list[Cite], session: Session) -> str:
+    """`text` with each page and line written in words ("line 23 of page 1")
+    taken out when the same answer quotes a citation of that page whose lines
+    include them, and a tool returned that citation in this exchange. Such a
+    phrase says where the value is read, as the citation beside it does, so
+    its digits are no number of the answer. Only the five forms of
+    _LINE_PHRASE count; a phrase naming a line outside its citation, another
+    page, a citation no tool returned or none at all keeps its digits, so they
+    are checked as any other."""
+    cites = [q for q in quoted if q.page is not None and session.returned(q)]
+
+    def covered(m: re.Match) -> str:
+        page, first, last = _line_phrase(m)
+        if first <= last and any(
+            q.page == page and q.first <= first and last <= q.last for q in cites
+        ):
+            return " "
+        return m[0]
+
+    return _LINE_PHRASE.sub(covered, text)
+
+
 def unknown_numbers(question: str, answer: str, session: Session) -> list[str]:
     """The numbers in `answer` (citations and returned file names aside)
     that its cited lines don't hold. A date with its month in words is the
     date the cited entries give, written another way, when they give that
-    day. The question is not evidence: it is taken only so every caller
-    passes the same exchange."""
+    day; a page and line in words is the place a returned citation it quotes
+    names (without_cited_lines). The question is not evidence: it is taken
+    only so every caller passes the same exchange."""
     quoted = citations_in(answer)
     texts = supported_texts(quoted, session)
-    text = without_known_dates(without_names(without_citations(answer), session), texts)
+    text = without_cited_lines(without_citations(answer), quoted, session)
+    text = without_known_dates(without_names(text, session), texts)
     return sorted(numbers(text) - set().union(*(numbers(t) for t in texts)))
 
 

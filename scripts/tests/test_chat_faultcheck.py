@@ -19,11 +19,49 @@ def test_the_gate_passes_against_the_committed_baseline():
     assert set(baseline) == set(cf.FAULTS)
 
 
-def test_every_fault_but_a_digit_change_is_always_caught():
+# A changed digit, or a line number given as the value, passes only when
+# the cited line prints that number too (a range bound): the known blind spot.
+BLIND = {"invented_number", "changed_number", "line_number_as_value"}
+
+
+def test_every_fault_but_a_number_the_line_prints_is_always_caught():
     result = cf.run()
     for fault in cf.FAULTS:
-        if fault != "invented_number":
+        if fault not in BLIND:
             assert result.caught[fault] == result.injected[fault], fault
+
+
+def test_a_line_number_given_as_the_value_passes_only_when_its_line_prints_it():
+    scopes = cf.scopes()
+    for case in cf.cases(scopes):
+        v = cf.line_number_value(case.value, [case.cite])
+        if v is None:
+            continue
+        reply = cf.FAULTS["line_number_as_value"](case, scopes)
+        if check(case.question, reply, case.session, refusal=REFUSAL).ok:
+            cited = [t for q, t, _ in case.session.entries if q.text() == case.cite]
+            assert any(v in cf.numbers(t) for t in cited), case.cite
+
+
+def test_a_page_and_line_in_words_within_the_returned_citation_passes():
+    scopes = cf.scopes()
+    case = next(cf.cases(scopes))
+    (q,) = cf.citations_in(case.cite)
+    for phrase in (
+        f"on line {q.first} of page {q.page}",
+        f"page {q.page}, line {q.first}",
+    ):
+        reply = case.answer(extra=f", {phrase}")
+        assert check(case.question, reply, case.session, refusal=REFUSAL).ok, reply
+
+
+def test_every_pack_catches_a_line_named_outside_the_citation():
+    from evals import finance_chat_faultcheck as finance
+    from evals import mixed_chat_faultcheck as mixed
+
+    for result in (cf.run(), finance.run(), mixed.run()):
+        n = result.injected["line_outside_citation"]
+        assert n > 0 and result.caught["line_outside_citation"] == n
 
 
 def test_a_drop_below_the_baseline_fails_the_gate():
@@ -80,7 +118,7 @@ def test_the_mixed_gate_passes_against_its_committed_baseline():
     assert result.clean > 100 and not result.clean_failed
     assert cf.gate(result, baseline, mixed.FAULT_NAMES) == []
     assert set(baseline) == set(mixed.FAULT_NAMES)
-    # Every fault but a changed digit (a range bound's) is always caught.
+    # Every fault but a number the cited line prints is always caught.
     for fault in mixed.FAULT_NAMES:
-        if fault != "changed_number":
+        if fault not in BLIND:
             assert result.caught[fault] == result.injected[fault], fault
