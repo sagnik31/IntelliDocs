@@ -165,7 +165,7 @@ def report_of(path) -> dict:
 def results(report) -> list[dict]:
     out = []
     for c in report["results"]:
-        c = {k: v for k, v in c.items() if k != "seconds"}
+        c = {k: v for k, v in c.items() if k not in ("seconds", "calls")}
         c["log"] = [{k: v for k, v in x.items() if k != "seconds"} for x in c["log"]]
         out.append(c)
     return out
@@ -198,6 +198,13 @@ def test_a_live_run_records_and_a_replay_gives_the_same_report(
     assert repair.main(args(tmp_path, case, "replay", "--replay")) == 0
     assert len(model_client.calls) == calls  # no model call
     assert results(report_of(tmp_path / "replay")) == results(report)
+
+    # Live again: answered from the recording, with no model call.
+    assert repair.main([*args(tmp_path, case, "again", "--live"), "--no-history"]) == 0
+    assert len(model_client.calls) == calls
+    again = report_of(tmp_path / "again")
+    assert results(again) == results(report)
+    assert again["calls"] == {"live": 0, "reused": 3}
 
 
 @pytest.mark.db
@@ -232,9 +239,10 @@ def test_a_killed_repair_run_resumes_to_the_same_results(
 
     model_client.replies[PRIMARY] = [clean_reply(one.id), Killed()]
     with pytest.raises(Killed):
-        repair.main(args(tmp_path, both, "cut", *more, "--label", "cut"))
+        repair.main(args(tmp_path, both, "cut", *more, "--label", "cut", "--fresh"))
     model_client.replies[PRIMARY] = [clean_reply(two.id)]
-    assert repair.main(args(tmp_path, both, "cut", *more, "--resume", "cut")) == 0
+    resume = ("--resume", "cut", "--fresh")
+    assert repair.main(args(tmp_path, both, "cut", *more, *resume)) == 0
     assert "resuming cut: 1 of 2 units done" in capsys.readouterr().out
     assert results(report_of(tmp_path / "cut")) == results(
         report_of(tmp_path / "whole")

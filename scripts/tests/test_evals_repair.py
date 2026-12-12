@@ -201,7 +201,10 @@ def test_a_live_run_records_and_a_replay_gives_the_same_report(
     assert len(model_client.calls) == calls  # no model call
 
     def strip(r):
-        return [{k: v for k, v in c.items() if k != "seconds"} for c in r["results"]]  # noqa: E731
+        return [
+            {k: v for k, v in c.items() if k not in ("seconds", "calls")}
+            for c in r["results"]
+        ]
 
     for r in (report, replayed):
         for c in r["results"]:
@@ -209,6 +212,23 @@ def test_a_live_run_records_and_a_replay_gives_the_same_report(
                 {k: v for k, v in x.items() if k != "seconds"} for x in c["log"]
             ]
     assert strip(replayed) == strip(report)
+    assert [c["calls"] for c in report["results"]] == [
+        {"live": 1, "reused": 0},
+        {"live": 2, "reused": 0},
+    ]
+    assert all(c["calls"] is None for c in replayed["results"])
+
+    # Live again: every request was recorded, so none reaches the model, and
+    # the run gives the same results.
+    again = tmp_path / "again"
+    assert repair.main(["--live", *args, "--out", str(again), "--no-history"]) == 0
+    assert len(model_client.calls) == calls
+    reused = json.loads((again / "report.json").read_text(encoding="utf-8"))
+    for c in reused["results"]:
+        c["log"] = [{k: v for k, v in x.items() if k != "seconds"} for x in c["log"]]
+    assert strip(reused) == strip(report)
+    assert reused["calls"] == {"live": 0, "reused": 3}
+    assert "0 live, 3 reused" in (again / "report.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.db
@@ -283,9 +303,9 @@ def test_a_killed_repair_run_resumes_to_the_same_results(
     assert repair.main(args("whole", "--label", "whole")) == 0
     model_client.replies[PRIMARY] = [clean_reply(), Killed()]
     with pytest.raises(Killed):
-        repair.main(args("cut", "--label", "cut"))
+        repair.main(args("cut", "--label", "cut", "--fresh"))
     model_client.replies[PRIMARY] = [clean_reply()]
-    assert repair.main(args("cut", "--resume", "cut")) == 0
+    assert repair.main(args("cut", "--resume", "cut", "--fresh")) == 0
     assert "resuming cut: 1 of 2 units done" in capsys.readouterr().out
     assert _results(tmp_path / "cut") == _results(tmp_path / "whole")
 

@@ -53,7 +53,14 @@ import llm
 import model_health
 from dataset.build import DATASET_DIR
 from evals import history, progress, repair_cases
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import (
+    Cassette,
+    CassetteMiss,
+    LiveRecordings,
+    ReplayClient,
+    calls_sentence,
+    total_calls,
+)
 from evals.faultcheck import TODAY
 from evals.keys import answer_key, split_parse
 from evals.run import (
@@ -105,6 +112,8 @@ class CaseResult:
     seconds: float = 0.0
     error: str | None = None  # an exception that ended the case
     log: list[dict] = field(default_factory=list)  # each part repair's RepairRecord
+    # A live case's model calls: {"live", "reused"}; None in a replay.
+    calls: dict | None = None
 
 
 def _errors(state) -> int:
@@ -301,6 +310,9 @@ def summarise(results: list[CaseResult]) -> dict:
         "unsafe_after": sum(c.unsafe_after for c in results),
         "cases_with_unsafe_after": sum(c.unsafe_after > 0 for c in results),
     }
+    calls = total_calls(c.calls for c in results)
+    if calls is not None:
+        row["calls"] = calls
     if any(r["variant"] == "tools" for r in logs):
         by_tool: dict[str, int] = {}
         for r in logs:
@@ -377,7 +389,7 @@ def build_report(label: str, results: list[CaseResult], generated_at=None) -> di
             for v in rows
         }
         models[model] = {"rows": rows, "by_fault": faults, "verdict": verdict(rows)}
-    return {
+    report = {
         "version": REPORT_VERSION,
         "kind": "repair",
         "label": label,
@@ -386,12 +398,19 @@ def build_report(label: str, results: list[CaseResult], generated_at=None) -> di
         "models": models,
         "results": [asdict(c) for c in results],
     }
+    calls = total_calls(c.calls for c in results)
+    if calls is not None:
+        report["calls"] = calls
+    return report
 
 
 def render_markdown(report: dict) -> str:
     out = [f"# Repair eval: {report['label']}", "",
            f"Generated {report['generated_at']}; {len(report['cases'])} cases, "
            "each one injected fault that leaves an error finding.", ""]  # fmt: skip
+    said = calls_sentence(report.get("calls"), report.get("fresh", False))
+    if said:
+        out += [said, ""]
     for model, m in report["models"].items():
         out += [f"## {model}", "", f"Supports: **{m['verdict']['supports']}** "
                 f"({'; '.join(m['verdict']['why'])})", ""]  # fmt: skip
@@ -408,6 +427,8 @@ def render_markdown(report: dict) -> str:
             ("Unsafe errors before / after", lambda r: f"{r['unsafe_before']} / {r['unsafe_after']}"),
             ("Failed runs", lambda r: str(r["failed_runs"])),
         ]  # fmt: skip
+        if any("calls" in r for r in m["rows"].values()):
+            lines.append(("Model calls, live / reused", _calls))
         for name, cell in lines:
             out.append(
                 f"| {name} | " + " | ".join(cell(r) for r in m["rows"].values()) + " |"
@@ -438,6 +459,11 @@ def _rate(d: dict) -> str:
 
 def _v(x) -> str:
     return "-" if x is None else str(x)
+
+
+def _calls(row: dict) -> str:
+    c = row.get("calls")
+    return f"{c['live']} / {c['reused']}" if c else "-"
 
 
 def write_report(report: dict, out_dir: Path) -> tuple[Path, Path]:
@@ -478,6 +504,8 @@ def parser_for(prog: str, subsets, cassettes: Path) -> argparse.ArgumentParser:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--cassettes", type=Path, default=cassettes)
     parser.add_argument("--no-history", action="store_true")
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     return parser
 
 
@@ -519,6 +547,9 @@ def main(argv: list[str] | None = None) -> int:
 
 def execute(args, cases: list, runner: Runner) -> int:
     """A parsed command line's run over `cases`, with a pack's `runner`."""
+    if args.fresh and not args.live:
+        print("--fresh is for a --live run", file=sys.stderr)
+        return 2
     models = args.models or [llm.PRIMARY_MODEL, llm.FALLBACK_MODEL]
     variants = list(VARIANTS) if args.variant == "both" else [args.variant]
     mode = "live" if args.live else "replay"
@@ -540,33 +571,33 @@ def execute(args, cases: list, runner: Runner) -> int:
         runner.kind, label, args.resume is not None, models=models,
         units=[unit(m, v, c.id) for m in models for v in variants for c in cases],
         dataset=progress.json_hash([asdict(c) for c in cases]), digests=installed,
-        selection={"mode": mode, "variants": variants},
+        selection={"mode": mode, "variants": variants, "fresh": args.fresh},
     )  # fmt: skip
     if run_progress is None:
         return 2
+    recordings = LiveRecordings(live_client, fresh=args.fresh, expect_digests=installed)
     with EvalDatabase() as db:
         for model in models:
             for variant in variants:
-                recorded: dict[str, Cassette] = {}
 
-                def client_for(
-                    case_id, model=model, variant=variant, recorded=recorded
-                ):
+                def client_for(case_id, model=model, variant=variant):
                     path = cassette_path(variant, model, case_id, args.cassettes)
                     if args.live:
-                        recorded[case_id] = Cassette()
-                        return RecordingClient(live_client, recorded[case_id])
+                        return recordings.client(path)
                     if not path.exists():
                         raise CassetteMiss(f"{model}: no cassette {path}; re-record")
                     return ReplayClient(Cassette.load(path), expect_digests=expect)
 
-                def save(case_id, model=model, variant=variant, recorded=recorded):
+                def save(case_id, model=model, variant=variant):
                     if args.live:
-                        recorded[case_id].save(
+                        recordings.save(
                             cassette_path(variant, model, case_id, args.cassettes)
                         )
 
                 def keep(case_id, result, model=model, variant=variant):
+                    if args.live:
+                        path = cassette_path(variant, model, case_id, args.cassettes)
+                        result.calls = recordings.calls(path)
                     end = "repaired" if result.repaired else "not repaired"
                     run_progress.save(unit(model, variant, case_id), asdict(result),
                                       seconds=result.seconds, end=end)  # fmt: skip
@@ -602,6 +633,8 @@ def execute(args, cases: list, runner: Runner) -> int:
         for c in cases
     ]
     report = build_report(label, results)
+    if "calls" in report:
+        report["fresh"] = args.fresh
     if runner.pack:
         report["pack"] = runner.pack
     kept = args.live and not args.no_history
