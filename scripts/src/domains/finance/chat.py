@@ -276,8 +276,9 @@ DESCRIPTIONS = {
     },
     FIND_INVOICE_VALUES: (
         "One amount (the total, the subtotal or a tax) of every invoice in the "
-        "folder, optionally only a vendor's or a date range's, each cited to "
-        "the line it is printed on, with their sum and count worked out by "
+        "folder, optionally only a vendor's or a date range's, each with its "
+        "invoice's id, file name, vendor and date, cited to the line it is "
+        "printed on, with their sum and count worked out by "
         "code. The sum is cited to every line it was worked out from. These "
         "are the only amounts the invoices hold: the total, the subtotal and "
         "the taxes CGST, SGST, IGST and cess. Asked for any other amount, such "
@@ -430,6 +431,9 @@ def _find_values(scope: InvoiceScope, parsed: FindInvoiceValuesInput) -> Called:
         values.append(
             {
                 "document_id": d.document_id,
+                # The file's name, so a question that names the file can be
+                # tied to its amount (as find_values names each value's).
+                "original_name": d.name,
                 "vendor": d.vendor,
                 "date": d.date.isoformat() if d.date else None,
                 **entry,

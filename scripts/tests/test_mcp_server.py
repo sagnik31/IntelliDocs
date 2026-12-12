@@ -839,3 +839,15 @@ def test_the_tools_descriptions():
         "list_documents gives the folder each one is filed in. Give the folder's "
         "id as folder_id."
     )
+
+
+def test_a_folder_value_names_its_invoices_file(fake):
+    result, _ = run(
+        fake,
+        lambda c: c.call_tool(
+            "find_invoice_values", ONE_CALL_EACH["find_invoice_values"]
+        ),
+    )
+    values = structured(result)["result"]["values"]
+    assert values and all(v["original_name"] for v in values)
+    assert "file name" in mcp_tools.TOOLS["find_invoice_values"].description

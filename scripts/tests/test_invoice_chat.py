@@ -401,3 +401,30 @@ def test_the_list_tool_sends_a_count_to_the_tools_that_work_it_out():
 
     served = {t.name: t.description for t in invoice_mcp.FOLDER_TOOLS}
     assert invoice_chat.COUNT_BY_CODE in served[invoice_chat.LIST_INVOICES]
+
+
+def test_each_value_names_its_invoices_file():
+    # A live question by file name ("the total of i13_tax_invoice.pdf") was
+    # abstained on: the value tool named each invoice by id, vendor and date.
+    done = invoice_chat.call(folder(), "find_invoice_values", {"amount": "total"})
+    values = done.structured["result"]["values"]
+    assert [v["original_name"] for v in values] == ["a.pdf", "b.pdf"]
+    spec = next(
+        s["function"] for s in invoice_chat.specs()
+        if s["function"]["name"] == invoice_chat.FIND_INVOICE_VALUES
+    )  # fmt: skip
+    assert "file name" in spec["description"]
+
+
+def test_a_file_name_the_value_tool_returned_is_no_number_of_the_answer():
+    rows = [(A, "i13_tax_invoice.pdf", "checks_passed", record("i01", A), None)]
+    scope = scope_of(rows, "case-1", None)
+    done = invoice_chat.call(scope, "find_invoice_values", {"amount": "total"})
+    (value,) = done.structured["result"]["values"]
+    session = Session()
+    session.add(done.structured, done.for_model)
+    answer = f"The total of i13_tax_invoice.pdf is {value['amount']} ({value['cite']})."
+    assert check("q", answer, session, refusal=REFUSAL).kind == "answered"
+    # A name no tool returned keeps its digits.
+    other = answer.replace("i13_tax_invoice.pdf", "i14_tax_invoice.pdf")
+    assert check("q", other, session, refusal=REFUSAL).failure == "unknown_number"
