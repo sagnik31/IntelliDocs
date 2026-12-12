@@ -291,7 +291,10 @@ DESCRIPTIONS = {
         "date or by vendor, oldest month or largest vendor first. Each group's "
         "sum and count are worked out by code and cited to every line they "
         "were worked out from; an undated invoice is left out of the months "
-        "and counted."
+        "and counted. The total is the sum and count of every amount read, "
+        "undated ones included, worked out by code and cited to every line "
+        "it adds: give it for the whole, never add the groups yourself. "
+        "Documents that are neither a tax invoice nor a receipt are left out."
     ),
 }
 
@@ -462,10 +465,14 @@ def _find_values(scope: InvoiceScope, parsed: FindInvoiceValuesInput) -> Called:
 def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
     """
     One amount grouped by month or vendor, each group's sum worked out by
-    code and cited to every line it used, as find_invoice_values's sum is.
+    code and cited to every line it used, as find_invoice_values's sum is,
+    and the total of every amount read (an undated one in a month grouping
+    too), so a whole is never added up from the groups by the model. Like
+    find_invoice_values' sum, there is no total when nothing was read.
     """
     vendor = parsed.vendor.casefold().strip() if parsed.vendor else None
     groups: dict[str, dict] = {}
+    read: list[tuple[Decimal, str]] = []  # every amount, for the total
     unread = undated = 0
     for d in scope.documents:
         if d.type is InvoiceType.OTHER:
@@ -480,6 +487,7 @@ def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
         if entry is None:
             unread += 1
             continue
+        read.append((Decimal(entry["amount"]), entry["cite"]))
         if parsed.group_by == "month":
             if d.date is None:
                 undated += 1
@@ -516,8 +524,20 @@ def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
     }
     if parsed.group_by == "month":
         result["undated"] = undated
+    if read:
+        # Worked out by code, cited to every line it was worked out from.
+        result["total"] = {
+            "sum": _money(sum(a for a, _ in read)),
+            "count": len(read),
+            "cite": " ".join(c for _, c in read),
+        }
     structured = {
-        "citations": [c for g in out for c in g["cite"].split(" ")],
+        # The groups' lines in their order, then any undated invoice's.
+        "citations": list(
+            dict.fromkeys(
+                [c for g in out for c in g["cite"].split(" ")] + [c for _, c in read]
+            )
+        ),
         "result": result,
     }
     return Called(

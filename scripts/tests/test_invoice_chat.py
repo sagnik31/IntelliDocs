@@ -428,3 +428,57 @@ def test_a_file_name_the_value_tool_returned_is_no_number_of_the_answer():
     # A name no tool returned keeps its digits.
     other = answer.replace("i13_tax_invoice.pdf", "i14_tax_invoice.pdf")
     assert check("q", other, session, refusal=REFUSAL).failure == "unknown_number"
+
+
+@pytest.mark.parametrize("group_by", ["month", "vendor"])
+def test_spend_over_time_gives_the_total_of_its_groups(group_by):
+    # A live answer added six month sums itself and got the whole wrong.
+    done = invoice_chat.call(folder(), "spend_over_time", {"group_by": group_by})
+    result = done.structured["result"]
+    groups = result["groups"]
+    total = result["total"]
+    assert total["sum"] == f"{sum(Decimal(g['sum']) for g in groups):.2f}"
+    assert total["count"] == sum(g["count"] for g in groups)
+    lines = [c for g in groups for c in g["cite"].split()]
+    assert sorted(total["cite"].split()) == sorted(lines)
+    assert all(c in done.structured["citations"] for c in total["cite"].split())
+    # The total, cited to every line it adds, passes the check.
+    session = Session()
+    session.add(done.structured, done.for_model)
+    cites = " ".join(f"({c})" for c in total["cite"].split())
+    good = f"They total {total['sum']} {cites}."
+    assert check("q", good, session, refusal=REFUSAL).kind == "answered"
+    one = f"They total {total['sum']} ({lines[0]})."
+    assert check("q", one, session, refusal=REFUSAL).failure == "unknown_number"
+
+
+def test_spend_over_time_totals_an_undated_invoice_left_out_of_the_months():
+    undated = record("i02", B)
+    undated["details"]["derived"]["invoice_date"] = None
+    rows = [
+        (A, "a.pdf", "checks_passed", record("i01", A), None),
+        (B, "b.pdf", "checks_passed", undated, None),
+    ]
+    done = invoice_chat.call(
+        scope_of(rows, "case-1", None), "spend_over_time", {"group_by": "month"}
+    )
+    result = done.structured["result"]
+    assert result["undated"] == 1
+    assert [g["count"] for g in result["groups"]] == [1]
+    totals = [key(s).totals.derived.total for s in ("i01", "i02")]
+    assert result["total"]["sum"] == f"{sum(totals, Decimal(0)):.2f}"
+    assert result["total"]["count"] == 2
+    (cite_b,) = [c for c in result["total"]["cite"].split() if B in c]
+    assert cite_b in done.structured["citations"]
+
+
+def test_spend_over_time_gives_no_total_when_it_read_nothing():
+    done = invoice_chat.call(
+        folder(), "spend_over_time", {"group_by": "vendor", "vendor": "no such"}
+    )
+    assert done.structured["result"]["groups"] == []
+    assert "total" not in done.structured["result"]
+    nothing = invoice_chat.call(
+        folder(), "find_invoice_values", {"amount": "total", "vendor": "no such"}
+    )
+    assert "sum" not in nothing.structured["result"]
