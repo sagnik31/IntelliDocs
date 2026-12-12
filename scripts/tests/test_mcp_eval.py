@@ -17,6 +17,7 @@ from mcp import Client
 
 import llm
 from evals import keys, mcp_eval
+from evals.cassettes import LiveRecordings
 from evals.mcp_eval import Question, Session, score
 from intellidocs_mcp import server as mcp_server
 from intellidocs_mcp.api import ApiClient, Credentials
@@ -521,7 +522,7 @@ def test_a_killed_mcp_run_resumes_from_the_next_question(
     asked: list[str] = []
     kill_at = {"n": 1}
 
-    async def fake_run_all(questions, role, on_unit=None):
+    async def fake_run_all(questions, role, on_unit=None, recordings=None, *rest):
         out = []
         for q in questions:
             if len(asked) == kill_at["n"]:
@@ -756,3 +757,108 @@ def test_a_run_kept_before_the_instructions_were_kept_still_rescores(pack, kept)
     rescore = mcp_eval.rescore if pack == "medical" else finance_mcp_eval.rescore
     outcomes, _ = rescore(directory)
     assert len(outcomes) == len(data["outcomes"])
+
+
+# -------------------------------------------------------------------
+# Recordings: each question's model replies, reused on the next live run
+# -------------------------------------------------------------------
+NO_ANSWER = "The records hold no answer."
+
+
+def asking():
+    async def go():
+        turn = llm.chat_with_tools(
+            [{"role": "user", "content": "q"}], tools=[], max_tokens=64
+        )
+        return turn.content
+
+    return go()
+
+
+def test_a_questions_replies_are_recorded_and_reused_on_the_next_live_run(
+    model_client, tmp_path
+):
+    model = llm.PRIMARY_MODEL
+    model_client.digests[model] = "sha256:abc"
+    path = tmp_path / "mcp" / "q.json"
+
+    def run(fresh=False):
+        recordings = LiveRecordings(
+            llm._client, fresh=fresh, expect_digests={model: "sha256:abc"}
+        )
+        return anyio.run(mcp_eval.recorded, asking, recordings, path)
+
+    model_client.replies[model] = [NO_ANSWER]
+    live = llm._client
+    assert run() == (NO_ANSWER, {"live": 1, "reused": 0})
+    assert path.exists() and llm._client is live
+    asked = len(model_client.calls)
+    assert run() == (NO_ANSWER, {"live": 0, "reused": 1})
+    assert len(model_client.calls) == asked
+    model_client.replies[model] = [NO_ANSWER]
+    assert run(fresh=True) == (NO_ANSWER, {"live": 1, "reused": 0})
+    model_client.replies[model] = [NO_ANSWER]
+    assert anyio.run(mcp_eval.recorded, asking, None, path) == (NO_ANSWER, None)
+
+
+def test_a_question_that_stops_the_run_records_nothing(model_client, tmp_path):
+    from evals import progress
+
+    path = tmp_path / "mcp" / "q.json"
+    recordings = LiveRecordings(llm._client)
+
+    async def stopped():
+        raise progress.RunStopped("the API could not be read")
+
+    live = llm._client
+    with pytest.raises(progress.RunStopped):
+        anyio.run(mcp_eval.recorded, stopped, recordings, path)
+    assert not path.exists() and llm._client is live
+
+
+def test_run_all_records_each_question_at_its_cassette(monkeypatch, tmp_path):
+    import mcp
+
+    class FakeClient:
+        instructions = None
+
+        def __init__(self, params):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def list_tools(self):
+            return SimpleNamespace(tools=[])
+
+    async def fake_place(client, questions):
+        return {}, {q.id: q for q in questions}
+
+    async def fake_ask(client, q, specs, role, names=None, instructions=None):
+        return mcp_eval.Outcome(q.id, q.kind, "m", answer="x")
+
+    monkeypatch.setattr(mcp, "Client", FakeClient)
+    monkeypatch.setattr(mcp_eval, "place", fake_place)
+    monkeypatch.setattr(mcp_eval, "ask", fake_ask)
+    monkeypatch.setattr(mcp_eval, "tool_specs", lambda listed: [])
+    kept = {}
+    outcomes = anyio.run(
+        mcp_eval.run_all, [HB, ABSENT], "primary",
+        lambda qid, o: kept.setdefault(qid, o), LiveRecordings(llm._client), tmp_path,
+    )  # fmt: skip
+    assert [o.model_calls for o in outcomes] == [{"live": 0, "reused": 0}] * 2
+    assert list(kept) == [HB.id, ABSENT.id]
+    for q in (HB, ABSENT):
+        assert mcp_eval.cassette_path(
+            llm.PRIMARY_MODEL, q.id, tmp_path, mcp_eval.STAGE
+        ).exists()
+
+
+def test_the_report_gives_the_runs_model_calls():
+    assert mcp_eval.with_calls("T", None, False) == "T"
+    said = mcp_eval.with_calls("T", {"live": 2, "reused": 3}, False)
+    assert said.startswith("T\n\n") and "2 live, 3 reused" in said
+    assert "a cold pass" in mcp_eval.with_calls("T", {"live": 5, "reused": 0}, True)

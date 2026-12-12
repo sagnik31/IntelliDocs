@@ -4,7 +4,7 @@ local model that can only read the records through the MCP server (so
 through the Go API, its organisation scope and its audit log).
 
     python -m evals.mcp_eval --live [--model-role primary] [--split test] [--out DIR]
-                             [--label NAME | --resume NAME]
+                             [--label NAME | --resume NAME] [--fresh]
     python -m evals.mcp_eval --pack finance ...   # the finance pack's
 
 A run saves its progress after each question and carries on with
@@ -47,7 +47,14 @@ the app's file names and the lines each value was placed on. So
 scores a kept run again with no model, no server and no database, and
 says which questions the scorer now judges differently (exit 1 if any).
 Synthetic documents only, so a kept run can be committed with its report.
-See docs/adr/0012-shared-tool-layer.md.
+
+A live run also records each question's model replies as a cassette,
+cassettes/mcp/<model>/<question>.json. The next live run answers a request
+byte-identical to one recorded for that question, with the same model
+build, from the recording, and counts its calls live and reused; --fresh
+reuses nothing. There is no replay mode: --rescore scores a kept run again,
+and a replay would still need the server and the API.
+See docs/adr/0012-shared-tool-layer.md and docs/adr/0009-measured-evals.md.
 """
 
 import argparse
@@ -66,12 +73,15 @@ import llm
 from domains.medical.validators.patient import names_match
 from evals import answer_score, keys, progress
 from evals.answer_score import Expected, Score
+from evals.cassettes import LiveRecordings, calls_sentence, total_calls
+from evals.run import CASSETTE_DIR, cassette_path
 from evals.stats import wilson
 from evals.transcription import squash
 from tools.answers import Session
 from tools.answers import norm as _norm
 
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "evals" / "results"
+STAGE = "mcp"
 SRC_DIR = Path(__file__).resolve().parents[1]
 
 # Most model turns one question may take: find the folder, list the
@@ -362,6 +372,8 @@ class Outcome:
     passed: bool = False
     # The exchange as kept, for --rescore: {"calls", "names", "lines"}.
     exchange: dict | None = None
+    # The question's model calls, {"live", "reused"}; None when not recorded.
+    model_calls: dict | None = None
 
 
 def tool_specs(listed) -> list[dict]:
@@ -618,24 +630,52 @@ def server_parameters(environ=os.environ):
     )
 
 
+async def recorded(asking, recordings: LiveRecordings | None, path: Path):
+    """
+    `asking()` awaited with the model client recording its replies to `path`
+    (reusing what the previous live run recorded there), and the question's
+    calls; with no recordings, just awaited. A question that stops the run
+    saves nothing.
+    """
+    if recordings is None:
+        return await asking(), None
+    saved = llm._client
+    llm._client = recordings.client(path)
+    try:
+        result = await asking()
+    finally:
+        llm._client = saved
+    recordings.save(path)
+    return result, recordings.calls(path)
+
+
 async def run_all(
-    questions: list[Question], role: llm.ModelRole, on_unit=None
+    questions: list[Question],
+    role: llm.ModelRole,
+    on_unit=None,
+    recordings: LiveRecordings | None = None,
+    cassettes: Path = CASSETTE_DIR,
 ) -> list[Outcome]:
     """Each question in turn; `on_unit(question_id, outcome)` keeps each."""
     from mcp import Client
 
     outcomes = []
+    model = llm.model_for(role)
     async with Client(server_parameters()) as client:
         instructions = client.instructions
         specs = tool_specs(await client.list_tools())
         names, placed = await place(client, questions)
         for q in questions:
-            outcomes.append(
-                await ask(
+            outcome, calls = await recorded(
+                lambda q=q: ask(
                     client, placed[q.id], specs, role, names=names,
                     instructions=instructions,
-                )
+                ),
+                recordings,
+                cassette_path(model, q.id, cassettes, STAGE),
             )  # fmt: skip
+            outcome.model_calls = calls
+            outcomes.append(outcome)
             if on_unit is not None:
                 on_unit(q.id, outcomes[-1])
     return outcomes
@@ -687,6 +727,9 @@ def main(argv=None, environ=os.environ) -> int:
         "--split", default="test", help="dataset split; 'all' for every document"
     )
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     parser.add_argument(
         "--rescore", type=Path, metavar="DIR",
         help="score a kept run (its results.json) again, with no model",
@@ -726,7 +769,7 @@ def main(argv=None, environ=os.environ) -> int:
                 units=[q.id for q in questions],
                 dataset=progress.json_hash([asdict(q) for q in questions]),
                 digests=digests,
-                selection={"split": args.split},
+                selection={"split": args.split, "fresh": args.fresh},
             ),  # fmt: skip
             resume=args.resume is not None,
         )
@@ -741,8 +784,9 @@ def main(argv=None, environ=os.environ) -> int:
         )
 
     todo = [q for q in questions if run_progress.load(q.id) is None]
+    recordings = LiveRecordings(llm._client, fresh=args.fresh, expect_digests=digests)
     try:
-        anyio.run(run_all, todo, args.model_role, keep)
+        anyio.run(run_all, todo, args.model_role, keep, recordings, args.cassettes)
     except Exception as e:
         lost = error_of(e, NotPlaced)
         if lost is not None:
@@ -758,19 +802,28 @@ def main(argv=None, environ=os.environ) -> int:
         print(f"STOPPED: {stop}. Carry on with --resume {label}", file=sys.stderr)
         return 3
     outcomes = [outcome_of(run_progress.load(q.id)) for q in questions]
-    table = report(outcomes)
+    calls = total_calls(o.model_calls for o in outcomes)
+    table = with_calls(report(outcomes), calls, args.fresh)
     print(table)
     out = args.out or RESULTS_DIR / label
     payload = {
         "model": llm.model_for(args.model_role),
         "split": None if args.split == "all" else args.split,
         "server_instructions": kept_instructions([o.exchange for o in outcomes]),
+        "model_calls": calls,
+        "fresh": args.fresh,
         "outcomes": [asdict(o) for o in outcomes],
     }
     write_results(out, payload, table)
     print(f"wrote {out / 'results.json'} and {out / 'report.md'}")
     run_progress.finish()
     return 0
+
+
+def with_calls(table: str, calls: dict | None, fresh: bool) -> str:
+    """The report's table with the run's model calls under it, when counted."""
+    said = calls_sentence(calls, fresh)
+    return f"{table}\n\n{said}" if said else table
 
 
 def _rescore_main(directory: Path, out: Path | None) -> int:

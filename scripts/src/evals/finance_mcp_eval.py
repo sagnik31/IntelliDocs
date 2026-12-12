@@ -5,7 +5,7 @@ MCP server (so through the Go API, its organisation scope and its audit
 log), as evals/mcp_eval.py does for the patients.
 
     python -m evals.mcp_eval --pack finance --live [--model-role primary]
-                             [--out DIR] [--label NAME | --resume NAME]
+                             [--out DIR] [--label NAME | --resume NAME] [--fresh]
 
 A run saves its progress after each question and carries on with
 --resume <name>; an outage of the model, the MCP server or the API stops it
@@ -37,7 +37,9 @@ Output: a table by kind with Wilson intervals, and results.json and
 report.md in scripts/evals/results/<date>-mcp-finance/ (or --out).
 results.json keeps each exchange whole, as the medical MCP eval's does, so
 `python -m evals.mcp_eval --pack finance --rescore DIR` scores a kept run
-again with no model. See docs/finance.md.
+again with no model. A live run records each question's model replies
+under scripts/evals/finance/cassettes/mcp/<model>/ and reuses them as the
+medical MCP eval does (--fresh reuses nothing). See docs/finance.md.
 """
 
 import argparse
@@ -50,7 +52,8 @@ from pathlib import Path
 import llm
 from record.numbers import numbers, values_in_order
 from evals import answer_score, finance_chat_eval, mcp_eval, progress
-from evals.finance_chat_eval import Question
+from evals.cassettes import LiveRecordings, total_calls
+from evals.finance_chat_eval import CASSETTE_DIR, Question
 from evals.finance_faultcheck import manifest
 from evals.stats import wilson
 from tools.answers import citations_in, without_citations
@@ -265,10 +268,17 @@ async def folder_ids(client) -> dict[str, str]:
     return ids
 
 
-async def run_all(questions: list[Question], role: llm.ModelRole, on_unit=None):
+async def run_all(
+    questions: list[Question],
+    role: llm.ModelRole,
+    on_unit=None,
+    recordings: LiveRecordings | None = None,
+    cassettes: Path = CASSETTE_DIR,
+):
     from mcp import Client
 
     results = []
+    model = llm.model_for(role)
     async with Client(mcp_eval.server_parameters()) as client:
         instructions = client.instructions
         specs = mcp_eval.tool_specs(await client.list_tools())
@@ -277,12 +287,15 @@ async def run_all(questions: list[Question], role: llm.ModelRole, on_unit=None):
         for key, name in folder_names().items():
             names[key] = await names_of(client, ids[name])
         for q in questions:
-            results.append(
-                await ask(
+            result, calls = await mcp_eval.recorded(
+                lambda q=q: ask(
                     client, q, specs, role, names[q.folder],
                     instructions=instructions,
-                )
+                ),
+                recordings,
+                mcp_eval.cassette_path(model, q.id, cassettes, mcp_eval.STAGE),
             )  # fmt: skip
+            results.append({**result, "model_calls": calls})
             if on_unit is not None:
                 on_unit(q.id, results[-1])
     return results
@@ -310,6 +323,9 @@ def main(argv=None, environ=os.environ) -> int:
         "--model-role", choices=["primary", "fallback"], default="primary"
     )
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     parser.add_argument(
         "--rescore", type=Path, metavar="DIR",
         help="judge a kept run (its results.json) again, with no model",
@@ -350,7 +366,7 @@ def main(argv=None, environ=os.environ) -> int:
                 units=[q.id for q in questions],
                 dataset=progress.json_hash([asdict(q) for q in questions]),
                 digests=digests,
-                selection={},
+                selection={"fresh": args.fresh},
             ),
             resume=args.resume is not None,
         )
@@ -363,8 +379,9 @@ def main(argv=None, environ=os.environ) -> int:
         run_progress.save(question_id, result, seconds=result["seconds"], end=end)
 
     todo = [q for q in questions if run_progress.load(q.id) is None]
+    recordings = LiveRecordings(llm._client, fresh=args.fresh, expect_digests=digests)
     try:
-        anyio.run(run_all, todo, args.model_role, keep)
+        anyio.run(run_all, todo, args.model_role, keep, recordings, args.cassettes)
     except Exception as e:
         stop = mcp_eval.stop_of(e)
         if stop is None:
@@ -372,7 +389,8 @@ def main(argv=None, environ=os.environ) -> int:
         print(f"STOPPED: {stop}. Carry on with --resume {label}", file=sys.stderr)
         return 3
     results = [run_progress.load(q.id) for q in questions]
-    table = report(results)
+    calls = total_calls(r.get("model_calls") for r in results)
+    table = mcp_eval.with_calls(report(results), calls, args.fresh)
     print(table)
     out = args.out or mcp_eval.RESULTS_DIR / label
     payload = {
@@ -380,6 +398,8 @@ def main(argv=None, environ=os.environ) -> int:
         "server_instructions": mcp_eval.kept_instructions(
             [r.get("exchange") for r in results]
         ),
+        "model_calls": calls,
+        "fresh": args.fresh,
         "outcomes": results,
     }
     mcp_eval.write_results(out, payload, table, PACK)

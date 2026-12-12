@@ -401,3 +401,50 @@ def test_the_finance_client_sends_the_servers_instructions_and_keeps_them():
     )
     assert "Never add up or count amounts yourself" in sent[0]["content"]
     assert result["exchange"]["instructions"] == mcp_tools.INSTRUCTIONS
+
+
+def test_the_finance_run_records_each_question_at_its_cassette(monkeypatch, tmp_path):
+    import mcp
+    from types import SimpleNamespace
+
+    from evals.cassettes import LiveRecordings
+
+    class FakeClient:
+        instructions = None
+
+        def __init__(self, params):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def list_tools(self):
+            return SimpleNamespace(tools=[])
+
+    async def fake_ids(client):
+        return {name: name for name in finance_mcp_eval.folder_names().values()}
+
+    async def fake_names(client, folder_id):
+        return {}
+
+    async def fake_ask(client, q, specs, role, names, chat=None, instructions=None):
+        return {"id": q.id, "kind": q.kind, "answer": "x"}
+
+    monkeypatch.setattr(mcp, "Client", FakeClient)
+    monkeypatch.setattr(finance_mcp_eval, "folder_ids", fake_ids)
+    monkeypatch.setattr(finance_mcp_eval, "names_of", fake_names)
+    monkeypatch.setattr(finance_mcp_eval, "ask", fake_ask)
+    monkeypatch.setattr(mcp_eval, "tool_specs", lambda listed: [])
+    questions = finance_mcp_eval.build_questions()[:2]
+    results = anyio.run(
+        finance_mcp_eval.run_all, questions, "primary", None,
+        LiveRecordings(llm._client), tmp_path,
+    )  # fmt: skip
+    assert [r["model_calls"] for r in results] == [{"live": 0, "reused": 0}] * 2
+    for q in questions:
+        assert mcp_eval.cassette_path(
+            llm.PRIMARY_MODEL, q.id, tmp_path, mcp_eval.STAGE
+        ).exists()
