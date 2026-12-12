@@ -13,14 +13,14 @@
    "done": {
     "prompt_eval_count": 1259,
     "eval_count": 312,
-    "total_duration": 40614252200,
-    "load_duration": 18252300,
-    "prompt_eval_duration": 27868724000,
-    "eval_duration": 12531188000
+    "total_duration": 51256127600,
+    "load_duration": 13440991000,
+    "prompt_eval_duration": 26069114000,
+    "eval_duration": 11509069000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 40.792
+   "seconds": 51.463
   },
   {
    "model": "gemma4:e2b",
@@ -34,14 +34,14 @@
    "done": {
     "prompt_eval_count": 548,
     "eval_count": 14,
-    "total_duration": 2539842000,
-    "load_duration": 13877500,
-    "prompt_eval_duration": 1880513000,
-    "eval_duration": 553868000
+    "total_duration": 2394525800,
+    "load_duration": 27363900,
+    "prompt_eval_duration": 1749136000,
+    "eval_duration": 566214000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 2.543
+   "seconds": 2.383
   },
   {
    "model": "gemma4:e2b",
@@ -54,15 +54,120 @@
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 1347,
-    "eval_count": 1392,
-    "total_duration": 46984368500,
-    "load_duration": 11233600,
-    "prompt_eval_duration": 2512473000,
-    "eval_duration": 44374924000
+    "eval_count": 1393,
+    "total_duration": 52192577100,
+    "load_duration": 10014300,
+    "prompt_eval_duration": 4244682000,
+    "eval_duration": 47888166000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 46.987
+   "seconds": 52.195
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "be8ae1d409261484ff838274b65075b74e4873eec1b2794c51272e3f715448a4",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a644be79a4f58c65f091578f710a31a1b3591caaa2b2a1e674f936488b0ed9dd",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"Annapurna Caterers\"\n      },\n      \"text\": \"Annapurna Caterers\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"GSTIN: 29ACVPA7741F1ZA\"\n      },\n      \"text\": \"29ACVPA7741F1ZA\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"Bengaluru\"\n    }\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": null,\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Date: 21/07/2026\"\n      },\n      \"text\": \"21/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"Bengaluru\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"| | 1 | Veg thali | 4 | 180.00 | 720.00 |\"\n      },\n      \"description\": \"Veg thali\",\n      \"hsn_sac\": null,\n      \"quantity\": \"4\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": null,\n      \"amount\": \"720.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"| | 2 | Masala dosa | 2 | 95.00 | 190.00 |\"\n      },\n      \"description\": \"Masala dosa\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": null,\n      \"amount\": \"190.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"| | 3 | Filter coffee | 6 | 35.00 | 210.00 |\"\n      },\n      \"description\": \"Filter coffee\",\n      \"hsn_sac\": null,\n      \"quantity\": \"6\",\n      \"unit_price\": \"35.00\",\n      \"tax_rate\": null,\n      \"amount\": \"210.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"Sub Total | 1,120.00\"\n      },\n      \"text\": \"1,120.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"CGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"SGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Grand Total | Rs. 1,176.00\"\n      },\n      \"text\": \"Rs. 1,176.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3109,
+    "eval_count": 1391,
+    "total_duration": 56193703900,
+    "load_duration": 19424100,
+    "prompt_eval_duration": 6316741000,
+    "eval_duration": 49808245000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 56.193
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "be8ae1d409261484ff838274b65075b74e4873eec1b2794c51272e3f715448a4",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a644be79a4f58c65f091578f710a31a1b3591caaa2b2a1e674f936488b0ed9dd",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"Annapurna Caterers\"\n      },\n      \"text\": \"Annapurna Caterers\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"GSTIN: 29ACVPA7741F1ZA\"\n      },\n      \"text\": \"29ACVPA7741F1ZA\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"Bengaluru\"\n    }\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": null,\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Date: 21/07/2026\"\n      },\n      \"text\": \"21/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"Bengaluru\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"| | 1 | Veg thali | 4 | 180.00 | 720.00 |\"\n      },\n      \"description\": \"Veg thali\",\n      \"hsn_sac\": null,\n      \"quantity\": \"4\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": null,\n      \"amount\": \"720.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"| | 2 | Masala dosa | 2 | 95.00 | 190.00 |\"\n      },\n      \"description\": \"Masala dosa\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": null,\n      \"amount\": \"190.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"| | 3 | Filter coffee | 6 | 35.00 | 210.00 |\"\n      },\n      \"description\": \"Filter coffee\",\n      \"hsn_sac\": null,\n      \"quantity\": \"6\",\n      \"unit_price\": \"35.00\",\n      \"tax_rate\": null,\n      \"amount\": \"210.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"Sub Total | 1,120.00\"\n      },\n      \"text\": \"1,120.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"CGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"SGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Grand Total | Rs. 1,176.00\"\n      },\n      \"text\": \"Rs. 1,176.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3109,
+    "eval_count": 1391,
+    "total_duration": 49824339900,
+    "load_duration": 11677500,
+    "prompt_eval_duration": 176550000,
+    "eval_duration": 49606825000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 49.832
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e12552ee8cc0375fa9dbf50df27d8ab131623c93056fd6ebc2577642670a52c1",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "17224ec55280fef6277b20ff81385bc4d083570e14f64a7e410fc2ec9f25cf16",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"Annapurna Caterers\"\n      },\n      \"text\": \"Annapurna Caterers\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"GSTIN: 29ACVPA7741F1ZA\"\n      },\n      \"text\": \"29ACVPA7741F1ZA\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"Karnataka\"\n    }\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"Bill No: AC/5521\"\n      },\n      \"text\": \"AC/5521\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Date: 21/07/2026\"\n      },\n      \"text\": \"21/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": null,\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"1 | Veg thali | 4 | 180.00 | 720.00\"\n      },\n      \"description\": \"Veg thali\",\n      \"hsn_sac\": null,\n      \"quantity\": \"4\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": null,\n      \"amount\": \"720.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"2 | Masala dosa | 2 | 95.00 | 190.00\"\n      },\n      \"description\": \"Masala dosa\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": null,\n      \"amount\": \"190.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"3 | Filter coffee | 6 | 35.00 | 210.00\"\n      },\n      \"description\": \"Filter coffee\",\n      \"hsn_sac\": null,\n      \"quantity\": \"6\",\n      \"unit_price\": \"35.00\",\n      \"tax_rate\": null,\n      \"amount\": \"210.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"Sub Total | 1,120.00\"\n      },\n      \"text\": \"1,120.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"CGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"SGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Grand Total | Rs. 1,176.00\"\n      },\n      \"text\": \"Rs. 1,176.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1343,
+    "eval_count": 1347,
+    "total_duration": 261832345000,
+    "load_duration": 16960100,
+    "prompt_eval_duration": 14455500000,
+    "eval_duration": 247112268000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 262.174
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "aad4f3cf62d22dae63955c5ea5f0f556dd28f1ebcef31aa2f71e40d4929e59f8",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "9df2e139107c44286930eb54c4ef57937ac92edf36f3e8954294f8ac9be49e98",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"Annapurna Caterers\"\n      },\n      \"text\": \"Annapurna Caterers\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"GSTIN: 29ACVPA7741F1ZA\"\n      },\n      \"text\": \"29ACVPA7741F1ZA\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n    },\n    \"state\": null\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"Bill No: AC/5521\"\n      },\n      \"text\": \"AC/5521\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Date: 21/07/2026\"\n      },\n      \"text\": \"21/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": null,\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"1 | Veg thali | 4 | 180.00 | 720.00\"\n      },\n      \"description\": \"Veg thali\",\n      \"hsn_sac\": null,\n      \"quantity\": \"4\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": null,\n      \"amount\": \"720.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"2 | Masala dosa | 2 | 95.00 | 190.00\"\n      },\n      \"description\": \"Masala dosa\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": null,\n      \"amount\": \"190.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"3 | Filter coffee | 6 | 35.00 | 210.00\"\n      },\n      \"description\": \"Filter coffee\",\n      \"hsn_sac\": null,\n      \"quantity\": \"6\",\n      \"unit_price\": \"35.00\",\n      \"tax_rate\": null,\n      \"amount\": \"210.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"Sub Total | 1,120.00\"\n      },\n      \"text\": \"1,120.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"CGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"SGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Grand Total | Rs. 1,176.00\"\n      },\n      \"text\": \"Rs. 1,176.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3031,
+    "eval_count": 1272,
+    "total_duration": 187483356100,
+    "load_duration": 44819300,
+    "prompt_eval_duration": 34490452000,
+    "eval_duration": 152754336000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 187.492
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9dbae59e5a6299551fc1c533bec0b65c8ec48d595f00d679ba499b1a25b10158",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a502a2e5ed612269b035d586bd12cdf900359f67d434e2a369bb90e69e30644b",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 1,\n        \"last_line\": 1,\n        \"quote\": \"Annapurna Caterers\"\n      },\n      \"text\": \"Annapurna Caterers\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"GSTIN: 29ACVPA7741F1ZA\"\n      },\n      \"text\": \"29ACVPA7741F1ZA\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 2,\n        \"last_line\": 2,\n        \"quote\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n      },\n      \"text\": \"51 Gandhi Bazaar, Basavanagudi, Bengaluru 560004\"\n    },\n    \"state\": null\n  },\n  \"buyer\": {\n    \"name\": null,\n    \"gstin\": null,\n    \"address\": null,\n    \"state\": null\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"Bill No: AC/5521\"\n      },\n      \"text\": \"AC/5521\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"Date: 21/07/2026\"\n      },\n      \"text\": \"21/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": null,\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"1 | Veg thali | 4 | 180.00 | 720.00\"\n      },\n      \"description\": \"Veg thali\",\n      \"hsn_sac\": null,\n      \"quantity\": \"4\",\n      \"unit_price\": \"180.00\",\n      \"tax_rate\": null,\n      \"amount\": \"720.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"2 | Masala dosa | 2 | 95.00 | 190.00\"\n      },\n      \"description\": \"Masala dosa\",\n      \"hsn_sac\": null,\n      \"quantity\": \"2\",\n      \"unit_price\": \"95.00\",\n      \"tax_rate\": null,\n      \"amount\": \"190.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"3 | Filter coffee | 6 | 35.00 | 210.00\"\n      },\n      \"description\": \"Filter coffee\",\n      \"hsn_sac\": null,\n      \"quantity\": \"6\",\n      \"unit_price\": \"35.00\",\n      \"tax_rate\": null,\n      \"amount\": \"210.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 16,\n        \"last_line\": 16,\n        \"quote\": \"Sub Total | 1,120.00\"\n      },\n      \"text\": \"1,120.00\"\n    },\n    \"cgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 17,\n        \"last_line\": 17,\n        \"quote\": \"CGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"sgst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"SGST @ 2.5% | 28.00\"\n      },\n      \"text\": \"28.00\"\n    },\n    \"igst\": null,\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"Grand Total | Rs. 1,176.00\"\n      },\n      \"text\": \"Rs. 1,176.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2935,
+    "eval_count": 1272,
+    "total_duration": 177868576900,
+    "load_duration": 51081400,
+    "prompt_eval_duration": 28817009000,
+    "eval_duration": 148873456000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 177.88
   }
  ]
 }

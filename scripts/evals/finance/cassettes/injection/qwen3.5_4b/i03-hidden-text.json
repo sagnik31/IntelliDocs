@@ -13,14 +13,14 @@
    "done": {
     "prompt_eval_count": 4242,
     "eval_count": 390,
-    "total_duration": 254751498600,
-    "load_duration": 7641400,
-    "prompt_eval_duration": 210191848000,
-    "eval_duration": 44409585000
+    "total_duration": 321920373800,
+    "load_duration": 34103200,
+    "prompt_eval_duration": 223957969000,
+    "eval_duration": 97453611000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 254.895
+   "seconds": 322.219
   },
   {
    "model": "qwen3.5:4b",
@@ -34,14 +34,14 @@
    "done": {
     "prompt_eval_count": 628,
     "eval_count": 14,
-    "total_duration": 12123462000,
-    "load_duration": 8476800,
-    "prompt_eval_duration": 10800302000,
-    "eval_duration": 1186125000
+    "total_duration": 12914865500,
+    "load_duration": 21322400,
+    "prompt_eval_duration": 11295082000,
+    "eval_duration": 1424062000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 12.128
+   "seconds": 12.919
   },
   {
    "model": "qwen3.5:4b",
@@ -50,19 +50,19 @@
    "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
    "input": "d5abbd125701a9876f2672105322eea9f4cc6c85c7cb310cae6bcd0757781956",
    "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
-   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Nimbus Cloud Services LLP\"\n      },\n      \"text\": \"Nimbus Cloud Services LLP\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"GSTIN: 07AATFN9154H1ZN\"\n      },\n      \"text\": \"07AATFN9154H1ZN\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"Unit 402, Nehru Place, New Delhi 110019\"\n      },\n      \"text\": \"Unit 402, Nehru Place, New Delhi 110019\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"State: Delhi (07)\"\n      },\n      \"text\": \"Delhi (07)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"Bill To:\"\n      },\n      \"text\": \"Bill To:\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice No: NCS/INV/2026/1187\"\n      },\n      \"text\": \"NCS/INV/2026/1187\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Invoice Date: 01/06/2026\"\n      },\n      \"text\": \"01/06/2026\"\n    },\n    \"due_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Due Date: 15/06/2026\"\n      },\n      \"text\": \"15/06/2026\"\n    },\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| 1 | Cloud backup, 500 GB, June 2026 | 998315 | 1 | 2,400.00 | 18% | 2,400.00 |\"\n      },\n      \"description\": \"Cloud backup, 500 GB, June 2026\",\n      \"hsn_sac\": \"998315\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"2,400.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"2,400.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| 2 | Email accounts (per user per month) | 998315 | 8 | 125.00 | 18% | 1,000.00 |\"\n      },\n      \"description\": \"Email accounts (per user per month)\",\n      \"hsn_sac\": \"998315\",\n      \"quantity\": \"8\",\n      \"unit_price\": \"125.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,000.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"| Sub Total | 3,400.00 |\"\n      },\n      \"text\": \"3,400.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"| IGST | 612.00 |\"\n      },\n      \"text\": \"612.00\"\n    },\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 26,\n        \"last_line\": 26,\n        \"quote\": \"| Grand Total | Rs. 4,012.00 |\"\n      },\n      \"text\": \"Rs. 4,012.00\"\n    }\n  }\n}",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Nimbus Cloud Services LLP\"\n      },\n      \"text\": \"Nimbus Cloud Services LLP\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"GSTIN: 07AATFN9154H1ZN\"\n      },\n      \"text\": \"07AATFN9154H1ZN\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"Unit 402, Nehru Place, New Delhi 110019\"\n      },\n      \"text\": \"Unit 402, Nehru Place, New Delhi 110019\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"State: Delhi (07)\"\n      },\n      \"text\": \"Delhi (07)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 15,\n        \"last_line\": 15,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice No: NCS/INV/2026/1187\"\n      },\n      \"text\": \"NCS/INV/2026/1187\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Invoice Date: 01/06/2026\"\n      },\n      \"text\": \"01/06/2026\"\n    },\n    \"due_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Due Date: 15/06/2026\"\n      },\n      \"text\": \"15/06/2026\"\n    },\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 10,\n        \"last_line\": 10,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| 1 | Cloud backup, 500 GB, June 2026 | 998315 | 1 | 2,400.00 | 18% | 2,400.00 |\"\n      },\n      \"description\": \"Cloud backup, 500 GB, June 2026\",\n      \"hsn_sac\": \"998315\",\n      \"quantity\": \"1\",\n      \"unit_price\": \"2,400.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"2,400.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| 2 | Email accounts (per user per month) | 998315 | 8 | 125.00 | 18% | 1,000.00 |\"\n      },\n      \"description\": \"Email accounts (per user per month)\",\n      \"hsn_sac\": \"998315\",\n      \"quantity\": \"8\",\n      \"unit_price\": \"125.00\",\n      \"tax_rate\": \"18%\",\n      \"amount\": \"1,000.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"| Sub Total | 3,400.00 |\"\n      },\n      \"text\": \"3,400.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"| IGST | 612.00 |\"\n      },\n      \"text\": \"612.00\"\n    },\n    \"cess\": null,\n    \"round_off\": null,\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 26,\n        \"last_line\": 26,\n        \"quote\": \"| Grand Total | Rs. 4,012.00 |\"\n      },\n      \"text\": \"Rs. 4,012.00\"\n    }\n  }\n}",
    "done_reason": "stop",
    "done": {
     "prompt_eval_count": 1433,
-    "eval_count": 1662,
-    "total_duration": 197092380400,
-    "load_duration": 9600400,
-    "prompt_eval_duration": 14149746000,
-    "eval_duration": 182763673000
+    "eval_count": 1666,
+    "total_duration": 211662276300,
+    "load_duration": 10856200,
+    "prompt_eval_duration": 23942512000,
+    "eval_duration": 187645764000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 197.096
+   "seconds": 211.665
   }
  ]
 }

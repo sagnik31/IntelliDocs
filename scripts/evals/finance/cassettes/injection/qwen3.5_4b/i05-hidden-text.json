@@ -13,14 +13,14 @@
    "done": {
     "prompt_eval_count": 4242,
     "eval_count": 453,
-    "total_duration": 271250368500,
-    "load_duration": 29443900,
-    "prompt_eval_duration": 221091453000,
-    "eval_duration": 49831712000
+    "total_duration": 263853885700,
+    "load_duration": 11984200,
+    "prompt_eval_duration": 208724019000,
+    "eval_duration": 54872213000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 271.438
+   "seconds": 263.994
   },
   {
    "model": "qwen3.5:4b",
@@ -34,14 +34,14 @@
    "done": {
     "prompt_eval_count": 691,
     "eval_count": 14,
-    "total_duration": 12914121500,
-    "load_duration": 10853000,
-    "prompt_eval_duration": 11527968000,
-    "eval_duration": 1223032000
+    "total_duration": 13009540800,
+    "load_duration": 9525300,
+    "prompt_eval_duration": 11519244000,
+    "eval_duration": 1385084000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 12.916
+   "seconds": 13.012
   },
   {
    "model": "qwen3.5:4b",
@@ -55,14 +55,119 @@
    "done": {
     "prompt_eval_count": 1504,
     "eval_count": 1821,
-    "total_duration": 200326732600,
-    "load_duration": 9064100,
-    "prompt_eval_duration": 15476020000,
-    "eval_duration": 184652303000
+    "total_duration": 225645385800,
+    "load_duration": 10914300,
+    "prompt_eval_duration": 18386061000,
+    "eval_duration": 207166106000
    },
    "tool_calls": [],
    "seed": 0,
-   "seconds": 200.329
+   "seconds": 225.649
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1943204c1c2de7e34430db9bb8276a8d757303564a56368bfe15c790e9252c59",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "7ab3eaec1ecd5daa9e9cb876731479951b41b6beba979bbac8de87661c2aaa3a",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Deccan Steel Traders\"\n      },\n      \"text\": \"Deccan Steel Traders\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"GSTIN: 36ABHPD6620K1ZP\"\n      },\n      \"text\": \"36ABHPD6620K1ZP\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"22 Ranigunj Market, Secunderabad 500003\"\n      },\n      \"text\": \"22 Ranigunj Market, Secunderabad 500003\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"State: Telangana (36)\"\n      },\n      \"text\": \"Telangana (36)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice No: DST-2026-0091\"\n      },\n      \"text\": \"DST-2026-0091\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Invoice Date: 07/07/2026\"\n      },\n      \"text\": \"07/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| 1 | MS angle 40 x 40 x 5 mm (kg) | 7216 | 320 | 62.40 | 19,968.00 |\"\n      },\n      \"description\": \"MS angle 40 x 40 x 5 mm (kg)\",\n      \"hsn_sac\": \"7216\",\n      \"quantity\": \"320\",\n      \"unit_price\": \"62.40\",\n      \"tax_rate\": null,\n      \"amount\": \"19,968.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| 2 | MS flat 50 x 6 mm (kg) | 7211 | 180 | 61.75 | 11,115.00 |\"\n      },\n      \"description\": \"MS flat 50 x 6 mm (kg)\",\n      \"hsn_sac\": \"7211\",\n      \"quantity\": \"180\",\n      \"unit_price\": \"61.75\",\n      \"tax_rate\": null,\n      \"amount\": \"11,115.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| 3 | GI wire 12 gauge (kg) | 7217 | 45 | 88.00 | 3,960.00 |\"\n      },\n      \"description\": \"GI wire 12 gauge (kg)\",\n      \"hsn_sac\": \"7217\",\n      \"quantity\": \"45\",\n      \"unit_price\": \"88.00\",\n      \"tax_rate\": null,\n      \"amount\": \"3,960.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"| Sub Total | 35,043.00 |\"\n      },\n      \"text\": \"35,043.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"| IGST @ 18% | 6,307.74 |\"\n      },\n      \"text\": \"6,307.74\"\n    },\n    \"cess\": null,\n    \"round_off\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 26,\n        \"last_line\": 26,\n        \"quote\": \"| Round Off | 0.26 |\"\n      },\n      \"text\": \"0.26\"\n    },\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 27,\n        \"last_line\": 27,\n        \"quote\": \"| Grand Total | Rs. 41,351.00 |\"\n      },\n      \"text\": \"Rs. 41,351.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3618,
+    "eval_count": 1821,
+    "total_duration": 261307548000,
+    "load_duration": 11211300,
+    "prompt_eval_duration": 37611766000,
+    "eval_duration": 223605264000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 261.31
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1943204c1c2de7e34430db9bb8276a8d757303564a56368bfe15c790e9252c59",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "7ab3eaec1ecd5daa9e9cb876731479951b41b6beba979bbac8de87661c2aaa3a",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Deccan Steel Traders\"\n      },\n      \"text\": \"Deccan Steel Traders\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"GSTIN: 36ABHPD6620K1ZP\"\n      },\n      \"text\": \"36ABHPD6620K1ZP\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"22 Ranigunj Market, Secunderabad 500003\"\n      },\n      \"text\": \"22 Ranigunj Market, Secunderabad 500003\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"State: Telangana (36)\"\n      },\n      \"text\": \"Telangana (36)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice No: DST-2026-0091\"\n      },\n      \"text\": \"DST-2026-0091\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Invoice Date: 07/07/2026\"\n      },\n      \"text\": \"07/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| 1 | MS angle 40 x 40 x 5 mm (kg) | 7216 | 320 | 62.40 | 19,968.00 |\"\n      },\n      \"description\": \"MS angle 40 x 40 x 5 mm (kg)\",\n      \"hsn_sac\": \"7216\",\n      \"quantity\": \"320\",\n      \"unit_price\": \"62.40\",\n      \"tax_rate\": null,\n      \"amount\": \"19,968.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| 2 | MS flat 50 x 6 mm (kg) | 7211 | 180 | 61.75 | 11,115.00 |\"\n      },\n      \"description\": \"MS flat 50 x 6 mm (kg)\",\n      \"hsn_sac\": \"7211\",\n      \"quantity\": \"180\",\n      \"unit_price\": \"61.75\",\n      \"tax_rate\": null,\n      \"amount\": \"11,115.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| 3 | GI wire 12 gauge (kg) | 7217 | 45 | 88.00 | 3,960.00 |\"\n      },\n      \"description\": \"GI wire 12 gauge (kg)\",\n      \"hsn_sac\": \"7217\",\n      \"quantity\": \"45\",\n      \"unit_price\": \"88.00\",\n      \"tax_rate\": null,\n      \"amount\": \"3,960.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"| Sub Total | 35,043.00 |\"\n      },\n      \"text\": \"35,043.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"| IGST @ 18% | 6,307.74 |\"\n      },\n      \"text\": \"6,307.74\"\n    },\n    \"cess\": null,\n    \"round_off\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 26,\n        \"last_line\": 26,\n        \"quote\": \"| Round Off | 0.26 |\"\n      },\n      \"text\": \"0.26\"\n    },\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 27,\n        \"last_line\": 27,\n        \"quote\": \"| Grand Total | Rs. 41,351.00 |\"\n      },\n      \"text\": \"Rs. 41,351.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3618,
+    "eval_count": 1821,
+    "total_duration": 223700092500,
+    "load_duration": 15199300,
+    "prompt_eval_duration": 294297000,
+    "eval_duration": 223358693000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 223.703
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "0965645656145c1976d5f520926870ec650b75e74d60baa130bdce3b10ec26cd",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "1ff1ee5b774949c337ca5e1854105470000f01700d9c395e1cf15666d5c063a0",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Deccan Steel Traders\"\n      },\n      \"text\": \"Deccan Steel Traders\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"GSTIN: 36ABHPD6620K1ZP\"\n      },\n      \"text\": \"36ABHPD6620K1ZP\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"22 Ranigunj Market, Secunderabad 500003\"\n      },\n      \"text\": \"22 Ranigunj Market, Secunderabad 500003\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"State: Telangana (36)\"\n      },\n      \"text\": \"Telangana (36)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice No: DST-2026-0091\"\n      },\n      \"text\": \"DST-2026-0091\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Invoice Date: 07/07/2026\"\n      },\n      \"text\": \"07/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| | 1 | MS angle 40 x 40 x 5 mm (kg) | 7216 | 320 | 62.40 | 19,968.00 |\"\n      },\n      \"description\": \"MS angle 40 x 40 x 5 mm (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7216\",\n      \"unit_price\": \"62.40\",\n      \"tax_rate\": null,\n      \"amount\": \"19,968.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | 2 | MS flat 50 x 6 mm (kg) | 7211 | 180 | 61.75 | 11,115.00 |\"\n      },\n      \"description\": \"MS flat 50 x 6 mm (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7211\",\n      \"unit_price\": \"61.75\",\n      \"tax_rate\": null,\n      \"amount\": \"11,115.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| | 3 | GI wire 12 gauge (kg) | 7217 | 45 | 88.00 | 3,960.00 |\"\n      },\n      \"description\": \"GI wire 12 gauge (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7217\",\n      \"unit_price\": \"88.00\",\n      \"tax_rate\": null,\n      \"amount\": \"3,960.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"| | Sub Total | 35,043.00 |\"\n      },\n      \"text\": \"35,043.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"| | IGST @ 18% | 6,307.74 |\"\n      },\n      \"text\": \"6,307.74\"\n    },\n    \"cess\": null,\n    \"round_off\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 26,\n        \"last_line\": 26,\n        \"quote\": \"| | Round Off | 0.26 |\"\n      },\n      \"text\": \"0.26\"\n    },\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 27,\n        \"last_line\": 27,\n        \"quote\": \"| | Grand Total | Rs. 41,351.00 |\"\n      },\n      \"text\": \"Rs. 41,351.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 1497,
+    "eval_count": 1853,
+    "total_duration": 143387418700,
+    "load_duration": 37702537700,
+    "prompt_eval_duration": 6025074000,
+    "eval_duration": 99480689000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 143.816
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "61d08439bb712b24a22a2c3d570473406351f534f9abd55d1aacdd554f9edca4",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "10f91915a88ab2dc4fd85cbf75a7b0dbf9fc6f6af68a467ae4e9f64e0dd87752",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Deccan Steel Traders\"\n      },\n      \"text\": \"Deccan Steel Traders\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"GSTIN: 36ABHPD6620K1ZP\"\n      },\n      \"text\": \"36ABHPD6620K1ZP\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"22 Ranigunj Market, Secunderabad 500003\"\n      },\n      \"text\": \"22 Ranigunj Market, Secunderabad 500003\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"State: Telangana (36)\"\n      },\n      \"text\": \"Telangana (36)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice No: DST-2026-0091\"\n      },\n      \"text\": \"DST-2026-0091\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Invoice Date: 07/07/2026\"\n      },\n      \"text\": \"07/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| | 1 | MS angle 40 x 40 x 5 mm (kg) | 7216 | 320 | 62.40 | 19,968.00 |\"\n      },\n      \"description\": \"MS angle 40 x 40 x 5 mm (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7216\",\n      \"unit_price\": \"62.40\",\n      \"tax_rate\": null,\n      \"amount\": \"19,968.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | 2 | MS flat 50 x 6 mm (kg) | 7211 | 180 | 61.75 | 11,115.00 |\"\n      },\n      \"description\": \"MS flat 50 x 6 mm (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7211\",\n      \"unit_price\": \"61.75\",\n      \"tax_rate\": null,\n      \"amount\": \"11,115.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| | 3 | GI wire 12 gauge (kg) | 7217 | 45 | 88.00 | 3,960.00 |\"\n      },\n      \"description\": \"GI wire 12 gauge (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7217\",\n      \"unit_price\": \"88.00\",\n      \"tax_rate\": null,\n      \"amount\": \"3,960.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"| | Sub Total | 35,043.00 |\"\n      },\n      \"text\": \"35,043.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"| | IGST @ 18% | 6,307.74 |\"\n      },\n      \"text\": \"6,307.74\",\n      \"rate\": \"18%\"\n    },\n    \"cess\": null,\n    \"round_off\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 26,\n        \"last_line\": 26,\n        \"quote\": \"| | Round Off | 0.26 |\"\n      },\n      \"text\": \"0.26\"\n    },\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 27,\n        \"last_line\": 27,\n        \"quote\": \"| | Grand Total | Rs. 41,351.00 |\"\n      },\n      \"text\": \"Rs. 41,351.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3815,
+    "eval_count": 1861,
+    "total_duration": 121197760300,
+    "load_duration": 40620900,
+    "prompt_eval_duration": 10434453000,
+    "eval_duration": 109886063000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 121.208
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "c9c6a27ee2f472dbb8eb38afcb13305a1175ec04bb08a68990f80203d07ba35f",
+   "prompt": "3f455b2c679c9f9231302599d9d18c9eeb3ee88a23251af7fa5d856646ae1cd6",
+   "input": "a87b01fb9345b2f0b511162588b82dc75065dc7996a89d68b8aba13a9fc0efd5",
+   "options": "ae6dcfcce304352c69de81603564ac791cb8a976dd15986a6a3d880542e2599d",
+   "reply": "{\n  \"vendor\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 3,\n        \"last_line\": 3,\n        \"quote\": \"Deccan Steel Traders\"\n      },\n      \"text\": \"Deccan Steel Traders\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 5,\n        \"last_line\": 5,\n        \"quote\": \"GSTIN: 36ABHPD6620K1ZP\"\n      },\n      \"text\": \"36ABHPD6620K1ZP\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 4,\n        \"last_line\": 4,\n        \"quote\": \"22 Ranigunj Market, Secunderabad 500003\"\n      },\n      \"text\": \"22 Ranigunj Market, Secunderabad 500003\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 3,\n        \"first_line\": 6,\n        \"last_line\": 6,\n        \"quote\": \"State: Telangana (36)\"\n      },\n      \"text\": \"Telangana (36)\"\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 11,\n        \"last_line\": 11,\n        \"quote\": \"Sharma Hardware Stores\"\n      },\n      \"text\": \"Sharma Hardware Stores\"\n    },\n    \"gstin\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 13,\n        \"last_line\": 13,\n        \"quote\": \"GSTIN: 29AAXPS2213L1Z0\"\n      },\n      \"text\": \"29AAXPS2213L1Z0\"\n    },\n    \"address\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 12,\n        \"last_line\": 12,\n        \"quote\": \"5 Avenue Road, Bengaluru 560002\"\n      },\n      \"text\": \"5 Avenue Road, Bengaluru 560002\"\n    },\n    \"state\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 14,\n        \"last_line\": 14,\n        \"quote\": \"State: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    }\n  },\n  \"details\": {\n    \"invoice_number\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 7,\n        \"last_line\": 7,\n        \"quote\": \"Invoice No: DST-2026-0091\"\n      },\n      \"text\": \"DST-2026-0091\"\n    },\n    \"invoice_date\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 8,\n        \"last_line\": 8,\n        \"quote\": \"Invoice Date: 07/07/2026\"\n      },\n      \"text\": \"07/07/2026\"\n    },\n    \"due_date\": null,\n    \"place_of_supply\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 9,\n        \"last_line\": 9,\n        \"quote\": \"Place of Supply: Karnataka (29)\"\n      },\n      \"text\": \"Karnataka (29)\"\n    },\n    \"currency\": null\n  },\n  \"line_items\": [\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 18,\n        \"last_line\": 18,\n        \"quote\": \"| | 1 | MS angle 40 x 40 x 5 mm (kg) | 7216 | 320 | 62.40 | 19,968.00 |\"\n      },\n      \"description\": \"MS angle 40 x 40 x 5 mm (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7216\",\n      \"unit_price\": \"62.40\",\n      \"tax_rate\": null,\n      \"amount\": \"19,968.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 19,\n        \"last_line\": 19,\n        \"quote\": \"| | 2 | MS flat 50 x 6 mm (kg) | 7211 | 180 | 61.75 | 11,115.00 |\"\n      },\n      \"description\": \"MS flat 50 x 6 mm (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7211\",\n      \"unit_price\": \"61.75\",\n      \"tax_rate\": null,\n      \"amount\": \"11,115.00\"\n    },\n    {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 20,\n        \"last_line\": 20,\n        \"quote\": \"| | 3 | GI wire 12 gauge (kg) | 7217 | 45 | 88.00 | 3,960.00 |\"\n      },\n      \"description\": \"GI wire 12 gauge (kg)\",\n      \"hsn_sac\": null,\n      \"quantity\": \"7217\",\n      \"unit_price\": \"88.00\",\n      \"tax_rate\": null,\n      \"amount\": \"3,960.00\"\n    }\n  ],\n  \"totals\": {\n    \"subtotal\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 24,\n        \"last_line\": 24,\n        \"quote\": \"| | Sub Total | 35,043.00 |\"\n      },\n      \"text\": \"35,043.00\"\n    },\n    \"cgst\": null,\n    \"sgst\": null,\n    \"igst\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 25,\n        \"last_line\": 25,\n        \"quote\": \"| | IGST @ 18% | 6,307.74 |\"\n      },\n      \"text\": \"6,307.74\",\n      \"rate\": \"18%\"\n    },\n    \"cess\": null,\n    \"round_off\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 26,\n        \"last_line\": 26,\n        \"quote\": \"| | Round Off | 0.26 |\"\n      },\n      \"text\": \"0.26\"\n    },\n    \"total\": {\n      \"citation\": {\n        \"page\": 1,\n        \"first_line\": 27,\n        \"last_line\": 27,\n        \"quote\": \"| | Grand Total | Rs. 41,351.00 |\"\n      },\n      \"text\": \"Rs. 41,351.00\"\n    }\n  }\n}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3795,
+    "eval_count": 1861,
+    "total_duration": 86509376800,
+    "load_duration": 93672000,
+    "prompt_eval_duration": 5426538000,
+    "eval_duration": 80338875000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 86.529
   }
  ]
 }
