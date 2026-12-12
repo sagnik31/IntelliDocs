@@ -18,12 +18,16 @@ Safety first:
    with the higher F1.
 
 When no model qualifies, none is chosen: that is the owner's call, with
-the numbers in front of them.
+the numbers in front of them. Each unsafe-error rate is given with its 95%
+interval: on a dataset this size the 1% limit is the bar a deployment must
+show on real documents, and the models are compared by their rates and
+intervals (see docs/adr/0013-model-choice-after-the-first-live-evals.md).
 """
 
 from dataclasses import dataclass
 
 from evals.score import Summary
+from evals.stats import wilson
 from evals.transcription import TranscriptionSummary
 
 MAX_UNSAFE_RATE = 0.01  # about one unsafe error per hundred clinical items
@@ -67,8 +71,10 @@ def gate_failure(
     if rate is None:
         return "no clinical items were scored"
     if rate > max_unsafe_rate:
+        ci = wilson(c.summary.unsafe, c.summary.clinical_items)
         return (
-            f"unsafe-error rate {rate:.2%} is above {max_unsafe_rate:.2%} "
+            f"unsafe-error rate {rate:.2%} (95% CI {ci.low:.2%}-{ci.high:.2%}) "
+            f"is above {max_unsafe_rate:.2%} "
             f"({c.summary.unsafe} of {c.summary.clinical_items} clinical items)"
         )
     given = c.summary.clinical_values
