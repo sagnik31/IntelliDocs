@@ -91,12 +91,14 @@ def args(places, mode, label):
 
 def report_of(path) -> dict:
     report = json.loads((path / "report.json").read_text(encoding="utf-8"))
-    for key_ in ("generated_at", "label"):
-        report.pop(key_)
+    for key_ in ("generated_at", "label", "calls", "fresh"):
+        report.pop(key_, None)
     for row in report["models"].values():
         row.pop("seconds_per_overview")
+        row.pop("calls", None)
         for u in row["units"]:
             u.pop("seconds")
+            u.pop("calls", None)
     return report
 
 
@@ -117,6 +119,39 @@ def test_a_live_run_replays_and_writes_the_judge_packet(places, model_client):
     assert "Vitamin D deficiency" in item["facts"]
     assert "verdicts.json" in (places / "live" / "judge.md").read_text("utf-8")
     assert "Not judged yet" in (places / "live" / "report.md").read_text("utf-8")
+
+
+def test_a_live_run_again_reuses_every_recorded_reply(places, model_client):
+    model_client.digests[MODEL] = "sha256:abc"
+    model_client.digests[llm.FALLBACK_MODEL] = "sha256:def"
+    model_client.replies[MODEL] = [SHOWN]
+    assert ov.main(args(places, "--live", "live")) == 0
+    first = json.loads((places / "live" / "report.json").read_text(encoding="utf-8"))
+    assert first["calls"] == {"live": 1, "reused": 0} and first["fresh"] is False
+    calls = len(model_client.calls)
+
+    assert ov.main(args(places, "--live", "again")) == 0
+    assert len(model_client.calls) == calls
+    again = json.loads((places / "again" / "report.json").read_text(encoding="utf-8"))
+    assert again["calls"] == {"live": 0, "reused": 1}
+    assert again["models"][MODEL]["calls"] == {"live": 0, "reused": 1}
+    assert report_of(places / "again") == report_of(places / "live")
+    assert "0 live, 1 reused" in (places / "again" / "report.md").read_text("utf-8")
+    assert ov.main(args(places, "--replay", "replayed")) == 0
+    assert report_of(places / "replayed") == report_of(places / "live")
+
+    model_client.replies[MODEL] = [SHOWN]
+    assert ov.main([*args(places, "--live", "cold"), "--fresh"]) == 0
+    assert len(model_client.calls) == calls + 1
+    cold = json.loads((places / "cold" / "report.json").read_text(encoding="utf-8"))
+    assert cold["calls"] == {"live": 1, "reused": 0} and cold["fresh"] is True
+    assert "a cold pass" in (places / "cold" / "report.md").read_text("utf-8")
+
+
+def test_fresh_is_for_a_live_run_only(places):
+    with pytest.raises(SystemExit) as e:
+        ov.main([*args(places, "--replay", "r"), "--fresh"])
+    assert e.value.code == 2
 
 
 def judged(text, supported=True):

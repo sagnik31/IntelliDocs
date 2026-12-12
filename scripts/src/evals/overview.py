@@ -3,7 +3,7 @@ The overview eval: the patient summary's few sentences, written by each
 model from facts that code computed from the answer keys, so a reading or
 parsing error never reaches them.
 
-    python -m evals.overview --live   [--model M ...] [--patients a,b]
+    python -m evals.overview --live   [--model M ...] [--patients a,b] [--fresh]
                                       [--label NAME | --resume NAME]
                                       [--out DIR] [--no-keep]
     python -m evals.overview --replay [same options]
@@ -34,7 +34,10 @@ gated on: the deterministic check decides what is shown.
 See docs/adr/0009-measured-evals.md.
 
 Replies are recorded as cassettes under the cassette directory's
-overview/; a run saves each unit and resumes like evals.run. A live run's
+overview/; a run saves each unit and resumes like evals.run. A live run
+answers a request byte-identical to one the previous live run recorded for
+that unit, with the same model build, from the recording, and counts its
+calls live and reused; --fresh reuses nothing. A live run's
 report goes to scripts/evals/reports/<name>/, a replay's (or with
 --no-keep) to the gitignored scripts/evals/results/<label>/.
 """
@@ -53,7 +56,14 @@ import llm
 import model_health
 from dataset.build import DATASET_DIR
 from evals import history, progress
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import (
+    Cassette,
+    CassetteMiss,
+    LiveRecordings,
+    ReplayClient,
+    calls_sentence,
+    total_calls,
+)
 from evals.keys import answer_key, documents, manifest
 from evals.run import (
     CASSETTE_DIR,
@@ -231,7 +241,7 @@ def _model_row(units: list[dict]) -> dict:
     n = len(units)
     shown = [u for u in units if u["outcome"] == "shown"]
     times = [u["seconds"] for u in units if u.get("seconds") is not None]
-    return {
+    row = {
         "overviews": n,
         "shown": wilson(len(shown), n).as_dict(),
         "rejected": sum(u["outcome"] == "rejected" for u in units),
@@ -244,6 +254,10 @@ def _model_row(units: list[dict]) -> dict:
         "seconds_per_overview": statistics.median(times) if times else None,
         "units": units,
     }
+    calls = total_calls(u.get("calls") for u in units)
+    if calls is not None:
+        row["calls"] = calls
+    return row
 
 
 def build_report(
@@ -251,7 +265,7 @@ def build_report(
 ) -> dict:
     """The report of a run: per model, its counts and every unit."""
     generated_at = generated_at or datetime.now(timezone.utc)
-    return {
+    report = {
         "report_version": REPORT_VERSION,
         "eval": "overview",
         "label": label,
@@ -260,6 +274,10 @@ def build_report(
         "models": {m: _model_row(units) for m, units in results.items()},
         "judge": None,
     }
+    calls = total_calls(u.get("calls") for units in results.values() for u in units)
+    if calls is not None:
+        report["calls"] = calls
+    return report
 
 
 def item_id(model: str, patient: str) -> str:
@@ -420,6 +438,9 @@ def render_markdown(report: dict) -> str:
     )
     if not names:
         return "\n".join(out) + "\n"
+    said = calls_sentence(report.get("calls"), report.get("fresh", False))
+    if said:
+        out += ["", said]
     rows = [
         ("Overviews", lambda r: str(r["overviews"])),
         ("Shown (passed the check)", lambda r: _interval(r["shown"])),
@@ -429,6 +450,8 @@ def render_markdown(report: dict) -> str:
         ("Attention tests named, shown", lambda r: _interval(r["attention_named"])),
         ("Median time per overview", lambda r: _seconds(r["seconds_per_overview"])),
     ]
+    if any("calls" in r for r in report["models"].values()):
+        rows.append(("Model calls, live / reused", _calls))
     out += ["", "## Code's scores", ""]
     out += _table(["Metric", *names], [
         [label, *(get(report["models"][n]) for n in names)] for label, get in rows
@@ -491,6 +514,11 @@ def _table(header: list[str], rows: list[list[str]]) -> list[str]:
 
     return [cells(header), "| " + " | ".join("---" for _ in header) + " |",
             *(cells(r) for r in rows)]  # fmt: skip
+
+
+def _calls(row: dict) -> str:
+    c = row.get("calls")
+    return f"{c['live']} / {c['reused']}" if c else "-"
 
 
 def _seconds(v: float | None) -> str:
@@ -559,7 +587,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
     parser.add_argument("--no-keep", action="store_true")
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     args = parser.parse_args(argv)
+    if args.fresh and not args.live:
+        parser.error("--fresh is for a --live run")
     if args.verdicts is not None:
         if args.report is None:
             parser.error("--verdicts needs --report DIR")
@@ -586,10 +618,11 @@ def main(argv: list[str] | None = None) -> int:
         "overview", label, args.resume is not None, models=models,
         units=[progress.unit_id(m, p) for m in models for p in chosen],
         dataset=progress.json_hash(manifest()), digests=installed,
-        selection={"mode": mode},
+        selection={"mode": mode, "fresh": args.fresh},
     )  # fmt: skip
     if run_progress is None:
         return 2
+    recordings = LiveRecordings(live_client, fresh=args.fresh, expect_digests=installed)
     prompt = OVERVIEW_PROMPT_FILE.read_text(encoding="utf-8")
     for model in models:
         for patient in chosen:
@@ -599,8 +632,7 @@ def main(argv: list[str] | None = None) -> int:
             path = cassette_path(model, patient, args.cassettes, STAGE)
             with as_primary(model):
                 if args.live:
-                    cassette = Cassette()
-                    llm._client = RecordingClient(live_client, cassette)
+                    llm._client = recordings.client(path)
                 elif path.exists():
                     llm._client = ReplayClient(
                         Cassette.load(path), expect_digests=expect
@@ -617,7 +649,8 @@ def main(argv: list[str] | None = None) -> int:
                 except progress.RunStopped as e:
                     return stopped(e, label)
             if args.live:
-                cassette.save(path)
+                recordings.save(path)
+                data = {**data, "calls": recordings.calls(path)}
             run_progress.save(unit, data, seconds=data["seconds"], end=data["outcome"])
         print(f"{model}: {len(chosen)} patients")
 
@@ -625,6 +658,8 @@ def main(argv: list[str] | None = None) -> int:
         m: [run_progress.load(progress.unit_id(m, p)) for p in chosen] for m in models
     }
     report = build_report(label, results)
+    if "calls" in report:
+        report["fresh"] = args.fresh
     kept = args.live and not args.no_keep
     name = history.run_name(label, report["generated_at"])
     out_dir = args.out or (history.REPORTS_DIR / name if kept else RESULTS_DIR / label)

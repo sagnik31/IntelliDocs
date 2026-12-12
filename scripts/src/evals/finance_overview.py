@@ -5,6 +5,7 @@ reading or parsing error never reaches them. The same shape as the patient
 overview eval (evals/overview.py).
 
     python -m evals.overview --pack finance --live   [--model M ...] [--folders a,b]
+                                                     [--fresh]
                                                      [--label NAME | --resume NAME]
     python -m evals.overview --pack finance --replay [same options]
 
@@ -18,8 +19,11 @@ the attempts, what the check found unknown (counts only), and whether a
 shown overview names the vendor with the largest total and gives the total
 of every invoice total. A live run records each unit's replies under
 scripts/evals/finance/cassettes/overview/<model>/ and resumes like the
-other evals; with no cassettes, --replay says so and exits 0. Reports go
-to scripts/evals/results/<label>/ (not committed). See docs/finance.md.
+other evals. It answers a request byte-identical to one the previous live
+run recorded for that unit, with the same model build, from the recording,
+and counts its calls live and reused; --fresh reuses nothing. With no
+cassettes, --replay says so and exits 0. Reports go to
+scripts/evals/results/<label>/ (not committed). See docs/finance.md.
 """
 
 import argparse
@@ -36,7 +40,14 @@ from domains.finance.summary.build import OVERVIEW_PROMPT_FILE
 from domains.finance.summary.facts import Facts, SummaryInput, build_facts, money
 from domains.finance.summary.overview import write_overview
 from evals import progress
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import (
+    Cassette,
+    CassetteMiss,
+    LiveRecordings,
+    ReplayClient,
+    calls_sentence,
+    total_calls,
+)
 from evals.finance_faultcheck import answer_key, documents, manifest
 from evals.overview import as_primary
 from evals.run import (
@@ -121,7 +132,7 @@ def model_row(units: list[dict]) -> dict:
     n = len(units)
     shown = [u for u in units if u["outcome"] == "shown"]
     times = [u["seconds"] for u in units if u.get("seconds") is not None]
-    return {
+    row = {
         "overviews": n,
         "shown": wilson(len(shown), n).as_dict(),
         "rejected": sum(u["outcome"] == "rejected" for u in units),
@@ -132,6 +143,10 @@ def model_row(units: list[dict]) -> dict:
         "seconds_per_overview": statistics.median(times) if times else None,
         "units": units,
     }
+    calls = total_calls(u.get("calls") for u in units)
+    if calls is not None:
+        row["calls"] = calls
+    return row
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -144,7 +159,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
     parser.add_argument("--out", type=Path)
     add_resume_arguments(parser)
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     args = parser.parse_args(argv)
+    if args.fresh and not args.live:
+        parser.error("--fresh is for a --live run")
 
     every = folders()
     chosen = every if not args.folders else [f.strip() for f in args.folders.split(",")]
@@ -176,10 +195,11 @@ def main(argv: list[str] | None = None) -> int:
         "finance-overview", label, args.resume is not None, models=models,
         units=[progress.unit_id(m, f) for m in models for f in chosen],
         dataset=progress.json_hash(manifest()), digests=installed,
-        selection={"mode": run_mode},
+        selection={"mode": run_mode, "fresh": args.fresh},
     )  # fmt: skip
     if run_progress is None:
         return 2
+    recordings = LiveRecordings(live_client, fresh=args.fresh, expect_digests=installed)
     prompt = OVERVIEW_PROMPT_FILE.read_text(encoding="utf-8")
     for model in models:
         for folder in chosen:
@@ -189,8 +209,7 @@ def main(argv: list[str] | None = None) -> int:
             path = cassette_path(model, folder, args.cassettes, STAGE)
             with as_primary(model):
                 if args.live:
-                    cassette = Cassette()
-                    llm._client = RecordingClient(live_client, cassette)
+                    llm._client = recordings.client(path)
                 elif path.exists():
                     llm._client = ReplayClient(
                         Cassette.load(path), expect_digests=expect
@@ -207,7 +226,8 @@ def main(argv: list[str] | None = None) -> int:
                 except progress.RunStopped as e:
                     return stopped(e, label)
             if args.live:
-                cassette.save(path)
+                recordings.save(path)
+                data = {**data, "calls": recordings.calls(path)}
             run_progress.save(unit, data, seconds=data["seconds"], end=data["outcome"])
         print(f"{model}: {len(chosen)} folders")
 
@@ -222,12 +242,19 @@ def main(argv: list[str] | None = None) -> int:
             for m in models
         },
     }
+    calls = total_calls(row.get("calls") for row in report["models"].values())
+    if calls is not None:
+        report["calls"] = calls
+        report["fresh"] = args.fresh
     for m, row in report["models"].items():
         s = row["shown"]
         print(
             f"{m}: shown {s['hits']}/{s['total']}, names the largest vendor "
             f"{row['names_top_vendor']}, gives the total {row['gives_total']}"
         )
+    said = calls_sentence(report.get("calls"), args.fresh)
+    if said:
+        print(said)
     out_dir = args.out or RESULTS_DIR / label
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "report.json").write_text(
