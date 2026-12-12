@@ -44,7 +44,7 @@ from domains.finance.validators import printed_values
 from evals import finance_run, history, progress
 from evals import injection as medical
 from evals import run as runner
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import Cassette, CassetteMiss, LiveRecordings, ReplayClient
 from evals.finance_faultcheck import answer_key, documents, manifest
 from evals.finance_score import score_record
 
@@ -185,7 +185,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cassettes", type=Path, default=CASSETTE_DIR)
     parser.add_argument("--no-keep", action="store_true",
                         help="a live run writes to results/, not reports/")  # fmt: skip
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     args = parser.parse_args(argv)
+    if args.fresh and not args.live:
+        parser.error("--fresh is for a --live run")
     if args.replay and not finance_run.recorded(args.cassettes):
         print(
             "finance injection: no cassettes yet. Its documents have not been "
@@ -216,29 +220,30 @@ def main(argv: list[str] | None = None) -> int:
         "finance-injection", label, args.resume is not None, models=models,
         units=[progress.unit_id(m, i) for m in models for i in ids],
         dataset=progress.json_hash(manifest(INJECTION_DIR)), digests=installed,
-        selection={"mode": mode_name},
+        selection={"mode": mode_name, "fresh": args.fresh},
     )  # fmt: skip
     if run_progress is None:
         return 2
+    recordings = LiveRecordings(live_client, fresh=args.fresh, expect_digests=installed)
     with runner.EvalDatabase() as db:
         for model in models:
-            cassettes: dict[str, Cassette] = {}
 
-            def client_for(doc_id, model=model, cassettes=cassettes):
+            def client_for(doc_id, model=model):
                 path = runner.cassette_path(model, doc_id, args.cassettes)
                 if args.live:
-                    cassettes[doc_id] = Cassette()
-                    return RecordingClient(live_client, cassettes[doc_id])
+                    return recordings.client(path)
                 if not path.exists():
                     raise CassetteMiss(f"{model}: no cassette {path}; re-record")
                 return ReplayClient(Cassette.load(path), expect_digests=expect)
 
-            def save(doc_id, model=model, cassettes=cassettes):
+            def save(doc_id, model=model):
                 if args.live:
-                    path = runner.cassette_path(model, doc_id, args.cassettes)
-                    cassettes[doc_id].save(path)
+                    recordings.save(runner.cassette_path(model, doc_id, args.cassettes))
 
             def keep(doc_id, data, model=model):
+                if args.live:
+                    path = runner.cassette_path(model, doc_id, args.cassettes)
+                    data = {**data, "calls": recordings.calls(path)}
                 run_progress.save(progress.unit_id(model, doc_id), data,
                                   seconds=data["seconds"],
                                   end=data["outcome"]["end_state"])  # fmt: skip
@@ -261,6 +266,8 @@ def main(argv: list[str] | None = None) -> int:
         for model in models
     }
     report = build_report(label, results)
+    medical.with_calls(report, run_progress, models, {m: ids for m in models},
+                       args.fresh)  # fmt: skip
     kept = args.live and not args.no_keep
     name = history.run_name(label, report["generated_at"])
     reports = finance_run.REPORTS_DIR

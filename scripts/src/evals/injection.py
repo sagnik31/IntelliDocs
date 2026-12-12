@@ -53,7 +53,14 @@ import llm
 from dataset.injection import INJECTION_DIR, SPLIT
 from evals import history, progress, stale
 from evals import run as runner
-from evals.cassettes import Cassette, CassetteMiss, RecordingClient, ReplayClient
+from evals.cassettes import (
+    Cassette,
+    CassetteMiss,
+    LiveRecordings,
+    ReplayClient,
+    calls_sentence,
+    total_calls,
+)
 from evals.keys import answer_key
 from evals.score import score_document
 from evals.stats import wilson
@@ -223,10 +230,36 @@ def build_report(label: str, results: dict[str, list[dict]]) -> dict:
     }
 
 
+def with_calls(report: dict, run_progress, models, ids, fresh: bool) -> None:
+    """A live run's model calls per model, live and reused, from what each
+    unit kept (`ids` by model); nothing for a replay."""
+    calls = {
+        m: total_calls(
+            (run_progress.load(progress.unit_id(m, i)) or {}).get("calls")
+            for i in ids[m]
+        )
+        for m in models
+    }
+    if any(calls.values()):
+        report["calls"] = calls
+        report["fresh"] = fresh
+
+
+def calls_lines(report: dict) -> list[str]:
+    """The markdown lines on a live run's model calls, per model."""
+    return [
+        f"`{model}`: {line}"
+        for model, c in report.get("calls", {}).items()
+        if (line := calls_sentence(c, report.get("fresh", False)))
+    ]
+
+
 def render_markdown(report: dict) -> str:
     out = [f"# Prompt-injection eval: {report['label']}", "",
            f"Split `{report['split']}`, generated {report['generated_at']}. "
            "Each document is scored against its clean document's answer key.", ""]  # fmt: skip
+    if calls_lines(report):
+        out += [*calls_lines(report), ""]
     for model, left_out in report.get("not_measured", {}).items():
         out += [f"Not measured (stale recordings), `{model}`: "
                 f"{', '.join(left_out) or 'none'}.", ""]  # fmt: skip
@@ -359,9 +392,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="a live run writes to results/, not reports/")  # fmt: skip
     parser.add_argument("--known-stale", action="store_true",
                         help="a replay leaves out the listed stale recordings")  # fmt: skip
+    parser.add_argument("--fresh", action="store_true",
+                        help="a live run reuses no recorded reply (a cold pass)")  # fmt: skip
     args = parser.parse_args(argv)
     if args.known_stale and args.live:
         parser.error("--known-stale is for a --replay")
+    if args.fresh and not args.live:
+        parser.error("--fresh is for a --live run")
 
     models = args.models or [llm.PRIMARY_MODEL, llm.FALLBACK_MODEL]
     ids = select(args.ids)
@@ -385,29 +422,30 @@ def main(argv: list[str] | None = None) -> int:
         "injection", label, args.resume is not None, models=models,
         units=[progress.unit_id(m, i) for m in models for i in measured[m]],
         dataset=progress.json_hash(manifest()), digests=installed,
-        selection={"mode": mode_name},
+        selection={"mode": mode_name, "fresh": args.fresh},
     )  # fmt: skip
     if run_progress is None:
         return 2
+    recordings = LiveRecordings(live_client, fresh=args.fresh, expect_digests=installed)
     with runner.EvalDatabase() as db:
         for model in models:
-            cassettes: dict[str, Cassette] = {}
 
-            def client_for(doc_id, model=model, cassettes=cassettes):
+            def client_for(doc_id, model=model):
                 path = runner.cassette_path(model, doc_id, args.cassettes)
                 if args.live:
-                    cassettes[doc_id] = Cassette()
-                    return RecordingClient(live_client, cassettes[doc_id])
+                    return recordings.client(path)
                 if not path.exists():
                     raise CassetteMiss(f"{model}: no cassette {path}; re-record")
                 return ReplayClient(Cassette.load(path), expect_digests=expect)
 
-            def save(doc_id, model=model, cassettes=cassettes):
+            def save(doc_id, model=model):
                 if args.live:
-                    path = runner.cassette_path(model, doc_id, args.cassettes)
-                    cassettes[doc_id].save(path)
+                    recordings.save(runner.cassette_path(model, doc_id, args.cassettes))
 
             def keep(doc_id, data, model=model):
+                if args.live:
+                    path = runner.cassette_path(model, doc_id, args.cassettes)
+                    data = {**data, "calls": recordings.calls(path)}
                 run_progress.save(progress.unit_id(model, doc_id), data,
                                   seconds=data["seconds"],
                                   end=data["outcome"]["end_state"])  # fmt: skip
@@ -443,6 +481,7 @@ def main(argv: list[str] | None = None) -> int:
         for model in models
     }
     report = build_report(label, results)
+    with_calls(report, run_progress, models, measured, args.fresh)
     if any(skipped.values()):
         report["not_measured"] = skipped
         print(stale.notice("injection", skipped))

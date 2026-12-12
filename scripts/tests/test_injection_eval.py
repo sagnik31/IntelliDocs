@@ -432,10 +432,24 @@ def test_a_killed_injection_run_resumes_to_the_same_rows(
 
     model_client.replies[MODEL] = replies[ids[0]] + replies[ids[1]]
     assert ev.main(args("whole", "--label", "whole")) == 0
+    # The first document again, live: every request it made was recorded, so
+    # none reaches the model.
+    calls = len(model_client.calls)
+    model_client.replies[MODEL] = []
+    again = ["--live", "--model", MODEL, "--ids", ids[0], "--cassettes",
+             str(tmp_path / "c"), "--out", str(tmp_path / "reused"),
+             "--label", "reused"]  # fmt: skip
+    assert ev.main(again) == 0
+    assert len(model_client.calls) == calls
+    assert rows("reused")["documents"] == rows("whole")["documents"][:1]
+    report = json.loads((tmp_path / "reused" / "report.json").read_text("utf-8"))
+    assert report["calls"][MODEL] == {"live": 0, "reused": len(replies[ids[0]])}
+    assert "0 live, 3 reused" in (tmp_path / "reused" / "report.md").read_text("utf-8")
+
     model_client.replies[MODEL] = replies[ids[0]] + [Killed()]
     with pytest.raises(Killed):
-        ev.main(args("cut", "--label", "cut"))
+        ev.main(args("cut", "--label", "cut", "--fresh"))
     model_client.replies[MODEL] = list(replies[ids[1]])
-    assert ev.main(args("cut", "--resume", "cut")) == 0
+    assert ev.main(args("cut", "--resume", "cut", "--fresh")) == 0
     assert "resuming cut: 1 of 2 units done" in capsys.readouterr().out
     assert rows("cut") == rows("whole")

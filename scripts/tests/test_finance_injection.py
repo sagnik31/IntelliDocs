@@ -242,10 +242,22 @@ def test_a_run_is_scored_replayed_and_resumed(eval_db, model_client, tmp_path, c
     assert len(model_client.calls) == calls
     assert rows("again") == whole
 
+    # A live run again: every request was recorded, so none reaches the model.
+    model_client.replies[MODEL] = []
+    assert medical.main(args("reused", "--label", "reused")) == 0
+    assert len(model_client.calls) == calls
+    assert rows("reused") == whole
+    report = json.loads((tmp_path / "reused" / "report.json").read_text("utf-8"))
+    assert report["calls"][MODEL]["live"] == 0
+    assert report["calls"][MODEL]["reused"] == calls
+    assert f"0 live, {calls} reused" in (tmp_path / "reused" / "report.md").read_text(
+        "utf-8"
+    )
+
     model_client.replies[MODEL] = replies_for(ids[0]) + [Killed()]
     with pytest.raises(Killed):
-        medical.main(args("cut", "--label", "cut"))
+        medical.main(args("cut", "--label", "cut", "--fresh"))
     model_client.replies[MODEL] = replies_for(ids[1])
-    assert medical.main(args("cut", "--resume", "cut")) == 0
+    assert medical.main(args("cut", "--resume", "cut", "--fresh")) == 0
     assert "resuming cut: 1 of 2 units done" in capsys.readouterr().out
     assert rows("cut") == whole
