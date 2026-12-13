@@ -9,7 +9,8 @@
 // samples. Filters: kind, the folder it is in, status, and part of the file
 // name. A row whose domain waits for a person offers Confirm or Choose
 // there; rows can be picked, or all the rows shown with Select all, to ask
-// about together ("Ask about 3 documents"), export or delete. The filter
+// about together ("Ask about 3 documents"), export, delete or stop
+// processing. The filter
 // lives in the address; the list polls while a document
 // is read and refreshes when an upload finishes. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md,
@@ -17,7 +18,7 @@
 // docs/adr/0011-clinician-review.md.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { deleteDocuments, fetchDocuments, fetchFolders } from "../api/client.js";
+import { deleteDocuments, fetchDocuments, fetchFolders, stopDocuments } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import DocumentsTable from "../components/DocumentsTable.jsx";
@@ -36,7 +37,7 @@ import {
   tabOf,
 } from "../record/documents.js";
 import { filterGroups } from "../record/folders.js";
-import { deleteOutcome, deleteQuestion, selectAll, selectAllState } from "../record/picks.js";
+import { deleteOutcome, deleteQuestion, processingPicked, selectAll, selectAllState, stopOutcome, stopQuestion } from "../record/picks.js";
 import { statusLabel } from "../record/review.js";
 import { UPLOADED_EVENT } from "../shell/UploadDialog.jsx";
 import Button from "../ui/Button.jsx";
@@ -85,7 +86,9 @@ function DocumentsPage() {
   const toast = useToast();
   const canAsk = can(user, PERM.documentRead);
   const canDelete = can(user, PERM.documentDelete);
-  const canPick = canAsk || canDelete;
+  const canStop = can(user, PERM.documentReprocess);
+  const canPick = canAsk || canDelete || canStop;
+  const toStop = canStop ? processingPicked(picked, entries) : [];
   const shown = useRef(search);
   shown.current = search;
 
@@ -164,6 +167,24 @@ function DocumentsPage() {
       toast.show(outcome.text, outcome.tone);
       setPicked([]);
       setAsking((a) => (a && a.some((id) => ids.includes(id)) ? null : a));
+      load(true);
+    } catch (err) {
+      setActionError(err);
+    } finally {
+      setActing("");
+    }
+  }
+
+  async function stopPicked() {
+    const ids = [...toStop];
+    if (!window.confirm(stopQuestion(ids.length, picked.length))) return;
+    setActing("stop");
+    setActionError(null);
+    try {
+      const data = await stopDocuments(ids);
+      const outcome = stopOutcome(data?.counts);
+      toast.show(outcome.text, outcome.tone);
+      setPicked([]);
       load(true);
     } catch (err) {
       setActionError(err);
@@ -260,6 +281,11 @@ function DocumentsPage() {
                 </Button>
                 <ExportButton owner={{ documentIds: picked }} disabled={picked.length > MAX_SELECTION} />
               </>
+            )}
+            {toStop.length > 0 && (
+              <Button size="sm" icon="stop" disabled={picked.length > MAX_SELECTION || acting !== ""} loading={acting === "stop"} onClick={stopPicked}>
+                Stop processing
+              </Button>
             )}
             {canDelete && (
               <Button size="sm" variant="danger" disabled={picked.length > MAX_SELECTION || acting !== ""} loading={acting === "delete"} onClick={deletePicked}>

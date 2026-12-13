@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
@@ -144,5 +145,118 @@ func TestDeletePickedDocumentsIsPostOnlyAndNeedsTheDeletePermission(t *testing.T
 	}
 	if _, ok := e.store.deleted[doc]; ok {
 		t.Error("a refused request deleted a document")
+	}
+}
+
+func TestStopPickedDocumentsAsksOnceAndAuditsEach(t *testing.T) {
+	e := newTestEnv(t)
+	me, auth := e.login("me@hospital.test")
+	p := e.store.addPatient("org-1", "SH-1")
+	waiting := e.store.addDocument(p, me, "a.pdf")
+	reading := e.store.addDocument(p, me, "b.pdf")
+	done := e.store.addDocument(p, me, "c.pdf")
+	raced := e.store.addDocument(p, me, "d.pdf")
+	them := e.store.addUserIn("org-2", "them@other.test", db.StatusActive)
+	theirs := e.store.addDocument(e.store.addPatient("org-2", "SH-1"), them.ID, "e.pdf")
+	e.ai.stopOutcome = map[string]string{
+		waiting: stopStopped, reading: stopStopping, done: stopNotRunning, raced: stopNoDocument,
+	}
+	before := e.store.eventCount()
+
+	rec := e.postJSON("/documents/stop", auth, map[string]any{"document_ids": []string{waiting, theirs, reading, done, raced}})
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
+	}
+	got := decodeJSON[bulkResponse](t, rec)
+	want := map[string]string{
+		waiting: stopStopped, reading: stopStopping, done: stopNotRunning,
+		raced: bulkNotFound, theirs: bulkNotFound,
+	}
+	if fmt.Sprint(got.Results) != fmt.Sprint(want) {
+		t.Errorf("results = %v, want %v", got.Results, want)
+	}
+	if got.Counts[stopStopped] != 1 || got.Counts[stopStopping] != 1 || got.Counts[stopNotRunning] != 1 || got.Counts[bulkNotFound] != 2 {
+		t.Errorf("counts = %v", got.Counts)
+	}
+	// One call to the AI service with the organisation's documents only.
+	calls := e.ai.received()
+	if len(calls) != 1 || calls[0].Path != "/internal/stop-document" || calls[0].Token != testInternalToken {
+		t.Fatalf("AI calls = %+v", calls)
+	}
+	var sent struct {
+		IDs []string `json:"document_ids"`
+	}
+	if err := json.Unmarshal(calls[0].Raw, &sent); err != nil || fmt.Sprint(sent.IDs) != fmt.Sprint([]string{waiting, reading, done, raced}) {
+		t.Errorf("sent = %s", calls[0].Raw)
+	}
+	// One audit row for each document asked to stop, ids only.
+	events := e.store.newEvents(before)
+	if len(events) != 4 {
+		t.Fatalf("events = %+v, want one per document of the organisation", events)
+	}
+	for i, id := range []string{waiting, reading, done, raced} {
+		if events[i].Action != actDocumentStopped || deref(events[i].TargetID) != id {
+			t.Errorf("event %d = %+v", i, events[i])
+		}
+	}
+	assertNoClinicalContent(t, events)
+}
+
+// None of the picked documents is the organisation's: nothing reaches the
+// AI service.
+func TestStopPickedDocumentsOfNoneFoundAsksNothing(t *testing.T) {
+	e := newTestEnv(t)
+	_, auth := e.login("me@hospital.test")
+	them := e.store.addUserIn("org-2", "them@other.test", db.StatusActive)
+	theirs := e.store.addDocument(e.store.addPatient("org-2", "SH-1"), them.ID, "e.pdf")
+
+	rec := e.postJSON("/documents/stop", auth, map[string]any{"document_ids": []string{theirs}})
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+	if got := decodeJSON[bulkResponse](t, rec); got.Results[theirs] != bulkNotFound {
+		t.Errorf("results = %v", got.Results)
+	}
+	if len(e.ai.received()) != 0 {
+		t.Error("a stop was sent for another organisation's document")
+	}
+}
+
+func TestStopPickedDocumentsReportsAnUnavailableAIService(t *testing.T) {
+	e := newTestEnv(t)
+	me, auth := e.login("me@hospital.test")
+	doc := e.store.addDocument(e.store.addPatient("org-1", "SH-1"), me, "a.pdf")
+	e.ai.status = http.StatusInternalServerError
+
+	if rec := e.postJSON("/documents/stop", auth, map[string]any{"document_ids": []string{doc}}); rec.Code != http.StatusBadGateway {
+		t.Errorf("status = %d, want 502", rec.Code)
+	}
+}
+
+func TestStopPickedDocumentsChecksItsListAndPermission(t *testing.T) {
+	e := newTestEnv(t)
+	me, auth := e.login("me@hospital.test")
+	doc := e.store.addDocument(e.store.addPatient("org-1", "SH-1"), me, "a.pdf")
+
+	for name, body := range map[string]any{
+		"none":       map[string]any{"document_ids": []string{}},
+		"repeated":   map[string]any{"document_ids": []string{doc, doc}},
+		"not a uuid": map[string]any{"document_ids": []string{"nope"}},
+	} {
+		if rec := e.postJSON("/documents/stop", auth, body); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s = %d, want 400", name, rec.Code)
+		}
+	}
+	if rec := e.do(http.MethodGet, "/documents/stop", auth, nil, ""); rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("GET = %d, want 405 (not read as a document id)", rec.Code)
+	}
+	_, admin := e.loginWith("admin@hospital.test", "admin")
+	if rec := e.postJSON("/documents/stop", admin, map[string]any{"document_ids": []string{doc}}); rec.Code != http.StatusForbidden {
+		t.Errorf("an admin's stop = %d, want 403", rec.Code)
+	}
+	if len(e.ai.received()) != 0 {
+		t.Error("a refused stop reached the AI service")
 	}
 }

@@ -1,7 +1,8 @@
 // src/record/picks.js
 //
 // Picking rows of the documents list to act on together: the Select all
-// box, and the questions and messages of the picked-rows bar's actions.
+// box, and the questions and messages of the picked-rows bar's actions
+// (Delete, Stop processing).
 // Select all picks the rows shown (loaded and matching the filters), never
 // older pages not loaded. See docs/adr/0015-patient-records-on-the-desktop.md.
 import { MAX_SELECTION } from "./chat.js";
@@ -58,4 +59,31 @@ export function deleteOutcome(counts = {}) {
   if (gone === 0) return { text: `${documents(deleted)} deleted.`, tone: "success" };
   const already = gone === 1 ? "1 was already gone" : `${gone} were already gone`;
   return { text: `${documents(deleted)} deleted; ${already}.`, tone: deleted > 0 ? "info" : "danger" };
+}
+
+// The picked rows still being read (waiting or running): the ones Stop
+// processing acts on.
+export function processingPicked(picked, entries) {
+  const reading = new Set((entries || []).filter((e) => e.status === "processing" || e.status === "not_started").map((e) => e.document_id));
+  return picked.filter((id) => reading.has(id));
+}
+
+// The one confirmation before the picked documents' processing is stopped:
+// how many will stop, of how many picked.
+export function stopQuestion(stopping, picked) {
+  const which = stopping === picked ? documents(stopping) : `${stopping} of the ${picked} picked documents`;
+  const keep = stopping === 1 ? "It keeps its upload; process it later from its page." : "They keep their uploads; process them later from each document's page.";
+  return `Stop processing ${which}? ${keep}`;
+}
+
+// What the bulk stop did, from its counts: { text, tone } for a toast.
+export function stopOutcome(counts = {}) {
+  const parts = [];
+  if (counts.stopped) parts.push(`${documents(counts.stopped)} stopped`);
+  if (counts.stopping) parts.push(`${counts.stopping} stopping within seconds`);
+  if (counts.not_running) parts.push(`${counts.not_running} had already finished`);
+  if (counts.not_found) parts.push(`${counts.not_found} ${counts.not_found === 1 ? "was" : "were"} gone`);
+  if (parts.length === 0) return { text: "Nothing was stopped.", tone: "info" };
+  const any = (counts.stopped || 0) + (counts.stopping || 0) > 0;
+  return { text: `${parts.join("; ")}.`, tone: any ? "success" : "info" };
 }

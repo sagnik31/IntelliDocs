@@ -9,6 +9,7 @@ import (
 // Acting on the documents picked in the documents list together:
 //
 //	POST /documents/delete {document_ids}  delete each, as DELETE /documents/{id} does
+//	POST /documents/stop   {document_ids}  stop each one's processing, as POST /documents/{id}/stop does
 //
 // Each document is loaded in the caller's organisation and gets its own
 // audit row; one that isn't found (another organisation's, deleted
@@ -113,6 +114,52 @@ func (s *Server) handleDeleteDocuments(w http.ResponseWriter, r *http.Request) {
 		log.Printf("deleting picked documents: %v (%d deleted before it)", failed, len(results))
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
+	}
+	writeJSON(w, http.StatusOK, bulkAnswer(results))
+}
+
+// handleStopDocuments stops the processing of the picked documents: one
+// audit row for each found, then one request to the AI service with all
+// of them. Each one's outcome is the single stop's (stopped, stopping,
+// not_running) or not_found.
+func (s *Server) handleStopDocuments(w http.ResponseWriter, r *http.Request) {
+	p, _ := principalFromContext(r.Context())
+	ids, ok := pickedDocuments(w, r)
+	if !ok {
+		return
+	}
+	ctx := r.Context()
+	results := make(map[string]string, len(ids))
+	var found []string
+	for _, id := range ids {
+		doc, err := s.db.GetDocument(ctx, p.OrgID, id)
+		if err != nil {
+			internalError(w, "GetDocument", err)
+			return
+		}
+		if doc == nil {
+			results[id] = bulkNotFound
+			continue
+		}
+		// Recorded before the AI service is asked, as it writes no audit row.
+		if !s.recordAudit(w, r, s.documentEvent(r, actDocumentStopped, doc)) {
+			return
+		}
+		found = append(found, id)
+	}
+	if len(found) > 0 {
+		outcomes, err := s.stopProcessing(ctx, found)
+		if err != nil {
+			writeInsightsError(w, err)
+			return
+		}
+		for _, id := range found {
+			outcome := outcomes[id]
+			if outcome == stopNoDocument || outcome == "" {
+				outcome = bulkNotFound // deleted meanwhile
+			}
+			results[id] = outcome
+		}
 	}
 	writeJSON(w, http.StatusOK, bulkAnswer(results))
 }

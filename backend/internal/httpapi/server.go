@@ -312,6 +312,9 @@ func NewServer(store Store, cfg Config) *Server {
 	s.mux.HandleFunc("/documents/delete", s.withSession(s.byMethod(map[string]methodRoute{
 		http.MethodPost: {authz.DocumentDelete, s.handleDeleteDocuments},
 	})))
+	s.mux.HandleFunc("/documents/stop", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodPost: {authz.DocumentReprocess, s.handleStopDocuments},
+	})))
 	// Questions about a folder's or picked documents (chat.go): /chat/{id} and its turns
 	s.mux.HandleFunc("/chat/", s.withSession(s.handleChatByID))
 	s.mux.HandleFunc("/export", s.withSession(s.byMethod(map[string]methodRoute{
