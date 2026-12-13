@@ -96,6 +96,8 @@ Round 4 changed no check and no prompt. It made the overview evals reuse unchang
 
 It then ran the medical repair eval's core subset live, 22 cases, both repairs and both models: 39 of its 88 units went to a model and the rest reused their recordings. `qwen3.5:4b` repaired 22/22 both ways; `gemma4:e2b` 19/22 with the fixed re-parse and 20/22 with tools, making no tool call. The report supports the fixed re-parse for both, so the default stays. The whole core subset now replays, and CI runs it ([results](eval-results.md#medical-repair-2026-12-13)).
 
+After round 4 (2026-12-13) the owner put safety first in the repair verdict: the tool repair counts only when the model made at least one tool call in it, and then the repair that leaves fewer unsafe errors wins, on a tie the one that repairs more cases, and on a tie the one that is not slower in model seconds. Both repair runs, replayed under it with the same counts, support the fixed re-parse for both models, as before: nothing flipped. `gemma4:e2b`'s better medical tools numbers no longer weigh, since it made no tool call; they came from that variant's prompt. The default repair stays the fixed re-parse.
+
 A scan of every recording for replies cut at a token cap found the parse's cap reached on one document only, d25; see [Left open](#left-open-on-purpose).
 
 ## After round 4: both MCP evals in full

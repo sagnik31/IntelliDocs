@@ -114,9 +114,9 @@ This is one run of 29 questions on synthetic documents.
 
 The first run's figures, on 15 cases, were 14/15 and 15/15 for `qwen3.5:4b`, and 14/15 and 13/15 for `gemma4:e2b`.
 
-**`qwen3.5:4b` repaired every case both ways.** With tools it used about three times the tokens and 1.8 times the model time; 6 of its 41 tool calls asked for an item that doesn't exist. The report supports the fixed re-parse for it.
+**`qwen3.5:4b` repaired every case both ways.** With tools it used about three times the tokens and 1.8 times the model time; 6 of its 41 tool calls asked for an item that doesn't exist. The report supports the fixed re-parse for it: under the verdict as it stands since 2026-12-13 (unsafe errors first, then cases repaired, then model seconds), both repairs left 1 unsafe error and repaired 22 cases, and tools were slower, 234.3 against 131.8 model seconds per repair.
 
-**`gemma4:e2b` left the cut allergy text and the invented result unrepaired both ways,** and with the fixed re-parse also the swapped values. Each was left with its error finding still raised, so the document would go to review. In the tools variant it again made no tool call, yet repaired one case more and left fewer unsafe errors; the report supports the fixed re-parse for it on time alone.
+**`gemma4:e2b` left the cut allergy text and the invented result unrepaired both ways,** and with the fixed re-parse also the swapped values. Each was left with its error finding still raised, so the document would go to review. In the tools variant it again made no tool call, yet repaired one case more and left fewer unsafe errors. Those better numbers come from the tools variant's prompt, not from tools, so the verdict, which since 2026-12-13 counts the tool repair only when the model made a tool call in it, supports the fixed re-parse for it: "the model made no tool call in the tools variant".
 
 This is one run of 22 cases per model and variant. The default repair stays the fixed re-parse.
 
@@ -275,6 +275,8 @@ The first run's figures, on 10 cases, were 10/10 and 10/10 for `qwen3.5:4b`, and
 **`qwen3.5:4b` repaired every case both ways again,** including the four new ones. With tools it used about 2.7 times the tokens and 1.4 times the time. 12 of its 35 tool calls asked for an item that doesn't exist, often a page line's number given as an item id. The tool's reply now names the record's items, and the model went on to the right one. Six calls went past the limit on calls in one turn and were refused. The report supports the fixed re-parse for it.
 
 **`gemma4:e2b` left the swapped GST heads unrepaired both ways,** and with tools also the unequal CGST and SGST and a line amount that is off. Each of those was left with its error findings still raised, so the invoice would go to review. The wrong tax amount it missed in the first run is now repaired both ways, on a different invoice. In the tools variant it again made no tool call.
+
+Under the verdict as it stands since 2026-12-13 (a tool call needed, then unsafe errors first, then cases repaired, then model seconds), a replay still supports the fixed re-parse for both, with the same counts: `qwen3.5:4b` left no unsafe error and repaired 14 cases both ways, and tools were slower; `gemma4:e2b` made no tool call in the tools variant.
 
 This is one run of 14 cases per model and variant.
 
