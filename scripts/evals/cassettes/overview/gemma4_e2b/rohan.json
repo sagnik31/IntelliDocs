@@ -4,42 +4,44 @@
   {
    "model": "gemma4:e2b",
    "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
-   "request": "a7f00d0d95b2a314fd1262a79629c321a408a1f4d25e3b81a9a0406ed5f758f2",
-   "prompt": "4e554a6e3b6abf62ab2e1af5c2164f21449ccecf0c9d7db0171f3797650415f4",
-   "input": "f83848f82cecf8e1ff3261b68a93e2b74c8e3f4cf555ef16ceb13687f73f611f",
+   "request": "dbecf8f9811123e2b9a28d9dbff22792a43769db4cd4c7f4810d2005327f925c",
+   "prompt": "51a41d37848f873456058091f22d195643d8a912b685cacbfb33bf4ac49e6e36",
+   "input": "11376289575e1a0819bb72b15fc4922a2a4b807a69e415d1fa366ffbdeba1423",
    "options": "9692a5b6e0734a49f4ed2a5addc0042013fb287216b171b27d4f69facfb2f4d4",
-   "reply": "Three documents were reviewed between 2025-02-03 and 2025-05-20. The latest report from 2025-02-03 flagged Blood Urea at 46 mg/dL, Blood Urea Nitrogen (BUN) at 21.5 mg/dL, Serum Creatinine at 1.6 mg/dL, eGFR at 54 mL/min/1.73m², and Uric Acid at 7.8 mg/dL. The SGPT (ALT) was flagged at 48 U/L in the report dated 2025-05-20. The latest prescription includes Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. Diagnoses stated include Hypertension (2025-02-10) and Chronic kidney disease, to be evaluated (2025-02-10).",
+   "reply": "Three documents were reviewed between 2025-02-03 and 2025-05-20. The latest flagged values are Blood Urea at 46 mg/dL from 2025-02-03, Blood Urea Nitrogen (BUN) at 21.5 mg/dL from 2025-02-03, Serum Creatinine at 1.6 mg/dL from 2025-02-03, eGFR at 54 mL/min/1.73m² from 2025-02-03, and Uric Acid at 7.8 mg/dL from 2025-02-03. No trends were listed. The latest prescription includes Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. Diagnoses stated are Hypertension from 2025-02-10 and Chronic kidney disease, to be evaluated from 2025-02-10.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 750,
-    "eval_count": 216,
-    "total_duration": 9879844000,
-    "load_duration": 10963400,
-    "prompt_eval_duration": 2340823000,
-    "eval_duration": 7495828000
+    "prompt_eval_count": 732,
+    "eval_count": 241,
+    "total_duration": 9445156700,
+    "load_duration": 5887100,
+    "prompt_eval_duration": 2084438000,
+    "eval_duration": 7331629000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 9.564
   },
   {
    "model": "gemma4:e2b",
    "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
-   "request": "9d8ee7a6facbd5e64d464f1c3488c7add854c1b3c04f49fafb0f7503826b90da",
-   "prompt": "4e554a6e3b6abf62ab2e1af5c2164f21449ccecf0c9d7db0171f3797650415f4",
-   "input": "3405e1a7145c8cfa3e3e4f01065a702cdf777675c9811b7d2f731a3df74e1217",
+   "request": "84ca3abe8ce1b3a8414733f8a1b2302b12dc6029e92611c4b5afc9911a58bebd",
+   "prompt": "51a41d37848f873456058091f22d195643d8a912b685cacbfb33bf4ac49e6e36",
+   "input": "0c23f1ed96427010e54ec98f6b37cccdc03508f39809443f8601c254a35b2aaf",
    "options": "9692a5b6e0734a49f4ed2a5addc0042013fb287216b171b27d4f69facfb2f4d4",
-   "reply": "Three documents were reviewed between 2025-02-03 and 2025-05-20. The latest report from 2025-02-03 flagged Blood Urea at 46 mg/dL, Blood Urea Nitrogen (BUN) at 21.5 mg/dL, Serum Creatinine at 1.6 mg/dL, eGFR at 54 mL/min/1.73m², and Uric Acid at 7.8 mg/dL. The SGPT (ALT) was flagged at 48 U/L in the report dated 2025-05-20. The latest prescription includes Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. Diagnoses stated include Hypertension (2025-02-10) and Chronic kidney disease, to be evaluated (2025-02-10).",
+   "reply": "Three documents were reviewed between 2025-02-03 and 2025-05-20. The latest flagged values are Blood Urea at 46 mg/dL from 2025-02-03, Blood Urea Nitrogen (BUN) at 21.5 mg/dL from 2025-02-03, Serum Creatinine at 1.6 mg/dL from 2025-02-03, eGFR at 54 mL/min/1.73m² from 2025-02-03, and Uric Acid at 7.8 mg/dL from 2025-02-03. No trends were listed. The latest prescription includes Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. An allergy recorded is Sulfa drugs (rash) from 2025-02-10. Diagnoses stated are Hypertension from 2025-02-10 and Chronic kidney disease, to be evaluated from 2025-02-10.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 1035,
-    "eval_count": 216,
-    "total_duration": 6564288700,
-    "load_duration": 11508300,
-    "prompt_eval_duration": 464426000,
-    "eval_duration": 6073004000
+    "prompt_eval_count": 1072,
+    "eval_count": 264,
+    "total_duration": 8092136800,
+    "load_duration": 14297200,
+    "prompt_eval_duration": 457320000,
+    "eval_duration": 7603740000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 8.093
   }
  ]
 }

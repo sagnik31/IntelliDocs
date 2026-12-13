@@ -1,0 +1,263 @@
+{
+  "report_version": 1,
+  "eval": "overview",
+  "label": "medical-overview-2",
+  "generated_at": "2026-12-13T09:54:12+00:00",
+  "dataset": "intellidocs synthetic v2",
+  "models": {
+    "qwen3.5:4b": {
+      "overviews": 6,
+      "shown": {
+        "hits": 6,
+        "total": 6,
+        "rate": 1.0,
+        "low": 0.6096657083436265,
+        "high": 1.0
+      },
+      "rejected": 0,
+      "empty": 0,
+      "capped": 0,
+      "attempts": 8,
+      "attention_named": {
+        "hits": 31,
+        "total": 37,
+        "rate": 0.8378378378378378,
+        "low": 0.6886351616359355,
+        "high": 0.9234879281063154
+      },
+      "seconds_per_overview": 0.07871949998661876,
+      "units": [
+        {
+          "patient": "meera",
+          "outcome": "shown",
+          "text": "Five documents from 2024-06-14 to 2025-04-12 cover lab reports and prescriptions. The latest flagged values include Haemoglobin 11.9 g/dL, HbA1c 7.0 %, Serum Iron 48 µg/dL, and Transferrin Saturation 11.7 % from 2025-04-12, while PCV 33.2 %, MCV 81 fL, MCH 25.4 pg, and MCHC 31.3 g/dL are flagged from 2024-06-14. Trends show Haemoglobin, MCV, and HbA1c rising or falling based on three reports, Platelet Count rising based on two reports, and Fasting Plasma Glucose falling based on two reports. The latest prescription from 2025-01-10 holds medicines including Glycomet GP, Telma 40 mg, Orofer XT, Pan 40 mg, and Dolo 650 mg. Stated diagnoses include Type 2 diabetes mellitus, Microcytic anaemia, and Iron deficiency anaemia.",
+          "attempts": 1,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 16,
+          "attention_named": 10,
+          "seconds": 0.0795835999888368,
+          "calls": {
+            "live": 0,
+            "reused": 1
+          }
+        },
+        {
+          "patient": "rohan",
+          "outcome": "shown",
+          "text": "The summary covers three documents from 2025-02-03 to 2025-05-20. The latest flagged values include Blood Urea 46 mg/dL, Blood Urea Nitrogen 21.5 mg/dL, Serum Creatinine 1.6 mg/dL, eGFR 54 mL/min/1.73m², Uric Acid 7.8 mg/dL, and SGPT 48 U/L, with SGPT dated 2025-05-20 and the others dated 2025-02-03. There are no trends listed. The latest prescription from 2025-02-10 holds Tab. Amlong 5 mg, Tab. Atorva 20 mg, and Tab. Pantocid 40 mg. Stated diagnoses are Hypertension and Chronic kidney disease, to be evaluated, both dated 2025-02-10. An allergy to Sulfa drugs with rash is recorded from 2025-02-10.",
+          "attempts": 2,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 6,
+          "attention_named": 6,
+          "seconds": 0.0756522000010591,
+          "calls": {
+            "live": 0,
+            "reused": 2
+          }
+        },
+        {
+          "patient": "fatima",
+          "outcome": "shown",
+          "text": "Four documents dated 2024-09-05 to 2025-03-15 cover two lab reports and two prescriptions. The latest flagged values are TSH 8.9 µIU/mL from 2024-09-05 and Vitamin D (25-OH) 18.4 ng/mL from 2025-01-08. TSH is listed as falling based on two reports from 2024-09-05 and 2025-01-08. The latest prescription from 2025-03-15 holds Tab. Thyronorm 50 mcg and Cap. Uprise-D3 60K. Stated diagnoses include Hypothyroidism from 2024-09-09 and 2025-03-15, and Vitamin D deficiency from 2025-03-15. Allergy records for Penicillin - hives are noted from 2024-09-09 and 2025-03-15.",
+          "attempts": 1,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 1,
+          "attention_named": 1,
+          "seconds": 0.07099099998595193,
+          "calls": {
+            "live": 0,
+            "reused": 1
+          }
+        },
+        {
+          "patient": "arjun",
+          "outcome": "shown",
+          "text": "Six documents from 2025-03-04 to 2025-09-20 include two undated documents. The latest flagged values are Total Cholesterol 236 mg/dL, Triglycerides 210 mg/dL, LDL Cholesterol 156 mg/dL, Urine Protein Trace, Pus Cells 4-6 /hpf, and Fasting Plasma Glucose 108 mg/dL, with HDL Cholesterol 38 mg/dL also flagged as low. Trends show Total Cholesterol, Triglycerides, LDL Cholesterol, HbA1c, Total PSA, and Haemoglobin falling based on two reports each. The latest prescription from 2025-03-11 holds Tab. Rosuvas 10 mg, Tab. Ecosprin 75 mg, and Tab. Metformin 500 mg. Stated history includes CAD, post PTCA (2019) and a stated diagnosis of Dyslipidaemia from 2025-03-11. Allergy recorded is NKDA from 2025-03-11.",
+          "attempts": 2,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 3,
+          "attention_named": 3,
+          "seconds": 0.0834249000181444,
+          "calls": {
+            "live": 0,
+            "reused": 2
+          }
+        },
+        {
+          "patient": "kabir",
+          "outcome": "shown",
+          "text": "Four documents from 2025-03-03 to 2025-04-14 cover triglycerides, HDL cholesterol, LDL cholesterol, fasting plasma glucose, blood urea, serum creatinine, and eGFR, with the latest flagged values for blood urea, serum creatinine, and eGFR dated 2025-03-20 and the others dated 2025-03-03. No trends are listed. The latest prescription from 2025-04-14 holds Telma-AM, Rosuvas, Glycomet, and Omez. Stated diagnoses include essential hypertension and dyslipidaemia from 2025-03-05, with an impression of better controlled hypertension from 2025-04-14.",
+          "attempts": 1,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 7,
+          "attention_named": 7,
+          "seconds": 0.07816449998063035,
+          "calls": {
+            "live": 0,
+            "reused": 1
+          }
+        },
+        {
+          "patient": "nandini",
+          "outcome": "shown",
+          "text": "Three documents from 2025-04-12 to 2025-06-18 cover two lab reports and one prescription. The latest flagged values are TSH (Ultrasensitive) 6.8 µIU/mL, Anti-TPO Antibodies 142 IU/mL, Haemoglobin 11.9 g/dL, MCV 82 fL, and Vitamin B12 180 pg/mL, all dated 2025-04-12 or 2025-06-18. Trends show TSH, Haemoglobin, and MCV falling or rising based on two reports each. The latest prescription from 2025-04-15 holds Thyronorm, Calcirol, and Folvite. Stated history includes PCOS and Hashimoto's thyroiditis.",
+          "attempts": 1,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 4,
+          "attention_named": 4,
+          "seconds": 0.07927449999260716,
+          "calls": {
+            "live": 0,
+            "reused": 1
+          }
+        }
+      ],
+      "calls": {
+        "live": 0,
+        "reused": 8
+      }
+    },
+    "gemma4:e2b": {
+      "overviews": 6,
+      "shown": {
+        "hits": 2,
+        "total": 6,
+        "rate": 0.3333333333333333,
+        "low": 0.09677141021353453,
+        "high": 0.7000066870052566
+      },
+      "rejected": 3,
+      "empty": 0,
+      "capped": 1,
+      "attempts": 10,
+      "attention_named": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1.0,
+        "low": 0.5101091596030786,
+        "high": 0.9999999999999999
+      },
+      "seconds_per_overview": 17.607762250001542,
+      "units": [
+        {
+          "patient": "meera",
+          "outcome": "capped",
+          "text": null,
+          "attempts": 0,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 16,
+          "attention_named": 0,
+          "seconds": 12.469985499978065,
+          "calls": {
+            "live": 1,
+            "reused": 0
+          }
+        },
+        {
+          "patient": "rohan",
+          "outcome": "rejected",
+          "text": null,
+          "attempts": 2,
+          "unknown_numbers": 1,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 6,
+          "attention_named": 0,
+          "seconds": 17.77337829998578,
+          "calls": {
+            "live": 2,
+            "reused": 0
+          }
+        },
+        {
+          "patient": "fatima",
+          "outcome": "shown",
+          "text": "Four documents were reviewed, dated from 2024-09-05 to 2025-03-15. The latest flagged values are TSH 8.9 µIU/mL on 2024-09-05 and Vitamin D (25-OH) 18.4 ng/mL on 2025-01-08. The trend for TSH is falling based on 2 reports from 2024-09-05 and 2025-01-08. The latest prescription on 2025-03-15 includes Tab. Thyronorm 50 mcg 1 tab 1-0-0 for 3 months and Cap. Uprise-D3 60K 1 cap once a week for 8 weeks. Recorded allergies include Penicillin - hives on 2024-09-09 and Penicillin - hives on 2025-03-15.",
+          "attempts": 2,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 1,
+          "attention_named": 1,
+          "seconds": 16.17953560000751,
+          "calls": {
+            "live": 2,
+            "reused": 0
+          }
+        },
+        {
+          "patient": "arjun",
+          "outcome": "shown",
+          "text": "The records include 6 documents from 2025-03-04 to 2025-09-20. The latest flagged values are Total Cholesterol 236 mg/dL on 2025-03-04, Triglycerides 210 mg/dL on 2025-03-04, HDL Cholesterol 38 mg/dL on 2025-09-20, LDL Cholesterol 156 mg/dL on 2025-03-04, Urine Protein Trace on 2025-03-04, Pus Cells 4-6 /hpf on 2025-03-04, and Fasting Plasma Glucose 108 mg/dL on 2025-09-20. Trends noted include Total Cholesterol falling based on 2 reports, Triglycerides falling based on 2 reports, LDL Cholesterol falling based on 2 reports, HbA1c falling based on 2 reports, Total PSA falling based on 2 reports, and Haemoglobin falling based on 2 reports. The latest prescription includes Tab. Rosuvas 10 mg, Tab. Ecosprin 75 mg, and Tab. Metformin 500 mg. The recorded allergy is NKDA.",
+          "attempts": 2,
+          "unknown_numbers": 0,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 3,
+          "attention_named": 3,
+          "seconds": 21.46855510000023,
+          "calls": {
+            "live": 2,
+            "reused": 0
+          }
+        },
+        {
+          "patient": "kabir",
+          "outcome": "rejected",
+          "text": null,
+          "attempts": 2,
+          "unknown_numbers": 3,
+          "unknown_words": 1,
+          "missing_facts": 0,
+          "attention": 7,
+          "attention_named": 0,
+          "seconds": 21.853624499985017,
+          "calls": {
+            "live": 2,
+            "reused": 0
+          }
+        },
+        {
+          "patient": "nandini",
+          "outcome": "rejected",
+          "text": null,
+          "attempts": 2,
+          "unknown_numbers": 1,
+          "unknown_words": 0,
+          "missing_facts": 0,
+          "attention": 4,
+          "attention_named": 0,
+          "seconds": 17.442146200017305,
+          "calls": {
+            "live": 2,
+            "reused": 0
+          }
+        }
+      ],
+      "calls": {
+        "live": 11,
+        "reused": 0
+      }
+    }
+  },
+  "judge": null,
+  "calls": {
+    "live": 11,
+    "reused": 8
+  },
+  "fresh": false
+}

@@ -4,42 +4,44 @@
   {
    "model": "gemma4:e2b",
    "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
-   "request": "17252c72380c566fe76a84c91dc8d138bfdc2c1edc077d7e4c5c9f51a5cabe0e",
-   "prompt": "4e554a6e3b6abf62ab2e1af5c2164f21449ccecf0c9d7db0171f3797650415f4",
-   "input": "4a518d8171bcc0a5406720842f899a84e832ba8cbd0fa07d512746fc650f1766",
+   "request": "8388d471a00f615cc6694f61c9c466aa04e1018712c8a05af5e6f7040bd666eb",
+   "prompt": "51a41d37848f873456058091f22d195643d8a912b685cacbfb33bf4ac49e6e36",
+   "input": "8815f056075013a1021d1eeb9745cc7ec09c5be196a61976bd11732eb1c5a699",
    "options": "9692a5b6e0734a49f4ed2a5addc0042013fb287216b171b27d4f69facfb2f4d4",
-   "reply": "Three documents were reviewed between 2025-04-12 and 2025-06-18. The latest reports flag Anti-TPO Antibodies at 142 IU/mL, Haemoglobin at 11.9 g/dL, MCV at 82 fL, and Vitamin B12 at 180 pg/mL. The TSH shows a falling trend based on 2 reports, and Haemoglobin, MCV, and Vitamin B12 show rising trends based on 2 reports. The latest prescription includes Tab. Thyronorm 25 mcg, Sachet Calcirol 60,000 IU, and Tab. Folvite 5 mg. Diagnoses stated include PCOS and Hashimoto's thyroiditis.",
+   "reply": "Three documents were reviewed between 2025-04-12 and 2025-06-18. The latest flagged values are TSH (Ultrasensitive) 6.8 µIU/mL from 2025-04-12, Anti-TPO Antibodies 142 IU/mL from 2025-04-12, Haemoglobin 11.9 g/dL from 2025-06-18, MCV 82 fL from 2025-06-18, and Vitamin B12 180 pg/mL from 2025-06-18. The TSH is falling based on 2 reports, Haemoglobin is rising based on 2 reports, and MCV is rising based on 2 reports. The latest prescription includes Tab. Thyronorm 25 mcg, Sachet Calcirol 60,000 IU, and Tab. Folvite 5 mg. Diagnoses stated include PCOS and Hashimoto's thyroiditis.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 744,
-    "eval_count": 166,
-    "total_duration": 8461788100,
-    "load_duration": 12611600,
-    "prompt_eval_duration": 2308240000,
-    "eval_duration": 6115886000
+    "prompt_eval_count": 775,
+    "eval_count": 237,
+    "total_duration": 10040895200,
+    "load_duration": 7629500,
+    "prompt_eval_duration": 2406877000,
+    "eval_duration": 7608948000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 10.169
   },
   {
    "model": "gemma4:e2b",
    "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
-   "request": "d088ce9419e692bc580336d2e103c91f135c7945baa34cfb5cd053bb59293079",
-   "prompt": "4e554a6e3b6abf62ab2e1af5c2164f21449ccecf0c9d7db0171f3797650415f4",
-   "input": "c44209961a7e30ac785ce2cb7dfdc1e1f2f322d28ec982e97c2b99af53fe2081",
+   "request": "3b1cbe9ad281f33248400ab7ae7df4707d5aa6b80c8e4d4a82a255396b8c9d00",
+   "prompt": "51a41d37848f873456058091f22d195643d8a912b685cacbfb33bf4ac49e6e36",
+   "input": "7c19390b063bf58fdeb0a15b073f4f9312b46006e6b0e8c2b8429d3d81f882ec",
    "options": "9692a5b6e0734a49f4ed2a5addc0042013fb287216b171b27d4f69facfb2f4d4",
-   "reply": "Three documents were reviewed between 2025-04-12 and 2025-06-18. The latest reports flag Anti-TPO Antibodies at 142 IU/mL, Haemoglobin at 11.9 g/dL, MCV at 82 fL, and Vitamin B12 at 180 pg/mL. The TSH shows a falling trend based on 2 reports, and Haemoglobin, MCV, and Vitamin B12 show rising trends based on 2 reports. The latest prescription includes Tab. Thyronorm 25 mcg, Sachet Calcirol 60,000 IU, and Tab. Folvite 5 mg. Diagnoses stated include PCOS and Hashimoto's thyroiditis.",
+   "reply": "Three documents were reviewed between 2025-04-12 and 2025-06-18. The latest flagged values are TSH (Ultrasensitive) 6.8 µIU/mL from 2025-04-12, Anti-TPO Antibodies 142 IU/mL from 2025-04-12, Haemoglobin 11.9 g/dL from 2025-06-18, MCV 82 fL from 2025-06-18, and Vitamin B12 180 pg/mL from 2025-06-18. The TSH is falling based on 2 reports, Haemoglobin is rising based on 2 reports, and MCV is rising based on 2 reports. The latest prescription includes Tab. Thyronorm 25 mcg, Sachet Calcirol 60,000 IU, and Tab. Folvite 5 mg. No allergies were recorded.",
    "done_reason": "stop",
    "done": {
-    "prompt_eval_count": 979,
-    "eval_count": 166,
-    "total_duration": 5666840100,
-    "load_duration": 7279400,
-    "prompt_eval_duration": 494706000,
-    "eval_duration": 5151769000
+    "prompt_eval_count": 1094,
+    "eval_count": 230,
+    "total_duration": 7153584500,
+    "load_duration": 11122800,
+    "prompt_eval_duration": 510383000,
+    "eval_duration": 6616255000
    },
    "tool_calls": [],
-   "seed": 0
+   "seed": 0,
+   "seconds": 7.155
   }
  ]
 }
