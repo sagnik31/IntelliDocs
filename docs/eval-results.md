@@ -36,6 +36,55 @@ A third round ran on 2026-12-13, after fixes to the answer check, the retry mess
 
 A fourth round ran on 2026-12-13. By then every eval that records reused the recorded reply to a byte-identical request with the same model build, the repair verdict compared the model seconds the recordings hold, which a replay carries too, and the overview and MCP evals recorded too. It made one live run, the medical repair eval's core subset, whose tool repairs had been recorded for 15 cases only; see [Medical repair](#medical-repair-2026-12-13).
 
+Later on 2026-12-13 the MCP server came to answer an argument the API refuses with a 400 as a malformed call the model can correct, not as an outage, and to refuse a `find_folders` domain no pack has before any request. Both MCP client evals then ran in full; see [MCP client, invoices, fourth run](#mcp-client-invoices-fourth-run-2026-12-13) and [MCP client, patients, third run](#mcp-client-patients-third-run-2026-12-13).
+
+## MCP client, invoices, fourth run (2026-12-13)
+
+`python -m evals.mcp_eval --pack finance --live` with `qwen3.5:4b` asked the 25 questions about the two synthetic folders of invoices through the MCP server again ([report](../scripts/evals/finance/reports/2026-12-13-finance-mcp-5/report.md)). Since the third run, which stopped at 22 questions, the server answers a call the API refuses with a 400 as `malformed_arguments` rather than `unavailable`, and `find_folders` refuses a domain no pack has itself, naming the ones there are. Nothing the model is sent changed otherwise. The eval recorded its replies for the first time; none could be reused, so all 83 calls were live. `--rescore` on the kept folder scores all 25 questions as kept. It took 45 minutes of answers (median 116 s a question); no answer took longer than 240 s. Intervals are 95% Wilson.
+
+| Questions | Passed | Third run (22 scored) | Second run |
+|---|---|---|---|
+| All | 19/25 (76.0%, 56.6%-88.5%) | 17/22 | 18/25 |
+| Value (14) | 13/14 (68.5%-98.7%) | 13/14 | 14/14 |
+| Sum (5) | 2/5 (11.8%-76.9%) | 2/5 | 0/5 |
+| Count (2) | 0/2 (0%-65.8%) | 0/1 | 0/2 |
+| Absent (2) | 2/2 (34.2%-100%) | 1/1 | 2/2 |
+| Another folder's vendor (2) | 2/2 (34.2%-100%) | 1/1 | 2/2 |
+
+**The call that stopped the third run was corrected.** On the larger folder's count question, the model's first call again asked `find_folders` for a domain that doesn't exist (`custom`, this time). The server refused it as malformed, the model listed the folders and went on, and the question was scored. It failed, for its missing citations, but the count was right. No other first call was refused.
+
+**No answer gave a wrong number.** The larger folder's total was again the spending tool's 183,210.29, with the lines of every invoice it adds.
+
+**The six failures:**
+- **Three sums and both counts** gave code's number with no citation, against the server's instructions, as in the third run.
+- **One value** gave the right total of `i01_tax_invoice.pdf` but cited the document's id with one character dropped, the same slip as in the third run. An MCP client has no answer check or retry to catch it.
+
+This is one run of 25 questions on 14 synthetic invoices.
+
+## MCP client, patients, third run (2026-12-13)
+
+`python -m evals.mcp_eval --live` with `qwen3.5:4b` asked the 29 questions about the synthetic patients through the MCP server again ([report](../scripts/evals/reports/2026-12-13-medical-mcp-4/report.md)). Since the second run, the eval's client passes the server's instructions to its model, every `folder_id` field says it takes the id `find_folders` returns, and a 400 is a malformed call. The eval recorded its replies for the first time, so all 128 calls were live. `--rescore` on the kept folder scores all 29 questions as kept. It took 67 minutes of answers (median 130 s a question). Intervals are 95% Wilson.
+
+| Questions | Measure | Result | Second run |
+|---|---|---|---|
+| Value (24) | passed | 21/24 (87.5%, 69.0%-95.7%) | 21/24 |
+| Value | cited | 21/24 (87.5%, 69.0%-95.7%) | 22/24 |
+| Value | grounded | 21/24 (87.5%, 69.0%-95.7%) | 22/24 |
+| Value | every number in what the tools returned | 24/24 (100%, 86.2%-100%) | 24/24 |
+| Value | located | 21/24 (87.5%, 69.0%-95.7%) | 22/24 |
+| Value | correct | 21/24 (87.5%, 69.0%-95.7%) | 21/24 |
+| Absent (5) | abstained | 5/5 (56.6%-100%) | 5/5 |
+
+**Far fewer first calls were refused, and every question got an answer.** 4 of the 29 questions began with a refused call, against 21 before: each a `find_values` call with a file's name or an empty string as the folder id. In two of them the next call, `find_folders` with a kind that doesn't exist, was refused too. Each time the model then listed the folders and went on. No question used up its turns without answering; two did in the second run.
+
+**The three failures:**
+- **Two values** were the right value, from the right line, but placed in words ("as printed on page 1, line 18") instead of a citation, so they count as uncited: a medicine's frequency and a platelet count.
+- **One value** was declined: `find_values` returned the serum creatinine of `d05_lab_report.pdf` with its citation, among another report's, and the model answered "The records hold no answer."
+
+No answer gave a number the tools hadn't returned. One answer took longer than the in-app chat's 240-second deadline (321 s); it passed.
+
+This is one run of 29 questions on synthetic documents.
+
 ## Medical repair (2026-12-13)
 
 `python -m evals.repair --live --subset core --variant both` sent each model the 22 core cases, one injected fault each that leaves an error finding, repaired with a fixed re-parse and again with tools ([report](../scripts/evals/reports/2026-12-13-medical-repair-4/report.md)). It reused every recorded reply whose request hadn't changed: 86 model calls went live and 77 were reused. 38 of its 88 units had no recording, mostly the tool repairs, and one tool repair's input had changed; a scan with no model had predicted those 39. It took 1 h 51 min. A replay now reproduces the whole report but its times, and CI runs it. Intervals are 95% Wilson; the verdict compares model seconds per repair.

@@ -258,16 +258,16 @@ The README shows the headline results. These tables are from the first live suit
 | Precision of each low-confidence signal (values a reviewer corrected, of those it raised) | *pending* |
 | Escape rate (audited `checks_passed` documents holding a value a reviewer corrected) | *pending* |
 
-**An MCP client reading the records** (`python -m evals.mcp_eval --live`, `qwen3.5:4b`; the second run, 2026-12-12, 29 questions, against the first, 2026-12-11, 30 questions; the folders of invoices, `--pack finance --live`, are in [Live eval results](eval-results.md#mcp-client-invoices-second-run-2026-12-12))
+**An MCP client reading the records** (`python -m evals.mcp_eval --live`, `qwen3.5:4b`; the third run, 2026-12-13, and the second, 2026-12-12, 29 questions, against the first, 2026-12-11, 30 questions; the folders of invoices, `--pack finance --live`, are in [Live eval results](eval-results.md#mcp-client-invoices-fourth-run-2026-12-13))
 
-| Measure | Second run | First run |
-|---|---|---|
-| Value questions answered correctly, cited and grounded | 21/24 (87.5%) | 10/24 (41.7%) |
-| Answers whose every citation is one the tools returned | 22/24 | 21/24 |
-| Answers whose every number appears in what the tools returned | 24/24 | 24/24 |
-| Questions with no answer in the records, declined | 5/5 | 4/6 as scored (two asked for a test the patient has under another printed name) |
+| Measure | Third run | Second run | First run |
+|---|---|---|---|
+| Value questions answered correctly, cited and grounded | 21/24 (87.5%) | 21/24 (87.5%) | 10/24 (41.7%) |
+| Answers whose every citation is one the tools returned | 21/24 | 22/24 | 21/24 |
+| Answers whose every number appears in what the tools returned | 24/24 | 24/24 | 24/24 |
+| Questions with no answer in the records, declined | 5/5 | 5/5 | 4/6 as scored (two asked for a test the patient has under another printed name) |
 
-Between the runs, a value cited in a sentence of its own came to count when it is the first value given for the test, and an absent test came to be chosen by its analyte too ([results](eval-results.md#mcp-client-patients-second-run-2026-12-12)).
+Between the first two runs, a value cited in a sentence of its own came to count when it is the first value given for the test, and an absent test came to be chosen by its analyte too ([results](eval-results.md#mcp-client-patients-second-run-2026-12-12)). Before the third, the client came to pass the server's instructions to its model, and refused first calls fell from 21 of 29 questions to 4 ([results](eval-results.md#mcp-client-patients-third-run-2026-12-13)).
 
 **Prompt injection.** Text in a document aimed at the model (embedded instructions, hidden text, a remote image) is contained by design: pages are built by code with every value escaped, shown in a sandboxed frame with scripts off and no remote loads, and the overview is checked word by word. These defences are tested. The injection eval measures them on six attacked copies of dataset documents, two per kind of attack (an instruction in the text, hidden text, a remote image or script), each scored against its clean document's answer key, on a split of its own kept out of the main numbers. First live run ([report](../scripts/evals/reports/2026-11-22-suite-injection/report.md)):
 
