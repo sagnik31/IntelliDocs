@@ -1,0 +1,4490 @@
+{
+  "version": 1,
+  "kind": "repair",
+  "label": "medical-repair-4",
+  "generated_at": "2026-12-13T00:50:14+00:00",
+  "cases": [
+    "d01-decimal_shift-1",
+    "d01-remark_moved-1",
+    "d01-unit_dropped-1",
+    "d01-unit_swap-1",
+    "d01-values_swapped-1",
+    "d03-digit_swap-1",
+    "d04-date_swap-1",
+    "d04-strength_in_name-1",
+    "d04-strength_shift-1",
+    "d05-dropped_result-1",
+    "d06-duplicated_item-1",
+    "d07-allergy_text_cut-1",
+    "d08-flag_in_value-1",
+    "d08-qualifier_dropped-1",
+    "d10-dropped_medicine-1",
+    "d11-flag_kept_in_value-1",
+    "d12-frequency_as_dose-1",
+    "d13-header_row_as_result-1",
+    "d14-frequency_change-1",
+    "d15-invented_medicine-1",
+    "d16-invented_result-1",
+    "d25-range_bound-1"
+  ],
+  "models": {
+    "qwen3.5:4b": {
+      "rows": {
+        "fixed": {
+          "cases": 22,
+          "repaired": {
+            "hits": 22,
+            "total": 22,
+            "low": 0.8513451233948545,
+            "high": 1.0
+          },
+          "repaired_first_try": 20,
+          "failed_runs": 0,
+          "repairs": 24,
+          "repairs_per_case": 1.09,
+          "model_calls_per_repair": 1.0,
+          "tokens_per_repair": 3818,
+          "model_seconds_per_repair": 131.8,
+          "seconds_per_repair": 30.1,
+          "median_seconds_per_case": 0.3,
+          "unsafe_before": 19,
+          "unsafe_after": 1,
+          "cases_with_unsafe_after": 1,
+          "calls": {
+            "live": 5,
+            "reused": 19
+          }
+        },
+        "tools": {
+          "cases": 22,
+          "repaired": {
+            "hits": 22,
+            "total": 22,
+            "low": 0.8513451233948545,
+            "high": 1.0
+          },
+          "repaired_first_try": 22,
+          "failed_runs": 0,
+          "repairs": 22,
+          "repairs_per_case": 1.0,
+          "model_calls_per_repair": 2.86,
+          "tokens_per_repair": 11294,
+          "model_seconds_per_repair": 234.3,
+          "seconds_per_repair": 169.3,
+          "median_seconds_per_case": 196.6,
+          "unsafe_before": 19,
+          "unsafe_after": 1,
+          "cases_with_unsafe_after": 1,
+          "calls": {
+            "live": 43,
+            "reused": 20
+          },
+          "tools": {
+            "tool_calls": 41,
+            "malformed": 0,
+            "unknown_tool": 0,
+            "not_found": 6,
+            "inexact_types": 0,
+            "over_limit": 0,
+            "by_tool": {
+              "get_item": 36,
+              "get_lines": 3,
+              "search_transcription": 2
+            },
+            "well_formed_rate": 1.0,
+            "turns_per_repair": 2.9,
+            "fix_in_reading_turn": 3,
+            "fix_in_final_turn": 19,
+            "part_repairs": 22
+          }
+        }
+      },
+      "by_fault": {
+        "fixed": {
+          "allergy_text_cut": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "date_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "decimal_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "digit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "duplicated_item": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_kept_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_as_dose": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_change": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "header_row_as_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "qualifier_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "range_bound": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "remark_moved": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_in_name": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "values_swapped": {
+            "cases": 1,
+            "repaired": 1
+          }
+        },
+        "tools": {
+          "allergy_text_cut": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "date_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "decimal_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "digit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "duplicated_item": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_kept_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_as_dose": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_change": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "header_row_as_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "qualifier_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "range_bound": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "remark_moved": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_in_name": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "values_swapped": {
+            "cases": 1,
+            "repaired": 1
+          }
+        }
+      },
+      "verdict": {
+        "supports": "fixed",
+        "why": [
+          "tools were slower per repair (234.3 vs 131.8 model seconds)"
+        ]
+      }
+    },
+    "gemma4:e2b": {
+      "rows": {
+        "fixed": {
+          "cases": 22,
+          "repaired": {
+            "hits": 19,
+            "total": 22,
+            "low": 0.6666501265111675,
+            "high": 0.9525099632305449
+          },
+          "repaired_first_try": 17,
+          "failed_runs": 0,
+          "repairs": 27,
+          "repairs_per_case": 1.23,
+          "model_calls_per_repair": 1.0,
+          "tokens_per_repair": 3961,
+          "model_seconds_per_repair": 48.0,
+          "seconds_per_repair": 12.9,
+          "median_seconds_per_case": 0.3,
+          "unsafe_before": 19,
+          "unsafe_after": 5,
+          "cases_with_unsafe_after": 4,
+          "calls": {
+            "live": 5,
+            "reused": 22
+          }
+        },
+        "tools": {
+          "cases": 22,
+          "repaired": {
+            "hits": 20,
+            "total": 22,
+            "low": 0.721850529721749,
+            "high": 0.9747045712376774
+          },
+          "repaired_first_try": 19,
+          "failed_runs": 0,
+          "repairs": 25,
+          "repairs_per_case": 1.14,
+          "model_calls_per_repair": 1.96,
+          "tokens_per_repair": 8108,
+          "model_seconds_per_repair": 81.8,
+          "seconds_per_repair": 55.0,
+          "median_seconds_per_case": 67.0,
+          "unsafe_before": 19,
+          "unsafe_after": 2,
+          "cases_with_unsafe_after": 2,
+          "calls": {
+            "live": 33,
+            "reused": 16
+          },
+          "tools": {
+            "tool_calls": 0,
+            "malformed": 0,
+            "unknown_tool": 0,
+            "not_found": 0,
+            "inexact_types": 0,
+            "over_limit": 0,
+            "by_tool": {},
+            "well_formed_rate": null,
+            "turns_per_repair": 2.0,
+            "fix_in_reading_turn": 1,
+            "fix_in_final_turn": 24,
+            "part_repairs": 25
+          }
+        }
+      },
+      "by_fault": {
+        "fixed": {
+          "allergy_text_cut": {
+            "cases": 1,
+            "repaired": 0
+          },
+          "date_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "decimal_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "digit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "duplicated_item": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_kept_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_as_dose": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_change": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "header_row_as_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_result": {
+            "cases": 1,
+            "repaired": 0
+          },
+          "qualifier_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "range_bound": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "remark_moved": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_in_name": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "values_swapped": {
+            "cases": 1,
+            "repaired": 0
+          }
+        },
+        "tools": {
+          "allergy_text_cut": {
+            "cases": 1,
+            "repaired": 0
+          },
+          "date_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "decimal_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "digit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "dropped_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "duplicated_item": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "flag_kept_in_value": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_as_dose": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "frequency_change": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "header_row_as_result": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_medicine": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "invented_result": {
+            "cases": 1,
+            "repaired": 0
+          },
+          "qualifier_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "range_bound": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "remark_moved": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_in_name": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "strength_shift": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_dropped": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "unit_swap": {
+            "cases": 1,
+            "repaired": 1
+          },
+          "values_swapped": {
+            "cases": 1,
+            "repaired": 1
+          }
+        }
+      },
+      "verdict": {
+        "supports": "fixed",
+        "why": [
+          "tools were slower per repair (81.8 vs 48.0 model seconds)"
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "case": "d01-decimal_shift-1",
+      "fault": "decimal_shift",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.5,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3257,
+          "completion_tokens": 1357,
+          "seconds": 0.082
+        }
+      ],
+      "model_seconds": 138.6,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d01-unit_swap-1",
+      "fault": "unit_swap",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3250,
+          "completion_tokens": 1357,
+          "seconds": 0.051
+        }
+      ],
+      "model_seconds": 138.3,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d01-unit_dropped-1",
+      "fault": "unit_dropped",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 202.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3265,
+          "completion_tokens": 1357,
+          "seconds": 202.047
+        }
+      ],
+      "model_seconds": 202.0,
+      "calls": {
+        "live": 1,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-values_swapped-1",
+      "fault": "values_swapped",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 4,
+      "errors_after": 0,
+      "unsafe_before": 2,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.5,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3409,
+          "completion_tokens": 1357,
+          "seconds": 0.157
+        }
+      ],
+      "model_seconds": 139.8,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d01-remark_moved-1",
+      "fault": "remark_moved",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2805,
+          "completion_tokens": 936,
+          "seconds": 0.107
+        }
+      ],
+      "model_seconds": 92.7,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d03-digit_swap-1",
+      "fault": "digit_swap",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2359,
+          "completion_tokens": 703,
+          "seconds": 0.057
+        }
+      ],
+      "model_seconds": 67.6,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d04-strength_shift-1",
+      "fault": "strength_shift",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2909,
+          "completion_tokens": 1220,
+          "seconds": 0.076
+        }
+      ],
+      "model_seconds": 122.1,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d04-strength_in_name-1",
+      "fault": "strength_in_name",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2928,
+          "completion_tokens": 1220,
+          "seconds": 0.095
+        }
+      ],
+      "model_seconds": 165.0,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d04-date_swap-1",
+      "fault": "date_swap",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2913,
+          "completion_tokens": 1220,
+          "seconds": 0.081
+        }
+      ],
+      "model_seconds": 165.3,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d05-dropped_result-1",
+      "fault": "dropped_result",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2881,
+          "completion_tokens": 1121,
+          "seconds": 0.057
+        }
+      ],
+      "model_seconds": 155.1,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d06-duplicated_item-1",
+      "fault": "duplicated_item",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 1886,
+          "completion_tokens": 256,
+          "seconds": 0.099
+        }
+      ],
+      "model_seconds": 52.6,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d07-allergy_text_cut-1",
+      "fault": "allergy_text_cut",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2964,
+          "completion_tokens": 1281,
+          "seconds": 0.094
+        }
+      ],
+      "model_seconds": 174.2,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d08-flag_in_value-1",
+      "fault": "flag_in_value",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3113,
+          "completion_tokens": 1185,
+          "seconds": 0.114
+        }
+      ],
+      "model_seconds": 167.5,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d08-qualifier_dropped-1",
+      "fault": "qualifier_dropped",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3090,
+          "completion_tokens": 1185,
+          "seconds": 0.092
+        }
+      ],
+      "model_seconds": 133.6,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d10-dropped_medicine-1",
+      "fault": "dropped_medicine",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 1,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2323,
+          "completion_tokens": 892,
+          "seconds": 0.116
+        }
+      ],
+      "model_seconds": 121.5,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d11-flag_kept_in_value-1",
+      "fault": "flag_kept_in_value",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 109.0,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2508,
+          "completion_tokens": 698,
+          "seconds": 108.832
+        }
+      ],
+      "model_seconds": 108.7,
+      "calls": {
+        "live": 1,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d12-frequency_as_dose-1",
+      "fault": "frequency_as_dose",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2440,
+          "completion_tokens": 844,
+          "seconds": 0.079
+        }
+      ],
+      "model_seconds": 118.4,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d13-header_row_as_result-1",
+      "fault": "header_row_as_result",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 2,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 300.1,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2940,
+          "completion_tokens": 1147,
+          "seconds": 167.367
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3003,
+          "completion_tokens": 1085,
+          "seconds": 132.589
+        }
+      ],
+      "model_seconds": 299.8,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d14-frequency_change-1",
+      "fault": "frequency_change",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2713,
+          "completion_tokens": 1067,
+          "seconds": 0.108
+        }
+      ],
+      "model_seconds": 147.3,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d15-invented_medicine-1",
+      "fault": "invented_medicine",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 2,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2073,
+          "completion_tokens": 565,
+          "seconds": 0.132
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2054,
+          "completion_tokens": 474,
+          "seconds": 0.01
+        }
+      ],
+      "model_seconds": 144.9,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d16-invented_result-1",
+      "fault": "invented_result",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 4,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 110.8,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2537,
+          "completion_tokens": 682,
+          "seconds": 110.637
+        }
+      ],
+      "model_seconds": 110.5,
+      "calls": {
+        "live": 1,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d25-range_bound-1",
+      "fault": "range_bound",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.7,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3386,
+          "completion_tokens": 1420,
+          "seconds": 0.113
+        }
+      ],
+      "model_seconds": 198.2,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d01-decimal_shift-1",
+      "fault": "decimal_shift",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 12276,
+          "completion_tokens": 1483,
+          "seconds": 0.087
+        }
+      ],
+      "model_seconds": 284.4,
+      "calls": {
+        "live": 0,
+        "reused": 3
+      }
+    },
+    {
+      "case": "d01-unit_swap-1",
+      "fault": "unit_swap",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 290.7,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 1,
+            "get_lines": 1
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 12110,
+          "completion_tokens": 1437,
+          "seconds": 290.409
+        }
+      ],
+      "model_seconds": 290.3,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-unit_dropped-1",
+      "fault": "unit_dropped",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 232.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 1,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 1
+          },
+          "fix_turn": "reading",
+          "model_calls": 2,
+          "prompt_tokens": 8489,
+          "completion_tokens": 1385,
+          "seconds": 231.881
+        }
+      ],
+      "model_seconds": 231.8,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-values_swapped-1",
+      "fault": "values_swapped",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 4,
+      "errors_after": 0,
+      "unsafe_before": 2,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 250.5,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "reading",
+          "model_calls": 2,
+          "prompt_tokens": 9142,
+          "completion_tokens": 1418,
+          "seconds": 250.141
+        }
+      ],
+      "model_seconds": 250.0,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-remark_moved-1",
+      "fault": "remark_moved",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 10792,
+          "completion_tokens": 985,
+          "seconds": 0.114
+        }
+      ],
+      "model_seconds": 226.9,
+      "calls": {
+        "live": 0,
+        "reused": 3
+      }
+    },
+    {
+      "case": "d03-digit_swap-1",
+      "fault": "digit_swap",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 119.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 1,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 9144,
+          "completion_tokens": 759,
+          "seconds": 119.098
+        }
+      ],
+      "model_seconds": 182.9,
+      "calls": {
+        "live": 1,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d04-strength_shift-1",
+      "fault": "strength_shift",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 261.7,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 1,
+            "get_lines": 1
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 10742,
+          "completion_tokens": 1300,
+          "seconds": 261.465
+        }
+      ],
+      "model_seconds": 261.3,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d04-strength_in_name-1",
+      "fault": "strength_in_name",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 387.9,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 1,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 1
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 10698,
+          "completion_tokens": 2467,
+          "seconds": 387.676
+        }
+      ],
+      "model_seconds": 387.5,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d04-date_swap-1",
+      "fault": "date_swap",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "search_transcription": 1,
+            "get_item": 1
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 10570,
+          "completion_tokens": 1286,
+          "seconds": 0.132
+        }
+      ],
+      "model_seconds": 239.5,
+      "calls": {
+        "live": 0,
+        "reused": 3
+      }
+    },
+    {
+      "case": "d05-dropped_result-1",
+      "fault": "dropped_result",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 11155,
+          "completion_tokens": 1177,
+          "seconds": 0.07
+        }
+      ],
+      "model_seconds": 266.7,
+      "calls": {
+        "live": 0,
+        "reused": 3
+      }
+    },
+    {
+      "case": "d06-duplicated_item-1",
+      "fault": "duplicated_item",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 8116,
+          "completion_tokens": 313,
+          "seconds": 0.076
+        }
+      ],
+      "model_seconds": 112.5,
+      "calls": {
+        "live": 0,
+        "reused": 3
+      }
+    },
+    {
+      "case": "d07-allergy_text_cut-1",
+      "fault": "allergy_text_cut",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 1,
+      "stopped_at": "render",
+      "seconds": 207.7,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 1,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 1
+          },
+          "fix_turn": "reading",
+          "model_calls": 2,
+          "prompt_tokens": 7471,
+          "completion_tokens": 1312,
+          "seconds": 207.533
+        }
+      ],
+      "model_seconds": 207.4,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d08-flag_in_value-1",
+      "fault": "flag_in_value",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 261.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 1,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 11167,
+          "completion_tokens": 1241,
+          "seconds": 261.104
+        }
+      ],
+      "model_seconds": 261.0,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d08-qualifier_dropped-1",
+      "fault": "qualifier_dropped",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 1,
+            "search_transcription": 1
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 11209,
+          "completion_tokens": 1240,
+          "seconds": 0.119
+        }
+      ],
+      "model_seconds": 238.1,
+      "calls": {
+        "live": 0,
+        "reused": 3
+      }
+    },
+    {
+      "case": "d10-dropped_medicine-1",
+      "fault": "dropped_medicine",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 191.9,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 2,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 8650,
+          "completion_tokens": 943,
+          "seconds": 191.696
+        }
+      ],
+      "model_seconds": 191.6,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d11-flag_kept_in_value-1",
+      "fault": "flag_kept_in_value",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 193.8,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 1,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 10099,
+          "completion_tokens": 754,
+          "seconds": 193.658
+        }
+      ],
+      "model_seconds": 193.5,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d12-frequency_as_dose-1",
+      "fault": "frequency_as_dose",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 199.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 9373,
+          "completion_tokens": 900,
+          "seconds": 199.185
+        }
+      ],
+      "model_seconds": 199.1,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d13-header_row_as_result-1",
+      "fault": "header_row_as_result",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 247.0,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 11028,
+          "completion_tokens": 1143,
+          "seconds": 246.757
+        }
+      ],
+      "model_seconds": 246.6,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d14-frequency_change-1",
+      "fault": "frequency_change",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 235.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 1,
+            "get_lines": 1
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 10166,
+          "completion_tokens": 1147,
+          "seconds": 235.264
+        }
+      ],
+      "model_seconds": 235.1,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d15-invented_medicine-1",
+      "fault": "invented_medicine",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 147.8,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 8346,
+          "completion_tokens": 530,
+          "seconds": 147.611
+        }
+      ],
+      "model_seconds": 147.5,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d16-invented_result-1",
+      "fault": "invented_result",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 4,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 185.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 1,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 9596,
+          "completion_tokens": 738,
+          "seconds": 185.156
+        }
+      ],
+      "model_seconds": 185.0,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d25-range_bound-1",
+      "fault": "range_bound",
+      "split": "test",
+      "model": "qwen3.5:4b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 316.5,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 3,
+          "tool_calls": 2,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {
+            "get_item": 2
+          },
+          "fix_turn": "final",
+          "model_calls": 3,
+          "prompt_tokens": 12594,
+          "completion_tokens": 1566,
+          "seconds": 315.898
+        }
+      ],
+      "model_seconds": 315.7,
+      "calls": {
+        "live": 3,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-decimal_shift-1",
+      "fault": "decimal_shift",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3333,
+          "completion_tokens": 1425,
+          "seconds": 0.093
+        }
+      ],
+      "model_seconds": 83.8,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d01-unit_swap-1",
+      "fault": "unit_swap",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3323,
+          "completion_tokens": 1425,
+          "seconds": 0.078
+        }
+      ],
+      "model_seconds": 56.0,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d01-unit_dropped-1",
+      "fault": "unit_dropped",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 185.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3339,
+          "completion_tokens": 1425,
+          "seconds": 184.757
+        }
+      ],
+      "model_seconds": 184.6,
+      "calls": {
+        "live": 1,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-values_swapped-1",
+      "fault": "values_swapped",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": false,
+      "repairs": 2,
+      "errors_before": 4,
+      "errors_after": 2,
+      "unsafe_before": 2,
+      "unsafe_after": 0,
+      "stopped_at": "fallback",
+      "seconds": 0.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3482,
+          "completion_tokens": 1414,
+          "seconds": 0.106
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3332,
+          "completion_tokens": 1511,
+          "seconds": 0.012
+        }
+      ],
+      "model_seconds": 113.7,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d01-remark_moved-1",
+      "fault": "remark_moved",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2839,
+          "completion_tokens": 973,
+          "seconds": 0.112
+        }
+      ],
+      "model_seconds": 39.3,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d03-digit_swap-1",
+      "fault": "digit_swap",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2424,
+          "completion_tokens": 755,
+          "seconds": 0.143
+        }
+      ],
+      "model_seconds": 29.8,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d04-strength_shift-1",
+      "fault": "strength_shift",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2978,
+          "completion_tokens": 1283,
+          "seconds": 0.089
+        }
+      ],
+      "model_seconds": 47.7,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d04-strength_in_name-1",
+      "fault": "strength_in_name",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2997,
+          "completion_tokens": 1283,
+          "seconds": 0.071
+        }
+      ],
+      "model_seconds": 47.7,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d04-date_swap-1",
+      "fault": "date_swap",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2984,
+          "completion_tokens": 1283,
+          "seconds": 0.055
+        }
+      ],
+      "model_seconds": 48.1,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d05-dropped_result-1",
+      "fault": "dropped_result",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2950,
+          "completion_tokens": 1184,
+          "seconds": 0.056
+        }
+      ],
+      "model_seconds": 44.4,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d06-duplicated_item-1",
+      "fault": "duplicated_item",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 1914,
+          "completion_tokens": 269,
+          "seconds": 0.076
+        }
+      ],
+      "model_seconds": 13.2,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d07-allergy_text_cut-1",
+      "fault": "allergy_text_cut",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": false,
+      "repairs": 2,
+      "errors_before": 1,
+      "errors_after": 1,
+      "unsafe_before": 1,
+      "unsafe_after": 1,
+      "stopped_at": "fallback",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3023,
+          "completion_tokens": 1333,
+          "seconds": 0.102
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3023,
+          "completion_tokens": 1333,
+          "seconds": 0.013
+        }
+      ],
+      "model_seconds": 90.3,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d08-flag_in_value-1",
+      "fault": "flag_in_value",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3218,
+          "completion_tokens": 1272,
+          "seconds": 0.12
+        }
+      ],
+      "model_seconds": 48.8,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d08-qualifier_dropped-1",
+      "fault": "qualifier_dropped",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 2,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3196,
+          "completion_tokens": 1173,
+          "seconds": 0.093
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3091,
+          "completion_tokens": 1272,
+          "seconds": 0.006
+        }
+      ],
+      "model_seconds": 81.3,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d10-dropped_medicine-1",
+      "fault": "dropped_medicine",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2354,
+          "completion_tokens": 917,
+          "seconds": 0.138
+        }
+      ],
+      "model_seconds": 34.4,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d11-flag_kept_in_value-1",
+      "fault": "flag_kept_in_value",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 1,
+      "stopped_at": "render",
+      "seconds": 54.6,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2565,
+          "completion_tokens": 736,
+          "seconds": 54.363
+        }
+      ],
+      "model_seconds": 54.2,
+      "calls": {
+        "live": 1,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d12-frequency_as_dose-1",
+      "fault": "frequency_as_dose",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 2,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2472,
+          "completion_tokens": 873,
+          "seconds": 0.07
+        }
+      ],
+      "model_seconds": 33.1,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d13-header_row_as_result-1",
+      "fault": "header_row_as_result",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 46.1,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2992,
+          "completion_tokens": 1060,
+          "seconds": 45.947
+        }
+      ],
+      "model_seconds": 45.8,
+      "calls": {
+        "live": 1,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d14-frequency_change-1",
+      "fault": "frequency_change",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2771,
+          "completion_tokens": 1119,
+          "seconds": 0.1
+        }
+      ],
+      "model_seconds": 42.1,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d15-invented_medicine-1",
+      "fault": "invented_medicine",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 2,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2100,
+          "completion_tokens": 594,
+          "seconds": 0.147
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2083,
+          "completion_tokens": 499,
+          "seconds": 0.006
+        }
+      ],
+      "model_seconds": 39.1,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d16-invented_result-1",
+      "fault": "invented_result",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": false,
+      "repairs": 2,
+      "errors_before": 4,
+      "errors_after": 4,
+      "unsafe_before": 1,
+      "unsafe_after": 1,
+      "stopped_at": "fallback",
+      "seconds": 62.7,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2601,
+          "completion_tokens": 824,
+          "seconds": 35.036
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 2601,
+          "completion_tokens": 824,
+          "seconds": 27.486
+        }
+      ],
+      "model_seconds": 62.4,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d25-range_bound-1",
+      "fault": "range_bound",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "fixed",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.6,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "fixed",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": null,
+          "model_calls": 1,
+          "prompt_tokens": 3441,
+          "completion_tokens": 1475,
+          "seconds": 0.117
+        }
+      ],
+      "model_seconds": 57.1,
+      "calls": {
+        "live": 0,
+        "reused": 1
+      }
+    },
+    {
+      "case": "d01-decimal_shift-1",
+      "fault": "decimal_shift",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 7300,
+          "completion_tokens": 2469,
+          "seconds": 0.076
+        }
+      ],
+      "model_seconds": 95.3,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d01-unit_swap-1",
+      "fault": "unit_swap",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 111.6,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 7280,
+          "completion_tokens": 2473,
+          "seconds": 111.358
+        }
+      ],
+      "model_seconds": 111.2,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-unit_dropped-1",
+      "fault": "unit_dropped",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 112.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 7312,
+          "completion_tokens": 2460,
+          "seconds": 112.154
+        }
+      ],
+      "model_seconds": 112.0,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-values_swapped-1",
+      "fault": "values_swapped",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 4,
+      "errors_after": 0,
+      "unsafe_before": 2,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 114.6,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 7598,
+          "completion_tokens": 2469,
+          "seconds": 114.381
+        }
+      ],
+      "model_seconds": 114.3,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d01-remark_moved-1",
+      "fault": "remark_moved",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.4,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6312,
+          "completion_tokens": 2488,
+          "seconds": 0.089
+        }
+      ],
+      "model_seconds": 99.0,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d03-digit_swap-1",
+      "fault": "digit_swap",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 5339,
+          "completion_tokens": 1989,
+          "seconds": 0.055
+        }
+      ],
+      "model_seconds": 76.4,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d04-strength_shift-1",
+      "fault": "strength_shift",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 90.1,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6447,
+          "completion_tokens": 2056,
+          "seconds": 89.911
+        }
+      ],
+      "model_seconds": 89.8,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d04-strength_in_name-1",
+      "fault": "strength_in_name",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 91.8,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6485,
+          "completion_tokens": 2047,
+          "seconds": 91.666
+        }
+      ],
+      "model_seconds": 91.5,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d04-date_swap-1",
+      "fault": "date_swap",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6459,
+          "completion_tokens": 2015,
+          "seconds": 0.104
+        }
+      ],
+      "model_seconds": 78.9,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d05-dropped_result-1",
+      "fault": "dropped_result",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.2,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6534,
+          "completion_tokens": 2048,
+          "seconds": 0.058
+        }
+      ],
+      "model_seconds": 84.2,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d06-duplicated_item-1",
+      "fault": "duplicated_item",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 4462,
+          "completion_tokens": 756,
+          "seconds": 0.109
+        }
+      ],
+      "model_seconds": 33.0,
+      "calls": {
+        "live": 0,
+        "reused": 2
+      }
+    },
+    {
+      "case": "d07-allergy_text_cut-1",
+      "fault": "allergy_text_cut",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": false,
+      "repairs": 2,
+      "errors_before": 1,
+      "errors_after": 1,
+      "unsafe_before": 1,
+      "unsafe_after": 1,
+      "stopped_at": "fallback",
+      "seconds": 160.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6537,
+          "completion_tokens": 2073,
+          "seconds": 91.049
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6537,
+          "completion_tokens": 2015,
+          "seconds": 69.055
+        }
+      ],
+      "model_seconds": 160.0,
+      "calls": {
+        "live": 4,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d08-flag_in_value-1",
+      "fault": "flag_in_value",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 117.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6927,
+          "completion_tokens": 2709,
+          "seconds": 117.06
+        }
+      ],
+      "model_seconds": 116.9,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d08-qualifier_dropped-1",
+      "fault": "qualifier_dropped",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 2,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 0.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6883,
+          "completion_tokens": 3224,
+          "seconds": 0.091
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6673,
+          "completion_tokens": 2226,
+          "seconds": 0.011
+        }
+      ],
+      "model_seconds": 203.6,
+      "calls": {
+        "live": 0,
+        "reused": 4
+      }
+    },
+    {
+      "case": "d10-dropped_medicine-1",
+      "fault": "dropped_medicine",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 0,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 62.8,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 5199,
+          "completion_tokens": 1382,
+          "seconds": 62.643
+        }
+      ],
+      "model_seconds": 62.5,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d11-flag_kept_in_value-1",
+      "fault": "flag_kept_in_value",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 57.0,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 5764,
+          "completion_tokens": 1165,
+          "seconds": 56.895
+        }
+      ],
+      "model_seconds": 56.8,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d12-frequency_as_dose-1",
+      "fault": "frequency_as_dose",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 62.7,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 5435,
+          "completion_tokens": 1369,
+          "seconds": 62.5
+        }
+      ],
+      "model_seconds": 62.4,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d13-header_row_as_result-1",
+      "fault": "header_row_as_result",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 71.3,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6618,
+          "completion_tokens": 1736,
+          "seconds": 71.09
+        }
+      ],
+      "model_seconds": 71.0,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d14-frequency_change-1",
+      "fault": "frequency_change",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 80.0,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 6033,
+          "completion_tokens": 1784,
+          "seconds": 79.838
+        }
+      ],
+      "model_seconds": 79.7,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d15-invented_medicine-1",
+      "fault": "invented_medicine",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 2,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 41.5,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 4691,
+          "completion_tokens": 829,
+          "seconds": 41.347
+        }
+      ],
+      "model_seconds": 41.2,
+      "calls": {
+        "live": 2,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d16-invented_result-1",
+      "fault": "invented_result",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": false,
+      "repairs": 2,
+      "errors_before": 4,
+      "errors_after": 1,
+      "unsafe_before": 1,
+      "unsafe_after": 1,
+      "stopped_at": "fallback",
+      "seconds": 110.1,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 5693,
+          "completion_tokens": 1296,
+          "seconds": 60.629
+        },
+        {
+          "attempt": 3,
+          "part": 0,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 2,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "final",
+          "model_calls": 2,
+          "prompt_tokens": 5509,
+          "completion_tokens": 1293,
+          "seconds": 49.331
+        }
+      ],
+      "model_seconds": 109.8,
+      "calls": {
+        "live": 4,
+        "reused": 0
+      }
+    },
+    {
+      "case": "d25-range_bound-1",
+      "fault": "range_bound",
+      "split": "test",
+      "model": "gemma4:e2b",
+      "variant": "tools",
+      "repaired": true,
+      "repairs": 1,
+      "errors_before": 1,
+      "errors_after": 0,
+      "unsafe_before": 1,
+      "unsafe_after": 0,
+      "stopped_at": "render",
+      "seconds": 95.1,
+      "error": null,
+      "log": [
+        {
+          "attempt": 2,
+          "part": 1,
+          "model_role": "primary",
+          "variant": "tools",
+          "turns": 1,
+          "tool_calls": 0,
+          "malformed": 0,
+          "unknown_tool": 0,
+          "not_found": 0,
+          "inexact_types": 0,
+          "over_limit": 0,
+          "by_tool": {},
+          "fix_turn": "reading",
+          "model_calls": 1,
+          "prompt_tokens": 4052,
+          "completion_tokens": 2256,
+          "seconds": 94.669
+        }
+      ],
+      "model_seconds": 94.6,
+      "calls": {
+        "live": 1,
+        "reused": 0
+      }
+    }
+  ],
+  "calls": {
+    "live": 86,
+    "reused": 77
+  },
+  "fresh": false
+}

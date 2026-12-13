@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "e9f7085ae5096678bc542041bc53e5448f9c73b93b92fa5f3b23a829d0b17ac0",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "faffb4b685af52ca0ab395ef3f7802a57da066896d19d63dd0f3113d87937380",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "```json\n{\n  \"patient\": {\n    \"name\": \"Arjun Menon\",\n    \"age\": \"66 Y\",\n    \"sex\": \"M\",\n    \"date_of_birth\": null,\n    \"patient_id\": \"SH-100234\"\n  },\n  \"details\": {\n    \"facility\": \"Sahaj Multispeciality Hospital\",\n    \"clinicians\": [\n      \"Dr. Anil Deshpande\"\n    ],\n    \"report_date\": null,\n    \"collection_date\": null,\n    \"prescription_date\": null\n  },\n  \"medicines\": [\n    {\n      \"form\": \"Tab.\",\n      \"name\": \"Rosuvas\",\n      \"strength\": \"10 mg\",\n      \"dose\": \"1 tab\",\n      \"frequency\": \"0-0-1\",\n      \"route\": null,\n      \"duration\": \"Continue\",\n      \"instructions\": null\n    },\n    {\n      \"form\": \"Tab.\",\n      \"name\": \"Ecosprin\",\n      \"strength\": \"75 mg\",\n      \"dose\": \"1 tab\",\n      \"frequency\": \"0-1-0\",\n      \"route\": null,\n      \"duration\": \"Continue\",\n      \"instructions\": null\n    }\n  ],\n  \"conditions\": [],\n  \"remarks\": [],\n  \"vitals\": [],\n  \"allergies\": []\n}\n```",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2568,
+    "eval_count": 330,
+    "total_duration": 18509739300,
+    "load_duration": 9458300,
+    "prompt_eval_duration": 7951984000,
+    "eval_duration": 10511118000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 18.666
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "24c5cf3f233029be73643d387bd514a511b102aba53b8bdf194b4b0448ce07dd",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "22c548d593c758597cd25c61548f5a25c644b0d292dd99b58b84b8a9825569f2",
+   "options": "890fa5d1e4bb56c0b288306d93a963fa424269d54431e7a8a23f25a34af466e0",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient: Arjun Menon\"},\"text\":\"Arjun Menon\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"66 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"UHID: SH-100234\"},\"text\":\"SH-100234\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Sahaj Multispeciality Hospital, Karve Road, Pune\"},\"text\":\"Sahaj Multispeciality Hospital\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Dr. Anil Deshpande\"},\"text\":\"Dr. Anil Deshpande\"}],\"report_date\":null,\"collection_date\":null,\"prescription_date\":null},\"medicines\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| 1 | Tab. Rosuvas 10 mg | 1 tab | 0-0-1 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Rosuvas\",\"strength\":\"10 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-0-1\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| 2 | Tab. Ecosprin 75 mg | 1 tab | 0-1-0 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Ecosprin\",\"strength\":\"75 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-1-0\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null}],\"conditions\":[],\"remarks\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2123,
+    "eval_count": 499,
+    "total_duration": 22561284100,
+    "load_duration": 6213100,
+    "prompt_eval_duration": 6664032000,
+    "eval_duration": 15862944000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 22.563
+  }
+ ]
+}

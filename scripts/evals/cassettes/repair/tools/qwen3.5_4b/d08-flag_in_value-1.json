@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "381b53612ad6caed4a520aab219943252b7083e3923c74bf376750045e848d48",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "7f2204a8ebdb39bcb5b9ced2175c7b01cb5e7a6ede4e62a54138d0816a8afd8c",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3807,
+    "eval_count": 28,
+    "total_duration": 68106182500,
+    "load_duration": 7815100,
+    "prompt_eval_duration": 65180843000,
+    "eval_duration": 2826194000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-4"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 68.245
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ed9e07fa09e8430f957e8f9ad2970db0ca909174eb47b338d1bbf80fc54c5103",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "04e76c22d4f317c8836cacb50253a060420018ebeb5eedbc9d128e536da02e21",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3908,
+    "eval_count": 28,
+    "total_duration": 5268289400,
+    "load_duration": 13782400,
+    "prompt_eval_duration": 2377282000,
+    "eval_duration": 2849236000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "obs-4"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 5.271
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "57753a691dd483b41de5347f7e4eb708db97ecf627202e107fa454210b634d5e",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "f57013598e8ee1d3b52f0dd5d2933671312a3d1802e66863c7406fdd426f9f18",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"Name: Rohan Kulkarni\"},\"text\":\"Rohan Kulkarni\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 44 Y/M\"},\"text\":\"44 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 44 Y/M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient ID: KCL-120051\"},\"text\":\"KCL-120051\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Kaveri Clinical Laboratory\"},\"text\":\"Kaveri Clinical Laboratory\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Referred By: Dr. Anil Deshpande\"},\"text\":\"Referred By: Dr. Anil Deshpande\"},{\"citation\":{\"page\":1,\"first_line\":39,\"last_line\":39,\"quote\":\"Dr. Prakash Nair, MD (Pathology)\"},\"text\":\"Dr. Prakash Nair, MD (Pathology)\"}],\"report_date\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Reported: 20-May-2025 11:30 AM\"},\"text\":\"20-May-2025 11:30 AM\"},\"collection_date\":null,\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| Total Bilirubin | 0.8 | mg/dL | 0.2 - 1.2 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Total Bilirubin\",\"value_text\":\"0.8\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"0.2 - 1.2\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":20,\"last_line\":20,\"quote\":\"| Direct Bilirubin | 0.2 | mg/dL | 0.0 - 0.3 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Direct Bilirubin\",\"value_text\":\"0.2\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"0.0 - 0.3\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| SGOT (AST) | 32 | U/L | 5 - 40 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"SGOT (AST)\",\"value_text\":\"32\",\"unit\":\"U/L\",\"reference_ranges\":[\"5 - 40\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| SGPT (ALT) | 48 H | U/L | 7 - 45 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"SGPT (ALT)\",\"value_text\":\"48\",\"unit\":\"U/L\",\"reference_ranges\":[\"7 - 45\"],\"flag_printed\":\"H\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| Alkaline Phosphatase | 96 | U/L | 40 - 129 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Alkaline Phosphatase\",\"value_text\":\"96\",\"unit\":\"U/L\",\"reference_ranges\":[\"40 - 129\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| Total Protein | 7.1 | g/dL | 6.4 - 8.3 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Total Protein\",\"value_text\":\"7.1\",\"unit\":\"g/dL\",\"reference_ranges\":[\"6.4 - 8.3\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":25,\"last_line\":25,\"quote\":\"| Albumin | 4.2 | g/dL | 3.5 - 5.2 |\"},\"panel\":\"LIVER FUNCTION TEST\",\"test_name\":\"Albumin\",\"value_text\":\"4.2\",\"unit\":\"g/dL\",\"reference_ranges\":[\"3.5 - 5.2\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":31,\"last_line\":31,\"quote\":\"| TSH | 2.4 | µIU/mL | 0.27 - 4.20 |\"},\"panel\":\"THYROID\",\"test_name\":\"TSH\",\"value_text\":\"2.4\",\"unit\":\"µIU/mL\",\"reference_ranges\":[\"0.27 - 4.20\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":37,\"last_line\":37,\"quote\":\"| CRP | < 0.5 | mg/L | < 5.0 |\"},\"panel\":\"INFLAMMATORY MARKERS\",\"test_name\":\"CRP\",\"value_text\":\"< 0.5\",\"unit\":\"mg/L\",\"reference_ranges\":[\"< 5.0\"],\"flag_printed\":null}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3452,
+    "eval_count": 1185,
+    "total_duration": 187448875500,
+    "load_duration": 14687200,
+    "prompt_eval_duration": 59826192000,
+    "eval_duration": 127373494000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 187.452
+  }
+ ]
+}

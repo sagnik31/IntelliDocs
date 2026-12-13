@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2c1a39d07125c4bc3afccc11ee081618fd394d9626444e37847d5b165798f13d",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "faffb4b685af52ca0ab395ef3f7802a57da066896d19d63dd0f3113d87937380",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2767,
+    "eval_count": 28,
+    "total_duration": 48633339600,
+    "load_duration": 11279300,
+    "prompt_eval_duration": 45759884000,
+    "eval_duration": 2734882000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-3"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 48.811
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ae28df4689b6ea5d00a409c97ea177c125dfa194c7ac87787440cfede93364e4",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "5db017fa616558ad4de5bbb395e1bc16da1c9ee2b745fc8efe4d0068f4f2726d",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3009,
+    "eval_count": 28,
+    "total_duration": 7320325900,
+    "load_duration": 6674900,
+    "prompt_eval_duration": 4571584000,
+    "eval_duration": 2727948000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-2"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 7.322
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "3f2d3554434c9aeef41fbe2c4342d336b0677b019750a6dcd7b53607d187c15f",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "c8cbc239bfdd7f82b955cc1b0739f7e1f9c60cb5575be5005ea1a3af0bbba9b9",
+   "options": "890fa5d1e4bb56c0b288306d93a963fa424269d54431e7a8a23f25a34af466e0",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient: Arjun Menon\"},\"text\":\"Arjun Menon\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"66 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Age / Sex: 66 Y / M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"UHID: SH-100234\"},\"text\":\"SH-100234\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Sahaj Multispeciality Hospital, Karve Road, Pune\"},\"text\":\"Sahaj Multispeciality Hospital\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Dr. Anil Deshpande\"},\"text\":\"Dr. Anil Deshpande\"}],\"report_date\":null,\"collection_date\":null,\"prescription_date\":null},\"medicines\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| 1 | Tab. Rosuvas 10 mg | 1 tab | 0-0-1 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Rosuvas\",\"strength\":\"10 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-0-1\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| 2 | Tab. Ecosprin 75 mg | 1 tab | 0-1-0 | Continue |  |\"},\"form\":\"Tab.\",\"name\":\"Ecosprin\",\"strength\":\"75 mg\",\"dose\":\"1 tab\",\"frequency\":\"0-1-0\",\"route\":null,\"duration\":\"Continue\",\"instructions\":null}],\"conditions\":[],\"remarks\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2570,
+    "eval_count": 474,
+    "total_duration": 91345139800,
+    "load_duration": 8901800,
+    "prompt_eval_duration": 43381506000,
+    "eval_duration": 47898270000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 91.348
+  }
+ ]
+}

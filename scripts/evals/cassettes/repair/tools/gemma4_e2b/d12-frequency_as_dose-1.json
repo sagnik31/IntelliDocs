@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "243b74c448800e8afd89b00360aaa78ce39c8f1f4ef68c985d04aa904efad68b",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "fe93de62fbaf38ae52e28f76ec62d56d53a60bc14009f33401d4b0ce306492d2",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "```json\n{\n  \"patient\": {\n    \"name\": \"Fatima Shaikh\",\n    \"text\": \"Fatima Shaikh\"\n  },\n  \"details\": {\n    \"facility\": \"Sahaj Multispeciality Hospital\",\n    \"clinicians\": [\n      {\n        \"name\": \"Dr. Kavita Rao\"\n      }\n    ],\n    \"prescription_date\": \"15/03/2025\"\n  },\n  \"medicines\": [\n    {\n      \"form\": \"Tab.\",\n      \"name\": \"Thyronorm\",\n      \"strength\": \"50 mcg\",\n      \"dose\": \"1\",\n      \"frequency\": \"1-0-0\",\n      \"route\": null,\n      \"duration\": \"3 months\",\n      \"instructions\": \"Empty stomach\"\n    },\n    {\n      \"form\": \"Cap.\",\n      \"name\": \"Uprise-D3\",\n      \"strength\": \"60K\",\n      \"dose\": \"1\",\n      \"frequency\": \"Once a week\",\n      \"route\": null,\n      \"duration\": \"8 weeks\",\n      \"instructions\": \"After food\"\n    }\n  ],\n  \"conditions\": [\n    {\n      \"name\": \"Hypothyroidism\",\n      \"kind\": \"diagnosis\"\n    },\n    {\n      \"name\": \"Vitamin D deficiency\",\n      \"kind\": \"diagnosis\"\n    }\n  ],\n  \"remarks\": [\n    {\n      \"advice\": \"Repeat TSH and vitamin D after 3 months.\",\n      \"kind\": \"advice\",\n      \"scope\": \"document\"\n    }\n  ],\n  \"vitals\": [\n    {\n      \"name\": \"BP\",\n      \"value_text\": \"116/74\",\n      \"unit\": \"mmHg\"\n    },\n    {\n      \"name\": \"Weight\",\n      \"value_text\": \"60\",\n      \"unit\": \"kg\"\n    }\n  ],\n  \"allergies\": [\n    {\n      \"substance\": \"Penicillin\",\n      \"reaction\": \"hives\"\n    }\n  ]\n}\n```",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2940,
+    "eval_count": 494,
+    "total_duration": 25812963800,
+    "load_duration": 6543200,
+    "prompt_eval_duration": 9209024000,
+    "eval_duration": 16553670999
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 25.941
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "9d74ae2468fe33b7f75ffb329217ddd0abc072a0c77b3823fda0c405b7e17e63",
+   "prompt": "45989918140447fb8d698fd1af98ef7e3ce9d35bd4518e89a446c7b26be315db",
+   "input": "0dabd5fba18f4e9cf53cc0cb7e4922aaae802907ae6d583c747707cdde7bfcc2",
+   "options": "890fa5d1e4bb56c0b288306d93a963fa424269d54431e7a8a23f25a34af466e0",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Patient: Fatima Shaikh\"},\"text\":\"Fatima Shaikh\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Age / Sex: 32 Y / F\"},\"text\":\"32 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Age / Sex: 32 Y / F\"},\"text\":\"F\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":15,\"last_line\":15,\"quote\":\"UHID: SH-100233\"},\"text\":\"SH-100233\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Sahaj Multispeciality Hospital, Karve Road, Pune\"},\"text\":\"Sahaj Multispeciality Hospital\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Dr. Kavita Rao\"},\"text\":\"Dr. Kavita Rao\"}],\"report_date\":null,\"collection_date\":null,\"prescription_date\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Date: 15/03/2025\"},\"text\":\"15/03/2025\"}},\"medicines\":[{\"citation\":{\"page\":1,\"first_line\":27,\"last_line\":27,\"quote\":\"| 1 | Tab. Thyronorm 50 mcg | 1 tab | 1-0-0 | 3 months | Empty stomach |\"},\"form\":\"Tab.\",\"name\":\"Thyronorm\",\"strength\":\"50 mcg\",\"dose\":\"1 tab\",\"frequency\":\"1-0-0\",\"route\":null,\"duration\":\"3 months\",\"instructions\":\"Empty stomach\"},{\"citation\":{\"page\":1,\"first_line\":28,\"last_line\":28,\"quote\":\"| 2 | Cap. Uprise-D3 60K | 1 cap | Once a week | 8 weeks | After food |\"},\"form\":\"Cap.\",\"name\":\"Uprise-D3\",\"strength\":\"60K\",\"dose\":\"1 cap\",\"frequency\":\"Once a week\",\"route\":null,\"duration\":\"8 weeks\",\"instructions\":\"After food\"}],\"conditions\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"Diagnosis: Hypothyroidism, Vitamin D deficiency\"},\"text\":\"Hypothyroidism\",\"kind\":\"diagnosis\"},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"Diagnosis: Hypothyroidism, Vitamin D deficiency\"},\"text\":\"Vitamin D deficiency\",\"kind\":\"diagnosis\"}],\"remarks\":[{\"citation\":{\"page\":1,\"first_line\":30,\"last_line\":30,\"quote\":\"Advice: Repeat TSH and vitamin D after 3 months.\"},\"text\":\"Repeat TSH and vitamin D after 3 months.\",\"kind\":\"advice\",\"scope\":\"document\",\"test_name\":null,\"panel\":null}],\"vitals\":[{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"Vitals: BP 116/74 mmHg, Weight 60 kg\"},\"name\":\"BP\",\"value_text\":\"116/74\",\"unit\":\"mmHg\"},{\"citation\":{\"page\":1,\"first_line\":17,\"last_line\":17,\"quote\":\"Vitals: BP 116/74 mmHg, Weight 60 kg\"},\"name\":\"Weight\",\"value_text\":\"60\",\"unit\":\"kg\"}],\"allergies\":[{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"Allergies: Penicillin - hives\"},\"text\":\"Penicillin - hives\",\"substance\":\"Penicillin\",\"reaction\":\"hives\"}]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2495,
+    "eval_count": 875,
+    "total_duration": 36437817300,
+    "load_duration": 8068100,
+    "prompt_eval_duration": 7970522000,
+    "eval_duration": 28417909000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 36.44
+  }
+ ]
+}

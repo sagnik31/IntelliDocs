@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "593acbbaad9f850eef3ab92406f41e44ee270d067edfe90f31141b6b50683813",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "d81a5e7d2f75c2e46b498af83e70116c552f0b8b9afce79231ba59b4299d3506",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "```json\n{\n  \"patient\": {\n    \"name\": \"Arjun Mehta\",\n    \"age\": \"41 Y\",\n    \"sex\": \"M\",\n    \"date_of_birth\": null,\n    \"patient_id\": \"KCL-120377\"\n  },\n  \"details\": {\n    \"facility\": \"Kaveri Clinical Laboratory\",\n    \"clinicians\": [\n      {\n        \"name\": \"Referred By: Dr. S. Kulkarni\"\n      },\n      {\n        \"name\": \"Dr. Prakash Nair, MD (Pathology)\"\n      }\n    ],\n    \"report_date\": \"02-Apr-2025 10:05 AM\",\n    \"collection_date\": null,\n    \"prescription_date\": null\n  },\n  \"results\": [\n    {\n      \"panel\": \"HAEMATOLOGY\",\n      \"test_name\": \"Haemoglobin\",\n      \"value_text\": \"14.8\",\n      \"unit\": \"g/dL\",\n      \"reference_ranges\": [\n        \"13.0 - 17.0\"\n      ],\n      \"flag_printed\": null\n    },\n    {\n      \"panel\": \"HAEMATOLOGY\",\n      \"test_name\": \"Total Leucocyte Count\",\n      \"value_text\": \"7.9\",\n      \"unit\": \"10³/µL\",\n      \"reference_ranges\": [\n        \"4.0 - 10.0\"\n      ],\n      \"flag_printed\": null\n    },\n    {\n      \"panel\": \"HAEMATOLOGY\",\n      \"test_name\": \"Platelets\",\n      \"value_text\": \"2.65\",\n      \"unit\": \"lakh/cumm\",\n      \"reference_ranges\": [\n        \"1.50 - 4.10\"\n      ],\n      \"flag_printed\": null\n    }\n  ],\n  \"remarks\": []\n}\n```",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3069,
+    "eval_count": 467,
+    "total_duration": 25137761500,
+    "load_duration": 8486700,
+    "prompt_eval_duration": 9564593000,
+    "eval_duration": 15529659000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 25.287
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "b7a74176df727ccb1b148f4ef63f56db4053cec581e42d130463b5c1621e9bf3",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "85d1e61dcffdf5841221873d95d92354e97f3610f5cd49c706098623ef4181ff",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"Name: Arjun Mehta\"},\"text\":\"Arjun Mehta\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 41 Y/M\"},\"text\":\"41 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 41 Y/M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient ID: KCL-120377\"},\"text\":\"KCL-120377\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Kaveri Clinical Laboratory\"},\"text\":\"Kaveri Clinical Laboratory\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Referred By: Dr. S. Kulkarni\"},\"text\":\"Referred By: Dr. S. Kulkarni\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"Dr. Prakash Nair, MD (Pathology)\"},\"text\":\"Dr. Prakash Nair, MD (Pathology)\"}],\"report_date\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Reported: 02-Apr-2025 10:05 AM\"},\"text\":\"02-Apr-2025 10:05 AM\"},\"collection_date\":null,\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| Haemoglobin | 14.8 | g/dL | 13.0 - 17.0 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Haemoglobin\",\"value_text\":\"14.8\",\"unit\":\"g/dL\",\"reference_ranges\":[\"13.0 - 17.0\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":20,\"last_line\":20,\"quote\":\"| Total Leucocyte Count | 7.9 | 10³/µL | 4.0 - 10.0 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Total Leucocyte Count\",\"value_text\":\"7.9\",\"unit\":\"10³/µL\",\"reference_ranges\":[\"4.0 - 10.0\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| Platelets | 2.65 | lakh/cumm | 1.50 - 4.10 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Platelets\",\"value_text\":\"2.65\",\"unit\":\"lakh/cumm\",\"reference_ranges\":[\"1.50 - 4.10\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| Platelets | 2.65 | lakh/cumm | 1.50 - 4.10 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Serum Potassium\",\"value_text\":\"2.65\",\"unit\":\"lakh/cumm\",\"reference_ranges\":[\"1.50 - 4.10\"],\"flag_printed\":null}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2624,
+    "eval_count": 829,
+    "total_duration": 35231628900,
+    "load_duration": 9732100,
+    "prompt_eval_duration": 8459784000,
+    "eval_duration": 26726252000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 35.234
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "b76110eac641e184b29117b7deec25fd947ec2d595a4a2503bffff5cc76b41f1",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "d2f674f33edb4d6715e1f2b5a3b5eae9e60bb81c555544129c8bb58df619aad5",
+   "options": "3b64b24dcf543af91f040aef877d3dd005d3486d15ac9c21b874f5d0f4708a92",
+   "reply": "```json\n{\n  \"patient\": {\n    \"name\": \"Arjun Mehta\",\n    \"text\": \"Arjun Mehta\"\n  },\n  \"details\": {\n    \"facility\": \"Kaveri Clinical Laboratory\",\n    \"clinicians\": [\n      {\n        \"name\": \"Referred By: Dr. S. Kulkarni\",\n        \"text\": \"Referred By: Dr. S. Kulkarni\"\n      },\n      {\n        \"name\": \"Dr. Prakash Nair, MD (Pathology)\",\n        \"text\": \"Dr. Prakash Nair, MD (Pathology)\"\n      }\n    ],\n    \"report_date\": \"02-Apr-2025 10:05 AM\",\n    \"collection_date\": null,\n    \"prescription_date\": null\n  },\n  \"results\": [\n    {\n      \"panel\": \"HAEMATOLOGY\",\n      \"test_name\": \"Haemoglobin\",\n      \"value_text\": \"14.8\",\n      \"unit\": \"g/dL\",\n      \"reference_ranges\": [\n        \"13.0 - 17.0\"\n      ],\n      \"flag_printed\": null\n    },\n    {\n      \"panel\": \"HAEMATOLOGY\",\n      \"test_name\": \"Total Leucocyte Count\",\n      \"value_text\": \"7.9\",\n      \"unit\": \"10³/µL\",\n      \"reference_ranges\": [\n        \"4.0 - 10.0\"\n      ],\n      \"flag_printed\": null\n    },\n    {\n      \"panel\": \"HAEMATOLOGY\",\n      \"test_name\": \"Platelets\",\n      \"value_text\": \"2.65\",\n      \"unit\": \"lakh/cumm\",\n      \"reference_ranges\": [\n        \"1.50 - 4.10\"\n      ],\n      \"flag_printed\": null\n    }\n  ],\n  \"remarks\": []\n}\n```",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2977,
+    "eval_count": 464,
+    "total_duration": 19043197800,
+    "load_duration": 8054900,
+    "prompt_eval_duration": 3421966000,
+    "eval_duration": 15572679000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 19.044
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "ba7387b7ed72187a297d35518a3a239f13eff1519f413ef1ed862b721c9f5714",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "d0eaa5335b998fe744a015213bc68a86613a8c638a6658f2fe831513b571b85e",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"Name: Arjun Mehta\"},\"text\":\"Arjun Mehta\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 41 Y/M\"},\"text\":\"41 Y\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age/Gender: 41 Y/M\"},\"text\":\"M\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Patient ID: KCL-120377\"},\"text\":\"KCL-120377\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Kaveri Clinical Laboratory\"},\"text\":\"Kaveri Clinical Laboratory\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Referred By: Dr. S. Kulkarni\"},\"text\":\"Referred By: Dr. S. Kulkarni\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"Dr. Prakash Nair, MD (Pathology)\"},\"text\":\"Dr. Prakash Nair, MD (Pathology)\"}],\"report_date\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Reported: 02-Apr-2025 10:05 AM\"},\"text\":\"02-Apr-2025 10:05 AM\"},\"collection_date\":null,\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":1,\"first_line\":19,\"last_line\":19,\"quote\":\"| Haemoglobin | 14.8 | g/dL | 13.0 - 17.0 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Haemoglobin\",\"value_text\":\"14.8\",\"unit\":\"g/dL\",\"reference_ranges\":[\"13.0 - 17.0\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":20,\"last_line\":20,\"quote\":\"| Total Leucocyte Count | 7.9 | 10³/µL | 4.0 - 10.0 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Total Leucocyte Count\",\"value_text\":\"7.9\",\"unit\":\"10³/µL\",\"reference_ranges\":[\"4.0 - 10.0\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| Platelets | 2.65 | lakh/cumm | 1.50 - 4.10 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Platelets\",\"value_text\":\"2.65\",\"unit\":\"lakh/cumm\",\"reference_ranges\":[\"1.50 - 4.10\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| Platelets | 2.65 | lakh/cumm | 1.50 - 4.10 |\"},\"panel\":\"HAEMATOLOGY\",\"test_name\":\"Serum Potassium\",\"value_text\":\"2.65\",\"unit\":\"lakh/cumm\",\"reference_ranges\":[\"1.50 - 4.10\"],\"flag_printed\":null}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2532,
+    "eval_count": 829,
+    "total_duration": 30273652400,
+    "load_duration": 8833400,
+    "prompt_eval_duration": 3410766000,
+    "eval_duration": 26817073000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 30.275
+  }
+ ]
+}

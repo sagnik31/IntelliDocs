@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "5bdcefdee4823e76ab485c883cf81e35cdc4e98d5a627611144cb59c7fc95747",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "e9f89f116ea3aa870af452ae86420c7d6fdbce9cfe11b9cbe8989695bc2bd08a",
+   "options": "9291cd10795858a97353300cd4f3ebf9cdc383b6b5a8b5e6f59fc72220df025b",
+   "reply": "```json\n{\n  \"patient\": {\n    \"name\": \"Ms. Fatima Shaikh\",\n    \"age\": \"31 Years\",\n    \"sex\": \"Female\",\n    \"date_of_birth\": null,\n    \"patient_id\": \"SD-25-010733\"\n  },\n  \"details\": {\n    \"facility\": \"Sunrise Diagnostics\",\n    \"clinicians\": [\n      {\n        \"name\": \"Ref. By: Dr. Kavita Rao\"\n      },\n      {\n        \"name\": \"Dr. Neha Joshi, MD (Pathology)\"\n      }\n    ],\n    \"report_date\": \"08/01/2025 06:15 PM\",\n    \"collection_date\": \"08/01/2025 08:20 AM\",\n    \"prescription_date\": null\n  },\n  \"results\": [\n    {\n      \"panel\": \"THYROID PROFILE\",\n      \"test_name\": \"TSH\",\n      \"value_text\": \"3.1\",\n      \"unit\": \"µIU/mL\",\n      \"reference_ranges\": [\n        \"0.27 - 4.20\"\n      ],\n      \"flag_printed\": null\n    },\n    {\n      \"panel\": \"VITAMINS\",\n      \"test_name\": \"Vitamin D (25-OH)\",\n      \"value_text\": \"18.4\",\n      \"unit\": \"ng/mL\",\n      \"reference_ranges\": [\n        \"Deficiency: < 20\",\n        \"Insufficiency: 20 - 30\",\n        \"Sufficiency: 30 - 100\"\n      ],\n      \"flag_printed\": \"L\"\n    }\n  ],\n  \"remarks\": []\n}\n```",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3176,
+    "eval_count": 427,
+    "total_duration": 24529493400,
+    "load_duration": 6804100,
+    "prompt_eval_duration": 9994709000,
+    "eval_duration": 14491719000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 24.688
+  },
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "40907ef7c411eabe33a3ad676a0a741e17a74836dda2c1d62798beb888471888",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "026881e78576d656cf1da406168ffce885db031bc47e17679c0c8748c5bf3cc9",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"Patient Name: Ms. Fatima Shaikh\"},\"text\":\"Ms. Fatima Shaikh\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age / Sex: 31 Years / Female\"},\"text\":\"31 Years\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age / Sex: 31 Years / Female\"},\"text\":\"Female\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"Lab ID: SD-25-010733\"},\"text\":\"SD-25-010733\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Sunrise Diagnostics\"},\"text\":\"Sunrise Diagnostics\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Ref. By: Dr. Kavita Rao\"},\"text\":\"Ref. By: Dr. Kavita Rao\"},{\"citation\":{\"page\":1,\"first_line\":29,\"last_line\":29,\"quote\":\"Dr. Neha Joshi, MD (Pathology)\"},\"text\":\"Dr. Neha Joshi, MD (Pathology)\"}],\"report_date\":{\"citation\":{\"page\":1,\"first_line\":15,\"last_line\":15,\"quote\":\"Reported On: 08/01/2025 06:15 PM\"},\"text\":\"08/01/2025 06:15 PM\"},\"collection_date\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Collected On: 08/01/2025 08:20 AM\"},\"text\":\"08/01/2025 08:20 AM\"},\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| TSH | 3.1 |  | µIU/mL | 0.27 - 4.20 |\"},\"panel\":\"THYROID PROFILE\",\"test_name\":\"TSH\",\"value_text\":\"3.1\",\"unit\":\"µIU/mL\",\"reference_ranges\":[\"0.27 - 4.20\"],\"flag_printed\":null},{\"citation\":{\"page\":1,\"first_line\":27,\"last_line\":27,\"quote\":\"| Vitamin D (25-OH) | 18.4 | L | ng/mL | Deficiency: < 20; Insufficiency: 20 - 30; Sufficiency: 30 - 100 |\"},\"panel\":\"VITAMINS\",\"test_name\":\"Vitamin D (25-OH)\",\"value_text\":\"18.4\",\"unit\":\"ng/mL\",\"reference_ranges\":[\"Deficiency: < 20\",\"Insufficiency: 20 - 30\",\"Sufficiency: 30 - 100\"],\"flag_printed\":\"L\"}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2588,
+    "eval_count": 738,
+    "total_duration": 31872314700,
+    "load_duration": 12822900,
+    "prompt_eval_duration": 8250219999,
+    "eval_duration": 23575204000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 32.087
+  }
+ ]
+}

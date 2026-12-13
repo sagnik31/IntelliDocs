@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "gemma4:e2b",
+   "digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2",
+   "request": "3a664bc14aa42f0e553350a2e65dd8964713af687b8fcb77bbaf8c03e5bc51db",
+   "prompt": "ed9944df0cad3b8302c4a60c745790d244829ee829dc0130846bb295d5848219",
+   "input": "555becd0bc7b6f6a70d5b3d2149921a5c8d1f9fa94d63611b1843e7109713565",
+   "options": "8f4dbb25b8c8852a3b30ecc9355dea4c56df72964dc48e256e1988543ec960ec",
+   "reply": "{\"patient\":{\"name\":{\"citation\":{\"page\":1,\"first_line\":5,\"last_line\":5,\"quote\":\"Patient Name: Mr. Arjun Menon\"},\"text\":\"Mr. Arjun Menon\"},\"age\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age / Sex: 66 Years / Male\"},\"text\":\"66 Years\"},\"sex\":{\"citation\":{\"page\":1,\"first_line\":7,\"last_line\":7,\"quote\":\"Age / Sex: 66 Years / Male\"},\"text\":\"Male\"},\"date_of_birth\":null,\"patient_id\":{\"citation\":{\"page\":1,\"first_line\":9,\"last_line\":9,\"quote\":\"UHID: SH-100234\"},\"text\":\"SH-100234\"}},\"details\":{\"facility\":{\"citation\":{\"page\":1,\"first_line\":1,\"last_line\":1,\"quote\":\"# Sahaj Multispeciality Hospital - Laboratory Services\"},\"text\":\"Sahaj Multispeciality Hospital - Laboratory Services\"},\"clinicians\":[{\"citation\":{\"page\":1,\"first_line\":11,\"last_line\":11,\"quote\":\"Ordering Physician: Dr. Anil Deshpande\"},\"text\":\"Ordering Physician: Dr. Anil Deshpande\"}],\"report_date\":{\"citation\":{\"page\":1,\"first_line\":15,\"last_line\":15,\"quote\":\"Report Date: 04/03/2025 03:30 PM\"},\"text\":\"04/03/2025 03:30 PM\"},\"collection_date\":{\"citation\":{\"page\":1,\"first_line\":13,\"last_line\":13,\"quote\":\"Sample Collected: 04/03/2025 08:45 AM\"},\"text\":\"04/03/2025 08:45 AM\"},\"prescription_date\":null},\"results\":[{\"citation\":{\"page\":1,\"first_line\":21,\"last_line\":21,\"quote\":\"| Total Cholesterol | 236 | H | mg/dL | Desirable: < 200; Borderline: 200 - 239; High: >= 240 |\"},\"panel\":\"LIPID PROFILE\",\"test_name\":\"Total Cholesterol\",\"value_text\":\"236\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"Desirable: < 200\",\"Borderline: 200 - 239\",\"High: >= 240\"],\"flag_printed\":\"H\"},{\"citation\":{\"page\":1,\"first_line\":22,\"last_line\":22,\"quote\":\"| Triglycerides | 210 | H | mg/dL | < 150 |\"},\"panel\":\"LIPID PROFILE\",\"test_name\":\"Triglycerides\",\"value_text\":\"210\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"< 150\"],\"flag_printed\":\"H\"},{\"citation\":{\"page\":1,\"first_line\":23,\"last_line\":23,\"quote\":\"| HDL Cholesterol | 38 | L | mg/dL | > 40 |\"},\"panel\":\"LIPID PROFILE\",\"test_name\":\"HDL Cholesterol\",\"value_text\":\"38\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"> 40\"],\"flag_printed\":\"L\"},{\"citation\":{\"page\":1,\"first_line\":24,\"last_line\":24,\"quote\":\"| LDL Cholesterol | 156 | H | mg/dL | Optimal: < 100; Near optimal: 100 - 129; Borderline high: 130 - 159; High: >= 160 |\"},\"panel\":\"LIPID PROFILE\",\"test_name\":\"LDL Cholesterol\",\"value_text\":\"156\",\"unit\":\"mg/dL\",\"reference_ranges\":[\"Optimal: < 100\",\"Near optimal: 100 - 129\",\"Borderline high: 130 - 159\",\"High: >= 160\"],\"flag_printed\":\"H\"},{\"citation\":{\"page\":1,\"first_line\":30,\"last_line\":30,\"quote\":\"| HbA1c | 6.2 |  | % | Normal: < 5.7; Prediabetes: 5.7 - 6.4; Diabetes: >= 6.5 |\"},\"panel\":\"GLYCATED HAEMOGLOBIN\",\"test_name\":\"HbA1c\",\"value_text\":\"6.2\",\"unit\":\"%\",\"reference_ranges\":[\"Normal: < 5.7\",\"Prediabetes: 5.7 - 6.4\",\"Diabetes: >= 6.5\"],\"flag_printed\":null}],\"remarks\":[],\"conditions\":[],\"vitals\":[],\"allergies\":[]}",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2992,
+    "eval_count": 1060,
+    "total_duration": 45708915500,
+    "load_duration": 18733300,
+    "prompt_eval_duration": 9704842000,
+    "eval_duration": 35836084000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 45.824
+  }
+ ]
+}
