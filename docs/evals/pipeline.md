@@ -1,6 +1,6 @@
 # End-to-end evals: the document pipeline
 
-These evals run each synthetic document through the real pipeline graph, with each local model as the primary and the other as its fallback, and score the record and its end state against the document's answer key. An unsafe error is a wrong or invented value a person could act on; every count carries a 95% Wilson interval. How to run them is in [Development](running.md#evals); the latest result of every eval is on [Eval results](../eval-results.md).
+These evals run each synthetic document through the real pipeline graph, with each local model as the primary and the other as its fallback, and score the record and its end state against the document's answer key. An unsafe error is a wrong or invented value a person could act on; every count carries a 95% Wilson interval. How to run them is in [Running the evals](running.md#evals); the latest result of every eval is on [Eval results](../eval-results.md).
 
 ## Finance end to end, second run (2026-12-12)
 
@@ -68,7 +68,7 @@ The repair eval's 15 recorded core cases also replay to the same numbers. On 202
 
 ## The first live suite (2026-11-21 and 2026-11-22)
 
-The first live eval suite ran on 2026-11-21 and 2026-11-22, on a laptop CPU, over the committed synthetic dataset (25 documents for 6 fictional patients). It compared the project's two local models. Each model ran as the primary, with the other as its fallback, as the service runs them. What each eval measures is in [Development](running.md#evals), and why the evals are built this way is in [ADR 0009](../adr/0009-measured-evals.md).
+The first live eval suite ran on 2026-11-21 and 2026-11-22, on a laptop CPU, over the committed synthetic dataset (25 documents for 6 fictional patients). It compared the project's two local models. Each model ran as the primary, with the other as its fallback, as the service runs them. What each eval measures is in [Running the evals](running.md#evals), and why the evals are built this way is in [ADR 0009](../adr/0009-measured-evals.md).
 
 The code has changed since these runs ([ADR 0013](../adr/0013-model-choice-after-the-first-live-evals.md)): two more checks (validators 11 and 12), an overview check for allergies and the latest prescription, no fallback model for the overview, and no auto-verification, so a document that passes every check now ends `checks_passed` (since 2026-11-30 done without a sign-off, labelled as read by no person; [ADR 0011](../adr/0011-clinician-review.md)). The end-to-end and injection evals have been measured again under those changes, in [Under the current code](#under-the-current-code). The vision, reasoning, overview and tool-probe numbers are still from before them.
 
