@@ -6,11 +6,17 @@ The services, the document pipeline step by step, routing and filing, folders, t
 
 ```mermaid
 flowchart LR
-    UI["React SPA<br/>(Vite, :5173)"] -->|"REST, session cookie"| API["Go API<br/>(:8080)"]
-    API -->|"internal token"| AI["Python AI service<br/>(FastAPI, :9000)"]
-    API --> DB[("PostgreSQL")]
-    AI --> DB
-    AI --> OL["Ollama, by default<br/>qwen3.5:4b (primary)<br/>gemma4:e2b (fallback)<br/>all-minilm (routing)"]
+    subgraph app["One install: the desktop launcher starts and stops all of these"]
+        direction LR
+        UI["React SPA"] -->|"REST, session cookie"| API["Go API<br/>sessions, permissions,<br/>audit log"]
+        API -->|"internal token"| AI["Python AI service<br/>LangGraph pipeline,<br/>chat, summaries"]
+        API --> DB[("PostgreSQL")]
+        AI --> DB
+    end
+    USER(["Browser or app window"]) --> UI
+    AI -->|"every model call<br/>through llm.py"| OL["Ollama<br/>qwen3.5:4b (primary)<br/>gemma4:e2b (fallback)<br/>all-minilm (routing)"]
+    CLIENT(["MCP client"]) -->|"stdio"| MCP["MCP server<br/>read-only tools"]
+    MCP -->|"REST, as a reviewer account"| API
 ```
 
 The system has three services that share one PostgreSQL database:
@@ -18,6 +24,10 @@ The system has three services that share one PostgreSQL database:
 - **Frontend (React).** Login and password setup, staff management, folders (patients, vendors, custom folders, Unassigned and Other documents, each with its documents and, for a patient or vendor, its details and filing names; rename, add a name, merge, split and delete in dialogs that say what will happen), document upload (one Upload button on every page: several files at once or dropped, each checked for its type and size before it is sent, optionally "for" a patient folder; the app routes and files each one) and listing with each document's status, a one-line progress while it is processed ("Reading page 2 of 5", written by code from the run's steps) and Try again for one that failed, viewers for the document pages and the folder summaries, a **Spend** page totalling every invoice ([Finance](finance.md#spend)), and for admins the runs, traces, metrics and audit log. Every value on a document's page shows the page and lines it was read from; choosing it highlights those lines in the page's transcription beside it. Values computed by code (numbers, flags from ranges, unit conversions, dose schedules, the document date) are labelled *derived*, and a flagged value shows why. Each source reference in a summary (`D2 p1:6`) opens its document at those lines. A documents page lists every document, newest first, with its type, domain and the folder it is filed in, a "Needs you" tab with counts (a domain the embedding model chose, to confirm; one nobody could decide, to choose; values to review) and Confirm or Choose on the row, a search by file name, and filters for the kind, the folder, the status, what needs attention (flagged documents to review and sign off, failed ones to try again) and the optional audit samples; each row can move its document into another patient's or vendor's folder or add it to custom folders, and the folders list shows how many of each folder's documents need attention. A document's page (`/documents/{id}`; old `/insights/{id}` links redirect) holds everything done with it: a header with its domain, status, the folder it is filed in and its custom labels, Print and an Actions menu (reprocess or try again, move, add to custom folders, finish an audit sample, delete; each shown by status and permission, `frontend/src/record/documentPage.js`); banners for what waits for a person; and tabs for its values beside the original (side by side on a wide screen, behind *Show the original* on a narrow one), the page built by code, its **Decisions** (how its domain was decided and how it was filed, by the rules, the embedding model or a person and when, newest first, as sentences built from the trail's evidence fields, never a value; `frontend/src/record/decisions.js`), its trace, and **Ask** (questions about its patient's or vendor's folder, this document read first). A document's page shows how its domain was decided, as a sentence (the rules, the embedding model with its two best scores, or a person), with Confirm or Choose while it waits. The review screen shows the original upload beside the values to confirm or correct, and brings each value's lines and its page of the original into view before it can be confirmed; a document whose flagged values have all been reviewed offers the sign-off on its page, and one that passed every check says no person has read it and offers an optional sign-off; each document's "Processing details" show how its run went, step by step.
 - **Backend (Go).** The public API. It handles accounts, login sessions and uploads, checks that a document belongs to the caller, serves each document's record with its citations, and forwards processing requests to the AI service.
 - **AI service (Python).** Runs the document pipeline, the folder summaries and the chat against the two configured models, local Ollama models by default, asks a third, the embedding model, only to route, and builds every page in code. A model can instead run on an OpenAI-compatible server or a free hosted tier, which is sent only synthetic documents ([Model providers](setup.md#model-providers)).
+
+![The documents list: synthetic invoices and lab reports, each with its domain, the vendor or patient folder it is filed in, and its status, Checks passed or Needs review](images/documents-list.png)
+
+*The documents list on synthetic data: each document's domain, the folder it was filed in, and its status.*
 
 ## Domain packs
 
@@ -29,6 +39,33 @@ A document is its organisation's. The router picks the pack that reads it, by ru
 
 When a document is uploaded, the Go API asks the AI service to queue it. A worker in the AI service takes queued documents one at a time and runs each through the document pipeline, a [LangGraph](https://langchain-ai.github.io/langgraph/) graph. The document list and summary pages update themselves while it runs. The steps are the core's; where one is a pack's own (classify, parse, the checks), the medical pack's is described here and the finance pack's on [Finance](finance.md):
 
+```mermaid
+flowchart TD
+    Q(["queued upload"]) --> open["open<br/>page images"]
+    open --> transcribe["transcribe<br/>one page per call"]
+    transcribe -->|"a page left"| transcribe
+    transcribe -->|"every page read"| route["route<br/>rules, then embeddings"]
+    route -->|"a pack's domain"| classify["classify<br/>the pack's types"]
+    route -->|"no pack, or not decided"| validate
+    classify -->|"a type it parses"| parse["parse<br/>one part per call"]
+    classify -->|"something else"| validate
+    parse -->|"a part left"| parse
+    parse -->|"parsed"| validate["validate<br/>checks in code"]
+    parse -->|"reply doesn't fit"| repair["repair<br/>the problems listed"]
+    validate -->|"errors, tries left"| repair
+    repair -->|"parsed"| validate
+    repair -->|"still doesn't fit"| repair
+    validate -->|"primary's 3 tries used"| fallback["fallback<br/>to the second model"]
+    fallback --> parse
+    validate -->|"no errors, or no tries left"| render["render<br/>the page, built by code"]
+    render --> finish["finish<br/>signals, filing, save"]
+    finish --> passed(["checks_passed"])
+    finish --> review(["needs_review"])
+```
+
+The graph as `scripts/src/pipeline/graph.py` builds it. A parse or repair whose tries run out goes the same way as validate's (to fallback, or to render with the best parse kept), left out above for clarity. Any step that can't recover ends the run `failed`, and a person may stop it (`stopped`).
+
+
 1. **Transcribe.** PDFs are rendered to images with PyMuPDF, and `qwen3.5:4b` transcribes each page into numbered lines, alongside the PDF's own text where it has one. A page too long for one call's 4,096-token output cap is read once more as two overlapping halves, top and bottom, and code joins them where they share an exact run of lines; if they don't, the page goes to review. A page whose reading comes back empty is never taken as read: it goes to review too, where the reviewer sees the page image.
 2. **Route.** Code decides which domain's pack reads the document: first each pack's rules (`domains/<pack>/routing.py`) score the text, and a domain is decided when its score clears the threshold and no other comes near; pages read as different domains make it mixed. When the rules can't place it, a small local embedding model (`all-minilm`, on Ollama only, in every deployment) compares the document's first 2,000 characters with short labelled examples of each domain (`scripts/routing/`), and decides only when the best domain clears a floor and leads the next by a margin, both measured on the routing eval set; a document it places is parsed but goes to review until a person confirms the domain (LC-30). One neither can place is kept with its transcription for a person to choose (LC-33), and a mixed one likewise (LC-31); a missing or stopped router model leaves it to the person too. A document is routed afresh on each run unless a person chose its domain; the decided domain is stored on the document with its decision, in one transaction under the run's claim. Every decision and its evidence (rule names, scores, page numbers, never text) goes to the decision trail ([ADR 0019](adr/0019-intellidocs-routing-filing-and-folders.md)).
 3. **Classify.** The model labels the document as one of its pack's types (a lab report or a prescription; a tax invoice or a receipt) or something else, and a keyword check confirms the label. A document headed as a discharge summary is something else, whatever the model says. Anything else keeps its transcription and goes to review. A document of no pack (*other*, or a domain not chosen yet) skips this step and the next.
@@ -36,6 +73,10 @@ When a document is uploaded, the Go API asks the AI service to queue it. A worke
 5. **Validate.** Code builds the record (numbers, ranges, flags, dates) and checks it against the transcription and the PDF text. A value must be on its cited line as printed, so "0.5" doesn't pass for "< 0.5" nor "Reactive" for "Non-Reactive"; a lab result cites the one table row it is on; an item that appears twice in the record is caught; each printed part must be in its own field (no strength left in a medicine's name, no frequency as the dose, no flag left in a value, an allergy's text holding its substance and reaction), and no result may be read from a table's header row. Errors go back to the model for repair, like a reply that doesn't fit. A repair that leaves more errors than the best parse so far is discarded, so the record kept is never worse than an earlier one. By default a repair re-parses with the problems listed. With `INTELLIDOCS_REPAIR=tools` the model may first read the document through read-only tools (numbered lines of a page, a search of the transcription, the PDF's own text, an item of the record with the lines it cites), within a budget of three model turns per repair, the one giving the fix included. A malformed tool call uses its turn, and the validators judge the fix exactly as before. Tools run only inside a repair, so a document that parses cleanly costs no more. Which repair works better is measured, not assumed (see [Evals](evals/running.md#evals)).
 6. **Render.** Code builds the document's page from the record, with no model call: every value exactly as printed, values computed by code (the document date, a flag from the printed range, a unit conversion, doses a day) marked as derived, and nothing the record doesn't hold, so no "abnormal" or severity of its own. A value that awaits review shows why, in plain words.
 7. **Finish.** The record is saved with what each value traces back to, and with it the document's filing decision ([ADR 0019](adr/0019-intellidocs-routing-filing-and-folders.md)). Code reads the name its pack files by (the printed patient; an invoice's printed vendor) and makes a match key: case, width, spaces and punctuation folded, titles (Mr, Mrs, Ms, Dr, Shri, Smt and a few more, the patient-match check's own list) or a trailing company suffix (Pvt. Ltd., Private Limited, LLP and the others) dropped, `&` read as `and`. The key files the document into the folder that holds it, or a new folder named as printed. A name of initials only, a blank or an unreadable one has no key: the document goes to Unassigned and to review (LC-32). A document a person moved is placed, and is not filed by its name; one uploaded "for" a patient folder goes into that folder, whose details the patient-match check reads, while such a hint on an invoice is noted and not applied. The folder is written with the record and the decision: a new name makes its folder (two runs making the same one at once make one), no name files it into the organisation's Unassigned folder, and a document of no pack into Other documents. An undecided or mixed document is not filed until a person chooses its domain. The trail keeps the key's hash and the name's lines, never the name. A document ends `checks_passed`, or `needs_review` when a low-confidence signal fired (a value the checks couldn't confirm, a cut-off or empty page, an item read twice, a model input that may have been cut short to fit the context window, a patient name that doesn't match the folder it was uploaded for, and others); the document page then says which values to check. Anything that can't be recovered from ends `failed` with a message, and the user can retry from the UI. No run ends `verified`, because the first live evals found wrong values in documents that passed every check ([ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)). A `checks_passed` document is done: every page labels it as having passed every check without being read by a person, and a reviewer may sign it off, which makes it `verified`. A `needs_review` document needs attention: its flagged values are reviewed and it is signed off, as its other values may be wrong too. So does a `failed` one, to be tried again ([ADR 0011](adr/0011-clinician-review.md)). A person may also stop a document's processing without deleting it: it ends `stopped`, keeps its upload, never counts as needing attention, and is processed again only when someone asks (see [Runs, traces and replay](#runs-traces-and-replay)). Audit samples, drawn from the `checks_passed` documents, are optional work with a filter of their own.
+
+![A synthetic lab report's Decisions tab: filed into its patient's folder by the printed patient name, and routed to Medical by the rules, with the rules that matched](images/decision-trail.png)
+
+*A document's decisions: how its domain was chosen and how it was filed, built by code from the trail's evidence.*
 
 ## Folders
 
