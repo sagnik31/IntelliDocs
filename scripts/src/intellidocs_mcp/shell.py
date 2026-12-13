@@ -94,6 +94,15 @@ def cited(result: dict, citations: list[str]) -> dict:
 
 
 def api_error(e: ApiError) -> ErrorAnswer:
+    """
+    The API's refusal as the client reads it. A 400 is the call's fault
+    (an argument the schema allows but the API doesn't know), so it is
+    malformed_arguments, which the client can correct; only what is left
+    (a 5xx, a failed login) is "unavailable", which an eval stops on as on
+    an outage.
+    """
+    if e.status == 400:
+        return ErrorAnswer("malformed_arguments", str(e))
     if e.status == 404:
         return ErrorAnswer("not_found", str(e))
     if e.status == 403:

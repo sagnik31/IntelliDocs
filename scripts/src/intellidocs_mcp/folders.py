@@ -16,10 +16,12 @@ from typing import Literal
 
 from pydantic import Field
 
+import domains
 from intellidocs_mcp.api import ApiClient
 from intellidocs_mcp.shell import (
     FOLDER_ID,
     UUID_PATTERN,
+    ErrorAnswer,
     ServerTool,
     answer_model,
     cited,
@@ -99,7 +101,16 @@ class FindFoldersOutput(ToolOutput):
     folders: list[FolderEntry]
 
 
-async def _find_folders(api: ApiClient, args: FindFoldersInput) -> dict:
+async def _find_folders(api: ApiClient, args: FindFoldersInput) -> dict | ErrorAnswer:
+    # A domain no pack has is refused before any request, with the ones
+    # there are, so the client can correct it: in an MCP client eval a first
+    # call asked for a kind of document by its own word, not a pack's name.
+    known = domains.names()
+    if args.domain is not None and args.domain not in known:
+        return ErrorAnswer(
+            "malformed_arguments",
+            f"domain is one of: {', '.join(known)}; leave it out for every folder",
+        )
     params = {k: v for k, v in (("kind", args.kind), ("domain", args.domain)) if v}
     rows = await api.get("/folders", tool="find_folders", params=params or None)
     folders = [

@@ -154,6 +154,8 @@ class ApiClient:
             raise ApiError(404, "not found, or not visible to this account")
         if resp.status_code == 403:
             raise ApiError(403, "this account is not allowed to read it")
+        if resp.status_code == 400:
+            raise ApiError(400, "the API refused these arguments")
         if resp.status_code != 200:
             raise ApiError(resp.status_code, f"the API answered {resp.status_code}")
         return resp.json()

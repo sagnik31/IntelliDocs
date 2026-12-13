@@ -714,6 +714,43 @@ def test_find_folders_lists_every_kind_and_filters_by_one(fake):
     ]
 
 
+def test_find_folders_refuses_a_domain_no_pack_has_before_any_request(fake):
+    result, _ = run(fake, lambda c: c.call_tool("find_folders", {"domain": "invoice"}))
+    error = json.loads(result.content[0].text)
+    assert result.is_error and error["error"] == "malformed_arguments"
+    assert "finance" in error["message"] and "medical" in error["message"]
+    assert fake.audit == []
+    assert [p for p, _ in fake.requests if p != "/auth/login"] == []
+
+
+def test_an_api_400_is_a_malformed_call_not_an_unavailable_api(fake):
+    # An argument the schema allows but the API refuses is the call's
+    # fault: the client can correct it, and an eval doesn't stop as on an
+    # outage. A 5xx is still unavailable.
+    real = fake._read
+
+    def read(path, params):
+        if path == "/folders" and params.get("kind") == "custom":
+            return httpx.Response(400, text="kind is entity, custom or system")
+        if path == "/folders" and params.get("kind") == "system":
+            return httpx.Response(500, text="internal error")
+        return real(path, params)
+
+    fake._read = read
+
+    async def calls(c):
+        return (
+            await c.call_tool("find_folders", {"kind": "custom"}),
+            await c.call_tool("find_folders", {"kind": "system"}),
+        )
+
+    (refused, failed), _ = run(fake, calls)
+    error = json.loads(refused.content[0].text)
+    assert refused.is_error and error["error"] == "malformed_arguments"
+    assert "custom" not in error["message"]  # the API's text isn't passed on
+    assert json.loads(failed.content[0].text)["error"] == "unavailable"
+
+
 def test_list_documents_lists_a_folders_or_the_organisations(fake):
     async def calls(c):
         return (
