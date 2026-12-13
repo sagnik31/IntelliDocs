@@ -258,6 +258,12 @@ jobs:
         # Says "no cassettes yet" and passes until a live run records its
         # replies (scripts/evals/cassettes/chat_mixed/).
         run: python -m evals.chat_eval --scope mixed --replay --label ci-mixed-chat --out "$RUNNER_TEMP/mixed-chat"
+      - name: Replay the medical repair eval
+        if: steps.cassettes.outputs.found == 'true'
+        # The core subset, both repairs and both models, from
+        # scripts/evals/cassettes/repair/: fails when a case has no recording
+        # or its request changed since one was made.
+        run: python -m evals.repair --replay --label ci-repair --out "$RUNNER_TEMP/repair"
       - name: Replay the routing eval
         if: steps.cassettes.outputs.found == 'true'
         # The rules, then the router model's recorded vectors: fails on a
