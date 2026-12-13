@@ -376,6 +376,12 @@ export function deleteDocument(id) {
   return apiRequest(`/documents/${enc(id)}`, { method: "DELETE" });
 }
 
+// Delete the documents picked on the documents list, each as deleteDocument
+// does: { results: { id: "deleted" | "not_found" }, counts }. 1 to 200 ids.
+export function deleteDocuments(documentIds) {
+  return apiRequest("/documents/delete", { method: "POST", json: { document_ids: documentIds } });
+}
+
 // The document's structured record: { document_id, status, record,
 // reviewed, citations, ... }. record holds every value as the model read
 // it, what code derived from it, and the page transcriptions each value's

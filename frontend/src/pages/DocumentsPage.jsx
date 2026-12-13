@@ -8,15 +8,16 @@
 // needs attention (to review or try again) and the optional audit
 // samples. Filters: kind, the folder it is in, status, and part of the file
 // name. A row whose domain waits for a person offers Confirm or Choose
-// there; rows can be picked to ask about together ("Ask about 3
-// documents"). The filter lives in the address; the list polls while a document
+// there; rows can be picked, or all the rows shown with Select all, to ask
+// about together ("Ask about 3 documents"), export or delete. The filter
+// lives in the address; the list polls while a document
 // is read and refreshes when an upload finishes. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md,
 // docs/adr/0015-patient-records-on-the-desktop.md and
 // docs/adr/0011-clinician-review.md.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { fetchDocuments, fetchFolders } from "../api/client.js";
+import { deleteDocuments, fetchDocuments, fetchFolders } from "../api/client.js";
 import ApiErrorNotice from "../components/ApiErrorNotice.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import DocumentsTable from "../components/DocumentsTable.jsx";
@@ -35,6 +36,7 @@ import {
   tabOf,
 } from "../record/documents.js";
 import { filterGroups } from "../record/folders.js";
+import { deleteOutcome, deleteQuestion, selectAll, selectAllState } from "../record/picks.js";
 import { statusLabel } from "../record/review.js";
 import { UPLOADED_EVENT } from "../shell/UploadDialog.jsx";
 import Button from "../ui/Button.jsx";
@@ -42,6 +44,7 @@ import ExportButton from "../components/ExportButton.jsx";
 import { Card, PageHeader } from "../ui/Card.jsx";
 import { Input, Select } from "../ui/Field.jsx";
 import Tabs from "../ui/Tabs.jsx";
+import { useToast } from "../ui/toastContext.js";
 
 const POLL_MS = 4000;
 
@@ -74,11 +77,15 @@ function DocumentsPage() {
   const [error, setError] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [query, setQuery] = useState(filter.q);
-  // Documents picked to ask about together, and the ones being asked about.
+  // Documents picked to act on together, and the ones being asked about.
   const [picked, setPicked] = useState([]);
   const [asking, setAsking] = useState(null);
+  const [acting, setActing] = useState("");
   const { user } = useAuth();
+  const toast = useToast();
   const canAsk = can(user, PERM.documentRead);
+  const canDelete = can(user, PERM.documentDelete);
+  const canPick = canAsk || canDelete;
   const shown = useRef(search);
   shown.current = search;
 
@@ -143,6 +150,25 @@ function DocumentsPage() {
       setError(err);
     } finally {
       setLoadingMore(false);
+    }
+  }
+
+  async function deletePicked() {
+    const ids = [...picked];
+    if (!window.confirm(deleteQuestion(ids.length))) return;
+    setActing("delete");
+    setActionError(null);
+    try {
+      const data = await deleteDocuments(ids);
+      const outcome = deleteOutcome(data?.counts);
+      toast.show(outcome.text, outcome.tone);
+      setPicked([]);
+      setAsking((a) => (a && a.some((id) => ids.includes(id)) ? null : a));
+      load(true);
+    } catch (err) {
+      setActionError(err);
+    } finally {
+      setActing("");
     }
   }
 
@@ -227,10 +253,19 @@ function DocumentsPage() {
         {picked.length > 0 && (
           <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-md border border-info-line bg-info-soft px-3 py-2 text-sm" role="region" aria-label="Picked documents">
             <span className="text-fg">{picked.length === 1 ? "1 document picked" : `${picked.length} documents picked`}</span>
-            <Button size="sm" variant="primary" disabled={picked.length > MAX_SELECTION} onClick={() => setAsking([...picked])}>
-              {askAboutLabel(picked.length)}
-            </Button>
-            <ExportButton owner={{ documentIds: picked }} disabled={picked.length > MAX_SELECTION} />
+            {canAsk && (
+              <>
+                <Button size="sm" variant="primary" disabled={picked.length > MAX_SELECTION} onClick={() => setAsking([...picked])}>
+                  {askAboutLabel(picked.length)}
+                </Button>
+                <ExportButton owner={{ documentIds: picked }} disabled={picked.length > MAX_SELECTION} />
+              </>
+            )}
+            {canDelete && (
+              <Button size="sm" variant="danger" disabled={picked.length > MAX_SELECTION || acting !== ""} loading={acting === "delete"} onClick={deletePicked}>
+                Delete
+              </Button>
+            )}
             <Button size="sm" onClick={() => setPicked([])}>
               Clear
             </Button>
@@ -243,8 +278,10 @@ function DocumentsPage() {
           </div>
         )}
         <DocumentsTable
-          picked={canAsk ? picked : null}
+          picked={canPick ? picked : null}
           onPick={(id, on) => setPicked((p) => togglePick(p, id, on))}
+          selectAll={canPick ? selectAllState(picked, entries) : null}
+          onSelectAll={() => setPicked((p) => selectAll(p, entries))}
           entries={entries}
           loading={!entries && !error}
           empty={filter.q ? `No file names contain "${filter.q}".` : EMPTY[tab]}

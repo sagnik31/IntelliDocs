@@ -307,6 +307,11 @@ func NewServer(store Store, cfg Config) *Server {
 		http.MethodPost: {authz.DocumentUpload, s.handleUploadOrgDocument},
 	})))
 	s.mux.HandleFunc("/documents/", s.withSession(s.handleDocumentByID))
+	// The documents picked in the list, together (bulk.go); registered on
+	// their own so neither path is read as a document id.
+	s.mux.HandleFunc("/documents/delete", s.withSession(s.byMethod(map[string]methodRoute{
+		http.MethodPost: {authz.DocumentDelete, s.handleDeleteDocuments},
+	})))
 	// Questions about a folder's or picked documents (chat.go): /chat/{id} and its turns
 	s.mux.HandleFunc("/chat/", s.withSession(s.handleChatByID))
 	s.mux.HandleFunc("/export", s.withSession(s.byMethod(map[string]methodRoute{

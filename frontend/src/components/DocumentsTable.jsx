@@ -8,7 +8,7 @@
 // document labelled with custom folders. On a custom folder's page a row
 // can also drop that folder's label. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md.
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { chooseDomain, confirmDomain, fetchFolders, labelDocuments, moveDocument, unlabelDocument } from "../api/client.js";
 import { useAuth } from "../auth/context.js";
@@ -204,16 +204,38 @@ function RowActions({ entry, user, inCustom, onDone, onError }) {
   );
 }
 
+// The header's box: checked, indeterminate (some picked) or off with why.
+function SelectAllBox({ state, onChange }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = state.indeterminate;
+  }, [state.indeterminate]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      className="h-4 w-4 rounded border-line-strong accent-primary"
+      aria-label={state.label}
+      title={state.label}
+      checked={state.checked}
+      disabled={state.disabled}
+      onChange={onChange}
+    />
+  );
+}
+
 // The table. `inCustom` is the custom folder whose page shows it, if any;
 // `hideFolder` drops the "Filed in" column on an entity folder's page.
 // With `picked` (document ids) and `onPick(id, on)`, each row has a box to
-// pick it, to ask about the picked documents together.
-export default function DocumentsTable({ entries, loading, empty, onChanged, onError, inCustom = "", hideFolder = false, caption = "Documents", picked = null, onPick = null }) {
+// pick it, to act on the picked documents together; with `selectAll` (its
+// state, from record/picks.js) and `onSelectAll()`, the header has a box
+// that picks every row shown.
+export default function DocumentsTable({ entries, loading, empty, onChanged, onError, inCustom = "", hideFolder = false, caption = "Documents", picked = null, onPick = null, selectAll = null, onSelectAll = null }) {
   const { user } = useAuth();
   const columns = [
     picked && {
       key: "pick",
-      header: <span className="sr-only">Pick</span>,
+      header: selectAll ? <SelectAllBox state={selectAll} onChange={onSelectAll} /> : <span className="sr-only">Pick</span>,
       className: "w-8",
       render: (e) => (
         <input
