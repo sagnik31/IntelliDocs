@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "797778c314f1d4c95471adbe8eea8277680d63ae1bc1608855312767a83872da",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "a91d9a3fa5e8b639c9d945db9b40d816c8168d693444bfd10182e6edf56bee7c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2811,
+    "eval_count": 14,
+    "total_duration": 20131490900,
+    "load_duration": 9419200,
+    "prompt_eval_duration": 18596740000,
+    "eval_duration": 1396601000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.266
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "85bda64817ad3e42aac7de3527b5c4e6e2a7b7a0ad137ac456255f900d34f1c3",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "cc10a75bbf31be5622e2e284e4b179750dae9f8400f8ffa5e5ef472747809718",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5312,
+    "eval_count": 55,
+    "total_duration": 54769083700,
+    "load_duration": 3971700,
+    "prompt_eval_duration": 48606244000,
+    "eval_duration": 6141889000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "6db01146-c6db-460c-92dc-87a6dd633fff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 54.77
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2bd06e22ee7797ebe3bfab471ca069ae73f2b63dc9fc1e72ef632968bf2e8bed",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "05a420086ec589f63bdef5960385c947ab1fb2f336585b5e7f38a216bc7c721f",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6094,
+    "eval_count": 68,
+    "total_duration": 24536867000,
+    "load_duration": 4388400,
+    "prompt_eval_duration": 16464838000,
+    "eval_duration": 8037649000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Random Blood Sugar",
+      "folder_id": "6db01146-c6db-460c-92dc-87a6dd633fff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 24.539
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "530ff2f3cd980f09b73fd493a7eda582e8f38592cfdc55036be4e7012aecb8e9",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "c3cf75883ccf27a15210b0464b3d422179ad599177f6ecb674adac69d87111a1",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Rohan Kulkarni's Random Blood Sugar result in d06_lab_report.pdf was 112 mg/dL (document:deae4fc9-7f2d-4cd2-a2dd-1012bb03f440#p2:7).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6496,
+    "eval_count": 65,
+    "total_duration": 16971948700,
+    "load_duration": 5846200,
+    "prompt_eval_duration": 9158421000,
+    "eval_duration": 7783717000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 16.973
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "060d2a8684bf306c17d531d1d1f621edd19d43efb9cafbc1452884ebaec86cb3",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "cdac8b5472a5c197e4144b392e3ef8f1fc2ad3224ec6064386479e25b3d665d3",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2808,
+    "eval_count": 14,
+    "total_duration": 18797737200,
+    "load_duration": 5792100,
+    "prompt_eval_duration": 17378580000,
+    "eval_duration": 1294481000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 18.915
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "187e65e733e143581e08ac9056b7ffe818914d01f459a5bc193a1216cecc3728",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "9272b92f42875cfe9e21f5bd9e0de07b1a7218e6c8b225ced52bfab1414b10ef",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5309,
+    "eval_count": 57,
+    "total_duration": 51823694400,
+    "load_duration": 4002300,
+    "prompt_eval_duration": 45589111000,
+    "eval_duration": 6218140000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "ec9420fe-9b73-4adb-9777-33e4a675ed23"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 51.825
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "476e5b41f3ac1a4cf47f0cc8fe52cdba0ee0ba89632da0182a6c079b76c59388",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "fc5ec04255df8427bbae0ecda7d9aa5c5ef6150c901ad467789b200ff00f9600",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6345,
+    "eval_count": 69,
+    "total_duration": 28444367300,
+    "load_duration": 5834700,
+    "prompt_eval_duration": 20423040000,
+    "eval_duration": 7995763000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "PSA",
+      "folder_id": "ec9420fe-9b73-4adb-9777-33e4a675ed23"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 28.447
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a9ab1cf13f964c38f0e6aa5214df946548d8563cd3db3a4f0c5627cf0ba1a447",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "123c5be18b7026594ee2cd37a9b2bd0ee89661e817eae130e236990d45f7c621",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Arjun Menon's Total PSA result in d13_lab_report.pdf was 3.1 ng/mL (document:9493279f-4ea3-4c84-8bb5-8296aa6036d9#p2:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7015,
+    "eval_count": 66,
+    "total_duration": 21910816900,
+    "load_duration": 12104500,
+    "prompt_eval_duration": 13873196000,
+    "eval_duration": 7996409000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 22.005
+  }
+ ]
+}

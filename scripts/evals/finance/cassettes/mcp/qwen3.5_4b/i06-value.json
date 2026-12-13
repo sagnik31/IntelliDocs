@@ -1,0 +1,111 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "025cd06a1fd6cee215ae28b1682711c3add40780b9584afdb8bbb6056b017dfc",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "1b9e811cf0b2cd99b939f52091cfaa0d2079ecaa0c2f560f23ad86dd02e93a33",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2826,
+    "eval_count": 26,
+    "total_duration": 20935504800,
+    "load_duration": 12950900,
+    "prompt_eval_duration": 18148824000,
+    "eval_duration": 2753248000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.052
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ff7055f07b639e0b3581efaa4beb76f0ec2eccc2c235cd2ed5945a4fd26e7bba",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "de4771984de218a9e6a8dead3a326839195d96ebfbcc50fe915f18077dec85c4",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3160,
+    "eval_count": 54,
+    "total_duration": 13094814100,
+    "load_duration": 4023100,
+    "prompt_eval_duration": 7533816000,
+    "eval_duration": 5540684000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "efdfd3ba-ebbe-40f8-8123-80366c10fc44"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 13.096
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a7dab4f40faef292eece81e5a23d53a51e9644c7dccdc2e7e1e137a2fdcbd4df",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "314c16d4a69e5fea01241381feeec5a4fdbd617155c5b0b7006f46b6de2a7ec2",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3737,
+    "eval_count": 67,
+    "total_duration": 17117055400,
+    "load_duration": 5181600,
+    "prompt_eval_duration": 10297822000,
+    "eval_duration": 6801727000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "folder_id": "efdfd3ba-ebbe-40f8-8123-80366c10fc44"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 17.118
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "696687a2e6659f7332dc5b5eca0d004d9753c64752092c841499ab2856bcc5c0",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "97b57b477a88e4ac09e0a119cfa8bb0f3f1b526126a72845bb1c4aa9741fd4d4",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The total of i06_receipt.pdf was Rs. 1,176.00 (document:a8f38979-eb49-4935-86f4-7fa8a0c39c7e#p1:19).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 4367,
+    "eval_count": 64,
+    "total_duration": 18460797000,
+    "load_duration": 8205100,
+    "prompt_eval_duration": 11460973000,
+    "eval_duration": 6980301000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 18.458
+  }
+ ]
+}

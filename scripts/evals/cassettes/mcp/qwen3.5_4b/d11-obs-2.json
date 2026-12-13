@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5ab12232911e17fe9499dd4c72c4efedac14d55e425ddeb3ec596c3bd588389d",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "530e53536656d1b3fa9278c1cfdb1f8f4098dc8ababd124eec9bb6b86ef617b0",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2814,
+    "eval_count": 14,
+    "total_duration": 21380289100,
+    "load_duration": 8441200,
+    "prompt_eval_duration": 19975017000,
+    "eval_duration": 1284811000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.54
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "22abd3f03992c07b33dfcf91be98febe0fb68cc0a38f6c64da23bad4e221c84a",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "b8ae48840dfc823f7865f2d0924909d5acea34c22eb642509e6ff9bb52e77490",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5315,
+    "eval_count": 59,
+    "total_duration": 53642583000,
+    "load_duration": 5622600,
+    "prompt_eval_duration": 47132959000,
+    "eval_duration": 6486890000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "d3b5f937-b4de-4093-952e-c18917e9157d"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 53.644
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "055719082359bae7578836bb2dc01b79f9ab1aca73d88e55ff13347681196506",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "3afb4baae97c51bb5f1a0bc90ece4fc724bb155f51f1cc51da5b5bda5ebb8960",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6348,
+    "eval_count": 78,
+    "total_duration": 30902319100,
+    "load_duration": 11999500,
+    "prompt_eval_duration": 21603287000,
+    "eval_duration": 9262480000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Vitamin D (25-OH)",
+      "folder_id": "d3b5f937-b4de-4093-952e-c18917e9157d"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 30.905
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9389b345d9354215e3c994dc51dcc974315ea78800ac7bca5e30b272e4a34fda",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "065218033ca2d725ee6a193f00817e6fbfc20e1a1ddb80c7eaf50a0b21b9b13c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Fatima Shaikh's Vitamin D (25-OH) result in d11_lab_report.pdf was 18.4 ng/mL (document:019726bb-1f3e-4c5c-acd4-b4c0f43ca127#p1:20).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6835,
+    "eval_count": 71,
+    "total_duration": 19228003900,
+    "load_duration": 4518400,
+    "prompt_eval_duration": 10583034000,
+    "eval_duration": 8587692999
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 19.23
+  }
+ ]
+}

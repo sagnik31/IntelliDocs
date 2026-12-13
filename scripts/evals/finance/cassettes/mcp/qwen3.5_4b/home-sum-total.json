@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "57c15c4f7e32781f119d473e9a99dfe71bf068fb6345f93a49854edcf39ff83c",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "fa2d9191bb893188e63077faec06ad428e53cabcb3d53940d2dda38d1fd986b8",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2829,
+    "eval_count": 26,
+    "total_duration": 22920711900,
+    "load_duration": 5656700,
+    "prompt_eval_duration": 19394825000,
+    "eval_duration": 3507997000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 23.036
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9cbc816ce8231aadc384195f59721e6365d55759e97c5c10d01e52097d0eb071",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "29717be292bef65e1d79d2142f0e7354c996bc5b9f25ed27b095e3aef18f6377",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3163,
+    "eval_count": 70,
+    "total_duration": 13960951400,
+    "load_duration": 3987400,
+    "prompt_eval_duration": 6492797000,
+    "eval_duration": 7450764000
+   },
+   "tool_calls": [
+    {
+     "name": "spend_over_time",
+     "arguments": {
+      "group_by": "month",
+      "folder_id": "efdfd3ba-ebbe-40f8-8123-80366c10fc44"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 13.962
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a10901c0fdb7dbd1c0faa30fa57e1a2cce4630cbd84ecb8520b31208cd0c9148",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "500d2c081b472721ac9c0ce3e96e37b321d507a3d4f05c3febf25f6a44e5499e",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The total amount of the invoices in the \"Household receipts\" folder adds up to 2748.00.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3688,
+    "eval_count": 27,
+    "total_duration": 13016815100,
+    "load_duration": 8108200,
+    "prompt_eval_duration": 10162486000,
+    "eval_duration": 2831631000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 13.018
+  }
+ ]
+}

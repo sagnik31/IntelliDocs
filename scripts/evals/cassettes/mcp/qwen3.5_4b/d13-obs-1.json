@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "fc535997119e25f5ecb6d0a5bd35e1b254ee72d9f9c8e6eec271866dff9c6b74",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "7a5b197edbe43501906d648e89a0de719a715834414cdb1bb851a4a1e69c4b1a",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2809,
+    "eval_count": 14,
+    "total_duration": 20198463700,
+    "load_duration": 6823100,
+    "prompt_eval_duration": 17518322000,
+    "eval_duration": 1293784000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.316
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "047b025fab33fbfa0baf075d8c3dc9a19f35c76bb34d9136d209ed26374403a6",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "0294de8f1d53d99849165c7ae7c9c89f34581caf74fefcf038a5bf89e34e0725",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5310,
+    "eval_count": 57,
+    "total_duration": 51610648300,
+    "load_duration": 5138300,
+    "prompt_eval_duration": 45405161000,
+    "eval_duration": 6188034000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "ec9420fe-9b73-4adb-9777-33e4a675ed23"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 51.611
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ab089f29f56837678187a365f7f91ae9515b3d37d5f54881cfde9f4b39f64dc5",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "5c10c949a863eb837db25edf754fa772f08d8755373ce37d9f76f4f85832ea65",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6346,
+    "eval_count": 58,
+    "total_duration": 27415195900,
+    "load_duration": 4045500,
+    "prompt_eval_duration": 20733077000,
+    "eval_duration": 6651276000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "9493279f-4ea3-4c84-8bb5-8296aa6036d9"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 27.417
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f297242d53d8bb5aaabeb0eb14c752ddbfe5c980a8673c9e3307532f35e40337",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "f3fe64496d459b0327361161d9a18538484429142256136de433dea83ec37e27",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7662,
+    "eval_count": 72,
+    "total_duration": 37311453000,
+    "load_duration": 13961100,
+    "prompt_eval_duration": 27234688000,
+    "eval_duration": 10023515000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "obs-1",
+      "document_id": "9493279f-4ea3-4c84-8bb5-8296aa6036d9"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 37.303
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "70a684fab9e2a88de5b6951f95b151499ca357ddc8b32676cf10c71d618c3e1f",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "b0462c86a42c97ccbad438cc38b21a3d671d7c2bedcff05a8a5167ec70505646",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Arjun Menon's Total Cholesterol result in d13_lab_report.pdf was 236 mg/dL (document:9493279f-4ea3-4c84-8bb5-8296aa6036d9#p1:14).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 8189,
+    "eval_count": 68,
+    "total_duration": 21227697600,
+    "load_duration": 4514100,
+    "prompt_eval_duration": 12264489000,
+    "eval_duration": 8918076000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 21.229
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e47ad3fddab8b76ec2fb3b003f5119fb50096c699c0272af3bc2f82c69f147ff",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "ef9eba202bce780d50e272c5f8b1c4df3c5b985abce409f7bcb5b63dbccfce76",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2833,
+    "eval_count": 26,
+    "total_duration": 21417202700,
+    "load_duration": 12213200,
+    "prompt_eval_duration": 18795959000,
+    "eval_duration": 2585263000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.573
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "785db98a3dd5eb848eff0d11e62f02a885ce1428d3ffafbeccc4f0ed3592ef47",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "665e81ef79669d50d769802abc92c3ddf4e29ad90c8c5d7d896ae94b3e572c65",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3167,
+    "eval_count": 73,
+    "total_duration": 14171740200,
+    "load_duration": 9037100,
+    "prompt_eval_duration": 6609296000,
+    "eval_duration": 7541940000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "igst",
+      "folder_id": "43284e77-195c-4962-afdd-84f00f168af0"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 14.173
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "fe87cf67de9828ded5c401489156a010a171a3ab15780028ed6232fcfe70f86c",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "3a55934eb4868e47b1f0d1f2eb707384a98459fc836e0492dacb64286ab8a45d",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The IGST amounts of this folder's invoices add up to 21,009.78.\n\nCitations:\n- document:ff8b5dd9-7785-4df5-a868-397e41ec501b#p1:24\n- document:607422c0-ee5e-4e3e-9290-a3aab6dfb4c0#p2:14\n- document:f479ef12-6e2e-4e3c-94db-b33e9b9793e6#p1:24\n- document:a0bcddb7-5d81-4da3-ab69-9933e200e343#p1:23\n- document:fbe399ed-819a-4174-ad1f-ec5ae2b50fcd#p1:23\n- document:fea311ce-0375-4643-b4d0-625b1746a95e#p1:23\n- document:2b420ee2-bbb6-4182-9d20-3c574a75251a#p1:24\n- document:b874cbbd-ed28-4d49-9543-759dbb324664#p1:24",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5113,
+    "eval_count": 355,
+    "total_duration": 79382445300,
+    "load_duration": 7106900,
+    "prompt_eval_duration": 38301756000,
+    "eval_duration": 41052780000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 79.384
+  }
+ ]
+}

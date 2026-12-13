@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "617fbe214441a452ea58327cb7c65e0dcf9ca0020e20f6d09267324f9961843f",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "e12d1c47601050013f39527f89ae7669ff12714f5e93453696dfc3b116b601bf",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2809,
+    "eval_count": 14,
+    "total_duration": 20876855600,
+    "load_duration": 13579300,
+    "prompt_eval_duration": 19033625000,
+    "eval_duration": 1354724000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.034
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "786efdc28743079371486b9d1ffaca2bcf4aa4bc06df6898118e761b1f7439bf",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "07466da4dad631a5e8bccb4b6b88fe9942a7d8f412a6a8f91f8e1d82aae6cc6d",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5310,
+    "eval_count": 58,
+    "total_duration": 55671011800,
+    "load_duration": 5115700,
+    "prompt_eval_duration": 48991552000,
+    "eval_duration": 6656279000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "de3db9d8-f0bd-4a5f-8a81-67739c7f5b5c"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 55.672
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7dc497c94a79e83ec276d42c097961902795d85695098b8f1a26f11cbe206494",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "cd820ae29db0ef860a18651082cb118048f2b45abc91b30f3fc9acbacf80fa5d",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6561,
+    "eval_count": 71,
+    "total_duration": 35283337600,
+    "load_duration": 8462600,
+    "prompt_eval_duration": 26475329000,
+    "eval_duration": 8762134000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Haemoglobin",
+      "folder_id": "de3db9d8-f0bd-4a5f-8a81-67739c7f5b5c"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 35.285
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d73df0ca0f74f8c770634613b6b5fc777a3fd6aaebc87a11cb8d316b88245acc",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "e09735b89735b9db1a21e811f516de27931fa221b98054f9e77ca3715a0b064a",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Meera Iyer's Haemoglobin result in d03_lab_report.pdf was 11.2 g/dL (document:e04e2991-7cfb-411d-8be2-a6cf0d1a77b7#p1:13).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7530,
+    "eval_count": 67,
+    "total_duration": 30696604300,
+    "load_duration": 8441600,
+    "prompt_eval_duration": 21966160000,
+    "eval_duration": 8685059000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 30.704
+  }
+ ]
+}

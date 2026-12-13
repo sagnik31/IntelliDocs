@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ae394d5bebb880adbf33e156d1166d08091dcd0b7ec2e5afd4983fbe02dd1927",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "527e2b477e1b9ccea4f5e6520fb678befb067cbc10c0f30733d1c5880e208ccb",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2814,
+    "eval_count": 14,
+    "total_duration": 20349545700,
+    "load_duration": 13074100,
+    "prompt_eval_duration": 18802397000,
+    "eval_duration": 1351302000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.526
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4a9ffa27a0a82d005f48e9ffb80e9a52b976a13382bc9fa1ef3482caa1ff9bfb",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "205bf381b5295f6934ec88f45e9e8ec4289208c012ef7488592cad6af14f5941",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5315,
+    "eval_count": 58,
+    "total_duration": 56006337000,
+    "load_duration": 5080900,
+    "prompt_eval_duration": 49375490000,
+    "eval_duration": 6598799000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "de3db9d8-f0bd-4a5f-8a81-67739c7f5b5c"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 56.009
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "bbcc55cfe1488cb42252e6314aadf08fd52e11d4b3d9d6c9d4d2d940212f6b3a",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "fc0ea2390b832be6b196fc6c3b2466824e415356e068b4334f0ea4a1c5b49c69",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6566,
+    "eval_count": 56,
+    "total_duration": 33831531800,
+    "load_duration": 13948700,
+    "prompt_eval_duration": 26959949000,
+    "eval_duration": 6824973000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "dfd4787c-c3f4-4e36-b2f6-5816650ae429"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 33.834
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ada58f1c16eedd5d279758e61729c5fd81e1fca8de81386b5c76dd581007a344",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "8049221b0688649ad2b93f32acf6290b4a24cb4e550089ee466cadba2096e3b5",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 8049,
+    "eval_count": 70,
+    "total_duration": 42804951100,
+    "load_duration": 9165600,
+    "prompt_eval_duration": 33150025000,
+    "eval_duration": 9574788000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-1",
+      "document_id": "dfd4787c-c3f4-4e36-b2f6-5816650ae429"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 42.807
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "da30286b39a0148544c011a4e8024ed706dacf3cad87bf01fb6cc3b87802ab77",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "4a577265426ab0e976904a42f08e5741488449f0dd0a8c8c65b855a2ed124580",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The frequency of Glycomet GP 1 prescribed to Meera Iyer in d04_prescription.jpg is 1-0-1 (once in the morning and once at night), as printed on page 1, line 18 of the document.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 8503,
+    "eval_count": 55,
+    "total_duration": 18793805900,
+    "load_duration": 4585800,
+    "prompt_eval_duration": 11103105000,
+    "eval_duration": 7623374000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 18.796
+  }
+ ]
+}

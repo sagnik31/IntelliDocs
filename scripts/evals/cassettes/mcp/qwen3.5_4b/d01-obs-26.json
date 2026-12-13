@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9777f5893d216a010861b8c4a7df0945078c68dd7e4d104fa9cea26aa3912ff6",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "1af3f72818b516b1e22cbe12a00e8b23ed8899f698d57aad1ac5d33299d09c36",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2808,
+    "eval_count": 14,
+    "total_duration": 20355534100,
+    "load_duration": 12287700,
+    "prompt_eval_duration": 18794909000,
+    "eval_duration": 1378834000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.516
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9445e7b69613498bd4cba0b7bd3631711de4631a1ec0bf051fccc9c23d4ad55a",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "0bb42ce60db2f6141b38a82ceb2cb43691b4684dc716ae487cd862f730252da9",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5309,
+    "eval_count": 58,
+    "total_duration": 55582807000,
+    "load_duration": 5073500,
+    "prompt_eval_duration": 48963062000,
+    "eval_duration": 6594509000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "de3db9d8-f0bd-4a5f-8a81-67739c7f5b5c"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 55.585
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "d2b86c28bd984a7aba1a09b0e52e9019db2185bbe0eec68e100463ba08798d71",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "aeba47d26a1de5aebff7e28317393f8dcca8b2b9610192220b4aad2de0a48301",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6560,
+    "eval_count": 56,
+    "total_duration": 33684829500,
+    "load_duration": 8996200,
+    "prompt_eval_duration": 26781525000,
+    "eval_duration": 6846177000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "475d296d-f263-41b8-90b6-cf9de871ddcf"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 33.686
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "1ab0e5783a1aea09b8b70ab9871a5336ee09bad9a34b04ce4febc82cf02d8adf",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "fe8a7d3805281947ab5f30c776c6c3355b989c779b75a1da8bb6c6e90569a74a",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 9916,
+    "eval_count": 71,
+    "total_duration": 86682562800,
+    "load_duration": 17562200,
+    "prompt_eval_duration": 75545399000,
+    "eval_duration": 11022132000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "obs-26",
+      "document_id": "475d296d-f263-41b8-90b6-cf9de871ddcf"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 86.688
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4d68a49225ab3c4f76aa6630d94350ba39bfcda2fe32ce88d6e5e6d7433ae71d",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "d328fed0785a5a7727b82eb95bafaeb3d29e64e49c9141ae54357f7f0b8ed829",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Meera Iyer's Pus Cells result in d01_lab_report.pdf was 2-4 /hpf (reference range: 0 - 5 /hpf).\n\nCitation: document:475d296d-f263-41b8-90b6-cf9de871ddcf#p3:21",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 10328,
+    "eval_count": 80,
+    "total_duration": 23890457400,
+    "load_duration": 10349300,
+    "prompt_eval_duration": 11225976000,
+    "eval_duration": 12592558000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 23.895
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "777030895f7d5dc68ae5d2fc9cde2303c2a9cab1431d0a76715fb4f2d78189e8",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "652282d7e4379e0aa450a09bd49807a99b454c7a1472a4359c2562a65263b4b0",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2812,
+    "eval_count": 14,
+    "total_duration": 19826605500,
+    "load_duration": 8028400,
+    "prompt_eval_duration": 18124069000,
+    "eval_duration": 1327744000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.956
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "cf246fbf58d396547121a4464bb008d2e2b80f3d3aa74782f4e647c165b60042",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "5284b3f8e41bed01d9293160a09c5e041881ee8b7d11eec5db2da6a199714901",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5313,
+    "eval_count": 55,
+    "total_duration": 53774973600,
+    "load_duration": 4031200,
+    "prompt_eval_duration": 47625497000,
+    "eval_duration": 6134051000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "6db01146-c6db-460c-92dc-87a6dd633fff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 53.779
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "da0cee7edcf563b21c75676525854014fc2d6a5eb074ebae4499c18621386527",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "6d0eab7069737f73ce141a92e0f75416ed4758fa98d8b5d526b2b8dd34293688",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6095,
+    "eval_count": 69,
+    "total_duration": 24329683400,
+    "load_duration": 6301800,
+    "prompt_eval_duration": 16168604000,
+    "eval_duration": 8131815000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Total Bilirubin",
+      "folder_id": "6db01146-c6db-460c-92dc-87a6dd633fff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 24.332
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "337af096c56c89de29f8b8eea1f3664ba26734039f862e89762d39aeca840f5a",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "2d5d49f1ccfa61d7d7b7a03d1ef018c6e9c7ea4b468330a299862fac71c96798",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Rohan Kulkarni's Total Bilirubin result in d08_lab_report.pdf was 0.8 mg/dL (document:23801170-739a-48cf-bbfb-1f8126ab18f5#p1:13).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6513,
+    "eval_count": 70,
+    "total_duration": 19906120900,
+    "load_duration": 4853300,
+    "prompt_eval_duration": 9406183000,
+    "eval_duration": 10454111000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 19.908
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "19b07f60391427e523d7092d527b805d630e686043ebc9bd8528c4cf0d9a56be",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "df7b981cdf1b8e32d0add104a87509899bced8d8ee29ab921af76effa12df586",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2813,
+    "eval_count": 14,
+    "total_duration": 19725890200,
+    "load_duration": 10879800,
+    "prompt_eval_duration": 18265801000,
+    "eval_duration": 1332427000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.859
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "bc6f591b89557be7050a0a3f3c62a893b9fd32de8199e4cf7dc7bb263baeac71",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "3f603526835a39a097e5c285ed6f5e1b870005f6e7422f94a7cd5415db863206",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5314,
+    "eval_count": 55,
+    "total_duration": 54055740500,
+    "load_duration": 10343800,
+    "prompt_eval_duration": 47762155000,
+    "eval_duration": 6268564000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "6db01146-c6db-460c-92dc-87a6dd633fff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 54.056
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ca461045f3cdd99f0c2372d59a484f089a3dc8c2e1c5845eae1293f4b3d2cd3b",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "72982f52251df95aa7ac8a5d262030654ea23d130f7c6101963ede13520fd229",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6096,
+    "eval_count": 56,
+    "total_duration": 23462942900,
+    "load_duration": 6836900,
+    "prompt_eval_duration": 16842973999,
+    "eval_duration": 6589108000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "90318947-be49-4032-ae8d-96c39feff2f0"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 23.466
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4a4864d798b86d01621b13184bd52bf7765dda40e7123bf1cce4c261c812ad35",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "8d5ae8606d62fbe7500968fcce96e24be5605cd57c60ebdbf82839ce309e9361",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7532,
+    "eval_count": 70,
+    "total_duration": 39561988900,
+    "load_duration": 4611300,
+    "prompt_eval_duration": 30516786000,
+    "eval_duration": 8990309000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-1",
+      "document_id": "90318947-be49-4032-ae8d-96c39feff2f0"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 39.563
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "4205aebc57f28ca325192f0a7929e57bb51a0f86d199e2cacacc83f24c4641f3",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "7a61fb0707958758ab29e45a2048c0857c4997668e37bd1d57effb980f25577d",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The strength of Amlong prescribed to Rohan Kulkarni in d07_prescription.png is 5 mg.\n\n(citation: document:90318947-be49-4032-ae8d-96c39feff2f0#p1:19)",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7978,
+    "eval_count": 71,
+    "total_duration": 19690197200,
+    "load_duration": 4588500,
+    "prompt_eval_duration": 10281492000,
+    "eval_duration": 9378458000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 19.693
+  }
+ ]
+}

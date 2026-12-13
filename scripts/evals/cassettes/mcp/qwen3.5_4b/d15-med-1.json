@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "0dda0915231fad4525ee606fdd330c5031598a1ce794b3d2e787a7af468f9783",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "fb625d706733b450af731c3d51a6d02ce3e25e99849265ef106621a27d64a271",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2811,
+    "eval_count": 14,
+    "total_duration": 19032106900,
+    "load_duration": 9460000,
+    "prompt_eval_duration": 17592883000,
+    "eval_duration": 1270220000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.178
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ade713afebebd0432ae594ec89eb54884fc93f10b4c382e19a3edddc27791249",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "d78658185c9c4cb3ff735b0f90bd957485d3049b042204fb2104011b9b34d123",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5312,
+    "eval_count": 57,
+    "total_duration": 51572120400,
+    "load_duration": 4191300,
+    "prompt_eval_duration": 45401884000,
+    "eval_duration": 6153200000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "ec9420fe-9b73-4adb-9777-33e4a675ed23"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 51.574
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "0ca00bc3215345b4ad8df9819f1d0517621ea6bc8a1eba565b9545bb88459dac",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "0b1563dca51e6be25ca6e3ea639cef9a42e4ce674f5ab51ccdd4ef2e951d578d",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6348,
+    "eval_count": 58,
+    "total_duration": 27256757600,
+    "load_duration": 8741800,
+    "prompt_eval_duration": 20508368000,
+    "eval_duration": 6715293000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "385d987c-c6e4-4fdb-845b-429b8f043125"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 27.254
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b4b4d24273d73e03438f8f118d0f3d5f9e0d90cb35d2aa58b7b87d862003568d",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "1d5672e47b560e41fa34a3f39ffde41d7c9ae26b8fae99a9308dc777b64cef1e",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6705,
+    "eval_count": 72,
+    "total_duration": 16486939100,
+    "load_duration": 5253200,
+    "prompt_eval_duration": 7843071000,
+    "eval_duration": 8618472000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-1",
+      "document_id": "385d987c-c6e4-4fdb-845b-429b8f043125"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 16.489
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "66117a6dda3c87113e7a1dfbe08b31a4604d43d00c971b3da309d587e084a771",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "68bf21bdbbe00228fd8321ab86eafbe98477618fe19df76401f89ad2c6451640",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The strength of Rosuvas prescribed to Arjun Menon in d15_prescription.png is 10 mg.\n\n(citation: document:385d987c-c6e4-4fdb-845b-429b8f043125#p1:14)",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7157,
+    "eval_count": 72,
+    "total_duration": 21268153000,
+    "load_duration": 3710100,
+    "prompt_eval_duration": 10114629000,
+    "eval_duration": 11110687000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 21.271
+  }
+ ]
+}

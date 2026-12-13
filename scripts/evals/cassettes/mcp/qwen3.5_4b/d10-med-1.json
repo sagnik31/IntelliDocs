@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "06f16a4b09ffcf4c1ff22beffbf8636080c6804da4801c4e37501ff85ee7ac20",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "747be84243250b383b57cd58cfd441cc6eb787f634c06c214dc1336d076f0542",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2811,
+    "eval_count": 14,
+    "total_duration": 19554263700,
+    "load_duration": 8231000,
+    "prompt_eval_duration": 18093659000,
+    "eval_duration": 1327917000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.693
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7675dbe3d79662025c3a8102fcf1e16c2d11c32bba1172aa6bc4cf7218d3cf51",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "5d1eb6c097f2e00cc55df1929d508c03235cdd8209715bfe4aab13dbb9d48fb1",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5312,
+    "eval_count": 59,
+    "total_duration": 54707663900,
+    "load_duration": 3961600,
+    "prompt_eval_duration": 48066988000,
+    "eval_duration": 6621831000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "d3b5f937-b4de-4093-952e-c18917e9157d"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 54.711
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "57bfd0cbd220a70d6d80bd5b17ac2892f50563fd7cb3c447647aab0625ec28a1",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "3b5f9da0e66ab23ccad1831501792cbe0904a6f232cff2fe9ee37c518c7992b0",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6345,
+    "eval_count": 55,
+    "total_duration": 28209504300,
+    "load_duration": 4947400,
+    "prompt_eval_duration": 21593872000,
+    "eval_duration": 6576878000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "96b55d27-bdd4-4ca4-9f66-13aa41351aff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 28.212
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "28e4967e9eacfce971eb9b03770fdb6cb394c989aa0a35121eb7f6a0c2a37085",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "16e14d317a120df9eebaaf23c08643f6d62177ce92f200d6a1b1c75a4a6a7c50",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7238,
+    "eval_count": 69,
+    "total_duration": 27593963100,
+    "load_duration": 6939200,
+    "prompt_eval_duration": 18802084000,
+    "eval_duration": 8738310000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "med-1",
+      "document_id": "96b55d27-bdd4-4ca4-9f66-13aa41351aff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 27.594
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c3637e01cc2b8f6bb2478d27b2f2f2859598614b90e467de80266e4900159937",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "60d444b92bd4f2a684b05dd0713c9918c285776b2b33e92aa73b587500c49f18",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The strength of Thyronorm prescribed to Fatima Shaikh in d10_prescription.png is 50 mcg.\n\n(citation: document:96b55d27-bdd4-4ca4-9f66-13aa41351aff#p1:17)",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7713,
+    "eval_count": 70,
+    "total_duration": 20323149500,
+    "load_duration": 5268400,
+    "prompt_eval_duration": 11085593000,
+    "eval_duration": 9197094000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 20.327
+  }
+ ]
+}

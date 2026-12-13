@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "00ccd31b979b9df95893873b2f66d463a425d236a651c4d1fe6111c4170fd9e1",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "00f477a71422de4991b675c71bbe3ab702fe6766a8120472f6c524c14aaeb09c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2810,
+    "eval_count": 14,
+    "total_duration": 20400656700,
+    "load_duration": 7835500,
+    "prompt_eval_duration": 18952583000,
+    "eval_duration": 1344818000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.58
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ecf454a29cc7b05069351cb94a61aae3542bbee97988b4b7a659e06469f93e13",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "0939391b8a1d5fe5a6be63269693bc717b1626bd47501c2b35969d7c74f61337",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5311,
+    "eval_count": 55,
+    "total_duration": 54140631700,
+    "load_duration": 5382300,
+    "prompt_eval_duration": 47978733000,
+    "eval_duration": 6139139000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "6db01146-c6db-460c-92dc-87a6dd633fff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 54.141
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f9fd4786fbcff24900695bba436147e65f0b8f74c682e22d410c1ef482d9f6f1",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "ff7ed643e2f165bfc7fde70230e093f919f371aae15634f21cb5c4e78768691d",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6093,
+    "eval_count": 67,
+    "total_duration": 24845114100,
+    "load_duration": 5643800,
+    "prompt_eval_duration": 16294675000,
+    "eval_duration": 8519398999
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "CRP",
+      "folder_id": "6db01146-c6db-460c-92dc-87a6dd633fff"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 24.846
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "2002be248b756b141bd62c0d4c341601f5f5e8af942d5801faf4a8f82dc5f1a3",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "36fb0786cdeae04f5075e1219551528bda094c77790df4bab778ea5f52cad680",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Rohan Kulkarni's CRP result in d08_lab_report.pdf was < 0.5 mg/L (document:23801170-739a-48cf-bbfb-1f8126ab18f5#p1:31).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6498,
+    "eval_count": 68,
+    "total_duration": 17739003100,
+    "load_duration": 4770100,
+    "prompt_eval_duration": 9624328000,
+    "eval_duration": 8078330000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 17.741
+  }
+ ]
+}

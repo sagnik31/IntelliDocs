@@ -1,0 +1,81 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c26d9d56fd96b919dc3a4a4086e894f921d60716c7c2fb42a3bdc962c0e2095c",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "de354a4ef0554bb318822a1aadcb000f596e0a256afcb590739c9dca40391083",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "I need to find Fatima Shaikh's HbA1c result. Let me start by looking for folders to find her medical documents.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2804,
+    "eval_count": 44,
+    "total_duration": 23367034700,
+    "load_duration": 8806300,
+    "prompt_eval_duration": 18754941000,
+    "eval_duration": 4444610000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 23.526
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8ce626c7a385c5f66e100578e6224cb267ef0763970bce2e0917ba5a3b219906",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "56d3fcae2bac9fd1ff64209f6e1b755b1b77dae0f603cff1887aa8c143a9156a",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "I found Fatima Shaikh's folder with id \"d3b5f937-b4de-4093-952e-c18917e9157d\". Now let me search for HbA1c values in this folder.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5335,
+    "eval_count": 135,
+    "total_duration": 64669429700,
+    "load_duration": 4284100,
+    "prompt_eval_duration": 49106201000,
+    "eval_duration": 15532093000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "HbA1c",
+      "folder_id": "d3b5f937-b4de-4093-952e-c18917e9157d"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 64.671
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ca4b48aa6894f8269fd08d4ed87843a66be27fd7f2495394853930a1765257b4",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "7142a41ba603e2d436093f07ba74867ae939367f030e0dc1a93872cc0b19873d",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5556,
+    "eval_count": 7,
+    "total_duration": 5967701300,
+    "load_duration": 9508800,
+    "prompt_eval_duration": 5227349000,
+    "eval_duration": 699460000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 5.97
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "07cd8d2ba00cab09fa65f9725fb7c56fcd3be315290ad274cc9e05abd5cb2a47",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "14774dee063f0df9e2f8802f2c9a42082333c680ac45ee8c9420fe294ea43fb1",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "I need to find the folder \"Household receipts\" first, then check the invoices for TDS deducted amounts.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2825,
+    "eval_count": 50,
+    "total_duration": 22747218000,
+    "load_duration": 8297400,
+    "prompt_eval_duration": 17729044000,
+    "eval_duration": 4991874000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 22.843
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "31a13f7dad36c26963c0b53a28abef0ab84a434648e5792e803ea7b224cdf563",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "9fb3cb1b3fa099ef70a6df688f2ef9393c1ca11da0c9d7eb1dcbfee114b5e4d0",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "I found the folder \"Household receipts\" with id \"efdfd3ba-ebbe-40f8-8123-80366c10fc44\". Now I need to check the invoices in this folder for TDS deducted amounts.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3183,
+    "eval_count": 125,
+    "total_duration": 19442424200,
+    "load_duration": 10245300,
+    "prompt_eval_duration": 6601005000,
+    "eval_duration": 12815416000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "folder_id": "efdfd3ba-ebbe-40f8-8123-80366c10fc44"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.449
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "325396f703839a1069b50dc3d3a6be9b8dbcf85b5814c9f0899cec9de47a15e0",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "d1a2245d4800e146b6558621f0a76274bc6dca9a55bd39fbc30ada7077947489",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The records hold no answer. The invoices in the \"Household receipts\" folder show total amounts (Rs. 1,572.00 and Rs. 1,176.00), but there is no TDS deducted amount recorded in these invoices.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3871,
+    "eval_count": 58,
+    "total_duration": 19035146000,
+    "load_duration": 5670100,
+    "prompt_eval_duration": 12942967000,
+    "eval_duration": 6065510000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 19.037
+  }
+ ]
+}

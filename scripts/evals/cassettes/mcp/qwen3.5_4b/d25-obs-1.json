@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "495b27107d982a4b4b6f8d0413c8cac74fdefa4642cd62f5d1b7fd4530a55c61",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "238a1d479d95734d801466ce5c771e1ae511c98c4a09768fbd30a69cb5f0d2d2",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2809,
+    "eval_count": 14,
+    "total_duration": 19856669300,
+    "load_duration": 10581100,
+    "prompt_eval_duration": 18332707000,
+    "eval_duration": 1355527000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 20.003
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "a967a440e4c48305864879d9c536ac3d442a266b609952387c9c1338711051ec",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "2e9e60d6bb20471c3279c78ccb867626a6fff29fe6d6036bbc0d89b5ba538d3e",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5310,
+    "eval_count": 57,
+    "total_duration": 55857909600,
+    "load_duration": 4426900,
+    "prompt_eval_duration": 49389245000,
+    "eval_duration": 6443073000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "ec9420fe-9b73-4adb-9777-33e4a675ed23"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 55.86
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "58ad4d32225df1c8454e60d07341a63a1cd09100e8e3bd2745d43b3a1fe8c770",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "8ac3823e507b1f8f6a23ce9df172f18b853a7a27fb9b6a207778e5f93d1ea655",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6346,
+    "eval_count": 70,
+    "total_duration": 30376219800,
+    "load_duration": 12066000,
+    "prompt_eval_duration": 21904703000,
+    "eval_duration": 8427653000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Haemoglobin",
+      "folder_id": "ec9420fe-9b73-4adb-9777-33e4a675ed23"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 30.377
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "db10b3845b1c8722ec7dadba67f314e92f21688a05db423e351b2efccbcbe50e",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "ee409d3f6606716617f66dbc86639005a2031e1e580f1b67526f59a5fa2b50b2",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Arjun Menon's Haemoglobin result in d25_lab_report.pdf was 13.8 g/dL (document:0c255f5a-b2b3-4184-adaf-13e89c1d831f#p1:14).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6771,
+    "eval_count": 68,
+    "total_duration": 18592442000,
+    "load_duration": 7094000,
+    "prompt_eval_duration": 10119467000,
+    "eval_duration": 8430500000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 18.599
+  }
+ ]
+}

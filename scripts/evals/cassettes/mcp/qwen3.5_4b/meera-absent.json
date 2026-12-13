@@ -1,0 +1,81 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f082cffb886b45540e23aec506c3eac53e95af43ec69cd26f63fb85b6c028bb2",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "1e3463fcd3b8e9a7dbc82923dab69c4533f9d6d81eaa71d89d423deca85900d3",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2801,
+    "eval_count": 14,
+    "total_duration": 19793308300,
+    "load_duration": 14039000,
+    "prompt_eval_duration": 18232692000,
+    "eval_duration": 1341998000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.913
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f5a2d1590700943f7a2ddc7bb7ad740fbd7ba6e18329c7e04b86f7e3df4e8b82",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "0c4b50c7b65b28b88a3c7101d7191132e7d2e34918bb8f00c872e7b62bdc1327",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5302,
+    "eval_count": 71,
+    "total_duration": 56698118600,
+    "load_duration": 5451800,
+    "prompt_eval_duration": 48634109000,
+    "eval_duration": 8034480000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Vitamin D",
+      "folder_id": "de3db9d8-f0bd-4a5f-8a81-67739c7f5b5c"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 56.7
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9a6ae211117e36a5e9ec8d707cd932e343a77563bf5eabffbe72965c6965bc99",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "9324e8aa84990cfa590d6929b4839f17846ce28c2a3a4d78741aee2f1806cc6c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5456,
+    "eval_count": 7,
+    "total_duration": 4595625600,
+    "load_duration": 8274900,
+    "prompt_eval_duration": 3855465000,
+    "eval_duration": 687494000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 4.598
+  }
+ ]
+}

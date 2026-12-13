@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "dd250cf324f2dc1b4b1a637d8691e6176f8e1c4d6e6ec87dc89174f4190d52a5",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "701b89eb95b1eef5ce1e8c37e3537078c0d6b130081bd1c18b3ab155dd2ca293",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2808,
+    "eval_count": 14,
+    "total_duration": 19288232300,
+    "load_duration": 13210600,
+    "prompt_eval_duration": 17873772000,
+    "eval_duration": 1322967000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 19.491
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "59f8a29ed5b66c689bde2d08ea291531a028c65f85e56b7c27e68b628b003c09",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "ee2c4546d5895ba5bc0256df9b3ccd417ff4323c13fcb9c47fae5a572471d309",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5309,
+    "eval_count": 61,
+    "total_duration": 53995658700,
+    "load_duration": 4001000,
+    "prompt_eval_duration": 47132401000,
+    "eval_duration": 6844799000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "ad2e78c3-951e-4418-84f9-5a89577856b9"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 53.999
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c4b022b89ef83cb79215acac0b01daa6c5e522cd20aa07e11fb7a8c857d840d4",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "c9744ca192b22b69e88637d5ed8849eb8e1020f36b98e94fb1818ca9dc125b30",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5652,
+    "eval_count": 51,
+    "total_duration": 13174435200,
+    "load_duration": 5078200,
+    "prompt_eval_duration": 7375731000,
+    "eval_duration": 5770596000
+   },
+   "tool_calls": [
+    {
+     "name": "list_items",
+     "arguments": {
+      "document_id": "4b08e08d-b2d3-4547-bfea-daeaaadacb08"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 13.177
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b735bc5f25a5591fe9137f1272596e1b3ad6e5ff2394968d90831d88a7a7908c",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "51cf34270618dcfa866001e0a706c75e1a27b2842e0a23faa905b7196994a4eb",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6075,
+    "eval_count": 65,
+    "total_duration": 17136360400,
+    "load_duration": 4395000,
+    "prompt_eval_duration": 9479805000,
+    "eval_duration": 7633559000
+   },
+   "tool_calls": [
+    {
+     "name": "get_item",
+     "arguments": {
+      "item_id": "obs-3",
+      "document_id": "4b08e08d-b2d3-4547-bfea-daeaaadacb08"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 17.138
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "55147498c8e0203162aedc6c19e0f2b03f3624c1528bc6cd227fbe59283e7719",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "237c9352131a8012b36381509d6495d90cde7daa08d0b1907e65a9d7ee29126f",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Arjun Mehta's Platelets result in d16_lab_report.pdf was 2.65 lakh/cumm (within the reference range of 1.50 - 4.10), as printed on page 1, line 15.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6551,
+    "eval_count": 55,
+    "total_duration": 17886391000,
+    "load_duration": 5934200,
+    "prompt_eval_duration": 10486363000,
+    "eval_duration": 7365209000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 17.889
+  }
+ ]
+}

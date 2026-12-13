@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "6317f702793ac2f79fc71c6febc492aade25437cb88ba57286e887d5685124cb",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "37ad3595fa655ec6b68c98d8f368652065b989e2b1ab6ae4a9058895dc6603ca",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2836,
+    "eval_count": 26,
+    "total_duration": 22455614900,
+    "load_duration": 10420900,
+    "prompt_eval_duration": 19872849000,
+    "eval_duration": 2546236000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "domain": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 22.554
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "3098aafb2d27ab99c630aca01b44e4ed4859f7585581617045b574a6e80a6cee",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "4b0be7acf6ae4fcf4320ea40ba890a67426e9346d93d42c7511911f2f9882060",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2903,
+    "eval_count": 14,
+    "total_duration": 3102487400,
+    "load_duration": 8309100,
+    "prompt_eval_duration": 1732080000,
+    "eval_duration": 1336581000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 3.104
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9224dd090aa56fb4d6671842f9286bdbb3ba1ac18ca2943a749c9edd6c426a2a",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "90930171e7c928f98620428812236befbff90382829a98b55b78407e5e5f805c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5404,
+    "eval_count": 92,
+    "total_duration": 59431028300,
+    "load_duration": 6352300,
+    "prompt_eval_duration": 48723164000,
+    "eval_duration": 10629305000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "folder_id": "43284e77-195c-4962-afdd-84f00f168af0",
+      "vendor": "Kaveri Office Supplies Pvt. Ltd."
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 59.432
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "729ecd8f969dbfc01ceac649a2e594f931546c294c002a71dc51f1865b5272c9",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "ed5126f4cbc5bc3ee5ded51ea5dd0cfc156cd72a9ae6b700dac1752a09a8ab8c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "There are 3 invoices from Kaveri Office Supplies Pvt. Ltd. in the folder \"Sharma Hardware Stores - purchases\".",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6293,
+    "eval_count": 27,
+    "total_duration": 22154178100,
+    "load_duration": 10337000,
+    "prompt_eval_duration": 18930824000,
+    "eval_duration": 3165686000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 22.158
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "52c2c50a4eff04262149b637bb33a0b3afa75cf3643fd32d8c9fe2eaf8e6d718",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "ee0a44ca11331c7de1c900404f539fc53cc5c26acaf8501353d11c78b36d076a",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2830,
+    "eval_count": 26,
+    "total_duration": 21025888700,
+    "load_duration": 10597100,
+    "prompt_eval_duration": 18337868000,
+    "eval_duration": 2549749000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.182
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f89fdd0f8766dab96eab86a4d8940e9ac1877cb7840560eae14ffc0bf00a5f38",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "b90073cdb82623654d0e5f902199331c3aed3a0c77beeb34c5a3991856f6e154",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3164,
+    "eval_count": 60,
+    "total_duration": 12472037100,
+    "load_duration": 4886500,
+    "prompt_eval_duration": 6314244000,
+    "eval_duration": 6136333000
+   },
+   "tool_calls": [
+    {
+     "name": "list_invoices",
+     "arguments": {
+      "folder_id": "43284e77-195c-4962-afdd-84f00f168af0"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 12.474
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "13e68f9a834f080ffbacf225fa7c8faeca4be9033dc790dfce63d30f818f1596",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "9068785cd655c672754e9cc0898aa5c5bc0f54b87e593df342ea23179bddc6ec",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The total of i05_tax_invoice.pdf was Rs. 41,351.00 (document:f479ef12-6e2e-4e3c-94db-b33e9b9793e6#p1:26).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6904,
+    "eval_count": 65,
+    "total_duration": 81572872800,
+    "load_duration": 5680100,
+    "prompt_eval_duration": 73534693000,
+    "eval_duration": 7996859000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 81.575
+  }
+ ]
+}

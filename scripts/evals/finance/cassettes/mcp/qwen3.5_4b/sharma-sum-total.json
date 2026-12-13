@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "9f5d7f539901eda4223fc74335e1c6aa5f9aa158639ffdea309b27822bd68638",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "6d6268760731408d449346043f98f4dd5c40d6c4a016a65ba985c9a21ab05701",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2832,
+    "eval_count": 26,
+    "total_duration": 22138659500,
+    "load_duration": 17320100,
+    "prompt_eval_duration": 19348260000,
+    "eval_duration": 2622254000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 22.278
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "79622959b348097cf222aeb717d96081dce5d7c277e4382cf4ade971ef6106b9",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "cc1a37a700538e7bc704a3c2c286cd7def5d430e494ae8690ef0ada700115f0c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3166,
+    "eval_count": 75,
+    "total_duration": 14778956500,
+    "load_duration": 10039800,
+    "prompt_eval_duration": 6704468000,
+    "eval_duration": 8048604000
+   },
+   "tool_calls": [
+    {
+     "name": "spend_over_time",
+     "arguments": {
+      "group_by": "month",
+      "folder_id": "43284e77-195c-4962-afdd-84f00f168af0"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 14.782
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "c86784abc6e302b3018400e858d4241f783161e1aab3678cae0f1040aea18a8d",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "05ae8a5e83bf196671b2346ea19b265e1b1b889bffcb825de1a64ebb2c62006c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The total amount of this folder's invoices adds up to 183210.29 (cited to document:fbf6d4e0-1ae3-4754-ba81-63e3950862e7#p1:28 document:ff8b5dd9-7785-4df5-a868-397e41ec501b#p1:25 document:607422c0-ee5e-4e3e-9290-a3aab6dfb4c0#p2:16 document:f479ef12-6e2e-4e3c-94db-b33e9b9793e6#p1:26 document:eb79dec7-e864-4359-876f-a82dbe862c96#p1:26 document:26966d09-7eaa-4b86-b41f-93bc58877825#p1:26 document:a0bcddb7-5d81-4da3-ab69-9933e200e343#p1:24 document:fbe399ed-819a-4174-ad1f-ec5ae2b50fcd#p1:24 document:fea311ce-0375-4643-b4d0-625b1746a95e#p1:24 document:2b420ee2-bbb6-4182-9d20-3c574a75251a#p1:25 document:b874cbbd-ed28-4d49-9543-759dbb324664#p1:25 document:c29fab76-621a-47a4-8feb-b48ee5cc2525#p1:25).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5069,
+    "eval_count": 493,
+    "total_duration": 96166398400,
+    "load_duration": 6041200,
+    "prompt_eval_duration": 38035168000,
+    "eval_duration": 58088200000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 96.168
+  }
+ ]
+}

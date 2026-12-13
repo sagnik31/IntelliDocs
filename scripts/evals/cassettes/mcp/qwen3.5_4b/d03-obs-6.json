@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f8d809312a990ac711fe6610f318131e12035ceb235fe401e26a7b6493200827",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "4abf8fbd8a907c4edf5f50bb564cd35292255a7d44034417db9ff6faaa2cae6c",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2811,
+    "eval_count": 14,
+    "total_duration": 24964232200,
+    "load_duration": 12946400,
+    "prompt_eval_duration": 19418503000,
+    "eval_duration": 5286249000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 25.377
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e47113ff44d5c2f68a41bee2185b8c5065638890f84ecd1f442d317af29b4c74",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "7b6d093acf9ebb31cc22068dd2be65980ccd1d32033544409f26dedd75e4e558",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5312,
+    "eval_count": 58,
+    "total_duration": 60002163200,
+    "load_duration": 16319900,
+    "prompt_eval_duration": 52981058000,
+    "eval_duration": 6932838000
+   },
+   "tool_calls": [
+    {
+     "name": "list_documents",
+     "arguments": {
+      "folder_id": "de3db9d8-f0bd-4a5f-8a81-67739c7f5b5c"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 60.006
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5ec58a98a8af005182a957d1b51100d872ea2b7d1cbee223c6984d53a67ebdd6",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "023c1a9c510682836647a75c3499dbbefb2759b77878c1685fcbc13631834d77",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6563,
+    "eval_count": 73,
+    "total_duration": 36540043100,
+    "load_duration": 7366100,
+    "prompt_eval_duration": 27252941000,
+    "eval_duration": 9225157000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Fasting Plasma Glucose",
+      "folder_id": "de3db9d8-f0bd-4a5f-8a81-67739c7f5b5c"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 36.542
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "72f4e42528fa9f4b4bb5b3d61739af0111c2469dafc4e43178a5ef12573235eb",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "5872ea8d72bfcce5d371605fd23a49f4886eb511e87aae4467a4d49420a8f7f8",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "Meera Iyer's Fasting Plasma Glucose result in d03_lab_report.pdf was 132 H mg/dL (document:e04e2991-7cfb-411d-8be2-a6cf0d1a77b7#p2:15).",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 7254,
+    "eval_count": 69,
+    "total_duration": 25254535000,
+    "load_duration": 5114000,
+    "prompt_eval_duration": 16175304000,
+    "eval_duration": 9023677000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 25.257
+  }
+ ]
+}

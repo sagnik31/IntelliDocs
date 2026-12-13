@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "b81ed43072b19c6e1f733216148d80a8f3ff3ff4fd9c7644778aadb190c41d15",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "e3c3dadd4608d63ec9ada51fc45cd4be3473eb10e60fbea2cb4a012b225bc915",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2828,
+    "eval_count": 26,
+    "total_duration": 21497688800,
+    "load_duration": 10586700,
+    "prompt_eval_duration": 18662031000,
+    "eval_duration": 2705741000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": "custom"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 21.648
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "8b38febfc92101cd0dffe1849073dd22b3214c80f87b71603c6c3d212a2b46b9",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "7119ba757d2be9a6c1ac2aaef6c34c7ddbce4fc18573042ae187b8af9916c003",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3162,
+    "eval_count": 72,
+    "total_duration": 13920533400,
+    "load_duration": 5899500,
+    "prompt_eval_duration": 6462638000,
+    "eval_duration": 7432469000
+   },
+   "tool_calls": [
+    {
+     "name": "find_invoice_values",
+     "arguments": {
+      "amount": "total",
+      "folder_id": "43284e77-195c-4962-afdd-84f00f168af0"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 13.925
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "f040c744e3d6b23672b61dd096e903ed708f54a0cbe719927768915e0b807722",
+   "prompt": "b051c07cd8fea78e278be8ca9a191a81790e5baca0adbb257de4d8b3cd0d0988",
+   "input": "d040d0c424f4de866e33fe5c2c216c981fe3e9a855495d85579b25ef3d6a1813",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The records hold no answer. The invoices in the folder \"Sharma Hardware Stores - purchases\" do not contain any TDS deducted amounts. The records only show the total payable, subtotal, and various taxes (CGST, SGST, IGST, cess) for each invoice.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 6069,
+    "eval_count": 58,
+    "total_duration": 65097631000,
+    "load_duration": 6084400,
+    "prompt_eval_duration": 58174484000,
+    "eval_duration": 6886128000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 65.104
+  }
+ ]
+}

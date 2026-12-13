@@ -1,0 +1,81 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ed775b12566f42b980acaec16949151dfc9390b61cb9f8e0e64ac75423fa487e",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "85ff193eb305306c818548b9dc4654d18a28015ef80808e4335eb6af4c521bae",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "I need to find Kabir Sethi's Serum Ferritin result. Let me start by looking for folders to find the relevant medical documents.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2802,
+    "eval_count": 43,
+    "total_duration": 22699988800,
+    "load_duration": 12465900,
+    "prompt_eval_duration": 18325868000,
+    "eval_duration": 4344543000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 22.851
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "ab804c297b7deedf62acf97ff371fb66194bd828a54db579b30459aa827d19ef",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "07ee87bdab65e0a58dfda9490d9a3216c74ff47fc4542ffd2f0cee9a0341f0ca",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "I found the folder for Mr. Kabir Sethi (folder:663982c8-a7cc-49e8-a56f-1a9e45d1ecf2). Now let me search for Serum Ferritin values across all of his medical documents.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5332,
+    "eval_count": 136,
+    "total_duration": 64468618800,
+    "load_duration": 6709400,
+    "prompt_eval_duration": 48744870000,
+    "eval_duration": 15694685000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "Serum Ferritin",
+      "folder_id": "663982c8-a7cc-49e8-a56f-1a9e45d1ecf2"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 64.47
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "84eeb2a5199e7415ab25778a73f636c4e20f8df11e74f1ea62688507d360a1cc",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "8dde11db04206cf1217d78c3c2dd49259a182c5f5770cefdee7d15768ee5bf92",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5552,
+    "eval_count": 7,
+    "total_duration": 5688147700,
+    "load_duration": 9445700,
+    "prompt_eval_duration": 4948964000,
+    "eval_duration": 696809000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 5.691
+  }
+ ]
+}

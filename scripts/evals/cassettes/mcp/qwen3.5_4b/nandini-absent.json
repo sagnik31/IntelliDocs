@@ -1,0 +1,138 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "7a7b4bf0ff4592319993f4beac85b58479df649f454069a64912284ce1e55994",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "95923352f6aeb5a939039905f3f70ba67ec4c75a785420b387078ee6a65f4dd3",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2804,
+    "eval_count": 40,
+    "total_duration": 22621751900,
+    "load_duration": 10117900,
+    "prompt_eval_duration": 18532493000,
+    "eval_duration": 4058728000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "HbA1c",
+      "folder_id": ""
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 22.774
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "5e7c7d2c50e94b68a0b927d031801ac2a042187cd1ec7718d888f9db5faba8c1",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "b9ffebee99ee0751f3fdd916d0a04104f09837b8dc71fe8ec980f4b1c664f2cf",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 2949,
+    "eval_count": 24,
+    "total_duration": 5604746800,
+    "load_duration": 11514400,
+    "prompt_eval_duration": 3186656000,
+    "eval_duration": 2385517000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {
+      "kind": ""
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 5.608
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "372b2340a57f89d9e3b8fc4e806074c1c9607277a34a2d66a46bd3a691dc670b",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "b81e155778e5df4d4077766c3b9d96321e5fa50429935c4888ef4e706a39c92f",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 3014,
+    "eval_count": 14,
+    "total_duration": 3166329100,
+    "load_duration": 16011900,
+    "prompt_eval_duration": 1770474000,
+    "eval_duration": 1356423000
+   },
+   "tool_calls": [
+    {
+     "name": "find_folders",
+     "arguments": {}
+    }
+   ],
+   "seed": 0,
+   "seconds": 3.169
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "e801e76a5401a7526e97ebe002ee01853baf7e31cc61ea6125130746c86b4bb7",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "7c14ffd33de3d116b78b67be752a9de4a45b978deb0f3ed9f5a82fbb575eadee",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5515,
+    "eval_count": 70,
+    "total_duration": 57250130400,
+    "load_duration": 4631400,
+    "prompt_eval_duration": 49183870000,
+    "eval_duration": 8030141000
+   },
+   "tool_calls": [
+    {
+     "name": "find_values",
+     "arguments": {
+      "test": "HbA1c",
+      "folder_id": "ade357f2-c45b-42dc-aea8-08c33cc29523"
+     }
+    }
+   ],
+   "seed": 0,
+   "seconds": 57.257
+  },
+  {
+   "model": "qwen3.5:4b",
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "request": "11c7f4ea9801d908c1c52297abcab136d96122be4f3167f5582b940d6ee10a4b",
+   "prompt": "ca75fa91ada4489b025cffa78375c1a925d62343242bbd5f25dfbb343a2e172e",
+   "input": "69bc24e153108c895dad9ac4c0f2269d4a2734f3b5f966e3936d6e7f5c1b650e",
+   "options": "c5ff6a1bfe979dd697b83065e50f703302b406959f6b8e602aecd0134567935f",
+   "reply": "The records hold no answer.",
+   "done_reason": "stop",
+   "done": {
+    "prompt_eval_count": 5667,
+    "eval_count": 7,
+    "total_duration": 4618851600,
+    "load_duration": 5984500,
+    "prompt_eval_duration": 3849116000,
+    "eval_duration": 726252000
+   },
+   "tool_calls": [],
+   "seed": 0,
+   "seconds": 4.62
+  }
+ ]
+}
