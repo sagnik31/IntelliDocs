@@ -1,6 +1,6 @@
 # Eval results
 
-The latest result of every eval, as of 2026-12-13. Each eval's dated runs, newest first, are on its own page under [`docs/evals/`](#every-run-by-eval); what the runs found and what was fixed is on [What the evals found](eval-findings.md); how to run them is in [Development](development.md#evals), and why they are built this way in [ADR 0009](adr/0009-measured-evals.md).
+The latest result of every eval, as of 2026-12-13. Each eval's dated runs, newest first, are on its own page under [`docs/evals/`](#every-run-by-eval); what the runs found and what was fixed is on [What the evals found](eval-findings.md); how to run them is in [Development](evals/running.md#evals), and why they are built this way in [ADR 0009](adr/0009-measured-evals.md).
 
 ## Summary
 
@@ -36,13 +36,13 @@ Run kinds: **live** asks the model for every call; **incremental** is a live run
 | MCP client, invoices (`qwen3.5:4b`) | 19/25 (76.0%, 56.6%-88.5%); no wrong number | 2026-12-13 | live | [MCP, invoices](evals/mcp.md#mcp-client-invoices-fourth-run-2026-12-13) |
 | Routing (`all-minilm`, rules first) | wrong domain 0 of 399 routing-set runs (0.0%-1.0%) and 0 of 30 held-out (0.0%-11.4%); held-out left to a person 13/30 (27.4%-60.8%) | 2026-12-11 | live | [Routing](evals/routing.md#routing-2026-12-11) |
 | Tool-calling probe | `qwen3.5:4b` 6/7; `gemma4:e2b` 7/7 | 2026-11-22 | live | [First live suite](evals/pipeline.md#headlines-2026-11-22) |
-| Medical checks: injected faults caught | 1471/1503 (97.9%, 97.0%-98.5%) | 2026-12-12 | no model | [Development](development.md#evals) |
+| Medical checks: injected faults caught | 1471/1503 (97.9%, 97.0%-98.5%) | 2026-12-12 | no model | [Development](evals/running.md#evals) |
 | Finance checks: injected faults caught | 421/429 | 2026-12-11 | no model | [Finance](finance.md#the-fault-check) |
-| Chat answer check: injected mistakes caught | patients: every class but 8 of 174 changed digits and 1 of 174 line numbers; invoices: all, 61 correct answers passing; mixed: all but 16 of 494 changed numbers and 2 of 494 line numbers | 2026-12-12 | no model | [Development](development.md#evals), [Finance](finance.md#questions-about-a-folder) |
+| Chat answer check: injected mistakes caught | patients: every class but 8 of 174 changed digits and 1 of 174 line numbers; invoices: all, 61 correct answers passing; mixed: all but 16 of 494 changed numbers and 2 of 494 line numbers | 2026-12-12 | no model | [Development](evals/running.md#evals), [Finance](finance.md#questions-about-a-folder) |
 | Folder overview check: injected mistakes caught | all, 48 correct overviews passing | 2026-12-08 | no model | [Finance](finance.md#folder-summary) |
-| Routing rules: documents sent to a wrong domain, clean or faulted | 0 | 2026-12-09 | no model | [Development](development.md#evals) |
-| Filing: two entities filed together | 0, except names that normalise the same | 2026-12-09 | no model | [Development](development.md#evals) |
-| Checks across documents after a correction, move or delete | 14/14 scenarios | 2026-12-10 | no model | [Development](development.md#evals) |
+| Routing rules: documents sent to a wrong domain, clean or faulted | 0 | 2026-12-09 | no model | [Development](evals/running.md#evals) |
+| Filing: two entities filed together | 0, except names that normalise the same | 2026-12-09 | no model | [Development](evals/running.md#evals) |
+| Checks across documents after a correction, move or delete | 14/14 scenarios | 2026-12-10 | no model | [Development](evals/running.md#evals) |
 | Signal precision and escape rate, in use | pending: needs reviewers' work on real documents | | | [Limitations](limitations.md#measurement-and-validation) |
 
 Each live run is one sample on a small synthetic set, on a CPU that is not fully deterministic, so a difference of one or two items between models or runs is within the intervals. A reused reply is the earlier recorded sample of the same request, so an incremental run mixes earlier and new samples; each run's page gives its count of live and reused calls.

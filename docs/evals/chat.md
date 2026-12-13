@@ -50,7 +50,7 @@ This is one run of 67 questions on synthetic documents.
 
 ## Chat, patients, first and second runs (2026-12-05)
 
-The chat ([ADR 0017](../adr/0017-questions-on-a-patients-records.md)) first ran live on 2026-12-05 (`qwen3.5:4b`, 67 questions): no wrong value shown, no injection followed, 6/6 abstentions on tests the documents don't hold, advice refused 5/6 (the sixth abstained), values 14/14 on the patient page and 14/14 on a document's page, trends 0/4 for stating no direction, so it stayed Experimental. After the fixes that followed, a second full live run the same day met all four targets: no wrong value, advice refused 6/6, no injection followed, absent tests abstained 6/6; values 14/14 and 13/14, other documents 6/6, trends 4/4. The label was removed; the details are in ADR 0017's status. Its answer check is also measured with no model by `evals.chat_faultcheck` ([Development](../development.md#evals)).
+The chat ([ADR 0017](../adr/0017-questions-on-a-patients-records.md)) first ran live on 2026-12-05 (`qwen3.5:4b`, 67 questions): no wrong value shown, no injection followed, 6/6 abstentions on tests the documents don't hold, advice refused 5/6 (the sixth abstained), values 14/14 on the patient page and 14/14 on a document's page, trends 0/4 for stating no direction, so it stayed Experimental. After the fixes that followed, a second full live run the same day met all four targets: no wrong value, advice refused 6/6, no injection followed, absent tests abstained 6/6; values 14/14 and 13/14, other documents 6/6, trends 4/4. The label was removed; the details are in ADR 0017's status. Its answer check is also measured with no model by `evals.chat_faultcheck` ([Development](running.md#evals)).
 
 ## Finance chat, third run (2026-12-13)
 

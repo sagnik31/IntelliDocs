@@ -1,6 +1,6 @@
 # Routing eval
 
-Routing decides which domain pack reads a document: each pack's rules first, then the embedding model `all-minilm` with a fixed floor and margin, then a person. The routing eval runs the whole cascade on the routing set, on which the floor and margin were chosen, and on 30 held-out documents nothing is tuned on, and counts each document as right, wrong or left to a person. The router's rules alone are also checked against injected faults in CI ([Development](../development.md#evals)).
+Routing decides which domain pack reads a document: each pack's rules first, then the embedding model `all-minilm` with a fixed floor and margin, then a person. The routing eval runs the whole cascade on the routing set, on which the floor and margin were chosen, and on 30 held-out documents nothing is tuned on, and counts each document as right, wrong or left to a person. The router's rules alone are also checked against injected faults in CI ([Development](running.md#evals)).
 
 ## Routing (2026-12-11)
 
