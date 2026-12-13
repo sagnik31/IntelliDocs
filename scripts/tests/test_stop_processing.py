@@ -8,6 +8,9 @@ stopped document is processed again as a new run; a re-check is never
 stopped. See docs/adr/0006-durable-traceable-runs.md.
 """
 
+import time
+from types import SimpleNamespace
+
 import pytest
 
 import document_jobs as jobs
@@ -91,6 +94,57 @@ def test_a_running_job_is_stopped_at_its_next_write_and_writes_nothing_more(
     assert "parse" not in [s[0] for s in steps]
     assert ("classify", "failed", jobs.STOPPED_MID_STEP) in steps
     assert thread_rows(db, row["run_id"]) == 0
+
+
+def test_a_stop_cuts_off_the_model_call_in_flight(db, model_client):
+    # The stop is asked by another process (only the database knows of it):
+    # the job's watcher sees it and the streamed reply stops at its next
+    # chunk, long before the model would have finished.
+    doc = add_document(db)
+    jobs.enqueue(db, doc)
+    job = jobs.claim_next(db, "A")
+    seen = SimpleNamespace(sent=0, closed=False)
+
+    def endless_reply(**kw):
+        def stream():
+            try:
+                for _ in range(3000):  # 30 s at most
+                    seen.sent += 1
+                    if seen.sent == 3:
+                        with db.cursor() as cur:
+                            cur.execute(
+                                "UPDATE jobs SET stop_requested_at = now()"
+                                " WHERE id = %s",
+                                (job.id,),
+                            )
+                    time.sleep(0.01)
+                    yield SimpleNamespace(
+                        message=SimpleNamespace(content="word ", tool_calls=None),
+                        done=False,
+                    )
+            finally:
+                seen.closed = True
+
+        return stream()
+
+    model_client.chat = endless_reply
+    started = time.monotonic()
+    jobs.process(job, "A", stop_poll_s=0.05)
+
+    assert time.monotonic() - started < 10
+    assert seen.closed and seen.sent < 3000
+    row = job_row(db, doc)
+    assert (row["status"], row["claimed_by"], row["error"]) == ("stopped", None, None)
+    assert insight_row(db, doc) == ("stopped", None, None)
+    assert run_state(db, row["run_id"]) == ("stopped", True)
+    assert thread_rows(db, row["run_id"]) == 0
+    # The cut-off call is no model failure: it records no call.
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT count(*) FROM pipeline_model_calls WHERE run_id = %s",
+            (row["run_id"],),
+        )
+        assert cur.fetchone() == (0,)
 
 
 def test_a_stop_after_the_result_committed_changes_nothing(db, model_client):

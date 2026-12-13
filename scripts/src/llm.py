@@ -426,6 +426,42 @@ def _wait_for_questions() -> None:
     )
 
 
+# -------------------------------------------------------------------
+# Stopping a run: the call in flight is cut off
+# -------------------------------------------------------------------
+class CallStopped(BaseException):
+    """
+    A person stopped the run this call belongs to, and the call was cut off.
+    A BaseException, like an interrupt, so that no `except Exception` on the
+    way up takes it for a model failure: it trips no breaker, goes to no
+    fallback and records no model call. See docs/adr/0006-durable-traceable-runs.md.
+    """
+
+
+_STOP = contextvars.ContextVar("llm_stop", default=None)
+
+
+@contextmanager
+def stop_on(event) -> Iterator[None]:
+    """Cut off this context's model calls once `event` (a threading.Event) is
+    set: none starts after it, and a streamed reply stops at its next chunk."""
+    token = _STOP.set(event)
+    try:
+        yield
+    finally:
+        _STOP.reset(token)
+
+
+def _stopped() -> bool:
+    event = _STOP.get()
+    return event is not None and event.is_set()
+
+
+def _check_stop() -> None:
+    if _stopped():
+        raise CallStopped("the run was stopped")
+
+
 def chat(
     messages: list[dict],
     *,
@@ -460,6 +496,7 @@ def chat(
     tried = False
     only_outages = True  # every model tried failed with an outage
     for role in roles:
+        _check_stop()  # a stop between the primary and the fallback
         model = _MODELS[role]
         refused = cloud_refusal(messages) if is_cloud(model) else None
         if refused:
@@ -592,6 +629,7 @@ def chat_with_tools(
     """
     if model_role not in _MODELS:
         raise ValueError(f"unknown model role {model_role!r}")
+    _check_stop()
     _wait_for_questions()
     model = _MODELS[model_role]
     options = {**GENERATION_OPTIONS, "num_ctx": NUM_CTX, "num_predict": max_tokens}
@@ -693,6 +731,7 @@ def embed(texts: list[str], *, prompt_hash: str | None = None) -> list[list[floa
     texts = list(texts)
     if not texts:
         return []
+    _check_stop()
     if not model_health.allow(model, ROUTER_ROLE):
         raise ModelUnavailableError(
             f"{model}: not called, disabled after repeated failures"
@@ -704,6 +743,7 @@ def embed(texts: list[str], *, prompt_hash: str | None = None) -> list[list[floa
     started_at, started = datetime.now(timezone.utc), time.monotonic()
     chars = sum(len(t) for t in texts)
     try:
+        _check_stop()  # a stop while it waited for a question
         reply = _client.embed(model=model, input=texts, truncate=True)
         vectors = [[float(x) for x in v] for v in (reply.embeddings or [])]
         if len(vectors) != len(texts) or not all(vectors):
@@ -776,7 +816,12 @@ def _stream(attempt, model, messages, options, format, tools=None):
     stream is read to the end even after a stop marker appears. Nothing is
     printed: the reply holds case data, which never goes to the console.
     With `tools`, Ollama may send tool calls in any chunk; all are kept.
+
+    A stop (stop_on) is read before the request and after every chunk: once
+    it is set, the stream is closed, which drops the connection, and
+    CallStopped is raised.
     """
+    _check_stop()  # a stop while it waited for a question
     extra = {"format": format} if format is not None else {}
     if tools is not None:
         extra["tools"] = tools
@@ -791,6 +836,9 @@ def _stream(attempt, model, messages, options, format, tools=None):
         )
     )
     for chunk in chunks:
+        if _stopped():
+            chunks.close()
+            raise CallStopped("the run was stopped")
         token = chunk.message.content or ""
         calls = getattr(chunk.message, "tool_calls", None) or []
         if (token or calls) and attempt.first_token_ms is None:
@@ -811,19 +859,24 @@ def _chunks(stream):
     """
     The stream's chunks. One the client can't decode is a server failure,
     so the request can fall back; its text (which may quote the document)
-    stays out of the error.
+    stays out of the error. Closing this closes the client's stream too.
     """
     stream = iter(stream)
-    while True:
-        try:
-            chunk = next(stream)
-        except StopIteration:
-            return
-        except (json.JSONDecodeError, UnicodeDecodeError, ValidationError) as e:
-            raise MalformedReplyError(
-                f"a chunk of the reply can't be read ({type(e).__name__})"
-            ) from None
-        yield chunk
+    try:
+        while True:
+            try:
+                chunk = next(stream)
+            except StopIteration:
+                return
+            except (json.JSONDecodeError, UnicodeDecodeError, ValidationError) as e:
+                raise MalformedReplyError(
+                    f"a chunk of the reply can't be read ({type(e).__name__})"
+                ) from None
+            yield chunk
+    finally:
+        close = getattr(stream, "close", None)
+        if close is not None:
+            close()
 
 
 def _breaker_switched(event: str, model: str, role: str) -> None:

@@ -916,7 +916,7 @@ def process(
             with (
                 checkpoints.open_checkpointer() as saver,
                 Heartbeat(job, worker, every=heartbeat_s) as beat,
-                StopWatcher(job, every=stop_poll_s),
+                StopWatcher(job, every=stop_poll_s) as watcher,
             ):
                 compiled = (build or document_graph.build)(checkpointer=saver)
                 run_id = None
@@ -930,7 +930,9 @@ def process(
                     saver.claim = claim
                     with run:
                         run_id = run.id
-                        final = _invoke(compiled, run, state)
+                        # A stop cuts off the model call in flight.
+                        with llm.stop_on(watcher.event):
+                            final = _invoke(compiled, run, state)
                         run.finish(final["end_state"])  # checks the claim
                 finally:
                     # The checkpoints of a run this worker lost are the new
@@ -958,7 +960,7 @@ def process(
                 end_deleted(conn, job, worker)
             except LostClaim:
                 pass
-        except JobStopped:
+        except (JobStopped, llm.CallStopped):
             _end_stopped_quietly(conn, job, worker)
         except LostClaim:
             logger.warning(
