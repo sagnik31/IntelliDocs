@@ -54,6 +54,12 @@ export function documentActions(doc, status, user, state = {}) {
     out.push({ id: "reprocess", label: "Reprocess…", disabled: state.busy || !recordKnown });
   }
   if (can(user, PERM.documentReprocess) && status === "failed") out.push({ id: "retry", label: "Try again" });
+  // A document waiting or being read can be stopped, and a stopped one
+  // processed when the person chooses (docs/adr/0006-durable-traceable-runs.md).
+  if (can(user, PERM.documentReprocess) && status === "generating") {
+    out.push({ id: "stop", label: "Stop processing…", disabled: state.stopping });
+  }
+  if (can(user, PERM.documentReprocess) && status === "stopped") out.push({ id: "process", label: "Process" });
   if (can(user, PERM.folderWrite) && canMove(entry)) out.push({ id: "move", label: "Move to another folder…" });
   if (can(user, PERM.folderWrite) && doc.domain) out.push({ id: "labels", label: "Add to custom folders…" });
   if (PROCESSED.has(status) && state.record) out.push({ id: "print", label: "Print" });
@@ -63,6 +69,10 @@ export function documentActions(doc, status, user, state = {}) {
   if (can(user, PERM.documentDelete)) out.push({ id: "delete", label: "Delete…", danger: true, disabled: state.busy });
   return out;
 }
+
+// The question a person confirms before stopping a document's processing.
+export const STOP_QUESTION =
+  "Stop processing this document? It keeps its upload, and you can process it later from this page.";
 
 // The status pill's status for the page's: a run under way is
 // "processing", a signed-off document "verified".

@@ -197,6 +197,7 @@ export const STATUS_LABELS = {
   verified: "Verified by a person",
   needs_review: "Needs review",
   failed: "Failed",
+  stopped: "Processing stopped",
 };
 
 export function statusLabel(status) {

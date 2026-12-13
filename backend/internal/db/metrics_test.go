@@ -70,6 +70,7 @@ func TestMetricsCountTheOrganisationsWorkInTheWindow(t *testing.T) {
 	a := mustDocument(t, s, folder, me, "a.pdf").ID
 	b := mustDocument(t, s, folder, me, "b.pdf").ID
 	c := mustDocument(t, s, folder, me, "c.pdf").ID
+	stopped := mustDocument(t, s, folder, me, "d.pdf").ID
 	if _, err := s.pool.Exec(ctx, `DELETE FROM jobs`); err != nil {
 		t.Fatal(err)
 	}
@@ -93,6 +94,8 @@ func TestMetricsCountTheOrganisationsWorkInTheWindow(t *testing.T) {
 	}
 	m.run(b, in, "checks_passed")
 	m.run(c, in, "failed")
+	// A run a person stopped is counted apart, never in the review rate's base.
+	m.run(stopped, in, "stopped")
 
 	m.call(last, read, 1, "primary", "ok", in, 100)
 	m.call(last, read, 2, "primary", "capped", in, 200)
@@ -105,6 +108,7 @@ func TestMetricsCountTheOrganisationsWorkInTheWindow(t *testing.T) {
 	m.job(b, "process", "done", "", 2, in)
 	m.job(c, "process", "parked", "", 1, in)
 	m.job(c, "process", "done", "", 3, before)
+	m.job(stopped, "process", "stopped", "", 1, in)
 	changed := m.job(a, "recheck", "done", "corrected", 1, in)
 	m.job(b, "recheck", "done", "corrected", 1, in)
 	for _, to := range []string{"checks_passed", "needs_review"} {
@@ -138,7 +142,7 @@ VALUES ($1, 'document_rechecked', 'success', jsonb_build_object('job_id', $2::te
 		t.Fatal(err)
 	}
 	if q := got.Queue; len(q) != 2 || q[0].Kind != "process" || q[0].Queued != 1 || q[0].Running != 0 || q[0].Done != 1 ||
-		q[0].Parked != 1 || q[0].Takeovers != 1 || q[0].OldestQueuedSecs == nil ||
+		q[0].Parked != 1 || q[0].Stopped != 1 || q[0].Takeovers != 1 || q[0].OldestQueuedSecs == nil ||
 		*q[0].OldestQueuedSecs < 600 || *q[0].OldestQueuedSecs > 660 ||
 		q[1].Kind != "recheck" || q[1].Done != 2 || q[1].OldestQueuedSecs != nil {
 		t.Errorf("queue = %+v", q)
@@ -159,7 +163,7 @@ VALUES ($1, 'document_rechecked', 'success', jsonb_build_object('job_id', $2::te
 		got.Models[1].Role != "fallback" || got.Models[1].Calls != 1 {
 		t.Errorf("models = %+v", got.Models)
 	}
-	if want := []ReviewMetrics{{"medical", 3, 1, 1}}; !reflect.DeepEqual(got.Review, want) {
+	if want := []ReviewMetrics{{"medical", 3, 1, 1, 1}}; !reflect.DeepEqual(got.Review, want) {
 		t.Errorf("review = %+v", got.Review)
 	}
 	if want := []SignalMetrics{{"LC-01", 1}}; !reflect.DeepEqual(got.Signals, want) {

@@ -14,7 +14,7 @@ const actAllDocumentsListed = "documents_listed"
 // documentStatuses are the statuses the list filters by.
 var documentStatuses = map[string]bool{
 	"not_started": true, "processing": true, "checks_passed": true,
-	"verified": true, "needs_review": true, "failed": true,
+	"verified": true, "needs_review": true, "failed": true, "stopped": true,
 }
 
 // ----- GET /documents[?folder=][&domain=][&status=][&needs=][&q=][&attention=1|audit=1][&before=&before_id=] -----

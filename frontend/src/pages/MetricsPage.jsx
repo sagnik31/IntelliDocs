@@ -115,6 +115,7 @@ const REVIEW_COLUMNS = [
   { key: "documents", header: "Documents", className: NUM, render: (r) => formatCount(r.documents) },
   { key: "needs_review", header: "To review", className: NUM, render: (r) => `${formatCount(r.needs_review)} (${formatShare(r.needs_review, r.documents)})` },
   { key: "failed", header: "Failed", className: NUM, render: (r) => formatCount(r.failed) },
+  { key: "stopped", header: "Stopped", className: NUM, render: (r) => formatCount(r.stopped) },
 ];
 
 const QUEUE_COLUMNS = [

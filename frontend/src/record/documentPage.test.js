@@ -29,8 +29,8 @@ test("questions are about the document's patient's or vendor's folder", () => {
 test("actions by status and permission", () => {
   const state = { record: {}, auditing: false };
   assert.deepEqual(ids(documentActions(LAB, "needs_review", REVIEWER, state)), ["reprocess", "move", "labels", "print", "delete"]);
-  // Being read: nothing to reprocess, move or print yet.
-  assert.deepEqual(ids(documentActions(LAB, "generating", REVIEWER, {})), ["labels", "delete"]);
+  // Being read: nothing to reprocess, move or print yet; it can be stopped.
+  assert.deepEqual(ids(documentActions(LAB, "generating", REVIEWER, {})), ["stop", "labels", "delete"]);
   assert.deepEqual(ids(documentActions(LAB, "failed", REVIEWER, {})), ["retry", "move", "labels", "delete"]);
   // While reviewing a new run would discard the reviews.
   assert.ok(!ids(documentActions(LAB, "needs_review", REVIEWER, { ...state, reviewing: true })).includes("reprocess"));
@@ -39,6 +39,19 @@ test("actions by status and permission", () => {
   const audit = documentActions(LAB, "checks_passed", REVIEWER, { ...state, auditing: true, auditLeft: 2 }).find((a) => a.id === "audit");
   assert.equal(audit.disabled, true);
   assert.deepEqual(documentActions(LAB, "ready", ADMIN, state).map((a) => a.id), ["print"]);
+});
+
+test("a document being read can be stopped, and a stopped one processed", async () => {
+  const { STOP_QUESTION } = await import("./documentPage.js");
+  assert.equal(documentActions(LAB, "generating", REVIEWER, { stopping: true }).find((a) => a.id === "stop").disabled, true);
+  assert.ok(ids(documentActions(LAB, "stopped", REVIEWER, {})).includes("process"));
+  assert.ok(!ids(documentActions(LAB, "stopped", REVIEWER, {})).includes("stop"));
+  // Only someone who may process a document may stop it.
+  assert.deepEqual(ids(documentActions(LAB, "generating", ADMIN, {})), []);
+  assert.deepEqual(ids(documentActions(LAB, "stopped", ADMIN, {})), []);
+  assert.match(STOP_QUESTION, /keeps its upload/);
+  // Its tabs are those of a document not read: no values or page.
+  assert.deepEqual(ids(documentTabs(LAB, "stopped", REVIEWER)), ["decisions", "trace", "chat"]);
 });
 
 test("the pill's status and where a deleted document's page goes", async () => {

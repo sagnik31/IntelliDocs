@@ -24,7 +24,7 @@ export function formatTime(iso) {
 export function runLine(run) {
   const parts = [
     formatTime(run.started_at),
-    run.end_state ? run.end_state.replaceAll("_", " ") : "still running",
+    run.end_state === "stopped" ? "stopped by a person" : run.end_state ? run.end_state.replaceAll("_", " ") : "still running",
     `${run.steps} steps`,
   ];
   if (run.failed_steps) parts.push(`${run.failed_steps} failed`);

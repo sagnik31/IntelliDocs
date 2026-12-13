@@ -102,6 +102,7 @@ test("routing and filing are shares with a note", () => {
 
 test("the queue, the worker and lost spans in words", () => {
   assert.equal(queueLine({ done: 12, failed: 1, parked: 0, takeovers: 2 }), "12 done, 1 failed, 2 picked up again");
+  assert.equal(queueLine({ done: 1, stopped: 2 }), "1 done, 2 stopped by a person");
   assert.equal(workerLine(null), "The AI service did not answer");
   assert.equal(workerLine({ worker: { state: "running", job: "process" } }), "Worker reading a document");
   assert.equal(exporterLine(base), "");

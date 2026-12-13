@@ -306,7 +306,7 @@ CREATE TABLE insights (
     document_id   uuid NOT NULL UNIQUE REFERENCES documents (id) ON DELETE CASCADE,
     status        text NOT NULL DEFAULT 'processing'
                   CHECK (status IN ('processing', 'checks_passed', 'verified',
-                                    'needs_review', 'failed')),
+                                    'needs_review', 'failed', 'stopped')),
     html_insights text,
     error_message text,
     created_at    timestamptz NOT NULL DEFAULT now(),
@@ -381,8 +381,10 @@ CREATE TABLE pipeline_runs (
     graph_version text NOT NULL,
     started_at    timestamptz NOT NULL DEFAULT now(),
     ended_at      timestamptz,
-    -- Null while the run is going; then one of the pipeline's end states.
-    end_state     text CHECK (end_state IN ('checks_passed', 'needs_review', 'failed')),
+    -- Null while the run is going; then one of the pipeline's end states,
+    -- or stopped: a person stopped the document's processing
+    -- (docs/adr/0006-durable-traceable-runs.md).
+    end_state     text CHECK (end_state IN ('checks_passed', 'needs_review', 'failed', 'stopped')),
     models_used   text[] NOT NULL DEFAULT '{}',
     error         text,
     -- What the run was made with: the git commit (null when unknown);
@@ -1013,7 +1015,7 @@ CREATE TABLE jobs (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     document_id uuid NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
     status      text NOT NULL DEFAULT 'queued'
-                CHECK (status IN ('queued', 'running', 'done', 'failed', 'parked')),
+                CHECK (status IN ('queued', 'running', 'done', 'failed', 'parked', 'stopped')),
     attempts    integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
     claimed_by  text,
     lease_until timestamptz,
@@ -1036,7 +1038,11 @@ CREATE TABLE jobs (
                 CHECK (reason IN ('corrected', 'filed', 'deleted', 'details')),
     CONSTRAINT jobs_reason_kind_check CHECK ((kind = 'recheck') = (reason IS NOT NULL)),
     -- When a worker first took the job: the end of its wait in the queue.
-    claimed_at  timestamptz
+    claimed_at  timestamptz,
+    -- When a person asked to stop the running job; its worker then ends it
+    -- as stopped and writes nothing more of the document's. A queued job
+    -- is stopped at once instead. See docs/adr/0006-durable-traceable-runs.md.
+    stop_requested_at timestamptz
 );
 -- At most one open processing job per document, and one waiting re-check
 -- (a re-check queued while another runs still runs after it).

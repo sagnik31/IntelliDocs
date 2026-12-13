@@ -14,6 +14,7 @@ test("a run's line gives its end, steps, failures and length", () => {
   const line = runLine(run);
   assert.ok(line.endsWith(" · needs review · 5 steps · 1 failed · 3 min 05 s"), line);
   assert.ok(runLine({ ...run, end_state: null, ended_at: null, failed_steps: 0 }).endsWith("still running · 5 steps"));
+  assert.ok(runLine({ ...run, end_state: "stopped" }).includes(" · stopped by a person · "));
 });
 
 test("the code a run came from says when it had uncommitted changes", () => {

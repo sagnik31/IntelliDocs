@@ -748,6 +748,18 @@ func (s *Server) handleDocumentByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// /documents/{id}/stop: stop its processing without deleting it
+	if len(parts) == 2 && parts[1] == "stop" {
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if s.permit(w, r, authz.DocumentReprocess) {
+			s.handleStopDocument(w, r, docID)
+		}
+		return
+	}
+
 	// /documents/{id}/reprocess: process again, from the start, as a new run
 	if len(parts) == 2 && parts[1] == "reprocess" {
 		if r.Method != http.MethodPost {
@@ -869,7 +881,7 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 
 type insightResponse struct {
 	DocumentID   string  `json:"document_id"`
-	Status       string  `json:"status"`                  // "not_started" | "processing" | "checks_passed" | "verified" | "needs_review" | "failed"
+	Status       string  `json:"status"`                  // "not_started" | "processing" | "checks_passed" | "verified" | "needs_review" | "failed" | "stopped"
 	InsightsHTML *string `json:"insights_html,omitempty"` // present when checks_passed, verified or needs_review
 	ErrorMessage *string `json:"error_message,omitempty"` // present when failed
 }
@@ -971,6 +983,59 @@ func (s *Server) handleReprocessDocument(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "accepted", "document_id": docID})
+}
+
+// ----- Stop: POST /documents/{id}/stop -----
+
+// Each document's outcome of a stop, as the AI service names it.
+const (
+	stopStopped    = "stopped"     // it was queued, and is stopped
+	stopStopping   = "stopping"    // it is running; its worker ends it within seconds
+	stopNotRunning = "not_running" // nothing was processing it
+	stopNoDocument = "no_such_document"
+)
+
+// handleStopDocument stops a document's processing without deleting it: a
+// queued document is stopped at once, a running one within seconds, with
+// the model call in flight cut off. It keeps its upload, its status
+// becomes stopped, and a person processes it again when they choose
+// (POST /documents/{id}/insight). Audited before the AI service is asked,
+// with ids only. See docs/adr/0006-durable-traceable-runs.md.
+func (s *Server) handleStopDocument(w http.ResponseWriter, r *http.Request, docID string) {
+	doc := s.loadDocument(w, r, docID)
+	if doc == nil {
+		return
+	}
+	if !s.recordAudit(w, r, s.documentEvent(r, actDocumentStopped, doc)) {
+		return
+	}
+	outcomes, err := s.stopProcessing(r.Context(), []string{docID})
+	if err != nil {
+		writeInsightsError(w, err)
+		return
+	}
+	outcome := outcomes[docID]
+	if outcome == stopNoDocument || outcome == "" {
+		http.Error(w, "not found", http.StatusNotFound) // deleted meanwhile
+		return
+	}
+	writeJSON(w, http.StatusAccepted, map[string]string{"status": "accepted", "document_id": docID, "result": outcome})
+}
+
+// stopProcessing asks the AI service to stop the processing of documents
+// the caller has loaded (it acts on any id it is given): each id's outcome.
+func (s *Server) stopProcessing(ctx context.Context, ids []string) (map[string]string, error) {
+	var out struct {
+		Results map[string]string `json:"results"`
+	}
+	code, _, err := s.callInsightsServiceJSON(ctx, "/internal/stop-document", map[string]any{"document_ids": ids}, &out)
+	if err != nil {
+		return nil, err
+	}
+	if code != http.StatusOK {
+		return nil, fmt.Errorf("insights service returned %d", code)
+	}
+	return out.Results, nil
 }
 
 // documentEvent is an audit event about one document, and so the folder

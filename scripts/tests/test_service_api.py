@@ -220,3 +220,75 @@ def test_a_re_check_needs_a_known_reason_and_the_token(client, monkeypatch):
     assert client.post("/internal/recheck", json=body, headers=ok).status_code == 422
     body["reason"] = "deleted"
     assert client.post("/internal/recheck", json=body).status_code == 401
+
+
+# -------------------------------------------------------------------
+# Stopping a document's processing
+# -------------------------------------------------------------------
+@pytest.fixture
+def stops(monkeypatch):
+    """Record the stops asked for, each answered from `outcomes`."""
+    import contextlib
+
+    import document_jobs
+
+    asked, outcomes = [], {}
+
+    def stop(conn, document_id):
+        asked.append(document_id)
+        return outcomes.get(document_id, "stopping")
+
+    monkeypatch.setattr(document_jobs, "connect", contextlib.nullcontext)
+    monkeypatch.setattr(document_jobs, "stop", stop)
+    return asked, outcomes
+
+
+def test_a_stop_answers_each_document_s_outcome(client, stops):
+    asked, outcomes = stops
+    outcomes.update({"a": "stopped", "c": "not_running", "d": "no_such_document"})
+    headers = {"X-Internal-Token": TOKEN}
+
+    one = client.post(
+        "/internal/stop-document", json={"document_id": "a"}, headers=headers
+    )
+    many = client.post(
+        "/internal/stop-document",
+        json={"document_ids": ["b", "c", "d", "b"]},
+        headers=headers,
+    )
+
+    assert one.status_code == 200 and one.json() == {"results": {"a": "stopped"}}
+    assert many.status_code == 200
+    assert many.json() == {
+        "results": {"b": "stopping", "c": "not_running", "d": "no_such_document"}
+    }
+    assert asked == ["a", "b", "c", "d"]  # each id once
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"document_id": "a", "document_ids": ["b"]},
+        {"document_ids": []},
+        {"document_ids": [f"d{i}" for i in range(201)]},
+    ],
+)
+def test_a_stop_takes_one_document_or_at_most_200(client, stops, body):
+    response = client.post(
+        "/internal/stop-document", json=body, headers={"X-Internal-Token": TOKEN}
+    )
+
+    assert response.status_code == 422
+    assert stops[0] == []
+
+
+def test_a_stop_needs_the_internal_token(client, stops):
+    response = client.post(
+        "/internal/stop-document",
+        json={"document_id": "a"},
+        headers={"X-Internal-Token": "wrong"},
+    )
+
+    assert response.status_code == 401
+    assert stops[0] == []

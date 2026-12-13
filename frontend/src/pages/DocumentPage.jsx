@@ -26,6 +26,7 @@ import {
   reprocessDocument,
   reviewDocument,
   signOffDocument,
+  stopDocument,
   triggerInsightGeneration,
 } from "../api/client.js";
 import { useAuth } from "../auth/context.js";
@@ -53,7 +54,7 @@ import InvoiceRecordView from "../components/InvoiceRecordView.jsx";
 import RecordView from "../components/RecordView.jsx";
 import { LabelsDialog, MoveDialog } from "../components/DocumentsTable.jsx";
 import { signOffOffered, valueList, valueListShown } from "../record/cases.js";
-import { afterDelete, chatOwnerOf, documentActions, documentTabs, pillStatus, shownTab } from "../record/documentPage.js";
+import { STOP_QUESTION, afterDelete, chatOwnerOf, documentActions, documentTabs, pillStatus, shownTab } from "../record/documentPage.js";
 import { citationFromQuery, reviewedRecordOf } from "../record/recordView.js";
 import { DomainBadge, StatusPill } from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
@@ -113,6 +114,9 @@ function DocumentPage() {
   const [signOffError, setSignOffError] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [dialog, setDialog] = useState("");
+  // A stop was asked while the document was being read; its worker ends
+  // the run within seconds.
+  const [stopping, setStopping] = useState(false);
   const busy = saving || refreshing || finishing || signingOff;
   // Counts the requests for the page's HTML after a review, so that only
   // the latest one is shown.
@@ -173,6 +177,10 @@ function DocumentPage() {
         } else if (data?.status === "failed") {
           setFailure(data.error_message || "Unknown error.");
           setStatus("failed");
+        } else if (data?.status === "stopped") {
+          // A person stopped it: nothing processes it until one asks.
+          setStopping(false);
+          setStatus("stopped");
         } else {
           // Processing normally starts at upload. If no job exists (for
           // example, the AI service was down then), request one once.
@@ -335,6 +343,18 @@ function DocumentPage() {
     }
   }
 
+  async function handleStop() {
+    if (!window.confirm(STOP_QUESTION)) return;
+    setActionError(null);
+    try {
+      const res = await stopDocument(id);
+      setStopping(res?.result === "stopping");
+      setAttempt((n) => n + 1);
+    } catch (err) {
+      setActionError(err);
+    }
+  }
+
   async function handleDelete() {
     if (!window.confirm("Delete this document? It is hidden everywhere, and kept with its pages for the audit.")) return;
     setActionError(null);
@@ -366,10 +386,12 @@ function DocumentPage() {
     setSearchParams(next, { replace: true });
   }
 
-  const actions = documentActions(doc, status, user, { record, recordError, noRecord, reviewing, auditing, auditLeft, busy });
+  const actions = documentActions(doc, status, user, { record, recordError, noRecord, reviewing, auditing, auditLeft, busy, stopping });
   const handlers = {
     reprocess: handleReprocess,
     retry: handleRetry,
+    stop: handleStop,
+    process: handleRetry,
     move: () => setDialog("move"),
     labels: () => setDialog("labels"),
     audit: handleFinishAudit,
@@ -488,8 +510,30 @@ function DocumentPage() {
       )}
 
       {!loading && !error && status === "generating" && (
-        <Notice tone="warning" title="Being read">
-          This document is being processed. The page updates by itself when it is ready; on a CPU this can take a few minutes per page.
+        <Notice tone="warning" title={stopping ? "Stopping" : "Being read"}>
+          {stopping
+            ? "Processing is being stopped. The model's work is cut off within seconds, and the document keeps its upload."
+            : "This document is being processed. The page updates by itself when it is ready; on a CPU this can take a few minutes per page."}
+          {can(user, PERM.documentReprocess) && !stopping && (
+            <div className="mt-2">
+              <Button size="sm" onClick={handleStop}>
+                Stop processing
+              </Button>
+            </div>
+          )}
+        </Notice>
+      )}
+
+      {!loading && !error && status === "stopped" && (
+        <Notice tone="info" title="Processing stopped">
+          Processing this document was stopped. Its upload is kept; nothing reads it until someone processes it.
+          {can(user, PERM.documentReprocess) && (
+            <div className="mt-2">
+              <Button size="sm" onClick={handleRetry}>
+                Process
+              </Button>
+            </div>
+          )}
         </Notice>
       )}
 

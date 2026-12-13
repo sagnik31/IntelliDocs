@@ -205,6 +205,7 @@ export function queueLine(q) {
   const parts = [`${formatCount(q.done)} done`];
   if (q.failed) parts.push(`${formatCount(q.failed)} failed`);
   if (q.parked) parts.push(`${formatCount(q.parked)} parked`);
+  if (q.stopped) parts.push(`${formatCount(q.stopped)} stopped by a person`);
   if (q.takeovers) parts.push(`${formatCount(q.takeovers)} picked up again`);
   return parts.join(", ");
 }

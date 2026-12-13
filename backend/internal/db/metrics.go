@@ -13,8 +13,9 @@ import (
 // docs/adr/0006-durable-traceable-runs.md.
 
 // QueueMetrics is the job queue of one kind: queued, running and the oldest
-// queued job's age are now; parked, failed, done and takeovers (jobs picked
-// up more than once) are jobs last changed in the window.
+// queued job's age are now; parked, failed, done, stopped (by a person) and
+// takeovers (jobs picked up more than once) are jobs last changed in the
+// window.
 type QueueMetrics struct {
 	Kind             string   `json:"kind"`
 	Queued           int      `json:"queued"`
@@ -23,6 +24,7 @@ type QueueMetrics struct {
 	Done             int      `json:"done"`
 	Failed           int      `json:"failed"`
 	Parked           int      `json:"parked"`
+	Stopped          int      `json:"stopped"`
 	Takeovers        int      `json:"takeovers"`
 }
 
@@ -54,12 +56,15 @@ type ModelMetrics struct {
 }
 
 // ReviewMetrics is how the documents of one domain ended: each document
-// once, by its last run that ended in the window.
+// once, by its last run that ended in the window. Documents counts the
+// runs that finished (the review rate's base); one a person stopped is
+// counted apart, in Stopped.
 type ReviewMetrics struct {
 	Domain      string `json:"domain"`
 	Documents   int    `json:"documents"`
 	NeedsReview int    `json:"needs_review"`
 	Failed      int    `json:"failed"`
+	Stopped     int    `json:"stopped"`
 }
 
 // SignalMetrics is how many documents a signal sent to review.
@@ -133,6 +138,7 @@ SELECT k.kind,
        count(j.job_id) FILTER (WHERE j.status = 'done' AND j.updated_at >= $2),
        count(j.job_id) FILTER (WHERE j.status = 'failed' AND j.updated_at >= $2),
        count(j.job_id) FILTER (WHERE j.status = 'parked' AND j.updated_at >= $2),
+       count(j.job_id) FILTER (WHERE j.status = 'stopped' AND j.updated_at >= $2),
        count(j.job_id) FILTER (WHERE j.attempts > 1 AND j.updated_at >= $2)
 FROM (VALUES ('process'), ('recheck')) k(kind)
 LEFT JOIN metrics_jobs j ON j.kind = k.kind AND j.org_id = $1
@@ -169,9 +175,10 @@ WITH latest AS (
     FROM metrics_runs WHERE org_id = $1 AND ended_at >= $2
     ORDER BY document_id, started_at DESC, run_id DESC)`
 	if m.Review, err = collect[ReviewMetrics](ctx, tx, latestRuns+`
-SELECT domain, count(*),
+SELECT domain, count(*) FILTER (WHERE end_state <> 'stopped'),
        count(*) FILTER (WHERE end_state = 'needs_review'),
-       count(*) FILTER (WHERE end_state = 'failed')
+       count(*) FILTER (WHERE end_state = 'failed'),
+       count(*) FILTER (WHERE end_state = 'stopped')
 FROM latest GROUP BY domain ORDER BY domain`, orgID, since); err != nil {
 		return nil, err
 	}

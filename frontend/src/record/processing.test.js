@@ -37,3 +37,10 @@ test("the summary counts retries, failures and fallback use", () => {
     "ended needs review · 2 steps · 1 retried · 1 failed · the fallback model was used · 7 min 01 s · run 2 of this document"
   );
 });
+
+test("a run a person stopped says so", async () => {
+  const { runEnd } = await import("./processing.js");
+  assert.equal(runEnd("stopped"), "stopped by a person");
+  assert.equal(runEnd("needs_review"), "ended needs review");
+  assert.equal(runEnd(null), "still running");
+});

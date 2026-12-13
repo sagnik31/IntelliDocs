@@ -398,6 +398,13 @@ export function triggerInsightGeneration(documentId) {
   return apiRequest(`/documents/${enc(documentId)}/insight`, { method: "POST" });
 }
 
+// Stop the document's processing without deleting it: { result } is
+// "stopped" (it was waiting), "stopping" (it was being read; it stops within
+// seconds) or "not_running". Poll its insight afterwards.
+export function stopDocument(documentId) {
+  return apiRequest(`/documents/${enc(documentId)}/stop`, { method: "POST" });
+}
+
 // Process the document again from the start, as a new run (for when the
 // pipeline has changed). Poll its insight afterwards.
 export function reprocessDocument(documentId) {

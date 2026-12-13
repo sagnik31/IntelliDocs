@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -1018,7 +1019,10 @@ type fakeAI struct {
 	// the status and body for a request's path and raw body; status 0
 	// falls through to the plain answer.
 	respond func(path string, raw []byte) (int, []byte)
-	srv     *httptest.Server
+	// stopOutcome is /internal/stop-document's answer for a document id,
+	// "stopping" for one not in it.
+	stopOutcome map[string]string
+	srv         *httptest.Server
 }
 
 func newFakeAI(t *testing.T) *fakeAI {
@@ -1032,6 +1036,7 @@ func newFakeAI(t *testing.T) *fakeAI {
 		ai.calls = append(ai.calls, aiCall{Path: r.URL.Path, Token: r.Header.Get("X-Internal-Token"), Body: body, Raw: raw,
 			Traceparent: r.Header.Get("traceparent")})
 		status, respond := ai.status, ai.respond
+		outcomes := maps.Clone(ai.stopOutcome)
 		ai.mu.Unlock()
 		if respond != nil {
 			if code, out := respond(r.URL.Path, raw); code != 0 {
@@ -1040,6 +1045,22 @@ func newFakeAI(t *testing.T) *fakeAI {
 				_, _ = w.Write(out)
 				return
 			}
+		}
+		if r.URL.Path == "/internal/stop-document" && status == http.StatusOK {
+			var req struct {
+				IDs []string `json:"document_ids"`
+			}
+			_ = json.Unmarshal(raw, &req)
+			results := map[string]string{}
+			for _, id := range req.IDs {
+				results[id] = "stopping"
+				if o, ok := outcomes[id]; ok {
+					results[id] = o
+				}
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"results": results})
+			return
 		}
 		w.WriteHeader(status)
 	}))

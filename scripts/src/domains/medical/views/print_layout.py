@@ -42,6 +42,7 @@ STATE = {
     "needs_review": "awaiting review",
     "failed": "could not be read",
     "processing": "still being read",
+    "stopped": "processing stopped, not read",
     "not_started": "not read yet",
 }
 

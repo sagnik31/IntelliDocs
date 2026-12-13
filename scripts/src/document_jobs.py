@@ -27,6 +27,13 @@ thread per AI service process, one document at a time.
   folder deleted) mid-run gets DocumentDeleted, and the job ends without
   writing anything of the document's (no step, record, result or failure).
   See docs/adr/0015-patient-records-on-the-desktop.md.
+- stop() stops a document's processing without deleting it. A queued job
+  ends at once; a running one gets stop_requested_at, which the same checks
+  see: JobStopped, and the worker ends its job, run and insight as stopped
+  in one transaction, writing nothing more of the document's. A stop
+  watcher reads the request every STOP_POLL_S and sets an event, which
+  llm.py reads to cut off the model call in flight. See
+  docs/adr/0006-durable-traceable-runs.md.
 - A run that ends checks_passed is picked for an optional audit at
   INTELLIDOCS_AUDIT_SAMPLE_RATE (default 0.10), in the same transaction as its
   result: see audit_sampled. No run ends verified
@@ -67,6 +74,9 @@ logger = logging.getLogger("intellidocs.jobs")
 LEASE = os.environ.get("INTELLIDOCS_JOB_LEASE", "5 minutes")
 HEARTBEAT_S = float(os.environ.get("INTELLIDOCS_JOB_HEARTBEAT_S", "60"))
 MAX_ATTEMPTS = int(os.environ.get("INTELLIDOCS_JOB_MAX_ATTEMPTS", "3"))
+# How often a running job's stop watcher reads whether a person asked to
+# stop it: one indexed row.
+STOP_POLL_S = float(os.environ.get("INTELLIDOCS_JOB_STOP_POLL_S", "2"))
 POLL_S = 5.0
 # How often, at most, a worker with no job does its idle work.
 IDLE_S = 60.0
@@ -102,6 +112,19 @@ class DocumentDeleted(LostClaim):
     The job's document was deleted (or its folder was) while it ran: the
     job ends and writes nothing more of the document's.
     """
+
+
+class JobStopped(LostClaim):
+    """
+    A person asked to stop the job while it ran. This worker still holds the
+    claim: it ends the job, its run and the document's insight as stopped
+    (end_stopped) and writes nothing more of the document's.
+    See docs/adr/0006-durable-traceable-runs.md.
+    """
+
+
+# Why a step still running when its run was stopped was closed.
+STOPPED_MID_STEP = "the run was stopped"
 
 
 # Raises DocumentDeleted unless the document is still shown, locking its
@@ -219,7 +242,7 @@ def claim_next(conn, worker: str) -> Job | None:
                 "   ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)"
                 " RETURNING id, document_id, attempts, run_id, traceparent, kind,"
                 " reason, (SELECT org_id FROM documents d"
-                " WHERE d.id = jobs.document_id)",
+                " WHERE d.id = jobs.document_id), stop_requested_at IS NOT NULL",
                 {"w": worker, "lease": LEASE},
             )
             row = cur.fetchone()
@@ -229,6 +252,13 @@ def claim_next(conn, worker: str) -> Job | None:
             str(row[0]), str(row[1]), row[2], row[3] and str(row[3]), row[4],
             kind=row[5], reason=row[6], org_id=row[7] and str(row[7]),
         )  # fmt: skip
+        if row[8]:
+            # Its worker died after a person asked to stop it: never resumed.
+            try:
+                end_stopped(conn, job, worker)
+            except LostClaim:
+                pass
+            continue
         if job.attempts <= MAX_ATTEMPTS:
             logger.info(
                 "document job claimed",
@@ -284,11 +314,26 @@ _HOLDS = (
 )
 
 
-def _held(cur, job: Job, worker: str, sql: str, params: dict) -> None:
-    """Run an UPDATE of the job that applies only while the claim is held."""
-    cur.execute(sql + _HOLDS, {**params, "job": job.id, "worker": worker})
-    if cur.rowcount == 0:
-        raise LostClaim(f"job {job.id} is no longer claimed by {worker}")
+def _held(
+    cur, job: Job, worker: str, sql: str, params: dict, *, stoppable: bool = False
+) -> None:
+    """
+    Run an UPDATE of the job that applies only while the claim is held.
+    `stoppable`: nor once a person asked to stop the job (JobStopped), for
+    the writes that store a run's outcome (complete, fail).
+    """
+    args = {**params, "job": job.id, "worker": worker}
+    cur.execute(
+        sql + _HOLDS + (" AND stop_requested_at IS NULL" if stoppable else ""), args
+    )
+    if cur.rowcount:
+        return
+    if stoppable:
+        cur.execute("SELECT 1 FROM jobs" + _HOLDS + " AND stop_requested_at IS NOT NULL",
+                    args)  # fmt: skip
+        if cur.fetchone() is not None:
+            raise JobStopped(f"job {job.id} was stopped")
+    raise LostClaim(f"job {job.id} is no longer claimed by {worker}")
 
 
 def renew_lease(conn, job: Job, worker: str) -> float:
@@ -348,7 +393,8 @@ def complete(
         _check_shown(cur, job.document_id)
         _held(cur, job, worker,
               "UPDATE jobs SET status = 'done', claimed_by = NULL,"
-              " lease_until = NULL, error = NULL, updated_at = now()", {})  # fmt: skip
+              " lease_until = NULL, error = NULL, updated_at = now()", {},
+              stoppable=True)  # fmt: skip
         _set_insight(cur, job.document_id, final["end_state"],
                      html=final.get("insight_html"))  # fmt: skip
         cur.execute(
@@ -371,7 +417,7 @@ def fail(conn, job: Job, worker: str, message: str) -> None:
         _held(cur, job, worker,
               "UPDATE jobs SET status = 'failed', claimed_by = NULL,"
               " lease_until = NULL, error = %(e)s, updated_at = now()",
-              {"e": message})  # fmt: skip
+              {"e": message}, stoppable=True)  # fmt: skip
         _set_insight(cur, job.document_id, "failed", error=message)
 
 
@@ -387,6 +433,172 @@ def end_deleted(conn, job: Job, worker: str) -> None:
               "UPDATE jobs SET status = 'failed', claimed_by = NULL,"
               " lease_until = NULL, error = %(e)s, updated_at = now()",
               {"e": DELETED_MID_RUN})  # fmt: skip
+
+
+def end_stopped(conn, job: Job, worker: str) -> None:
+    """
+    End a job a person asked to stop, while this worker holds its claim: in
+    one transaction the job and the document's insight become stopped, and
+    its run ends stopped, closing the steps still running (ending it
+    deletes its checkpoints, through the trigger on ended_at). A run that
+    already ended on its own, its result not yet stored when the stop came,
+    is marked stopped too: its result is never the document's. Raises
+    LostClaim when the claim is gone (the next claim ends it instead).
+    """
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute(
+            "UPDATE jobs SET status = 'stopped', claimed_by = NULL,"
+            " lease_until = NULL, error = NULL, updated_at = now()"
+            + _HOLDS
+            + " RETURNING run_id",
+            {"job": job.id, "worker": worker},
+        )
+        row = cur.fetchone()
+        if row is None:
+            raise LostClaim(f"job {job.id} is no longer claimed by {worker}")
+        run_id = row[0]
+        if run_id is not None:
+            cur.execute(
+                "UPDATE pipeline_steps SET status = 'failed', ended_at = now(),"
+                " error = coalesce(error, %s)"
+                " WHERE run_id = %s AND status = 'running'",
+                (STOPPED_MID_STEP, run_id),
+            )
+            cur.execute(
+                "UPDATE pipeline_runs SET end_state = 'stopped',"
+                " ended_at = coalesce(ended_at, now())"
+                " WHERE id = %s AND end_state IS DISTINCT FROM 'stopped'",
+                (run_id,),
+            )
+        _set_insight(cur, job.document_id, "stopped")
+    logger.info(
+        "document job stopped",
+        extra=_obs("job_stopped", document_id=job.document_id, job_id=job.id,
+                   run_id=run_id and str(run_id)),
+    )  # fmt: skip
+
+
+def stop(conn, document_id: str) -> str:
+    """
+    Stop the document's processing without deleting it. Returns "stopped"
+    (its job was queued, and is now stopped, with the insight), "stopping"
+    (its job is running: stop_requested_at is set, and its worker ends it),
+    "not_running" (no process job open; a re-check calls no model and is
+    never stopped) or "no_such_document" (none, or deleted). The document's
+    row is locked as enqueue locks it, so a stop and a run's writes, which
+    lock it too, never interleave. See docs/adr/0006-durable-traceable-runs.md.
+    """
+    try:
+        with conn.transaction(), conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM documents WHERE id = %s AND deleted_at IS NULL"
+                " FOR UPDATE",
+                (document_id,),
+            )
+            if cur.fetchone() is None:
+                return "no_such_document"
+            cur.execute(
+                "SELECT id, status FROM jobs WHERE document_id = %s"
+                " AND kind = 'process' AND status IN ('queued', 'running')"
+                " FOR UPDATE",
+                (document_id,),
+            )
+            row = cur.fetchone()
+            if row is None:
+                outcome, job_id = "not_running", None
+            elif row[1] == "queued":
+                outcome, job_id = "stopped", row[0]
+                cur.execute(
+                    "UPDATE jobs SET status = 'stopped', stop_requested_at = now(),"
+                    " updated_at = now() WHERE id = %s",
+                    (job_id,),
+                )
+                _set_insight(cur, document_id, "stopped")
+            else:
+                outcome, job_id = "stopping", row[0]
+                cur.execute(
+                    "UPDATE jobs SET stop_requested_at = coalesce(stop_requested_at,"
+                    " now()), updated_at = now() WHERE id = %s",
+                    (job_id,),
+                )
+    except psycopg.errors.InvalidTextRepresentation:
+        return "no_such_document"  # not a uuid
+    logger.info(
+        "document stop requested",
+        extra=_obs("job_stop_requested", document_id=str(document_id),
+                   job_id=job_id and str(job_id), outcome=outcome),
+    )  # fmt: skip
+    if outcome == "stopping":
+        signal_stop(str(document_id))
+    return outcome
+
+
+# The stop events of the jobs this process's worker is running, by
+# document: the stop route sets one at once (a fast path), and the job's
+# StopWatcher from the database (the truth).
+_stop_events: dict[str, threading.Event] = {}
+_stop_events_lock = threading.Lock()
+
+
+def signal_stop(document_id: str) -> bool:
+    """Set the stop event of the document's job if this process runs it."""
+    with _stop_events_lock:
+        event = _stop_events.get(document_id)
+    if event is None:
+        return False
+    event.set()
+    return True
+
+
+class StopWatcher:
+    """
+    While a job runs, reads every `every` seconds whether a person asked to
+    stop it, and sets `event` when they have. The event is what llm.py reads
+    to cut off the model call in flight; the claim checks decide on their
+    own, from the database.
+    """
+
+    def __init__(self, job: Job, *, every: float = STOP_POLL_S):
+        self.job, self.every = job, every
+        self.event = threading.Event()
+        self._done = threading.Event()
+        self._thread = threading.Thread(target=self._watch, daemon=True,
+                                        name="job-stop-watcher")  # fmt: skip
+
+    def __enter__(self):
+        with _stop_events_lock:
+            _stop_events[self.job.document_id] = self.event
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._done.set()
+        self._thread.join()
+        with _stop_events_lock:
+            if _stop_events.get(self.job.document_id) is self.event:
+                del _stop_events[self.job.document_id]
+        return False
+
+    def _watch(self):
+        conn = None
+        try:
+            while not self._done.wait(self.every):
+                try:
+                    if conn is None or conn.closed:
+                        conn = connect()
+                    row = conn.execute(
+                        "SELECT stop_requested_at IS NOT NULL FROM jobs WHERE id = %s",
+                        (self.job.id,),
+                    ).fetchone()
+                except Exception:
+                    conn = None  # the next read connects again
+                    continue
+                if row is not None and row[0]:
+                    self.event.set()
+                    return
+        finally:
+            if conn is not None and not conn.closed:
+                conn.close()
 
 
 # -------------------------------------------------------------------
@@ -446,7 +658,9 @@ class JobClaim:
     raises LostClaim unless this worker still holds the job, with a lease
     that hasn't run out, locking the job's row for the rest of the
     transaction so no other worker can take it over until the write is
-    done. See docs/adr/0006-durable-traceable-runs.md.
+    done. It raises JobStopped instead once a person asked to stop the job,
+    and DocumentDeleted once its document was deleted (which comes first).
+    See docs/adr/0006-durable-traceable-runs.md.
     """
 
     def __init__(self, job: Job, worker: str, beat: Heartbeat):
@@ -457,7 +671,8 @@ class JobClaim:
             cur.execute(
                 # Qualified: the checkpointer's connection sees only its schema.
                 # The document is locked too, so a delete waits for the write.
-                "SELECT d.deleted_at IS NULL AS shown FROM public.jobs j"
+                "SELECT d.deleted_at IS NULL AS shown,"
+                " j.stop_requested_at IS NOT NULL AS stop FROM public.jobs j"
                 " JOIN public.documents d ON d.id = j.document_id"
                 " WHERE j.id = %(job)s AND j.claimed_by = %(worker)s"
                 " AND j.status = 'running' AND j.lease_until > now()"
@@ -466,8 +681,12 @@ class JobClaim:
             )
             row = cur.fetchone()
             # The checkpointer's cursor returns dicts, the run's tuples.
-            shown = row and (row["shown"] if isinstance(row, dict) else row[0])
-            if shown:
+            if isinstance(row, dict):
+                row = (row["shown"], row["stop"])
+            if row is not None and row[0]:
+                if row[1]:
+                    # Still this worker's job: it ends it as stopped.
+                    raise JobStopped(f"job {self.job.id} was stopped")
                 return
             if row is not None:
                 # Still this worker's job: it ends it, and deletes the
@@ -676,7 +895,14 @@ def _delete_thread(saver, run_id: str) -> None:
         )
 
 
-def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT_S):
+def process(
+    job: Job,
+    worker: str,
+    *,
+    build=None,
+    heartbeat_s: float = HEARTBEAT_S,
+    stop_poll_s: float = STOP_POLL_S,
+):
     """
     Run one claimed job to its end. Errors are stored, not raised. `build`
     makes the graph from a checkpointer (default: pipeline.graph.build).
@@ -690,6 +916,7 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
             with (
                 checkpoints.open_checkpointer() as saver,
                 Heartbeat(job, worker, every=heartbeat_s) as beat,
+                StopWatcher(job, every=stop_poll_s),
             ):
                 compiled = (build or document_graph.build)(checkpointer=saver)
                 run_id = None
@@ -731,6 +958,8 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                 end_deleted(conn, job, worker)
             except LostClaim:
                 pass
+        except JobStopped:
+            _end_stopped_quietly(conn, job, worker)
         except LostClaim:
             logger.warning(
                 "document job lost its claim; its result is not saved",
@@ -752,8 +981,22 @@ def process(job: Job, worker: str, *, build=None, heartbeat_s: float = HEARTBEAT
                     end_deleted(conn, job, worker)
                 except LostClaim:
                     pass
+            except JobStopped:
+                _end_stopped_quietly(conn, job, worker)
             except LostClaim:
                 pass
+
+
+def _end_stopped_quietly(conn, job: Job, worker: str) -> None:
+    """end_stopped, for a worker that saw the stop; a lost claim is left to
+    the next claim, which ends the job as stopped."""
+    try:
+        end_stopped(conn, job, worker)
+    except LostClaim:
+        logger.warning(
+            "document job lost its claim before it could end as stopped",
+            extra=_obs("job_claim_lost", document_id=job.document_id, job_id=job.id),
+        )
 
 
 # -------------------------------------------------------------------

@@ -34,6 +34,7 @@ const (
 	actInsightViewed     = "insight_viewed"
 	actInsightRequested  = "insight_requested"
 	actDocumentReprocess = "document_reprocessed"
+	actDocumentStopped   = "document_processing_stopped"
 	actRecordViewed      = "record_viewed"
 	actSummaryViewed     = "summary_viewed"
 	actSummaryRequested  = "summary_requested"

@@ -32,6 +32,8 @@ test("the filter is read from the address, and anything unknown is dropped", () 
     ...NONE,
     audit: true,
   });
+  // A stopped document is a status of its own to filter by.
+  assert.equal(readFilter(new URLSearchParams("?status=stopped")).status, "stopped");
   // Needs attention and the audit samples are separate filters.
   assert.equal(readFilter(new URLSearchParams("?attention=1&audit=1")).audit, false);
 });
@@ -56,6 +58,7 @@ test("each entry says where it stands, and a document that passed every check is
   assert.equal(entryLabel({ status: "needs_review", flagged: 1 }), "Needs review: 1 value");
   assert.equal(entryLabel({ status: "needs_review", flagged: 0 }), "Reviewed, waiting for a sign-off");
   assert.equal(entryLabel({ status: "failed" }), "Failed: try again");
+  assert.equal(entryLabel({ status: "stopped" }), "Stopped: process it from its page");
   assert.equal(entryLabel({ status: "checks_passed", audit_open: false }), "Passed every check, not read by a person");
   assert.equal(
     entryLabel({ status: "checks_passed", audit_open: true }),

@@ -177,6 +177,27 @@ class GenerateInsightsRequest(BaseModel):
     document_id: str
 
 
+# How many documents one stop request may name, as the API's bulk actions.
+MAX_STOP_DOCUMENTS = 200
+
+
+class StopDocumentsRequest(BaseModel):
+    """One document (`document_id`) or several (`document_ids`), not both."""
+
+    document_id: str | None = None
+    document_ids: list[str] | None = Field(
+        default=None, min_length=1, max_length=MAX_STOP_DOCUMENTS
+    )
+
+    def ids(self) -> list[str]:
+        if (self.document_id is None) == (self.document_ids is None):
+            raise HTTPException(
+                status_code=422, detail="give document_id or document_ids"
+            )
+        ids = [self.document_id] if self.document_id is not None else self.document_ids
+        return list(dict.fromkeys(ids))
+
+
 class RecheckRequest(BaseModel):
     document_id: str
     reason: str = Field(pattern=r"^(corrected|filed|deleted|details)$")
@@ -614,6 +635,22 @@ def reprocess_document_endpoint(
     if result == "no_such_document":
         raise HTTPException(status_code=404, detail="no such document")
     return {"status": "accepted", "document_id": req.document_id, "result": result}
+
+
+@app.post("/internal/stop-document", dependencies=[Depends(require_internal_token)])
+def stop_document_endpoint(req: StopDocumentsRequest):
+    """
+    Stop the processing of one document or several without deleting them.
+    Called by the Go backend after it has checked access to each. Each id's
+    outcome (document_jobs.stop): "stopped" (it was queued), "stopping" (it
+    was running: its worker ends it within seconds), "not_running" or
+    "no_such_document". Logs ids and outcomes only.
+    See docs/adr/0006-durable-traceable-runs.md.
+    """
+    ids = req.ids()
+    with document_jobs.connect() as conn:
+        results = {i: document_jobs.stop(conn, i) for i in ids}
+    return {"results": results}
 
 
 def _is_uuid(value: str) -> bool:

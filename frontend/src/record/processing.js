@@ -36,6 +36,13 @@ export function stepRow(step) {
   };
 }
 
+// How a run ended, in words: a run a person stopped says so.
+export function runEnd(endState) {
+  if (!endState) return "still running";
+  if (endState === "stopped") return "stopped by a person";
+  return `ended ${endState.replaceAll("_", " ")}`;
+}
+
 // The run's line above the table: its end, steps, retries, fallback use.
 export function runSummary(run) {
   const steps = run.steps || [];
@@ -44,7 +51,7 @@ export function runSummary(run) {
   const fallback = steps.some((s) => s.model_role === "fallback");
   const total = steps.reduce((sum, s) => sum + (s.duration_ms || 0), 0);
   const parts = [
-    run.end_state ? `ended ${run.end_state.replaceAll("_", " ")}` : "still running",
+    runEnd(run.end_state),
     `${steps.length} steps`,
     retries ? `${retries} retried` : "no retries",
   ];

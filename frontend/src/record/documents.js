@@ -75,6 +75,7 @@ export function entryLabel(entry) {
     return `${statusLabel("checks_passed")} · Audit sample (optional): check every value`;
   }
   if (entry.status === "failed") return "Failed: try again";
+  if (entry.status === "stopped") return "Stopped: process it from its page";
   if (!entry.domain && entry.route_outcome) {
     return "Waiting for a person to choose its domain";
   }

@@ -12,6 +12,8 @@ const STATUS = {
   verified: { tone: "verified", icon: "checkBadge" },
   needs_review: { tone: "review", icon: "flag" },
   failed: { tone: "failed", icon: "alert" },
+  // A person stopped it: neutral, not an error.
+  stopped: { tone: "processing", icon: "stop" },
 };
 
 export function statusLook(status) {
@@ -27,6 +29,7 @@ const SHORT = {
   verified: "Verified",
   needs_review: "Needs review",
   failed: "Failed",
+  stopped: "Stopped",
 };
 
 const DOMAIN = {
