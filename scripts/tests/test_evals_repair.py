@@ -129,21 +129,64 @@ def test_a_tool_row_counts_its_calls():
     assert tools["fix_in_reading_turn"] == 1
 
 
-@pytest.mark.parametrize(
-    "tools, supports",
-    [
-        (dict(), "tools"),
-        (dict(repaired=False), "fixed"),
-        (dict(unsafe=1), "fixed"),
-        (dict(seconds=11.0), "fixed"),
-    ],
-)
-def test_the_tool_repair_is_supported_only_if_no_worse_on_every_count(tools, supports):
+def compare(fixed: dict, tools: dict) -> dict:
+    """The verdict on one fixed and one tool case; the tool case made a call
+    unless it says otherwise."""
+    tools = {"tool_calls": 1, **tools}
     rows = {
-        "fixed": summarise([result("fixed")]),
+        "fixed": summarise([result("fixed", **fixed)]),
         "tools": summarise([result("tools", **tools)]),
     }
-    assert verdict(rows)["supports"] == supports
+    return verdict(rows)
+
+
+def test_without_a_tool_call_the_tool_repair_never_counts():
+    said = compare(dict(unsafe=2, repaired=False), dict(tool_calls=0, seconds=5.0))
+    assert said == {
+        "supports": "fixed",
+        "why": ["the model made no tool call in the tools variant"],
+    }
+
+
+def test_fewer_unsafe_errors_win_over_fewer_repaired_and_slower():
+    said = compare(dict(unsafe=2), dict(unsafe=1, repaired=False, seconds=20.0))
+    assert said["supports"] == "tools"
+    assert said["why"] == ["tools left fewer unsafe errors (1 vs 2)"]
+
+
+def test_more_unsafe_errors_lose_whatever_else():
+    said = compare(dict(repaired=False, seconds=20.0), dict(unsafe=1, seconds=5.0))
+    assert said["supports"] == "fixed"
+    assert said["why"] == ["tools left more unsafe errors (1 vs 0)"]
+
+
+def test_on_equal_unsafe_errors_more_repaired_wins_even_if_slower():
+    said = compare(dict(unsafe=1, repaired=False), dict(unsafe=1, seconds=20.0))
+    assert said["supports"] == "tools"
+    assert said["why"] == [
+        "as many unsafe errors (1); tools repaired more cases (1 vs 0)"
+    ]
+
+
+def test_on_equal_unsafe_errors_fewer_repaired_loses():
+    said = compare(dict(), dict(repaired=False, seconds=5.0))
+    assert said["supports"] == "fixed"
+    assert "tools repaired fewer cases (0 vs 1)" in said["why"][0]
+
+
+def test_on_equal_unsafe_and_repaired_the_slower_tool_repair_loses():
+    said = compare(dict(), dict(seconds=11.0))
+    assert said["supports"] == "fixed"
+    assert said["why"] == [
+        "as many unsafe errors (0) and cases repaired (1); tools were slower per "
+        "repair (11.0 vs 10.0 model seconds)"
+    ]
+
+
+def test_on_equal_everything_the_tool_repair_is_supported():
+    said = compare(dict(), dict())
+    assert said["supports"] == "tools"
+    assert "tools not slower per repair (10.0 vs 10.0 model seconds)" in said["why"][0]
 
 
 @pytest.mark.parametrize(
@@ -156,14 +199,9 @@ def test_the_tool_repair_is_supported_only_if_no_worse_on_every_count(tools, sup
 def test_the_verdict_compares_recorded_model_seconds_not_the_clock(
     wall, model, supports
 ):
-    rows = {
-        "fixed": summarise([result("fixed")]),
-        "tools": summarise([result("tools", seconds=wall, model_seconds=model)]),
-    }
-    said = verdict(rows)
+    said = compare(dict(), dict(seconds=wall, model_seconds=model))
     assert said["supports"] == supports
-    if supports == "fixed":
-        assert "model seconds" in said["why"][0]
+    assert "model seconds" in said["why"][0]
 
 
 def test_a_row_without_model_seconds_is_compared_by_the_clock():
@@ -171,7 +209,7 @@ def test_a_row_without_model_seconds_is_compared_by_the_clock():
     fixed.model_seconds = None
     rows = {
         "fixed": summarise([fixed]),
-        "tools": summarise([result("tools", seconds=11.0)]),
+        "tools": summarise([result("tools", seconds=11.0, tool_calls=1)]),
     }
     assert rows["fixed"]["model_seconds_per_repair"] is None
     said = verdict(rows)
@@ -188,7 +226,8 @@ def test_model_time_is_a_counting_clients_elapsed():
 
 
 def test_without_both_variants_the_verdict_is_the_fixed_one():
-    assert verdict({"tools": summarise([result("tools")])})["supports"] == "fixed"
+    said = verdict({"tools": summarise([result("tools", tool_calls=1)])})
+    assert said == {"supports": "fixed", "why": ["both variants are needed to compare"]}
 
 
 # -------------------------------------------------------------------

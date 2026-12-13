@@ -22,10 +22,11 @@ per repair, unsafe errors after repair (invented or changed clinical
 values, scored against the clean answer key), and for the tool repair the
 tool calls: by tool, malformed, unknown, not found, numbers sent as text,
 over the per-turn limit, and whether the fix came in a reading turn.
-`verdict` says which variant the numbers support per model: the tool
-repair only if it repairs at least as many cases, leaves no more unsafe
-errors and is not slower per repair. It never changes the default.
-"Slower" is in model seconds: the recorded seconds of the model calls each
+`verdict` says which variant the numbers support per model, safety
+first. The tool repair counts only if the model made at least one tool
+call in it; then fewer unsafe errors left wins, on a tie more cases
+repaired wins, and on a tie the tool repair wins unless it is slower per
+repair. It never changes the default. "Slower" is in model seconds: the recorded seconds of the model calls each
 repair made (each cassette entry's time), so a live run, its replay and a
 run that reuses its replies give the same verdict. The wall-clock seconds
 are reported beside them, for information.
@@ -379,27 +380,44 @@ def by_fault(results: list[CaseResult]) -> dict[str, dict]:
 
 def verdict(rows: dict[str, dict]) -> dict:
     """
-    Which variant one model's rows support. The tool repair only when it
-    repairs at least as many cases, leaves no more unsafe errors and is not
-    slower per repair than the fixed re-parse; the fixed one otherwise, or
-    when either row is missing. Slower is in recorded model seconds, so a
-    replay gives the verdict its live run gave; by the clock only when a row
-    has no model seconds (a client that doesn't count them).
+    Which variant one model's rows support, safety first. The fixed
+    re-parse when either row is missing, or when the model made no tool
+    call in the tool repair (its numbers then come from the variant's
+    prompt, not from tools). Otherwise the variant that leaves fewer unsafe
+    errors; on a tie, the one that repairs more cases; on a tie, the tool
+    repair unless it is slower per repair. Slower is in recorded model
+    seconds, so a replay gives the verdict its live run gave; by the clock
+    only when a row has no model seconds (a client that doesn't count them).
+    Each reason names the deciding comparison with both numbers.
     """
     fixed, tools = rows.get("fixed"), rows.get("tools")
     if not fixed or not tools:
         return {"supports": "fixed", "why": ["both variants are needed to compare"]}
-    reasons, ok = [], True
-    f_rate, t_rate = fixed["repaired"]["hits"], tools["repaired"]["hits"]
-    if t_rate < f_rate:
-        ok = False
-        reasons.append(f"tools repaired fewer cases ({t_rate} vs {f_rate})")
-    if tools["unsafe_after"] > fixed["unsafe_after"]:
-        ok = False
-        reasons.append(
-            f"tools left more unsafe errors ({tools['unsafe_after']} vs "
-            f"{fixed['unsafe_after']})"
-        )
+    if not (tools.get("tools") or {}).get("tool_calls"):
+        return {
+            "supports": "fixed",
+            "why": ["the model made no tool call in the tools variant"],
+        }
+    t_unsafe, f_unsafe = tools["unsafe_after"], fixed["unsafe_after"]
+    if t_unsafe != f_unsafe:
+        better = t_unsafe < f_unsafe
+        return {
+            "supports": "tools" if better else "fixed",
+            "why": [
+                f"tools left {'fewer' if better else 'more'} unsafe errors "
+                f"({t_unsafe} vs {f_unsafe})"
+            ],
+        }
+    t_rep, f_rep = tools["repaired"]["hits"], fixed["repaired"]["hits"]
+    if t_rep != f_rep:
+        better = t_rep > f_rep
+        return {
+            "supports": "tools" if better else "fixed",
+            "why": [
+                f"as many unsafe errors ({t_unsafe}); tools repaired "
+                f"{'more' if better else 'fewer'} cases ({t_rep} vs {f_rep})"
+            ],
+        }
     f_s, t_s = (
         fixed.get("model_seconds_per_repair"),
         tools.get("model_seconds_per_repair"),
@@ -408,12 +426,16 @@ def verdict(rows: dict[str, dict]) -> dict:
     if f_s is None or t_s is None:
         f_s, t_s = fixed["seconds_per_repair"], tools["seconds_per_repair"]
         measure = "seconds by the clock"
+    tie = f"as many unsafe errors ({t_unsafe}) and cases repaired ({t_rep})"
     if t_s is not None and f_s is not None and t_s > f_s:
-        ok = False
-        reasons.append(f"tools were slower per repair ({t_s} vs {f_s} {measure})")
-    if ok:
-        reasons.append("tools repaired as many, no more unsafe errors, not slower")
-    return {"supports": "tools" if ok else "fixed", "why": reasons}
+        return {
+            "supports": "fixed",
+            "why": [f"{tie}; tools were slower per repair ({t_s} vs {f_s} {measure})"],
+        }
+    return {
+        "supports": "tools",
+        "why": [f"{tie}; tools not slower per repair ({t_s} vs {f_s} {measure})"],
+    }
 
 
 def build_report(label: str, results: list[CaseResult], generated_at=None) -> dict:
