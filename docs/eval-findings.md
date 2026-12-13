@@ -94,7 +94,7 @@ Round 3 fixed what round 2 left open in the chats and the MCP server, each with 
 
 Round 4 changed no check and no prompt. It made the overview evals reuse unchanged recorded replies and the MCP evals record theirs (`932765d`, `f1bfb00`), and it made the repair verdict compare the model seconds the recordings hold rather than the clock, so a replay gives the live run's verdict (`ef89b05`). Replayed that way, the second finance repair run supports the fixed re-parse for both models, as its live report did.
 
-It then ran the medical repair eval's core subset live, 22 cases, both repairs and both models: 39 of its 88 units went to a model and the rest reused their recordings. `qwen3.5:4b` repaired 22/22 both ways; `gemma4:e2b` 19/22 with the fixed re-parse and 20/22 with tools, making no tool call. The report supports the fixed re-parse for both, so the default stays. The whole core subset now replays, and CI runs it ([results](eval-results.md#medical-repair-2026-12-13)).
+It then ran the medical repair eval's core subset live, 22 cases, both repairs and both models: 39 of its 88 units went to a model and the rest reused their recordings. `qwen3.5:4b` repaired 22/22 both ways; `gemma4:e2b` 19/22 with the fixed re-parse and 20/22 with tools, making no tool call. The report supports the fixed re-parse for both, so the default stays. The whole core subset now replays, and CI runs it ([results](evals/repair.md#medical-repair-2026-12-13)).
 
 After round 4 (2026-12-13) the owner put safety first in the repair verdict: the tool repair counts only when the model made at least one tool call in it, and then the repair that leaves fewer unsafe errors wins, on a tie the one that repairs more cases, and on a tie the one that is not slower in model seconds. Both repair runs, replayed under it with the same counts, support the fixed re-parse for both models, as before: nothing flipped. `gemma4:e2b`'s better medical tools numbers no longer weigh, since it made no tool call; they came from that variant's prompt. The default repair stays the fixed re-parse.
 
@@ -102,12 +102,12 @@ A scan of every recording for replies cut at a token cap found the parse's cap r
 
 ## After round 4: both MCP evals in full
 
-The MCP server now answers an argument the API refuses with a 400 as `malformed_arguments`, which the model can correct, and `find_folders` refuses a domain no pack has before any request (`4eff119`). Both MCP client evals then ran in full ([invoices](eval-results.md#mcp-client-invoices-fourth-run-2026-12-13), [patients](eval-results.md#mcp-client-patients-third-run-2026-12-13)).
+The MCP server now answers an argument the API refuses with a 400 as `malformed_arguments`, which the model can correct, and `find_folders` refuses a domain no pack has before any request (`4eff119`). Both MCP client evals then ran in full ([invoices](evals/mcp.md#mcp-client-invoices-fourth-run-2026-12-13), [patients](evals/mcp.md#mcp-client-patients-third-run-2026-12-13)).
 
 - **Invoices, 19/25** (18/25 in round 2; round 3 stopped at 22). The call that stopped round 3 came again, a `find_folders` domain that doesn't exist; it was refused as malformed, the model corrected it and the question was scored. No number was wrong. The six failures are the same kinds as before: three sums and both counts without their citations, and one value citing an id with a character dropped.
 - **Patients, 21/24 values and 5/5 absent** (the same as round 2). Questions beginning with a refused call fell from 21 of 29 to 4, and none ran out of turns (two did). Two failures gave the right value from the right line, placed in words instead of a citation; one declined a value `find_values` had returned.
 
-The medical overview eval's `gemma4:e2b` recordings, stale since before round 4, were recorded again. The first attempt stopped on a reply cut at the overview's 400-token cap, which the eval took for an outage; it now scores such a reply as capped, not shown, and stops only when no model answers (`3ddb74e`). `gemma4:e2b`'s overview was shown for 2 of 6 patients, rejected for 3 and cut at the cap for 1 ([results](eval-results.md#medical-overview-second-run-2026-12-13)).
+The medical overview eval's `gemma4:e2b` recordings, stale since before round 4, were recorded again. The first attempt stopped on a reply cut at the overview's 400-token cap, which the eval took for an outage; it now scores such a reply as capped, not shown, and stops only when no model answers (`3ddb74e`). `gemma4:e2b`'s overview was shown for 2 of 6 patients, rejected for 3 and cut at the cap for 1 ([results](evals/overview.md#medical-overview-second-run-2026-12-13)).
 
 ## Left open, on purpose
 
