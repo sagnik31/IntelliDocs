@@ -1,6 +1,6 @@
 # 0016. Updates from the app: on request, from the published GitHub release, signed, backed up first
 
-- **Status:** Accepted, 2026-12-01, by the owner. Built 2026-12-01. Amended 2026-12-05: the installer is checked again just before it starts. No real update has been installed this way yet: the first signed release is needed, and the signing key is the owner's to create. Amended 2026-12-01 by the owner: a release that passed every check in the workflow is published by the workflow, not by hand ([0014](0014-desktop-release.md)).
+- **Status:** Accepted, 2026-12-01, by the owner. Built 2026-12-01. Amended 2026-12-05: the installer is checked again just before it starts. A real signed update was first installed this way by the owner on 2026-12-13. Amended 2026-12-01 by the owner: a release that passed every check in the workflow is published by the workflow, not by hand ([0014](0014-desktop-release.md)).
 
 ## Context
 
