@@ -34,7 +34,7 @@ Measured on committed synthetic datasets. Every count, with its interval and dat
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph app["One install: the desktop launcher starts and stops all of these"]
         direction LR
         UI["React SPA"] -->|"REST, session cookie"| API["Go API<br/>sessions, permissions,<br/>audit log"]
