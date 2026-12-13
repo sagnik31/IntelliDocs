@@ -102,7 +102,8 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(
             SAFE,
             "id document_id status attempts claimed_by lease_until run_id"
-            " created_at updated_at traceparent kind reason claimed_at",
+            " created_at updated_at traceparent kind reason claimed_at"
+            " stop_requested_at",
         ),
         **_cols(TELEMETRY, "error"),
     },  # fmt: skip
