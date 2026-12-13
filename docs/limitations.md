@@ -52,6 +52,7 @@ What IntelliDocs does not do yet, and what its checks let through, as of 2026-12
 
 - **The overview check tests only two omissions.** It rejects an overview that leaves out a recorded allergy to a named substance or a medicine on the latest prescription, by their words, not their meaning. A flagged group of results, a stated diagnosis or a trend can still be left out ([Overview judge](eval-judge.md)).
 - **The overview check is strict and literal.** A number counts as in context when a nearby word names what it belongs to, so two tests that share a unit in one list can still trade values, and an ordinary word missing from its fixed list leaves the overview out.
+- **Only a patient's or vendor's folder has a summary.** Custom folders, Unassigned and Other documents have none; their **Ask** tab answers questions about them ([How it works](how-it-works.md#folder-summaries)).
 - **Trends are a table, not a chart.** A patient's results over time are listed by date with "rising" or "falling" worked out by code; there is no chart.
 
 ## Processing
