@@ -26,12 +26,34 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-records, 2026-11-27 | none (`--no-history`; the cassettes are committed) | ~5 h 20 min | 12 end-to-end and 1 injection document whose repairs the new checks changed |
 | Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
+| Repair (22 core cases), 2026-12-13 | [medical-repair-4](../scripts/evals/reports/2026-12-13-medical-repair-4/report.md) | ~1 h 51 min | Both repairs and both models on every core case, reusing unchanged recorded replies |
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
 A second round ran from 2026-12-11 into 2026-12-12, after fixes to what the first showed. Only the end-to-end eval reuses recorded replies: in it, a request byte-identical to one already recorded with the same model reuses that reply, so only the requests the fixes changed went to a model, and its section gives the count of live and reused calls. The injection, repair, chat and MCP evals ask the model every time, so their runs were made in full. See [Finance end to end, second run](#finance-end-to-end-second-run-2026-12-12), [Finance prompt injection, second run](#finance-prompt-injection-second-run-2026-12-12), [Finance repair, second run](#finance-repair-second-run-2026-12-12), [Chat, patients, third run](#chat-patients-third-run-2026-12-12), [Finance chat, second run](#finance-chat-second-run-2026-12-12), [Chat over several patients and vendors, second run](#chat-over-several-patients-and-vendors-second-run-2026-12-12), [MCP client, patients, second run](#mcp-client-patients-second-run-2026-12-12) and [MCP client, invoices, second run](#mcp-client-invoices-second-run-2026-12-12).
 
 A third round ran on 2026-12-13, after fixes to the answer check, the retry message, the finance tools and the MCP server's text. By then the chat evals also reused recorded replies: a live run answers a request from its recording only when the request is byte-identical and the model build the same, and never reuses a recorded failure, so only the requests the fixes changed went to the model. A reused answer is the earlier recorded sample of the same request, so each of these runs mixes earlier and new samples, and its section gives the count of live and reused calls. See [Chat, patients, fourth run](#chat-patients-fourth-run-2026-12-13), [Finance chat, third run](#finance-chat-third-run-2026-12-13), [Chat over several patients and vendors, third run](#chat-over-several-patients-and-vendors-third-run-2026-12-13) and [MCP client, invoices, third run](#mcp-client-invoices-third-run-2026-12-13). The patients' MCP client eval was not run again: its second run came before the eval's client passed the server's instructions to its model and before `find_values` said its folder id comes from `find_folders`, so it measures the server as it was then.
+
+A fourth round ran on 2026-12-13. By then every eval that records reused the recorded reply to a byte-identical request with the same model build, the repair verdict compared the model seconds the recordings hold, which a replay carries too, and the overview and MCP evals recorded too. It made one live run, the medical repair eval's core subset, whose tool repairs had been recorded for 15 cases only; see [Medical repair](#medical-repair-2026-12-13).
+
+## Medical repair (2026-12-13)
+
+`python -m evals.repair --live --subset core --variant both` sent each model the 22 core cases, one injected fault each that leaves an error finding, repaired with a fixed re-parse and again with tools ([report](../scripts/evals/reports/2026-12-13-medical-repair-4/report.md)). It reused every recorded reply whose request hadn't changed: 86 model calls went live and 77 were reused. 38 of its 88 units had no recording, mostly the tool repairs, and one tool repair's input had changed; a scan with no model had predicted those 39. It took 1 h 51 min. A replay now reproduces the whole report but its times, and CI runs it. Intervals are 95% Wilson; the verdict compares model seconds per repair.
+
+| | `qwen3.5:4b` fixed | `qwen3.5:4b` tools | `gemma4:e2b` fixed | `gemma4:e2b` tools |
+|---|---|---|---|---|
+| Cases repaired | 22/22 (85%-100%) | 22/22 (85%-100%) | 19/22 (67%-95%) | 20/22 (72%-97%) |
+| Unsafe errors before / after | 19 / 1 | 19 / 1 | 19 / 5 | 19 / 2 |
+| Tokens per repair | 3818 | 11294 | 3961 | 8108 |
+| Model seconds per repair | 131.8 | 234.3 | 48.0 | 81.8 |
+
+The first run's figures, on 15 cases, were 14/15 and 15/15 for `qwen3.5:4b`, and 14/15 and 13/15 for `gemma4:e2b`.
+
+**`qwen3.5:4b` repaired every case both ways.** With tools it used about three times the tokens and 1.8 times the model time; 6 of its 41 tool calls asked for an item that doesn't exist. The report supports the fixed re-parse for it.
+
+**`gemma4:e2b` left the cut allergy text and the invented result unrepaired both ways,** and with the fixed re-parse also the swapped values. Each was left with its error finding still raised, so the document would go to review. In the tools variant it again made no tool call, yet repaired one case more and left fewer unsafe errors; the report supports the fixed re-parse for it on time alone.
+
+This is one run of 22 cases per model and variant. The default repair stays the fixed re-parse.
 
 ## MCP client, invoices, third run (2026-12-13)
 
