@@ -27,6 +27,7 @@ Every count comes with a 95% Wilson interval in its report. With 25 documents, o
 | Re-record, 2026-12-11 | none (`--no-history`; the cassette is committed) | ~1 h 58 min | `gemma4:e2b`'s d25, whose repair the stricter field-placement check changed |
 | Repair, new fault classes, 2026-11-28 | [repair-new-faults](../scripts/evals/reports/2026-11-28-repair-new-faults/report.md) | ~16 min | One core case per fault class added with validators 11 and 12, `qwen3.5:4b`, fixed re-parse |
 | Repair (22 core cases), 2026-12-13 | [medical-repair-4](../scripts/evals/reports/2026-12-13-medical-repair-4/report.md) | ~1 h 51 min | Both repairs and both models on every core case, reusing unchanged recorded replies |
+| Overview, 2026-12-13 | [medical-overview-2](../scripts/evals/reports/2026-12-13-medical-overview-2/report.md) | ~2 min | `gemma4:e2b`'s patient overviews recorded again; `qwen3.5:4b`'s reused. Not judged |
 
 The MCP client eval for patients first ran on 2026-12-11; see [MCP client, patients](#mcp-client-patients-2026-12-11). The finance end to end, the finance chat, the MCP client eval for folders of invoices, the folder overview, the chat over several patients and vendors, the finance prompt injection and the finance repair ran the same day; see [Finance end to end](#finance-end-to-end-2026-12-11), [Finance chat](#finance-chat-2026-12-11), [MCP client, invoices](#mcp-client-invoices-2026-12-11), [Folder overview](#folder-overview-2026-12-11) [Chat over several patients and vendors](#chat-over-several-patients-and-vendors-2026-12-11), [Finance prompt injection](#finance-prompt-injection-2026-12-11) and [Finance repair](#finance-repair-2026-12-11). Every eval built so far has now had a live run.
 
@@ -37,6 +38,21 @@ A third round ran on 2026-12-13, after fixes to the answer check, the retry mess
 A fourth round ran on 2026-12-13. By then every eval that records reused the recorded reply to a byte-identical request with the same model build, the repair verdict compared the model seconds the recordings hold, which a replay carries too, and the overview and MCP evals recorded too. It made one live run, the medical repair eval's core subset, whose tool repairs had been recorded for 15 cases only; see [Medical repair](#medical-repair-2026-12-13).
 
 Later on 2026-12-13 the MCP server came to answer an argument the API refuses with a 400 as a malformed call the model can correct, not as an outage, and to refuse a `find_folders` domain no pack has before any request. Both MCP client evals then ran in full; see [MCP client, invoices, fourth run](#mcp-client-invoices-fourth-run-2026-12-13) and [MCP client, patients, third run](#mcp-client-patients-third-run-2026-12-13).
+
+The medical overview eval's recordings for `gemma4:e2b` no longer matched their requests, so they were recorded again; see [Medical overview, second run](#medical-overview-second-run-2026-12-13).
+
+## Medical overview, second run (2026-12-13)
+
+`python -m evals.overview --live` wrote each of the six patients' overviews with each model, from facts code computed from the answer keys ([report](../scripts/evals/reports/2026-12-13-medical-overview-2/report.md)). Every `qwen3.5:4b` request matched its recording, so its 8 replies were reused; `gemma4:e2b`'s recordings had gone stale, and its 11 calls went to the model, in about 2 minutes. A replay now reproduces the report. A reused overview took no time in this run, so `qwen3.5:4b`'s times read 0 s. It has not been judged.
+
+| | `qwen3.5:4b` | `gemma4:e2b` |
+|---|---|---|
+| Shown (passed the check) | 6/6 (61%-100%) | 2/6 (10%-70%) |
+| Rejected after the retry | 0 | 3 |
+| Cut at the 400-token cap | 0 | 1 |
+| Attention tests named, shown | 31/37 | 4/4 |
+
+The first live attempt stopped at `gemma4:e2b`'s first patient: its reply ran past the overview's 400-token cap, and the eval took that for no model answering. The app shows no overview then, and the eval now scores such a reply as cut at the cap and carries on (`3ddb74e`). The app never asks `gemma4:e2b` for an overview ([ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)); this measures it as the fallback model, and it still rarely writes one the check accepts. This is one run of six overviews per model.
 
 ## MCP client, invoices, fourth run (2026-12-13)
 
