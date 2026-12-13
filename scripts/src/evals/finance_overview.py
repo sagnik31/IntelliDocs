@@ -49,7 +49,7 @@ from evals.cassettes import (
     total_calls,
 )
 from evals.finance_faultcheck import answer_key, documents, manifest
-from evals.overview import as_primary
+from evals.overview import as_primary, written
 from evals.run import (
     RESULTS_DIR,
     add_resume_arguments,
@@ -105,16 +105,14 @@ def run_one(folder: str, prompt: str, dataset_dir: Path = DATASET_DIR) -> dict:
     llm._digests.clear()
     facts = folder_facts(folder, dataset_dir)
     start = time.monotonic()
-    overview = write_overview(facts, prompt)
+    overview, outcome = written(write_overview, facts, prompt)
     seconds = time.monotonic() - start
-    if overview.outcome == "no_model":
-        raise progress.RunStopped("no model answered the overview")
     text = _normal(overview.text or "")
     top = facts.by_vendor[0] if facts.by_vendor else None
     check = overview.check
     return {
         "folder": folder,
-        "outcome": overview.outcome,
+        "outcome": outcome,
         "text": overview.text,
         "attempts": overview.attempts,
         "unknown_numbers": check.unknown_numbers if check else 0,
@@ -137,6 +135,7 @@ def model_row(units: list[dict]) -> dict:
         "shown": wilson(len(shown), n).as_dict(),
         "rejected": sum(u["outcome"] == "rejected" for u in units),
         "empty": sum(u["outcome"] == "empty" for u in units),
+        "capped": sum(u["outcome"] == "capped" for u in units),
         "attempts": sum(u["attempts"] for u in units),
         "names_top_vendor": sum(u["names_top_vendor"] for u in shown),
         "gives_total": sum(u["gives_total"] for u in shown),

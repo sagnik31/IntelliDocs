@@ -34,6 +34,19 @@ def test_a_rejected_overview_scores_nothing_named(model_client):
     assert finance_overview.model_row([unit])["shown"]["hits"] == 0
 
 
+def test_a_folder_overview_cut_at_its_token_cap_is_scored(model_client):
+    model_client.replies[llm.PRIMARY_MODEL] = [("The invoices total", "length")]
+    unit = finance_overview.run_one("home", "prompt")
+    assert unit["outcome"] == "capped"
+    assert finance_overview.model_row([unit])["capped"] == 1
+
+
+def test_no_model_answering_a_folder_overview_stops_the_run(model_client):
+    model_client.replies[llm.PRIMARY_MODEL] = [ConnectionError("refused")]
+    with pytest.raises(progress.RunStopped):
+        finance_overview.run_one("home", "prompt")
+
+
 def test_replay_without_cassettes_says_so_and_passes(tmp_path, capsys):
     assert (
         overview.main(["--pack", "finance", "--replay", "--cassettes", str(tmp_path)])

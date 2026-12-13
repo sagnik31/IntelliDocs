@@ -66,6 +66,23 @@ def test_an_overview_the_check_rejects_twice_is_not_shown(model_client):
     assert data["unknown_numbers"] > 0
 
 
+def test_an_overview_cut_at_its_token_cap_is_scored_not_a_stop(model_client):
+    model_client.replies[MODEL] = [(SHOWN, "length")]
+    data = ov.run_one("fatima", "Write the overview.")
+    assert data["outcome"] == "capped" and data["text"] is None
+    assert data["attention_named"] == 0
+    row = ov._model_row([data])
+    assert row["capped"] == 1 and row["shown"]["hits"] == 0
+    report = ov.build_report("t", {MODEL: [data]})
+    assert "| Cut at the token cap | 1 |" in ov.render_markdown(report)
+
+
+def test_a_retry_cut_at_its_token_cap_is_rejected(model_client):
+    model_client.replies[MODEL] = ["Vitamin D is 99.9.", (SHOWN, "length")]
+    data = ov.run_one("fatima", "Write the overview.")
+    assert data["outcome"] == "rejected" and data["attempts"] == 1
+
+
 def test_no_model_answering_stops_the_run(model_client):
     model_client.replies[MODEL] = [ConnectionError("refused")]
     model_client.replies[llm.FALLBACK_MODEL] = [ConnectionError("refused")]

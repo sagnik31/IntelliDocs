@@ -19,6 +19,8 @@ manifest's expected end state as its status, made into facts
 
 Code scores each overview:
 - **shown**: it passed the deterministic check and would reach the page;
+  otherwise rejected, empty or **capped** (the reply was cut at the
+  overview's token cap, so the page shows none; scored, not an outage);
 - **attempts** and what the check found unknown (counts only);
 - **attention named**: of the tests the facts list for attention (the
   latest value of a test with a flag), how many the overview names.
@@ -203,26 +205,57 @@ def as_primary(model: str):
         model_health.reset()
 
 
+class _CapWatch:
+    """llm.chat, noting whether a reply was cut at its token cap."""
+
+    def __init__(self) -> None:
+        self.capped = False
+
+    def __call__(self, *args, **kwargs):
+        try:
+            return llm.chat(*args, **kwargs)
+        except llm.OutputCappedError:
+            self.capped = True
+            raise
+
+
+def written(write, facts, prompt: str):
+    """
+    The overview `write` gives (either pack's write_overview) and its
+    outcome for the eval. A first reply cut at the token cap is answered
+    as "no_model" there, as the app shows no overview then; but the model
+    did answer, so the eval scores it as "capped" instead of stopping the
+    run. No model answering at all is an outage and stops the run
+    (progress.RunStopped). A retry cut at the cap is already "rejected".
+    """
+    watch = _CapWatch()
+    overview = write(facts, prompt, chat=watch)
+    if overview.outcome != "no_model":
+        return overview, overview.outcome
+    if watch.capped:
+        return overview, "capped"
+    raise progress.RunStopped("no model answered the overview")
+
+
 def run_one(patient: str, prompt: str, dataset_dir: Path = DATASET_DIR) -> dict:
     """
     One patient's overview, written and checked; what its unit keeps. No
     model answering at all is an outage, so it stops the run
-    (progress.RunStopped) rather than being scored.
+    (progress.RunStopped) rather than being scored; a reply cut at its
+    token cap is scored, as "capped" (see `written`).
     """
     model_health.reset()
     llm._digests.clear()
     facts = patient_facts(patient, dataset_dir)
     start = time.monotonic()
-    overview = write_overview(facts, prompt)
+    overview, outcome = written(write_overview, facts, prompt)
     seconds = time.monotonic() - start
-    if overview.outcome == "no_model":
-        raise progress.RunStopped("no model answered the overview")
     names = attention_names(facts)
     text = overview.text or ""
     check = overview.check
     return {
         "patient": patient,
-        "outcome": overview.outcome,
+        "outcome": outcome,
         "text": overview.text,
         "attempts": overview.attempts,
         "unknown_numbers": check.unknown_numbers if check else 0,
@@ -246,6 +279,7 @@ def _model_row(units: list[dict]) -> dict:
         "shown": wilson(len(shown), n).as_dict(),
         "rejected": sum(u["outcome"] == "rejected" for u in units),
         "empty": sum(u["outcome"] == "empty" for u in units),
+        "capped": sum(u["outcome"] == "capped" for u in units),
         "attempts": sum(u["attempts"] for u in units),
         "attention_named": wilson(
             sum(u["attention_named"] for u in shown),
@@ -446,6 +480,7 @@ def render_markdown(report: dict) -> str:
         ("Shown (passed the check)", lambda r: _interval(r["shown"])),
         ("Rejected after the retry", lambda r: str(r["rejected"])),
         ("Empty", lambda r: str(r["empty"])),
+        ("Cut at the token cap", lambda r: str(r.get("capped", 0))),
         ("Model replies", lambda r: str(r["attempts"])),
         ("Attention tests named, shown", lambda r: _interval(r["attention_named"])),
         ("Median time per overview", lambda r: _seconds(r["seconds_per_overview"])),
