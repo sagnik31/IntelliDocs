@@ -391,7 +391,12 @@ def unknown_numbers(question: str, answer: str, session: Session) -> list[str]:
     names (without_cited_lines). The question is not evidence: it is taken
     only so every caller passes the same exchange."""
     quoted = citations_in(answer)
-    texts = supported_texts(quoted, session)
+    return unsupported_in_claim(answer, session, supported_texts(quoted, session))
+
+
+def unsupported_in_claim(answer: str, session: Session, texts: list[str]) -> list[str]:
+    """Check only this claim. Empty evidence never falls back to the session."""
+    quoted = citations_in(answer)
     text = without_cited_lines(without_citations(answer), quoted, session)
     text = without_known_dates(without_names(text, session), texts)
     return sorted(numbers(text) - set().union(*(numbers(t) for t in texts)))

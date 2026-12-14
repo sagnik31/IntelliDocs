@@ -232,14 +232,31 @@ def test_an_amount_as_printed_passes_too(asked, questions):
 def test_a_right_value_under_the_wrong_person_fails(asked, questions):
     for q in answers(questions, ("both",)):
         a, b = q.points
-        # Every sentence names both, so the answer check shows it.
+        # A shared sentence still has to pair each name with its own lines.
         row = asked(
             q,
             f"{b.entity} had {a.expected.value} ({cite_of(a)}) and "
             f"{a.entity} had {b.expected.value} ({cite_of(b)}).",
         )
-        assert row["status"] == "answered" and not row["passed"], row
-        assert "not under its own entity's name" in row["why"]
+        assert row["status"] == "failed" and not row["passed"], row
+
+
+def test_each_mixed_claim_requires_its_own_lines(asked, questions):
+    pairs = answers(questions, ("both",))
+    assert len(pairs) == 5
+    for q in pairs:
+        a, b = q.points
+        wrong = (says(a, value=b.expected.value), says(b, value=a.expected.value))
+        for x, y in (wrong, (says(a), says(b))):
+            for reply in (
+                f"{x} {y}",
+                f"{x[:-1]} and {y}",
+                f"{x}\n{y}".replace(" had ", ":\n"),
+            ):
+                row = asked(q, reply)
+                assert row["status"] == ("failed" if (x, y) == wrong else "answered"), (
+                    q.id
+                )
 
 
 def test_only_one_of_two_fails(asked, questions):

@@ -399,6 +399,48 @@ def test_the_full_stop_of_rs_ends_no_sentence(written):
     assert failure(f"The total was {written} ({cite}).") == "entity_not_named"
 
 
+def test_mixed_dates_files_and_aggregates_need_their_own_evidence():
+    session = Session()
+    a, b = AT_A[1:-1], AT_B[1:-1]
+    rows = [
+        {
+            "document_id": A,
+            "original_name": "report_42.pdf",
+            "date": "2025-04-12",
+            "amount": "36",
+            "cite": a,
+        },
+        {"document_id": B, "date": "2025-05-13", "amount": "27", "cite": b},
+    ]
+    session.add(
+        {
+            "citations": [a, b],
+            "result": {"values": rows, "sum": {"amount": "63", "cite": f"{a} {b}"}},
+        },
+        "x",
+    )
+
+    def valid(reply):
+        return check("q", reply, session, refusal=REFUSAL, entity_of=ENTITIES.get).ok
+
+    x, y = ENTITIES.values()
+    assert valid(
+        f"{x} on 12 April 2025 (report_42.pdf) {AT_A}. {y} on 13 May 2025 {AT_B}."
+    )
+    assert not valid(f"{x} on 13 May 2025 {AT_A}. {y} on 12 April 2025 {AT_B}.")
+    assert valid(f"{x} and {y} together total 63 {AT_A} {AT_B}.")
+
+    def same_owner(text):
+        return check("q", text, session, refusal=REFUSAL, entity_of=lambda _: x).ok
+
+    assert same_owner(f"{x} has a total of 63 from 36 {AT_A} and 27 {AT_B}.")
+    assert not same_owner(f"{x} has a total of 63 from 27 {AT_A} and 36 {AT_B}.")
+    assert not valid(f"{x} and {y} together total 63 {AT_A}.")
+    assert not valid(f"{x} and {y} had 27 and 36 {AT_A} {AT_B}.")
+    assert not valid(f"{x}:\n{y} had 36 {AT_A}. {y} had 27 {AT_B}.")
+    assert not valid(f"{x} had 27. {y} had 27 {AT_B}. {x} had 36 {AT_A}.")
+
+
 def test_the_entity_rule_is_for_mixed_scopes_only():
     assert checked(f"The result is as printed (document:{A}#p1:3).", None).ok
 

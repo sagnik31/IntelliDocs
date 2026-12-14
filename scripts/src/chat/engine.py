@@ -277,6 +277,7 @@ def answer(
                     refusal=kit.refusal,
                     # Over a mixed scope, each value names its entity.
                     entity_of=getattr(kit, "entity_of", None),
+                    entity_names=tuple(getattr(scope, "entity_names", ())),
                 )
                 if result.ok:
                     outcome.status = result.kind

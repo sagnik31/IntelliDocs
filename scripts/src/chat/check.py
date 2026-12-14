@@ -35,7 +35,13 @@ from collections.abc import Callable
 from typing import Literal
 
 from chat.kit import ChatKit
-from tools.answers import Session, citations_in, unknown_numbers
+from tools.answers import (
+    CITATION,
+    Session,
+    citations_in,
+    unknown_numbers,
+    unsupported_in_claim,
+)
 
 ABSTENTION = "The records hold no answer."
 
@@ -83,6 +89,7 @@ def check(
     *,
     refusal: str,
     entity_of: Callable[[str], str | None] | None = None,
+    entity_names: tuple[str, ...] = (),
 ) -> CheckResult:
     """`names_another`: the pack's rule that a text names someone outside
     the scope (chat/kit.py), bound to the scope.
@@ -106,8 +113,10 @@ def check(
     missing = sum(not session.returned(q) for q in quoted)
     if missing:
         return CheckResult(None, "citation_not_returned", not_returned=missing)
-    if entity_of is not None and _entity_unnamed(reply, entity_of):
-        return CheckResult(None, "entity_not_named")
+    if entity_of is not None:
+        failure = _mixed_claims(reply, session, entity_of, entity_names)
+        if failure:
+            return failure
     unknown = unknown_numbers(question, reply, session)
     if unknown:
         return CheckResult(None, "unknown_number", unknown_numbers=unknown)
@@ -146,27 +155,78 @@ def _sentences(line: str, entities: set[str]) -> list[str]:
     return [*out, line[start:]]
 
 
-def _entity_unnamed(reply: str, entity_of: Callable[[str], str | None]) -> bool:
-    """Whether a sentence cites lines of a document without naming its
-    entity, itself or in the last line above with no citation."""
+def _claims(sentence: str):
+    """Separate cited clauses. Consecutive citations can prove one aggregate."""
+    matches = list(CITATION.finditer(sentence))
+    start = 0
+    for left, right in zip(matches, matches[1:]):
+        gap = sentence[left.end() : right.start()]
+        if re.search(r"\w", re.sub(r"\b(?:and|or)\b", "", gap, flags=re.I)):
+            yield sentence[start : left.end()]
+            start = left.end()
+    yield sentence[start:]
+
+
+def _mixed_claims(
+    reply: str,
+    session: Session,
+    entity_of: Callable[[str], str | None],
+    entity_names: tuple[str, ...],
+) -> CheckResult | None:
+    """A heading supplies a missing name, never overrides an explicit one.
+
+    A joint claim needs a joint tool entry. Two independently cited values
+    cannot stand in for a total or an ambiguous list of names and numbers.
+    """
     from chat.scope import names
 
-    cited = {entity_of(q.target) for q in citations_in(reply) if q.kind == "document"}
-    entities = {e for e in cited if e and e.strip()}
-    heading = ""
+    entities = set(entity_names) | {
+        name
+        for c in session.cites
+        if c.kind == "document" and (name := entity_of(c.target))
+    }
+    heading = set()
     for line in reply.splitlines():
-        if not citations_in(line):
-            if line.strip():
-                heading = line
+        if not line.strip():
             continue
+        if not citations_in(line):
+            heading = {e for e in entities if names(line, e)}
         for sentence in _sentences(line, entities):
-            for q in citations_in(sentence):
-                if q.kind != "document" or q.page is None:
-                    continue
-                entity = entity_of(q.target)
-                if entity and not (names(sentence, entity) or names(heading, entity)):
-                    return True
-    return False
+            subject = heading
+            for claim in _claims(sentence):
+                quoted = citations_in(claim)
+                explicit = {e for e in entities if names(claim, e)}
+                subject = explicit or subject
+                owners = {
+                    e
+                    for q in quoted
+                    if q.kind == "document"
+                    and q.page is not None
+                    and (e := entity_of(q.target))
+                }
+                if owners and subject != owners:
+                    return CheckResult(None, "entity_not_named")
+                texts = []
+                for _, text, together in session.entries:
+                    sources = {
+                        entity_of(c.target) for c in together if c.kind == "document"
+                    }
+                    # A total may introduce a list of individually cited
+                    # terms in this sentence. Only the joint entry can use
+                    # all those citations. Each term still needs its own.
+                    evidence = (
+                        citations_in(sentence)
+                        if len(together) > 1 and quoted
+                        else quoted
+                    )
+                    if sources == owners and all(
+                        any(c.within(q) for q in evidence) for c in together
+                    ):
+                        texts.append(text)
+                unknown = unsupported_in_claim(claim, session, texts)
+                if unknown:
+                    return CheckResult(None, "unknown_number", unknown_numbers=unknown)
+    return None
 
 
 def retry_message(result: CheckResult, kit: ChatKit) -> str:

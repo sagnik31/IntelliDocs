@@ -123,3 +123,7 @@ How stored conversations behave:
 - **A need for questions across patients.** That would be a filter built by code, with its own record.
 - **Preferences people actually set.** They would come in as explicit settings, not as memory read from conversations.
 - **A model fast enough to answer in seconds.** It could raise the budget. Streaming would still wait for the check.
+
+### Evidence for mixed answers
+
+Each numeric claim needs its own cited evidence. A heading can supply a missing name. An explicit name must match the cited entity. A joint amount needs a tool result for those entities with all contributing lines cited together. Two unrelated entries cannot justify swapping their values.
