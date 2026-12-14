@@ -520,7 +520,7 @@ FROZEN = [
         ' or is a label such as "Bill To:".',
     ),
     ("LC-50", "routing", "A state or place of supply as read names no state."),
-    ("LC-51", "routing", "A tax's line prints a rate that was not read with it."),
+    ("LC-51", "routing", "A tax rate or its taxable base is missing or unusable."),
     ("LC-I1", "info", "No PDF text layer, so the reading has no independent check."),
     ("LC-I2", "info", "Transcription lines that no extracted item uses."),
     ("LC-I3", "info", "A range, flag or unit that code could not read."),
