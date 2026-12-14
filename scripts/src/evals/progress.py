@@ -319,7 +319,11 @@ class Progress:
         """Keep a finished unit, then print its progress line."""
         if unit not in self.units:
             raise ValueError(f"{unit!r} is not a unit of this run")
+        from evals.cassettes import replay_observer
+
         write_atomic(self._path(unit), {"unit": unit, "data": data})
+        if observer := replay_observer.get():
+            observer.finished(unit, data, end)
         self.seconds.append(seconds)
         left = len(self.units) - len(self.finished())
         self.out(progress_line(unit, seconds, end, left, self.seconds))

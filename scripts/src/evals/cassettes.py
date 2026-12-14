@@ -34,6 +34,7 @@ Cassettes hold reply text, which for the synthetic dataset is synthetic
 case content; never record a real document.
 """
 
+from contextvars import ContextVar
 import hashlib
 import json
 import time
@@ -69,6 +70,9 @@ CALL_ERRORS = (
     UnicodeDecodeError,
     ValidationError,
 )
+
+
+replay_observer = ContextVar("replay_observer", default=None)
 
 
 class CassetteMiss(RuntimeError):
@@ -202,12 +206,14 @@ class Cassette:
 
     entries: list[Entry] = field(default_factory=list)
 
+    source: Path | None = field(default=None, compare=False, repr=False)
+
     @classmethod
     def load(cls, path: Path) -> "Cassette":
         data = json.loads(path.read_text(encoding="utf-8"))
         if data.get("version") != CASSETTE_VERSION:
             raise ValueError(f"{path}: cassette version {data.get('version')!r}")
-        return cls([Entry(**e) for e in data["entries"]])
+        return cls([Entry(**e) for e in data["entries"]], source=path)
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -414,6 +420,12 @@ class ReplayClient:
         self.expect_digests = expect_digests or {}
         self._used: dict[str, int] = {}
         self.elapsed = 0.0  # what the calls answered so far took when recorded
+        if observer := replay_observer.get():
+            observer.opened(self)
+
+    @property
+    def matched(self) -> int:
+        return sum(self._used.values())
 
     def list(self):
         return _models(self.cassette.digests())
@@ -455,7 +467,10 @@ class ReplayClient:
         ]
         n = self._used.get(key.request, 0)
         if n >= len(matches):
-            raise CassetteMiss(self._why(key, bool(matches)))
+            why = self._why(key, bool(matches))
+            if observer := replay_observer.get():
+                observer.miss(self, key, why)
+            raise CassetteMiss(why)
         entry = matches[n]
         expected = self.expect_digests.get(model)
         unread = entry.error is not None and entry.digest is None

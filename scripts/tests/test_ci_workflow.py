@@ -91,23 +91,14 @@ def test_database_jobs_have_postgres_and_fail_without_it(workflow, name):
     )
 
 
-def test_eval_replay_only_replays_and_waits_for_cassettes(workflow):
+def test_every_recording_is_required_on_every_run(workflow):
     job = workflow["jobs"]["eval-replay"]
-    check, *rest = job["steps"][1:]
-    assert check["id"] == "cassettes" and "scripts/evals/cassettes/" in check["run"]
-    for step in rest:  # nothing runs until the check finds cassettes
-        assert step["if"] == "steps.cassettes.outputs.found == 'true'", step
+    assert "if" not in job
+    for step in job["steps"]:
+        assert "if" not in step and not step.get("continue-on-error")
     runs = _runs(job)
-    assert "python -m evals.run --replay --known-stale" in runs
-    assert "python -m evals.compare" in runs
-    assert "python -m evals.history --latest e2e" in runs
-    assert "python -m evals.injection --replay --known-stale" in runs
-    assert "python -m evals.run --pack finance --replay --known-stale" in runs
-    assert "python -m evals.routing_eval --replay" in runs
-    assert "python -m evals.chat_eval --scope mixed --replay" in runs
-    assert "python -m evals.repair --replay --label ci-repair" in runs
-    for name in ("injection", "repair", "chat_eval"):
-        assert f"python -m evals.{name} --pack finance --replay" in runs
+    assert "python -m evals.verify_recordings" in runs
+    assert "--known-stale" not in runs and "exit 0" not in runs
 
 
 def test_job_conditions_use_only_what_github_allows_there(workflow):

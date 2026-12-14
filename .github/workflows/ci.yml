@@ -9,9 +9,7 @@
 #              committed file cites the local planning notes is one of its
 #              tests), then the fault check on its own so its counts show
 #   frontend   eslint, the unit tests, the production build and an audit of the runtime dependencies
-#   eval-replay  the document and prompt-injection evals replayed from
-#              scripts/evals/cassettes/;
-#              skipped until a live run has recorded and committed cassettes
+#   eval-replay  every committed recording, routing and regression checks
 
 name: CI
 
@@ -169,10 +167,6 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
   eval-replay:
-    # Cassettes are written by the first live eval run and committed with its
-    # report. Until then there is nothing to replay: the first step says so
-    # and the others are skipped. (hashFiles works only in a step's `if`,
-    # not a job's, so the check is a step.)
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -191,95 +185,13 @@ jobs:
         working-directory: scripts/src
     steps:
       - uses: actions/checkout@v7
-      - name: Look for cassettes
-        id: cassettes
-        working-directory: .
-        run: |
-          if ls scripts/evals/cassettes/*/*.json >/dev/null 2>&1; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No cassettes yet: the first live eval run records them. Nothing to replay."
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-python@v7
-        if: steps.cassettes.outputs.found == 'true'
         with:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: scripts/requirements.txt
       - name: Install
-        if: steps.cassettes.outputs.found == 'true'
         working-directory: scripts
         run: pip install -r requirements.txt
-      - name: Replay the document evals from the cassettes
-        if: steps.cassettes.outputs.found == 'true'
-        # Exit 2 when a cassette is missing or no longer matches its request
-        # (a changed prompt, page, option or schema), or was recorded with
-        # another model build than the latest history entry names:
-        # re-record, then commit. The recordings known to be stale
-        # (scripts/evals/stale_recordings.json) are left out and named in a
-        # warning; a new stale one fails, and so does a listed one that
-        # replays again.
-        run: python -m evals.run --replay --known-stale --label ci-replay --out "$RUNNER_TEMP/replay"
-      - name: Replay the prompt-injection eval from its cassettes
-        if: steps.cassettes.outputs.found == 'true'
-        run: |
-          if ! ls ../evals/cassettes/injection/*/*.json >/dev/null 2>&1; then
-            echo "No injection cassettes yet."; exit 0
-          fi
-          python -m evals.injection --replay --known-stale --label ci-injection --out "$RUNNER_TEMP/injection"
-      - name: Every recorded medical document routed by rule
-        if: steps.cassettes.outputs.found == 'true'
-        # Fails unless every replayed unit, for every model with cassettes,
-        # was routed to medical by the packs' rules: none by the embedding
-        # model (a replay holds no embedding reply), none left to a person.
-        run: |
-          reports="$RUNNER_TEMP/replay/report.json"
-          if [ -f "$RUNNER_TEMP/injection/report.json" ]; then
-            reports="$reports $RUNNER_TEMP/injection/report.json"
-          fi
-          python -m evals.routing_replay_check $reports
-      - name: Replay the finance pack's end-to-end eval from its cassettes
-        if: steps.cassettes.outputs.found == 'true'
-        # Says "no cassettes yet" and passes until a live run records the
-        # finance pack's replies (scripts/evals/finance/cassettes/).
-        run: python -m evals.run --pack finance --replay --known-stale --label ci-finance --out "$RUNNER_TEMP/finance"
-      - name: Replay the finance pack's injection, repair, chat and overview evals
-        if: steps.cassettes.outputs.found == 'true'
-        # Each says "no cassettes yet" and passes until a live run records
-        # its replies (scripts/evals/finance/cassettes/).
-        run: |
-          python -m evals.injection --pack finance --replay --label ci-finance-injection --out "$RUNNER_TEMP/finance-injection"
-          python -m evals.repair --pack finance --replay --label ci-finance-repair --out "$RUNNER_TEMP/finance-repair"
-          python -m evals.chat_eval --pack finance --replay --label ci-finance-chat --out "$RUNNER_TEMP/finance-chat"
-          python -m evals.overview --pack finance --replay --label ci-finance-overview --out "$RUNNER_TEMP/finance-overview"
-      - name: Replay the chat eval over several patients and vendors
-        if: steps.cassettes.outputs.found == 'true'
-        # Says "no cassettes yet" and passes until a live run records its
-        # replies (scripts/evals/cassettes/chat_mixed/).
-        run: python -m evals.chat_eval --scope mixed --replay --label ci-mixed-chat --out "$RUNNER_TEMP/mixed-chat"
-      - name: Replay the medical repair eval
-        if: steps.cassettes.outputs.found == 'true'
-        # The core subset, both repairs and both models, from
-        # scripts/evals/cassettes/repair/: fails when a case has no recording
-        # or its request changed since one was made.
-        run: python -m evals.repair --replay --label ci-repair --out "$RUNNER_TEMP/repair"
-      - name: Replay the routing eval
-        if: steps.cassettes.outputs.found == 'true'
-        # The rules, then the router model's recorded vectors: fails on a
-        # wrong decision by the model on the routing set, or when a text it
-        # was given changed. Says "no cassette yet" and passes until a live
-        # run records them (scripts/evals/routing/cassettes/).
-        run: python -m evals.routing_eval --replay
-      - name: Compare with the latest committed live run
-        if: steps.cassettes.outputs.found == 'true'
-        # Fails when unsafe errors rise or the routing or recall measures
-        # fall beyond the tolerances in evals/compare.py. The baseline is the
-        # latest regression or milestone run (not a heavy one, which measured
-        # d25 alone), over its own models and documents (--subset).
-        run: |
-          latest="$(python -m evals.history --latest e2e --tiers regression,milestone,untiered)"
-          if [ -z "$latest" ]; then
-            echo "No committed end-to-end live run to compare with."; exit 0
-          fi
-          python -m evals.compare "$latest" "$RUNNER_TEMP/replay/report.json" --known-stale --subset
+      - name: Verify every recorded request, route and regression
+        run: python -m evals.verify_recordings --out "$RUNNER_TEMP/coverage"
