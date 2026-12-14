@@ -387,6 +387,7 @@ def complete(
     sampled = (
         final["end_state"] == "checks_passed"
         and run_id is not None
+        and final.get("domain") in domains.names()
         and audit_sampled(run_id)
     )
     with conn.transaction(), conn.cursor() as cur:

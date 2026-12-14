@@ -38,6 +38,9 @@ test("actions by status and permission", () => {
   assert.equal(documentActions(LAB, "ready", REVIEWER, {}).find((a) => a.id === "reprocess").disabled, true);
   const audit = documentActions(LAB, "checks_passed", REVIEWER, { ...state, auditing: true, auditLeft: 2 }).find((a) => a.id === "audit");
   assert.equal(audit.disabled, true);
+  const open = { ...state, auditing: true, auditLeft: 0 };
+  assert.equal(documentActions(LAB, "needs_review", REVIEWER, open).find((a) => a.id === "audit").disabled, false);
+  assert.ok(!ids(documentActions({ ...LAB, domain: "other" }, "checks_passed", REVIEWER, open)).includes("audit"));
   assert.deepEqual(documentActions(LAB, "ready", ADMIN, state).map((a) => a.id), ["print"]);
 });
 

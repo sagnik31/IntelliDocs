@@ -185,3 +185,17 @@ def test_the_export_command_writes_the_case_in_development(
     )
     assert code == 0
     assert (tmp_path / doc / "key.json").is_file()
+
+
+def test_ineligible_history_is_neither_open_nor_finished(db):
+    doc = add_document(db)
+    run = add_run(db, doc)
+    db.execute(
+        "INSERT INTO audit_samples(run_id,document_id,ineligible_reason) VALUES(%s,%s,'pages_only')",
+        (run, doc),
+    )
+    audits = review_signals.escape_rate(db)
+    assert (audits.finished, audits.escaped, audits.open) == (0, 0, 0)
+    assert db.execute(
+        "SELECT completed_at,completed_by FROM audit_samples WHERE run_id=%s", (run,)
+    ).fetchone() == (None, None)

@@ -103,7 +103,7 @@ type DocumentFilter struct {
 	// which wait for a review and a sign-off, and failed, which wait for
 	// Try again. A checks_passed document is done and never needs it.
 	Attention bool
-	// Audit keeps the checks_passed documents with an open audit sample:
+	// Audit keeps reviewable documents with an open audit sample:
 	// optional work, under a filter of its own.
 	Audit bool
 	// FolderID keeps the documents filed in the folder, or labelled with it
@@ -146,7 +146,7 @@ SELECT d.id, COALESCE(o.domain, ''), d.original_name,
             ELSE r.record -> 'document' -> 'derived' ->> 'document_date' END,
        d.uploaded_at, i.updated_at, COALESCE(i.status, 'not_started'),
        COALESCE(`+flaggedCount+`, 0),
-       COALESCE(i.status = 'checks_passed' AND `+openAuditOf+`, false),
+       COALESCE(i.status IN ('checks_passed', 'needs_review') AND `+openAuditOf+`, false),
        d.folder_id, f.name, rt.decided_by, rt.outcome, `+duplicateOf+`
 FROM documents d
 JOIN document_owners o ON o.document_id = d.id
@@ -161,7 +161,7 @@ WHERE o.org_id = $1 AND d.deleted_at IS NULL
   AND ($3 = '' OR o.domain = $3)
   AND ($4 = '' OR COALESCE(i.status, 'not_started') = $4)
   AND (NOT $5 OR i.status IN ('needs_review', 'failed'))
-  AND (NOT $6 OR (i.status = 'checks_passed' AND `+openAuditOf+`))
+  AND (NOT $6 OR (i.status IN ('checks_passed', 'needs_review') AND `+openAuditOf+`))
   AND ($7::timestamptz IS NULL OR d.uploaded_at < $7 OR (d.uploaded_at = $7 AND d.id > $8::uuid))
 ORDER BY d.uploaded_at DESC, d.id
 LIMIT $2`, orgID, MaxDocumentList, f.Domain, f.Status, f.Attention, f.Audit, beforeAt, beforeID,
@@ -298,12 +298,12 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
 // and count their corrections as escapes.
 const openAuditOfTheRecord = `EXISTS (SELECT 1 FROM audit_samples a
     JOIN document_records dr ON dr.document_id = a.document_id AND dr.run_id = a.run_id
-    WHERE a.document_id = $1 AND a.completed_at IS NULL)`
+    WHERE a.document_id = $1 AND a.completed_at IS NULL AND a.ineligible_reason IS NULL)`
 
 // openAuditOf is the same test for the document of insights row i.
 const openAuditOf = `EXISTS (SELECT 1 FROM audit_samples a
     JOIN document_records dr ON dr.document_id = a.document_id AND dr.run_id = a.run_id
-    WHERE a.document_id = i.document_id AND a.completed_at IS NULL)`
+    WHERE a.document_id = i.document_id AND a.completed_at IS NULL AND a.ineligible_reason IS NULL)`
 
 // ErrNotAwaitingSignOff is returned by SignOff when the document is not
 // checks_passed or needs_review (it is verified already, or is being
@@ -407,17 +407,17 @@ const unreviewedHolders = `(SELECT array_agg(id ORDER BY id) FROM (` + holdersWi
 // holdersWithoutAuditReview is the SQL for the holders of the record r
 // with no review made during the open audit sample a, one id per row.
 const holdersWithoutAuditReview = `SELECT h.id FROM (
-    SELECT 'document' AS id WHERE jsonb_typeof(r.record #> '{document,provenance}') = 'object'
+    SELECT 'document' AS id, r.record #>> '{document,provenance,status}' AS status WHERE jsonb_typeof(r.record #> '{document,provenance}') = 'object'
     UNION ALL
-    SELECT 'patient' WHERE jsonb_typeof(r.record #> '{patient,provenance}') = 'object'
+    SELECT 'patient', r.record #>> '{patient,provenance,status}' WHERE jsonb_typeof(r.record #> '{patient,provenance}') = 'object'
     UNION ALL
-    SELECT k FROM unnest(ARRAY['vendor', 'buyer', 'details', 'totals']) k
+    SELECT k, r.record -> k #>> '{provenance,status}' FROM unnest(ARRAY['vendor', 'buyer', 'details', 'totals']) k
       WHERE jsonb_typeof(r.record -> k -> 'provenance') = 'object'
     UNION ALL
-    SELECT i #>> '{}' FROM jsonb_path_query(r.record,
-        'lax $.*[*] ? (@.id.type() == "string" && @.provenance.type() == "object").id') i
+    SELECT i->>'id', i #>> '{provenance,status}' FROM jsonb_path_query(r.record,
+        'lax $.*[*] ? (@.id.type() == "string" && @.provenance.type() == "object")') i
   ) h
-  WHERE NOT EXISTS (SELECT 1 FROM record_reviews rr
+  WHERE h.status = 'low_confidence' OR NOT EXISTS (SELECT 1 FROM record_reviews rr
     WHERE rr.document_id = a.document_id AND rr.run_id = a.run_id
       AND rr.item_id = h.id AND rr.audit AND rr.reviewed_at >= a.sampled_at)`
 
@@ -443,7 +443,7 @@ JOIN document_records r ON r.document_id = a.document_id AND r.run_id = a.run_id
 JOIN documents d ON d.id = a.document_id
 JOIN document_owners p ON p.document_id = d.id
 WHERE a.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
-  AND a.completed_at IS NULL`, docID, orgID).Scan(&a.SampledAt, &a.Unreviewed)
+  AND a.completed_at IS NULL AND a.ineligible_reason IS NULL`, docID, orgID).Scan(&a.SampledAt, &a.Unreviewed)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -458,10 +458,10 @@ WHERE a.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
 // confirmed or corrected during the audit first, or it returns an
 // *AuditIncompleteError and writes nothing. Reviews after it are no
 // longer audit reviews, and the document leaves the queue: finishing the
-// audit signs a checks_passed document off, so it becomes verified. It returns
+// audit signs the sampled run off, so it becomes verified. It returns
 // ErrNoOpenAudit, writing nothing, when there is no open sample of the
 // record's run (an older run's sample is dead, as in openAuditOfTheRecord)
-// or the document is not checks_passed (it is being processed again).
+// or the document is no longer reviewable (e.g. processing again).
 func (s *Store) CompleteAudit(ctx context.Context, orgID, docID, userID string, at time.Time, ev *AuditEvent) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		// The document's status is locked first and must still await its
@@ -474,7 +474,7 @@ SELECT true FROM insights i
 JOIN documents d ON d.id = i.document_id
 JOIN document_owners p ON p.document_id = d.id
 WHERE i.document_id = $1 AND p.org_id = $2 AND d.deleted_at IS NULL
-  AND i.status = 'checks_passed'
+  AND i.status IN ('checks_passed', 'needs_review')
 FOR UPDATE OF i`, docID, orgID).Scan(&held)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNoOpenAudit
@@ -490,7 +490,7 @@ FROM audit_samples a
 JOIN documents d ON d.id = a.document_id
 JOIN document_owners p ON p.document_id = d.id
 JOIN document_records r ON r.document_id = a.document_id AND r.run_id = a.run_id
-WHERE a.document_id = $1 AND a.completed_at IS NULL
+WHERE a.document_id = $1 AND a.completed_at IS NULL AND a.ineligible_reason IS NULL
   AND p.org_id = $2 AND d.deleted_at IS NULL
 FOR UPDATE OF a`, docID, orgID).Scan(&unreviewed, &runID)
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -504,12 +504,12 @@ FOR UPDATE OF a`, docID, orgID).Scan(&unreviewed, &runID)
 		}
 		if _, err := tx.Exec(ctx, `
 UPDATE audit_samples SET completed_at = $3, completed_by = $2
-WHERE document_id = $1 AND run_id = $4 AND completed_at IS NULL`, docID, userID, at, runID); err != nil {
+WHERE document_id = $1 AND run_id = $4 AND completed_at IS NULL AND ineligible_reason IS NULL`, docID, userID, at, runID); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `
 UPDATE insights SET status = 'verified', updated_at = $2
-WHERE document_id = $1 AND status = 'checks_passed'`, docID, at); err != nil {
+WHERE document_id = $1 AND status IN ('checks_passed', 'needs_review')`, docID, at); err != nil {
 			return err
 		}
 		return writeAudit(ctx, tx, ev)

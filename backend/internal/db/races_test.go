@@ -194,7 +194,7 @@ func TestAnAuditIsNotFinishedOnceAReprocessBegan(t *testing.T) {
 	me, d := reviewFixture(t, s, "checks_passed", at)
 	run := mustRun(t, s, d.ID)
 	for _, q := range []string{
-		`UPDATE document_records SET run_id = $2 WHERE document_id = $1`,
+		`UPDATE document_records SET run_id = $2, record = replace(record::text, 'low_confidence', 'confirmed')::jsonb WHERE document_id = $1`,
 		`INSERT INTO audit_samples (document_id, run_id, sampled_at) VALUES ($1, $2, '2026-11-10')`,
 		`INSERT INTO record_reviews (document_id, run_id, item_id, action, audit, reviewed_at)
 SELECT $1, $2, i, 'confirm', true, '2026-11-11' FROM unnest('{document,patient,obs-1,obs-2,med-1}'::text[]) i`,

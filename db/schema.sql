@@ -893,7 +893,7 @@ CREATE INDEX record_reviews_document_idx ON record_reviews (document_id, reviewe
 -- value can tell how many errors get through unflagged. The AI service
 -- picks them when a run ends checks_passed, from a hash of the run's id (so a
 -- resumed run picks the same way), at INTELLIDOCS_AUDIT_SAMPLE_RATE. A sample
--- is open until a reviewer finishes the audit; reviews made while it is
+-- of a reviewable run stays open until a reviewer finishes the audit; reviews made while it is
 -- open are stored with audit set. A reprocess makes a new run, and the
 -- queue shows only a sample of the document's current record.
 -- See docs/adr/0011-clinician-review.md.
@@ -903,9 +903,12 @@ CREATE TABLE audit_samples (
     sampled_at   timestamptz NOT NULL DEFAULT now(),
     completed_at timestamptz,
     completed_by uuid REFERENCES staff_users (id) ON DELETE SET NULL,
+    ineligible_reason text,
+    CONSTRAINT audit_samples_eligibility CHECK (ineligible_reason IS NULL OR
+        (ineligible_reason = 'pages_only' AND completed_at IS NULL)),
     CHECK (completed_by IS NULL OR completed_at IS NOT NULL)
 );
-CREATE INDEX audit_samples_open_idx ON audit_samples (document_id) WHERE completed_at IS NULL;
+CREATE INDEX audit_samples_open_idx ON audit_samples (document_id) WHERE completed_at IS NULL AND ineligible_reason IS NULL;
 
 -- -------------------------------------------------------------------
 -- The decision trail: every routing and filing decision about a document,
@@ -999,7 +1002,8 @@ SELECT p.org_id, s.document_id, s.run_id, s.sampled_at, s.completed_at,
                  AND (s.completed_at IS NULL OR r.reviewed_at <= s.completed_at)) AS escaped
 FROM audit_samples s
 JOIN documents d ON d.id = s.document_id
-JOIN document_owners p ON p.document_id = d.id;
+JOIN document_owners p ON p.document_id = d.id
+WHERE s.ineligible_reason IS NULL;
 
 -- -------------------------------------------------------------------
 -- Document jobs: the queue the AI service's worker takes documents from,

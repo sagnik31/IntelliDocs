@@ -79,6 +79,9 @@ export function entryLabel(entry) {
   if (!entry.domain && entry.route_outcome) {
     return "Waiting for a person to choose its domain";
   }
+  if (entry.status === "needs_review" && entry.audit_open) {
+    return "Audit sample · Check every value, including rechecked flags";
+  }
   if (entry.status === "needs_review") {
     const n = entry.flagged;
     if (n === 0) return "Reviewed, waiting for a sign-off";

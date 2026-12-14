@@ -63,7 +63,7 @@ export function documentActions(doc, status, user, state = {}) {
   if (can(user, PERM.folderWrite) && canMove(entry)) out.push({ id: "move", label: "Move to another folder…" });
   if (can(user, PERM.folderWrite) && doc.domain) out.push({ id: "labels", label: "Add to custom folders…" });
   if (PROCESSED.has(status) && state.record) out.push({ id: "print", label: "Print" });
-  if (state.auditing && can(user, PERM.reviewWrite)) {
+  if (state.auditing && valueListShown(doc) && ["needs_review", "checks_passed"].includes(status) && can(user, PERM.reviewWrite)) {
     out.push({ id: "audit", label: "Finish the audit sample", disabled: state.busy || (state.auditLeft ?? 0) > 0 });
   }
   if (can(user, PERM.documentDelete)) out.push({ id: "delete", label: "Delete…", danger: true, disabled: state.busy });

@@ -123,7 +123,7 @@ function DocumentPage() {
   const htmlRequest = useRef(0);
   // The page's HTML after a review: "current", "updating" or "failed".
   const [insightState, setInsightState] = useState("current");
-  const auditing = audit !== null && !auditDone;
+  const auditing = audit !== null && !auditDone && doc && valueListShown(doc) && ["checks_passed", "needs_review"].includes(status);
   const auditLeft = audit?.unreviewed?.length ?? 0;
   // The original beside the values: on by default on a wide screen, and
   // always while reviewing.
@@ -466,7 +466,7 @@ function DocumentPage() {
         <Notice tone="warning" title="Values to review">
           Some values in this document were flagged for review. Check them against the original before relying on them.
           {record && list && <> {flaggedCount(record)} still await review.</>}
-          {list && awaitsSignOff(status, record) && (
+          {!auditing && list && awaitsSignOff(status, record) && (
             <>
               {" "}
               It is not verified until a reviewer signs it off: the values nothing flagged may be wrong too, so read all of it against the original first.
@@ -487,8 +487,8 @@ function DocumentPage() {
 
       {auditing && (
         <Notice tone="info" title="Audit sample">
-          This document passed every check and is an audit sample: a share of such runs is set aside, by a fixed rule on the run, to measure what the checks let
-          through. Check every value against the original: confirm each one that matches and correct any that are wrong. Finish the audit from the Actions menu once
+          This run was sampled when it passed its checks. Check every value against the original, including any flags raised since then.
+          Confirm each match and correct any mistakes. Finish the audit from the Actions menu once
           every value is confirmed or corrected, which also signs it off. <strong>{auditProgress(audit)}</strong>
         </Notice>
       )}

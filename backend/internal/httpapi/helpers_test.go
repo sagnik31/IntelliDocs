@@ -727,7 +727,7 @@ func (f *fakeStore) CompleteAudit(_ context.Context, orgID, docID, _ string, at 
 		f.auditDone = map[string]time.Time{}
 	}
 	f.auditDone[docID] = at
-	if ins := f.insights[docID]; ins != nil && ins.Status == "checks_passed" {
+	if ins := f.insights[docID]; ins != nil && (ins.Status == "checks_passed" || ins.Status == "needs_review") {
 		ins.Status = "verified"
 	}
 	f.logAudit(ev)

@@ -892,6 +892,18 @@ def test_a_run_that_passed_its_checks_picked_for_audit_is_stored_with_it(
     assert line_with(json_log, "job_completed")["audit_sampled"] is sampled
 
 
+def test_pages_without_review_operations_are_never_sampled(db, monkeypatch):
+    monkeypatch.setattr(jobs, "AUDIT_SAMPLE_RATE", 1.0)
+    doc = add_document(db)
+    jobs.enqueue(db, doc)
+    job = jobs.claim_next(db, "A")
+    with start_run(doc, "test", pack="other") as run:
+        run.finish("checks_passed")
+    final = {"end_state": "checks_passed", "domain": "other"}
+    assert not jobs.complete(db, job, "A", final, run_id=run.id)
+    assert audit_samples_of(db, doc) == []
+
+
 def test_a_run_that_needs_review_is_never_sampled(db, monkeypatch):
     monkeypatch.setattr(jobs, "AUDIT_SAMPLE_RATE", 1.0)
     doc = add_document(db)

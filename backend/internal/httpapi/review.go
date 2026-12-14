@@ -232,7 +232,7 @@ func (s *Server) handleReviewDocument(w http.ResponseWriter, r *http.Request, do
 
 // ----- POST /documents/{id}/audit-complete -----
 
-// handleCompleteAudit finishes the audit of a checks_passed document
+// handleCompleteAudit finishes a sampled run, including after a same-run recheck
 // sampled for one, once the reviewer has checked it (confirming or
 // correcting values as in any review). The document leaves the queue,
 // verified; whether the audit found an error comes from its reviews. See

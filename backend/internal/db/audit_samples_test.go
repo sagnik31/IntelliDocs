@@ -100,6 +100,10 @@ VALUES ($1, $2, $3, 'confirm', true, $4, $5)`, d.ID, run, item, me.ID, sampled.A
 			t.Fatal(err)
 		}
 	}
+	// The real review operation clears the flags as it writes these rows.
+	if _, err := s.pool.Exec(ctx, `UPDATE document_records SET record=$2 WHERE document_id=$1`, d.ID, strings.ReplaceAll(flaggedRecord, "low_confidence", "confirmed")); err != nil {
+		t.Fatal(err)
+	}
 	if err := s.CompleteAudit(ctx, me.OrgID, d.ID, me.ID, done, ev(me.OrgID, me.ID, "audit_completed")); err != nil {
 		t.Fatal(err)
 	}
@@ -310,5 +314,66 @@ func TestAnIncompleteAuditCountsItsValues(t *testing.T) {
 		if got := (&AuditIncompleteError{Unreviewed: n}).Error(); got != want {
 			t.Errorf("%d: %q, want %q", n, got, want)
 		}
+	}
+}
+
+func TestAuditReopenedOnSameRun(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	at := time.Now().UTC().Truncate(time.Microsecond)
+	me, d := reviewFixture(t, s, "checks_passed", at)
+	run := mustRun(t, s, d.ID)
+	exec := func(sql string, args ...any) {
+		t.Helper()
+		if _, err := s.pool.Exec(ctx, sql, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exec(`UPDATE document_records SET record='{"patient":{"provenance":{"status":"validated"}}}', run_id=$2 WHERE document_id=$1`, d.ID, run)
+	exec(`INSERT INTO audit_samples(document_id,run_id,sampled_at) VALUES ($1,$2,$3)`, d.ID, run, at)
+	exec(`INSERT INTO record_reviews(document_id,run_id,item_id,action,audit,reviewer_id,reviewed_at) VALUES($1,$2,'patient','confirm',true,$3,$4)`, d.ID, run, me.ID, at.Add(time.Minute))
+	exec(`UPDATE document_records SET record='{"patient":{"provenance":{"status":"low_confidence"}}}' WHERE document_id=$1`, d.ID)
+	exec(`UPDATE insights SET status='needs_review' WHERE document_id=$1`, d.ID)
+	if q, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true}); err != nil || len(q) != 1 || !q[0].AuditOpen {
+		t.Errorf("missing audit: %v %v", q, err)
+	}
+	if a, err := s.GetOpenAudit(ctx, me.OrgID, d.ID); err != nil || a == nil || strings.Join(a.Unreviewed, ",") != "patient" {
+		t.Errorf("reopened: %v %v", a, err)
+	}
+	done := at.Add(time.Hour)
+	var incomplete *AuditIncompleteError
+	if err := s.CompleteAudit(ctx, me.OrgID, d.ID, me.ID, done, nil); !errors.As(err, &incomplete) {
+		t.Fatalf("unresolved: %v", err)
+	}
+	if _, err := s.ApplyReview(ctx, me.OrgID, d.ID, at, RecordReview{Record: []byte(`{"patient":{"provenance":{"status":"confirmed"}}}`), RunID: &run, ItemID: "patient", Action: "confirm", ReviewerID: me.ID, At: done.Add(-time.Minute)}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CompleteAudit(ctx, me.OrgID, d.ID, me.ID, done, nil); err != nil {
+		t.Fatal(err)
+	}
+	if ins, _ := s.GetInsightByDocumentID(ctx, me.OrgID, d.ID); ins == nil || ins.Status != "verified" {
+		t.Fatal("missing sign-off")
+	}
+}
+
+func TestIneligibleSampleRetainsHistoryWithoutCompletion(t *testing.T) {
+	s := store(t)
+	ctx := context.Background()
+	me, d := reviewFixture(t, s, "checks_passed", time.Now())
+	run := mustRun(t, s, d.ID)
+	if _, err := s.pool.Exec(ctx, `UPDATE document_records SET run_id=$2,record='{"domain":"other"}' WHERE document_id=$1`, d.ID, run); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.pool.Exec(ctx, `INSERT INTO audit_samples(document_id,run_id,ineligible_reason) VALUES($1,$2,'pages_only')`, d.ID, run); err != nil {
+		t.Fatal(err)
+	}
+	if a, err := s.GetOpenAudit(ctx, me.OrgID, d.ID); err != nil || a != nil {
+		t.Fatalf("open %v %v", a, err)
+	}
+	if q, err := s.ListDocuments(ctx, me.OrgID, DocumentFilter{Audit: true}); err != nil || len(q) != 0 {
+		t.Fatalf("queue %v %v", q, err)
+	}
+	if err := s.CompleteAudit(ctx, me.OrgID, d.ID, me.ID, time.Now(), nil); !errors.Is(err, ErrNoOpenAudit) {
+		t.Fatal(err)
 	}
 }
