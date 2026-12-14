@@ -825,6 +825,39 @@
       "title": "PrintedTotals",
       "type": "object"
     },
+    "PriorReview": {
+      "additionalProperties": false,
+      "description": "The decision still covering unchanged reasons during a recheck.",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ItemStatus"
+        },
+        "reviewed_by": {
+          "title": "Reviewed By",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "format": "date-time",
+          "title": "Reviewed At",
+          "type": "string"
+        },
+        "accepted": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accepted",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "reviewed_by",
+        "reviewed_at",
+        "accepted"
+      ],
+      "title": "PriorReview",
+      "type": "object"
+    },
     "Provenance": {
       "additionalProperties": false,
       "description": "What produced an item, and where it stands in review.",
@@ -923,6 +956,17 @@
           ],
           "default": null,
           "title": "Reviewed At"
+        },
+        "prior_review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PriorReview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [

@@ -66,6 +66,15 @@ class ItemStatus(str, Enum):
 REVIEWED = {ItemStatus.CLINICIAN_CONFIRMED, ItemStatus.CLINICIAN_CORRECTED}
 
 
+class PriorReview(Strict):
+    """The decision still covering unchanged reasons during a recheck."""
+
+    status: ItemStatus
+    reviewed_by: str
+    reviewed_at: datetime
+    accepted: list[str]
+
+
 class Provenance(Strict):
     """What produced an item, and where it stands in review."""
 
@@ -81,9 +90,17 @@ class Provenance(Strict):
     low_confidence_reasons: list[str] = []
     reviewed_by: str | None = None
     reviewed_at: datetime | None = None
+    prior_review: PriorReview | None = Field(
+        default=None, exclude_if=lambda x: x is None
+    )
 
     @model_validator(mode="after")
     def _status_is_consistent(self):
+        if self.prior_review and (
+            self.prior_review.status not in REVIEWED
+            or self.status is not ItemStatus.LOW_CONFIDENCE
+        ):
+            raise ValueError("a previous decision is kept only on a reopened item")
         if self.status is ItemStatus.LOW_CONFIDENCE and not self.low_confidence_reasons:
             raise ValueError("a low-confidence item needs its reasons")
         if self.low_confidence_reasons and self.status in (

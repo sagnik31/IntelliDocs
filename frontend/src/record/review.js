@@ -119,6 +119,7 @@ export function acknowledgementsNeeded(holder, statements = ACKNOWLEDGED_BY_NAME
   const out = [];
   for (const reason of p.low_confidence_reasons || []) {
     const signal = /^(LC-\d{2})\b/.exec(reason)?.[1];
+    if (p.prior_review?.accepted.includes(signal)) continue;
     if (signal && statements[signal] && !out.some((a) => a.signal === signal)) {
       out.push({ signal, text: statements[signal] });
     }

@@ -50,7 +50,7 @@ def test_only_the_context_reasons_are_replaced():
     assert p.status is ItemStatus.LOW_CONFIDENCE
 
 
-def test_a_reviewed_document_stays_reviewed_when_a_reason_comes_or_goes():
+def test_a_review_is_restored_when_the_new_reason_goes_away():
     record = FINANCE.stored_record(cross.invoice("i04"))
     p = record.document.provenance
     record.document.provenance = p.model_copy(
@@ -61,7 +61,7 @@ def test_a_reviewed_document_stays_reviewed_when_a_reason_comes_or_goes():
         }
     )
     recheck.replace_reasons(record, frozenset({"LC-48"}), [SignalHit(signal="LC-48")])
-    assert record.document.provenance.status is ItemStatus.CLINICIAN_CONFIRMED
+    assert record.document.provenance.status is ItemStatus.LOW_CONFIDENCE
     assert ends.end_state(record) == ends.NEEDS_REVIEW
     recheck.replace_reasons(record, frozenset({"LC-48"}), [])
     assert record.document.provenance.status is ItemStatus.CLINICIAN_CONFIRMED
@@ -297,3 +297,112 @@ def test_a_reason_stored_in_older_words_is_the_same_signal():
     hits = [SignalHit(signal="LC-48")]
     assert recheck.replace_reasons(record, frozenset({"LC-48"}), hits) == ((), ())
     assert record.document.provenance.low_confidence_reasons == [old]
+
+
+def test_new_context_requires_a_new_review_and_keeps_the_old_decision():
+    from domains.medical.record.review import apply_review
+    from domains.medical.summary.facts import SummaryInput, order_documents
+    from record.review import ReviewError, ReviewRequest
+
+    now = datetime(2026, 12, 14, tzinfo=timezone.utc)
+    request = ReviewRequest(
+        action="confirm", item_id="document", reviewer="reviewer", at=now
+    )
+    pack = cross.MEDICAL
+    record = pack.stored_record(cross.flagged(cross.lab_report("d06"), "LC-17"))
+    reviewed = apply_review(
+        record, request.model_copy(update={"acknowledge": ["LC-17"]})
+    ).record
+    expected = cross.medical.expected_patient("d01")
+
+    def move(record, status="verified", target=expected):
+        return recheck.recheck(
+            pack, record.model_dump(mode="json"), status=status, expected=target
+        )
+
+    changed = move(reviewed)
+    assert changed.status_to == "needs_review"
+    docs, _ = order_documents(
+        [SummaryInput("doc", "file", now, changed.status_to, changed.record)]
+    )
+    assert docs[0].awaiting == 11
+    assert not move(changed.record, "needs_review").changed
+    with pytest.raises(ReviewError, match="LC-13"):
+        apply_review(changed.record, request)
+    accepted = apply_review(
+        changed.record, request.model_copy(update={"acknowledge": ["LC-13"]})
+    ).record
+    assert not move(accepted).changed
+    assert accepted.document.provenance.status is ItemStatus.CLINICIAN_CONFIRMED
+    reverted = move(
+        changed.record, "needs_review", cross.medical.expected_patient("d06")
+    )
+    assert reverted.record.document.provenance == reviewed.document.provenance
+
+
+def test_a_new_duplicate_cannot_inherit_header_confirmation():
+    from domains.finance.review import apply_review
+    from record.review import ReviewError, ReviewRequest
+
+    request = ReviewRequest(
+        action="confirm",
+        item_id="document",
+        reviewer="reviewer",
+        at=datetime.now(timezone.utc),
+    )
+    before = apply_review(
+        FINANCE.stored_record(cross.invoice("i12", number="LPH/1043")), request
+    ).record
+    result = recheck.recheck(
+        FINANCE,
+        before.model_dump(mode="json"),
+        status="verified",
+        peers=cross.peers(cross.invoice("i04")),
+    )
+    with pytest.raises(ReviewError, match="LC-48"):
+        apply_review(result.record, request)
+    assert (
+        apply_review(
+            result.record, request.model_copy(update={"acknowledge": ["LC-48"]})
+        ).flagged
+        == 0
+    )
+
+
+def test_reopening_a_corrected_header_preserves_the_correction():
+    from domains.medical.record.review import apply_review, reviewed_view
+    from record.review import ReviewRequest
+
+    pack = cross.MEDICAL
+    record = pack.stored_record(cross.lab_report("d06"))
+    request = ReviewRequest(
+        action="correct",
+        item_id="document",
+        field="report_date",
+        value="02/02/2025",
+        reviewer="reviewer",
+        at=datetime.now(timezone.utc),
+    )
+    reviewed = apply_review(record, request).record
+    changed = recheck.recheck(
+        pack,
+        reviewed.model_dump(mode="json"),
+        status="verified",
+        expected=cross.medical.expected_patient("d01"),
+    )
+    assert changed.record.document.corrections == reviewed.document.corrections
+    assert (
+        reviewed_view(changed.record).document.derived
+        == reviewed_view(reviewed).document.derived
+    )
+    confirm = ReviewRequest(
+        action="confirm",
+        item_id="document",
+        acknowledge=["LC-13"],
+        reviewer="reviewer",
+        at=request.at,
+    )
+    assert (
+        apply_review(changed.record, confirm).record.document.provenance.status
+        is ItemStatus.CLINICIAN_CORRECTED
+    )

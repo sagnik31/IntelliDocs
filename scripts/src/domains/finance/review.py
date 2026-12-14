@@ -277,8 +277,9 @@ def apply_review(
         # A corrected part stays corrected: confirming it again confirms
         # the corrected values, and the corrections stand.
         status = (
-            provenance.status
+            ItemStatus.CLINICIAN_CORRECTED
             if provenance.status is ItemStatus.CLINICIAN_CORRECTED
+            or latest_correction(holder)
             else ItemStatus.CLINICIAN_CONFIRMED
         )
     else:
@@ -306,6 +307,7 @@ def apply_review(
     update["provenance"] = provenance.model_copy(
         update={
             "status": status,
+            "prior_review": None,
             "reviewed_by": request.reviewer,
             "reviewed_at": request.at,
         }

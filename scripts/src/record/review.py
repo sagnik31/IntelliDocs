@@ -102,7 +102,12 @@ def check_acknowledged(
         raise ReviewError(f"{', '.join(stray)} is not a reason on {request.item_id!r}")
     if provenance.status is not ItemStatus.LOW_CONFIDENCE:
         return  # acknowledged when it was first reviewed
-    missing = [s for s in signals if s in by_name and s not in request.acknowledge]
+    accepted = provenance.prior_review.accepted if provenance.prior_review else ()
+    missing = [
+        s
+        for s in signals
+        if s in by_name and s not in accepted and s not in request.acknowledge
+    ]
     if missing:
         raise ReviewError(
             f"{', '.join(missing)} must be acknowledged before {request.item_id!r} "

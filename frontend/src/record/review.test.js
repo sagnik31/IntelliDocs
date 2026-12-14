@@ -230,3 +230,12 @@ test("after a review the insight is shown only once it is read again", () => {
     retry: true,
   });
 });
+
+test("a recheck asks only for newly raised acknowledgements", () => {
+  const document = { provenance: {
+    status: "low_confidence", prior_review: { accepted: ["LC-17"] },
+    low_confidence_reasons: ["LC-17: earlier", "LC-13: new"],
+  } };
+  assert.deepEqual(acknowledgementsNeeded(document).map((a) => a.signal), ["LC-13"]);
+  assert.equal(flaggedCount({ document }), 1);
+});

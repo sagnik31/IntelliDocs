@@ -27,7 +27,7 @@ from dataclasses import dataclass
 
 from pipeline import end_state as ends
 from pipeline.signals import SignalHit
-from record.common import ItemStatus
+from record.common import REVIEWED, ItemStatus, PriorReview
 
 REASONS = ("corrected", "filed", "deleted", "details")
 VERIFIED = "verified"
@@ -83,7 +83,7 @@ def replace_reasons(record, signals: frozenset[str], hits: list[SignalHit]) -> t
     Replace the document's reasons of `signals` with those of `hits` (in
     place) and return (added, removed) as reasons. A document left with no
     reason and still flagged becomes validated, a validated one given a
-    reason is flagged, and a reviewed one stays reviewed.
+    reason is flagged, and a prior review covers only unchanged signals.
     """
     p = record.document.provenance
     if p is None:
@@ -104,16 +104,39 @@ def replace_reasons(record, signals: frozenset[str], hits: list[SignalHit]) -> t
     new = [r for r in old if ends.signal_of(r) in new_ids] + list(added)
     kept = [r for r in p.low_confidence_reasons if ends.signal_of(r) not in signals]
     reasons = kept + new
-    if not reasons and p.status is ItemStatus.LOW_CONFIDENCE:
-        status = ItemStatus.VALIDATED
-    elif reasons and p.status in (ItemStatus.VALIDATED, ItemStatus.EXTRACTED):
-        status = ItemStatus.LOW_CONFIDENCE
-    else:
-        status = p.status
-    # Both at once: the provenance checks its status against its reasons.
-    record.document.provenance = p.model_copy(
-        update={"low_confidence_reasons": reasons, "status": status}
-    )
+    prior = p.prior_review
+    if added and p.status in REVIEWED:
+        prior = PriorReview(
+            status=p.status,
+            reviewed_by=p.reviewed_by,
+            reviewed_at=p.reviewed_at,
+            accepted=signal_ids(tuple(p.low_confidence_reasons)),
+        )
+    update = {"low_confidence_reasons": reasons}
+    if prior:
+        # Retire an acceptance when its signal goes away. A recurrence
+        # needs another decision. See docs/adr/0011-clinician-review.md.
+        active = set(signal_ids(tuple(reasons)))
+        accepted = sorted(active.intersection(prior.accepted))
+        if active.difference(accepted):
+            update.update(
+                status=ItemStatus.LOW_CONFIDENCE,
+                reviewed_by=None,
+                reviewed_at=None,
+                prior_review=prior.model_copy(update={"accepted": accepted}),
+            )
+        else:
+            update.update(
+                status=prior.status,
+                reviewed_by=prior.reviewed_by,
+                reviewed_at=prior.reviewed_at,
+                prior_review=None,
+            )
+    elif p.status not in REVIEWED:
+        update["status"] = (
+            ItemStatus.LOW_CONFIDENCE if reasons else ItemStatus.VALIDATED
+        )
+    record.document.provenance = p.model_copy(update=update)
     type(p).model_validate(record.document.provenance.model_dump())
     return added, removed
 
