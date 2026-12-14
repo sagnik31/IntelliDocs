@@ -116,7 +116,10 @@ COLUMNS: dict[str, dict[str, str]] = {
         **_cols(CLINICAL, "original corrected note"),
     },
     "audit_samples": {
-        **_cols(SAFE, "run_id document_id sampled_at completed_at completed_by ineligible_reason"),
+        **_cols(
+            SAFE,
+            "run_id document_id sampled_at completed_at completed_by ineligible_reason",
+        ),
     },  # fmt: skip
     "document_records": {
         **_cols(SAFE, "document_id schema_version run_id created_at updated_at"),

@@ -213,6 +213,14 @@ def test_no_hint_expects_nothing_and_files_by_the_printed_name(db):
     assert state["domain"] == "undecided"
 
 
+def test_a_choice_ignores_an_incompatible_upload_hint(db):
+    org, _ = an_account(db)
+    doc = upload(db, invoice_file("i12"), hint=patient_folder(db, org))
+    user_route(db, doc, "finance", "chosen")
+    state = jobs.document_state(db, doc)
+    assert (state["expected_patient"], state["placed"]) == (None, None)
+
+
 def test_a_deleted_hint_folder_is_no_hint(db):
     org, _ = an_account(db)
     folder = patient_folder(db, org)

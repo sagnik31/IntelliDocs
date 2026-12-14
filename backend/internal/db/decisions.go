@@ -225,10 +225,9 @@ func (s *Store) ChooseDomain(ctx context.Context, orgID, docID, domain, actorID 
 			return err
 		}
 		if _, err := tx.Exec(ctx, `
-UPDATE documents SET folder_id = NULL, placed = false, updated_at = now(),
- hint_folder_id = (SELECT id FROM folders WHERE id = documents.hint_folder_id AND domain = $2)
+UPDATE documents SET folder_id = NULL, placed = false, updated_at = now()
 WHERE id = $1`,
-			docID, domain); err != nil {
+			docID); err != nil {
 			return err
 		}
 		if ev != nil {

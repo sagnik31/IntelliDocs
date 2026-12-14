@@ -743,9 +743,11 @@ def _first_state(cur, document_id: str, path: str, uploader) -> dict:
         cur.fetchone()
     )
     domain = chosen if chosen and routed_by == "user" else route.UNDECIDED
-    if hint_domain is None:
-        hint_id = None  # the hinted folder was deleted: no hint to apply
-    expected = expectation(cur, document_id)
+    if hint_domain is None or (
+        not placed and domain not in (route.UNDECIDED, hint_domain)
+    ):
+        hint_id = None  # Preserve the upload history, ignore incompatible hints.
+    expected = expectation(cur, document_id) if placed or hint_id else None
     state = initial_state(
         document_id,
         file_path=path,
@@ -800,7 +802,7 @@ def expectation(cur, document_id: str):
         " LEFT JOIN folders f ON f.id = d.folder_id AND f.org_id = d.org_id"
         " AND f.deleted_at IS NULL"
         " LEFT JOIN folders h ON h.id = d.hint_folder_id AND h.org_id = d.org_id"
-        " AND h.deleted_at IS NULL"
+        " AND h.deleted_at IS NULL AND (d.domain IS NULL OR h.domain = d.domain)"
         " WHERE d.id = %s",
         (document_id,),
     )
