@@ -4,16 +4,9 @@ How the evals are built, run, recorded and replayed: the synthetic datasets, the
 
 ## Recording compatibility
 
-On 2026-12-14 the first complete offline pass at `532ada3` matched 1,961 of 2,039 recorded requests. All 611 files were attempted. The previous CI matrix omitted the reasoning stage and repairs outside the core. The following 14 mismatches predate the complete gate. Their refresh is deferred. None is exempt from verification.
+On 2026-12-14 the first complete offline pass at `532ada3` matched 1,961 of 2,039 recorded requests. All 611 files were attempted; 14 did not match. The previous CI matrix had omitted the reasoning stage and repairs outside the core. Changed validation findings had altered the repair requests of twelve medical reasoning units (Qwen d01, d03, d04, d06 and d09; Gemma d01, d03, d05, d06, d22, d24 and d25), and the finance tool repair of `i13-tax_amount_off-1` predated a change to the tool definitions, for each model.
 
-| Suite and primary model | Units | Matching prefix calls | Estimated additional time |
-|---|---|---:|---:|
-| Medical reasoning, Qwen | d01, d03, d04, d06, d09 | 15 | 45–65 min |
-| Medical reasoning, Gemma | d01, d03, d05, d06, d22, d24 | 27 | 65–80 min |
-| Medical reasoning, Gemma | d25 | 9 | 120–140 min |
-| Finance repair with tools, each model | i13-tax_amount_off-1 | 0 | 4–6 min each |
-
-Changed validation findings alter repair inputs. Two Qwen documents now require additional repairs. The finance requests differ in the tool definitions from the first call. Budget about four to five CPU hours in total, allowing for changed retries. Keep the existing recordings for incremental reuse, and verify each replacement before publishing it. These estimates come from recorded durations.
+All 14 were recorded again live at `6aaeba5` on 2026-12-14, reusing every request that still matched (about 2 h 20 min on a CPU, most of it Gemma's d25). Qwen's d04, d06 and d09 and Gemma's d03 each needed one more repair call, and [the inventory](../../scripts/evals/recordings.txt) holds their new counts. The strict replay then verified all 611 files with none stale. Keep the existing recordings for incremental reuse, and verify each replacement before publishing it.
 
 ## Synthetic dataset
 

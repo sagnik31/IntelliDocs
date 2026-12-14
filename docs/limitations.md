@@ -11,7 +11,6 @@ What IntelliDocs does not do yet, and what its checks let through, as of 2026-12
 - **No document is verified without a person.** One that passes every check ends `checks_passed`: done, labelled as read by no person, and its values reach the folder's summary unread. Only flagged documents wait for a sign-off ([ADR 0011](adr/0011-clinician-review.md), [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)).
 - **Signal precision and the escape rate have no numbers.** How often a review signal is a false alarm, and how many wrong values reach a `checks_passed` document in use, need reviewers' work on real documents. Audit samples exist to measure the second ([How it works](how-it-works.md)).
 - **Every live run is one sample on a small set, on a CPU that is not fully deterministic.** The same request with the same seed has given different replies, and some runs reuse earlier recorded replies for unchanged requests; each result carries its 95% interval, and most are wide ([What the evals found](eval-findings.md#left-open-on-purpose)).
-- **14 recordings need an incremental refresh.** The 2026-12-14 offline baseline verified 597 of 611 files. Twelve medical reasoning units need new repair requests and two finance tool repairs predate a tool schema change. [Recording compatibility](evals/running.md#recording-compatibility) lists them. The strict replay gate fails until they match.
 
 ## Reading the page
 

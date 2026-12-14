@@ -208,7 +208,7 @@
 26 cassettes/qwen3.5_4b/d25.json
 15 cassettes/reasoning/gemma4_e2b/d01.json
 6 cassettes/reasoning/gemma4_e2b/d02.json
-9 cassettes/reasoning/gemma4_e2b/d03.json
+10 cassettes/reasoning/gemma4_e2b/d03.json
 4 cassettes/reasoning/gemma4_e2b/d04.json
 9 cassettes/reasoning/gemma4_e2b/d05.json
 9 cassettes/reasoning/gemma4_e2b/d06.json
@@ -234,12 +234,12 @@
 15 cassettes/reasoning/qwen3.5_4b/d01.json
 3 cassettes/reasoning/qwen3.5_4b/d02.json
 10 cassettes/reasoning/qwen3.5_4b/d03.json
-2 cassettes/reasoning/qwen3.5_4b/d04.json
+3 cassettes/reasoning/qwen3.5_4b/d04.json
 3 cassettes/reasoning/qwen3.5_4b/d05.json
-4 cassettes/reasoning/qwen3.5_4b/d06.json
+5 cassettes/reasoning/qwen3.5_4b/d06.json
 3 cassettes/reasoning/qwen3.5_4b/d07.json
 2 cassettes/reasoning/qwen3.5_4b/d08.json
-3 cassettes/reasoning/qwen3.5_4b/d09.json
+4 cassettes/reasoning/qwen3.5_4b/d09.json
 2 cassettes/reasoning/qwen3.5_4b/d10.json
 2 cassettes/reasoning/qwen3.5_4b/d11.json
 3 cassettes/reasoning/qwen3.5_4b/d12.json
