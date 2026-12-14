@@ -28,8 +28,8 @@ The page transcription is the core's. Classify and parse are the pack's, with it
 | A line's quantity × unit price is its amount | error | LC-40 |
 | The line amounts add up to the subtotal | error | LC-41 |
 | Subtotal + CGST + SGST + IGST + cess + round-off is the total | error | LC-42 |
-| Each tax is its rate × its taxable amount: line by line from each line's rate (half the rate for CGST and SGST), else from the rate printed with the tax and the subtotal | error | LC-43 |
-| A tax whose lines print a rate ("CGST @ 2.5%") is read with that rate, so the tax check above has it (without one the check may have nothing to work the tax out from, and would not run) | error | LC-51 |
+| Each printed tax amount, including zero, must be readable and match its taxable base. GST uses complete line rates (half for CGST and SGST) or the printed rate on the subtotal. Percentage cess always uses its own rate on the subtotal or line sum | error | LC-43 |
+| A printed percentage must be read in full. A missing basis for arithmetic goes to a reviewer | error or flag | LC-51 |
 | A GSTIN has the format, a known state code and the scheme's check character | error | LC-44 |
 | CGST and SGST come together in equal halves; never with IGST; CGST and SGST within a state, IGST between states (the vendor's state against the place of supply, else the buyer's state) | flag | LC-45 |
 | A vendor's or buyer's name is a name: not read with markup the page's transcription added (a leading `#` heading mark, emphasis, a table's bar), and not a label printed before it ("Bill To:", "Sold To", or any text ending in a colon) | error | LC-49 |

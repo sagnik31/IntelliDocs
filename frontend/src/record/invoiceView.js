@@ -160,6 +160,7 @@ function totals(holder) {
       ["CGST rate (%)", d.cgst_rate],
       ["SGST rate (%)", d.sgst_rate],
       ["IGST rate (%)", d.igst_rate],
+      ["Cess rate (%)", d.cess_rate],
     ]),
   };
 }

@@ -6,6 +6,7 @@ model client.
 """
 
 import json
+from copy import deepcopy
 from datetime import date
 from decimal import Decimal
 
@@ -562,3 +563,63 @@ def test_the_parse_prompt_shows_a_value_s_text_and_citation():
     # The example is invented: no vendor of the datasets.
     vendors = json.dumps([invoice_dataset.manifest()], ensure_ascii=False)
     assert value["text"] not in vendors
+
+
+@pytest.mark.parametrize(
+    "head,rate,amount,expected",
+    [
+        ("cess", "18%", "10", "LC-43"),
+        ("cess", "18%", "18", None),
+        ("cess", "18%", "18.01", None),
+        ("cess", "18%", "18.02", "LC-43"),
+        ("cess", None, "10", "LC-51"),
+        ("igst", "18%", "0", "LC-43"),
+        ("igst", "18", "10", "LC-51"),
+        ("igst", "0%", "0", None),
+        ("igst", "18%", "18", None),
+        ("igst", "18%", "unreadable", "LC-43"),
+    ],
+)
+def test_tax_on_a_receipt_with_a_balanced_grand_total(head, rate, amount, expected):
+    from domains.finance.record import PrintedAmount
+    from record.common import Citation
+
+    case = deepcopy(faultcheck.clean_case("i02"))
+    case.parse.line_items.clear()
+    page = case.pages[0]
+    page.text_layer = None
+
+    def printed(label, text, percentage=None):
+        line = f"{label} {percentage or ''} {text}"
+        page.lines.append(line)
+        n = len(page.lines)
+        return PrintedAmount(
+            text=text,
+            rate=percentage,
+            citation=Citation(page=1, first_line=n, last_line=n, quote=line),
+        )
+
+    t = case.parse.totals
+    t.subtotal = printed("Subtotal", "100")
+    t.round_off = None
+    setattr(t, head, printed(head, amount, rate))
+    t.total = printed("Total", str(100 + (derive.parse_amount(amount) or 0)))
+    result = faultcheck.outcome(case)
+    if expected:
+        assert expected in result.routing_ids()
+        assert result.end_state == "needs_review"
+    else:
+        assert not result.routing_ids()
+        assert result.end_state == "checks_passed"
+
+
+def test_percentage_cess_uses_its_own_rate_even_on_gst_rated_lines():
+    from domains.finance.validators import expected_tax
+
+    case = deepcopy(faultcheck.clean_case("i11"))
+    case.parse.totals.cess = case.parse.totals.igst.model_copy(update={"rate": "1%"})
+    record = record_of("i11", case.parse)
+    assert expected_tax(record, "cess") == (
+        derive.money(record.totals.derived.subtotal / 100),
+        1,
+    )

@@ -80,7 +80,7 @@ def totals(printed) -> Totals:
         f"{name}_rate": parse_rate(getattr(printed, name).rate)
         if getattr(printed, name) is not None
         else None
-        for name in ("cgst", "sgst", "igst")
+        for name in ("cgst", "sgst", "igst", "cess")
     }
     return Totals(printed=printed, derived=TotalsDerived(**amounts, **rates))
 

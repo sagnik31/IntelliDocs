@@ -1175,6 +1175,21 @@
           ],
           "default": null,
           "title": "Igst Rate"
+        },
+        "cess_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cess Rate"
         }
       },
       "title": "TotalsDerived",

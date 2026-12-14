@@ -178,6 +178,9 @@ class TotalsDerived(Strict):
     cgst_rate: Decimal | None = None
     sgst_rate: Decimal | None = None
     igst_rate: Decimal | None = None
+    cess_rate: Decimal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class Totals(Holder):

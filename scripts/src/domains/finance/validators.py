@@ -279,8 +279,13 @@ def expected_tax(record: InvoiceRecord, name: str) -> tuple[Decimal, int] | None
     """
     share = Decimal(2) if name in ("cgst", "sgst") else Decimal(1)
     lines = record.line_items
-    if lines and all(
-        i.derived.tax_rate is not None and i.derived.amount is not None for i in lines
+    if (
+        name != "cess"
+        and lines
+        and all(
+            i.derived.tax_rate is not None and i.derived.amount is not None
+            for i in lines
+        )
     ):
         total = sum(
             (money(i.derived.amount * i.derived.tax_rate / 100 / share) for i in lines),
@@ -300,9 +305,22 @@ def check_tax_amounts(record: InvoiceRecord) -> list[InvoiceFinding]:
     if t is None:
         return []
     found = []
-    for name in ("cgst", "sgst", "igst"):
+    for name in ("cgst", "sgst", "igst", "cess"):
+        printed = getattr(t.printed, name)
+        if printed is None:
+            continue
         amount = getattr(t.derived, name)
-        if amount is None or amount == 0:
+        if amount is None:
+            found.append(
+                _finding(
+                    InvoiceCheck.TAX_AMOUNT,
+                    Severity.ERROR,
+                    f"The {name.upper()} amount cannot be read.",
+                    "totals",
+                    name,
+                    printed.citation,
+                )
+            )
             continue
         expected = expected_tax(record, name)
         if expected is None:
@@ -335,15 +353,38 @@ def check_tax_rates(record: InvoiceRecord) -> list[InvoiceFinding]:
     found = []
     for name in ("cgst", "sgst", "igst", "cess"):
         amount = getattr(t.printed, name)
-        if amount is None or amount.rate:
+        if amount is None:
             continue
+        rate = getattr(t.derived, f"{name}_rate")
         lines = cited(record, amount.citation)
-        if lines and _PRINTED_RATE.search(" ".join(lines)):
+        if amount.rate and rate is None:
+            found.append(
+                _finding(
+                    InvoiceCheck.TAX_RATE,
+                    Severity.ERROR,
+                    f"The {name.upper()} rate is not a usable percentage.",
+                    "totals",
+                    f"{name}.rate",
+                    amount.citation,
+                )
+            )
+        elif not amount.rate and lines and _PRINTED_RATE.search(" ".join(lines)):
             found.append(_finding(
                 InvoiceCheck.TAX_RATE, Severity.ERROR,
                 f"The {name.upper()}'s lines print a rate the reading left out.",
                 "totals", f"{name}.rate", amount.citation,
             ))  # fmt: skip
+        elif expected_tax(record, name) is None:
+            found.append(
+                _finding(
+                    InvoiceCheck.TAX_RATE,
+                    Severity.FLAG,
+                    f"The {name.upper()} lacks a usable rate or taxable base.",
+                    "totals",
+                    f"{name}.rate",
+                    amount.citation,
+                )
+            )
     return found
 
 
