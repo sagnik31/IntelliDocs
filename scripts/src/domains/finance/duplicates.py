@@ -8,6 +8,7 @@ two always agree. See docs/finance.md#spend.
 
 from collections.abc import Iterable
 
+from domains.finance.currency import currency
 from domains.finance.record import InvoiceRecord
 from domains.finance.validators import InvoicePeer, _key, peer_of, same_vendor
 from record.review import signal_ids
@@ -38,14 +39,15 @@ def later_duplicates(invoices: Iterable[tuple[str, InvoiceRecord]]) -> dict[str,
     second and third both repeat the first. A flagged invoice whose twin
     isn't among those given repeats nothing here.
     """
-    kept: list[tuple[str, InvoicePeer]] = []
+    kept: dict[str, list[tuple[str, InvoicePeer]]] = {}
     later: dict[str, str] = {}
     for document_id, record in invoices:
+        peers = kept.setdefault(currency(record), [])
         me = peer_of(record)
         if flagged(record):
-            earlier = next((i for i, peer in kept if _same_invoice(me, peer)), None)
+            earlier = next((i for i, peer in peers if _same_invoice(me, peer)), None)
             if earlier is not None:
                 later[document_id] = earlier
                 continue
-        kept.append((document_id, me))
+        peers.append((document_id, me))
     return later

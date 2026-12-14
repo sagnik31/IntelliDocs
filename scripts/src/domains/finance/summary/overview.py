@@ -29,7 +29,7 @@ writes it, as for the patient summary
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from domains.finance.summary.facts import Facts, money
 
@@ -119,6 +119,7 @@ class FactLines:
     # Names of the facts with a full stop in them ("Pvt. Ltd."), whose full
     # stops end no sentence.
     dotted: tuple[str, ...] = ()
+    currencies: dict[str, set[str]] = field(default_factory=dict)
 
 
 class _Writer:
@@ -192,8 +193,8 @@ def facts_text(facts: Facts) -> FactLines:
             f"Other documents, not invoices or receipts: {o}.",
             (o, "other documents document"),
         )
-    if facts.total.amounts:
-        t, c = money(facts.total.total), str(facts.total.count)
+    for group in facts.totals:
+        t, c = facts.display(group), str(group.count)
         w.add(
             f"Total of all invoice totals: {t} across {c} invoices.",
             (t, "total totals totalling all spend spent sum altogether overall"),
@@ -205,12 +206,15 @@ def facts_text(facts: Facts) -> FactLines:
             f"Invoices with no total read: {m}.",
             (m, f"{INVOICES} no total read not"),
         )
-    v = str(len(facts.by_vendor))
+    v = str(len({g.label for g in facts.by_vendor}))
+    multiple = len(facts.totals) > 1
     w.add(
-        f"Vendors, by total, largest first: {v}.",
+        f"Vendors by currency: {v}."
+        if multiple
+        else f"Vendors, by total, largest first: {v}.",
         (v, "vendors vendor suppliers supplier"),
     )
-    if facts.by_vendor:
+    if facts.by_vendor and not multiple:
         top = facts.by_vendor[0]
         # Only the vendor with the largest total may be called the largest
         # (by_vendor is ordered so; a tie names none).
@@ -224,7 +228,7 @@ def facts_text(facts: Facts) -> FactLines:
         ("Tax", facts.by_tax),
     ):
         for g in groups:
-            t, c = money(g.total), g.count
+            t, c = facts.display(g), g.count
             w.add(
                 f"{head} {g.label}: {t} across {c} {_invoices(c)}.",
                 (t, ""),
@@ -247,7 +251,13 @@ def facts_text(facts: Facts) -> FactLines:
             f"Documents not included, still processing or not read: {x}.",
             (x, "documents document not included processing read"),
         )
-    return w.done()
+    lines = w.done()
+    if facts.explicit_currency:
+        for g in facts.totals + facts.by_vendor + facts.by_month + facts.by_tax:
+            lines.currencies.setdefault(_norm(money(g.total)), set()).add(
+                g.currency.casefold()
+            )
+    return lines
 
 
 # -------------------------------------------------------------------
@@ -312,6 +322,10 @@ def check(overview: str, lines: FactLines) -> CheckResult:
         segment = [NUMBER_WORDS.get(t, t) for t in raw]
         for i, token in enumerate(segment):
             if _is_number(token):
+                if token in lines.currencies and not (
+                    i and segment[i - 1] in lines.currencies[token]
+                ):
+                    bad_numbers.add(token)
                 if token in lines.names:
                     continue
                 near = {f for t in _near(segment, i) for f in _forms(t)}

@@ -32,6 +32,7 @@ from pydantic import Field, ValidationError, create_model
 import config
 import tools as shared
 from chat.calls import UUID_PATTERN, Called, parse_arguments, tool_error
+from domains.finance.currency import currency, by_currency
 from domains.finance.record import InvoiceRecord, InvoiceType
 from domains.finance.review import reviewed_view
 from tools import ToolSource
@@ -360,7 +361,29 @@ def _money(value: Decimal | None) -> str | None:
     return None if value is None else f"{value:.2f}"
 
 
-def _amount_entry(doc: InvoiceDocument, which: str) -> dict | None:
+def _currency_fields(code: str, explicit: bool) -> dict:
+    return {"currency": code} if explicit or code != "INR" else {}
+
+
+def _totals(rows: list[dict], key: str) -> dict:
+    groups = by_currency(rows, lambda r: r.get("currency", "INR"))
+    totals = [
+        {
+            **_currency_fields(code, "currency" in entries[0]),
+            "sum": _money(sum(Decimal(r["amount"]) for r in entries)),
+            "count": len(entries),
+            "cite": " ".join(r["cite"] for r in entries),
+        }
+        for code, entries in groups.items()
+    ]
+    if len(totals) == 1:
+        return {key: totals[0]}
+    return {key + "s": totals} if totals else {}
+
+
+def _amount_entry(
+    doc: InvoiceDocument, which: str, explicit: bool = False
+) -> dict | None:
     """One amount of an invoice, as derived, with the line it is printed on."""
     totals = doc.record.totals
     if totals is None:
@@ -371,6 +394,7 @@ def _amount_entry(doc: InvoiceDocument, which: str) -> dict | None:
         return None
     c = printed.citation
     return {
+        **_currency_fields(currency(doc.record), explicit),
         "amount": _money(derived),
         "printed": printed.text,
         "cite": f"document:{doc.document_id}#"
@@ -379,6 +403,7 @@ def _amount_entry(doc: InvoiceDocument, which: str) -> dict | None:
 
 
 def _list_invoices(scope: InvoiceScope) -> Called:
+    explicit = any(currency(d.record) != "INR" for d in scope.documents)
     entries = []
     for d in scope.documents:
         details = d.record.details
@@ -390,7 +415,7 @@ def _list_invoices(scope: InvoiceScope) -> Called:
                 "date": d.date.isoformat() if d.date else None,
                 "vendor": d.vendor,
                 "invoice_number": number.text if number else None,
-                "total": _amount_entry(d, "total"),
+                "total": _amount_entry(d, "total", explicit),
                 "original_name": d.name,
                 "status": d.status,
                 "open": d.document_id == scope.open_document_id,
@@ -419,6 +444,7 @@ def _list_invoices(scope: InvoiceScope) -> Called:
 
 def _find_values(scope: InvoiceScope, parsed: FindInvoiceValuesInput) -> Called:
     vendor = parsed.vendor.casefold().strip() if parsed.vendor else None
+    explicit = any(currency(d.record) != "INR" for d in scope.documents)
     values, unread = [], 0
     for d in scope.documents:
         if vendor and vendor not in (d.vendor or "").casefold():
@@ -427,7 +453,7 @@ def _find_values(scope: InvoiceScope, parsed: FindInvoiceValuesInput) -> Called:
             continue
         if parsed.date_to and (d.date is None or d.date > parsed.date_to):
             continue
-        entry = _amount_entry(d, parsed.amount)
+        entry = _amount_entry(d, parsed.amount, explicit)
         if entry is None:
             unread += 1  # the amount isn't printed, or wasn't read as a number
             continue
@@ -443,14 +469,7 @@ def _find_values(scope: InvoiceScope, parsed: FindInvoiceValuesInput) -> Called:
             }
         )
     result: dict = {"amount": parsed.amount, "values": values, "not_read": unread}
-    if values:
-        # Worked out by code, cited to every line it was worked out from.
-        total = sum(Decimal(v["amount"]) for v in values)
-        result["sum"] = {
-            "sum": _money(total),
-            "count": len(values),
-            "cite": " ".join(v["cite"] for v in values),
-        }
+    result.update(_totals(values, "sum"))
     structured = {"citations": [v["cite"] for v in values], "result": result}
     return Called(
         FIND_INVOICE_VALUES,
@@ -471,8 +490,9 @@ def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
     find_invoice_values' sum, there is no total when nothing was read.
     """
     vendor = parsed.vendor.casefold().strip() if parsed.vendor else None
-    groups: dict[str, dict] = {}
-    read: list[tuple[Decimal, str]] = []  # every amount, for the total
+    explicit = any(currency(d.record) != "INR" for d in scope.documents)
+    groups: dict[tuple[str, str], dict] = {}
+    read: list[dict] = []  # every amount, for the total
     unread = undated = 0
     for d in scope.documents:
         if d.type is InvoiceType.OTHER:
@@ -483,11 +503,11 @@ def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
             continue
         if parsed.date_to and (d.date is None or d.date > parsed.date_to):
             continue
-        entry = _amount_entry(d, parsed.amount)
+        entry = _amount_entry(d, parsed.amount, explicit)
         if entry is None:
             unread += 1
             continue
-        read.append((Decimal(entry["amount"]), entry["cite"]))
+        read.append(entry)
         if parsed.group_by == "month":
             if d.date is None:
                 undated += 1
@@ -498,24 +518,25 @@ def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
             name = " ".join((d.vendor or "").split())
             key = name.casefold()
             label = {"vendor": name or None}
-        group = groups.setdefault(key, {**label, "amounts": []})
-        group["amounts"].append((Decimal(entry["amount"]), entry["cite"]))
-    out = []
-    for key, g in groups.items():
-        amounts = g.pop("amounts")
-        out.append(
-            {
-                **g,
-                # Worked out by code, cited to every line it was worked out from.
-                "sum": _money(sum(a for a, _ in amounts)),
-                "count": len(amounts),
-                "cite": " ".join(c for _, c in amounts),
-            }
+        code = currency(d.record)
+        group = groups.setdefault(
+            (key, code), {**label, **_currency_fields(code, explicit), "amounts": []}
         )
+        group["amounts"].append(entry)
+    out = []
+    for g in groups.values():
+        amounts = g.pop("amounts")
+        out.append({**g, **_totals(amounts, "total")["total"]})
     if parsed.group_by == "month":
         out.sort(key=lambda g: g["month"])
     else:
-        out.sort(key=lambda g: (-Decimal(g["sum"]), g["vendor"] or ""))
+        out.sort(
+            key=lambda g: (
+                g.get("currency", "INR"),
+                -Decimal(g["sum"]),
+                g["vendor"] or "",
+            )
+        )
     result: dict = {
         "amount": parsed.amount,
         "group_by": parsed.group_by,
@@ -524,18 +545,13 @@ def _spend_over_time(scope: InvoiceScope, parsed: SpendOverTimeInput) -> Called:
     }
     if parsed.group_by == "month":
         result["undated"] = undated
-    if read:
-        # Worked out by code, cited to every line it was worked out from.
-        result["total"] = {
-            "sum": _money(sum(a for a, _ in read)),
-            "count": len(read),
-            "cite": " ".join(c for _, c in read),
-        }
+    result.update(_totals(read, "total"))
     structured = {
         # The groups' lines in their order, then any undated invoice's.
         "citations": list(
             dict.fromkeys(
-                [c for g in out for c in g["cite"].split(" ")] + [c for _, c in read]
+                [c for g in out for c in g["cite"].split(" ")]
+                + [r["cite"] for r in read]
             )
         ),
         "result": result,

@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 
-from domains.finance.derive import currency_code
+from domains.finance.currency import currency as invoice_currency
 from domains.finance.duplicates import later_duplicates
 from domains.finance.record import InvoiceRecord, InvoiceType
 from domains.finance.review import reviewed_view
@@ -129,11 +129,7 @@ def spend(
 
     def add(key, label, item, found):
         value, citation = found
-        currency = currency_code(
-            item.record.details.printed.currency.text
-            if item.record.details and item.record.details.printed.currency
-            else None
-        )
+        currency = invoice_currency(item.record)
         row = rows.setdefault(
             (key, currency),
             {

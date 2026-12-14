@@ -145,3 +145,9 @@ Every finance eval first ran live on 2026-12-11, with both local models ([Live e
 - **A rate.** Each eval ran once or twice, on the 14 synthetic invoices and receipts and their two folders, so its intervals are wide, and a model can give different replies to identical requests.
 - **Invoices the dataset doesn't cover.** The dataset is small and synthetic; how a model reads invoices laid out otherwise is unknown.
 - **Signal precision in use.** How often a raised signal is a real problem needs reviewers' work on real use.
+
+### Currency in summaries and tools
+
+Spend, folder summaries and invoice tools group by the currency on the reviewed record. Each currency has its own total, vendor and month groups, tax subtotals and cited lines. Duplicate adjustments only compare invoices in the same currency. No exchange rate is assumed.
+
+For INR alone the tool output keeps its existing form. A single foreign currency adds a currency code to amounts and totals. With multiple currencies, chat and MCP return separate cited entries in `sums` for `find_invoice_values` and `totals` for `spend_over_time`. There is no combined sum. Overview facts put the currency code before each amount and omit any ranking across currencies.

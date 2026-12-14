@@ -102,10 +102,10 @@ def _sources(group: Group) -> str:
     return ", ".join(_cite(s) for s in group.sources)
 
 
-def _group_table(key: str, label_key: str, groups: list[Group]) -> str:
+def _group_table(facts: Facts, key: str, label_key: str, groups: list[Group]) -> str:
     rows = "".join(
         f'<tr data-group="{esc(g.label)}"><td>{esc(g.label)}</td><td>{g.count}</td>'
-        f'<td class="v">{esc(money(g.total))}</td>'
+        f'<td class="v">{esc(facts.display(g))}</td>'
         f'<td class="src">{_sources(g)}</td></tr>'
         for g in groups
     )
@@ -140,12 +140,12 @@ def _header(facts: Facts, generated_at: datetime) -> str:
     return f'<section data-section="header"><dl>{body}</dl></section>'
 
 
-def _repeated(group: Group) -> str:
+def _repeated(facts: Facts, group: Group) -> str:
     """What the total holds that Spend leaves out; nothing when they agree."""
     if not group.amounts:
         return ""
     text = TEXT["repeated_one" if group.count == 1 else "repeated_many"]
-    text = text.format(amount=money(group.total), count=group.count)
+    text = text.format(amount=facts.display(group), count=group.count)
     return (
         f'<p data-item="repeated">{esc(text)} '
         f'<span class="src">{_sources(group)}</span></p>'
@@ -155,19 +155,23 @@ def _repeated(group: Group) -> str:
 def _totals(facts: Facts) -> str:
     if not facts.total.amounts:
         return f'<section data-section="totals"><h2>{_t("totals")}</h2><p>{_t("none")}</p></section>'
-    t = facts.total
+    repeats = {g.currency: g for g in facts.repeated.split()}
     parts = [
         f'<section data-section="totals"><h2>{_t("totals")}</h2>',
-        f'<p data-item="all">{_t("all")}: <span class="derived"><span class="v">'
-        f'{esc(money(t.total))}</span> <span class="tag">{_t("derived")}</span>'
-        f"</span> ({t.count} {_t('invoices').lower()}) "
-        f'<span class="src">{_sources(t)}</span></p>' + _repeated(facts.repeated),
-        _group_table("by_vendor", "vendor", facts.by_vendor),
+        "".join(
+            f'<p data-item="all">{_t("all")}: <span class="derived"><span class="v">'
+            f'{esc(facts.display(t))}</span> <span class="tag">{_t("derived")}</span>'
+            f"</span> ({t.count} {_t('invoices').lower()}) "
+            f'<span class="src">{_sources(t)}</span></p>'
+            + _repeated(facts, repeats.get(t.currency, Group("")))
+            for t in facts.totals
+        ),
+        _group_table(facts, "by_vendor", "vendor", facts.by_vendor),
     ]
     if facts.by_month:
-        parts.append(_group_table("by_month", "month", facts.by_month))
+        parts.append(_group_table(facts, "by_month", "month", facts.by_month))
     if facts.by_tax:
-        parts.append(_group_table("by_tax", "tax", facts.by_tax))
+        parts.append(_group_table(facts, "by_tax", "tax", facts.by_tax))
     parts.append("</section>")
     return "".join(parts)
 
@@ -176,7 +180,7 @@ def _invoices(facts: Facts) -> str:
     rows = []
     for d in facts.documents:
         total = (
-            f'<span class="v">{esc(money(d.total.value))}</span> '
+            f'<span class="v">{esc((d.total.currency + " " if facts.explicit_currency else "") + money(d.total.value))}</span> '
             f"{_cite(d.total.source)}"
             if d.total
             else ""

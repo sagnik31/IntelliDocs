@@ -531,3 +531,53 @@ def test_a_case_summary_failure_is_masked_with_the_printed_parties(db):
     with db.cursor() as cur:
         known = service.folder_owner("finance").identifiers(cur, folder)
     assert vendor in known
+
+
+def test_currency_partitions_totals_and_repeats():
+    rows = [copy_of("i12", str(i), i) for i in range(3)]
+    for row in rows[1:]:
+        p = row.record.details.printed
+        p.currency = p.invoice_number.model_copy(update={"text": "USD"})
+    facts = build_facts(rows)
+    assert repeated(rows) == ["2"]
+    for groups in (facts.totals, facts.by_vendor, facts.by_month, facts.by_tax):
+        assert {g.currency for g in groups} == {"INR", "USD"}
+        for g in groups:
+            assert {s.document_id for s in g.sources} == (
+                {"0"} if g.currency == "INR" else {"1", "2"}
+            )
+    lines = facts_text(facts)
+    html = summary_html(facts, Overview(None, "no_model"), generated_at=NOW)
+    for g in facts.totals:
+        label = f"{g.currency} {money(g.total)}"
+        assert label in lines.text and label in html
+        assert check(f"The invoices total {label}.", lines).ok
+    single = build_facts(rows[1:])
+    assert "USD " in facts_text(single).text
+    assert "USD " in summary_html(single, Overview(None, "no_model"), generated_at=NOW)
+    assert not check(
+        f"The invoices total USD {money(facts.totals[0].total)}.", lines
+    ).ok
+    assert not check(
+        f"The invoices total {money(sum(g.total for g in facts.totals))}.", lines
+    ).ok
+    assert (
+        len(
+            spend(
+                [
+                    SpendInput(
+                        r.document_id,
+                        r.name,
+                        r.uploaded_at,
+                        r.status,
+                        "f",
+                        "F",
+                        r.record,
+                    )
+                    for r in rows
+                ],
+                group="vendor",
+            )["rows"]
+        )
+        == 2
+    )

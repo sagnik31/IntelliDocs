@@ -482,3 +482,32 @@ def test_spend_over_time_gives_no_total_when_it_read_nothing():
         folder(), "find_invoice_values", {"amount": "total", "vendor": "no such"}
     )
     assert "sum" not in nothing.structured["result"]
+
+
+@pytest.mark.parametrize(
+    "tool, key_name", [("find_invoice_values", "sum"), ("spend_over_time", "total")]
+)
+def test_currency_specific_sums(tool, key_name):
+    scope = folder()
+    p = scope.documents[0].record.details.printed
+    p.currency = p.invoice_number.model_copy(update={"text": "usd"})
+    args = (
+        {"amount": "total"}
+        if tool == "find_invoice_values"
+        else {"amount": "total", "group_by": "month"}
+    )
+    done = invoice_chat.call(scope, tool, args)
+    r = done.structured["result"]
+    assert key_name not in r
+    assert {g["currency"] for g in r[key_name + "s"]} == {"INR", "USD"}
+    for g in r[key_name + "s"]:
+        assert g["count"] == 1 and (A if g["currency"] == "USD" else B) in g["cite"]
+    session = Session()
+    session.add(done.structured, done.for_model)
+    total = sum(Decimal(g["sum"]) for g in r[key_name + "s"])
+    cites = " ".join(done.structured["citations"])
+    assert not check("q", f"Total {total} {cites}", session, refusal=REFUSAL).ok
+    foreign = invoice_chat.call(
+        scope, tool, {**args, "vendor": scope.documents[0].vendor}
+    )
+    assert foreign.structured["result"][key_name]["currency"] == "USD"

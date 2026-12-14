@@ -940,3 +940,13 @@ def test_a_refusal_for_another_field_adds_no_folder_hint(fake):
                                                   "page": 1, "first": 1, "last": 2})
     )  # fmt: skip
     assert "find_folders" not in json.loads(result.content[0].text)["message"]
+
+
+def test_currency_specific_mcp_totals(fake):
+    p = fake.invoices[INVOICE]["details"]["printed"]
+    p["currency"] = {**p["invoice_number"], "text": "USD"}
+    for name, key in (("find_invoice_values", "sum"), ("spend_over_time", "total")):
+        result, _ = run(fake, lambda c: c.call_tool(name, ONE_CALL_EACH[name]))
+        body = structured(result)["result"]
+        assert key not in body
+        assert {g["currency"] for g in body[key + "s"]} == {"INR", "USD"}

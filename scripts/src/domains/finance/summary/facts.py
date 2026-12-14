@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 
+from domains.finance.currency import currency, by_currency
 from domains.finance.duplicates import flagged, later_duplicates
 from domains.finance.record import InvoiceRecord, InvoiceType
 from record.common import Citation
@@ -70,6 +71,7 @@ class Source:
 class Amount:
     value: Decimal
     source: Source
+    currency: str
 
 
 @dataclass
@@ -110,8 +112,23 @@ class Group:
     label: str
     amounts: list[Amount] = field(default_factory=list)
 
+    def split(self) -> list["Group"]:
+        return [
+            Group(self.label, items)
+            for items in by_currency(self.amounts, lambda a: a.currency).values()
+        ]
+
+    @property
+    def currency(self) -> str:
+        codes = {a.currency for a in self.amounts}
+        if len(codes) > 1:
+            raise ValueError("Split totals by currency before adding amounts")
+        return next(iter(codes), "INR")
+
     @property
     def total(self) -> Decimal:
+        if len({a.currency for a in self.amounts}) > 1:
+            raise ValueError("Cannot add amounts in different currencies")
         return sum((a.value for a in self.amounts), Decimal("0"))
 
     @property
@@ -134,6 +151,19 @@ class Facts:
     # The part of `total` that repeats an earlier upload here: Spend leaves
     # it out.
     repeated: Group
+
+    @property
+    def totals(self) -> list[Group]:
+        return self.total.split()
+
+    @property
+    def explicit_currency(self) -> bool:
+        return any(g.currency != "INR" for g in self.totals + self.by_tax)
+
+    def display(self, group: Group) -> str:
+        return (group.currency + " " if self.explicit_currency else "") + money(
+            group.total
+        )
 
     @property
     def invoices(self) -> list[Entry]:
@@ -196,7 +226,7 @@ def _amount(entry: Entry, which: str) -> Amount | None:
     value = getattr(totals.derived, which)
     if printed is None or value is None:
         return None
-    return Amount(value, entry.source(printed.citation))
+    return Amount(value, entry.source(printed.citation), currency(entry.record))
 
 
 def _entry(number: int, item: SummaryInput) -> Entry:
@@ -275,8 +305,11 @@ def build_facts(inputs: list[SummaryInput]) -> Facts:
         total=total,
         # The largest first; a tie by name, so the order never depends on
         # the upload order.
-        by_vendor=sorted(vendors.values(), key=lambda g: (-g.total, g.label)),
-        by_month=[months[k] for k in sorted(months)],
-        by_tax=[g for g in taxes.values() if g.amounts],
+        by_vendor=sorted(
+            (g for v in vendors.values() for g in v.split()),
+            key=lambda g: (g.currency, -g.total, g.label),
+        ),
+        by_month=[g for k in sorted(months) for g in months[k].split()],
+        by_tax=[g for tax in taxes.values() for g in tax.split()],
         repeated=_repeated(usable, documents),
     )
