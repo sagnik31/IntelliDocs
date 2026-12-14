@@ -1,6 +1,6 @@
 # IntelliDocs
 
-**An agentic document pipeline on small local models: every document is read by a model, checked by code, filed into the right folder, and every value it shows cites the page and line it came from.**
+**An agentic document pipeline on small local models: every document is read by a model, checked by code, filed by code or handed to a person when the evidence isn't enough, and every value it shows cites the page and line it came from.**
 
 You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph pipeline works out what each one is, transcribes and parses it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value deterministically, and files it under the patient or vendor printed on it. Then you can browse the folders, read a summary built by code, or ask a question and get an answer whose every number links back to its line. The core is domain-free; **medical** and **finance** are the two domain packs that prove it.
 
@@ -10,7 +10,7 @@ You upload lab reports, prescriptions, tax invoices and receipts with no sorting
 
 ## What it shows
 
-- **Durable agentic runs.** A LangGraph graph with Postgres checkpoints, a job queue with leases and a heartbeat, and a lease check on every write. A crashed run resumes, and any stored step can be replayed ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
+- **Durable agentic runs.** A LangGraph graph with Postgres checkpoints, a job queue with leases and a heartbeat, and a lease check on every write. A crashed run resumes, and every model step (transcription, classification, parse and repair) can be replayed and diffed against its stored reply ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
 - **Model fallback and a circuit breaker.** A primary and a fallback model, token caps on every call, and all model calls through one module ([ADR 0005](docs/adr/0005-local-models-with-fallback.md)).
 - **Models read; code decides.** Derived values, flags, dates, routing to review and every page are built by code, never written by a model ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md), [ADR 0007](docs/adr/0007-pages-built-by-code.md)).
 - **Routing with no LLM.** Each pack's rules route first, then an embedding model with a measured margin, then a person ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
@@ -26,8 +26,8 @@ You upload lab reports, prescriptions, tax invoices and receipts with no sorting
 Measured on committed synthetic datasets. Every count, with its interval and date, is on [Eval results](docs/eval-results.md).
 
 - **The deterministic checks catch almost every injected fault** in both packs, and CI holds each pack to its baseline. The router's rules send no document to a wrong domain ([Eval results](docs/eval-results.md#summary)).
-- **The in-app chat never showed a wrong value in any live run.** The answer check withheld every failed answer, and the latest runs of all three chats passed every question ([Chat evals](docs/evals/chat.md)).
-- **Reading is strong; parsing makes the errors that matter.** Both models read nearly every printed value, but neither passes the 1% unsafe-error gate, so no document is verified without a person ([Under the current code](docs/evals/pipeline.md#under-the-current-code), [ADR 0013](docs/adr/0013-model-choice-after-the-first-live-evals.md)).
+- **The in-app chat never showed a wrong value in any live run.** Code refuses any number no tool returned, and the latest runs of all three chats passed every question: 67/67 over patients, 47/47 over invoices and 38/38 over several patients and vendors at once ([Chat evals](docs/evals/chat.md)).
+- **Reading is strong; parsing makes the errors that matter.** Both models read over 98% of printed values. The primary leaves 3 unsafe errors in 204 items (1.47%), above the 1% bar for verifying a document with no person, and a check added since catches two of those three. Until that bar is shown on real documents, no document is verified without a person ([Under the current code](docs/evals/pipeline.md#under-the-current-code), [ADR 0013](docs/adr/0013-model-choice-after-the-first-live-evals.md)).
 - **Most of the first round's failures were the system's own** (a check, a scorer, a question or a prompt), not the model's. Each was fixed with a test and measured again, and no check was relaxed ([What the evals found](docs/eval-findings.md)).
 - **The finance checks traded review for safety:** fewer invoices pass with a wrong value, and more clean ones go to review ([What the evals found](docs/eval-findings.md#summary)).
 
@@ -95,7 +95,7 @@ Each step is described on [How it works](docs/how-it-works.md#the-document-pipel
 
 ## Design trade-offs
 
-- **Small local models over a large cloud one.** No document leaves the machine, at the price of minutes per page on a CPU. Whether a 4B model is good enough is what the evals measure ([What goes online](docs/data-and-threats.md#what-goes-online)).
+- **Small local models over a large cloud one.** By default no document leaves the machine, and code refuses to send a real one to a cloud model in any setup, at the price of minutes per page on a CPU. Whether a 4B model is good enough is what the evals measure ([What goes online](docs/data-and-threats.md#what-goes-online)).
 - **Two model steps per document.** Each page is transcribed into numbered lines, then parsed in parts small enough for a 4B model. That gives every value a line to cite ([ADR 0002](docs/adr/0002-two-model-steps.md)).
 - **Strict checks over a smooth experience.** A document whose values can't all be traced goes to review, even when every value is right.
 - **A visible duplicate folder over a wrong merge.** Names are matched exactly after normalising, never fuzzily. A misspelt name makes a second folder you can merge, never two people's records in one.

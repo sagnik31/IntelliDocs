@@ -321,7 +321,7 @@
               "request": {
                 "method": "GET",
                 "url": {
-                  "raw": "{{backend_url}}/admin/audit?actor=&patient=&from=&to=&before=",
+                  "raw": "{{backend_url}}/admin/audit?actor=&folder=&from=&to=&before=",
                   "host": [
                     "{{backend_url}}"
                   ],
@@ -336,9 +336,9 @@
                       "description": "A staff account id"
                     },
                     {
-                      "key": "patient",
+                      "key": "folder",
                       "value": "",
-                      "description": "A patient id"
+                      "description": "Keep the events about this folder"
                     },
                     {
                       "key": "from",
@@ -415,49 +415,52 @@
           ]
         },
         {
-          "name": "Patients",
-          "id": "d64775cb-8b5c-4a3e-858b-60cc07ecd7b8",
+          "name": "Folders",
           "item": [
             {
-              "name": "Search Patients",
-              "id": "c1ab4777-3e0d-4049-b765-f64c6e267e46",
+              "name": "List Folders",
+              "id": "2e396cd6-9497-47ab-81ce-f60689f75d07",
               "request": {
                 "method": "GET",
                 "url": {
-                  "raw": "{{backend_url}}/patients?q=",
+                  "raw": "{{backend_url}}/folders?kind=&domain=",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "patients"
+                    "folders"
                   ],
                   "query": [
                     {
-                      "key": "q",
-                      "value": "",
-                      "description": "Part of the name, or the start of the MRN; empty lists all"
+                      "key": "kind",
+                      "value": ""
+                    },
+                    {
+                      "key": "domain",
+                      "value": ""
                     }
                   ]
-                }
+                },
+                "header": []
               }
             },
             {
-              "name": "Create Patient",
-              "id": "d762c08e-5505-4c55-8dcd-df4b5fb68541",
+              "name": "Create Custom Folder",
+              "id": "924a5ca5-2b03-43d8-ad25-d196ea0ae6a2",
               "request": {
                 "method": "POST",
                 "url": {
-                  "raw": "{{backend_url}}/patients",
+                  "raw": "{{backend_url}}/folders",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "patients"
+                    "folders"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"mrn\": \"SYN-0001\",\n  \"full_name\": \"Test Patient\",\n  \"date_of_birth\": \"1980-01-31\",\n  \"age_years\": null,\n  \"sex\": \"F\"\n}",
+                  "raw": "{\n    \"name\": \"Follow-up\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -474,54 +477,55 @@
               }
             },
             {
-              "name": "Get Patient",
-              "id": "eda3e5e4-2449-4449-8ef6-c65f22334388",
+              "name": "Get Folder",
+              "id": "bc40a628-1677-4aa0-814f-0a3e00dbdf32",
               "request": {
                 "method": "GET",
                 "url": {
-                  "raw": "{{backend_url}}/patients/:id",
+                  "raw": "{{backend_url}}/folders/:id",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "patients",
+                    "folders",
                     ":id"
                   ],
                   "variable": [
                     {
                       "key": "id",
                       "value": "",
-                      "description": "Patient ID"
+                      "description": "Folder ID"
                     }
                   ]
-                }
+                },
+                "header": []
               }
             },
             {
-              "name": "Update Patient",
-              "id": "f8de3b43-891f-496e-a20c-204ce1b431c0",
+              "name": "Rename Folder",
+              "id": "ab758a7d-d473-4d89-93e1-51b90a2b5a3b",
               "request": {
                 "method": "PATCH",
                 "url": {
-                  "raw": "{{backend_url}}/patients/:id",
+                  "raw": "{{backend_url}}/folders/:id",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "patients",
+                    "folders",
                     ":id"
                   ],
                   "variable": [
                     {
                       "key": "id",
                       "value": "",
-                      "description": "Patient ID"
+                      "description": "Folder ID"
                     }
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"full_name\": \"Test Patient\"\n}",
+                  "raw": "{\n    \"name\": \"New name\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -538,17 +542,17 @@
               }
             },
             {
-              "name": "List Patient Documents",
-              "id": "68108c74-7dc6-44d0-80e4-ee98ba66cace",
+              "name": "List Folder Documents",
+              "id": "db388332-3531-4ba0-b69f-ffb7da67c46b",
               "request": {
                 "method": "GET",
                 "url": {
-                  "raw": "{{backend_url}}/patients/:id/documents",
+                  "raw": "{{backend_url}}/folders/:id/documents",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "patients",
+                    "folders",
                     ":id",
                     "documents"
                   ],
@@ -556,33 +560,155 @@
                     {
                       "key": "id",
                       "value": "",
-                      "description": "Patient ID"
+                      "description": "Folder ID"
                     }
                   ]
-                }
+                },
+                "header": []
               }
             },
             {
-              "name": "Upload Document",
-              "id": "e66f7943-779b-4421-95e3-2badad891717",
+              "name": "Get Folder Summary",
+              "id": "d37eddc3-c074-426d-a667-32cecd7f35d8",
               "request": {
-                "method": "POST",
+                "method": "GET",
                 "url": {
-                  "raw": "{{backend_url}}/patients/:id/documents",
+                  "raw": "{{backend_url}}/folders/:id/summary",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "patients",
+                    "folders",
                     ":id",
-                    "documents"
+                    "summary"
                   ],
                   "variable": [
                     {
                       "key": "id",
                       "value": "",
-                      "description": "Patient ID"
+                      "description": "Folder ID"
                     }
+                  ]
+                },
+                "header": []
+              }
+            },
+            {
+              "name": "Build Folder Summary",
+              "id": "77deb523-32c7-42e3-be91-85a0027af24d",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{backend_url}}/folders/:id/summary",
+                  "host": [
+                    "{{backend_url}}"
+                  ],
+                  "path": [
+                    "folders",
+                    ":id",
+                    "summary"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "",
+                      "description": "Folder ID"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "intellidocs",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Ask About a Folder",
+              "id": "fd792a94-6a7e-41d0-9ba7-0b160a3ba7db",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{backend_url}}/folders/:id/chats",
+                  "host": [
+                    "{{backend_url}}"
+                  ],
+                  "path": [
+                    "folders",
+                    ":id",
+                    "chats"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "",
+                      "description": "Folder ID"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"question\": \"What was the last haemoglobin?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "X-Requested-With",
+                    "value": "intellidocs",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Export Folder",
+              "id": "e7ea9d17-5632-461f-acb8-5544beb2bc07",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{backend_url}}/folders/:id/export",
+                  "host": [
+                    "{{backend_url}}"
+                  ],
+                  "path": [
+                    "folders",
+                    ":id",
+                    "export"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "",
+                      "description": "Folder ID"
+                    }
+                  ]
+                },
+                "header": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "Documents",
+          "item": [
+            {
+              "name": "Upload Document",
+              "id": "b42a8b7f-7743-4297-9314-29db91640dc3",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{backend_url}}/documents",
+                  "host": [
+                    "{{backend_url}}"
+                  ],
+                  "path": [
+                    "documents"
                   ]
                 },
                 "body": {
@@ -591,6 +717,13 @@
                     {
                       "key": "file",
                       "type": "file"
+                    },
+                    {
+                      "key": "for_folder",
+                      "value": "",
+                      "type": "text",
+                      "disabled": true,
+                      "description": "Optional: a patient folder the document is uploaded for"
                     }
                   ]
                 },
@@ -604,67 +737,44 @@
               }
             },
             {
-              "name": "Get Patient Summary",
-              "id": "0748fcce-656e-4d6a-bfd2-9d4c330060f7",
+              "name": "List Documents",
+              "id": "d0c5e36e-6ac7-493c-add0-1f1d201d97ff",
               "request": {
                 "method": "GET",
                 "url": {
-                  "raw": "{{backend_url}}/patients/:id/summary",
+                  "raw": "{{backend_url}}/documents?folder=&domain=&status=&needs=&q=",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "patients",
-                    ":id",
-                    "summary"
+                    "documents"
                   ],
-                  "variable": [
+                  "query": [
                     {
-                      "key": "id",
-                      "value": "",
-                      "description": "Patient ID"
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "name": "Generate Patient Summary",
-              "id": "fcf5dadb-3fc2-4d90-a084-066e33082b05",
-              "request": {
-                "method": "POST",
-                "url": {
-                  "raw": "{{backend_url}}/patients/:id/summary",
-                  "host": [
-                    "{{backend_url}}"
-                  ],
-                  "path": [
-                    "patients",
-                    ":id",
-                    "summary"
-                  ],
-                  "variable": [
+                      "key": "folder",
+                      "value": ""
+                    },
                     {
-                      "key": "id",
-                      "value": "",
-                      "description": "Patient ID"
+                      "key": "domain",
+                      "value": ""
+                    },
+                    {
+                      "key": "status",
+                      "value": ""
+                    },
+                    {
+                      "key": "needs",
+                      "value": ""
+                    },
+                    {
+                      "key": "q",
+                      "value": ""
                     }
                   ]
                 },
-                "header": [
-                  {
-                    "key": "X-Requested-With",
-                    "value": "intellidocs",
-                    "type": "text"
-                  }
-                ]
+                "header": []
               }
-            }
-          ]
-        },
-        {
-          "name": "Documents",
-          "item": [
+            },
             {
               "name": "Get Document",
               "id": "62acc4c8-b2d1-4aa0-8953-a7f78a7a5b9a",
@@ -811,6 +921,32 @@
                 },
                 "header": []
               }
+            },
+            {
+              "name": "Decision Trail",
+              "id": "1fa908b5-b6fd-42c6-9738-0eb716bcb58d",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{backend_url}}/documents/:id/decisions",
+                  "host": [
+                    "{{backend_url}}"
+                  ],
+                  "path": [
+                    "documents",
+                    ":id",
+                    "decisions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "",
+                      "description": "Document ID"
+                    }
+                  ]
+                },
+                "header": []
+              }
             }
           ],
           "id": "b3039118-3f4c-42cd-b6c9-31ad13f8b8ba"
@@ -876,18 +1012,23 @@
           "name": "Review",
           "item": [
             {
-              "name": "Review Queue",
+              "name": "Review Queue (needs attention)",
               "id": "fd22189a-8f69-4fe6-a66c-87c868a34843",
               "request": {
                 "method": "GET",
                 "url": {
-                  "raw": "{{backend_url}}/review/queue",
+                  "raw": "{{backend_url}}/documents?attention=1",
                   "host": [
                     "{{backend_url}}"
                   ],
                   "path": [
-                    "review",
-                    "queue"
+                    "documents"
+                  ],
+                  "query": [
+                    {
+                      "key": "attention",
+                      "value": "1"
+                    }
                   ]
                 },
                 "header": []
