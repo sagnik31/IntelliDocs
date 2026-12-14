@@ -204,7 +204,7 @@ def _vendor_documents() -> dict[str, tuple]:
 
 def build_scope(patients: tuple[str, ...], vendors: tuple[str, ...]) -> MixedScope:
     """The mixed scope of these patients' and vendors' documents."""
-    parts, entities = [], {}
+    parts, entities, identities = [], {}, {}
     for domain, kit, make, names, documents in (
         ("medical", MEDICAL_CHAT, lambda d: Scope("mixed", d, 0, None),
          patients, _patient_documents()),
@@ -213,12 +213,14 @@ def build_scope(patients: tuple[str, ...], vendors: tuple[str, ...]) -> MixedSco
     ):  # fmt: skip
         docs = tuple(d for n in names for d in documents[n])
         entities.update({d.document_id: n for n in names for d in documents[n]})
+        for i, n in enumerate(names):
+            identities.update({d.document_id: f"{domain}-{i}" for d in documents[n]})
         if docs:
             parts.append(Part(domain, kit, make(docs)))
     own = (*patients, *vendors)
     every = (*_patient_documents(), *_vendor_documents())
     others = others_of(own, [n for n in every if n not in own])
-    return MixedScope(tuple(parts), entities, 0, None, others)
+    return MixedScope(tuple(parts), entities, 0, None, others, identities)
 
 
 def scopes() -> dict[str, MixedScope]:

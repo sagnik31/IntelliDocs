@@ -107,7 +107,7 @@ def groups_of(rows: Iterable[Row], chat_domains: Iterable[str]):
             not_read += 1
             continue
         entity_id, name = row.entity
-        key = (row.domain, entity_id, None if entity_id else name)
+        key = (row.domain, entity_id, None if entity_id else row.document_id.lower())
         found.setdefault(key, []).append(row.document_id.lower())
         names[key] = name
     groups = [
@@ -158,6 +158,10 @@ class MixedScope:
     open_document_id: str | None = None
     # The organisation's other names, for the names rule only; never sent.
     others: tuple[str, ...] = field(default=(), repr=False)
+
+    # Identity is private to deterministic calculations. Unknown identities
+    # never establish a relationship between two documents.
+    entity_ids: dict[str, str] = field(default_factory=dict, repr=False)
 
     def entity_of(self, document_id: str | None) -> str | None:
         return self.entities.get((document_id or "").lower())
@@ -229,6 +233,9 @@ def load(
     return MixedScope(
         parts=tuple(parts),
         entities=entities,
+        entity_ids={
+            doc: g.entity_id for g in groups if g.entity_id for doc in g.document_ids
+        },
         left_out=left_out,
         open_document_id=open_id,
         others=others,

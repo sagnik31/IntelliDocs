@@ -144,15 +144,13 @@ class MixedChat:
         """Each pack's lines, worked out over one entity's documents at a time."""
         out = []
         for p in scope.parts:
-            for entity in scope.entity_names:
-                docs = tuple(
-                    d
-                    for d in p.scope.documents
-                    if scope.entity_of(d.document_id) == entity
-                )
-                if not docs:
-                    continue
-                sub = replace(p.scope, documents=docs)
+            groups: dict[str, list] = {}
+            for doc in p.scope.documents:
+                if identity := scope.entity_ids.get(doc.document_id.lower()):
+                    groups.setdefault(identity, []).append(doc)
+            for docs in groups.values():
+                entity = scope.entity_of(docs[0].document_id)
+                sub = replace(p.scope, documents=tuple(docs))
                 out += [f"{entity}: {line}" for line in p.kit.notes(answer, sub)]
         return out
 

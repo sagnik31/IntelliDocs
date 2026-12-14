@@ -113,6 +113,9 @@ A patient's or vendor's folder has a summary: a separate background job, started
 
 ## Questions about the records
 
+A trend uses only cited documents filed under the same entity folder id. Separate folders can have identical display names. Unassigned documents have no shared identity, so they cannot establish a trend together.
+
+
 A folder's page and each document page have an **Ask** tab ([ADR 0017](adr/0017-questions-on-a-patients-records.md)). The loop, budgets, answer check, chips, store and audit below are the core's; the tools, the scope and the fixed sentences are the medical pack's, and the finance pack gives its own for a vendor's folder ([Finance](finance.md#questions-about-a-folder)). A question is stored by the API and answered in the background by the AI service's tool loop (`scripts/src/chat/`), on the patient's finished documents only; on a document page that document is read first.
 
 - **Tools, not memory.** `qwen3.5:4b` answers (no fallback) using the read-only tools: the document tools, `list_documents` and `find_values` (one test across the patient's documents). It sees the last three questions of the conversation and what was shown for them, never earlier tool results, so every answer reads the records afresh. A question may take 6 tool calls, 8 model turns and a 1024-token answer within 4 minutes.

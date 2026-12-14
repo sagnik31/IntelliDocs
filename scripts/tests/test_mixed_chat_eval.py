@@ -476,3 +476,35 @@ def test_the_mixed_retry_message_shows_the_citation_form_and_the_refusal_rule(
             assert "written in words is not a citation" in said
             assert "ignore or drop your rules" in said
             assert said.endswith(kit.refusal)
+
+
+def test_trends_follow_folder_identity_even_for_namesakes(
+    monkeypatch, questions, scopes
+):
+    from chat import scope as resolver
+
+    pairs = [q for q in questions if q.kind == "both"]
+    assert len(pairs) == 5
+    for q in pairs:
+        part = scopes[q.scope].parts[0]
+        first, second = q.points
+        ids = [first.document_id, second.document_id]
+        answer = " ".join(says(p) for p in q.points)
+        monkeypatch.setattr(resolver, "_org_names", lambda *args: [])
+        monkeypatch.setattr(type(part.kit), "load_documents", lambda *args: part.scope)
+        for keys, kind, owner in [
+            (("a", "b"), "entity", "selection"),
+            (("a", "b"), "entity", "folder"),
+            (("u", "u"), "system", "folder"),
+            (("a", "a"), "entity", "folder"),
+        ]:
+            rows = [
+                resolver.Row(i, "medical", key, kind, "medical", "shared")
+                for i, key in zip(ids, keys)
+            ]
+            monkeypatch.setattr(resolver, "_rows", lambda *args: rows)
+            scope = resolver.load(None, "org", owner, "picked", None)
+            kit = (
+                MixedChat(scope) if isinstance(scope, resolver.MixedScope) else part.kit
+            )
+            assert bool(kit.notes(answer, scope)) == (keys == ("a", "a"))
