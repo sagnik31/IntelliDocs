@@ -334,7 +334,7 @@ func TestChoosingADomainClearsTheFolderAuditsAndRunsTheDocumentAgain(t *testing.
 	d := *e.store.documents[doc.ID]
 	trail := e.store.ff().decisions[doc.ID]
 	e.store.mu.Unlock()
-	if d.Domain != "finance" || d.FolderID != nil || d.Placed {
+	if d.Domain != "" || d.FolderID != nil || d.Placed {
 		t.Errorf("document = %+v", d)
 	}
 	if last := trail[len(trail)-1]; last.DecidedBy != "user" || last.Outcome != "finance" || deref(last.Supersedes) != trail[0].ID {

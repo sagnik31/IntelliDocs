@@ -233,7 +233,7 @@ func (f *fakeStore) ChooseDomain(_ context.Context, orgID, docID, domain, actorI
 	if from == "" {
 		from = "undecided"
 	}
-	d.Domain, d.FolderID, d.Placed = domain, nil, false
+	d.FolderID, d.Placed = nil, false
 	if ev != nil {
 		ev = with(ev, map[string]any{"from": from, "to": domain, "decision_id": id})
 		f.logAudit(ev)

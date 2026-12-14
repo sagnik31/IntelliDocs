@@ -1,6 +1,6 @@
 """
 Documents uploaded to no case: the job's first state (domain, the hint's
-expectation, placement, peers), the route step storing the domain, and
+expectation, placement, peers), the record write storing the domain, and
 finish filing the document into its folder in the record's transaction.
 See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 """
@@ -123,9 +123,68 @@ def user_route(db, document_id, domain, source=None):
             " VALUES (%s, 'route', %s, 'user', %s)",
             (document_id, domain, evidence),
         )
-        cur.execute(
-            "UPDATE documents SET domain = %s WHERE id = %s", (domain, document_id)
-        )
+
+
+def test_choice_survives_interruptions_until_the_replacement_commits(
+    db, model_client, monkeypatch
+):
+    from test_route_step import _pages_only
+
+    doc = upload(db, invoice_file("i12"), domain="other")
+    old = _pages_only("other", ["line"]).model_dump(mode="json")
+    db.execute(
+        "INSERT INTO document_records(document_id, schema_version, record) VALUES (%s,1,%s)",
+        (doc, psycopg.types.json.Jsonb(old)),
+    )
+    user_route(db, doc, "finance", "chosen")
+    jobs.enqueue(db, doc)
+    assert jobs.stop(db, doc) == "stopped"
+    assert jobs.document_state(db, doc)["domain"] == "finance"
+
+    for interrupt in ("stop", "failure", "success"):
+        jobs.enqueue(db, doc, reprocess=True)
+        job = jobs.claim_next(db, "A")
+        model_client.replies[PRIMARY] = invoice_replies("i12")
+
+        def interrupt_save(*args, **kwargs):
+            if interrupt == "stop":
+                jobs.stop(db, doc)
+                return save(*args, **kwargs)
+            raise RuntimeError("interrupted")
+
+        save = store.save_record
+        with monkeypatch.context() as patch:
+            if interrupt != "success":
+                patch.setattr(store, "save_record", interrupt_save)
+            jobs.process(job, "A")
+        record, status = db.execute(
+            "SELECT record, status FROM document_records JOIN insights USING(document_id) WHERE document_id=%s",
+            (doc,),
+        ).fetchone()
+        if interrupt == "success":
+            assert document_row(db, doc)[0] == record["domain"] == "finance"
+        else:
+            assert status == ("stopped" if interrupt == "stop" else "failed")
+            assert document_row(db, doc)[0] == "other" and record == old
+            assert jobs.document_state(db, doc)["domain"] == "finance"
+
+
+def test_interrupted_legacy_switch_does_not_poison_peers_or_rechecks(db):
+    from test_route_step import _pages_only
+
+    doc = upload(db, invoice_file("i12"), domain="finance")
+    old = _pages_only("undecided", ["line"]).model_dump(mode="json")
+    db.execute(
+        "INSERT INTO document_records(document_id, schema_version, record) VALUES (%s,1,%s)",
+        (doc, psycopg.types.json.Jsonb(old)),
+    )
+    db.execute(
+        "INSERT INTO insights(document_id,status) VALUES (%s,'needs_review')", (doc,)
+    )
+    other = upload(db, invoice_file("i13"))
+    assert not jobs.document_state(db, other).get("peers_by_domain", {}).get("finance")
+    jobs.enqueue_recheck(db, doc, "filed")
+    assert jobs.run_recheck(db, jobs.claim_next(db, "A"), "A") == []
 
 
 # -------------------------------------------------------------------

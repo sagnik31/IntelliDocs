@@ -726,11 +726,11 @@ def document_state(conn, document_id: str) -> dict:
 def _first_state(cur, document_id: str, path: str, uploader) -> dict:
     """document_state() once the document is known to be live."""
     cur.execute(
-        "SELECT d.org_id, d.domain, d.folder_id, d.hint_folder_id, d.placed,"
+        "SELECT d.org_id, rt.outcome, d.folder_id, d.hint_folder_id, d.placed,"
         " f.domain,"
         " rt.decided_by, rt.evidence ->> 'source'"
         " FROM documents d"
-        " LEFT JOIN LATERAL (SELECT decided_by, evidence FROM decisions x"
+        " LEFT JOIN LATERAL (SELECT outcome, decided_by, evidence FROM decisions x"
         "  WHERE x.document_id = d.id AND x.kind = 'route'"
         "  ORDER BY x.created_at DESC, x.id DESC LIMIT 1) rt ON true"
         " LEFT JOIN folders f ON f.id = d.hint_folder_id"
@@ -772,7 +772,9 @@ def _first_state(cur, document_id: str, path: str, uploader) -> dict:
             " ORDER BY o.uploaded_at, o.id",
             (org_id, name, document_id),
         )
-        found = domains.get(name).case_peers([r[0] for r in cur.fetchall()])
+        found = domains.get(name).case_peers(
+            [r for (r,) in cur.fetchall() if domains.of_record(r).name == name]
+        )
         if found is not None:
             peers[name] = found
     if domain == route.UNDECIDED:
@@ -1081,7 +1083,11 @@ def _scope(cur, t: _Target) -> list[tuple[str, dict]]:
         " ORDER BY d.uploaded_at, d.id",
         (t.org_id, t.domain),
     )
-    return [(str(i), rec) for i, rec in cur.fetchall()]
+    return [
+        (str(i), rec)
+        for i, rec in cur.fetchall()
+        if domains.of_record(rec).name == t.domain
+    ]
 
 
 def _refile(cur, conn, pack, t: _Target, record) -> bool | None:
@@ -1128,6 +1134,8 @@ def _recheck_one(conn, job: Job, worker: str, t: _Target, scope, *, refile: bool
         if row is None or row[1] not in recheck.RECHECKED:
             return None
         data, status = row
+        if domains.of_record(data).name != t.domain:
+            return None  # replaced since the scope was read
         unfiled = None
         if refile:
             unfiled = _refile(cur, conn, pack, t, pack.load_record(data))
@@ -1187,7 +1195,7 @@ def run_recheck(conn, job: Job, worker: str) -> list[tuple[str, recheck.Rechecke
         with conn.cursor() as cur:
             order += [
                 p for i, _ in scope if i != t.document_id
-                if (p := _target(cur, i)) is not None
+                if (p := _target(cur, i)) is not None and p.domain == t.domain
             ]  # fmt: skip
     for n, target in enumerate(order):
         refile = n == 0 and not t.deleted and job.reason == "corrected"

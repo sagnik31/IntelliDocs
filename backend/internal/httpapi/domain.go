@@ -185,7 +185,7 @@ func newDecisionID() (string, error) {
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16]), nil
 }
 
-// chooseDomain stores the person's choice (their decision, the domain, the
+// chooseDomain stores the person's choice (their routing decision, the
 // folder cleared, the audit row) and runs the document again: the new run's
 // state names the domain, and filing files it again.
 func (s *Server) chooseDomain(w http.ResponseWriter, r *http.Request, doc *db.Document, domain string) {

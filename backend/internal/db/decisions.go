@@ -198,9 +198,9 @@ UPDATE insights SET status = $2, html_insights = $3, updated_at = now() WHERE do
 
 // ChooseDomain stores a person's choice of a document's domain in one
 // transaction: their routing decision (superseding the latest), the
-// document's domain, its folder and placement cleared (a folder of another
-// domain no longer fits; the next run files it again), and ev (with from,
-// to and the decision's id). Returns the decision's id, ErrDomainConflict
+// folder and placement cleared, and ev. The saved domain changes only
+// when the worker commits a replacement record. The event includes from,
+// to and the decision's id. Returns the decision's id, ErrDomainConflict
 // while the document is processed, or nil and no error for no such document. The caller requests the run.
 func (s *Store) ChooseDomain(ctx context.Context, orgID, docID, domain, actorID string, ev *AuditEvent) (*string, error) {
 	var out *string
@@ -225,7 +225,9 @@ func (s *Store) ChooseDomain(ctx context.Context, orgID, docID, domain, actorID 
 			return err
 		}
 		if _, err := tx.Exec(ctx, `
-UPDATE documents SET domain = $2, folder_id = NULL, placed = false, updated_at = now() WHERE id = $1`,
+UPDATE documents SET folder_id = NULL, placed = false, updated_at = now(),
+ hint_folder_id = (SELECT id FROM folders WHERE id = documents.hint_folder_id AND domain = $2)
+WHERE id = $1`,
 			docID, domain); err != nil {
 			return err
 		}

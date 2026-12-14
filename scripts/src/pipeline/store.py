@@ -8,6 +8,7 @@ is a bug in the pipeline, so nothing is saved and the run fails.
 import psycopg
 from psycopg.types.json import Jsonb
 
+import domains
 import settings
 
 from observability import check_provenance
@@ -71,6 +72,13 @@ def save_record(
                     "run": run_id,
                 },
             )
+            # Publish the new pack only with its record. A stopped or failed
+            # route leaves the previous JSON readable under its own pack.
+            saved = domains.of_loaded(record).name
+            cur.execute(
+                "UPDATE documents SET domain = %s, updated_at = now() WHERE id = %s",
+                (None if saved == "undecided" else saved, record.document.document_id),
+            )
             if decision is None:
                 return None, None
             if filed is not None:
@@ -123,19 +131,11 @@ def apply_filing(conn, decision: Decision, filed, *, domain: str | None) -> Deci
     return decision.model_copy(update={"outcome": outcome, "target_id": target})
 
 
-def record_route(run, decision: Decision, domain: str | None) -> str:
-    """
-    Write a routing decision under the run's claim and the document's
-    domain (None while undecided or mixed), in one transaction. Returns the decision's id.
-    """
+def record_route(run, decision: Decision) -> str:
+    """Record the route under the claim. Only save_record publishes the domain."""
     with run._lock, run.conn.transaction(), run.conn.cursor() as cur:
         run.check_claim(cur)
-        decision_id = record_decision(run.conn, decision)
-        cur.execute(
-            "UPDATE documents SET domain = %s, updated_at = now() WHERE id = %s",
-            (domain, decision.document_id),
-        )
-    return decision_id
+        return record_decision(run.conn, decision)
 
 
 # -------------------------------------------------------------------

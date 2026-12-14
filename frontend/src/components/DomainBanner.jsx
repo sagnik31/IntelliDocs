@@ -55,6 +55,9 @@ export default function DomainBanner({ documentId, status, onChanged }) {
     <div className="mb-4 flex flex-col gap-2">
       <Notice tone={need ? "warning" : "info"} title={need === "choose" ? "Choose this document's domain" : need === "confirm" ? "Confirm this document's domain" : "Domain"}>
         <p>{routeSentence(route)}</p>
+        {route.decided_by === "user" && ["stopped", "failed"].includes(status) && (
+          <p>Retry to apply this choice. Any earlier record keeps its original domain until the new record is saved.</p>
+        )}
         {need && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {need === "confirm" && (

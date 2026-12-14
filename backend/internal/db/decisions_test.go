@@ -42,8 +42,8 @@ INSERT INTO decisions (document_id, kind, outcome, decided_by) VALUES ($1, 'rout
 		{`UPDATE documents SET domain = $2 WHERE id = $1`, []any{docID, domain}},
 		{`INSERT INTO insights (document_id, status) VALUES ($1, $2)
 		  ON CONFLICT (document_id) DO UPDATE SET status = EXCLUDED.status`, []any{docID, status}},
-		{`INSERT INTO document_records (document_id, schema_version, record) VALUES ($1, 1, '{"domain":"finance"}')
-		  ON CONFLICT (document_id) DO NOTHING`, []any{docID}},
+		{`INSERT INTO document_records (document_id, schema_version, record) VALUES ($1, 1, CASE WHEN $2::text = 'medical' THEN '{}'::jsonb ELSE jsonb_build_object('domain', $2::text) END)
+		  ON CONFLICT (document_id) DO NOTHING`, []any{docID, outcome}},
 	} {
 		if _, err := s.pool.Exec(ctx, q.sql, q.args...); err != nil {
 			t.Fatal(err)
@@ -264,7 +264,7 @@ func TestChoosingADomainClearsTheFolderAndIsRefusedWhileProcessing(t *testing.T)
 		t.Fatalf("ChooseDomain = %v, %v", id, err)
 	}
 	got, _ := s.GetDocument(ctx, org, doc.ID)
-	if got.Domain != "finance" || got.FolderID != nil || got.Placed {
+	if got.Domain != "medical" || got.FolderID != nil || got.Placed {
 		t.Errorf("document = %+v", got)
 	}
 	trail, _ := s.ListDecisions(ctx, org, doc.ID)

@@ -375,10 +375,7 @@ def route_document(state: GraphState) -> dict:
         step_id=step.id,
     )
     domain = route.state_domain(routed.outcome)
-    # The decision and, for a document uploaded to no case, its domain are
-    # written together under the run's claim.
-    stored = None if domain == route.UNDECIDED else domain
-    decision_id = store.record_route(step.run, decision, stored)
+    decision_id = store.record_route(step.run, decision)
     summary = {"decision_id": decision_id, **decision.summary()}
     pack = domains.get(domain)
     if domain != given:
