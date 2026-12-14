@@ -56,14 +56,20 @@ function RailLink({ item, active, onNavigate }) {
   );
 }
 
+function Brand({ compact = false }) {
+  return (
+    <span className="flex items-center gap-2 font-semibold">
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      <span className={compact ? "max-[399px]:sr-only" : undefined}>IntelliDocs</span>
+    </span>
+  );
+}
+
 function Rail({ items, footer, active, onNavigate, onLogout }) {
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-1 p-3">
-      <Link to="/" onClick={onNavigate} className="mb-4 flex items-center gap-2 px-2.5 py-1 text-base font-semibold text-fg">
-        <span className="grid h-7 w-7 place-items-center rounded-md bg-primary text-on-primary">
-          <Icon name="file" className="h-4 w-4" />
-        </span>
-        IntelliDocs
+      <Link to="/" onClick={onNavigate} className="mb-4 px-2.5 py-1 text-base text-fg">
+        <Brand />
       </Link>
       {items.map((it) => (
         <RailLink key={it.id} item={it} active={active} onNavigate={onNavigate} />
@@ -116,8 +122,8 @@ export default function AppShell({ children, actions }) {
       <div className="min-h-screen bg-canvas text-fg">
         <header className="border-b border-line bg-surface">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link to="/" className="text-base font-semibold">
-              IntelliDocs
+            <Link to="/" className="text-base">
+              <Brand />
             </Link>
             <div className="flex items-center gap-3 text-sm">
               {status === "out" && !desktop && (
@@ -161,7 +167,9 @@ export default function AppShell({ children, actions }) {
             >
               <Icon name="menu" />
             </button>
-            <span className="font-semibold min-[900px]:hidden">IntelliDocs</span>
+            <span className="min-[900px]:hidden">
+              <Brand compact />
+            </span>
             <span className="hidden text-sm text-muted min-[900px]:inline">{section}</span>
             <div className="ml-auto flex items-center gap-2">
               {actions}

@@ -76,6 +76,11 @@ if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) {
 $vpy = Join-Path $venv "Scripts\python.exe"
 & $vpy -m pip install --disable-pip-version-check --quiet -r (Join-Path $repo "scripts\requirements.txt") -r (Join-Path $here "build-requirements.txt")
 Check "pip install"
+# The tray and window use the Go-embedded ICO. Explorer and Installed apps
+# read the launcher's Windows icon resource instead.
+& $vpy -c "import sys; from PyInstaller.utils.win32.icon import CopyIcons_FromIco; CopyIcons_FromIco(sys.argv[1], sys.argv[2:])" `
+    (Join-Path $stage "intellidocs.exe") (Join-Path $stage "intellidocs.ico")
+Check "launcher icon"
 & $vpy -m PyInstaller --noconfirm --clean --distpath (Join-Path $Out "pyi-dist") --workpath (Join-Path $Out "pyi-build") (Join-Path $here "intellidocs-ai.spec")
 Check "pyinstaller"
 Copy-Item -Recurse (Join-Path $Out "pyi-dist\ai-service") (Join-Path $stage "ai-service")

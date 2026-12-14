@@ -116,6 +116,8 @@ The desktop app has every [limitation](limitations.md) of IntelliDocs, and these
 
 ## Building the installer
 
+The sidebar and browser tab share [favicon.svg](../frontend/public/favicon.svg). After changing it, run `python packaging/windows/make_icon.py` from the repository root with the scripts virtual environment active. Commit the resulting `backend/cmd/desktop/icon.ico` with the SVG. The window, tray, packaged launcher, shortcuts and installer all use that ICO.
+
 The installer is built on Windows by [`packaging/windows/build.ps1`](../packaging/windows/build.ps1) from a checkout. It needs Go, Node.js, Python 3.10 and Inno Setup 6, and downloads the PostgreSQL binaries itself:
 
 ```powershell

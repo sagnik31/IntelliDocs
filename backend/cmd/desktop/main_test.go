@@ -1,8 +1,12 @@
 package main
 
 import (
+	"bytes"
+	"image/png"
 	"strings"
 	"testing"
+
+	"backend/internal/desktop/webview"
 )
 
 func TestParseFlags(t *testing.T) {
@@ -41,9 +45,19 @@ func TestInstanceNameIsPerDataFolder(t *testing.T) {
 	}
 }
 
-func TestIconIsAnICO(t *testing.T) {
-	if len(icon) < 22 || icon[0] != 0 || icon[1] != 0 || icon[2] != 1 || icon[3] != 0 {
-		t.Fatal("icon.ico is not an icon file")
+func TestDesktopIconSizes(t *testing.T) {
+	for _, want := range []int{16, 20, 24, 28, 32, 40, 48, 64, 96, 128, 256} {
+		data, got, err := webview.IconImage(icon, want)
+		if err != nil || got != want {
+			t.Fatalf("requested %d px, got %d px: %v", want, got, err)
+		}
+		img, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatalf("%d px: %v", want, err)
+		}
+		if b := img.Bounds(); b.Dx() != want || b.Dy() != want {
+			t.Errorf("%d px: wrong dimensions %v", want, b)
+		}
 	}
 }
 
