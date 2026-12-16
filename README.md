@@ -1,25 +1,48 @@
 # IntelliDocs
 
-**An agentic document pipeline on small local models: every document is read by a model, checked by code, filed by code or handed to a person when the evidence isn't enough, and every value it shows cites the page and line it came from.**
+**Document AI where models read and code decides. A LangGraph workflow reads lab reports and invoices with a 4B vision-language model and checks every value in code. A tool-calling agent answers questions, and code checks every number against the line it cites before showing it.**
 
-You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph pipeline works out what each one is, transcribes and parses it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value deterministically, and files it under the patient or vendor printed on it. Then you can browse the folders, read a summary built by code, or ask a question and get an answer whose every number links back to its line. The core is domain-free; **medical** and **finance** are the two domain packs that prove it.
+You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph workflow works out what each one is, transcribes and parses it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value deterministically, and files it under the patient or vendor printed on it, or hands it to a person for review when the evidence isn't enough. Then you can browse the folders, read a summary built by code, or ask a question and get an answer whose every number links back to its line. The core is domain-free; **medical** and **finance** are the two domain packs that prove it. The project took its current name on 2026-12-09, when it grew past medical documents ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
 
 ![Uploading a synthetic lab report: it is read page by page, passes its checks, and a click on a value's citation highlights its line in the transcription; then the routing and filing decisions](docs/images/intellidocs-demo.gif)
 
 *A synthetic lab report from the committed dataset, processed on recorded model replies.*
 
+## Five-minute tour
+
+1. [`scripts/src/pipeline/graph.py`](scripts/src/pipeline/graph.py): the LangGraph workflow, with its validate-and-repair loop and the fallback to the second model.
+2. [`scripts/src/chat/check.py`](scripts/src/chat/check.py): the answer check that refuses any number not on the line it cites.
+3. [`scripts/src/llm.py`](scripts/src/llm.py): every model call, with token caps, structured outputs, fallback and a circuit breaker.
+4. [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md): why deterministic checks, not a model, decide what a person must review.
+5. [Eval results](docs/eval-results.md): every eval's latest number, with its interval and date.
+
 ## What it shows
 
-- **Durable agentic runs.** A LangGraph graph with Postgres checkpoints, a job queue with leases and a heartbeat, and a lease check on every write. A crashed run resumes, and every model step (transcription, classification, parse and repair) can be replayed and diffed against its stored reply ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
+**Agent orchestration and durability**
+
+- **Durable runs.** A LangGraph graph with Postgres checkpoints, a job queue with leases and a heartbeat, and a lease check on every write. A crashed run resumes, and every model step (transcription, classification, parse and repair) can be replayed and diffed against its stored reply ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
 - **Model fallback and a circuit breaker.** A primary and a fallback model, token caps on every call, and all model calls through one module ([ADR 0005](docs/adr/0005-local-models-with-fallback.md)).
-- **Models read; code decides.** Derived values, flags, dates, routing to review and every page are built by code, never written by a model ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md), [ADR 0007](docs/adr/0007-pages-built-by-code.md)).
 - **Routing with no LLM.** Each pack's rules route first, then an embedding model with a measured margin, then a person ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
-- **A tool-calling chat with a code-checked answer.** Before an answer is shown, code checks that each number is on the line it cites and belongs to the patient or vendor it names ([ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
-- **An MCP server** over the same read-only tool layer. It reads through the API, so permissions and the audit log apply to every call ([API and MCP server](docs/api.md#mcp-server)).
-- **Fault-injection evals in CI.** Code injects faults into correct records and answers, counts what the checks catch, and fails the build if a count drops below its committed baseline ([Running the evals](docs/evals/running.md#evals)).
-- **Live evals with Wilson intervals**, plus an LLM judge with a rubric fixed before judging and prompt-injection evals ([ADR 0009](docs/adr/0009-measured-evals.md), [Overview judge](docs/eval-judge.md)).
 - **Domain packs.** One core and a static registry of packs behind one protocol, with a guard test that keeps every pack's vocabulary out of the core ([ADR 0018](docs/adr/0018-domain-packs.md)).
-- **Tracing and metrics.** Each request is one timeline down to each model call. A Windows desktop app installs **signed updates** ([Runs, traces and replay](docs/how-it-works.md#runs-traces-and-replay), [ADR 0016](docs/adr/0016-updates-from-the-app.md)).
+
+**Grounding and guardrails**
+
+- **Models read; code decides (deterministic guardrails).** Replies are structured outputs constrained by JSON Schema. Derived values, flags, dates, routing to review and every page are built by code, never written by a model ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md), [ADR 0007](docs/adr/0007-pages-built-by-code.md)).
+- **Self-correction with validator feedback.** A parse that fails a check goes back to the model with each problem listed, and a document that still can't be traced goes to human-in-the-loop review ([ADR 0002](docs/adr/0002-two-model-steps.md), [ADR 0011](docs/adr/0011-clinician-review.md)).
+- **A tool-calling agent with citation grounding.** Before an answer is shown, code checks that each number is on the line it cites and belongs to the patient or vendor it names, a guardrail against hallucinated values ([ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
+- **An MCP server** over the same read-only tool layer. It reads through the API, so permissions and the audit log apply to every call ([API and MCP server](docs/api.md#mcp-server)).
+
+**Evals**
+
+- **Fault-injection evals in CI.** Code injects faults into correct records and answers, counts what the checks catch, and fails the build if a count drops below its committed baseline ([Running the evals](docs/evals/running.md#evals)).
+- **Live evals with Wilson intervals**, plus LLM-as-a-judge with a rubric fixed before judging, and prompt-injection evals ([ADR 0009](docs/adr/0009-measured-evals.md), [Overview judge](docs/eval-judge.md)).
+- **A record-and-replay harness.** Every model reply is recorded, so CI replays the evals offline and a regression shows up as a diff ([Running the evals](docs/evals/running.md#evals)).
+
+**Production engineering**
+
+- **A Go API** with server-side sessions, role-based permissions, organisation scope in every SQL query, an append-only audit log and least-privilege database roles ([ADR 0010](docs/adr/0010-staff-access-and-security.md), [Setup](docs/setup.md)).
+- **LLM observability.** Each request is one trace down to each model call, exported as OpenTelemetry spans, with metrics on an admin page ([Runs, traces and replay](docs/how-it-works.md#runs-traces-and-replay)).
+- **A Windows desktop app** that bundles the stack and installs **signed updates** ([ADR 0016](docs/adr/0016-updates-from-the-app.md)).
 
 ## Headline results
 
@@ -95,7 +118,8 @@ Each step is described on [How it works](docs/how-it-works.md#the-document-pipel
 
 ## Design trade-offs
 
-- **Small local models over a large cloud one.** By default no document leaves the machine, and code refuses to send a real one to a cloud model in any setup, at the price of minutes per page on a CPU. Whether a 4B model is good enough is what the evals measure ([What goes online](docs/data-and-threats.md#what-goes-online)).
+- **Small local models, on purpose.** If the checks make a 4B model on a laptop CPU safe enough to trust, they hold for a stronger model too, so the evals measure that floor. By default no document leaves the machine, and code refuses to send a real one to a cloud model in any setup, at the price of minutes per page on a CPU ([What goes online](docs/data-and-threats.md#what-goes-online)).
+- **Typed tools over vector retrieval.** The chat doesn't retrieve text chunks by similarity. It calls read-only tools over the parsed records, which return each value with its document, page and line, so code can check every number in an answer against its source ([ADR 0012](docs/adr/0012-shared-tool-layer.md), [ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
 - **Two model steps per document.** Each page is transcribed into numbered lines, then parsed in parts small enough for a 4B model. That gives every value a line to cite ([ADR 0002](docs/adr/0002-two-model-steps.md)).
 - **Strict checks over a smooth experience.** A document whose values can't all be traced goes to review, even when every value is right.
 - **A visible duplicate folder over a wrong merge.** Names are matched exactly after normalising, never fuzzily. A misspelt name makes a second folder you can merge, never two people's records in one.
@@ -104,6 +128,10 @@ Each step is described on [How it works](docs/how-it-works.md#the-document-pipel
 ## Status and limits
 
 A personal research project, not a medical device, and nothing here is medical, tax or legal advice. It is measured on synthetic documents only. The small models make reading errors that the checks don't always catch, so a value can be wrong. Photos get no preparation and handwriting isn't measured. Every known limit, with its evidence, is on [Limitations](docs/limitations.md).
+
+## How this was built
+
+I built IntelliDocs with Claude Code as a pair programmer. I set the architecture and recorded each decision in an [ADR](docs/adr/README.md), designed the evals and the baselines CI holds them to, and reviewed the changes. [CLAUDE.md](CLAUDE.md) holds the rules every change must keep, whoever writes it, and the tests and fault checks enforce them.
 
 ## Quick start
 
@@ -141,7 +169,9 @@ For one person on one Windows computer there is an installer (on the [releases p
 | [Running the evals](docs/evals/running.md) | The synthetic dataset, every eval and how to run it, and what the reports hold |
 | [CLAUDE.md](CLAUDE.md) | How to work on the code: commands, the rules the code depends on, conventions (for Claude Code and for people) |
 
-## Roadmap
+## Before a real deployment
+
+The scope here is complete. These are the steps a real deployment would need first:
 
 - A full live run of the medical pipeline under the current checks (measured so far by a replay); then, if the checks still aren't enough, a larger model for parsing, of a size that can run locally, measured first at a free hosted tier
 - Preparing phone photos (deskew, crop, rotation) and measuring them, and documents photographed as several images

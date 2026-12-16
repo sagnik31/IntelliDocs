@@ -26,7 +26,7 @@ An MCP server is also an easy way to leak patient data. A server that connects t
 
 - **A read-only MCP server over Postgres.** It would be quicker to build. But it sees every organisation, skips the permissions and the audit log, and needs a database role of its own with grants to keep in step with the API's.
 - **Separate tools for the repair step and the server.** The format of citations and the limits on lines would drift, and the repair measurements would not describe what clients get.
-- **A dev token or a service account type for the server.** The owner chose a password login as an ordinary clinician account. It needs nothing new in the API's auth, and an admin can disable or reset the account like any other.
+- **A dev token or a service account type for the server.** The maintainer chose a password login as an ordinary clinician account. It needs nothing new in the API's auth, and an admin can disable or reset the account like any other.
 - **One audit row per MCP session rather than per call.** A session can read many documents. An audit row per read is what the API already writes, and the tool label makes the rows of a client's session readable.
 - **Bare values with a citation field beside them.** A client model drops what it is not made to keep. Citations at the top level and on every entry make "quote the citation" checkable.
 

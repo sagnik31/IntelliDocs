@@ -5,7 +5,7 @@ rows and a dated price table. Code only: no network, no provider API.
 Local models are priced at 0: what they cost is time, which the baseline
 views report (wall time, tokens per second). Cloud prices change, so each
 entry carries the date it was copied, and the cloud entry below is a
-placeholder for the owner to fill in from the provider's published price
+placeholder for the maintainer to fill in from the provider's published price
 list. A run's tokens only price a cloud model correctly if they were
 counted by that model's tokenizer; to estimate a cloud model from local
 runs, use the model-neutral sizes (characters, image pixels) in

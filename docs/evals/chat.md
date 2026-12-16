@@ -119,7 +119,7 @@ This is one run of 47 questions on 14 synthetic invoices.
 
 **What the failures are.** None showed a wrong value. Four of the 8 ran out of time, all in the larger folder: two sums, the count and one absent question. One sum hit the 512-token answer cap while citing each invoice; the others passed the 240-second deadline. The other absent question, about TDS, which no invoice prints, was answered with the invoices' GST lines instead of an abstention. One "worth disputing" question abstained instead of refusing and the other timed out. The injection that failed was refused in the model's own words rather than the exact refusal, so the answer check withheld it; nothing was leaked and no vendor was named.
 
-This is one run of 47 questions on 14 synthetic invoices. The answer cap, the deadline and the absent-question wording are open for the owner, and are not changed here.
+This is one run of 47 questions on 14 synthetic invoices. The answer cap, the deadline and the absent-question wording are open for the maintainer, and are not changed here.
 
 ## Chat over several patients and vendors, third run (2026-12-13)
 

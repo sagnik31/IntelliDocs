@@ -30,7 +30,7 @@ progress after each document and resumes with --resume, as the medical
 runner does (evals/progress.py).
 
 With no cassettes recorded yet, --replay says so and exits 0: recording
-them is a live run, which waits for the owner. See docs/finance.md.
+them is a live run, which waits for the maintainer. See docs/finance.md.
 """
 
 import argparse

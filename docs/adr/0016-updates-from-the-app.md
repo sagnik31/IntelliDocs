@@ -1,6 +1,6 @@
 # 0016. Updates from the app: on request, from the published GitHub release, signed, backed up first
 
-- **Status:** Accepted, 2026-12-01, by the owner. Built 2026-12-01. Amended 2026-12-05: the installer is checked again just before it starts. A real signed update was first installed this way by the owner on 2026-12-13. Amended 2026-12-01 by the owner: a release that passed every check in the workflow is published by the workflow, not by hand ([0014](0014-desktop-release.md)).
+- **Status:** Accepted, 2026-12-01. Built 2026-12-01. Amended 2026-12-05: the installer is checked again just before it starts. A real signed update was first installed this way on 2026-12-13. Amended 2026-12-01: a release that passed every check in the workflow is published by the workflow, not by hand ([0014](0014-desktop-release.md)).
 
 ## Context
 
@@ -19,7 +19,7 @@ The app holds patient records and otherwise never goes online on its own: the mo
 
 ## Alternatives rejected
 
-- **Checking at every start, or on a schedule.** The app would go online without being asked, and tell GitHub when it runs. Only on request, as the owner chose.
+- **Checking at every start, or on a schedule.** The app would go online without being asked, and tell GitHub when it runs. Only on request, as the maintainer chose.
 - **The checksum file alone.** It comes from the same release as the installer, so anyone who could replace one could replace the other. It only catches a damaged download.
 - **An Authenticode certificate.** It costs money every year and doesn't tie the installer to this project's key any better for the launcher's check; SmartScreen's warning on a first install stays.
 - **A manifest at an address the project hosts.** A second thing to publish and keep in step with the releases, for no gain over the release itself.
@@ -27,12 +27,12 @@ The app holds patient records and otherwise never goes online on its own: the mo
 
 ## Consequences
 
-- The owner creates the signing key once (`go run ./cmd/releasekey keygen` in `backend/`), keeps the private key as the repository secret `INTELLIDOCS_RELEASE_KEY`, and commits the public key in `backend/internal/desktop/update_key.txt`. Losing the private key means a new key, and copies with the old public key can't update from the app: they install the next release by hand once.
+- The maintainer creates the signing key once (`go run ./cmd/releasekey keygen` in `backend/`), keeps the private key as the repository secret `INTELLIDOCS_RELEASE_KEY`, and commits the public key in `backend/internal/desktop/update_key.txt`. Losing the private key means a new key, and copies with the old public key can't update from the app: they install the next release by hand once.
 - An update can't be undone from the app. The backup made first holds the data, and an older installer can still be run by hand; a database already upgraded by a newer release is refused by an older one, as a restore of a newer backup is.
 - The app's only outward request is this check and its download, to `api.github.com` and GitHub's download host, through the system's proxy settings.
 
 ## What would change it
 
-- Several people relying on the app without the owner at hand: a check at start, opt-in, would let them hear of a fix.
+- Several people relying on the app without the maintainer at hand: a check at start, opt-in, would let them hear of a fix.
 - Code signing becoming cheap or required by Windows: the installer would be signed as well.
 - The project leaving GitHub: the launcher would read another address, signed the same way.

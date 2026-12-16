@@ -2,7 +2,7 @@
 
 What IntelliDocs does not do yet, and what its checks let through, as of 2026-12-15.
 
-**In short.** IntelliDocs is a personal research project measured on synthetic documents only; it has not been tried by clinicians, accountants or on real documents, and it is not a medical device. Small local models make reading errors on a CPU. The deterministic checks catch most of them and send the document to a person, but some wrong values pass (below, each with its evidence), so no document is passed as verified without a person. Better hardware or larger hosted models are outside this project's budget, so the evals measure what a 4B model on a laptop can do, not what the design could do with a stronger one.
+**In short.** IntelliDocs is a personal research project measured on synthetic documents only; it has not been tried by clinicians, accountants or on real documents, and it is not a medical device. Small local models make reading errors on a CPU. The deterministic checks catch most of them and send the document to a person, but some wrong values pass (below, each with its evidence), so no document is passed as verified without a person. The project runs 4B models on a laptop CPU on purpose: if the checks make a small model safe enough to trust, they hold for a stronger one, so the evals measure that floor, not what the design could do with a stronger model.
 
 ## Measurement and validation
 

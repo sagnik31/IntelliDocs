@@ -19,10 +19,10 @@ survive a crash or a reboot.
 | 5 | repair (core) | suite-repair | done, exit 0 | ~2 h 16 min (18:53-21:09) | |
 | 6 | injection | suite-injection | done, exit 0 | ~2 h 03 min (21:11-23:14) | |
 | 7 | toolprobe | | done, exit 0 (output copied to reports/2026-11-22-toolprobe/) | ~3 min (23:16-23:18) | |
-| 8 | mcp_eval | | skipped by the owner; needs the API, the AI service and the dataset loaded first | | |
+| 8 | mcp_eval | | skipped by the maintainer; needs the API, the AI service and the dataset loaded first | | |
 | - | judge verdicts (overview) | | done 2026-11-23 by claude-opus-5-5, with rubric.md; verdicts.json merged into the overview's report | | |
 
-## Order changed (2026-11-22, owner's request)
+## Order changed (2026-11-22, maintainer's request)
 
 The e2e run is stopped once qwen's 25 documents are saved. Overview,
 repair, injection and toolprobe run next, then `--resume suite-e2e` for

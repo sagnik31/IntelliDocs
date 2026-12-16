@@ -17,7 +17,7 @@ The files are in [`scripts/evals/reports/2026-11-22-suite-overview/`](../scripts
 - **The rubric was written and its thresholds fixed before any item was judged.** `rubric.md` extends `judge.md`. Each wrong sentence gets an error type and a severity: critical, major or minor. Omissions are counted by group of results, not by value, and graded the same way. Two gates are safety gates (no misleading overview, no critical error, no critical omission) and two are quality gates (at most one major error, and one major omission, in any overview). Passing all of them makes a model **primary**, passing only the safety gates makes it **fallback**, and failing a safety gate makes it **not usable**.
 - **The judge read only the items and the rubric.** It didn't see the code, the answer keys, the eval's report or the source documents, and it judged each overview against its facts only, never against medical knowledge.
 - **The judge labels and the counts decide.** The judge gives no score and no ranking. The outcomes follow from the counts and the gates.
-- **The judge's verdicts don't gate anything in code.** What is shown is still the deterministic check's decision. The gates informed the model choice, which the owner accepted in [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md).
+- **The judge's verdicts don't gate anything in code.** What is shown is still the deterministic check's decision. The gates informed the model choice, which the maintainer accepted in [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md).
 
 ## Verdicts
 
@@ -54,4 +54,4 @@ So no model qualifies as the overview's fallback. `gemma4:e2b`'s outcome rests o
 - **Small sample.** Six overviews in all, and one for `gemma4:e2b`. Every outcome is reported with the number of patients it rests on.
 - **The judge wasn't blind.** The item ids name the model. Future packets should give the judge opaque ids and map them back afterwards.
 - **One judge, one pass.** There is no second judge, re-judging or human spot check yet, so how often other judges would agree is unmeasured.
-- **The judge also wrote the rubric.** It wrote the rubric in the same session, and the owner approved the thresholds before judging began. While writing it, the judge had seen the item ids and the first patient's facts, but none of the overviews.
+- **The judge also wrote the rubric.** It wrote the rubric in the same session, and the maintainer approved the thresholds before judging began. While writing it, the judge had seen the item ids and the first patient's facts, but none of the overviews.

@@ -17,7 +17,7 @@ Safety first:
    (lower median seconds per document) wins; without timings the tie stays
    with the higher F1.
 
-When no model qualifies, none is chosen: that is the owner's call, with
+When no model qualifies, none is chosen: that is the maintainer's call, with
 the numbers in front of them. Each unsafe-error rate is given with its 95%
 interval: on a dataset this size the 1% limit is the bar a deployment must
 show on real documents, and the models are compared by their rates and

@@ -1,6 +1,6 @@
 # Model recommendation after the first live evals
 
-This page gives the recommendations of `claude-opus-5-5`, which judged the overview eval and reviewed the whole suite. The question was which of the two local models should be primary, and whether a better model is needed. The evidence is on [Live eval results](eval-results.md) and [Overview judge](eval-judge.md). The owner accepted them on 2026-11-23, and the decision is recorded in [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md).
+This page gives the recommendations of `claude-opus-5-5`, which judged the overview eval and reviewed the whole suite. The question was which of the two local models should be primary, and whether a better model is needed. The evidence is on [Live eval results](eval-results.md) and [Overview judge](eval-judge.md). The maintainer accepted them on 2026-11-23, and the decision is recorded in [ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md).
 
 All of recommendations 1 to 6 are built; ADR 0013's status names each commit. The stronger judging (7) waits on the next judging.
 
