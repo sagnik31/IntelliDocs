@@ -1,5 +1,7 @@
 # IntelliDocs
 
+[![CI](https://github.com/sagnik31/IntelliDocs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sagnik31/IntelliDocs/actions/workflows/ci.yml)
+
 **Document AI where models read and code decides. A LangGraph workflow reads lab reports and invoices with a 4B vision-language model and checks every value in code. A tool-calling agent answers questions, and code checks every number against the line it cites before showing it.**
 
 You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph workflow works out what each one is, transcribes and parses it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value deterministically, and files it under the patient or vendor printed on it, or hands it to a person for review when the evidence isn't enough. Then you can browse the folders, read a summary built by code, or ask a question and get an answer whose every number links back to its line. The core is domain-free; **medical** and **finance** are the two domain packs that prove it. The project took its current name on 2026-12-09, when it grew past medical documents ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
@@ -47,6 +49,14 @@ You upload lab reports, prescriptions, tax invoices and receipts with no sorting
 ## Headline results
 
 Measured on committed synthetic datasets. Every count, with its interval and date, is on [Eval results](docs/eval-results.md).
+
+| Measure | Result |
+|---|---|
+| Injected faults caught by the deterministic checks, gated in CI | Medical 1,471 of 1,503 (97.9%); finance 421 of 429 (98.1%) |
+| Wrong values shown by the in-app chat, in any live run | 0; the latest runs passed 152 of 152 questions (67 over patients, 47 over invoices, 38 over both at once) |
+| Printed values read correctly, primary model | Medical 1,443 of 1,445 (99.9%); finance 469 of 471 (99.6%) |
+| Medical end to end: unsafe errors, primary model | 3 of 204 items (1.47%, 95% CI 0.5%–4.2%), and a check added since catches 2 of the 3. The bar for no human review is 1%, so no document is verified without a person |
+| Documents routed to a wrong domain | 0 of 399 routing-set runs and 0 of 30 held-out documents |
 
 - **The deterministic checks catch almost every injected fault** in both packs, and CI holds each pack to its baseline. The router's rules send no document to a wrong domain ([Eval results](docs/eval-results.md#summary)).
 - **The in-app chat never showed a wrong value in any live run.** Code refuses any number no tool returned, and the latest runs of all three chats passed every question: 67/67 over patients, 47/47 over invoices and 38/38 over several patients and vendors at once ([Chat evals](docs/evals/chat.md)).
