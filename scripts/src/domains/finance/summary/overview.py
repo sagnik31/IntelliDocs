@@ -25,7 +25,7 @@ A reply that fails is sent back once with what failed (RETRIES); if the
 second fails too, no overview is shown and the summary says it was left
 out (counts only). The check never edits a reply. Only the primary model
 writes it, as for the patient summary
-(docs/adr/0013-model-choice-after-the-first-live-evals.md).
+(docs/adr/0005-local-models-with-fallback.md).
 """
 
 import re

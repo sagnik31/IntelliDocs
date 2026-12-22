@@ -9,11 +9,10 @@ Given each document's outcome (its end state and routing signals), it also
 scores routing against the manifest's expected end state, and gives the
 risk-coverage line: the share of documents that ended checks_passed
 (the ones auto-verification would let through with no reviewer), and the
-unsafe errors inside that share. Runs ended verified before
-docs/adr/0013-model-choice-after-the-first-live-evals.md; the JSON keeps
-the keys auto_verified and unsafe_in_verified, so reports compare across
-the change. Counts
-carry Wilson intervals (stats.py), and the dev documents (manifest
+unsafe errors inside that share. Such runs ended verified in the first
+reports; now no run does (docs/adr/0004-deterministic-checks-decide-routing.md).
+The JSON keeps the keys auto_verified and unsafe_in_verified, so reports
+compare across the change. Counts carry Wilson intervals (stats.py), and the dev documents (manifest
 `split`) are reported apart from the test documents.
 
 A report is of one stage (evals/run.py): a vision report has only

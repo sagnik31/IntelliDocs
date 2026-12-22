@@ -26,7 +26,7 @@ thread per AI service process, one document at a time.
   locking it so a delete waits for the write: a document deleted (or its
   folder deleted) mid-run gets DocumentDeleted, and the job ends without
   writing anything of the document's (no step, record, result or failure).
-  See docs/adr/0015-patient-records-on-the-desktop.md.
+  See docs/adr/0008-patient-data-protection.md.
 - stop() stops a document's processing without deleting it. A queued job
   ends at once; a running one gets stop_requested_at, which the same checks
   see: JobStopped, and the worker ends its job, run and insight as stopped
@@ -37,7 +37,7 @@ thread per AI service process, one document at a time.
 - A run that ends checks_passed is picked for an optional audit at
   INTELLIDOCS_AUDIT_SAMPLE_RATE (default 0.10), in the same transaction as its
   result: see audit_sampled. No run ends verified
-  (docs/adr/0013-model-choice-after-the-first-live-evals.md): a
+  (docs/adr/0004-deterministic-checks-decide-routing.md): a
   checks_passed document is done, labelled as read by no person, and only a
   reviewer's sign-off or a finished audit verifies it
   (docs/adr/0011-clinician-review.md).
@@ -184,7 +184,7 @@ def enqueue(
     document's row is locked while it is checked and the job inserted, so
     a delete in between waits: a deleted document never gets a job.
     `traceparent`, the request's (already checked), is kept on the job.
-    See docs/adr/0015-patient-records-on-the-desktop.md.
+    See docs/adr/0008-patient-data-protection.md.
     """
     try:
         with conn.transaction(), conn.cursor() as cur:

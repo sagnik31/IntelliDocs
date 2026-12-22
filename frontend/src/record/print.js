@@ -1,8 +1,7 @@
 // src/record/print.js
 //
 // Pages built by code, shown and printed in a frame of their own.
-// See docs/adr/0015-patient-records-on-the-desktop.md (pages print with
-// their citations) and docs/adr/0007-pages-built-by-code.md.
+// They print with their citations. See docs/adr/0001-extract-and-display.md.
 
 // Model output is untrusted: a document could carry instructions that make
 // the model emit, say, an <img> pointing at another server with patient data

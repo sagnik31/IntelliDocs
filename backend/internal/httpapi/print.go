@@ -15,7 +15,7 @@ import (
 // a header giving the app's version, the date printed and each document's
 // state in words. The page's print dialog saves them as a PDF; an export
 // holds them as files. Each read is audited, as the page's is. See
-// docs/adr/0015-patient-records-on-the-desktop.md.
+// docs/adr/0001-extract-and-display.md.
 
 // errNothingToPrint is a document without a record, or a folder without
 // a summary.

@@ -190,7 +190,7 @@ export function flaggedCount(record) {
 // A document's processing status in words, the same on every page and
 // list. A document that passed every check is done but was read by no
 // person, and is never called verified (docs/adr/0011-clinician-review.md,
-// docs/adr/0013-model-choice-after-the-first-live-evals.md).
+// docs/adr/0004-deterministic-checks-decide-routing.md).
 export const STATUS_LABELS = {
   not_started: "Not started",
   processing: "Processing",
@@ -217,7 +217,7 @@ export function needsAttention(status) {
 // person), "needs_review", or null for one with nothing to show yet. No
 // run ends verified until an unsafe-error rate under 1% is shown on real
 // documents, so only a reviewer makes a document "ready"
-// (docs/adr/0013-model-choice-after-the-first-live-evals.md).
+// (docs/adr/0004-deterministic-checks-decide-routing.md).
 export function pageStatus(status) {
   if (status === "verified") return "ready";
   if (status === "checks_passed" || status === "needs_review") return status;

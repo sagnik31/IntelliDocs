@@ -3,5 +3,5 @@
 # against it before running anything, and offers no updates while this file
 # holds no key. `go run ./cmd/releasekey keygen` in backend/ makes a key
 # pair; its private key is the repository secret INTELLIDOCS_RELEASE_KEY.
-# See docs/adr/0016-updates-from-the-app.md.
+# See docs/adr/0014-desktop-release.md.
 gUGGBs1ShpmzWnEutGKLvB55/4spFIhIClJz3GVU9bI=

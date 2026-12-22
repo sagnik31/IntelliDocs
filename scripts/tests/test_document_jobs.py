@@ -564,7 +564,7 @@ def test_a_soft_deleted_document_is_not_processed(db, model_client):
 def test_a_job_whose_document_is_deleted_mid_run_stops_without_writing(
     db, model_client
 ):
-    # docs/adr/0015-patient-records-on-the-desktop.md: every write checks
+    # docs/adr/0008-patient-data-protection.md: every write checks
     # that the document is still shown, not only the job's start.
     doc = add_document(db)
     jobs.enqueue(db, doc)
@@ -920,7 +920,7 @@ def test_a_run_that_needs_review_is_never_sampled(db, monkeypatch):
 def test_no_run_ends_verified():
     # Only a reviewer's sign-off makes a document verified, until an
     # unsafe-error rate under 1% is shown on real documents.
-    # See docs/adr/0013-model-choice-after-the-first-live-evals.md.
+    # See docs/adr/0004-deterministic-checks-decide-routing.md.
     from observability import tracing
     from pipeline.state import EndState
 

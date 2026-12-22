@@ -1221,7 +1221,7 @@ def finish(state: GraphState) -> dict:
     A run never ends verified: only a reviewer's sign-off makes a document
     verified, until an unsafe-error rate under 1% is shown on real documents.
     See
-    docs/adr/0013-model-choice-after-the-first-live-evals.md.
+    docs/adr/0004-deterministic-checks-decide-routing.md.
     """
     step = _step()
     record, hits, _ = marked_record(state, step.provenance)

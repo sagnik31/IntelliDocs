@@ -3,7 +3,7 @@ A folder's summary page, built by code from the computed facts
 (summary/facts.py), and its print layout. Only the overview is
 model-written, and it is shown only when it passed its check
 (summary/overview.py); it is escaped like every other value.
-See docs/adr/0007-pages-built-by-code.md.
+See docs/adr/0001-extract-and-display.md.
 
 Layout:
   header      invoices included, dates, what is flagged or left out

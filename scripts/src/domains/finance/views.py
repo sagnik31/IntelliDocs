@@ -1,6 +1,6 @@
 """
 The invoice page: one invoice's or receipt's record as HTML, built by code
-(docs/adr/0007-pages-built-by-code.md), and its print layout.
+(docs/adr/0001-extract-and-display.md), and its print layout.
 
 What it shows, and what it never does:
 - every value of the record exactly as printed (escaped), each with its

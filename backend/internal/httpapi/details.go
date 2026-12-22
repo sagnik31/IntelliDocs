@@ -12,7 +12,7 @@ import (
 // checkMedicalDetails says what is wrong with a patient's folder details,
 // or "". Each is optional: without an MRN, the patient-match check sends a
 // document named only by a hospital ID to review. See
-// docs/adr/0015-patient-records-on-the-desktop.md.
+// docs/adr/0004-deterministic-checks-decide-routing.md.
 func checkMedicalDetails(mrn string, dateOfBirth *string, ageYears *int, sex *string, today time.Time) string {
 	switch {
 	case utf8.RuneCountInString(mrn) > 64:

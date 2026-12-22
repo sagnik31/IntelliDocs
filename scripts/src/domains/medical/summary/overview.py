@@ -37,7 +37,7 @@ The check also rejects an overview that leaves out what a reviewer must
 read (REQUIRED): every recorded allergy to a named substance, by its
 substance, and every medicine on the latest prescription, by its name. A
 recorded "NKDA" or "No known allergies" is not one of them. See
-docs/adr/0013-model-choice-after-the-first-live-evals.md.
+docs/adr/0001-extract-and-display.md.
 
 A reply that fails is sent back once
 with what failed (RETRIES); if the second reply fails too, no overview
@@ -97,7 +97,7 @@ OVERVIEW_WORDS = frozenset(
 # with words the check otherwise knows ("TSH is rising", "1.6 is within
 # range", "no allergies" when one is recorded), so they are checked by
 # place even when another fact happens to contain them.
-# See docs/adr/0007-pages-built-by-code.md.
+# See docs/adr/0001-extract-and-display.md.
 CLAIMS = frozenset(
     "rising falling rose fell rises falls increasing decreasing"
     " high low normal flag flags flagged".split()
@@ -627,7 +627,7 @@ def write_overview(facts: Facts, system_prompt: str, *, chat=None) -> Overview:
     one model text a reviewer reads as written, and the fallback's one
     overview the check showed in the first live evals left out a recorded
     allergy; the page built by code holds every value either way. See
-    docs/adr/0013-model-choice-after-the-first-live-evals.md.
+    docs/adr/0005-local-models-with-fallback.md.
     """
     import llm
 

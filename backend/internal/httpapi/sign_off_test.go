@@ -17,7 +17,7 @@ func (re *reviewEnv) signOff(recordUpdatedAt time.Time) *httptest.ResponseRecord
 
 // No run ends verified: a document that passed every check is done, needs
 // no attention, and stays checks_passed until a reviewer signs it off,
-// if anyone does. See docs/adr/0013-model-choice-after-the-first-live-evals.md
+// if anyone does. See docs/adr/0004-deterministic-checks-decide-routing.md
 // and docs/adr/0011-clinician-review.md.
 func TestADocumentThatPassedItsChecksIsVerifiedOnlyBySignOff(t *testing.T) {
 	re := newReviewEnv(t)

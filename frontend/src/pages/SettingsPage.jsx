@@ -4,7 +4,7 @@
 // is, which builds of the two models Ollama has beside the builds the evals
 // measured (a different build is shown, never blocked), and the way to the
 // backups and the updates on the launcher's status page
-// (docs/adr/0014-desktop-release.md, docs/adr/0016-updates-from-the-app.md).
+// (docs/adr/0014-desktop-release.md).
 import React, { useEffect, useState } from "react";
 import { fetchEnvironment, fetchModels } from "../api/client.js";
 import {

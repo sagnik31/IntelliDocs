@@ -4,7 +4,7 @@
 // to it, and turned into the API's query. One list of every document,
 // whatever folder it is in, with a filter for what needs attention and
 // one for the optional audit samples. See
-// docs/adr/0015-patient-records-on-the-desktop.md,
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md,
 // docs/adr/0011-clinician-review.md and docs/adr/0018-domain-packs.md.
 import { FINANCE, MEDICAL, domainOf, valueListShown } from "./cases.js";
 import { STATUS_LABELS, statusLabel } from "./review.js";

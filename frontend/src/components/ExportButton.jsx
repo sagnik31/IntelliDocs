@@ -3,7 +3,7 @@
 // Export: says first that the file leaves the app's protection, then asks
 // where to save it and saves the zip of a folder's documents, or of
 // documents picked on the documents list, there. The API audits it.
-// See docs/adr/0015-patient-records-on-the-desktop.md.
+// See docs/adr/0008-patient-data-protection.md.
 import React, { useState } from "react";
 import { fetchFolderExport, fetchSelectionExport } from "../api/client.js";
 import Button from "../ui/Button.jsx";

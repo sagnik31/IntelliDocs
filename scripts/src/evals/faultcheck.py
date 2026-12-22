@@ -489,7 +489,7 @@ def _document_faults(
             setattr(mutant.parse.patient, name, None)
         yield Mutant("patient_unread", case.doc_id, "document", mutant)
 
-    # The MRN is optional (docs/adr/0015-patient-records-on-the-desktop.md):
+    # The MRN is optional (docs/adr/0004-deterministic-checks-decide-routing.md):
     # a hospital ID alone can't tie the document to a patient without one.
     if patient.patient_id and (patient.name or patient.date_of_birth):
         mutant = _copy(case, expected_patient=replace(case.expected_patient, mrn=None))

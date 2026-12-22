@@ -435,7 +435,7 @@ export function fetchProcessing(documentId) {
 // patient data. See docs/adr/0006-durable-traceable-runs.md.
 // A document's page in its print layout, as {html}, with every value's
 // page and lines. Each read is
-// audited. See docs/adr/0015-patient-records-on-the-desktop.md.
+// audited. See docs/adr/0008-patient-data-protection.md.
 export function fetchDocumentPrint(documentId) {
   return apiRequest(`/documents/${enc(documentId)}/print`);
 }
@@ -443,7 +443,7 @@ export function fetchDocumentPrint(documentId) {
 // A folder's documents as a zip, as {blob, name}: originals, pages in
 // print layout, reviewed records and decision trails, and a patient's or
 // vendor's details and summary. Audited. See
-// docs/adr/0015-patient-records-on-the-desktop.md.
+// docs/adr/0008-patient-data-protection.md.
 export function fetchFolderExport(folderId) {
   return apiRequest(`/folders/${enc(folderId)}/export`, { file: true });
 }
@@ -494,7 +494,7 @@ export function completeAudit(documentId) {
 // all reviewed: it becomes verified.
 // recordUpdatedAt is the record's updated_at as the page showing it loaded
 // it. 409 when the record changed since, when the document is not waiting
-// for a sign-off, or is an audit sample (finish the audit instead). See docs/adr/0013-model-choice-after-the-first-live-evals.md.
+// for a sign-off, or is an audit sample (finish the audit instead). See docs/adr/0004-deterministic-checks-decide-routing.md.
 export function signOffDocument(documentId, { recordUpdatedAt }) {
   return apiRequest(`/documents/${enc(documentId)}/sign-off`, {
     method: "POST",

@@ -53,7 +53,7 @@ const StatusMessage = "intellidocs:status"
 
 // UpdatesMessage is what Settings' Check for updates posts: the launcher
 // checks for an update and shows the status page's Updates section
-// (docs/adr/0016-updates-from-the-app.md).
+// (docs/adr/0014-desktop-release.md).
 const UpdatesMessage = "intellidocs:updates"
 
 // Shell decides what the window shows: the app signed in, or the

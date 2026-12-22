@@ -412,7 +412,7 @@ def document_print_endpoint(req: DocumentPrintRequest):
     reviewers left it: every value with its page and lines, and a
     header with the version, the time printed and the document's state.
     Reads, writes and logs nothing, like reviewed-view. See
-    docs/adr/0015-patient-records-on-the-desktop.md.
+    docs/adr/0008-patient-data-protection.md.
     """
     # The record's own pack loads it and lays out its page
     # (docs/adr/0018-domain-packs.md).
@@ -828,7 +828,7 @@ def _claim_sql(o: SummaryOwner) -> str:
 
     A deleted owner's summary is never claimed, so never built again: it
     was cleared when they were deleted (db/schema.sql). See
-    docs/adr/0015-patient-records-on-the-desktop.md.
+    docs/adr/0008-patient-data-protection.md.
     """
     return f"""
 INSERT INTO {o.table} AS s ({o.key}, status, updated_at)
@@ -941,7 +941,7 @@ def _stale_sql(o: SummaryOwner) -> str:
     The refresh after a job is not stored, so a process that stopped (or
     lost its database) between the two would leave the summary without
     the document for good. A deleted owner's summary is left cleared
-    (docs/adr/0015-patient-records-on-the-desktop.md).
+    (docs/adr/0008-patient-data-protection.md).
     """
     return f"""
 SELECT s.{o.key} FROM {o.table} s

@@ -15,7 +15,7 @@ import (
 // audit row; one that isn't found (another organisation's, deleted
 // meanwhile, or never there) is answered as not_found, not as an error, so
 // a list that changed under the person still acts on the rest. See
-// docs/adr/0015-patient-records-on-the-desktop.md.
+// docs/adr/0008-patient-data-protection.md.
 
 // maxPickedDocuments is the most documents one request acts on: the
 // documents list's Select all picks at most this many rows.

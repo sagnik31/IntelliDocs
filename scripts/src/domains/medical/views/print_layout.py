@@ -5,8 +5,7 @@ code like the pages themselves: the same page, with every value's source
 and each document's state in words. The print dialog saves it as a PDF;
 an export holds it as a self-contained HTML file. No PDF library: the
 print layout is the page the person checked.
-See docs/adr/0015-patient-records-on-the-desktop.md (pages print with
-their citations) and docs/adr/0007-pages-built-by-code.md.
+Pages print with their citations. See docs/adr/0001-extract-and-display.md.
 
 The summary already cites every value (D1 p2:3-4) and lists its documents
 in date order; its header adds each one's state now, numbered as the

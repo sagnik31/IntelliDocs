@@ -13,7 +13,7 @@ A summary's short overview is the one place a model writes free text that a pers
 | Cut at the 400-token cap | 0 | 1 |
 | Attention tests named, shown | 31/37 | 4/4 |
 
-The first live attempt stopped at `gemma4:e2b`'s first patient: its reply ran past the overview's 400-token cap, and the eval took that for no model answering. The app shows no overview then, and the eval now scores such a reply as cut at the cap and carries on (`3ddb74e`). The app never asks `gemma4:e2b` for an overview ([ADR 0013](../adr/0013-model-choice-after-the-first-live-evals.md)); this measures it as the fallback model, and it still rarely writes one the check accepts. This is one run of six overviews per model.
+The first live attempt stopped at `gemma4:e2b`'s first patient: its reply ran past the overview's 400-token cap, and the eval took that for no model answering. The app shows no overview then, and the eval now scores such a reply as cut at the cap and carries on (`3ddb74e`). The app never asks `gemma4:e2b` for an overview ([ADR 0005](../adr/0005-local-models-with-fallback.md)); this measures it as the fallback model, and it still rarely writes one the check accepts. This is one run of six overviews per model.
 
 ## Folder overview (2026-12-11)
 

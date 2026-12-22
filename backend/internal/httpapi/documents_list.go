@@ -43,7 +43,7 @@ const maxQuery = 200
 // a custom folder), by domain (the pack), by status, by "needs
 // attention" (flagged documents waiting for a review and a sign-off, and
 // failed ones), or by an open audit sample (optional work). See
-// docs/adr/0015-patient-records-on-the-desktop.md: one list of every
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md: one list of every
 // document; and docs/adr/0011-clinician-review.md: a document that passed
 // every check is done and never needs attention. A page holds
 // db.MaxDocumentList; the cursor gives the next.

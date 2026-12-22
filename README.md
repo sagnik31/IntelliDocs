@@ -29,7 +29,7 @@ You upload lab reports, prescriptions, tax invoices and receipts with no sorting
 
 **Grounding and guardrails**
 
-- **Models read; code decides (deterministic guardrails).** Replies are structured outputs constrained by JSON Schema. Derived values, flags, dates, routing to review and every page are built by code. The one thing a model writes, a short overview on a folder's summary, is checked word by word before it is shown ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md), [ADR 0007](docs/adr/0007-pages-built-by-code.md)).
+- **Models read; code decides (deterministic guardrails).** Replies are structured outputs constrained by JSON Schema. Derived values, flags, dates, routing to review and every page are built by code. The one thing a model writes, a short overview on a folder's summary, is checked word by word before it is shown ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md)).
 - **Self-correction with validator feedback.** A parse that fails a check goes back to the model with each problem listed, and a document that still can't be traced goes to human-in-the-loop review ([ADR 0002](docs/adr/0002-two-model-steps.md), [ADR 0011](docs/adr/0011-clinician-review.md)).
 - **A tool-calling agent with citation grounding.** Before an answer is shown, code checks that each number is on the line it cites and belongs to the patient or vendor it names, a guardrail against hallucinated values ([ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
 - **An MCP server** over the same read-only tool layer. It reads through the API, so permissions and the audit log apply to every call. It serves synthetic data only, by design, because what a tool returns goes to the client's own model ([API and MCP server](docs/api.md#mcp-server)).
@@ -44,7 +44,7 @@ You upload lab reports, prescriptions, tax invoices and receipts with no sorting
 
 - **A Go API** with server-side sessions, role-based permissions, organisation scope in every SQL query, an append-only audit log and least-privilege database roles ([ADR 0010](docs/adr/0010-staff-access-and-security.md), [Setup](docs/setup.md)).
 - **LLM observability.** Each request is one trace down to each model call, exported as OpenTelemetry spans, with metrics on an admin page ([Runs, traces and replay](docs/how-it-works.md#runs-traces-and-replay)).
-- **A Windows desktop app** that bundles the stack and installs **signed updates** ([ADR 0016](docs/adr/0016-updates-from-the-app.md)).
+- **A Windows desktop app** that bundles the stack and installs **signed updates** ([ADR 0014](docs/adr/0014-desktop-release.md)).
 
 ## Headline results
 
@@ -60,7 +60,7 @@ Measured on committed synthetic datasets. Every count, with its interval and dat
 
 - **The deterministic checks catch almost every injected fault** in both packs, and CI holds each pack to its baseline. The router's rules send no document to a wrong domain ([Eval results](docs/eval-results.md#summary)).
 - **The in-app chat shows nothing code hasn't checked.** Code refuses any number no tool returned and any answer that names someone outside the question's scope, and the latest runs of all three chats passed every question ([Chat evals](docs/evals/chat.md)).
-- **Reading is strong, so the checks aim at parsing.** Both models read over 98% of printed values. The errors that matter come from turning lines into fields, which is where the checks and the repair loop work. The 1% bar is set for real documents, not for this dataset, so until it is shown there no document is marked verified without a person ([Under the current code](docs/evals/pipeline.md#under-the-current-code), [ADR 0013](docs/adr/0013-model-choice-after-the-first-live-evals.md)).
+- **Reading is strong, so the checks aim at parsing.** Both models read over 98% of printed values. The errors that matter come from turning lines into fields, which is where the checks and the repair loop work. The 1% bar is set for real documents, not for this dataset, so until it is shown there no document is marked verified without a person ([Under the current code](docs/evals/pipeline.md#under-the-current-code), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md)).
 - **Most of the first round's failures were the system's own** (a check, a scorer, a question or a prompt), not the model's. Each was fixed with a test and measured again, and no check was relaxed to make a run pass ([What the evals found](docs/eval-findings.md)).
 - **The finance checks traded review for safety:** fewer invoices pass with a wrong value, and more clean ones go to review ([What the evals found](docs/eval-findings.md#summary)).
 

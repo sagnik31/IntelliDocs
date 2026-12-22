@@ -17,7 +17,7 @@ import (
 // flagged values have all been reviewed waits for it, since a value nothing
 // flagged may be wrong; one that passed every check is done without it, and
 // is labelled as read by no person. See
-// docs/adr/0013-model-choice-after-the-first-live-evals.md.
+// docs/adr/0004-deterministic-checks-decide-routing.md.
 
 // ErrReviewConflict is returned by ApplyReview when the record changed
 // since the caller read it (another review, or a reprocess), or the
@@ -129,7 +129,7 @@ type DocumentCursor struct {
 // ListDocuments lists the organisation's live documents, newest first,
 // with the filter's narrowing, a page of at most
 // MaxDocumentList; f.Before gives the next page. See
-// docs/adr/0015-patient-records-on-the-desktop.md (one list of every
+// docs/adr/0019-intellidocs-routing-filing-and-folders.md (one list of every
 // document) and docs/adr/0011-clinician-review.md (only flagged documents
 // wait for a sign-off; audits are optional).
 func (s *Store) ListDocuments(ctx context.Context, orgID string, f DocumentFilter) ([]DocumentEntry, error) {
@@ -328,7 +328,7 @@ var ErrAuditBeforeSignOff = errors.New("the document is an open audit sample")
 // verified until an eval run passes the safety
 // gate, so this and finishing an audit are the only ways such a document
 // becomes verified. See
-// docs/adr/0013-model-choice-after-the-first-live-evals.md.
+// docs/adr/0004-deterministic-checks-decide-routing.md.
 func (s *Store) SignOff(ctx context.Context, orgID, docID string, recordUpdatedAt, at time.Time, ev *AuditEvent) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		var locked bool

@@ -169,7 +169,7 @@ def check_patient_match(
     can't be compared, so a document on which it is the only thing naming
     the patient (no name or date of birth read) can't be tied to them
     either, and goes to review the same way. No check gets weaker without
-    an MRN. See docs/adr/0015-patient-records-on-the-desktop.md.
+    an MRN. See docs/adr/0004-deterministic-checks-decide-routing.md.
     """
     if expected is None:
         return []

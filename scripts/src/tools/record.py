@@ -61,7 +61,7 @@ def in_doubt(record) -> bool:
     """
     Whether every value of the record awaits review whatever its own checks
     found, by its pack's rule (in_doubt): for instance a document that may
-    be about someone else. See docs/adr/0007-pages-built-by-code.md.
+    be about someone else. See docs/adr/0001-extract-and-display.md.
     """
     return record is not None and domains.of_loaded(record).in_doubt(record)
 

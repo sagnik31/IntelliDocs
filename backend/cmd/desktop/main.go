@@ -191,7 +191,7 @@ func main() {
 	}
 	if installer := run(layout, f); installer.Path != "" {
 		// run has returned, so every mutex is released and the installer
-		// finds IntelliDocs gone (docs/adr/0016-updates-from-the-app.md). It is
+		// finds IntelliDocs gone (docs/adr/0014-desktop-release.md). It is
 		// checked against its signed checksum again first: stopping took
 		// a while since the first check.
 		err := installer.Unchanged()

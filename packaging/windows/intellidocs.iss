@@ -92,7 +92,7 @@ begin
 end;
 
 // The app starts this installer with /UPDATE=1 as its launcher exits
-// (docs/adr/0016-updates-from-the-app.md): wait up to two minutes for the
+// (docs/adr/0014-desktop-release.md): wait up to two minutes for the
 // launcher's mutex to go before anything is replaced.
 function IsAppUpdate(): Boolean;
 begin

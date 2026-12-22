@@ -222,7 +222,7 @@ func ShowToast(appID string, t Toast) error {
 // StartInstaller runs an update's installer silently, on its own: not in
 // the launcher's job, so it outlives the launcher, which exits next. /UPDATE=1
 // makes it wait for the launcher to be gone and start IntelliDocs again
-// (packaging/windows/intellidocs.iss). See docs/adr/0016-updates-from-the-app.md.
+// (packaging/windows/intellidocs.iss). See docs/adr/0014-desktop-release.md.
 func StartInstaller(path, logPath string) error {
 	c := exec.Command(path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE=1", "/LOG="+logPath)
 	c.SysProcAttr = sysProcAttr(true)

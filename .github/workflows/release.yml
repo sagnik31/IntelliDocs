@@ -2,7 +2,7 @@
 # docs/desktop.md). It builds the installer with packaging/windows/build.ps1,
 # runs the staged program's self-test, installs it silently, runs the
 # installed self-test, uninstalls it, signs SHA256SUMS with the release key
-# (the repository secret INTELLIDOCS_RELEASE_KEY; docs/adr/0016-updates-from-the-app.md),
+# (the repository secret INTELLIDOCS_RELEASE_KEY; docs/adr/0014-desktop-release.md),
 # and PUBLISHES a release with the installer, SHA256SUMS and SHA256SUMS.sig,
 # which installed copies are then offered (Settings, Check for updates).
 # Only a build that passed every step above is published; without the key

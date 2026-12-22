@@ -1,36 +1,35 @@
-# 0005. Local models with a fallback and a circuit breaker; cloud only for synthetic documents
+# 0005. Models run on the user's machine, with a fallback, and a cloud model only ever sees synthetic documents
 
-- **Status:** Accepted, 2026-11-07 and 2026-11-09; cloud guard 2026-11-13, by host 2026-11-21; fixed seed 2026-11-21. Built. No cloud provider is configured; whether to add one is decided later. The first live evals (2026-11-22) found that neither local model passes the safety gate, which is one of the triggers below. [0013](0013-model-choice-after-the-first-live-evals.md) (accepted 2026-11-23) keeps `qwen3.5:4b` as primary and limits `gemma4:e2b`'s fallback to reading and parsing: the patient overview has no fallback (built 2026-11-23). Amended 2026-11-29: each model runs on a configurable provider (Ollama by default, or an OpenAI-compatible server on this machine or at a free hosted tier), a synthetic page image may go to a cloud model, and a development deployment may declare all its documents synthetic. Built; which hosted models to evaluate is decided later. Superseded in part by [0019](0019-intellidocs-routing-filing-and-folders.md) (2026-12-09): an embedding model joins the two, for routing only. Amended 2026-12-13: a model call cut off because a person stopped the document's processing is not a model failure; it doesn't count toward the circuit breaker or move to the fallback ([0006](0006-durable-traceable-runs.md), *Stopping a run*).
+Accepted 2026-11-07.
 
 ## Context
 
-Patient documents shouldn't leave the hospital's machines, and the project uses no paid infrastructure. Local 4B-parameter models on a laptop CPU take minutes per page, can error, time out or hit their output cap, and a dead model shouldn't cost a 10-minute timeout on every call.
+People's medical and financial documents shouldn't leave their computer, and the project pays for no infrastructure. A 4B model on a laptop CPU takes minutes a page, and it can fail, time out or loop. One dead model shouldn't cost a long timeout on every call.
 
 ## Decision
 
-- **Inference runs on a provider per model, Ollama on this machine by default**, with exactly two models: `qwen3.5:4b` (primary, vision and text) and `gemma4:e2b` (fallback). Which is primary is for the evals to decide. Each role may name another provider (`INTELLIDOCS_PRIMARY_PROVIDER`, `INTELLIDOCS_FALLBACK_PROVIDER`, from `scripts/src/providers.py`): `ollama` (on `OLLAMA_HOST` or a base URL of its own), `openai` (any OpenAI-compatible server, such as llama.cpp, vLLM or LM Studio on this machine) or a hosted free tier that takes no card (`nvidia`, `mistral`, `gemini`; amended 2026-11-29). The provider belongs to the model the role names, so an eval that swaps the models keeps each where it runs. One adapter speaks the OpenAI chat API behind Ollama's client interface, so the fallback, the breaker, the cassettes and the call records are the same whatever serves a model. Calls are as deterministic as Ollama allows: temperature 0, a fixed seed (`seed=0`, added 2026-11-21; a chat question asked again after its answer failed the check uses seed 1 from then on, amended 2026-12-11, since with one seed the model repeated its failed reply word for word in 12 of 13 live retries; a document's parse and repair keep seed 0), thinking off, fixed context size, an output cap per call, Ollama's `stop` option for the end marker. A page that prints the marker would end its reading there silently, so it raises routing signal LC-21 (ADR 0004). The seed is part of every request, so it is kept in each model call's recorded request, in each cassette entry and in each eval history entry (`generation_options`); a changed seed is a cassette miss like any other changed option.
-- **Every model call goes through `scripts/src/llm.py`.** An error, a timeout (nothing for 600 seconds) or a capped reply on the primary sends the same request to the fallback. Cut-off output is never saved as a result. A stream whose chunks can't be read is an error like any other, not a crash. The patient overview is the exception: it calls the primary only (`fallback=False`), and when the primary can't write it the summary has none ([0013](0013-model-choice-after-the-first-live-evals.md)).
-- **Fallback use is operational, not low confidence:** logged, kept in provenance (the model role) and shown in review, while the checks judge the output on its merits.
-- **A circuit breaker per model** (`scripts/src/model_health.py`), in memory: 3 consecutive infrastructure failures (server errors, timeouts, a stream cut short; not a 4xx answer) skip the model for 15 minutes, then one probe call decides. Quality failures (off-schema, capped, failing validation) are counted separately and never trip it. With every model skipped, a call fails at once with "No model available". State is on `GET /health`. A model's digest is read again for each run, as it may have been pulled meanwhile.
-- **A cloud model is refused unless the documents are known to be synthetic**: marked so for the call (an eval's documents), or declared so for the whole deployment with `INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1`, which counts only with `INTELLIDOCS_ENV=dev`, where the synthetic dataset is loaded. Then both text and page images may go (amended 2026-11-29: until then a page image never went, since a page prints the patient's name; a synthetic page prints a fictional one, and keeping images local held the vision, end-to-end and injection evals to hours on a CPU). A real document's text or page never goes. "Cloud" is defined by where the model runs, not by its name: a model is local only when its provider's address (`OLLAMA_HOST`, or the role's base URL) resolves to this machine (localhost, a loopback address, or the unspecified address that reaches it), the provider is not a hosted one, `OLLAMA_HOST` is this machine too, and the model is one of the two configured ones, compared ignoring case. Every other model is treated as cloud, and so are a configured one named like a cloud provider's, an Ollama cloud tag, or one listed in `INTELLIDOCS_CLOUD_MODELS` (also ignoring case). Every provider's client ignores proxy settings and follows no redirect, since either could take a call off this machine. The AI service refuses to start when `OLLAMA_HOST` or a configured model is off this machine, or a provider setting can't be read, unless the deployment is declared synthetic. A refused model counts as unavailable. Any cloud option is a free tier that takes no card, never paid.
-- **A hosted provider's limits stop a run; they don't fail documents.** Requests are spaced to the provider's requests per minute (`INTELLIDOCS_<ROLE>_RPM` overrides it), and a 429 is retried after its `Retry-After` up to four times. A 429 that lasts counts as an outage (the breaker counts it, and an eval run stops once every model is down, to be resumed), unlike other 4xx answers, which are the request's fault. Errors name the HTTP status and the provider's error code, never its message, which may quote the request.
+1. **Local by default.** Models run in Ollama on the same machine. A setting can point a model at another provider, such as a free hosted tier, for evals.
+2. **`qwen3.5:4b` leads every step, and `gemma4:e2b` is the fallback for reading and parsing only.** There the checks judge its output. Overviews and chat answers, which people read as written, have no fallback.
+3. **An embedding model helps with routing only.** It always runs locally and never reads or parses a value.
+4. **Every call goes through one module.** It sets the limits, a fixed seed and temperature zero, records the call, and moves to the fallback. A reply cut off by a limit is never saved as a result.
+5. **A circuit breaker per model.** Repeated outages skip the model for a while. Bad output is counted, but never trips it.
+6. **A cloud model is refused unless the documents are declared synthetic.** Where a model runs decides that, not its name. Otherwise the service won't start, and the desktop app can't use one at all.
+7. **Better checks before a bigger model.** Models are compared on unsafe errors first, then accuracy, then speed.
 
 ## Alternatives rejected
 
-- **A cloud model as the main path.** Patient data leaves the machine, and it costs money.
-- **Larger local models.** Too slow or too large for the target CPU.
-- **Counting bad output toward the breaker.** One hard document would switch off a healthy model for everyone.
-- **Treating fallback output as low confidence.** Every fallback document would go to review even when its values check out.
-- **Trusting callers to keep data off cloud models.** The guard sits where every call passes.
-- **Never sending a cloud model a page image, even a synthetic one** (the rule until 2026-11-29). It protected nothing on fictional pages and kept every eval stage that reads a page on local hardware.
-- **A client library per provider, or a router library.** One adapter for the OpenAI chat API covers every provider above and local OpenAI-compatible servers, with no new dependency; a provider's differences (a renamed field, turning thinking off) are a few settings in its preset.
+- **A cloud model as the main path.** Documents would leave the machine, and it costs money.
+- **A larger local model.** Too slow for the target CPU, while better checks closed most of the gap.
+- **`gemma4:e2b` as the primary.** It is faster, but makes more unsafe errors, and the other model had to finish most of its documents.
+- **Bad output counting towards the breaker.** One hard document would switch off a healthy model for the rest.
+- **Trusting each caller to keep data off a cloud model.** The guard sits where every call passes.
+- **A client library per provider.** One adapter for the OpenAI chat API covers them all.
 
 ## Consequences
 
-- Everything runs on one machine with no account or key; a full dataset run takes hours.
-- A down model costs three failed calls, not a timeout per document. The breaker lives in one process and forgets on restart.
-- A hosted model has no weight digest, so its calls and cassette entries record none, and a replay can't tell that the provider changed the model behind a name. The provider is kept with every call (`model_calls.provider`) and in each eval run's fingerprint. Its first-token time is the whole reply's (replies are requested whole), `num_ctx` doesn't apply, and a provider may ignore the seed. Free tiers may keep and train on requests, which is acceptable for synthetic documents only.
+- The app works offline, with no account or key, and safety doesn't depend on a strong model.
+- Speed is the price: minutes a page on a CPU.
+- A hosted model can change behind its name, so each recorded call names its provider.
+- **Revisit when** hardware makes a larger model quick enough, or an eval shows a different model is safer.
 
-## What would change it
-
-Faster local hardware; the evals showing neither local model passes the safety gate; several service processes, which would need shared breaker state; real data for a cloud model, which would need pseudonymised text.
+More: [providers](../setup.md#model-providers), [model recommendation](../model-recommendation.md), [design notes](../how-it-works.md#design-notes).

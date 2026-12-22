@@ -4,7 +4,7 @@
 // every value's page and lines and a header with the version, the date and
 // each document's state), loads it in a hidden frame that runs no script,
 // and opens the print dialog on it, which can also save it as a PDF.
-// See docs/adr/0015-patient-records-on-the-desktop.md.
+// See docs/adr/0001-extract-and-display.md.
 import React, { useEffect, useState } from "react";
 import { PRINT_SANDBOX, framedDocument } from "../record/print.js";
 import ApiErrorNotice from "./ApiErrorNotice.jsx";

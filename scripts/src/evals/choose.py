@@ -21,7 +21,7 @@ When no model qualifies, none is chosen: that is the maintainer's call, with
 the numbers in front of them. Each unsafe-error rate is given with its 95%
 interval. A model within the 1% limit here is chosen over one that isn't; it
 is not thereby trusted without a person, since that takes 1% shown on real
-documents, many more than this dataset holds (see docs/adr/0013-model-choice-after-the-first-live-evals.md).
+documents, many more than this dataset holds (see docs/adr/0004-deterministic-checks-decide-routing.md).
 """
 
 from dataclasses import dataclass

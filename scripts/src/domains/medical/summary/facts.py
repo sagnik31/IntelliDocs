@@ -23,7 +23,7 @@ Rules:
   document, nothing it says is the patient's. Other document-level
   reasons (a row or page possibly missing, undated) leave its values,
   each checked on its own line, in place, with the reason shown at the
-  document. See docs/adr/0007-pages-built-by-code.md.
+  document. See docs/adr/0001-extract-and-display.md.
 - No organ systems, no severities, no confidence labels, no diagnoses
   other than those printed as diagnoses.
 """
@@ -198,7 +198,7 @@ def _reasons(p: Provenance | None) -> list[PlainReason]:
 # Document signals that put every value of the document in doubt until a
 # reviewer resolves them: it is printed for another patient (LC-13), or
 # its pages print different patient details or dates (LC-20), so a page may
-# be another patient's. See docs/adr/0007-pages-built-by-code.md.
+# be another patient's. See docs/adr/0001-extract-and-display.md.
 IN_DOUBT = frozenset({"LC-13", "LC-20"})
 
 
@@ -266,7 +266,7 @@ def _series_key(o: Observation) -> str:
     One test across documents: its analyte, else its name, and the
     specimen its panel names, if any. A trend is one test in one printed
     unit, never two tests that share a word.
-    See docs/adr/0007-pages-built-by-code.md.
+    See docs/adr/0001-extract-and-display.md.
     """
     if o.derived.analyte:
         key = "analyte:" + o.derived.analyte

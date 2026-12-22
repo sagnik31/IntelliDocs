@@ -25,7 +25,7 @@ import (
 // build carries and the installer against the signed checksum, backs up,
 // and hands the installer to the caller (Options.OnUpdate), which stops
 // IntelliDocs and runs it silently; the installer starts IntelliDocs again. Nothing
-// that fails a check is ever run. See docs/adr/0016-updates-from-the-app.md.
+// that fails a check is ever run. See docs/adr/0014-desktop-release.md.
 
 const (
 	// UpdateRepo is where releases are published.
@@ -235,7 +235,7 @@ type Installer struct {
 // Between the first check and the installer's start the launcher backs
 // up and stops everything, which can take minutes; checking again just
 // before the start leaves an installer changed in that time unrun. See
-// docs/adr/0016-updates-from-the-app.md.
+// docs/adr/0014-desktop-release.md.
 func (i Installer) Unchanged() error {
 	if i.Path == "" || i.SHA256 == "" {
 		return errors.New("no checked installer")

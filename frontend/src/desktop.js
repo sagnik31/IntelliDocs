@@ -114,7 +114,7 @@ export function askWindowForStatus(win) {
 
 // What Settings' Check for updates posts: the launcher checks GitHub for a
 // newer release and shows its status page's Updates section, where it can
-// be installed (docs/adr/0016-updates-from-the-app.md). The app's own
+// be installed (docs/adr/0014-desktop-release.md). The app's own
 // server never goes online.
 export const UPDATES_MESSAGE = "intellidocs:updates";
 

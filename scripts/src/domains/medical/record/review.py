@@ -24,7 +24,7 @@ Rules:
 - Nothing in a reviewed record is low confidence any more when every
   flagged value was confirmed or corrected (the API then makes a
   needs_review document verified; a checks_passed one needs a
-  reviewer's sign-off, docs/adr/0013-model-choice-after-the-first-live-evals.md).
+  reviewer's sign-off, docs/adr/0004-deterministic-checks-decide-routing.md).
 """
 
 import re
@@ -429,7 +429,7 @@ def wrong_patient(record) -> bool:
     different patient details or dates (LC-20), not yet resolved by a
     reviewer. Every value in it then awaits review, whatever its own
     checks found, as in the patient summary (summary.facts.IN_DOUBT).
-    See docs/adr/0007-pages-built-by-code.md.
+    See docs/adr/0001-extract-and-display.md.
     """
     p = record.document.provenance if record is not None else None
     return (

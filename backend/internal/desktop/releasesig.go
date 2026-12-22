@@ -12,7 +12,7 @@ import (
 // A release's SHA256SUMS is signed with the project's Ed25519 key, and the
 // launcher checks the signature with the public key it was built with
 // before it trusts any checksum in it. See
-// docs/adr/0016-updates-from-the-app.md.
+// docs/adr/0014-desktop-release.md.
 
 //go:embed update_key.txt
 var updateKeyFile string

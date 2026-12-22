@@ -14,7 +14,7 @@
 // lives in the address; the list polls while a document
 // is read and refreshes when an upload finishes. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md,
-// docs/adr/0015-patient-records-on-the-desktop.md and
+// docs/adr/0008-patient-data-protection.md and
 // docs/adr/0011-clinician-review.md.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";

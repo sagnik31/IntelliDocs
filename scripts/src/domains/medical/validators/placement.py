@@ -29,8 +29,7 @@ Each is an error, so a re-parse with the finding can fix it; one that
 survives repair and the fallback is LC-23 or LC-24. A field is never
 corrected by code: the model's parse is what was read, and moving a part
 would make code the author of a field nobody read.
-See docs/adr/0004-deterministic-checks-decide-routing.md and
-docs/adr/0013-model-choice-after-the-first-live-evals.md.
+See docs/adr/0004-deterministic-checks-decide-routing.md.
 """
 
 import re

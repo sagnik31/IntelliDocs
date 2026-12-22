@@ -1270,7 +1270,7 @@ def test_a_known_patient_with_nothing_naming_them_read_is_not_confirmed():
 
 
 def test_a_hospital_id_alone_cant_tie_a_document_to_a_patient_without_an_mrn():
-    # docs/adr/0015-patient-records-on-the-desktop.md: no check gets weaker
+    # docs/adr/0004-deterministic-checks-decide-routing.md: no check gets weaker
     # without an MRN.
     from dataclasses import replace
 

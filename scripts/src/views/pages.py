@@ -2,7 +2,7 @@
 The page of a document no pack reads (record/pages_only.py): its
 transcription, every line numbered so a citation can point at it, and why
 it isn't parsed. Built by code, every document value escaped. See
-docs/adr/0007-pages-built-by-code.md.
+docs/adr/0001-extract-and-display.md.
 """
 
 from views.html import esc, page

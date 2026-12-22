@@ -14,7 +14,7 @@ What it shows, and what it never does:
 
 The print layout (cite=True) is the same page with each value's source:
 the page and lines it was read from, as "p2:3-4", in a Source column or
-after the value. See docs/adr/0015-patient-records-on-the-desktop.md.
+after the value. See docs/adr/0001-extract-and-display.md.
 
 A record with no parsed items (a document of a type that isn't parsed, or
 one whose every parse failed) shows its page transcriptions instead, so

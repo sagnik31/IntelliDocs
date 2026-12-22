@@ -194,7 +194,7 @@ func (s *StatusServer) Handler() http.Handler {
 		go func() { _ = s.L.Restore(context.Background(), req.Name) }()
 		return map[string]bool{"started": true}, nil
 	})
-	// Updates (docs/adr/0016-updates-from-the-app.md): a check asks
+	// Updates (docs/adr/0014-desktop-release.md): a check asks
 	// GitHub; an install downloads, checks, backs up and hands over to the
 	// installer. Both run on after the request; the page follows the status.
 	action("/update/check", func(r *http.Request) (any, error) {

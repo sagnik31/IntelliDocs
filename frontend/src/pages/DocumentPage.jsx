@@ -11,7 +11,7 @@
 // decision trail; the run's trace; and questions about it, with this
 // document read first. /insights/:id redirects here. See
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md,
-// docs/adr/0011-clinician-review.md and docs/adr/0007-pages-built-by-code.md.
+// docs/adr/0011-clinician-review.md and docs/adr/0001-extract-and-display.md.
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {

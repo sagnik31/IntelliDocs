@@ -10,7 +10,7 @@ analyte catalog does not tell them apart.
 
 The patient summary's series and the find_values tool share this, so a
 trend and a tool's answer group values the same way.
-See docs/adr/0007-pages-built-by-code.md.
+See docs/adr/0001-extract-and-display.md.
 """
 
 import re

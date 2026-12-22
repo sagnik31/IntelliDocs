@@ -5,7 +5,7 @@ signal's reason, whether still flagged or reviewed and waiting for a
 sign-off, else `checks_passed`. The run's finish, a person resolving one
 signal (`/internal/resolve`) and a re-check after a correction or a move
 all use it, so the rule is written once. A run never ends `verified`: only
-a person's sign-off does (docs/adr/0013-model-choice-after-the-first-live-evals.md).
+a person's sign-off does (docs/adr/0004-deterministic-checks-decide-routing.md).
 
 `resolve` takes one signal's reasons off a record, as a person's decision
 does (confirming a domain the embedding model chose, moving a document out

@@ -4,7 +4,7 @@
 // box, and the questions and messages of the picked-rows bar's actions
 // (Delete, Stop processing).
 // Select all picks the rows shown (loaded and matching the filters), never
-// older pages not loaded. See docs/adr/0015-patient-records-on-the-desktop.md.
+// older pages not loaded. See docs/adr/0008-patient-data-protection.md.
 import { MAX_SELECTION } from "./chat.js";
 
 // The Select all box's state for the rows shown: checked when every row

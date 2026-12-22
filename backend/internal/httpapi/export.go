@@ -42,7 +42,7 @@ const missingOriginalsHeader = "X-IntelliDocs-Missing-Originals"
 // left out. Once saved, the file is outside the app's protection (no audit,
 // no delete), which the app says before it asks for it. The export is
 // audited with counts, never names or values, before a byte is sent. See
-// docs/adr/0015-patient-records-on-the-desktop.md and
+// docs/adr/0008-patient-data-protection.md and
 // docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 
 // exportEntry is one document's line in the export's index.

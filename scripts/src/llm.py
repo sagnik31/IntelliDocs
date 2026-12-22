@@ -28,7 +28,7 @@ model after it. A caller can also refuse the fallback (`fallback=False`):
 only the primary runs, and its failure is the call's. A summary's
 overview does, because the fallback falls back for reading and parsing
 only, whose output the checks and routing judge: see
-docs/adr/0013-model-choice-after-the-first-live-evals.md. `format` is
+docs/adr/0005-local-models-with-fallback.md. `format` is
 Ollama's structured output: a JSON schema the reply is constrained to.
 
 chat_with_tools() is one turn of a tool-using exchange: the model may answer

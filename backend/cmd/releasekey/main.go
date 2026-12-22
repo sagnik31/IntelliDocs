@@ -1,6 +1,6 @@
 // Command releasekey makes and uses the key that signs IntelliDocs's releases,
 // so the desktop app installs only an update this project published.
-// See docs/adr/0016-updates-from-the-app.md.
+// See docs/adr/0014-desktop-release.md.
 //
 //	releasekey keygen <private-key-file>   write a new private key to the file (never overwriting one)
 //	                                       and print its public key, for internal/desktop/update_key.txt

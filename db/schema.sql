@@ -300,7 +300,7 @@ CREATE TRIGGER folder_documents_custom_only
 -- No run ends verified: a checks_passed document, and a needs_review one
 -- whose flagged values have all been reviewed, becomes verified only when
 -- a reviewer signs it off (or finishes its audit). See
--- docs/adr/0013-model-choice-after-the-first-live-evals.md.
+-- docs/adr/0004-deterministic-checks-decide-routing.md.
 CREATE TABLE insights (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     document_id   uuid NOT NULL UNIQUE REFERENCES documents (id) ON DELETE CASCADE,

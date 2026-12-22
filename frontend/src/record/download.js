@@ -3,7 +3,7 @@
 // Saving a file the API sends (an export) where the person
 // chooses. The app window and Chromium browsers offer the save dialog
 // (showSaveFilePicker); elsewhere the browser's own download is used.
-// See docs/adr/0015-patient-records-on-the-desktop.md.
+// See docs/adr/0008-patient-data-protection.md.
 
 // What the export dialog says before anything is fetched: a folder's
 // export, and picked documents'.

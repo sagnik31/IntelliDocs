@@ -282,7 +282,7 @@ type signOffRequest struct {
 // audit log. The request names the record the reviewer read, and another
 // one is refused. Only a sign-off verifies: no run ends verified until an
 // unsafe-error rate under 1% is shown on real documents. An audit sample is signed off by finishing its audit instead. See
-// docs/adr/0013-model-choice-after-the-first-live-evals.md.
+// docs/adr/0004-deterministic-checks-decide-routing.md.
 func (s *Server) handleSignOff(w http.ResponseWriter, r *http.Request, docID string) {
 	p, _ := principalFromContext(r.Context())
 	var req signOffRequest

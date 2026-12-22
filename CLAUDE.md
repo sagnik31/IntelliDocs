@@ -62,7 +62,7 @@ Run these before every commit, for each part you touched. CI ([.github/workflows
 
 Don't break these without a new or amended ADR. They hold in every domain pack ([0018](docs/adr/0018-domain-packs.md)).
 
-- **Models transcribe and parse; code decides.** Derived values, flags, dates, routing to review and every page are code, never model output ([0001](docs/adr/0001-extract-and-display.md), [0003](docs/adr/0003-printed-and-derived-values.md), [0004](docs/adr/0004-deterministic-checks-decide-routing.md), [0007](docs/adr/0007-pages-built-by-code.md)).
+- **Models transcribe and parse; code decides.** Derived values, flags, dates, routing to review and every page are code, never model output ([0001](docs/adr/0001-extract-and-display.md), [0003](docs/adr/0003-printed-and-derived-values.md), [0004](docs/adr/0004-deterministic-checks-decide-routing.md)).
 - **Never relax a check to make a document pass.** If a validator or signal looks wrong, report it with the evidence. Each pack's catch rate is gated by `evals.faultcheck` against its own committed baseline.
 - **Every value cites its page and lines.** Nothing reaches a page or a tool answer without its citation ([0012](docs/adr/0012-shared-tool-layer.md)).
 - **All model calls go through `llm.py`.** Only the two configured models read and parse, each on its provider (Ollama on this machine by default; `providers.py`); the embedding model only routes, and only on local Ollama; and a cloud model only ever sees synthetic documents ([0005](docs/adr/0005-local-models-with-fallback.md), [0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).

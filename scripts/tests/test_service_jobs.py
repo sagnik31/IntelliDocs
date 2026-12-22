@@ -742,7 +742,7 @@ def delete_patient(db, folder_id):
 
 
 def test_a_deleted_patient_s_summary_is_cleared_and_never_rebuilt(db, model_client):
-    # docs/adr/0015-patient-records-on-the-desktop.md
+    # docs/adr/0008-patient-data-protection.md
     user = add_user(db)
     add_processed(db, user, "d09", "2024-09-06 10:00+05:30")
     set_summary(db, user, "completed", minutes_ago=5)

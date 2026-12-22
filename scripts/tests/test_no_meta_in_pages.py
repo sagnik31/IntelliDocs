@@ -2,7 +2,7 @@
 No `<meta>` from a document reaches a page built by code.
 
 The pages are shown in a sandboxed, script-free frame with a CSP (see
-docs/adr/0007-pages-built-by-code.md). Neither stops a
+docs/adr/0001-extract-and-display.md). Neither stops a
 `<meta http-equiv="refresh">` from navigating that frame, so the only
 defence is that every value is escaped where it is inserted. These tests
 put such a tag in every value a document or a reviewer supplies and check
