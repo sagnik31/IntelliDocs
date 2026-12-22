@@ -17,12 +17,14 @@ With --known-stale the documents on the list of stale recordings
 (evals/stale.py) are taken out of A first, its numbers worked out again from
 its full report; B must then have run exactly the rest. With --subset, B
 (a report.json) may have run more models and documents than A, and only A's
-are compared, B's numbers worked out again over them: CI replays every
-recorded document but gates on the latest regression or milestone run, which
-may have measured fewer (docs/adr/0009-measured-evals.md).
+are compared, B's numbers worked out again over them, so a run of every
+document can be set beside a tier that measured fewer
+(docs/adr/0009-measured-evals.md).
 
-Tolerances are defaults, chosen for a small dataset where one item
-moves field F1 by about half a point; tighten them as the dataset grows.
+The tolerances are for live runs, where the same request can get another
+reply. One point of field F1 is about 15 of the dataset's 1500 fields. A
+replay's replies are fixed, so CI holds it to exact counts instead
+(evals/replay_baseline.py).
 """
 
 import json

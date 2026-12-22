@@ -82,6 +82,7 @@ scripts/
   evals/filing/cases.json    the filing fault check's cases: every printed patient and vendor name in the datasets, by entity, with written variants (`python -m dataset.filing`)
   evals/filing_faultcheck_baseline.json    the filing fault check's committed rates (its gate)
   evals/crosscheck_faultcheck_baseline.json  the cross-document fault check's scenarios (its gate)
+  evals/replay_baseline.json  what both packs' end-to-end recordings score today, for each model, which CI's replay must match exactly
   evals/recordings.txt        reviewed file paths and request counts for the CI replay gate
   evals/stale_recordings.json  historical policy file, all exclusion lists must stay empty
   evals/history/             one small JSON per live eval run (counts only), compared between runs

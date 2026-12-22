@@ -1,0 +1,64 @@
+{
+  "medical": {
+    "gemma4:e2b": {
+      "documents": 25,
+      "types_right": 25,
+      "fields_expected": 1507,
+      "fields_right": 1384,
+      "fields_extra": 117,
+      "derived_expected": 792,
+      "derived_right": 773,
+      "derived_extra": 15,
+      "medicines_expected": 30,
+      "medicines_found": 29,
+      "values_expected": 1445,
+      "values_read": 1420,
+      "end_states_right": 15,
+      "unsafe_errors": 14,
+      "unsafe_items_in_passed": 4
+    },
+    "qwen3.5:4b": {
+      "documents": 25,
+      "types_right": 25,
+      "fields_expected": 1507,
+      "fields_right": 1414,
+      "fields_extra": 76,
+      "derived_expected": 792,
+      "derived_right": 779,
+      "derived_extra": 13,
+      "medicines_expected": 30,
+      "medicines_found": 29,
+      "values_expected": 1445,
+      "values_read": 1443,
+      "end_states_right": 21,
+      "unsafe_errors": 1,
+      "unsafe_items_in_passed": 1
+    }
+  },
+  "finance": {
+    "gemma4:e2b": {
+      "documents": 14,
+      "types_right": 14,
+      "fields_expected": 471,
+      "fields_right": 466,
+      "fields_extra": 3,
+      "values_expected": 471,
+      "values_read": 469,
+      "end_states_right": 13,
+      "signals_expected": 8,
+      "signals_raised": 8
+    },
+    "qwen3.5:4b": {
+      "documents": 14,
+      "types_right": 14,
+      "fields_expected": 471,
+      "fields_right": 469,
+      "fields_extra": 1,
+      "values_expected": 471,
+      "values_read": 470,
+      "end_states_right": 11,
+      "signals_expected": 8,
+      "signals_raised": 8
+    }
+  }
+}

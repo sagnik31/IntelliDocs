@@ -20,7 +20,6 @@ import anyio
 import llm
 from evals import (
     chat_eval,
-    compare,
     finance_repair,
     finance_repair_cases,
     finance_run,
@@ -31,6 +30,7 @@ from evals import (
     progress,
     repair,
     repair_cases,
+    replay_baseline,
     routing_eval,
     routing_replay_check,
     run,
@@ -361,11 +361,9 @@ def matrix(out, coverage):
         str(out / f"medical-{stage}" / "report.json") for stage in ("e2e", "injection")
     ]
     check("routing assertions", routing_replay_check.main(reports))
-    latest = history.latest("e2e", tiers=["regression", "milestone", "untiered"])
-    if not latest:
-        raise ValueError("missing comparable live baseline")
-    if Path(reports[0]).exists():
-        check("regression", compare.main([str(latest), reports[0], "--subset"]))
+    # A pack whose replay failed has no report, and has failed above already.
+    if all((out / f"{pack}-e2e" / "report.json").exists() for pack in PACKS):
+        check("replay baseline", replay_baseline.check(out))
 
 
 def main(argv=None):

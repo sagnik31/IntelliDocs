@@ -12,7 +12,7 @@ The design rests on one claim: checks in code catch what a small model gets wron
 2. **Faults are injected into the checks.** Known mistakes go into correct records, with no model involved. CI fails when a kind of mistake is caught less often than the committed baseline.
 3. **Safety is the headline.** The first number is how many unsafe values get past every check. Accuracy comes second and speed breaks ties.
 4. **Every count carries its confidence interval,** and small samples are reported as small.
-5. **Every recording must replay.** Live replies are committed. CI rebuilds each run offline and refuses a missing, stale or unused one. A live run asks the model only for requests that changed.
+5. **Every recording must replay.** Live replies are committed. CI rebuilds each run offline and refuses a missing, stale or unused one. The replies are fixed, so the end-to-end scores must equal the committed ones exactly. A live run asks the model only for requests that changed.
 6. **Each part is measured on its own:** reading, parsing, repair, prompt injection, overviews, chat, MCP, routing and filing. An end-to-end score can't say which step failed.
 7. **A model judge advises and never gates.** A stronger model judges the overviews' prose against a rubric fixed beforehand. What is shown stays the code's decision.
 
