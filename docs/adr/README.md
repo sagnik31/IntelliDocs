@@ -32,6 +32,8 @@ A decision gets a record when it is hard to reverse, had a real alternative, and
 - **A record says what holds now.** When a decision changes, its record is rewritten and its index row with it. The history is in git.
 - **Code that follows a decision** says `See docs/adr/00NN-<name>.md` and states the rule in a sentence or two, so the code reads on its own.
 
+`scripts/tests/test_adrs.py` checks the form, the length, the table above and every citation of a record.
+
 ## Merged records
 
 Four numbers are retired. Their decisions live on in the records they belonged with:
