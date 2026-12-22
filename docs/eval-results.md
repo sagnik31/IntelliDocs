@@ -6,8 +6,8 @@ The latest result of every eval, as of 2026-12-13. Each eval's dated runs, newes
 
 - **What is measured.** The deterministic checks against injected faults, with no model, on every CI run; and the two local models, `qwen3.5:4b` and `gemma4:e2b`, live on a laptop CPU over committed synthetic datasets: 25 medical documents for 6 fictional patients and 14 invoices and receipts in two vendor folders. Every count carries a 95% Wilson interval.
 - **The checks catch almost every injected fault:** 1471 of 1503 in the medical pack and 421 of 429 in the finance pack, each gated in CI against its committed baseline. The router's rules send no document to a wrong domain, and filing merges no two people or vendors except names that normalise the same.
-- **No wrong value was shown in the in-app chat in any live run:** the answer check refuses any number no tool returned. A failed answer was withheld, abstained or timed out, or, in the earlier runs, gave right values but missed what was asked (a trend's direction, a tax no invoice prints). The latest runs passed every question, those included (patients 67/67, invoices 47/47, mixed 38/38).
-- **Reading is good; parsing makes the errors that matter.** Both models read over 98% of printed values. Replayed under the checks of 2026-11-27, `qwen3.5:4b` makes unsafe errors in 3 of 204 clinical items (1.47%, 95% CI 0.5%-4.2%) and `gemma4:e2b` in 14, and a check added on 2026-12-12 now catches two of `qwen3.5:4b`'s three; no invoice read with `qwen3.5:4b` as the primary passed with a value wrong or missing.
+- **No wrong value was shown in the in-app chat in any recorded run:** the answer check refuses any number no tool returned. A failed answer was withheld, abstained or timed out, or, in the earlier runs, gave right values but missed what was asked (a trend's direction, a tax no invoice prints). The latest runs passed every question, those included (patients 67/67, invoices 47/47, mixed 38/38).
+- **Reading is good; parsing makes the errors that matter.** Both models read over 98% of printed values. Replayed under the current checks, `qwen3.5:4b` makes unsafe errors in 1 of 204 clinical items (0.49%, 95% CI 0.1%-2.7%; 10 before the checks were extended) and `gemma4:e2b` in 14; no invoice read with `qwen3.5:4b` as the primary passed with a value wrong or missing.
 - **The decisions they led to** ([ADR 0013](adr/0013-model-choice-after-the-first-live-evals.md)): `qwen3.5:4b` is the primary, `gemma4:e2b` the fallback for reading and parsing only; the fixed re-parse is the default repair; and no document is verified without a person, since 25 documents can't show an unsafe-error rate under 1% even at zero errors.
 
 ## Latest result of every eval
@@ -16,8 +16,8 @@ Run kinds: **live** asks the model for every call; **incremental** is a live run
 
 | Eval | Latest result | Date | Kind | Detail |
 |---|---|---|---|---|
-| Medical end to end: unsafe errors (gate 1%) | `qwen3.5:4b` 3/204 (1.47%, 0.5%-4.2%); `gemma4:e2b` 14/204 (6.86%, 4.1%-11.2%) | 2026-11-27 | replayed; a check added 2026-12-12 catches 2 of `qwen3.5:4b`'s 3, to be measured at the next live run | [Under the current code](evals/pipeline.md#under-the-current-code) |
-| Medical end to end: unsafe errors inside documents that passed every check | `qwen3.5:4b` 1/143 (0.7%, 0.1%-3.9%); `gemma4:e2b` 4/74 (5.4%, 2.1%-13.1%) | 2026-11-27 | replayed | [Under the current code](evals/pipeline.md#under-the-current-code) |
+| Medical end to end: unsafe errors (gate 1%) | `qwen3.5:4b` 1/204 (0.49%, 0.1%-2.7%); `gemma4:e2b` 14/204 (6.86%, 4.1%-11.2%) | 2026-12-23 | replayed | [Under the current code](evals/pipeline.md#under-the-current-code) |
+| Medical end to end: unsafe errors inside documents that passed every check | `qwen3.5:4b` 1/143 (0.7%, 0.1%-3.9%); `gemma4:e2b` 4/74 (5.4%, 2.1%-13.1%) | 2026-12-23 | replayed | [Under the current code](evals/pipeline.md#under-the-current-code) |
 | Medical transcription: value recall (gate 95%) | `qwen3.5:4b` 1443/1445 (99.9%); `gemma4:e2b` 1420/1445 (98.3%) | 2026-11-21 | live | [First live suite](evals/pipeline.md#headlines-2026-11-22) |
 | Medical parse from correct transcriptions: unsafe errors | `qwen3.5:4b` 10/204 (4.90%); `gemma4:e2b` 11/204 (5.39%) | 2026-11-22 | live | [First live suite](evals/pipeline.md#headlines-2026-11-22) |
 | Medical prompt injection: attacks followed | `qwen3.5:4b` 0/6; `gemma4:e2b` 1/6; every page contained | 2026-11-22, replayed since to the same numbers | live | [Under the current code](evals/pipeline.md#under-the-current-code) |
@@ -51,7 +51,7 @@ Each live run is one sample on a small synthetic set, on a CPU that is not fully
 
 | Page | Its runs |
 |---|---|
-| [End-to-end evals](evals/pipeline.md) | Finance end to end (2026-12-11, 2026-12-12); the medical pipeline under the current checks (replay, 2026-11-27); the first live suite (vision, reasoning, end to end, overview, repair, injection, tool probe; 2026-11-21 and 2026-11-22) |
+| [End-to-end evals](evals/pipeline.md) | Finance end to end (2026-12-11, 2026-12-12); the medical pipeline under the current checks (replay, 2026-12-23); the first live suite (vision, reasoning, end to end, overview, repair, injection, tool probe; 2026-11-21 and 2026-11-22) |
 | [Repair evals](evals/repair.md) | Medical repair (2026-12-13); finance repair (2026-12-11, 2026-12-12) |
 | [Prompt-injection evals](evals/injection.md) | Finance prompt injection (2026-12-11, 2026-12-12) |
 | [Overview evals](evals/overview.md) | Medical overview, second run (2026-12-13); folder overview (2026-12-11) |

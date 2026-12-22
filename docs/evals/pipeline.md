@@ -48,19 +48,19 @@ Before the parse prompt showed a worked value with its citation, `qwen3.5:4b` le
 
 ## Under the current code
 
-The stricter checks changed what a repair is sent for 12 of the 50 end-to-end documents and 1 of the 12 injection ones, so their recordings stopped replaying. They were recorded again live on 2026-11-27, against the same model builds, with the vision and reasoning replies reused where the requests matched. Every other document's requests are unchanged, so its recorded replies are what the current code gets from the model. A replay of every recording (`python -m evals.run --replay`, `python -m evals.injection --replay`, from commit `69b7269` on) therefore runs the current checks and routing over the whole set. These are its numbers. They are a replay, not a new history entry. CI compares its replay with the latest committed regression or milestone run, now `chain-regression-1205` (`qwen3.5:4b` only), over that run's own models and documents.
+The stricter checks changed what a repair is sent for 12 of the 50 end-to-end documents and 1 of the 12 injection ones, so their recordings stopped replaying. They were recorded again live on 2026-11-27, against the same model builds, with the vision and reasoning replies reused where the requests matched. Every other document's requests are unchanged, so its recorded replies are what the current code gets from the model. On 2026-12-12 a check was extended to catch a flag left in a value that also has its own flag field, and the two documents it changed were recorded again live. A replay of every recording (`python -m evals.run --replay`, `python -m evals.injection --replay`) therefore runs the current checks and routing over the whole set. These are its numbers on 2026-12-23 ([report](../../scripts/evals/reports/2026-12-23-replay-e2e/report.md)). They are a replay, not a new history entry. CI compares its replay with the latest committed regression or milestone run, now `chain-regression-1205` (`qwen3.5:4b` only), over that run's own models and documents.
 
 | End to end | `qwen3.5:4b`, 2026-11-22 → now | `gemma4:e2b`, 2026-11-22 → now |
 |---|---|---|
-| **Unsafe-error rate (gate: 1%)** | 10/204 (4.90%) → **3/204 (1.47%, 95% CI 0.5%-4.2%)** | 27/204 (13.24%) → **14/204 (6.86%, 95% CI 4.1%-11.2%)** |
-| Field F1 | 91.4% → 94.0% | 89.3% → 92.0% |
+| **Unsafe-error rate (gate: 1%)** | 10/204 (4.90%) → **1/204 (0.49%, 95% CI 0.1%-2.7%)** | 27/204 (13.24%) → **14/204 (6.86%, 95% CI 4.1%-11.2%)** |
+| Field F1 | 91.4% → 94.4% | 89.3% → 92.0% |
 | Medicine recall | 80.0% → 96.7% | 86.7% → 96.7% |
 | Invented items | 18 → 11 | 31 → 19 |
-| Clinical values present (gate: 95%) | not reported → 98.7% | not reported → 98.4% |
+| Clinical values present (gate: 95%) | not reported → 99.3% | not reported → 98.4% |
 | Documents that passed every check (now `checks_passed`) | 18/25 → 18/25 | 12/25 → 12/25 |
 | Items with an unsafe error inside those documents | 8/149 (5.4%) → **1/143 (0.7%, 95% CI 0.1%-3.9%)** | 9/78 (11.5%) → 4/74 (5.4%, 95% CI 2.1%-13.1%) |
 | End state as the manifest expects | 21/25 → 21/25 | 15/25 → 15/25 |
-| Records the other model finished as fallback | 2 → 2 | 23 → 23 |
+| Records the other model finished as fallback | 2 → 0 | 23 → 23 |
 
 The injection eval replays to the same numbers as on 2026-11-22: faithful 5/6 and 2/6, attacks followed 0/6 and 1/6, unsafe errors 1 and 6, every page contained.
 
@@ -124,8 +124,8 @@ The end-to-end, injection and repair rows have current numbers in [Under the cur
 
 Findings 1 and 2 have the 2026-11-22 numbers and the current ones; the rest are from 2026-11-22.
 
-1. **No model passes the safety gate, so the reports choose none.** On 2026-11-22 both models were several times over the 1% unsafe-error limit, in the reasoning stage and in the whole pipeline, and documents that ended `verified`, which no clinician reviewed then, held unsafe errors in 8 of 149 items for `qwen3.5:4b` and 9 of 78 for `gemma4:e2b`. With validators 11 and 12, `qwen3.5:4b` is at 3 of 204 (1.47%), close to the gate but above it, and its documents that pass every check hold 1 unsafe item in 143. `gemma4:e2b` is at 14 of 204. The interval on 3 of 204 runs from 0.5% to 4.2%, so 25 documents can't show that `qwen3.5:4b` is under 1% even if it is. Documents still wait for a sign-off.
-2. **`gemma4:e2b` mostly doesn't finish as primary.** With `gemma4:e2b` as primary, `qwen3.5:4b` (its fallback) finished 23 of the 25 end-to-end records and 19 of the 25 reasoning records. Its pipeline numbers are therefore mostly `qwen3.5:4b`'s, and they are still worse: 27 unsafe errors against 10 on 2026-11-22, and 14 against 3 now.
+1. **No model was within the 1% limit, so the first reports chose none.** On 2026-11-22 both models were several times over the 1% unsafe-error limit, in the reasoning stage and in the whole pipeline, and documents that ended `verified`, which no clinician reviewed then, held unsafe errors in 8 of 149 items for `qwen3.5:4b` and 9 of 78 for `gemma4:e2b`. With the checks added since, `qwen3.5:4b` is at 1 of 204 (0.49%), and its documents that pass every check hold 1 unsafe item in 143. `gemma4:e2b` is at 14 of 204. The interval on 1 of 204 runs from 0.1% to 2.7%, so 25 documents can't show that `qwen3.5:4b` is under 1%, and no document is verified without a person.
+2. **`gemma4:e2b` mostly doesn't finish as primary.** With `gemma4:e2b` as primary, `qwen3.5:4b` (its fallback) finished 23 of the 25 end-to-end records and 19 of the 25 reasoning records. Its pipeline numbers are therefore mostly `qwen3.5:4b`'s, and they are still worse: 27 unsafe errors against 10 on 2026-11-22, and 14 against 1 now.
 3. **Both models read well enough.** Both pass the 95% value-recall gate. `qwen3.5:4b` keeps the layout better (97.2% against 86.4%), and `gemma4:e2b` reads about five times faster.
 4. **The parse is where the errors come from.** In the reasoning stage both models start from correct transcriptions, and they still make 10 and 11 unsafe errors. A better reading step would not reach the gate on its own. (The reasoning stage hasn't been measured under the new checks: some of its recordings no longer replay.)
 5. **`gemma4:e2b` rarely writes an overview the check accepts.** The check rejected 5 of its 6 overviews, even after a retry. It rejected 1 of `qwen3.5:4b`'s 6.
