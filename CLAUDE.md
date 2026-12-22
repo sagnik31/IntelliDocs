@@ -22,7 +22,7 @@ Where to look in `scripts/src/`:
 | Medical pack: its interface to the core, classify rule, parse parts and their merge, its own signals and the hits a run raises | `domains/medical/` (`pack.py`, `classify.py`, `parts.py`, `signals.py`) |
 | Medical record schema: model output vs stored record | `domains/medical/record/` (`printed.py`, `document.py`) |
 | Medical values code computes (numbers, ranges, flags, units, dates) | `domains/medical/derive/` |
-| Medical deterministic checks, returning findings | `domains/medical/validators/` |
+| Medical deterministic checks, returning findings (every check and review code: `docs/checks.md`) | `domains/medical/validators/` |
 | Medical pages built by code; patient summary and its overview check | `domains/medical/views/`, `domains/medical/summary/` |
 | Finance pack: record, derived values, checks, signals, page, chat tools (see `docs/finance.md`) | `domains/finance/` |
 | Questions over a folder or picked documents: scope, tool loop, answer check, the mixed chat over several entities or packs, store, the tools' shared call helpers (each pack's scope and tools in `domains/medical/chat/`, `domains/finance/chat.py`) | `chat/` |

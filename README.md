@@ -170,6 +170,7 @@ For one person on one Windows computer there is an installer (on the [releases p
 | [Overview judge](docs/eval-judge.md) | How the overviews were judged, the verdicts and the findings |
 | [Model recommendation](docs/model-recommendation.md) | Which model to use where, and whether a better one is needed |
 | [Limitations](docs/limitations.md) | What isn't built, and what the checks let through |
+| [Checks and review codes](docs/checks.md) | Every check code runs on a document, and what each review code means |
 | [Finance](docs/finance.md) | The second domain pack: what it reads, derives and checks, its folders, spend page, chat and fault checks |
 | [Where document data goes](docs/data-and-threats.md) | Data flow, what goes online, what is protected, the threat model |
 | [Setup and configuration](docs/setup.md) | Installation, every setting, the least-privilege database roles |
