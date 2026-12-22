@@ -2,7 +2,7 @@
 # fake model client, and the eval replay answers from committed cassettes.
 #
 # Jobs:
-#   go         build, vet, gofmt and the tests, the db package against Postgres,
+#   go         build, vet, gofmt and the tests under the race detector, the db package against Postgres,
 #              and the migrate package's check that db/schema.sql and
 #              db/migrations/ build the same catalog
 #   python     ruff, the full pytest suite against Postgres (the check that no
@@ -65,8 +65,11 @@ jobs:
           if [ -n "$unformatted" ]; then
             echo "Not gofmt-formatted:"; echo "$unformatted"; exit 1
           fi
-      - name: Test
-        run: go test ./...
+      - name: Test, with the race detector
+        # Fails when two goroutines touch the same memory unguarded in any
+        # test. It needs a C compiler, which this runner has; the Windows-only
+        # files (the desktop window) aren't built here, so it can't see them.
+        run: go test -race ./...
       - name: Schema file and migrations build the same database
         # Also part of the step above; run on its own so a drift between
         # db/schema.sql and db/migrations/ is named in the job's summary.

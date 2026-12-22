@@ -47,7 +47,12 @@ def test_the_expected_jobs_exist(workflow):
 
 def test_go_builds_vets_formats_and_tests(workflow):
     runs = _runs(workflow["jobs"]["go"])
-    for command in ("go build ./...", "go vet ./...", "gofmt -l", "go test ./..."):
+    for command in (
+        "go build ./...",
+        "go vet ./...",
+        "gofmt -l",
+        "go test -race ./...",
+    ):
         assert command in runs
 
 
