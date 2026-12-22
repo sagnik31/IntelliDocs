@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Why IntelliDocs is built the way it is. Each record is one page: the problem, what was decided, what was rejected and why, what it costs, and what would change it.
+Why IntelliDocs is built the way it is. Each record opens with one page: the problem, what was decided, what was rejected and why, what it costs, and what would change it. Five of them, [0002](0002-two-model-steps.md), [0004](0004-deterministic-checks-decide-routing.md), [0005](0005-local-models-with-fallback.md), [0006](0006-durable-traceable-runs.md) and [0017](0017-questions-on-a-patients-records.md), go on to a **Rationale**: the evidence behind the decision, and what changed on the way to it.
 
 | # | Decision |
 |---|---|
@@ -27,12 +27,13 @@ How the system behaves is on the [topic pages](../how-it-works.md), every check 
 A decision gets a record when it is hard to reverse, had a real alternative, and shapes more than one part of the code. Anything smaller goes on a topic page, or in a comment beside the code.
 
 - **One file per decision,** `00NN-<kebab-name>.md`, with a title that states the decision in a sentence, and its row in the table above.
-- **The same parts in the same order:** the title, an `Accepted YYYY-MM-DD.` line, Context, Decision (at most seven numbered rules), Alternatives rejected, Consequences (ending in **Revisit when**), and links to more.
-- **At most 500 words.** Details, settings and eval results go on a topic page, which the record links to.
+- **The same parts in the same order:** the title, an `Accepted YYYY-MM-DD.` line, Context, Decision (at most seven numbered rules), Alternatives rejected, Consequences (ending in **Revisit when**), a Rationale where the decision needs one, and links to more.
+- **At most 500 words before the Rationale.** Details, settings and eval results go on a topic page, which the record links to.
+- **A Rationale is optional, and at most 700 words.** It answers five things in order: what made it hard, why the strongest alternative lost, the evidence, what changed along the way, and what it gives up. It may quote the few numbers that decided the matter, with a link to the full results, and it says so where a choice was a judgement and not a measurement. It is not a log: settings and dated amendments stay out.
 - **A record says what holds now.** When a decision changes, its record is rewritten and its index row with it. The history is in git.
 - **Code that follows a decision** says `See docs/adr/00NN-<name>.md` and states the rule in a sentence or two, so the code reads on its own.
 
-`scripts/tests/test_adrs.py` checks the form, the length, the table above and every citation of a record.
+`scripts/tests/test_adrs.py` checks the form, both lengths, the table above and every citation of a record.
 
 ## Merged records
 

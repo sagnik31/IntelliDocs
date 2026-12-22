@@ -32,4 +32,25 @@ People's medical and financial documents shouldn't leave their computer, and the
 - A hosted model can change behind its name, so each recorded call names its provider.
 - **Revisit when** hardware makes a larger model quick enough, or an eval shows a different model is safer.
 
+## Rationale
+
+**What made it hard.** Privacy, cost and quality pull in different directions. Keeping documents on the machine with no paid service means small models on a CPU, and small models make more mistakes. The question was whether the system around the model could make up the difference.
+
+**Why the strongest alternative lost.** A hosted model would probably read better and answer in seconds. It was ruled out by the first constraint, before quality was compared: the documents are the most private a person has, and a promise about a provider's data handling is weaker than never sending them. There is a design reason too. If the checks make a 4B model safe enough to use, they hold for a stronger one, while a strong model could have hidden the gaps in them.
+
+**The evidence.** Which model leads was left to the first live evals ([numbers](../evals/pipeline.md#headlines-2026-11-22)), and safety came before speed:
+
+- `gemma4:e2b` read pages about five times faster. With it as the primary, unsafe errors were in 27 of 204 items against 10, and the other model had to finish 23 of its 25 records.
+- It followed one prompt-injection attack in six, where `qwen3.5:4b` followed none.
+
+A larger model was the obvious next step. The evals argued against starting there: the errors came from parsing, even when the page had been read correctly, and of the 8 that had slipped into passed documents, 7 were of kinds a check could catch. Checks cost milliseconds and a larger model costs time on every document, so checks came first. Unsafe errors fell from 10 items to 1 with the same model ([under the current code](../evals/pipeline.md#under-the-current-code)). No larger model has been measured, so this shows that better checks were enough on this dataset, not that a larger model wouldn't help.
+
+**What changed along the way.**
+
+- The fallback used to cover every step. Then the only patient overview by `gemma4:e2b` that passed the check left out a recorded penicillin allergy. A parse is judged by the checks, but an overview is read as written, so the fallback was limited to work that something else verifies.
+- A cloud model was once refused every page image, even a synthetic one. That protected nobody and kept evals on a slow CPU, so the rule now asks whether the document is real, not whether it is an image.
+- Two models became three when routing needed an embedding model. It is allowed because it never touches a value ([0019](0019-intellidocs-routing-filing-and-folders.md)).
+
+**What it gives up.** Speed, above all: minutes a page, and a full eval suite that ran for more than a day. A fixed seed also doesn't make a CPU run fully repeatable, since the same request has returned different replies. That is why results carry intervals and recorded replies are kept.
+
 More: [providers](../setup.md#model-providers), [model recommendation](../model-recommendation.md), [design notes](../how-it-works.md#design-notes).
