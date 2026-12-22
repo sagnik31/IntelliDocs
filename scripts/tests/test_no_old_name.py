@@ -1,7 +1,6 @@
 """
 The product is IntelliDocs: no tracked file names the old product in any
-spelling, except the few kept on purpose below, each with its reason. See
-docs/adr/0019-intellidocs-routing-filing-and-folders.md.
+spelling, except any kept on purpose below, each with its reason.
 """
 
 import re
@@ -14,12 +13,9 @@ REPO = Path(__file__).resolve().parents[2]
 _OLD = "|".join(["med" + sep + "sum" for sep in ("-", "_", "")])
 OLD_NAME = re.compile(_OLD, re.IGNORECASE)
 
-# Each entry: a path prefix, and why it may still hold the old name.
-ALLOWED = {
-    "docs/adr/0019-intellidocs-routing-filing-and-folders.md": (
-        "the sentence recording the rename"
-    ),
-}
+# Each entry: a path prefix, and why it may still hold the old name. None is
+# left.
+ALLOWED: dict[str, str] = {}
 
 # Single lines that may keep the name, each with its reason. None is left.
 ALLOWED_LINES: dict[str, re.Pattern] = {}
