@@ -4,7 +4,7 @@
 
 **Document AI where models read and code decides. A LangGraph workflow reads lab reports and invoices with a 4B vision-language model and checks every value in code. A tool-calling agent answers questions, and code checks every number against the line it cites before showing it.**
 
-You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph workflow works out what each one is, transcribes and parses it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value deterministically, and files it under the patient or vendor printed on it, or hands it to a person for review when the evidence isn't enough. Then you can browse the folders, read a summary built by code, or ask a question and get an answer whose every number links back to its line. The core is domain-free; **medical** and **finance** are the two domain packs that prove it. The project took its current name on 2026-12-09, when it grew past medical documents ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
+You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph workflow works out what each one is, transcribes and parses it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value deterministically, files it under the patient or vendor printed on it, and hands it to a person for review when the evidence isn't enough. Then you can browse the folders, read a summary code builds from the records, or ask a question and get an answer whose every number links back to its line. The core is domain-free; **medical** and **finance** are the two domain packs that prove it. The project took its current name on 2026-12-09, when it grew past medical documents ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
 
 ![Uploading a synthetic lab report: it is read page by page, passes its checks, and a click on a value's citation highlights its line in the transcription; then the routing and filing decisions](docs/images/intellidocs-demo.gif)
 
@@ -22,17 +22,17 @@ You upload lab reports, prescriptions, tax invoices and receipts with no sorting
 
 **Agent orchestration and durability**
 
-- **Durable runs.** A LangGraph graph with Postgres checkpoints, a job queue with leases and a heartbeat, and a lease check on every write. A crashed run resumes, and every model step (transcription, classification, parse and repair) can be replayed and diffed against its stored reply ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
+- **Durable runs.** A LangGraph graph with Postgres checkpoints, a job queue with leases and a heartbeat, and a lease check on every write. A crashed run resumes, and the model steps (transcription, classification, parse and repair) can be replayed and diffed against its stored reply ([ADR 0006](docs/adr/0006-durable-traceable-runs.md)).
 - **Model fallback and a circuit breaker.** A primary and a fallback model, token caps on every call, and all model calls through one module ([ADR 0005](docs/adr/0005-local-models-with-fallback.md)).
 - **Routing with no LLM.** Each pack's rules route first, then an embedding model with a measured margin, then a person ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
 - **Domain packs.** One core and a static registry of packs behind one protocol, with a guard test that keeps every pack's vocabulary out of the core ([ADR 0018](docs/adr/0018-domain-packs.md)).
 
 **Grounding and guardrails**
 
-- **Models read; code decides (deterministic guardrails).** Replies are structured outputs constrained by JSON Schema. Derived values, flags, dates, routing to review and every page are built by code, never written by a model ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md), [ADR 0007](docs/adr/0007-pages-built-by-code.md)).
+- **Models read; code decides (deterministic guardrails).** Replies are structured outputs constrained by JSON Schema. Derived values, flags, dates, routing to review and every page are built by code. The one thing a model writes, a short overview on a folder's summary, is checked word by word before it is shown ([ADR 0001](docs/adr/0001-extract-and-display.md), [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md), [ADR 0007](docs/adr/0007-pages-built-by-code.md)).
 - **Self-correction with validator feedback.** A parse that fails a check goes back to the model with each problem listed, and a document that still can't be traced goes to human-in-the-loop review ([ADR 0002](docs/adr/0002-two-model-steps.md), [ADR 0011](docs/adr/0011-clinician-review.md)).
 - **A tool-calling agent with citation grounding.** Before an answer is shown, code checks that each number is on the line it cites and belongs to the patient or vendor it names, a guardrail against hallucinated values ([ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
-- **An MCP server** over the same read-only tool layer. It reads through the API, so permissions and the audit log apply to every call ([API and MCP server](docs/api.md#mcp-server)).
+- **An MCP server** over the same read-only tool layer. It reads through the API, so permissions and the audit log apply to every call. It serves synthetic data only, by design, because what a tool returns goes to the client's own model ([API and MCP server](docs/api.md#mcp-server)).
 
 **Evals**
 
@@ -53,22 +53,22 @@ Measured on committed synthetic datasets. Every count, with its interval and dat
 | Measure | Result |
 |---|---|
 | Injected faults caught by the deterministic checks, gated in CI | Medical 1,471 of 1,503 (97.9%); finance 421 of 429 (98.1%) |
-| Wrong values shown by the in-app chat, in any live run | 0; the latest runs passed 152 of 152 questions (67 over patients, 47 over invoices, 38 over both at once) |
-| Printed values read correctly, primary model | Medical 1,443 of 1,445 (99.9%); finance 469 of 471 (99.6%) |
-| Medical end to end: unsafe errors, primary model | 3 of 204 items (1.47%, 95% CI 0.5%–4.2%), and a check added since catches 2 of the 3. The bar for no human review is 1%, so no document is verified without a person |
+| Wrong values shown by the in-app chat, in any recorded run | 0; the latest runs passed 152 of 152 questions (67 over patients, 47 over invoices, 38 over both at once) |
+| Printed values read off the page, primary model | Medical 1,443 of 1,445 (99.9%); finance 470 of 471 (99.8%) |
+| Medical end to end: unsafe errors, primary model | 1 of 204 items (0.49%, 95% CI 0.1%–2.7%), replayed through the current checks. Verification without a person waits until 1% is shown on real documents |
 | Documents routed to a wrong domain | 0 of 399 routing-set runs and 0 of 30 held-out documents |
 
 - **The deterministic checks catch almost every injected fault** in both packs, and CI holds each pack to its baseline. The router's rules send no document to a wrong domain ([Eval results](docs/eval-results.md#summary)).
-- **The in-app chat never showed a wrong value in any live run.** Code refuses any number no tool returned, and the latest runs of all three chats passed every question: 67/67 over patients, 47/47 over invoices and 38/38 over several patients and vendors at once ([Chat evals](docs/evals/chat.md)).
-- **Reading is strong; parsing makes the errors that matter.** Both models read over 98% of printed values. The primary leaves 3 unsafe errors in 204 items (1.47%), above the 1% bar for verifying a document with no person, and a check added since catches two of those three. Until that bar is shown on real documents, no document is verified without a person ([Under the current code](docs/evals/pipeline.md#under-the-current-code), [ADR 0013](docs/adr/0013-model-choice-after-the-first-live-evals.md)).
-- **Most of the first round's failures were the system's own** (a check, a scorer, a question or a prompt), not the model's. Each was fixed with a test and measured again, and no check was relaxed ([What the evals found](docs/eval-findings.md)).
+- **The in-app chat shows nothing code hasn't checked.** Code refuses any number no tool returned and any answer that names someone outside the question's scope, and the latest runs of all three chats passed every question ([Chat evals](docs/evals/chat.md)).
+- **Reading is strong, so the checks aim at parsing.** Both models read over 98% of printed values. The errors that matter come from turning lines into fields, which is where the checks and the repair loop work. The 1% bar is set for real documents, not for this dataset, so until it is shown there no document is marked verified without a person ([Under the current code](docs/evals/pipeline.md#under-the-current-code), [ADR 0013](docs/adr/0013-model-choice-after-the-first-live-evals.md)).
+- **Most of the first round's failures were the system's own** (a check, a scorer, a question or a prompt), not the model's. Each was fixed with a test and measured again, and no check was relaxed to make a run pass ([What the evals found](docs/eval-findings.md)).
 - **The finance checks traded review for safety:** fewer invoices pass with a wrong value, and more clean ones go to review ([What the evals found](docs/eval-findings.md#summary)).
 
 ## How it works
 
 ```mermaid
 flowchart TB
-    subgraph app["One install: the desktop launcher starts and stops all of these"]
+    subgraph app["The app: on the desktop, one launcher starts and stops all of these"]
         direction LR
         UI["React SPA"] -->|"REST, session cookie"| API["Go API<br/>sessions, permissions,<br/>audit log"]
         API -->|"internal token"| AI["Python AI service<br/>LangGraph pipeline,<br/>chat, summaries"]
@@ -78,7 +78,7 @@ flowchart TB
     USER(["Browser or app window"]) --> UI
     AI -->|"every model call<br/>through llm.py"| OL["Ollama<br/>qwen3.5:4b (primary)<br/>gemma4:e2b (fallback)<br/>all-minilm (routing)"]
     CLIENT(["MCP client"]) -->|"stdio"| MCP["MCP server<br/>read-only tools"]
-    MCP -->|"REST, as a reviewer account"| API
+    MCP -.->|"REST, as a reviewer account<br/>(development, synthetic data)"| API
 ```
 
 Each uploaded document runs through this graph (`scripts/src/pipeline/graph.py`):
@@ -128,11 +128,11 @@ Each step is described on [How it works](docs/how-it-works.md#the-document-pipel
 
 ## Design trade-offs
 
-- **Small local models, on purpose.** If the checks make a 4B model on a laptop CPU safe enough to trust, they hold for a stronger model too, so the evals measure that floor. By default no document leaves the machine, and code refuses to send a real one to a cloud model in any setup, at the price of minutes per page on a CPU ([What goes online](docs/data-and-threats.md#what-goes-online)).
+- **Small local models, on purpose.** If the checks make a 4B model on a laptop CPU safe enough to trust, they hold for a stronger model too, so the evals measure that floor. By default no document leaves the machine. The desktop app can't use a cloud model at all, and any other setup refuses one unless its documents are declared synthetic. The price is minutes per page on a CPU ([What goes online](docs/data-and-threats.md#what-goes-online)).
 - **Typed tools over vector retrieval.** The chat doesn't retrieve text chunks by similarity. It calls read-only tools over the parsed records, which return each value with its document, page and line, so code can check every number in an answer against its source ([ADR 0012](docs/adr/0012-shared-tool-layer.md), [ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
 - **Two model steps per document.** Each page is transcribed into numbered lines, then parsed in parts small enough for a 4B model. That gives every value a line to cite ([ADR 0002](docs/adr/0002-two-model-steps.md)).
 - **Strict checks over a smooth experience.** A document whose values can't all be traced goes to review, even when every value is right.
-- **A visible duplicate folder over a wrong merge.** Names are matched exactly after normalising, never fuzzily. A misspelt name makes a second folder you can merge, never two people's records in one.
+- **A visible duplicate folder over a wrong merge.** Names are matched exactly after normalising, never fuzzily. A misspelt name makes a second folder you can merge, not a silent guess that two different names are one person.
 - **Synthetic data in the repository.** Everything can be shared and re-run, but nothing has been shown on real documents yet.
 
 ## Status and limits
@@ -157,7 +157,7 @@ Then install each service's dependencies, set the shared `INTERNAL_API_TOKEN`, s
 
 ## Windows desktop app
 
-For one person on one Windows computer there is an installer (on the [releases page](https://github.com/sagnik31/IntelliDocs/releases)) that runs the whole app locally, with its own database, on the Ollama you already have. There is nothing to configure and no password, and it downloads the three models only when you click Download. It opens in a window of its own and keeps running in the tray, so documents are read while the window is closed, and Windows tells you when they finish. It also backs up and restores everything from its status page, and installs a newer signed release when you click Check for updates. It goes online only when you ask ([What goes online](docs/data-and-threats.md#what-goes-online)). It is the same research demo, not a medical device. See [Windows desktop app](docs/desktop.md) for the requirements, the SmartScreen warning (the installer isn't code-signed), where the data goes, updates, backups and how the installer is built.
+For one person on one Windows computer there is an installer (on the [releases page](https://github.com/sagnik31/IntelliDocs/releases)) that runs the whole app locally, with its own database, on the Ollama you already have. There is nothing to configure and no password, and it downloads the three models only when you click Download. It opens in a window of its own and keeps running in the tray, so documents are read while the window is closed, and Windows tells you when they finish. It also backs up and restores everything from its status page, and updates itself when you ask: **Check for updates** finds a newer release, and **Install** checks its signature and makes a backup first. The app goes online only when you ask ([What goes online](docs/data-and-threats.md#what-goes-online)). It is the same research demo, not a medical device. See [Windows desktop app](docs/desktop.md) for the requirements, the SmartScreen warning (the installer isn't code-signed), where the data goes, updates, backups and how the installer is built.
 
 ## Documentation
 
@@ -171,7 +171,7 @@ For one person on one Windows computer there is an installer (on the [releases p
 | [Model recommendation](docs/model-recommendation.md) | Which model to use where, and whether a better one is needed |
 | [Limitations](docs/limitations.md) | What isn't built, and what the checks let through |
 | [Finance](docs/finance.md) | The second domain pack: what it reads, derives and checks, its folders, spend page, chat and fault checks |
-| [Where patient data goes](docs/data-and-threats.md) | Data flow, what goes online, what is protected, the threat model |
+| [Where document data goes](docs/data-and-threats.md) | Data flow, what goes online, what is protected, the threat model |
 | [Setup and configuration](docs/setup.md) | Installation, every setting, the least-privilege database roles |
 | [Windows desktop app](docs/desktop.md) | The installer: requirements, install, data folder, upgrades and backups, uninstall, building it |
 | [API and MCP server](docs/api.md) | REST routes, internal routes, the MCP server's tools and how to connect a client |
