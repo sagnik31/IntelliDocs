@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -446,10 +447,10 @@ func TestMissingPartsIsABrokenInstall(t *testing.T) {
 }
 
 // healthServer answers path with 200 once ready is true.
-func healthServer(t *testing.T, path string, ready *bool) (*httptest.Server, int) {
+func healthServer(t *testing.T, path string, ready *atomic.Bool) (*httptest.Server, int) {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == path && *ready {
+		if r.URL.Path == path && ready.Load() {
 			w.WriteHeader(http.StatusOK)
 			return
 		}
@@ -475,7 +476,8 @@ func testLauncher(t *testing.T, r Runner, environ []string) *Launcher {
 }
 
 func TestAIServiceIsAlwaysLocalOllamaInDesktopMode(t *testing.T) {
-	ready := true
+	var ready atomic.Bool
+	ready.Store(true)
 	_, port := healthServer(t, "/health", &ready)
 	r := &fakeRunner{}
 	hostile := []string{`SystemRoot=C:\Windows`, "INTELLIDOCS_PRIMARY_PROVIDER=gemini", "INTELLIDOCS_FALLBACK_PROVIDER=gemini",
@@ -505,7 +507,8 @@ func TestAIServiceIsAlwaysLocalOllamaInDesktopMode(t *testing.T) {
 }
 
 func TestAPIGetsDesktopSettings(t *testing.T) {
-	ready := true
+	var ready atomic.Bool
+	ready.Store(true)
 	_, port := healthServer(t, "/api/healthz", &ready)
 	r := &fakeRunner{}
 	l := testLauncher(t, r, nil)
@@ -523,10 +526,10 @@ func TestAPIGetsDesktopSettings(t *testing.T) {
 
 func TestStartChildWaitsForHealthAndReportsAnExit(t *testing.T) {
 	t.Run("healthy after a while", func(t *testing.T) {
-		ready := false
+		var ready atomic.Bool
 		_, port := healthServer(t, "/health", &ready)
 		r := &fakeRunner{onStart: func(Cmd) *fakeProcess {
-			go func() { time.Sleep(400 * time.Millisecond); ready = true }()
+			go func() { time.Sleep(400 * time.Millisecond); ready.Store(true) }()
 			return newFakeProcess()
 		}}
 		l := testLauncher(t, r, nil)
@@ -539,7 +542,7 @@ func TestStartChildWaitsForHealthAndReportsAnExit(t *testing.T) {
 		}
 	})
 	t.Run("exits while starting", func(t *testing.T) {
-		ready := false
+		var ready atomic.Bool
 		_, port := healthServer(t, "/health", &ready)
 		r := &fakeRunner{onStart: func(Cmd) *fakeProcess {
 			p := newFakeProcess()
@@ -554,7 +557,7 @@ func TestStartChildWaitsForHealthAndReportsAnExit(t *testing.T) {
 		}
 	})
 	t.Run("never healthy", func(t *testing.T) {
-		ready := false
+		var ready atomic.Bool
 		_, port := healthServer(t, "/health", &ready)
 		l := testLauncher(t, &fakeRunner{}, nil)
 		l.o.HealthTimeout = 500 * time.Millisecond
@@ -564,7 +567,8 @@ func TestStartChildWaitsForHealthAndReportsAnExit(t *testing.T) {
 		}
 	})
 	t.Run("exits after starting: needs attention", func(t *testing.T) {
-		ready := true
+		var ready atomic.Bool
+		ready.Store(true)
 		_, port := healthServer(t, "/health", &ready)
 		p := newFakeProcess()
 		l := testLauncher(t, &fakeRunner{onStart: func(Cmd) *fakeProcess { return p }}, nil)
@@ -584,7 +588,8 @@ func TestStartChildWaitsForHealthAndReportsAnExit(t *testing.T) {
 }
 
 func TestStopEndsTheServicesInOrder(t *testing.T) {
-	ready := true
+	var ready atomic.Bool
+	ready.Store(true)
 	_, aiPort := healthServer(t, "/health", &ready)
 	_, apiPort := healthServer(t, "/api/healthz", &ready)
 	var procs []*fakeProcess

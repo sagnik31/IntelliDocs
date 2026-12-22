@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -204,7 +205,8 @@ func TestAFailedBackUpLeavesNothingBehind(t *testing.T) {
 // A restore backs up first, stops the API and the AI service, replaces the
 // database and the uploads, upgrades the database and starts both again.
 func TestRestoreBacksUpFirstThenReplacesTheDatabaseAndTheUploads(t *testing.T) {
-	ready := true
+	var ready atomic.Bool
+	ready.Store(true)
 	_, aiPort := healthServer(t, "/health", &ready)
 	_, apiPort := healthServer(t, "/api/healthz", &ready)
 	var procs []*fakeProcess
@@ -357,7 +359,8 @@ func TestARestoreRefusesAnIncompleteBackup(t *testing.T) {
 // A restore that fails once the database was emptied puts back the backup
 // made first, by itself, and starts the services again.
 func TestAFailedRestoreIsRolledBackToTheBackupMadeFirst(t *testing.T) {
-	ready := true
+	var ready atomic.Bool
+	ready.Store(true)
 	_, aiPort := healthServer(t, "/health", &ready)
 	_, apiPort := healthServer(t, "/api/healthz", &ready)
 	r := &fakeRunner{onStart: func(Cmd) *fakeProcess { return newFakeProcess() }}
@@ -399,7 +402,8 @@ func TestAFailedRestoreIsRolledBackToTheBackupMadeFirst(t *testing.T) {
 // A database left empty (a crash between emptying it and restoring into it)
 // has nothing to back up: the restore goes ahead without a backup first.
 func TestARestoreOverAnEmptyDatabaseNeedsNoBackupFirst(t *testing.T) {
-	ready := true
+	var ready atomic.Bool
+	ready.Store(true)
 	_, aiPort := healthServer(t, "/health", &ready)
 	_, apiPort := healthServer(t, "/api/healthz", &ready)
 	r := &fakeRunner{onStart: func(Cmd) *fakeProcess { return newFakeProcess() }}
