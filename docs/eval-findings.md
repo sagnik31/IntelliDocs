@@ -86,6 +86,16 @@ Before each full run, a canary of five units ran through the same live path and 
 - **Two values with their flag left in them** ("7.4 H", "132 H"), in a document another check sent to review. The model put the flag in its own field as well. The check for a flag left in a value looks only at results with no flag field, so it missed these. Since round 2 the check catches a flag left in a value whether or not it is also in its own field; the fault check catches all 50 such faults it injects. The document was recorded again on 2026-12-12 and now goes to repair, which clears both.
 - **A medicine name misread by one letter** ("Rosuvus" for "Rosuvas") when reading the page, in a document that passed every check. No check that works from the page alone can catch it, since the page reading and the parse agree. It is the one unsafe item a person would never see: the document passed every check, so nothing sends it to review.
 
+## Would two models disagreeing be a useful warning?
+
+The misread "Rosuvus" raises a fair question: if both models read every document, could a disagreement send it to a person? The recordings hold both models' results on the same 25 documents, so it was measured with no new run, from the [replay of 2026-12-23](../scripts/evals/reports/2026-12-23-replay-e2e/report.json). It counts the printed fields of results, medicines and allergies in the 18 documents that `qwen3.5:4b` passes.
+
+- **It would have caught the misread.** `gemma4:e2b` read "Rosuvas" right.
+- **It would have flagged 11 of the 18 documents.** In 9 of the 11, every difference was a mistake of `gemma4:e2b`'s: `qwen3.5:4b` had read the values right. In the other two `qwen3.5:4b` was wrong: the misread name, and a dose left empty.
+- **It would have read every document twice,** on a CPU that takes minutes a page.
+
+So the app has no such warning. More than half the passed documents would wait for a person, mostly for the weaker model's mistakes, and a reviewer who sees mostly false alarms stops reading them. Every reason for review stays a check in code ([ADR 0004](adr/0004-deterministic-checks-decide-routing.md)). It is worth measuring again if a second model comes close to the first.
+
 ## Round 3: fixed, then measured
 
 Round 3 fixed what round 2 left open in the chats and the MCP server, each with tests and no model, and then ran the three chats and the invoice MCP client eval again. The chats now reuse a recorded reply when the request is byte-identical and the model build the same, so only the requests the fixes changed went to the model; a reused reply is the earlier sample, so each of these runs mixes earlier and new samples.

@@ -203,8 +203,8 @@ def apply(record: DocumentRecord, hits: list[SignalHit]) -> None:
     low confidence with its reasons, every other item validated. Hits on
     the document (or on an item id the record doesn't have) go on the
     document's provenance. Every holder must already have a provenance
-    (observability.stamp). Info, operational and model-judged hits don't
-    change the record; they are stored with the run.
+    (observability.stamp). Info and operational hits don't change the
+    record; they are stored with the run.
     """
     holders: dict[str | None, Provenance] = {None: record.document.provenance}
     if record.patient is not None:

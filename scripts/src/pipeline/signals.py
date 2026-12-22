@@ -6,8 +6,10 @@ each with an id, what kind it is, and the reason a reviewer reads.
     info          shown in review, never routes
     operational   how the run went (fallback model, repairs); logged and
                   stored, never routes
-    model_judged  planned (a judge score, two models disagreeing); recorded
-                  only until evals have calibrated them, never routes
+
+None of them is a model's judgement: two models disagreeing was measured and
+would mostly flag right values (docs/eval-findings.md), so a signal is always
+code's. See docs/adr/0004-deterministic-checks-decide-routing.md.
 
 There is one table for every pack, so a signal's id names one reason
 everywhere: the core lists the signals it raises itself, each pack lists
@@ -42,7 +44,6 @@ class Kind(str, Enum):
     ROUTING = "routing"
     INFO = "info"
     OPERATIONAL = "operational"
-    MODEL_JUDGED = "model_judged"
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,7 @@ def rows(*rows: tuple[str, Kind, str]) -> tuple[Signal, ...]:
     return tuple(Signal(id, kind, reason) for id, kind, reason in rows)
 
 
-R, INFO, OP, MJ = Kind.ROUTING, Kind.INFO, Kind.OPERATIONAL, Kind.MODEL_JUDGED
+R, INFO, OP = Kind.ROUTING, Kind.INFO, Kind.OPERATIONAL
 # The signals the core raises itself, or whose wording names no domain. Each
 # pack lists its own (`signal_rows`, in its signals.py).
 CORE_SIGNALS = rows(
@@ -86,15 +87,13 @@ CORE_SIGNALS = rows(
     ("OP-1", OP, "The fallback model produced the record."),
     ("OP-2", OP, "The parse was repaired before it passed."),
     ("OP-3", OP, "A model was switched off or back on by the circuit breaker."),
-    ("MJ-1", MJ, "A judge model's score for the extraction (not calibrated)."),
-    ("MJ-2", MJ, "The two models read the value differently (not calibrated)."),
 )
 
-_GROUPS = ("LC-I", "LC-", "OP-", "MJ-")
+_GROUPS = ("LC-I", "LC-", "OP-")
 
 
 def _order(signal_id: str) -> tuple[int, str]:
-    """The table's order: LC-nn by number, then LC-In, OP-n and MJ-n."""
+    """The table's order: LC-nn by number, then LC-In and OP-n."""
     group = next(n for n, g in enumerate(_GROUPS) if signal_id.startswith(g))
     group = {0: 1, 1: 0}.get(group, group)  # LC-nn before LC-In
     return group, signal_id.rsplit("-", 1)[1].zfill(4)
@@ -275,9 +274,9 @@ def mark(holders: dict[str | None, Provenance | None], hits: list[SignalHit]) ->
     Mark each holder's provenance from the routing hits: a holder with a hit
     is low confidence with its reasons, in the order they came, every other
     one validated. `holders` maps an item id (None for the document) to its
-    provenance; a hit on an id no holder has goes on the document. Info,
-    operational and model-judged hits mark nothing. Every holder must
-    already have a provenance (observability.stamp).
+    provenance; a hit on an id no holder has goes on the document. Info
+    and operational hits mark nothing. Every holder must already have a
+    provenance (observability.stamp).
     """
     if any(p is None for p in holders.values()):
         raise ValueError("stamp the record's provenance before applying signals")

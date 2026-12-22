@@ -55,15 +55,11 @@ def test_the_catalogue_is_the_documented_list():
     assert {s for s, v in SIGNALS.items() if v.kind is Kind.OPERATIONAL} == {
         "OP-1", "OP-2", "OP-3"
     }  # fmt: skip
-    assert {s for s, v in SIGNALS.items() if v.kind is Kind.MODEL_JUDGED} == {
-        "MJ-1", "MJ-2"
-    }  # fmt: skip
     assert all(v.reason.strip() and v.id == s for s, v in SIGNALS.items())
 
 
-@pytest.mark.parametrize("signal", ["LC-I1", "LC-I2", "LC-I3", "OP-1", "OP-2",
-                                    "OP-3", "MJ-1", "MJ-2"])  # fmt: skip
-def test_info_operational_and_model_judged_signals_never_route(signal):
+@pytest.mark.parametrize("signal", ["LC-I1", "LC-I2", "LC-I3", "OP-1", "OP-2", "OP-3"])
+def test_info_and_operational_signals_never_route(signal):
     hit = SignalHit(signal=signal)
     assert not hit.routes
     assert not needs_review([hit])
@@ -530,16 +526,6 @@ FROZEN = [
         "OP-3",
         "operational",
         "A model was switched off or back on by the circuit breaker.",
-    ),
-    (
-        "MJ-1",
-        "model_judged",
-        "A judge model's score for the extraction (not calibrated).",
-    ),
-    (
-        "MJ-2",
-        "model_judged",
-        "The two models read the value differently (not calibrated).",
     ),
 ]
 

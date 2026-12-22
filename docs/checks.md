@@ -19,7 +19,8 @@ Every reason a document can need a person has one code, the same in every domain
 - **LC-nn** sends the document to `needs_review` and marks the value it is about.
 - **LC-In** is shown in review and never sends a document there.
 - **OP-n** says how the run went, and never sends a document to review: the fallback model's output is judged by the same checks as the primary's.
-- **MJ-n** is reserved for a model's judgement. It can be recorded, but it can't send a document to review until evals show it is calibrated.
+
+No code stands for a model's judgement. Two models disagreeing was measured as a reason for review, and would mostly have flagged values the primary had read right ([What the evals found](eval-findings.md#would-two-models-disagreeing-be-a-useful-warning)).
 
 ## Codes every pack shares
 
@@ -46,8 +47,6 @@ Every reason a document can need a person has one code, the same in every domain
 | OP-1 | The fallback model produced the record. |
 | OP-2 | The parse was repaired before it passed. |
 | OP-3 | A model was switched off or back on by the circuit breaker. |
-| MJ-1 | A judge model's score for the extraction (not calibrated). |
-| MJ-2 | The two models read the value differently (not calibrated). |
 
 ## The medical checks
 
