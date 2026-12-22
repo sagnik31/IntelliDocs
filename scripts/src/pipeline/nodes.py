@@ -1081,9 +1081,10 @@ def empty_pages(state: GraphState) -> list[int]:
 
 def filed(state: GraphState, record) -> filing.Filed | None:
     """
-    The filing decision for the state's document read into `record`. Until
-    folders are stored there are none to match, so a document filed by its
-    name goes to a new folder or to Unassigned.
+    The filing decision for the state's document read into `record`: a new
+    folder of its printed name, or Unassigned. store.apply_filing matches the
+    name's key with the folders there are as it writes the decision, and files
+    the document into the one that holds it.
     See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
     """
     domain = state.get("domain", "")
@@ -1218,8 +1219,8 @@ def finish(state: GraphState) -> dict:
     a gap is a bug, so the record is not saved and the run fails.
 
     A run never ends verified: only a reviewer's sign-off makes a document
-    verified, until an eval run passes the safety gate. The first live evals
-    found unsafe errors in documents that passed every check. See
+    verified, until an unsafe-error rate under 1% is shown on real documents.
+    See
     docs/adr/0013-model-choice-after-the-first-live-evals.md.
     """
     step = _step()

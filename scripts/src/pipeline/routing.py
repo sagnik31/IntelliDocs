@@ -22,7 +22,8 @@ fewest error findings, the later on a tie: render puts it back when a
 later repair made it worse); if there is none, validate builds a record
 of the pages alone, and the document goes to review (signal LC-08).
 
-Only error findings (validators 1, 5 and 6) send a parse back: a flag is
+Only error findings send a parse back (a value its source doesn't hold, a
+dropped row, a misplaced part; each pack's checks say which): a flag is
 about the document itself, which a re-parse can't change, so it goes to a
 reviewer at once. See docs/adr/0002-two-model-steps.md and docs/adr/0004-deterministic-checks-decide-routing.md.
 """

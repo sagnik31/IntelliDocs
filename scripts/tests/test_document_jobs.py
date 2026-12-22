@@ -918,8 +918,9 @@ def test_a_run_that_needs_review_is_never_sampled(db, monkeypatch):
 
 
 def test_no_run_ends_verified():
-    # Only a reviewer's sign-off makes a document verified, until an eval
-    # run passes the safety gate (docs/adr/0013-model-choice-after-the-first-live-evals.md).
+    # Only a reviewer's sign-off makes a document verified, until an
+    # unsafe-error rate under 1% is shown on real documents.
+    # See docs/adr/0013-model-choice-after-the-first-live-evals.md.
     from observability import tracing
     from pipeline.state import EndState
 

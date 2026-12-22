@@ -212,8 +212,8 @@ def require_local_host(environ=os.environ) -> None:
 
 MODE_ENV = "INTELLIDOCS_MODE"
 DESKTOP = "desktop"
-# The desktop build runs exactly the two evaluated models, on the user's
-# own Ollama. See docs/adr/0014-desktop-release.md.
+# The desktop build reads with exactly the two evaluated models and routes
+# with the router model below, all on the user's own Ollama. See docs/adr/0014-desktop-release.md.
 DESKTOP_MODELS = {"primary": "qwen3.5:4b", "fallback": "gemma4:e2b"}
 # The router model the desktop build runs (backend/internal/desktop RouterModel).
 DESKTOP_ROUTER_MODEL = "all-minilm"

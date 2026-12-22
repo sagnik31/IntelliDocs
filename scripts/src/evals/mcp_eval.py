@@ -52,8 +52,9 @@ A live run also records each question's model replies as a cassette,
 cassettes/mcp/<model>/<question>.json. The next live run answers a request
 byte-identical to one recorded for that question, with the same model
 build, from the recording, and counts its calls live and reused; --fresh
-reuses nothing. There is no replay mode: --rescore scores a kept run again,
-and a replay would still need the server and the API.
+reuses nothing. This module has no replay mode: --rescore scores a kept run
+again, and evals.verify_recordings checks every recorded request offline, with
+no server and no API (evals/mcp_replay.py).
 See docs/adr/0012-shared-tool-layer.md and docs/adr/0009-measured-evals.md.
 """
 

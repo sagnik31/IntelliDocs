@@ -5,9 +5,18 @@ Insights Generation Service (FastAPI)
 
 - Exposes:
     GET  /health
+    GET  /internal/models                   (which model builds Ollama has)
+    GET  /internal/metrics/live             (this process's state, for the metrics page)
     POST /internal/generate-insights        (queue a document's job)
     POST /internal/reprocess-document       (queue it again, as a new run)
+    POST /internal/stop-document            (stop its queued or running job)
+    POST /internal/replay                   (queue a step's replay)
+    GET  /internal/replay/{step_id}         (its state and comparison)
+    POST /internal/chat                     (answer a stored question)
     POST /internal/generate-summary         (background, per entity folder)
+    POST /internal/print-view/document      (a document's page, in print layout)
+    POST /internal/print-view/summary       (a folder's summary, in print layout)
+    POST /internal/reviewed-view            (a record with its corrections applied)
     POST /internal/review-apply             (a person's review of a record)
     POST /internal/resolve                  (a person's decision clears a signal)
     POST /internal/recheck                  (re-check a document's checks across documents)
@@ -103,8 +112,8 @@ async def lifespan(app: FastAPI):
     # machine, unless INTELLIDOCS_SYNTHETIC_DEPLOYMENT=1 declares every document
     # synthetic (docs/adr/0005-local-models-with-fallback.md).
     llm.require_local_host()
-    # In desktop mode, only the two evaluated models on local Ollama, even
-    # if the environment names another provider
+    # In desktop mode, only the two evaluated models and the router model,
+    # on local Ollama, even if the environment names another provider
     # (docs/adr/0014-desktop-release.md).
     llm.require_desktop_local()
     configure_logging(log_file=config.LOG_FILE)

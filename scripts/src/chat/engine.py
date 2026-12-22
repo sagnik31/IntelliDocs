@@ -9,8 +9,8 @@ Every model call passes the priority gate as a question (llm.py), so the
 document worker waits. The reply is checked (check.py) before it can be an
 answer; a reply that fails is sent back once with the failure named, on a
 new seed (RETRY_SEED), and a second failure is failed ("Couldn't give a checked answer."). When the
-model is unavailable the outcome is unavailable; there is no fallback
-until the chat eval decides one. Cancelling is checked before every model
+model is unavailable the outcome is unavailable: the chat has no fallback
+model. Cancelling is checked before every model
 turn and tool call. A tool call made again in the same question is not
 run again: the model is told its result is above, and it still counts
 towards the budget.

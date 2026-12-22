@@ -1,11 +1,10 @@
 """
 Filing: which app-made folder a document belongs to, decided by code from
-the printed name its pack reads (docs/adr/0019-intellidocs-routing-filing-
-and-folders.md). The core names no pack: each pack offers its filing (the
-entity it files by, the printed name, the name's match key) and this module
-decides.
+the printed name its pack reads. The core names no pack: each pack offers its
+filing (the entity it files by, the printed name, the name's match key) and
+this module decides. See docs/adr/0019-intellidocs-routing-filing-and-folders.md.
 
-- A document **placed** by a person (uploaded into its case, moved by hand,
+- A document **placed** by a person (uploaded into a folder, moved by hand,
   or uploaded "for <entity> X" where the pack takes that hint) is not
   filed: the decision is the person's, and it raises nothing.
 - A document of no pack's domain (`other`) is filed nowhere.
@@ -36,7 +35,7 @@ from observability.decisions import (
 from pipeline.signals import SignalHit
 
 # Where a person's placement came from, as the decision trail names it:
-# uploaded into its case (every document until folders exist), the
+# uploaded into a folder, the
 # "for <entity> X" hint at upload, or a move by hand.
 PLACEMENTS = ("owner", "hint", "moved")
 OWNER = "owner"
@@ -55,7 +54,7 @@ class Filed:
     # The existing folder it files into (outcome folder).
     target_id: str | None = None
     # A new folder's name as printed and its key (outcome new_folder). Kept
-    # for the folder's own row (stored later); never written to the trail.
+    # for the folder's own row (pipeline/store.py); never written to the trail.
     display_name: str | None = None
     key: str | None = None
 

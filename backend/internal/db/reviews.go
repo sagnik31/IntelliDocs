@@ -12,11 +12,11 @@ import (
 
 // ----- Review. See docs/adr/0011-clinician-review.md. -----
 //
-// No run ends verified, and no review verifies: a document that passed
-// every check, and one whose flagged values have all been reviewed, waits
-// for a reviewer's sign-off (SignOff, or CompleteAudit for an audit
-// sample), until an eval run passes the safety gate. The values nothing
-// flagged may be wrong in either. See
+// No run ends verified, and no review verifies: only a reviewer's sign-off
+// does (SignOff, or CompleteAudit for an audit sample). A document whose
+// flagged values have all been reviewed waits for it, since a value nothing
+// flagged may be wrong; one that passed every check is done without it, and
+// is labelled as read by no person. See
 // docs/adr/0013-model-choice-after-the-first-live-evals.md.
 
 // ErrReviewConflict is returned by ApplyReview when the record changed

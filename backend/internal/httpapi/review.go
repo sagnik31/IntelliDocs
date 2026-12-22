@@ -280,8 +280,8 @@ type signOffRequest struct {
 // handleSignOff makes a document that passed every check, or whose flagged
 // values have all been reviewed, verified: a reviewer has read it and signs it off, and the sign-off is in the
 // audit log. The request names the record the reviewer read, and another
-// one is refused. No run ends verified until an eval run passes the safety
-// gate. An audit sample is signed off by finishing its audit instead. See
+// one is refused. Only a sign-off verifies: no run ends verified until an
+// unsafe-error rate under 1% is shown on real documents. An audit sample is signed off by finishing its audit instead. See
 // docs/adr/0013-model-choice-after-the-first-live-evals.md.
 func (s *Server) handleSignOff(w http.ResponseWriter, r *http.Request, docID string) {
 	p, _ := principalFromContext(r.Context())

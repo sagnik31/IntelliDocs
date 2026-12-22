@@ -19,9 +19,9 @@ Safety first:
 
 When no model qualifies, none is chosen: that is the maintainer's call, with
 the numbers in front of them. Each unsafe-error rate is given with its 95%
-interval: on a dataset this size the 1% limit is the bar a deployment must
-show on real documents, and the models are compared by their rates and
-intervals (see docs/adr/0013-model-choice-after-the-first-live-evals.md).
+interval. A model within the 1% limit here is chosen over one that isn't; it
+is not thereby trusted without a person, since that takes 1% shown on real
+documents, many more than this dataset holds (see docs/adr/0013-model-choice-after-the-first-live-evals.md).
 """
 
 from dataclasses import dataclass
@@ -116,12 +116,14 @@ def choose_primary(
             excluded[c.model] = failure
     names = tuple(c.model for c in qualified)
     if not qualified:
-        return Choice(None, "no model passes the safety gate", names, excluded)
+        return Choice(
+            None, "no model is within the limits on this dataset", names, excluded
+        )
 
     qualified.sort(key=lambda c: -c.summary.all_fields.f1)
     best = qualified[0]
     if len(qualified) == 1:
-        return Choice(best.model, "the only model that passes the safety gate",
+        return Choice(best.model, "the only model within the limits on this dataset",
                       names, excluded)  # fmt: skip
     runner = qualified[1]
     gap = best.summary.all_fields.f1 - runner.summary.all_fields.f1

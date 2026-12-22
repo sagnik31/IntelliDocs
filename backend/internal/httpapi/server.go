@@ -855,7 +855,7 @@ func (s *Server) loadDocument(w http.ResponseWriter, r *http.Request, docID stri
 
 // handleDeleteDocument deletes a document, softly: it is hidden from every
 // list, page and summary, while its row and file stay so the deletion
-// stays accountable. Only the reviewer who uploaded it may delete it.
+// stays accountable. Any reviewer of the organisation may delete it.
 // See docs/adr/0010-staff-access-and-security.md.
 func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, docID string) {
 	p, _ := principalFromContext(r.Context())
@@ -863,9 +863,6 @@ func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request, do
 	if doc == nil {
 		return
 	}
-	// Any reviewer of the organisation may delete any of its documents,
-	// not only the one who uploaded it; the delete is soft and audited. See
-	// docs/adr/0010-staff-access-and-security.md.
 	ok, err := s.db.SoftDeleteDocument(r.Context(), p.OrgID, docID, p.UserID, s.now(),
 		s.documentEvent(r, actDocumentDeleted, doc))
 	if err != nil {

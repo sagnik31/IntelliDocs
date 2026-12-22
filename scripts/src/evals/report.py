@@ -309,10 +309,9 @@ def render_markdown(report: dict) -> str:
     if any(models[n]["routing"] for n in names):
         out += ["", "## Routing and risk coverage", ""]
         out.append(
-            "Documents that pass every check wait for a clinician's sign-off "
-            "until the safety gate passes; with auto-verification they would "
-            "reach no clinician, so the unsafe errors inside them are what the "
-            "checks let through."
+            "A document that passes every check waits for no sign-off and is "
+            "labelled as read by no person, so the unsafe errors inside these "
+            "documents are what the checks let through."
         )
         out += [""] + _table(["Metric", *names], _routing_rows(models, names))
         wrong = [

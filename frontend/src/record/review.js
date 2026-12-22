@@ -215,8 +215,8 @@ export function needsAttention(status) {
 // A document's status as the insight page names it: "ready" once
 // verified, "checks_passed" (every check passed; done, but read by no
 // person), "needs_review", or null for one with nothing to show yet. No
-// run ends verified until the models pass the safety gate, so only a
-// reviewer makes a document "ready"
+// run ends verified until an unsafe-error rate under 1% is shown on real
+// documents, so only a reviewer makes a document "ready"
 // (docs/adr/0013-model-choice-after-the-first-live-evals.md).
 export function pageStatus(status) {
   if (status === "verified") return "ready";

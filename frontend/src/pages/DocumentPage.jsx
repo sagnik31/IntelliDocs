@@ -478,8 +478,8 @@ function DocumentPage() {
 
       {!loading && !error && status === "checks_passed" && (
         <Notice tone="info" title="Passed every check">
-          Every value in this document passed its checks, and it needs no sign-off, but no person has read it: the models have not yet passed the safety gate, and
-          the first evaluations found wrong values that passed every check. Read it against the original before relying on it.
+          Every value in this document passed its checks, and it needs no sign-off, but no person has read it.
+          The checks can miss a wrong value, so read it against the original before relying on it.
           {signOffButton && " Once you have, you can sign it off as verified."}
           {signOffButton}
         </Notice>
