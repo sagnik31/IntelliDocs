@@ -356,11 +356,15 @@ def test_documents_without_a_finished_record_are_left_out_and_counted():
     ins = inputs("d09", "d11")
     ins[1] = SummaryInput("id-x", "x.pdf", ins[1].uploaded_at, "processing", key("d11"))
     ins.append(SummaryInput("id-y", "y.pdf", ins[1].uploaded_at, "failed", None))
+    ins.append(SummaryInput("id-z", "z.pdf", ins[1].uploaded_at, "stopped", None))
     facts, _, soup = page(ins)
 
     assert [d.document_id for d in facts.documents] == ["id-d09"]
-    assert facts.not_included == 2
-    assert soup.select_one('[data-warning="not_included"]').get_text().startswith("2 ")
+    assert facts.not_included == 3
+    warning = soup.select_one('[data-warning="not_included"]').get_text()
+    assert warning.startswith("3 ")
+    # The page names every state it counts, a stopped document's too.
+    assert all(state in warning for state in ("processing", "stopped", "failed"))
 
 
 def test_a_document_of_type_other_is_in_the_timeline_only():

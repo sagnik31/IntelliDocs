@@ -371,6 +371,18 @@ def test_the_page_cites_every_sum_and_shows_the_overview_escaped():
     assert [r["data-doc"] for r in rows] == [f"D{n}" for n in range(1, len(rows) + 1)]
 
 
+def test_the_page_names_every_state_a_document_is_left_out_in():
+    rows = inputs("home")
+    left_out = ("processing", "stopped", "failed")
+    rows += [SummaryInput(f"x-{s}", f"{s}.pdf", NOW, s, None) for s in left_out]
+    facts = build_facts(rows)
+    assert facts.not_included == 3
+    html = summary_html(facts, Overview(None, "rejected"), generated_at=NOW)
+    text = BeautifulSoup(html, "html.parser").get_text()
+    line = text[text.index("Documents not included") :][:90]
+    assert all(state in line for state in left_out)
+
+
 def test_the_print_layout_names_each_document_s_state_now():
     facts = build_facts(inputs("home"))
     html = summary_html(facts, Overview(None, "rejected"), generated_at=NOW)

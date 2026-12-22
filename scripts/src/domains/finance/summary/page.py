@@ -36,7 +36,7 @@ TEXT = {
     "generated": "Generated",
     "flagged": "Awaiting review (flagged)",
     "duplicates": "Possible duplicates flagged",
-    "not_included": "Documents not included: still processing, failed, or not read yet",
+    "not_included": "Documents not included: still processing, stopped, failed, or not read yet",
     "no_total": "Invoices whose total wasn't read as a number (left out of every sum)",
     "totals": "Totals",
     "all": "All invoice totals",

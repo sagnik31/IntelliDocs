@@ -143,7 +143,7 @@ class Group:
 @dataclass
 class Facts:
     documents: list[Entry]  # date order, undated last
-    not_included: int  # still processing, failed, or not read yet
+    not_included: int  # still processing, stopped, failed, or not read yet
     total: Group  # every invoice total read as a number
     by_vendor: list[Group]
     by_month: list[Group]

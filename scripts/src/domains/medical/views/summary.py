@@ -46,7 +46,7 @@ TEXT = {
     "warnings": "Warnings",
     "undated_warning": "is undated: listed last and not used for trends or for the latest values.",
     "awaiting_warning": "values in these documents await review; each is marked below.",
-    "not_included": "documents are not included: still processing, failed, or not processed yet.",
+    "not_included": "documents are not included: still processing, stopped, failed, or not processed yet.",
     "not_parsed": "is of a type that isn't parsed; only its place in the timeline is shown.",
     "doc_reasons": "about the whole document:",
     "attention": "Needs attention",
