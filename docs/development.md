@@ -9,6 +9,7 @@ backend/
   cmd/server/            entry point: configuration, HTTP server
   cmd/intellidocsctl/         command line: organisations, accounts, setup and reset links, dev accounts, migrate
   cmd/desktop/           the Windows desktop launcher (intellidocs.exe): tray, status page, self-test
+  cmd/releasekey/        makes the release signing key and signs a release's checksums
   internal/desktop/      what the launcher does: the bundled PostgreSQL, migrations and backups, children, Ollama
   internal/auth/         password hashing and rules, random tokens
   internal/authz/        roles and the permissions they grant
@@ -136,7 +137,7 @@ DATABASE_URL=postgres://postgres:...@localhost:5432/intellidocs_copy go run ./cm
 
 ## Checks and tests
 
-The frontend's tests (`npm test`) use Node's own test runner on the functions in `src/record/`, with a synthetic record that a pytest test keeps valid against the record schema, and on the request code (`src/api/request.js`: the CSRF header, the 401 and session-expiry events, review findings, with `fetch` stubbed) the login links (`src/auth/links.js`: where `?next=` may lead, the set-password token), what a 401 does (`src/auth/unauthorized.js`: a session check rather than a sign-out, one at a time), and when a page reads its data again on coming back into view (`src/api/reload.js`).
+The frontend's tests (`npm test`) use Node's own test runner on the functions in `src/record/`, with a synthetic record that a pytest test keeps valid against the record schema, on the design system's logic (`src/ui/`: theme, tokens, tones) and the navigation rail (`src/shell/nav.js`), and on the request code (`src/api/request.js`: the CSRF header, the 401 and session-expiry events, review findings, with `fetch` stubbed), the login links (`src/auth/links.js`: where `?next=` may lead, the set-password token), what a 401 does (`src/auth/unauthorized.js`: a session check rather than a sign-out, one at a time), and when a page reads its data again on coming back into view (`src/api/reload.js`).
 
 Install the Python test tools (pytest, [Ruff](https://docs.astral.sh/ruff/) and Beautiful Soup, which the tests use to read the generated pages) into the AI service's virtual environment:
 

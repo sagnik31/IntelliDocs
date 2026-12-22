@@ -21,7 +21,7 @@ Ollama is not bundled: it is your own install, with your own settings and model 
 2. Check the download against `SHA256SUMS`:
 
    ```powershell
-   Get-FileHash .\IntelliDocs-Setup-2026.11.29.exe -Algorithm SHA256
+   Get-FileHash .\IntelliDocs-Setup-2026.12.19.1.exe -Algorithm SHA256
    ```
 
    The hash must be the one in `SHA256SUMS`.
@@ -121,7 +121,7 @@ The sidebar and browser tab share [favicon.svg](../frontend/public/favicon.svg).
 The installer is built on Windows by [`packaging/windows/build.ps1`](../packaging/windows/build.ps1) from a checkout. It needs Go, Node.js, Python 3.10 and Inno Setup 6, and downloads the PostgreSQL binaries itself:
 
 ```powershell
-.\packaging\windows\build.ps1 -Version 2026.11.29 -Python <path to python 3.10> -SelfTest
+.\packaging\windows\build.ps1 -Version 2026.12.19.1 -Python <path to python 3.10> -SelfTest
 ```
 
 It builds the React app; the API (`intellidocs-api.exe`), `intellidocsctl.exe` and the launcher (`intellidocs.exe`); and the AI service, frozen with PyInstaller ([`intellidocs-ai.spec`](../packaging/windows/intellidocs-ai.spec)) from the pinned `scripts/requirements.txt` and [`build-requirements.txt`](../packaging/windows/build-requirements.txt). It adds the PostgreSQL 18 binaries ([`fetch-postgres.ps1`](../packaging/windows/fetch-postgres.ps1): one pinned release from EnterpriseDB, checked against a committed SHA-256), the migrations and role scripts, the synthetic sample documents, and `evaluated-models.json` (the digests the latest end-to-end eval ran on). It runs the frozen service's import check and, with `-SelfTest`, `intellidocs.exe --selftest`. Then it compiles [`intellidocs.iss`](../packaging/windows/intellidocs.iss) into `dist\windows\IntelliDocs-Setup-<version>.exe` and writes `SHA256SUMS`.
