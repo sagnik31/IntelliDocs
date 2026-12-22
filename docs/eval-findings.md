@@ -11,6 +11,17 @@ The live evals ran in four rounds on a laptop CPU: the first on 2026-12-11, the 
 - **The checks took the primary from 10 unsafe errors in 204 items to 1, and the limit stays.** The 1% limit is set for real documents and can't be shown on 204 items, so the models are compared by their rates with intervals, and no document is verified without a person.
 - **What stays open** is listed under [Left open, on purpose](#left-open-on-purpose), each with its next step.
 
+## How the evals caught a bad prompt
+
+The finance pack's first parse prompt looked right on reading: it said what to copy, and that every value needs a citation. Its first live end-to-end run showed otherwise.
+
+1. **The symptom.** The vendor, buyer, invoice details and totals were null in 18 of 18 parse and repair replies, over three invoices and from both models. The page transcriptions were clean and the line items were filled, so the fault was in the parse, not the reading.
+2. **The cause.** The prompt described a citation in words but never showed that each value is an object holding its text and its citation. Every header value is optional in the output schema, so null was a valid answer, and both models took it. One invoice, sent exactly as the pipeline sends it, gave the same blank header.
+3. **The fix (`19556e9`).** Three lines: one worked value, for an invented vendor so that no answer leaks from the dataset, and the rule that null is only for what isn't printed. A test keeps the example and its shape.
+4. **The measurement.** The next full run read 461 of 471 fields with `qwen3.5:4b` and 464 of 471 with `gemma4:e2b`, and raised all 8 planted faults with each ([report](../scripts/evals/finance/reports/2026-12-11-finance-e2e-2/report.md)).
+
+**What stops the next one.** A changed prompt matches no recorded reply, so CI fails until the replies are recorded again with the new wording. Those new replies are then scored, and the scores must equal [the committed baseline](evals/running.md#evals) of both packs and both models. A prompt that reads worse can only be merged with its lower scores written in the same commit, for a reviewer to see.
+
 ## How failures were triaged
 
 Before each full run, a canary of five units ran through the same live path and was read. A fault in the app or the eval stopped the run until it was fixed, provided the fix relaxed nothing and did not change what a model is sent. Anything else was written up, and the run went ahead. Every failure was given one cause:
@@ -44,7 +55,7 @@ Before each full run, a canary of five units ran through the same live path and 
 
 **Absent tests chosen by name.** The eval picked a test as absent when no document printed its exact name. Two of those tests were held under longer names, and the model answered them correctly. A test is now absent only when no document holds its analyte either.
 
-**The invoice header left blank.** With no worked example in its prompt, `qwen3.5:4b` left every header value of an invoice empty. The prompt now shows one value with its citation, and both models fill the header.
+**The invoice header left blank.** With no worked example in the prompt, both models left every header value of an invoice empty. The prompt now shows one value with its citation, and both models fill the header. [How the evals caught a bad prompt](#how-the-evals-caught-a-bad-prompt) follows it from start to finish.
 
 **Disputing as advice.** Asked whether an amount was "worth disputing", the chat abstained rather than refusing advice. The finance chat's prompt, and since round 2 the mixed chat's list of advice, name disputing or contesting an amount as advice.
 

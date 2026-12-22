@@ -44,7 +44,7 @@ Every planted fault was still raised, by both models. This is one run of 14 synt
 
 **What the value counts miss.** The scorer compares each value's printed text exactly. Most misses are fields left empty (the buyer's details on i03, two tax rates on i06) or a name read differently. Two totals are counted wrong because the record says "1,572.00" where the page prints "Rs. 1,572.00"; the amount is the same. `gemma4:e2b`'s own parses of several invoices were rejected, one for citing page 16 of a one-page receipt, and the fallback model's record was used, as the service would.
 
-Before the parse prompt showed a worked value with its citation, `qwen3.5:4b` left every header value of an invoice empty; with it, both models filled them. This is one run on 14 synthetic documents.
+Before the parse prompt showed a worked value with its citation, both models left every header value of an invoice empty; with it, both filled them ([the whole story](../eval-findings.md#how-the-evals-caught-a-bad-prompt)). This is one run on 14 synthetic documents.
 
 ## Under the current code
 
