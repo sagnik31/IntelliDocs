@@ -36,7 +36,7 @@ People's medical and financial documents shouldn't leave their computer, and the
 
 **What made it hard.** Privacy, cost and quality pull in different directions. Keeping documents on the machine with no paid service means small models on a CPU, and small models make more mistakes. The question was whether the system around the model could make up the difference.
 
-**Why the strongest alternative lost.** A hosted model would probably read better and answer in seconds. It was ruled out by the first constraint, before quality was compared: the documents are the most private a person has, and a promise about a provider's data handling is weaker than never sending them. There is a design reason too. If the checks make a 4B model safe enough to use, they hold for a stronger one, while a strong model could have hidden the gaps in them.
+**Why the strongest alternative lost.** A hosted model would probably read better and answer in seconds. It was ruled out by the first constraint, before quality was compared: the documents are the most private a person has, and a promise about a provider's data handling is weaker than never sending them. There is a design reason too. A 4B model makes enough errors to test the checks hard, while a strong model could have hidden the gaps in them.
 
 **The evidence.** Which model leads was left to the first live evals ([numbers](../evals/pipeline.md#headlines-2026-11-22)), and safety came before speed:
 

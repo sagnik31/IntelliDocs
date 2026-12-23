@@ -2,21 +2,34 @@
 
 [![CI](https://github.com/sagnik31/IntelliDocs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sagnik31/IntelliDocs/actions/workflows/ci.yml)
 
-**Document AI where models read and code decides. A LangGraph workflow reads lab reports and invoices with a 4B vision-language model and checks every value in code. A tool-calling agent answers questions, and code checks every number against the line it cites before showing it.**
+**Agentic document AI where models read and code decides.** You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph workflow works out what each one is, reads it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value in code, files it under the patient or vendor printed on it, and hands it to a person when the evidence isn't enough. Then you can browse the folders, read a summary code builds from the records, or ask a tool-calling agent, whose answer is shown only once code finds every number on the line it cites.
 
-You upload lab reports, prescriptions, tax invoices and receipts with no sorting first. A LangGraph workflow works out what each one is, transcribes and parses it with a 4B vision-language model running on [Ollama](https://ollama.com), checks every value deterministically, files it under the patient or vendor printed on it, and hands it to a person for review when the evidence isn't enough. Then you can browse the folders, read a summary code builds from the records, or ask a question and get an answer whose every number links back to its line. The core is domain-free; **medical** and **finance** are the two domain packs that prove it. The project took its current name on 2026-12-09, when it grew past medical documents ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
+The core is domain-free; **medical** and **finance** are the two domain packs that prove it. The project took its current name on 2026-12-09, when it grew past medical documents ([ADR 0019](docs/adr/0019-intellidocs-routing-filing-and-folders.md)).
 
 ![Uploading a synthetic lab report: it is read page by page, passes its checks, and a click on a value's citation highlights its line in the transcription; then the routing and filing decisions](docs/images/intellidocs-demo.gif)
 
 *A synthetic lab report from the committed dataset, processed on recorded model replies.*
 
+## Headline results
+
+Measured on committed synthetic datasets. Every count, with its interval and date, is on [Eval results](docs/eval-results.md).
+
+| Measure | Result |
+|---|---|
+| Injected faults caught by the deterministic checks, gated in CI | Medical 1,471 of 1,503 (97.9%); finance 421 of 429 (98.1%) |
+| Wrong values shown by the in-app chat, in any recorded run | 0; the latest runs passed 152 of 152 questions (67 over patients, 47 over invoices, 38 over both at once) |
+| Printed values read off the page, primary model | Medical 1,443 of 1,445 (99.9%); finance 470 of 471 (99.8%) |
+| Medical end to end: unsafe errors, primary model | 1 of 204 items (0.49%, 95% CI 0.1%–2.7%), replayed through the current checks. Verification without a person waits until 1% is shown on real documents |
+| Documents routed to a wrong domain | 0 of 399 routing-set runs and 0 of 30 held-out documents |
+
 ## Five-minute tour
 
 1. [`scripts/src/pipeline/graph.py`](scripts/src/pipeline/graph.py): the LangGraph workflow, with its validate-and-repair loop and the fallback to the second model.
-2. [`scripts/src/chat/check.py`](scripts/src/chat/check.py): the answer check that refuses any number not on the line it cites.
-3. [`scripts/src/llm.py`](scripts/src/llm.py): every model call, with token caps, structured outputs, fallback and a circuit breaker.
-4. [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md): why deterministic checks, not a model, decide what a person must review.
-5. [Eval results](docs/eval-results.md): every eval's latest number, with its interval and date.
+2. [`scripts/src/chat/engine.py`](scripts/src/chat/engine.py): the agent's tool loop. The model picks its tools, up to six calls in 240 seconds. Code checks the answer, sends a failed one back once with the reason, and otherwise shows no answer.
+3. [`scripts/src/chat/check.py`](scripts/src/chat/check.py): the answer check that refuses any number not on the line it cites.
+4. [`scripts/src/llm.py`](scripts/src/llm.py): every model call, with token caps, structured outputs, fallback and a circuit breaker.
+5. [ADR 0004](docs/adr/0004-deterministic-checks-decide-routing.md): why deterministic checks, not a model, decide what a person must review.
+6. [Eval results](docs/eval-results.md): every eval's latest number, with its interval and date.
 
 ## What it shows
 
@@ -46,17 +59,7 @@ You upload lab reports, prescriptions, tax invoices and receipts with no sorting
 - **LLM observability.** Each request is one trace down to each model call, exported as OpenTelemetry spans, with metrics on an admin page ([Runs, traces and replay](docs/how-it-works.md#runs-traces-and-replay)).
 - **A Windows desktop app** that bundles the stack and installs **signed updates** ([ADR 0014](docs/adr/0014-desktop-release.md)).
 
-## Headline results
-
-Measured on committed synthetic datasets. Every count, with its interval and date, is on [Eval results](docs/eval-results.md).
-
-| Measure | Result |
-|---|---|
-| Injected faults caught by the deterministic checks, gated in CI | Medical 1,471 of 1,503 (97.9%); finance 421 of 429 (98.1%) |
-| Wrong values shown by the in-app chat, in any recorded run | 0; the latest runs passed 152 of 152 questions (67 over patients, 47 over invoices, 38 over both at once) |
-| Printed values read off the page, primary model | Medical 1,443 of 1,445 (99.9%); finance 470 of 471 (99.8%) |
-| Medical end to end: unsafe errors, primary model | 1 of 204 items (0.49%, 95% CI 0.1%–2.7%), replayed through the current checks. Verification without a person waits until 1% is shown on real documents |
-| Documents routed to a wrong domain | 0 of 399 routing-set runs and 0 of 30 held-out documents |
+## What the results mean
 
 - **The deterministic checks catch almost every injected fault** in both packs, and CI holds each pack to its baseline. The router's rules send no document to a wrong domain ([Eval results](docs/eval-results.md#summary)).
 - **The in-app chat shows nothing code hasn't checked.** Code refuses any number no tool returned and any answer that names someone outside the question's scope, and the latest runs of all three chats passed every question ([Chat evals](docs/evals/chat.md)).
@@ -128,7 +131,7 @@ Each step is described on [How it works](docs/how-it-works.md#the-document-pipel
 
 ## Design trade-offs
 
-- **Small local models, on purpose.** If the checks make a 4B model on a laptop CPU safe enough to trust, they hold for a stronger model too, so the evals measure that floor. By default no document leaves the machine. The desktop app can't use a cloud model at all, and any other setup refuses one unless its documents are declared synthetic. The price is minutes per page on a CPU ([What goes online](docs/data-and-threats.md#what-goes-online)).
+- **Small local models, on purpose.** By default no document leaves the machine, and the evals measure how far deterministic checks can make up for a 4B model's errors. Any other model would need its own evals. The desktop app can't use a cloud model at all, and any other setup refuses one unless its documents are declared synthetic. The price is minutes per page on a CPU ([What goes online](docs/data-and-threats.md#what-goes-online)).
 - **Typed tools over vector retrieval.** The chat doesn't retrieve text chunks by similarity. It calls read-only tools over the parsed records, which return each value with its document, page and line, so code can check every number in an answer against its source ([ADR 0012](docs/adr/0012-shared-tool-layer.md), [ADR 0017](docs/adr/0017-questions-on-a-patients-records.md)).
 - **Two model steps per document.** Each page is transcribed into numbered lines, then parsed in parts small enough for a 4B model. That gives every value a line to cite ([ADR 0002](docs/adr/0002-two-model-steps.md)).
 - **Strict checks over a smooth experience.** A document whose values can't all be traced goes to review, even when every value is right.
