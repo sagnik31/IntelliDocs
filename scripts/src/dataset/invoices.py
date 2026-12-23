@@ -706,8 +706,9 @@ amount is made up, and every page says so in its footer.
 are worked out by the generator from the quantities, prices and rates, apart
 from the pack's code. `expected_signals` are the routing signals a document is
 built to raise; `split` is `dev` for the documents used while writing the
-prompts and checks, `test` for the rest. There are no recorded model replies
-for these documents yet: a live run records them.
+prompts and checks, `test` for the rest. The models' recorded replies for these
+documents are in `../cassettes/`, so `python -m evals.run --pack finance --replay`
+scores them with no model.
 
 | ID | Folder | Type | File | Pages | Split | Expected | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
