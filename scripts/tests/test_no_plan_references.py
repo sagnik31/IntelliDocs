@@ -9,7 +9,9 @@ docs/adr/README.md.
 The check reads every file git tracks, as text. It is deliberately narrow,
 to keep false alarms rare: a bare "step 4" stays allowed (docs/setup.md
 numbers its own setup steps), and so does a step number inside a test's
-data. This file is the one exemption: it has to quote what it looks for.
+data. Two exemptions: this file, which has to quote what it looks for, and
+the licence texts kept for the Windows build, which are other people's
+documents, copied word for word, with sections of their own.
 """
 
 import re
@@ -19,6 +21,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
+LICENCE_TEXTS = REPO / "packaging" / "windows" / "licenses"
 MAX_BYTES = 2_000_000  # larger tracked files are generated data, not prose
 
 PATTERNS = [
@@ -74,7 +77,7 @@ def read_text(path: Path) -> str | None:
 def test_no_committed_file_cites_the_plans_numbering():
     found = []
     for path in tracked_files():
-        if path.resolve() == Path(__file__).resolve():
+        if path.resolve() == Path(__file__).resolve() or path.parent == LICENCE_TEXTS:
             continue
         text = read_text(path)
         if text is None:

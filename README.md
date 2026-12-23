@@ -191,4 +191,4 @@ The scope here is complete. These are the steps a real deployment would need fir
 
 ## License
 
-[MIT](LICENSE)
+IntelliDocs's own code is under the [MIT licence](LICENSE). The Windows installer bundles PyMuPDF, so the installer as a whole is offered under the [AGPL-3.0](packaging/windows/licenses/AGPL-3.0.txt); the source of each release is this repository at the release's tag.

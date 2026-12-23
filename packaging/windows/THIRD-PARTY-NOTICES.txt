@@ -2,6 +2,11 @@ IntelliDocs's Windows build bundles other projects' software, each under its own
 licence. The licence texts are in licenses\, one folder per package, listed in
 licenses\INDEX.txt; PostgreSQL's are in pgsql\.
 
+IntelliDocs's own code is under the MIT licence. Because this build bundles
+PyMuPDF, the build as a whole is offered under the GNU Affero General Public
+License, version 3 (licenses\AGPL-3.0.txt). The source of each release, with
+its build scripts, is at its tag in https://github.com/sagnik31/IntelliDocs
+
   * PostgreSQL 18 (the binaries EnterpriseDB publishes), under the
     PostgreSQL Licence: https://www.postgresql.org/about/licence/
   * Python 3.10 and the Python packages in ai-service\, frozen with
