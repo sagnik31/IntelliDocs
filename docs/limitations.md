@@ -1,6 +1,6 @@
 # Limitations
 
-What IntelliDocs does not do yet, and what its checks let through, as of 2026-12-15.
+What IntelliDocs does not do yet, and what its checks let through, as of 2026-12-23.
 
 **In short.** IntelliDocs is a personal research project measured on synthetic documents only; it has not been tried by clinicians, accountants or on real documents, and it is not a medical device. Small local models make reading errors on a CPU. The deterministic checks catch most of them and send the document to a person, but some wrong values pass (below, each with its evidence), so no document is passed as verified without a person. The project runs 4B models on a laptop CPU on purpose: if the checks make a small model safe enough to trust, they hold for a stronger one, so the evals measure that floor, not what the design could do with a stronger model.
 
@@ -56,7 +56,7 @@ What IntelliDocs does not do yet, and what its checks let through, as of 2026-12
 
 ## Processing
 
-- **A stop takes effect at the model's next chunk.** Stopping a document being read closes the model's reply at its next chunk; while Ollama is still reading a long prompt it sends none, so the model may stay busy until it starts to answer ([How it works](how-it-works.md#runs-traces-and-replay)).
+- **A stop takes effect at the model's next chunk.** Stopping a document being read closes the model's reply at its next chunk; while Ollama is still reading a long prompt it sends none, so the model may stay busy until it starts to answer ([How it works](how-it-works.md#stopping-a-document)).
 - **A trace can have gaps.** Spans are dropped rather than slow a request when their queue is full, and stored ones are deleted after 30 days by default; the trace page says how many spans lost their parent.
 - **Offline replies are for development only.** They answer from the synthetic datasets' recordings and keys, so any other document fails; they can't be turned on in the desktop app ([Setup](setup.md#configuration)).
 - **The documents list shows 500 at a time**, with **Older documents** for the next; a pick for Ask, Export, Delete or Stop holds at most 200 documents.
@@ -67,4 +67,4 @@ What IntelliDocs does not do yet, and what its checks let through, as of 2026-12
 - **The dev server has no script policy.** `npm run dev` injects inline scripts for hot reload, so it sets only `frame-ancestors 'none'`; the built app carries the strict policy in `frontend/vite.config.js`, the baseline for any deployment.
 - **Hosted models are less reproducible than local ones.** A hosted provider gives no weight digest and may ignore the seed, and records a total time only. The provider presets' handling of the seed and of turning thinking off is untested against the live services ([Setup](setup.md#model-providers)).
 - **The Windows desktop app is for one person and isn't code-signed.** SmartScreen warns on its installer (the published SHA-256 is the check), it updates only when asked, it runs on Windows x64 only, and its models are the user's own Ollama's, which may differ from the evaluated ones ([Windows desktop app](desktop.md#limitations)).
-- **No container setup.** CI runs on GitHub: Go, Python with the fault checks, the frontend, and the eval replays.
+- **No container setup.** The packaged form is the [Windows desktop app](desktop.md).

@@ -73,11 +73,11 @@ scripts/
   evals/finance/chat_faultcheck_baseline.json   the same for the finance pack's chat
   evals/chat_faultcheck_mixed_baseline.json   the same for the chat over several patients and vendors
   evals/finance/overview_faultcheck_baseline.json   the same for the folder summary's overview check
-  evals/chat_cases.json     chat regression cases kept from development conversations (`python -m evals.chat_case`; none yet)
+  evals/chat_cases.json     chat regression cases kept from development conversations (`python -m evals.chat_case` writes it with the first case; none is kept so far)
   evals/repair_cases.json    the repair eval's cases: one injected fault each (`python -m evals.repair_cases`)
   evals/finance/repair_cases.json  the finance pack's (`python -m evals.repair_cases --pack finance`)
   evals/finance/injection/  the finance pack's prompt-injection set (`python -m dataset.finance_injection`)
-  evals/routing/             the routing eval set: every dataset document by reference plus bills, discharge summaries, phone photos, letters and contracts, each with its domain (`python -m dataset.routing`); and `heldout.json`, 30 more documents as page text that the rules, examples and thresholds are never tuned on (`python -m dataset.routing_heldout`). A live routing eval adds `cassettes/` and `reports/`
+  evals/routing/             the routing eval set: every dataset document by reference plus bills, discharge summaries, phone photos, letters and contracts, each with its domain (`python -m dataset.routing`); and `heldout.json`, 30 more documents as page text that the rules, examples and thresholds are never tuned on (`python -m dataset.routing_heldout`); `cassettes/` and `reports/` hold the live routing eval's recorded vectors and scores
   evals/routing_faultcheck_baseline.json   the routing fault check's committed coverage and safe rates (its gate)
   evals/filing/cases.json    the filing fault check's cases: every printed patient and vendor name in the datasets, by entity, with written variants (`python -m dataset.filing`)
   evals/filing_faultcheck_baseline.json    the filing fault check's committed rates (its gate)
@@ -88,7 +88,7 @@ scripts/
   evals/history/             one small JSON per live eval run (counts only), compared between runs
   evals/reports/             the full report of every live eval run, under the same name as its history entry, and the first suite's progress notes (SUITE-PROGRESS.md)
   evals/cassettes/           recorded model replies, so an eval can be replayed without Ollama
-  prompt/                    prompts: page transcription (img/), and each pack's classify, parse per type and repair (medical/ also holds the summary's overview and the chat's system prompt)
+  prompt/                    prompts: page transcription (img/), each pack's classify, parse per type, repair, summary overview and chat (medical/, finance/), and the chat over several patients and vendors (chat/)
   tests/                 pytest suite (fixtures in conftest.py)
   run.ps1                starts the AI service on Windows (backend/ and frontend/ have their own)
   mcp.env.example        the MCP server's settings; copy to mcp.env.local (untracked)
@@ -140,7 +140,7 @@ DATABASE_URL=postgres://postgres:...@localhost:5432/intellidocs_copy go run ./cm
 
 ## Checks and tests
 
-The frontend's tests (`npm test`) use Node's own test runner on the functions in `src/record/`, with a synthetic record that a pytest test keeps valid against the record schema, on the design system's logic (`src/ui/`: theme, tokens, tones) and the navigation rail (`src/shell/nav.js`), and on the request code (`src/api/request.js`: the CSRF header, the 401 and session-expiry events, review findings, with `fetch` stubbed), the login links (`src/auth/links.js`: where `?next=` may lead, the set-password token), what a 401 does (`src/auth/unauthorized.js`: a session check rather than a sign-out, one at a time), and when a page reads its data again on coming back into view (`src/api/reload.js`).
+The frontend's tests (`npm test`) use Node's own test runner on the functions in `src/record/`, with a synthetic record that a pytest test keeps valid against the record schema, on the design system's logic (`src/ui/`: sorting and the like, theme, tokens, tones) and the navigation rail (`src/shell/nav.js`), and on the request code (`src/api/request.js`: the CSRF header, the 401 and session-expiry events, review findings, with `fetch` stubbed), the login links (`src/auth/links.js`: where `?next=` may lead, the set-password token), what a 401 does (`src/auth/unauthorized.js`: a session check rather than a sign-out, one at a time), when an idle session ends (`src/auth/idle.js`), which pages each permission shows (`src/auth/permissions.js`), when a page reads its data again on coming back into view (`src/api/reload.js`), the audit log's date filter, the desktop app's launch token and notices, and the built app's content security policy.
 
 Install the Python test tools (pytest, [Ruff](https://docs.astral.sh/ruff/) and Beautiful Soup, which the tests use to read the generated pages) into the AI service's virtual environment:
 
