@@ -34,6 +34,7 @@ Documents are sent nowhere else. The spans and metrics can be exported only to a
 | `chat_model_calls` | every model call a question made, in full: the messages sent, the reply and its tool calls, options, tokens and timings | with its question (cascade) |
 | `decisions` | every routing and filing decision about a document: its outcome, who made it (a rule, a model or a person), and evidence of rule names, scores, margins, model tags and digests, the hash of a name's match key and page-and-line citations; never a value or a name ([0019](adr/0019-intellidocs-routing-filing-and-folders.md)) | append-only; with its document (cascade) |
 | `langgraph` schema | checkpoints of the graph's state while a run is open | when the run ends, and when its document is deleted ([0008](adr/0008-patient-data-protection.md)) |
+| The AI service's memory | the latest 20 replays of a step: the stored reply beside the new one ([0006](adr/0006-durable-traceable-runs.md)) | after an hour, or when the service stops |
 | `intellidocs_evals`, `intellidocs_test_py`, `intellidocs_test_go` | synthetic documents only | dropped after each eval run or test session |
 
 ## Where content must never go
@@ -49,7 +50,7 @@ Documents are sent nowhere else. The spans and metrics can be exported only to a
 - **Updates.** A check reads the project's latest GitHub release and sends nothing about the copy or its documents. An update runs only if its checksums are signed by the project's key, which the app carries, and the installer matches them. Everything is backed up first ([0014](adr/0014-desktop-release.md)).
 - **Notifications.** The desktop app's Windows notifications say how many documents finished and in what state, never a patient's or a document's name; the route they come from returns ids, statuses and times only, and isn't audited for that reason ([0014](adr/0014-desktop-release.md)).
 
-`python -m pipeline.replay` prints a stored step's content to the terminal. It is a developer's tool run against a local database, not a service endpoint.
+**Replaying a step.** The trace screen's **Replay** button runs a stored step again and shows how the reply differs, which is document content. Only the API can ask the AI service for it, once it has checked the caller's organisation; asking and every read are audited, and nothing is written to the database. `python -m pipeline.replay` and `intellidocs.exe replay` print the same comparison to a console, against the local database.
 
 ## Data classes
 
@@ -100,7 +101,7 @@ What the models could do with such text, and what stops it:
 - **Change a value or invent one.** The parse copies values as printed, and code checks each one against the page's transcription and, where the PDF has one, its own text layer ([0003](adr/0003-printed-and-derived-values.md), [0004](adr/0004-deterministic-checks-decide-routing.md)). A value that isn't on its cited line is a finding, and the document goes to review.
 - **Decide a flag, a range or a date.** These are derived in code from the printed text, never taken from the model ([0003](adr/0003-printed-and-derived-values.md)).
 - **Mark the document verified.** The end state comes from deterministic signals, not from the model, and no run ends `verified`: only a reviewer's sign-off makes a document verified ([0004](adr/0004-deterministic-checks-decide-routing.md)).
-- **Run a tool, call a URL or read another record.** Only the optional tool repair (`INTELLIDOCS_REPAIR=tools`) gives a model tools, and they are read-only and read only the document being repaired. Each call sees only its prompt and its own page or part.
+- **Run a tool, call a URL or read another record.** Only the chat and the optional tool repair (`INTELLIDOCS_REPAIR=tools`) give a model tools. Every one is read-only and none takes a URL. Code fixes what they can read: the folder or the picked documents a question is about, or the document being repaired. Reading, classifying and parsing get no tools, and each call sees only its prompt and its own page or part.
 - **Inject markup into the page.** Every value from a document is HTML-escaped where it is inserted.
 - **Choose its own domain or folder.** Routing is rules and an embedding comparison, and filing is a name's normalised key; no language model is asked. Text written to look like another domain can still mislead them. A document the embedding model placed waits for a person to confirm it, and any document can be moved.
 - **Steer a chat answer.** The chat's tools are read-only and scoped by code to the folder or the picked documents. An answer is shown only when code can find its numbers in the lines it cites ([0017](adr/0017-questions-on-a-patients-records.md)).
