@@ -60,6 +60,7 @@ Type: filesandordirs; Name: "{app}\ai-service"
 Type: filesandordirs; Name: "{app}\web"
 Type: filesandordirs; Name: "{app}\db"
 Type: filesandordirs; Name: "{app}\pgsql"
+Type: filesandordirs; Name: "{app}\licenses"
 
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

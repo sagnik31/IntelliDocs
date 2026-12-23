@@ -101,12 +101,14 @@ if ($PostgresDir -ne "") {
     foreach ($part in "bin", "lib", "share") {
         Copy-Item -Recurse (Join-Path $PostgresDir $part) (Join-Path $stage "pgsql\$part")
     }
+    Copy-Item (Join-Path $PostgresDir "*license*.txt") (Join-Path $stage "pgsql")
 }
 else {
     $pgArgs = @{ Dest = (Join-Path $stage "pgsql") }
     if ($PostgresZip -ne "") { $pgArgs.Zip = $PostgresZip }
     & (Join-Path $here "fetch-postgres.ps1") @pgArgs
 }
+if (-not (Test-Path (Join-Path $stage "pgsql\server_license.txt"))) { throw "PostgreSQL has no server_license.txt" }
 
 Step "Migrations, role scripts, samples, notices"
 $db = Join-Path $stage "db"
@@ -118,6 +120,8 @@ Copy-Item -Recurse (Join-Path $repo "scripts\evals\dataset\documents") $samples
 [System.IO.File]::WriteAllText((Join-Path $samples "README.txt"),
     "These documents are synthetic: made up for testing, about people who do not exist.`r`nUpload one in IntelliDocs to see how it reads a document.`r`n")
 Copy-Item (Join-Path $here "THIRD-PARTY-NOTICES.txt") $stage
+# Fails when a bundled package has no licence file.
+& $vpy (Join-Path $here "collect_licences.py") --out (Join-Path $stage "licenses"); Check "licence texts"
 Copy-Item (Join-Path $here "before-install.txt") (Join-Path $stage "README.txt")
 
 if ($SelfTest) {

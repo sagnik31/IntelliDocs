@@ -25,7 +25,7 @@ db/ai_service_role.sql   the AI service's least-privilege role (see Database rol
 db/api_role.sql          the Go API's least-privilege role
 docs/adr/                architecture decision records: why the system is built this way
 docs/evals/              one page per eval with its dated runs, and how to run the evals
-packaging/windows/       the desktop installer: build script, PyInstaller spec, PostgreSQL fetch, Inno Setup script
+packaging/windows/       the desktop installer: build script, PyInstaller spec, PostgreSQL fetch, licence texts, Inno Setup script
 frontend/
   src/api/               API client, and the request code it uses (with tests)
   src/ui/                the design system: tokens, components, theme (with tests)

@@ -1,13 +1,21 @@
 IntelliDocs's Windows build bundles other projects' software, each under its own
-licence:
+licence. The licence texts are in licenses\, one folder per package, listed in
+licenses\INDEX.txt; PostgreSQL's are in pgsql\.
 
   * PostgreSQL 18 (the binaries EnterpriseDB publishes), under the
     PostgreSQL Licence: https://www.postgresql.org/about/licence/
-    Its own licence files are in pgsql\.
   * Python 3.10 and the Python packages in ai-service\, frozen with
-    PyInstaller; each package's licence is in its *.dist-info folder there.
-    The packages and their versions are pinned in scripts/requirements.txt
-    in IntelliDocs's source.
+    PyInstaller. The packages and their versions are pinned in
+    scripts/requirements.txt in IntelliDocs's source. Among them:
+      - PyMuPDF, with the MuPDF library: AGPL-3.0, or Artifex's commercial
+        licence. Source: https://github.com/pymupdf/PyMuPDF and
+        https://github.com/ArtifexSoftware/mupdf
+      - psycopg, psycopg-binary and psycopg-pool: LGPL-3.0. Source:
+        https://github.com/psycopg/psycopg
+        psycopg-binary carries PostgreSQL's libpq and OpenSSL 3 (Apache-2.0).
+      - certifi (MPL-2.0) and orjson (MPL-2.0, with Apache-2.0 or MIT).
+        Source: https://github.com/certifi/python-certifi and
+        https://github.com/ijl/orjson
   * Compiled into the Go programs: the Go standard library and
     golang.org/x/crypto, sync, sys and text (BSD-3-Clause); fyne.io/systray
     (Apache-2.0) with godbus/dbus (BSD-2-Clause); jackc/pgx, pgpassfile,
