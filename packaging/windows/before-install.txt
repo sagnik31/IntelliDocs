@@ -6,14 +6,20 @@ anything you rely on against the original document.
 
 What it needs on this computer:
 
-  * Windows 10 or 11, 64-bit, with about 3 GB free for the program and its
-    data (more as you add documents), and 16 GB of memory for the models.
+  * Windows 10 or 11, 64-bit, with 16 GB of memory for the models. Disk:
+    about 3 GB free for the program and its data (more as you add documents),
+    and about 8 GB for the models, in Ollama's own folder.
   * Ollama (https://ollama.com), installed and signed in as you. IntelliDocs
-    uses two models through it, qwen3.5:4b and gemma4:e2b. If they are
-    missing, IntelliDocs offers to download them when you click Download; it
-    never downloads them on its own.
+    uses three models through it: qwen3.5:4b and gemma4:e2b read the
+    documents, and all-minilm (45 MB) helps sort them. If any is missing,
+    IntelliDocs offers to download it when you click Download; it never
+    downloads one on its own.
 
-Where your data goes: everything stays on this computer, in
-%LOCALAPPDATA%\IntelliDocs (documents, the database, backups and logs). IntelliDocs
-only talks to Ollama on this computer; it refuses an Ollama elsewhere.
+Where your data goes: your documents never leave this computer. They, the
+database, the backups and the logs are in %LOCALAPPDATA%\IntelliDocs, and only
+the Ollama on this computer reads them; IntelliDocs refuses one elsewhere.
 Uninstalling keeps that folder unless you ask for it to be deleted.
+
+When it goes online: only when you ask it to look for an update, on GitHub, or
+to have Ollama download a model. This setup also fetches Microsoft's WebView2
+if Windows doesn't have it. None of these sends anything from your documents.

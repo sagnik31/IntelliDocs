@@ -8,9 +8,11 @@ licence:
     PyInstaller; each package's licence is in its *.dist-info folder there.
     The packages and their versions are pinned in scripts/requirements.txt
     in IntelliDocs's source.
-  * fyne.io/systray (BSD-3-Clause), golang.org/x/sys and golang.org/x/crypto
-    (BSD-3-Clause), jackc/pgx (MIT), and wailsapp/go-webview2 (MIT, its
-    loader ISC) with jchv/go-winloader (MIT), compiled into the Go programs.
+  * Compiled into the Go programs: the Go standard library and
+    golang.org/x/crypto, sync, sys and text (BSD-3-Clause); fyne.io/systray
+    (Apache-2.0) with godbus/dbus (BSD-2-Clause); jackc/pgx, pgpassfile,
+    pgservicefile and puddle (MIT); and wailsapp/go-webview2 (MIT, its loader
+    ISC).
     intellidocs.exe carries Microsoft's WebView2Loader.dll, from the
     Microsoft.Web.WebView2 package (BSD-3-Clause), which go-webview2 embeds.
     The WebView2 runtime itself is Microsoft's, part of Windows.
