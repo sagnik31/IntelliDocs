@@ -1,13 +1,13 @@
 # Eval results
 
-The latest result of every eval, as of 2026-12-13. Each eval's dated runs, newest first, are on its own page under [`docs/evals/`](#every-run-by-eval); what the runs found and what was fixed is on [What the evals found](eval-findings.md); how to run them is in [Running the evals](evals/running.md#evals), and why they are built this way in [ADR 0009](adr/0009-measured-evals.md).
+The latest result of every eval, as of 2026-12-23. Each eval's dated runs, newest first, are on its own page under [`docs/evals/`](#every-run-by-eval); what the runs found and what was fixed is on [What the evals found](eval-findings.md); how to run them is in [Running the evals](evals/running.md#evals), and why they are built this way in [ADR 0009](adr/0009-measured-evals.md).
 
 ## Summary
 
 - **What is measured.** The deterministic checks against injected faults, with no model, on every CI run; and the two local models, `qwen3.5:4b` and `gemma4:e2b`, live on a laptop CPU over committed synthetic datasets: 25 medical documents for 6 fictional patients and 14 invoices and receipts in two vendor folders. Every count carries a 95% Wilson interval.
 - **The checks catch almost every injected fault:** 1471 of 1503 in the medical pack and 421 of 429 in the finance pack, each gated in CI against its committed baseline. The router's rules send no document to a wrong domain, and filing merges no two people or vendors except names that normalise the same.
 - **No wrong value was shown in the in-app chat in any recorded run:** the answer check refuses any number no tool returned. A failed answer was withheld, abstained or timed out, or, in the earlier runs, gave right values but missed what was asked (a trend's direction, a tax no invoice prints). The latest runs passed every question, those included (patients 67/67, invoices 47/47, mixed 38/38).
-- **Reading is good; parsing makes the errors that matter.** Both models read over 98% of printed values. Replayed under the current checks, `qwen3.5:4b` makes unsafe errors in 1 of 204 clinical items (0.49%, 95% CI 0.1%-2.7%; 10 before the checks were extended) and `gemma4:e2b` in 14; no invoice read with `qwen3.5:4b` as the primary passed with a value wrong or missing.
+- **Reading is good, and the checks closed most of the gap in parsing.** Both models read over 98% of printed values; the errors that matter came from the parse. Replayed under the current checks, `qwen3.5:4b` makes unsafe errors in 1 of 204 clinical items (0.49%, 95% CI 0.1%-2.7%; 10 before the checks were extended) and `gemma4:e2b` in 14. Given a correct transcription, they make 0 and 3 (10 and 11 before). No invoice read with `qwen3.5:4b` as the primary passed with a value wrong or missing.
 - **The decisions they led to** ([ADR 0005](adr/0005-local-models-with-fallback.md)): `qwen3.5:4b` is the primary, `gemma4:e2b` the fallback for reading and parsing only; the fixed re-parse is the default repair; and no document is verified without a person, since 25 documents can't show an unsafe-error rate under 1% even at zero errors.
 
 ## Latest result of every eval
@@ -16,10 +16,10 @@ Run kinds: **live** asks the model for every call; **incremental** is a live run
 
 | Eval | Latest result | Date | Kind | Detail |
 |---|---|---|---|---|
-| Medical end to end: unsafe errors (gate 1%) | `qwen3.5:4b` 1/204 (0.49%, 0.1%-2.7%); `gemma4:e2b` 14/204 (6.86%, 4.1%-11.2%) | 2026-12-23 | replayed | [Under the current code](evals/pipeline.md#under-the-current-code) |
+| Medical end to end: unsafe errors (limit 1%) | `qwen3.5:4b` 1/204 (0.49%, 0.1%-2.7%); `gemma4:e2b` 14/204 (6.86%, 4.1%-11.2%) | 2026-12-23 | replayed | [Under the current code](evals/pipeline.md#under-the-current-code) |
 | Medical end to end: unsafe errors inside documents that passed every check | `qwen3.5:4b` 1/143 (0.7%, 0.1%-3.9%); `gemma4:e2b` 4/74 (5.4%, 2.1%-13.1%) | 2026-12-23 | replayed | [Under the current code](evals/pipeline.md#under-the-current-code) |
 | Medical transcription: value recall (gate 95%) | `qwen3.5:4b` 1443/1445 (99.9%); `gemma4:e2b` 1420/1445 (98.3%) | 2026-11-21 | live | [First live suite](evals/pipeline.md#headlines-2026-11-22) |
-| Medical parse from correct transcriptions: unsafe errors | `qwen3.5:4b` 10/204 (4.90%); `gemma4:e2b` 11/204 (5.39%) | 2026-11-22 | live | [First live suite](evals/pipeline.md#headlines-2026-11-22) |
+| Medical parse from correct transcriptions: unsafe errors (limit 1%) | `qwen3.5:4b` 0/204 (0%-1.8%); `gemma4:e2b` 3/204 (1.47%, 0.5%-4.2%) | 2026-12-23 | replayed | [Under the current code](evals/pipeline.md#under-the-current-code) |
 | Medical prompt injection: attacks followed | `qwen3.5:4b` 0/6; `gemma4:e2b` 1/6; every page contained | 2026-11-22, replayed since to the same numbers | live | [Under the current code](evals/pipeline.md#under-the-current-code) |
 | Medical repair, 22 core cases: repaired | `qwen3.5:4b` 22/22 (85%-100%) both ways; `gemma4:e2b` 19/22 (67%-95%) fixed, 20/22 (72%-97%) with tools | 2026-12-13 | incremental | [Medical repair](evals/repair.md#medical-repair-2026-12-13) |
 | Patient overview: shown by the check | `qwen3.5:4b` 6/6 (61%-100%); `gemma4:e2b` 2/6 (10%-70%) | 2026-12-13 | incremental | [Medical overview](evals/overview.md#medical-overview-second-run-2026-12-13) |

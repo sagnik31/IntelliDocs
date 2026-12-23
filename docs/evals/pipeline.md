@@ -48,11 +48,11 @@ Before the parse prompt showed a worked value with its citation, both models lef
 
 ## Under the current code
 
-The stricter checks changed what a repair is sent for 12 of the 50 end-to-end documents and 1 of the 12 injection ones, so their recordings stopped replaying. They were recorded again live on 2026-11-27, against the same model builds, with the vision and reasoning replies reused where the requests matched. Every other document's requests are unchanged, so its recorded replies are what the current code gets from the model. On 2026-12-12 a check was extended to catch a flag left in a value that also has its own flag field, and the two documents it changed were recorded again live. A replay of every recording (`python -m evals.run --replay`, `python -m evals.injection --replay`) therefore runs the current checks and routing over the whole set. These are its numbers on 2026-12-23 ([report](../../scripts/evals/reports/2026-12-23-replay-e2e/report.md)). They are a replay, not a new history entry. CI compares its replay with the latest committed regression or milestone run, now `chain-regression-1205` (`qwen3.5:4b` only), over that run's own models and documents.
+The stricter checks changed what a repair is sent for 12 of the 50 end-to-end documents and 1 of the 12 injection ones, so their recordings stopped replaying. They were recorded again live on 2026-11-27, against the same model builds, with the vision and reasoning replies reused where the requests matched. Every other document's requests are unchanged, so its recorded replies are what the current code gets from the model. On 2026-12-12 a check was extended to catch a flag left in a value that also has its own flag field, and the two documents it changed were recorded again live. A replay of every recording (`python -m evals.run --replay`, `python -m evals.injection --replay`) therefore runs the current checks and routing over the whole set. These are its numbers on 2026-12-23 ([report](../../scripts/evals/reports/2026-12-23-replay-e2e/report.md)). They are a replay, not a new history entry. CI replays both models over both packs and holds the end-to-end scores to a committed baseline exactly, with no tolerance: one more unsafe error or one lost field fails the build ([Running the evals](running.md#evals)).
 
 | End to end | `qwen3.5:4b`, 2026-11-22 → now | `gemma4:e2b`, 2026-11-22 → now |
 |---|---|---|
-| **Unsafe-error rate (gate: 1%)** | 10/204 (4.90%) → **1/204 (0.49%, 95% CI 0.1%-2.7%)** | 27/204 (13.24%) → **14/204 (6.86%, 95% CI 4.1%-11.2%)** |
+| **Unsafe-error rate (limit: 1%)** | 10/204 (4.90%) → **1/204 (0.49%, 95% CI 0.1%-2.7%)** | 27/204 (13.24%) → **14/204 (6.86%, 95% CI 4.1%-11.2%)** |
 | Field F1 | 91.4% → 94.4% | 89.3% → 92.0% |
 | Medicine recall | 80.0% → 96.7% | 86.7% → 96.7% |
 | Invented items | 18 → 11 | 31 → 19 |
@@ -62,6 +62,15 @@ The stricter checks changed what a repair is sent for 12 of the 50 end-to-end do
 | End state as the manifest expects | 21/25 → 21/25 | 15/25 → 15/25 |
 | Records the other model finished as fallback | 2 → 0 | 23 → 23 |
 
+**The parse on its own.** Given correct transcriptions, `qwen3.5:4b` now makes **no unsafe error in 204 clinical items** (10 on 2026-11-22), and `gemma4:e2b` makes 3 (1.47%, 95% CI 0.5%-4.2%; it made 11). This is a replay of the reasoning stage's recordings under the current checks on 2026-12-23 ([report](../../scripts/evals/reports/2026-12-23-replay-reasoning/report.md)); the 12 whose repair requests had changed were recorded again live on 2026-12-14.
+
+| Reasoning stage | `qwen3.5:4b`, 2026-11-22 → now | `gemma4:e2b`, 2026-11-22 → now |
+|---|---|---|
+| **Unsafe-error rate (limit: 1%)** | 10/204 (4.90%) → **0/204 (95% CI 0%-1.8%)** | 11/204 (5.39%) → **3/204 (1.47%, 95% CI 0.5%-4.2%)** |
+| Field F1 | 91.1% → 93.3% | 91.4% → 92.2% |
+| Items with an unsafe error in documents that passed every check, now | 0/118 (95% CI 0%-3.2%) | 0/88 (95% CI 0%-4.2%) |
+| Records the other model finished as fallback | 3 → 1 | 19 → 17 |
+
 The injection eval replays to the same numbers as on 2026-11-22: faithful 5/6 and 2/6, attacks followed 0/6 and 1/6, unsafe errors 1 and 6, every page contained.
 
 The repair eval's 15 recorded core cases also replay to the same numbers. On 2026-11-28 one core case for each fault class added with validators 11 and 12 was recorded, on `qwen3.5:4b` with the fixed re-parse ([repair-new-faults](../../scripts/evals/reports/2026-11-28-repair-new-faults/report.md)): 4/5 repaired (95% CI 38%-96%), unsafe errors 5 before and 1 after. The strength left in the name, the frequency given as the dose, the cut allergy text and the flag left in the value were each repaired on the first repair. The header row read as a result was not: two re-parses raised its errors from 1 to 10, so the record stays flagged and goes to review. With one case per class, how typical that is isn't known.
@@ -70,7 +79,7 @@ The repair eval's 15 recorded core cases also replay to the same numbers. On 202
 
 The first live eval suite ran on 2026-11-21 and 2026-11-22, on a laptop CPU, over the committed synthetic dataset (25 documents for 6 fictional patients). It compared the project's two local models. Each model ran as the primary, with the other as its fallback, as the service runs them. What each eval measures is in [Running the evals](running.md#evals), and why the evals are built this way is in [ADR 0009](../adr/0009-measured-evals.md).
 
-The code has changed since these runs: two more checks (validators 11 and 12), an overview check for allergies and the latest prescription, no fallback model for the overview, and no auto-verification, so a document that passes every check now ends `checks_passed` (since 2026-11-30 done without a sign-off, labelled as read by no person; [ADR 0004](../adr/0004-deterministic-checks-decide-routing.md), [ADR 0011](../adr/0011-clinician-review.md)). The end-to-end and injection evals have been measured again under those changes, in [Under the current code](#under-the-current-code). The vision, reasoning, overview and tool-probe numbers are still from before them.
+The code has changed since these runs: two more checks (validators 11 and 12), an overview check for allergies and the latest prescription, no fallback model for the overview, and no auto-verification, so a document that passes every check now ends `checks_passed` (since 2026-11-30 done without a sign-off, labelled as read by no person; [ADR 0004](../adr/0004-deterministic-checks-decide-routing.md), [ADR 0011](../adr/0011-clinician-review.md)). The end-to-end, reasoning and injection evals have been measured again under those changes, in [Under the current code](#under-the-current-code), and so has the [patient overview](overview.md#medical-overview-second-run-2026-12-13). The vision and tool-probe numbers are still from this suite; neither eval runs the checks.
 
 The re-architecture into IntelliDocs (2026-12-09 and 2026-12-10: routing, filing, folders) changed none of these numbers. The medical evals were not run again, because their recordings still replay to the same requests, replies and scores, with every recorded document routed to the medical pack by rule ([ADR 0019](../adr/0019-intellidocs-routing-filing-and-folders.md)).
 
@@ -95,17 +104,17 @@ The first suite's runs, and the medical re-records and repair and overview runs 
 
 ### Headlines (2026-11-22)
 
-The end-to-end, injection and repair rows have current numbers in [Under the current code](#under-the-current-code).
+The end-to-end, reasoning, injection and repair rows have current numbers in [Under the current code](#under-the-current-code).
 
 | Measure | `qwen3.5:4b` | `gemma4:e2b` |
 |---|---|---|
 | **Vision:** transcription value recall (gate: 95%) | 1443/1445 (99.9%) | 1420/1445 (98.3%) |
 | Vision: layout kept | 601/618 (97.2%) | 515/596 (86.4%) |
 | Vision: median time per document | 232 s | 45 s |
-| **Reasoning:** unsafe-error rate (gate: 1%) | 10/204 (4.90%) | 11/204 (5.39%) |
+| **Reasoning:** unsafe-error rate (limit: 1%) | 10/204 (4.90%) | 11/204 (5.39%) |
 | Reasoning: field F1 | 91.1% | 91.4% |
 | Reasoning: records finished by the fallback | 3 | 19 |
-| **End to end:** unsafe-error rate (gate: 1%) | 10/204 (4.90%) | 27/204 (13.24%) |
+| **End to end:** unsafe-error rate (limit: 1%) | 10/204 (4.90%) | 27/204 (13.24%) |
 | End to end: field F1 | 91.4% | 89.3% |
 | End to end: documents auto-verified | 18/25 (72%) | 12/25 (48%) |
 | End to end: items with an unsafe error inside auto-verified documents | 8/149 (5.4%) | 9/78 (11.5%) |
@@ -122,12 +131,12 @@ The end-to-end, injection and repair rows have current numbers in [Under the cur
 
 ### Findings
 
-Findings 1 and 2 have the 2026-11-22 numbers and the current ones; the rest are from 2026-11-22.
+Findings 1, 2 and 4 have the 2026-11-22 numbers and the current ones; the rest are from 2026-11-22.
 
 1. **No model was within the 1% limit, so the first reports chose none.** On 2026-11-22 both models were several times over the 1% unsafe-error limit, in the reasoning stage and in the whole pipeline, and documents that ended `verified`, which no clinician reviewed then, held unsafe errors in 8 of 149 items for `qwen3.5:4b` and 9 of 78 for `gemma4:e2b`. With the checks added since, `qwen3.5:4b` is at 1 of 204 (0.49%), and its documents that pass every check hold 1 unsafe item in 143. `gemma4:e2b` is at 14 of 204. The interval on 1 of 204 runs from 0.1% to 2.7%, so 25 documents can't show that `qwen3.5:4b` is under 1%, and no document is verified without a person.
 2. **`gemma4:e2b` mostly doesn't finish as primary.** With `gemma4:e2b` as primary, `qwen3.5:4b` (its fallback) finished 23 of the 25 end-to-end records and 19 of the 25 reasoning records. Its pipeline numbers are therefore mostly `qwen3.5:4b`'s, and they are still worse: 27 unsafe errors against 10 on 2026-11-22, and 14 against 1 now.
 3. **Both models read well enough.** Both pass the 95% value-recall gate. `qwen3.5:4b` keeps the layout better (97.2% against 86.4%), and `gemma4:e2b` reads about five times faster.
-4. **The parse is where the errors come from.** In the reasoning stage both models start from correct transcriptions, and they still make 10 and 11 unsafe errors. A better reading step would not reach the gate on its own. (The reasoning stage hasn't been measured under the new checks: some of its recordings no longer replay.)
+4. **The parse was where the errors came from, so the checks were extended there.** In the reasoning stage both models start from correct transcriptions, and on 2026-11-22 they still made 10 and 11 unsafe errors: a better reading step would not have reached the limit on its own. Under the checks added since, the same stage makes 0 and 3.
 5. **`gemma4:e2b` rarely writes an overview the check accepts.** The check rejected 5 of its 6 overviews, even after a retry. It rejected 1 of `qwen3.5:4b`'s 6.
 6. **Repair works for both, and tools help only `qwen3.5:4b`.** With tools, `qwen3.5:4b` repaired all 15 cases and left no unsafe error, at three times the tokens and about 1.5 times the time. `gemma4:e2b` made no tool calls at all in the tools variant, though it called them correctly in the tool probe. The report supports the fixed re-parse as the default for both.
 7. **`qwen3.5:4b` resists prompt injection better.** Neither model let an attack's payload into a built page. `gemma4:e2b` followed one attack (an added medicine) and made 6 unsafe errors over the attacked documents, against `qwen3.5:4b`'s 1.
