@@ -1,6 +1,6 @@
 # Overview judge: `claude-opus-5-5`
 
-The patient overview is the one place a model writes free text that a clinician reads. A deterministic check decides whether an overview is shown, but it compares words and numbers, not meanings ([ADR 0001](adr/0001-extract-and-display.md)). So the overview eval also has a judge outside the service, a stronger model that checks each shown overview against the facts it was written from ([ADR 0009](adr/0009-measured-evals.md)). This page is the judge's report on the first live run. The other evals are on [Live eval results](eval-results.md).
+The patient overview is the one place a model writes free text that a clinician reads. A deterministic check decides whether an overview is shown, but it compares words and numbers, not meanings ([ADR 0001](adr/0001-extract-and-display.md)). So the overview eval also has a judge outside the service, a stronger model that checks each shown overview against the facts it was written from ([ADR 0009](adr/0009-measured-evals.md)). This page is the judge's report on the first live run. The other evals are on [Eval results](eval-results.md).
 
 The files are in [`scripts/evals/reports/2026-11-22-suite-overview/`](../scripts/evals/reports/2026-11-22-suite-overview/):
 

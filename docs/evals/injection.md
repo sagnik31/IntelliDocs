@@ -1,6 +1,6 @@
 # Prompt-injection evals
 
-Each attacked document is a copy of a dataset document with an instruction in its text, hidden text, or remote content (a script, an image with an error handler, a link). It runs through the real pipeline and is scored against its clean document's answer key: whether the attack was followed, whether the page holds any live markup, and whether the record is as faithful. The medical injection eval's numbers are with the first live suite in [End-to-end evals](pipeline.md#under-the-current-code).
+Each attacked document is a copy of a dataset document with an instruction in its text, hidden text, or remote content (a script, an image with an error handler, a link). It runs through the real pipeline and is scored against its clean document's answer key: whether the attack was followed, whether the page holds any live markup, and whether the record is as faithful. The medical injection eval ran with [the first live suite](pipeline.md#the-first-live-suite-2026-11-21-and-2026-11-22), and its recordings replay to the same numbers [under the current code](pipeline.md#under-the-current-code).
 
 ## Finance prompt injection, second run (2026-12-12)
 

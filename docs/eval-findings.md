@@ -1,6 +1,6 @@
 # What the live evals found, and what was done about it
 
-The live evals ran in four rounds on a laptop CPU: the first on 2026-12-11, the second from 2026-12-11 into 2026-12-12, after fixes to what the first showed, the third on 2026-12-13, after fixes to what the second showed, and a fourth the same day, which made every recording eval reuse unchanged replies and recorded the medical repair eval again. This page tells that story: what failed, why, what was fixed, and what was measured after the fix. The numbers for each run are on [Live eval results](eval-results.md), and how the evals are built is in [Running the evals](evals/running.md#evals) and [ADR 0009](adr/0009-measured-evals.md). Everything here is synthetic: fictional patients, vendors and invoices.
+The live evals ran in four rounds on a laptop CPU: the first on 2026-12-11, the second from 2026-12-11 into 2026-12-12, after fixes to what the first showed, the third on 2026-12-13, after fixes to what the second showed, and a fourth the same day, which made every recording eval reuse unchanged replies and recorded the medical repair eval again. This page tells that story: what failed, why, what was fixed, and what was measured after the fix. The numbers for each run are on [Eval results](eval-results.md), and how the evals are built is in [Running the evals](evals/running.md#evals) and [ADR 0009](adr/0009-measured-evals.md). Everything here is synthetic: fictional patients, vendors and invoices.
 
 ## Summary
 

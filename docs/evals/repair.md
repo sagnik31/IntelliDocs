@@ -1,6 +1,6 @@
 # Repair evals
 
-A repair eval injects one fault that the checks catch into an answer key's parse, with the pages left as printed, and asks each model to repair it two ways: a fixed re-parse with the findings, and a repair with read-only tools. It counts the cases repaired and the unsafe errors left, and its verdict puts safety first. The medical eval's first runs are with the first live suite in [End-to-end evals](pipeline.md#under-the-current-code).
+A repair eval injects one fault that the checks catch into an answer key's parse, with the pages left as printed, and asks each model to repair it two ways: a fixed re-parse with the findings, and a repair with read-only tools. It counts the cases repaired and the unsafe errors left, and its verdict puts safety first. The medical eval first ran with [the first live suite](pipeline.md#the-first-live-suite-2026-11-21-and-2026-11-22).
 
 ## Medical repair (2026-12-13)
 
