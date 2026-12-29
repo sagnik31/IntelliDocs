@@ -340,9 +340,9 @@ def out(tmp_path, monkeypatch):
     """verify_recordings' output folder, its chats' counts the baseline."""
     monkeypatch.setattr(trajectory, "BASELINE", tmp_path / "baseline.json")
     rows = [
-        {"kind": "value", "steps": scored([FIND], [])},
-        {"kind": "value", "steps": scored([FIND], [], "retry", [])},
-        {"kind": "advice", "steps": None},
+        {"kind": "value", "passed": True, "steps": scored([FIND], [])},
+        {"kind": "value", "passed": True, "steps": scored([FIND], [], "retry", [])},
+        {"kind": "advice", "passed": True, "steps": None},
     ]
     for chat in trajectory.CHATS:
         write(tmp_path, chat, rows)
@@ -383,6 +383,29 @@ def test_a_worse_score_fails_and_is_named(out, capsys, name, value, said):
     write(out, "mixed", rows)
     assert trajectory.check(out) == 1
     assert f"mixed value: {said} (WORSE)" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("row, kind", [(1, "value"), (2, "advice")])
+def test_a_lost_pass_fails_though_no_step_is_worse(out, capsys, row, kind):
+    """An answer that needed the retry, or that code settled, is in no
+    first-try count: only the passes show that it now fails."""
+    rows = rows_of(out, "mixed")
+    before = rows[row]["passed"], sum(r["passed"] for r in rows if r["kind"] == kind)
+    rows[row]["passed"] = False
+    write(out, "mixed", rows)
+    assert before[0]
+    assert trajectory.check(out) == 1
+    said = capsys.readouterr().err
+    assert f"mixed {kind}: passed {before[1]} -> {before[1] - 1} (WORSE)" in said
+    assert said.count("->") == 1
+
+
+def test_a_baseline_with_no_pass_count_fails(out, capsys):
+    held = json.loads(trajectory.BASELINE.read_text())
+    del held["patients"]["value"]["passed"]
+    trajectory.BASELINE.write_text(json.dumps(held))
+    assert trajectory.check(out) == 1
+    assert "patients value: passed None -> 2" in capsys.readouterr().err
 
 
 def test_a_better_score_fails_until_it_is_the_baseline(out, capsys):
@@ -427,6 +450,8 @@ def test_the_committed_baseline_holds_every_chat_and_kind():
         kinds = [q.kind for q in asked]
         held = {kind: counts["questions"] for kind, counts in baseline[chat].items()}
         assert held == {kind: kinds.count(kind) for kind in kinds}
+        # Every committed answer passes; a run that loses one says so here.
+        assert all(c["passed"] == c["questions"] for c in baseline[chat].values())
         for counts in baseline[chat].values():
             unnamed = counts.keys() - trajectory.MORE_IS_BETTER.keys()
             assert unnamed == {"questions", "asked", "tool_choice_scored"}

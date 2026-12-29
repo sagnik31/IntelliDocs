@@ -32,7 +32,9 @@ themselves are run against the tools in tests/test_trajectory.py. A question
 code settles before any model is asked has no steps and is counted apart.
 
 The baseline (scripts/evals/trajectory_baseline.json) holds the counts of
-each chat and kind. As with evals/replay_baseline.py, a replay's replies are
+each chat and kind, and how many of its questions passed, those code settled
+included: an answer that needed the retry and then fails moves no step score
+for the worse. As with evals/replay_baseline.py, a replay's replies are
 fixed, so any difference fails, a better count too, until it is written as
 the new baseline. Seconds and tokens are reported and never gated. See
 docs/adr/0009-measured-evals.md.
@@ -62,6 +64,7 @@ CHATS = {
 # Every count the baseline holds, and whether more of it is better. The rest
 # say which questions were scored: when one moves, it is another measure.
 MORE_IS_BETTER = {
+    "passed": True,
     "first_try_passed": True,
     "tool_choice_right": True,
     "refused_calls": False,
@@ -321,6 +324,7 @@ def counts_of(results: dict[str, list[dict]]) -> dict:
         for kind, s in by_kind(rows)["kinds"].items():
             out[chat][kind] = {
                 "questions": s["questions"],
+                "passed": sum(r["passed"] for r in rows if r["kind"] == kind),
                 "asked": s["asked"],
                 "first_try_passed": s["first_try"]["hits"],
                 "tool_choice_scored": s["tool_choice"]["total"],
