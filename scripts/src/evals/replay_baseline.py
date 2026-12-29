@@ -96,7 +96,9 @@ def counts_of(reports: dict[str, dict]) -> dict:
     }
 
 
-def differences(baseline: dict, now: dict) -> list[str]:
+def differences(
+    baseline: dict, now: dict, more_is_better: dict[str, bool] = MORE_IS_BETTER
+) -> list[str]:
     """Every count that isn't the baseline's, worse ones first."""
     worse, other = [], []
     for pack in sorted({*baseline, *now}):
@@ -111,7 +113,7 @@ def differences(baseline: dict, now: dict) -> list[str]:
                 x, y = a[model].get(name), b[model].get(name)
                 if x == y:
                     continue
-                better = MORE_IS_BETTER.get(name)
+                better = more_is_better.get(name)
                 if better is None or x is None or y is None:
                     verdict = "not the same measure"
                 else:

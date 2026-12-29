@@ -5,6 +5,7 @@ it shows: every rate in a report carries its count and a Wilson score
 interval.
 """
 
+import statistics
 from dataclasses import dataclass
 from math import sqrt
 
@@ -61,3 +62,17 @@ def wilson(hits: int, total: int, z: float = Z) -> Interval:
 
 def _pct(x: float) -> str:
     return f"{100 * x:.1f}%"
+
+
+def median(values) -> float:
+    return statistics.median(values)
+
+
+def p90(values) -> float:
+    """
+    The 90th percentile by nearest rank: the smallest value that at least 90%
+    of them don't exceed. It is always one of the values; interpolating
+    instead can give more than the largest of a handful.
+    """
+    ordered = sorted(values)
+    return ordered[-(-len(ordered) * 90 // 100) - 1]

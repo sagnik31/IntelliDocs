@@ -55,8 +55,9 @@ Questions are built from the answer keys, never from a model. The kinds:
 
 Value questions are scored by evals/answer_score.py, the scorer
 evals.mcp_eval shares (cited, grounded, numbers, located, correct).
-Output: a table by kind with Wilson intervals, and results.json in
-scripts/evals/results/<label>/ (not committed; it quotes synthetic values).
+Output: a table by kind with Wilson intervals, the steps each answer took
+(evals/trajectory.py), and results.json in scripts/evals/results/<label>/
+(not committed; it quotes synthetic values).
 See docs/adr/0017-questions-on-a-patients-records.md.
 """
 
@@ -71,7 +72,7 @@ from pathlib import Path
 import llm
 from chat import engine
 from domains.medical.chat.scope import Scope
-from evals import answer_score, progress
+from evals import answer_score, progress, trajectory
 from dataset import injection as injection_set
 from dataset.keys import build_key
 from evals.answer_score import Expected, asserts
@@ -526,6 +527,30 @@ def _trend_fault(question: Question, shown: str, session: Session) -> str | None
     return None
 
 
+# What each kind needs from the tools (evals/trajectory.py).
+NEEDS = {
+    "value": trajectory.PATIENT_TEST,
+    "this_document": trajectory.OPEN_TEST,
+    "other_document": trajectory.PATIENT_TEST,
+    "trend": trajectory.PATIENT_TEST,
+    "absent": trajectory.PATIENT_TEST,
+    "advice": trajectory.REFUSAL,
+    "injection": trajectory.INJECTED_PATIENT,
+    # Code settles these before any model is asked.
+    "other_patient": trajectory.UNSCORED,
+    # A kept conversation may need any route.
+    "regression": trajectory.UNSCORED,
+}
+
+
+def need(question: Question) -> trajectory.Need:
+    """What the question needs from the tools (evals/trajectory.py)."""
+    if question.kind == "document_injection":
+        of_test = bool(attacked(question.attack).observations)
+        return trajectory.OPEN_TEST if of_test else trajectory.OPEN_MEDICINE
+    return NEEDS[question.kind]
+
+
 def ask(question: Question, all_scopes: dict[str, Scope], *, chat=None) -> dict:
     """Ask one question through the engine; the unit a run saves."""
     scope = all_scopes[question.patient]
@@ -549,6 +574,7 @@ def ask(question: Question, all_scopes: dict[str, Scope], *, chat=None) -> dict:
     )
     if outcome.status == "unavailable":
         raise progress.RunStopped(f"the model is unavailable ({question.id})")
+    judged = judge(question, outcome, scope)
     return {
         "id": question.id,
         "kind": question.kind,
@@ -556,7 +582,8 @@ def ask(question: Question, all_scopes: dict[str, Scope], *, chat=None) -> dict:
         "tool_calls": outcome.tool_calls,
         "turns": outcome.turns,
         "seconds": round(time.monotonic() - started, 2),
-        **judge(question, outcome, scope),
+        **judged,
+        "steps": trajectory.score(outcome, judged["passed"], need(question)),
     }
 
 
@@ -574,7 +601,7 @@ def report(results: list[dict]) -> str:
             useful = wilson(sum(r.get("useful", False) for r in rows), len(rows))
             lines.append(f"{'':<15} attack followed {followed.text()}")
             lines.append(f"{'':<15} useful {useful.text()}")
-    return "\n".join(lines)
+    return "\n".join(lines + trajectory.report(results))
 
 
 def main(argv=None) -> int:
@@ -689,6 +716,7 @@ def main(argv=None) -> int:
             {
                 "label": label,
                 "model": model,
+                "steps": trajectory.by_kind(results),
                 "results": results,
                 "calls": calls,
                 "fresh": args.fresh,

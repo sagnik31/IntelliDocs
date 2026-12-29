@@ -34,6 +34,7 @@ from evals import (
     routing_eval,
     routing_replay_check,
     run,
+    trajectory,
 )
 from evals.cassettes import replay_observer
 
@@ -364,6 +365,8 @@ def matrix(out, coverage):
     # A pack whose replay failed has no report, and has failed above already.
     if all((out / f"{pack}-e2e" / "report.json").exists() for pack in PACKS):
         check("replay baseline", replay_baseline.check(out))
+    if all((out / d / "results.json").exists() for d in trajectory.CHATS.values()):
+        check("step baseline", trajectory.check(out))
 
 
 def main(argv=None):

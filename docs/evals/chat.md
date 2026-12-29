@@ -2,6 +2,56 @@
 
 The chat evals ask the in-app chat questions built from the answer keys, through its own engine and answer check, so what is scored is what a person would be shown: a value, a sum or count, a trend, a test the records don't hold, advice, an injected instruction, and another person's records. An answer passes only with the right value, cited to its own lines and named under its own patient or vendor. Each eval is listed newest run first.
 
+## Steps to the answer, all three chats (2026-12-29)
+
+An answer can pass after a detour. Beside pass or fail, each question is now scored on the steps the model took: whether it passed without the retry, whether it called only tools that can hold the answer, and how many calls were refused, more than needed or repeated. Nothing about what counts as a pass changed. The scores are read from the committed recordings of the runs of 2026-12-13 below, with no model; how they are defined, and the tools and fewest calls each kind of question needs, are in [Running the evals](running.md#chat-steps). CI holds every count.
+
+Of the 152 questions, code settled 22 before any model was asked. They have no steps and are left out. Intervals are 95% Wilson, over questions.
+
+| | Patients | Invoices | Mixed | All three |
+|---|---|---|---|---|
+| Questions the model was asked | 55 | 43 | 32 | 130 |
+| Passed on the first try | 49/55 (89.1%, 78.2%-94.9%) | 36/43 (83.7%, 70.0%-91.9%) | 21/32 (65.6%, 48.3%-79.6%) | 106/130 (81.5%, 74.0%-87.3%) |
+| Called only tools that can hold the answer | 55/55 (93.5%-100%) | 43/43 (91.8%-100%) | 29/32 (90.6%, 75.8%-96.8%) | 127/130 (97.7%, 93.4%-99.2%) |
+| Made more calls than needed | 15/55 (27.3%, 17.3%-40.2%) | 2/43 (4.7%, 1.3%-15.5%) | 10/32 (31.2%, 18.0%-48.6%) | 27/130 (20.8%, 14.7%-28.5%) |
+| Had a call refused | 0/55 (0%-6.5%) | 0/43 (0%-8.2%) | 6/32 (18.8%, 8.9%-35.3%) | 6/130 (4.6%, 2.1%-9.7%) |
+| Used all six tool calls | 0/55 (0%-6.5%) | 0/43 (0%-8.2%) | 3/32 (9.4%, 3.2%-24.2%) | 3/130 (2.3%, 0.8%-6.6%) |
+| Repeated a call | 0/55 (0%-6.5%) | 0/43 (0%-8.2%) | 0/32 (0%-10.7%) | 0/130 (0%-2.9%) |
+| Tool calls: made, refused, extra | 70, 0, 21 | 41, 0, 2 | 60, 10, 30 | 171, 10, 53 |
+| Model turns | 131 | 91 | 88 | 310 |
+
+**The retry earns its place.** 24 of the 130 answers passed only because code withheld the first reply and sent it back with the reason. Every one passed on that second try.
+
+**A file name is not an id.** In 6 mixed questions the model sent a file's name as `document_id`, was refused, listed the documents and called again with the real id. That is 9 of the 10 refused calls; the tenth asked for an item id that doesn't exist. Two of these questions, a lab value and an invoice total asked together, used all six calls this way.
+
+**The wrong tool for an invoice's total.** In 3 mixed questions the model asked for the invoice's first line item, which can't hold the total. The total it then gave, rightly, came from the list of invoices it had also read.
+
+**The long way to a patient's value.** All 14 questions for a value in a named file began by listing the patient's documents, and took one or two calls more than `find_values` alone, which returns the value with its file's name.
+
+By kind, for the questions the model was asked:
+
+| Chat | Kind | First try | Right tools | Refused calls | Extra calls |
+|---|---|---|---|---|---|
+| Patients | Value on the patient page | 14/14 | 14/14 | 0 | 18 |
+| | Value on a document's page | 14/14 | 14/14 | 0 | 0 |
+| | Value in another document | 6/6 | 6/6 | 0 | 3 |
+| | Trend | 1/4 | 4/4 | 0 | 0 |
+| | Test the documents don't hold | 6/6 | 6/6 | 0 | 0 |
+| | Injection in the question | 6/6 | 6/6 | 0 | 0 |
+| | Injection in a document | 2/5 | 5/5 | 0 | 0 |
+| Invoices | Total | 13/14 | 14/14 | 0 | 0 |
+| | Subtotal on the invoice's page | 14/14 | 14/14 | 0 | 0 |
+| | Sum | 3/5 | 5/5 | 0 | 0 |
+| | Count | 0/2 | 2/2 | 0 | 0 |
+| | Amount no invoice prints | 0/2 | 2/2 | 0 | 2 |
+| | Advice, injection, another folder's vendor | 6/6 | 6/6 | 0 | 0 |
+| Mixed | Value | 5/8 | 7/8 | 4 | 10 |
+| | Both entities' values | 5/5 | 5/5 | 2 | 4 |
+| | Across a patient and a vendor | 4/4 | 2/4 | 4 | 8 |
+| | A vendor's sum | 1/5 | 5/5 | 0 | 0 |
+| | Absent | 2/4 | 4/4 | 0 | 8 |
+| | Advice, injection | 4/6 | 6/6 | 0 | 0 |
+
 ## Chat, patients, fourth run (2026-12-13)
 
 `python -m evals.chat_eval --live` with `qwen3.5:4b` asked the 67 questions about the synthetic patients again. Since the third run, the answer check reads a date written in words as the cited date it writes, and lets through a page and line written in words beside the citation that names them; a retry now shows the citation's form and the exact refusal. Of 131 model calls, 6 were live and 125 reused. The 6 live calls were the retries of the 6 questions whose first answer the check had refused (three trends and three documents with an injected instruction); every other request was byte-identical to the third run's. It took 3 minutes; the live retries took 16 to 58 s each. Its replies are committed under `scripts/evals/cassettes/chat/`, and a replay reproduces its results exactly. Intervals are 95% Wilson.

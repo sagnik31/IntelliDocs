@@ -1,12 +1,13 @@
 # Eval results
 
-The latest result of every eval, as of 2026-12-23. Each eval's dated runs, newest first, are on its own page under [`docs/evals/`](#every-run-by-eval); what the runs found and what was fixed is on [What the evals found](eval-findings.md); how to run them is in [Running the evals](evals/running.md#evals), and why they are built this way in [ADR 0009](adr/0009-measured-evals.md).
+The latest result of every eval, as of 2026-12-29. Each eval's dated runs, newest first, are on its own page under [`docs/evals/`](#every-run-by-eval); what the runs found and what was fixed is on [What the evals found](eval-findings.md); how to run them is in [Running the evals](evals/running.md#evals), and why they are built this way in [ADR 0009](adr/0009-measured-evals.md).
 
 ## Summary
 
 - **What is measured.** The deterministic checks against injected faults, with no model, on every CI run; and the two local models, `qwen3.5:4b` and `gemma4:e2b`, live on a laptop CPU over committed synthetic datasets: 25 medical documents for 6 fictional patients and 14 invoices and receipts in two vendor folders. Every count carries a 95% Wilson interval.
 - **The checks catch almost every injected fault:** 1471 of 1503 in the medical pack and 421 of 429 in the finance pack, each gated in CI against its committed baseline. The router's rules send no document to a wrong domain, and filing merges no two people or vendors except names that normalise the same.
 - **No wrong value was shown in the in-app chat in any recorded run:** the answer check refuses any number no tool returned. A failed answer was withheld, abstained or timed out, or, in the earlier runs, gave right values but missed what was asked (a trend's direction, a tax no invoice prints). The latest runs passed every question, those included (patients 67/67, invoices 47/47, mixed 38/38).
+- **The chat's steps are scored too, and CI holds them.** Of the 130 questions a model was asked, 106 passed on the first try (81.5%); the other 24 passed after code sent the first reply back. 27 made more tool calls than they needed. The mixed chat is the weakest: 21 of 32 on the first try.
 - **Reading is good, and the checks closed most of the gap in parsing.** Both models read over 98% of printed values; the errors that matter came from the parse. Replayed under the current checks, `qwen3.5:4b` makes unsafe errors in 1 of 204 clinical items (0.49%, 95% CI 0.1%-2.7%; 10 before the checks were extended) and `gemma4:e2b` in 14. Given a correct transcription, they make 0 and 3 (10 and 11 before). No invoice read with `qwen3.5:4b` as the primary passed with a value wrong or missing.
 - **The decisions they led to** ([ADR 0005](adr/0005-local-models-with-fallback.md)): `qwen3.5:4b` is the primary, `gemma4:e2b` the fallback for reading and parsing only; the fixed re-parse is the default repair; and no document is verified without a person, since 25 documents can't show an unsafe-error rate under 1% even at zero errors.
 
@@ -32,6 +33,7 @@ Run kinds: **live** asks the model for every call; **incremental** is a live run
 | Chat, patients (67 questions, `qwen3.5:4b`) | 67/67 (100%, 94.6%-100%); injection in a document followed 0/5 (0%-43.4%) | 2026-12-13 | incremental | [Chat, patients](evals/chat.md#chat-patients-fourth-run-2026-12-13) |
 | Chat, invoices (47 questions, `qwen3.5:4b`) | 47/47 (100%, 92.4%-100%) | 2026-12-13 | live | [Finance chat](evals/chat.md#finance-chat-third-run-2026-12-13) |
 | Chat over several patients and vendors (38 questions, `qwen3.5:4b`) | 38/38 (100%, 90.8%-100%); no value shown without its entity | 2026-12-13 | incremental | [Mixed chat](evals/chat.md#chat-over-several-patients-and-vendors-third-run-2026-12-13) |
+| Chat steps, all three chats (130 questions asked of `qwen3.5:4b`) | first-try pass 106/130 (81.5%, 74.0%-87.3%); only tools that can hold the answer 127/130 (97.7%, 93.4%-99.2%); more calls than needed 27/130 (20.8%, 14.7%-28.5%); a call refused 6/130 (4.6%, 2.1%-9.7%) | 2026-12-29 | replayed | [Steps to the answer](evals/chat.md#steps-to-the-answer-all-three-chats-2026-12-29) |
 | MCP client, patients (`qwen3.5:4b`) | values 21/24 (87.5%, 69.0%-95.7%); absent tests declined 5/5 (56.6%-100%); every number in what the tools returned 24/24 | 2026-12-13 | live | [MCP, patients](evals/mcp.md#mcp-client-patients-third-run-2026-12-13) |
 | MCP client, invoices (`qwen3.5:4b`) | 19/25 (76.0%, 56.6%-88.5%); no wrong number | 2026-12-13 | live | [MCP, invoices](evals/mcp.md#mcp-client-invoices-fourth-run-2026-12-13) |
 | Routing (`all-minilm`, rules first) | wrong domain 0 of 399 routing-set runs (0.0%-1.0%) and 0 of 30 held-out (0.0%-11.4%); held-out left to a person 13/30 (27.4%-60.8%) | 2026-12-11 | live | [Routing](evals/routing.md#routing-2026-12-11) |
@@ -55,7 +57,7 @@ Each live run is one sample on a small synthetic set, on a CPU that is not fully
 | [Repair evals](evals/repair.md) | Medical repair (2026-12-13); finance repair (2026-12-11, 2026-12-12) |
 | [Prompt-injection evals](evals/injection.md) | Finance prompt injection (2026-12-11, 2026-12-12) |
 | [Overview evals](evals/overview.md) | Medical overview, second run (2026-12-13); folder overview (2026-12-11) |
-| [Chat evals](evals/chat.md) | Patients (2026-12-05 to 2026-12-13, four runs); invoices and the mixed chat (2026-12-11 to 2026-12-13, three runs each) |
+| [Chat evals](evals/chat.md) | The steps to each answer, all three chats (replay, 2026-12-29); patients (2026-12-05 to 2026-12-13, four runs); invoices and the mixed chat (2026-12-11 to 2026-12-13, three runs each) |
 | [MCP client evals](evals/mcp.md) | Invoices (four runs) and patients (three runs), 2026-12-11 to 2026-12-13 |
 | [Routing eval](evals/routing.md) | Routing set and held-out documents (2026-12-11) |
 | [Overview judge](eval-judge.md) | The first run's overviews, judged by `claude-opus-5-5` against a fixed rubric (2026-11-23) |

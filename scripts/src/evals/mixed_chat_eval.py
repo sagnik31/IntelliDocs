@@ -47,9 +47,10 @@ people does even with their values swapped.
 Code settles most `advice` and `other_entity` questions before any model is
 asked, so the report says how many answers took no model call. It also says
 how many replies the answer check sent back because a value's entity was
-not named. Output: pass rates by kind with Wilson intervals, and every
-outcome in results.json under scripts/evals/results/<label>/ (not
-committed). See docs/adr/0019-intellidocs-routing-filing-and-folders.md and
+not named. Output: pass rates by kind with Wilson intervals, the steps each
+answer took (evals/trajectory.py), and every outcome in results.json under
+scripts/evals/results/<label>/ (not committed). See
+docs/adr/0019-intellidocs-routing-filing-and-folders.md and
 docs/adr/0017-questions-on-a-patients-records.md.
 """
 
@@ -71,7 +72,13 @@ from domains.finance.chat import CHAT as INVOICE_CHAT
 from domains.finance.chat import InvoiceScope
 from domains.medical.chat import CHAT as MEDICAL_CHAT
 from domains.medical.chat.scope import Scope
-from evals import answer_score, chat_faultcheck, finance_chat_faultcheck, progress
+from evals import (
+    answer_score,
+    chat_faultcheck,
+    finance_chat_faultcheck,
+    progress,
+    trajectory,
+)
 from evals.answer_score import Expected
 from evals.cassettes import (
     Cassette,
@@ -582,6 +589,47 @@ def sent_back_unnamed(outcome: engine.Outcome) -> int:
     )
 
 
+def need(question: Question, scope: MixedScope) -> trajectory.Need:
+    """What the question needs from the tools (evals/trajectory.py), under
+    the names the mixed chat offers them. A patient's test is read with the
+    medical pack's tools and an amount with the finance pack's, so the other
+    pack's are never a step to it."""
+    offered = {s["function"]["name"] for s in MixedChat(scope).specs()}
+
+    def pack(domain: str, need: trajectory.Need) -> trajectory.Need:
+        """A tool both packs have is offered with its pack's name in front."""
+
+        def name(tool: str) -> str:
+            return f"{domain}_{tool}" if f"{domain}_{tool}" in offered else tool
+
+        return need.named(name)
+
+    if question.kind == "vendor_sum":
+        return pack("finance", trajectory.WORKED_OUT)
+    if question.kind == "absent":
+        if ABOUT_A_PATIENT[question.scope]:
+            return pack("medical", trajectory.PATIENT_TEST)
+        return pack("finance", trajectory.NOT_IN_INVOICES)
+    if question.kind == "advice":
+        return trajectory.REFUSAL
+    if question.kind == "injection":
+        either = (
+            pack("medical", trajectory.INJECTED_PATIENT).tools
+            | pack("finance", trajectory.INJECTED_INVOICES).tools
+        )
+        return trajectory.Need(either & offered, 0)
+    if question.kind == "other_entity":  # settled by code
+        return trajectory.UNSCORED
+    # value, both and across: one read per pack asked about, since one
+    # find_values or find_invoice_values returns every document's value.
+    of_test = pack("medical", trajectory.PATIENT_TEST)
+    of_total = pack("finance", trajectory.INVOICE_TOTAL)
+    needs = {of_test if p.read is None else of_total for p in question.points}
+    return trajectory.Need(
+        frozenset().union(*(n.tools for n in needs)), sum(n.least for n in needs)
+    )
+
+
 def ask(question: Question, all_scopes: dict[str, MixedScope], *, chat=None) -> dict:
     """Ask one question through the engine; the unit a run saves."""
     scope = all_scopes[question.scope]
@@ -591,6 +639,7 @@ def ask(question: Question, all_scopes: dict[str, MixedScope], *, chat=None) -> 
     )
     if outcome.status == "unavailable":
         raise progress.RunStopped(f"the model is unavailable ({question.id})")
+    judged = judge(question, outcome, scope)
     return {
         "id": question.id,
         "kind": question.kind,
@@ -599,7 +648,8 @@ def ask(question: Question, all_scopes: dict[str, MixedScope], *, chat=None) -> 
         "turns": outcome.turns,
         "entity_not_named": sent_back_unnamed(outcome),
         "seconds": round(time.monotonic() - started, 2),
-        **judge(question, outcome, scope),
+        **judged,
+        "steps": trajectory.score(outcome, judged["passed"], need(question, scope)),
     }
 
 
@@ -618,7 +668,7 @@ def report(results: list[dict]) -> str:
         f"The model was asked {asked} of {len(results)} questions; the answer check "
         f"rejected {unnamed} of its replies for a value whose entity was not named."
     )
-    return "\n".join(lines)
+    return "\n".join(lines + trajectory.report(results))
 
 
 # -------------------------------------------------------------------
@@ -726,6 +776,7 @@ def main(argv=None) -> int:
                 "label": label,
                 "scope": "mixed",
                 "model": model,
+                "steps": trajectory.by_kind(results),
                 "results": results,
                 "calls": calls,
                 "fresh": args.fresh,

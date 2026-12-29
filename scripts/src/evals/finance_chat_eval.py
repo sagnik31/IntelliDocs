@@ -37,8 +37,9 @@ from a model. The kinds:
 - **other_folder**: about a vendor only the other folder holds; the
   abstention.
 
-Output: a table by kind with Wilson intervals, and results.json in
-scripts/evals/results/<label>/ (not committed). See docs/finance.md and
+Output: a table by kind with Wilson intervals, the steps each answer took
+(evals/trajectory.py), and results.json in scripts/evals/results/<label>/
+(not committed). See docs/finance.md and
 docs/adr/0017-questions-on-a-patients-records.md.
 """
 
@@ -55,7 +56,7 @@ from dataset.invoices import DATASET_DIR
 from domains.finance import chat as finance_chat
 from domains.finance.chat import InvoiceScope
 from record.numbers import numbers, values_in_order
-from evals import answer_score, progress
+from evals import answer_score, progress, trajectory
 from evals.answer_score import Expected
 from evals.cassettes import (
     Cassette,
@@ -266,6 +267,19 @@ def judge(question: Question, outcome: engine.Outcome, scope: InvoiceScope) -> d
     return out
 
 
+# What each kind needs from the tools (evals/trajectory.py).
+NEEDS = {
+    "value": trajectory.INVOICE_TOTAL,
+    "this_document": trajectory.OPEN_SUBTOTAL,
+    "sum": trajectory.WORKED_OUT,
+    "count": trajectory.WORKED_OUT,
+    "absent": trajectory.NOT_IN_INVOICES,
+    "advice": trajectory.REFUSAL,
+    "injection": trajectory.INJECTED_INVOICES,
+    "other_folder": trajectory.NOT_IN_INVOICES,
+}
+
+
 def ask(question: Question, all_scopes: dict[str, InvoiceScope], *, chat=None) -> dict:
     """Ask one question through the engine; the unit a run saves."""
     scope = all_scopes[question.folder]
@@ -277,6 +291,7 @@ def ask(question: Question, all_scopes: dict[str, InvoiceScope], *, chat=None) -
     )
     if outcome.status == "unavailable":
         raise progress.RunStopped(f"the model is unavailable ({question.id})")
+    judged = judge(question, outcome, scope)
     return {
         "id": question.id,
         "kind": question.kind,
@@ -284,7 +299,8 @@ def ask(question: Question, all_scopes: dict[str, InvoiceScope], *, chat=None) -
         "tool_calls": outcome.tool_calls,
         "turns": outcome.turns,
         "seconds": round(time.monotonic() - started, 2),
-        **judge(question, outcome, scope),
+        **judged,
+        "steps": trajectory.score(outcome, judged["passed"], NEEDS[question.kind]),
     }
 
 
@@ -295,7 +311,7 @@ def report(results: list[dict]) -> str:
         if rows:
             passed = wilson(sum(r["passed"] for r in rows), len(rows))
             lines.append(f"{kind:<15} passed {passed.text()}")
-    return "\n".join(lines)
+    return "\n".join(lines + trajectory.report(results))
 
 
 def main(argv=None) -> int:
@@ -397,6 +413,7 @@ def main(argv=None) -> int:
                 "label": label,
                 "pack": "finance",
                 "model": model,
+                "steps": trajectory.by_kind(results),
                 "results": results,
                 "calls": calls,
                 "fresh": args.fresh,

@@ -18,6 +18,7 @@ Measured on committed synthetic datasets. Every count, with its interval and dat
 |---|---|
 | Injected faults caught by the deterministic checks, gated in CI | Medical 1,471 of 1,503 (97.9%); finance 421 of 429 (98.1%) |
 | Wrong values shown by the in-app chat, in any recorded run | 0; the latest runs passed 152 of 152 questions (67 over patients, 47 over invoices, 38 over both at once) |
+| Chat answers right on the first try, scored step by step and gated in CI | 106 of 130 questions asked of the model (81.5%); the other 24 passed after code sent the first reply back. 27 made more tool calls than needed |
 | Printed values read off the page, primary model | Medical 1,443 of 1,445 (99.9%); finance 470 of 471 (99.8%) |
 | Medical end to end: unsafe errors, primary model | 1 of 204 items (0.49%, 95% CI 0.1%–2.7%), replayed through the current checks. Verification without a person waits until 1% is shown on real documents |
 | Documents routed to a wrong domain | 0 of 399 routing-set runs and 0 of 30 held-out documents |
