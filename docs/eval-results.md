@@ -9,6 +9,7 @@ The latest result of every eval, as of 2026-12-29. Each eval's dated runs, newes
 - **No wrong value was shown in the in-app chat in any recorded run:** the answer check refuses any number no tool returned. A failed answer was withheld, abstained or timed out, or, in the earlier runs, gave right values but missed what was asked (a trend's direction, a tax no invoice prints). The latest runs passed every question, those included (patients 67/67, invoices 47/47, mixed 38/38).
 - **The chat's steps are scored too, and CI holds them.** Of the 130 questions a model was asked, 106 passed on the first try (81.5%); the other 24 passed after code sent the first reply back. 27 made more tool calls than they needed. The mixed chat is the weakest: 21 of 32 on the first try.
 - **Reading is good, and the checks closed most of the gap in parsing.** Both models read over 98% of printed values; the errors that matter came from the parse. Replayed under the current checks, `qwen3.5:4b` makes unsafe errors in 1 of 204 clinical items (0.49%, 95% CI 0.1%-2.7%; 10 before the checks were extended) and `gemma4:e2b` in 14. Given a correct transcription, they make 0 and 3 (10 and 11 before). No invoice read with `qwen3.5:4b` as the primary passed with a value wrong or missing.
+- **It is slow without a GPU.** On a laptop CPU a chat question took 52 s of model time at the median and 93 s at the 90th percentile, and a document about 11 to 14 minutes at the median with `qwen3.5:4b` first ([Speed and tokens](#speed-and-tokens)).
 - **The decisions they led to** ([ADR 0005](adr/0005-local-models-with-fallback.md)): `qwen3.5:4b` is the primary, `gemma4:e2b` the fallback for reading and parsing only; the fixed re-parse is the default repair; and no document is verified without a person, since 25 documents can't show an unsafe-error rate under 1% even at zero errors.
 
 ## Latest result of every eval
@@ -34,6 +35,9 @@ Run kinds: **live** asks the model for every call; **incremental** is a live run
 | Chat, invoices (47 questions, `qwen3.5:4b`) | 47/47 (100%, 92.4%-100%) | 2026-12-13 | live | [Finance chat](evals/chat.md#finance-chat-third-run-2026-12-13) |
 | Chat over several patients and vendors (38 questions, `qwen3.5:4b`) | 38/38 (100%, 90.8%-100%); no value shown without its entity | 2026-12-13 | incremental | [Mixed chat](evals/chat.md#chat-over-several-patients-and-vendors-third-run-2026-12-13) |
 | Chat steps, all three chats (130 questions asked of `qwen3.5:4b`) | first-try pass 106/130 (81.5%, 74.0%-87.3%); only tools that can hold the answer 127/130 (97.7%, 93.4%-99.2%); more calls than needed 27/130 (20.8%, 14.7%-28.5%); a call refused 6/130 (4.6%, 2.1%-9.7%) | 2026-12-29 | replayed | [Steps to the answer](evals/chat.md#steps-to-the-answer-all-three-chats-2026-12-29) |
+| Chat, model time per question on a laptop CPU (130 questions, `qwen3.5:4b`) | 52.0 s median, 93.3 s p90; 6,697 tokens in and 110 out at the median | 2026-12-13 | incremental | [Speed and tokens](#speed-and-tokens) |
+| Documents, time per document on a laptop CPU | medical: `qwen3.5:4b` 633 s median, 1,125 s p90; `gemma4:e2b` 637 s, 1,072 s | 2026-11-22 | live | [Speed and tokens](#speed-and-tokens) |
+| | invoices: `qwen3.5:4b` 831 s median, 1,295 s p90; `gemma4:e2b` 501 s, 919 s | 2026-12-12 | incremental | [Speed and tokens](#speed-and-tokens) |
 | MCP client, patients (`qwen3.5:4b`) | values 21/24 (87.5%, 69.0%-95.7%); absent tests declined 5/5 (56.6%-100%); every number in what the tools returned 24/24 | 2026-12-13 | live | [MCP, patients](evals/mcp.md#mcp-client-patients-third-run-2026-12-13) |
 | MCP client, invoices (`qwen3.5:4b`) | 19/25 (76.0%, 56.6%-88.5%); no wrong number | 2026-12-13 | live | [MCP, invoices](evals/mcp.md#mcp-client-invoices-fourth-run-2026-12-13) |
 | Routing (`all-minilm`, rules first) | wrong domain 0 of 399 routing-set runs (0.0%-1.0%) and 0 of 30 held-out (0.0%-11.4%); held-out left to a person 13/30 (27.4%-60.8%) | 2026-12-11 | live | [Routing](evals/routing.md#routing-2026-12-11) |
@@ -48,6 +52,35 @@ Run kinds: **live** asks the model for every call; **incremental** is a live run
 | Signal precision and escape rate, in use | pending: needs reviewers' work on real documents | | | [Limitations](limitations.md#measurement-and-validation) |
 
 Each live run is one sample on a small synthetic set, on a CPU that is not fully deterministic, so a difference of one or two items between models or runs is within the intervals. A reused reply is the earlier recorded sample of the same request, so an incremental run mixes earlier and new samples; each run's page gives its count of live and reused calls.
+
+## Speed and tokens
+
+Every time here is from one laptop's CPU, with no GPU, on the dates given. `python -m evals.speed` prints these figures from the committed recordings and live reports, without a model ([Running the evals](evals/running.md#evals)). The 90th percentile is by nearest rank, so it is a real question's or document's. No time was missing.
+
+**The chat, per question**, all with `qwen3.5:4b`. The time is the model's own, over all of a question's turns. The 22 questions code settled took no model time and are left out. The replies are those of the latest runs, 2026-12-12 to 2026-12-13, which also gave the pass rates above.
+
+| Chat | Questions | Seconds, median | Seconds, p90 | Tokens in, median / p90 | Tokens out, median / p90 | Reading / writing |
+|---|---|---|---|---|---|---|
+| Patients | 55 | 35.4 | 71.1 | 3,989 / 7,797 | 87 / 216 | 74% / 25% |
+| Invoices | 43 | 80.8 | 95.9 | 7,548 / 8,296 | 113 / 213 | 80% / 19% |
+| Mixed | 32 | 60.2 | 122.6 | 8,254 / 20,413 | 160 / 374 | 70% / 29% |
+| All three | 130 | 52.0 | 93.3 | 6,697 / 12,026 | 110 / 233 | 75% / 24% |
+
+**Documents, per document**, through the whole pipeline, with each model as the primary and the other as its fallback.
+
+| Documents | Primary | Seconds, median | Seconds, p90 | Documents an hour | Tokens in, median / p90 | Tokens out, median / p90 | Reading / writing |
+|---|---|---|---|---|---|---|---|
+| 25 medical | `qwen3.5:4b` | 633 | 1,125 | 3.9 | 7,174 / 27,504 | 3,280 / 10,684 | 31% / 69% |
+| 25 medical | `gemma4:e2b` | 637 | 1,072 | 3.8 | 14,275 / 29,242 | 8,730 / 12,360 | 16% / 83% |
+| 14 invoices | `qwen3.5:4b` | 831 | 1,295 | 3.9 | 16,426 / 24,213 | 7,794 / 11,501 | 32% / 66% |
+| 14 invoices | `gemma4:e2b` | 501 | 919 | 6.8 | 12,996 / 20,104 | 7,623 / 11,448 | 18% / 79% |
+
+- **The medical times are older than the accuracy beside them.** They are the live run's of 2026-11-22 ([report](../scripts/evals/reports/2026-11-22-suite-e2e/report.md)). The accuracy above is a replay of 2026-12-23, and a replay's own clock, about a second a document, says nothing about a model. Some of the recordings were made again up to 2026-12-12, and the tokens and the reading and writing shares are theirs.
+- **The invoice times go with their accuracy.** Both are from the run of 2026-12-12 ([report](../scripts/evals/finance/reports/2026-12-12-finance-e2e-3/report.md)). It reused most replies of 2026-12-11, each with the time it took then.
+- **Where the time goes.** Reading is the model taking in the prompt, and writing is its reply; loading the model is the rest. A chat answer is mostly reading: a few thousand tokens of rules, tools and records for about a hundred tokens of answer. Each turn sends the whole exchange again, so tokens in count it each time. A document is mostly writing, because the model types out the page and then its values.
+- **The primary's time includes its fallback's.** The fallback answered 18 of the 136 medical calls with `qwen3.5:4b` first and 62 of the 227 with `gemma4:e2b` first.
+- **Documents an hour** is for one machine taking them one after another, from the total time, so the slowest documents count in full.
+- **There is no fee per token.** The models run on the machine itself, so what a document or a question costs is that machine's time.
 
 ## Every run, by eval
 

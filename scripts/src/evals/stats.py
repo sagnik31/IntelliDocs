@@ -76,3 +76,30 @@ def p90(values) -> float:
     """
     ordered = sorted(values)
     return ordered[-(-len(ordered) * 90 // 100) - 1]
+
+
+def spread(values) -> dict:
+    """
+    The median and 90th percentile of times or token counts, over those that
+    were recorded. None and 0 both mean none was (no model answers in no
+    time): they are counted as missing, never as fast.
+    """
+    values = list(values)
+    held = [v for v in values if v]
+    return {
+        "median": median(held) if held else None,
+        "p90": p90(held) if held else None,
+        "counted": len(held),
+        "missing": len(values) - len(held),
+    }
+
+
+def spread_text(found: dict, unit: str, digits: int = 0) -> str:
+    if not found["counted"]:
+        return f"{unit} not recorded"
+    text = (
+        f"{found['median']:,.{digits}f} median, {found['p90']:,.{digits}f} p90 {unit}"
+    )
+    if found["missing"]:
+        text += f" ({found['missing']} with none recorded, left out)"
+    return text

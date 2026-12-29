@@ -48,7 +48,7 @@ from chat import engine
 from chat.calls import call_key
 from dataset.build import DATASET_DIR
 from evals import replay_baseline
-from evals.stats import median, p90, wilson
+from evals.stats import spread, spread_text, wilson
 
 BASELINE = DATASET_DIR.parent / "trajectory_baseline.json"
 
@@ -225,16 +225,6 @@ def score(outcome: engine.Outcome, passed: bool, need: Need) -> dict | None:
 # -------------------------------------------------------------------
 # Many questions
 # -------------------------------------------------------------------
-def _spread(steps: list[dict], name: str) -> dict:
-    held = [s[name] for s in steps if s[name] is not None]
-    return {
-        "median": median(held) if held else None,
-        "p90": p90(held) if held else None,
-        "questions": len(held),
-        "missing": len(steps) - len(held),
-    }
-
-
 def summary(results: list[dict]) -> dict:
     """The scores of these questions together: rates over questions, with
     their interval, the calls behind them, and the spread of time and tokens."""
@@ -262,9 +252,11 @@ def summary(results: list[dict]) -> dict:
         "with_extra_call": share("extra_calls"),
         "with_repeated_call": share("repeated_calls"),
         "budget_reached": share("budget_reached"),
-        **{n: _spread(steps, n) for n in ("model_seconds", "input_tokens",
-                                          "output_tokens")},
-    }  # fmt: skip
+        **{
+            name: spread(s[name] for s in steps)
+            for name in ("model_seconds", "input_tokens", "output_tokens")
+        },
+    }
 
 
 def by_kind(results: list[dict]) -> dict:
@@ -278,17 +270,6 @@ def by_kind(results: list[dict]) -> dict:
 
 def _rate(share: dict) -> str:
     return wilson(share["hits"], share["total"]).text()
-
-
-def _spread_text(spread: dict, unit: str, digits: int = 0) -> str:
-    if not spread["questions"]:
-        return f"{unit} not recorded"
-    text = (
-        f"{spread['median']:,.{digits}f} median, {spread['p90']:,.{digits}f} p90 {unit}"
-    )
-    if spread["missing"]:
-        text += f" ({spread['missing']} questions with none recorded, left out)"
-    return text
 
 
 def lines_of(s: dict) -> list[str]:
@@ -305,9 +286,9 @@ def lines_of(s: dict) -> list[str]:
         f"{s['repeated_calls']} calls",
         f"reached the budget  {_rate(s['budget_reached'])}",
         f"model turns         {s['model_turns']} over {s['asked']} questions",
-        "time                " + _spread_text(s["model_seconds"], "s of model time", 1),
-        "tokens in           " + _spread_text(s["input_tokens"], "tokens"),
-        "tokens out          " + _spread_text(s["output_tokens"], "tokens"),
+        "time                " + spread_text(s["model_seconds"], "s of model time", 1),
+        "tokens in           " + spread_text(s["input_tokens"], "tokens"),
+        "tokens out          " + spread_text(s["output_tokens"], "tokens"),
     ]
     return out
 

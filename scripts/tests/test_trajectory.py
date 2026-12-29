@@ -123,8 +123,8 @@ def test_a_missing_time_is_missing_and_never_fast(ms):
     assert untimed["model_seconds"] is None  # not the half that was recorded
     rows = [{"kind": "k", "steps": s} for s in (slow, untimed)]
     time = trajectory.summary(rows)["model_seconds"]
-    assert time == {"median": 3.0, "p90": 3.0, "questions": 1, "missing": 1}
-    assert "1 questions with none recorded" in "\n".join(trajectory.report(rows))
+    assert time == {"median": 3.0, "p90": 3.0, "counted": 1, "missing": 1}
+    assert "1 with none recorded" in "\n".join(trajectory.report(rows))
     assert "not recorded" in "\n".join(trajectory.report(rows[1:]))
 
 
