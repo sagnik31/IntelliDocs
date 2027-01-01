@@ -6,7 +6,7 @@ The live evals ran in four rounds on a laptop CPU: the first on 2026-12-11, the 
 
 - **What ran.** Every eval built had had a live run by 2026-12-11; four rounds of fixes and re-runs followed through 2026-12-13, each fix tested with no model before its run. The results are on [Eval results](eval-results.md).
 - **Most of round 1's failures were the system's own, not the model's.** Seven were in a check, a scorer, a question or a prompt; each was fixed with a test and measured again. The rest were the model's, and later rounds added checks, clearer tools and a larger answer cap, without relaxing any check.
-- **The in-app chat showed no wrong value in any recorded run.** Every failed answer was withheld by the answer check, or was an abstention or a timeout; by round 3 the three chats passed every question. An MCP client, which has no answer check, did give a wrong value in early rounds; in the runs after round 4 it gave none.
+- **The in-app chat showed no wrong value in any recorded run.** Every failed answer was withheld by the answer check, or was an abstention or a timeout; by round 3 the three chats passed every question. The one wrong value any chat run has shown came from a change that was tried and, for that reason, [not kept](#tried-and-not-kept-file-names-as-document-ids). An MCP client, which has no answer check, did give a wrong value in early rounds; in the runs after round 4 it gave none.
 - **The new finance checks traded review for safety.** Invoices passed with a value wrong or missing fell from 4 to 0 with `qwen3.5:4b` as the primary, and from 3 to 1 with `gemma4:e2b`; more clean invoices now go to review.
 - **The checks took the primary from 10 unsafe errors in 204 items to 1, and the limit stays.** The 1% limit is set for real documents and can't be shown on 204 items, so the models are compared by their rates with intervals, and no document is verified without a person.
 - **What stays open** is listed under [Left open, on purpose](#left-open-on-purpose), each with its next step.
@@ -132,9 +132,33 @@ The MCP server now answers an argument the API refuses with a 400 as `malformed_
 
 The medical overview eval's `gemma4:e2b` recordings, stale since before round 4, were recorded again. The first attempt stopped on a reply cut at the overview's 400-token cap, which the eval took for an outage; it now scores such a reply as capped, not shown, and stops only when no model answers (`3ddb74e`). `gemma4:e2b`'s overview was shown for 2 of 6 patients, rejected for 3 and cut at the cap for 1 ([results](evals/overview.md#medical-overview-second-run-2026-12-13)).
 
+## Tried and not kept: file names as document ids
+
+In the mixed chat the model often sends a file's name where a tool wants the document's id. The tool refuses it, and the model spends calls finding the id. On 2027-01-01 a change let the tools take a name that matches exactly one document in the chat's scope. Nothing the model is sent before its first tool call changed, so a live run of the mixed chat asked the model only for 15 replies on the 6 questions where this happens, and reused 65.
+
+| Finding | Cause | Evidence | Fix | Before → after |
+|---|---|---|---|---|
+| A file name sent as a document id is refused | Tool | 9 of the mixed chat's 10 refused calls, in 6 of its 38 questions | File names accepted; tried, measured and not kept | refused calls 10 → 4, but questions passed 38/38 → 35/38, one with a wrong value shown |
+
+| The 6 questions | Before | With the change |
+|---|---|---|
+| Passed | 6 | 3 |
+| Passed on the first try | 3 | 1 |
+| Right tools | 3 | 3 |
+| Tool calls | 28 | 23 |
+| Refused calls | 10 | 4 |
+| Extra calls | 20 | 15 |
+| Model turns | 29 | 21 |
+| Model time | 707 s | 643 s |
+
+**The refusal was doing useful work.** The three questions that failed ask for an invoice's total, and on each the model first asks for a line item instead. Refused, it listed the invoices, and that list holds the totals. With the name accepted it got the line item and never saw the list. On one question it gave the first line's amount, 1,425.00, as the total, which is 3,624.15. On the other two it kept asking for line items until it reached the limit of six tool calls. The three questions about lab results alone still passed, with 13 calls down to 6.
+
+**So the tools still refuse a file name.** The change saved some steps and cost right answers. The rule set before the run was that a question that stopped passing, or a wrong value shown, ended the trial, so nothing was tuned and no question was asked again for a better sample. This is one sample on 6 questions. The published results and recordings are those of the code without the change.
+
 ## Left open, on purpose
 
 - **A parse reaches its 8192-token cap on one document only.** Across every committed recording, each parse that hit the cap is on d25, the four-page lab report of 60 results that the dataset made to go past the output cap: 6 parses by `gemma4:e2b` in the end-to-end recordings (3 in its own run and 3 as the fallback in `qwen3.5:4b`'s; one stopped at 7,840 tokens, when prompt and reply filled the 16,384-token context) and 7 in the reasoning-stage recordings of 2026-11-22 (6 by `gemma4:e2b`, 1 by `qwen3.5:4b`). Every medical parse reply over 4,000 tokens is d25's, the longest 8,110; no finance parse passed 5,400 and no repair re-parse 1,800. A capped reply is never used: its part is refused, and d25 goes to review with either model. Raising the cap would make every recorded parse request stale for one document. Next step: the maintainer's call, on these numbers.
+- **The chat's answer check doesn't tell an invoice's total from a line's amount.** It checks that a number is on the line the answer cites, not that the line is the one the answer names, so it let the wrong total in [the trial above](#tried-and-not-kept-file-names-as-document-ids) through. No chat run of the code as it stands has shown such an answer, but the check would not stop one. Next step: a stricter check, so that an amount given as a total must be cited to the total's line, with its own class of injected fault.
 - **The chat's 240-second deadline** was not changed. In a five-question test, unloading the model between questions to save memory made answers 2.7 times slower and freed little memory, so the runs kept the model loaded. In round 2's chats, no answer passed the deadline; one stopped at the limit of six tool calls. The MCP eval has no deadline, and three of its patient answers took longer than 240 s, one of them 29 minutes while the machine was paging; in the app those would have timed out. Next step: none until a chat run shows timeouts again.
 - **The answer keys' currency convention.** A model that writes "Rs." as a value of its own is scored as reading an extra value. The keys are not edited to suit a model.
 - **An MCP client still gives some sums and counts without their citations.** In round 3, three of five sums and the one count scored came with code's number alone, though the server's instructions now ask for every citation the tool gave. No number was wrong. Next step: none in the server; a client that needs citations has to check for them, as the in-app chat does.
